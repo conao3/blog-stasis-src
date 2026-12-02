@@ -1,71 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="708" viewBox="0 0 1100 708" font-family="'Noto Sans JP', 'Hiragino Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="824" viewBox="0 0 1100 824" font-family="'Noto Sans JP', 'Hiragino Sans', sans-serif">
   <style>
     .heading { font-size: 24px; font-weight: 700; fill: #f4f4f5; }
-    .node { font-size: 17px; font-weight: 500; fill: #e2e8f0; }
+    .section { font-size: 18px; font-weight: 700; fill: #f4f4f5; }
+    .node { font-size: 16px; font-weight: 500; fill: #e2e8f0; }
     .description { font-size: 15px; font-weight: 400; fill: #cbd5e1; }
+    .val { font-size: 15px; font-weight: 500; fill: #f1f5f9; }
   </style>
-  <rect x="0" y="0" width="1100" height="708" rx="16" fill="#181818"/>
-  <text x="36" y="48" class="heading">全12指標の応答時間と目標上限の比率 (短いほど速い)</text>
-  <rect x="36" y="72" width="16" height="16" rx="3" fill="#60a5fa"/><text x="60" y="86" class="description">起動</text>
-  <rect x="120" y="72" width="16" height="16" rx="3" fill="#38bdf8"/><text x="144" y="86" class="description">Rust解析 (待機時)</text>
-  <rect x="308" y="72" width="16" height="16" rx="3" fill="#2dd4bf"/><text x="332" y="86" class="description">Rust解析 (コンパイル中)</text>
-  <rect x="542" y="72" width="16" height="16" rx="3" fill="#fbbf24"/><text x="566" y="86" class="description">Emacsバッチ</text>
-  <line x1="360.0" y1="114" x2="360.0" y2="648" stroke="#334155" stroke-width="1"/>
-  <text x="360.0" y="672" text-anchor="middle" class="description">0%</text>
-  <line x1="475.0" y1="114" x2="475.0" y2="648" stroke="#334155" stroke-width="1"/>
-  <text x="475.0" y="672" text-anchor="middle" class="description">25%</text>
-  <line x1="590.0" y1="114" x2="590.0" y2="648" stroke="#334155" stroke-width="1"/>
-  <text x="590.0" y="672" text-anchor="middle" class="description">50%</text>
-  <line x1="705.0" y1="114" x2="705.0" y2="648" stroke="#334155" stroke-width="1"/>
-  <text x="705.0" y="672" text-anchor="middle" class="description">75%</text>
-  <line x1="820.0" y1="114" x2="820.0" y2="648" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="820.0" y="672" text-anchor="middle" class="description" fill="#fca5a5">目標100%</text>
-  <rect x="360" y="132" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="132" width="25.8" height="24" rx="4" fill="#60a5fa"/>
-  <text x="342" y="151" text-anchor="end" class="node">キャッシュ済みinitialize (中央値)</text>
-  <text x="842" y="151" class="description" font-family="monospace">1.7 ms / 30 ms</text>
-  <rect x="360" y="176" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="176" width="318.1" height="24" rx="4" fill="#fbbf24"/>
-  <text x="342" y="195" text-anchor="end" class="node">初回キャッシュ作成 (1回)</text>
-  <text x="842" y="195" class="description" font-family="monospace">1,383 ms / 2,000 ms</text>
-  <rect x="360" y="220" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="220" width="448.6" height="24" rx="4" fill="#38bdf8"/>
-  <text x="342" y="239" text-anchor="end" class="node">編集から静的診断 (p95)</text>
-  <text x="842" y="239" class="description" font-family="monospace">4.9 ms / 5 ms</text>
-  <rect x="360" y="264" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="264" width="30.4" height="24" rx="4" fill="#38bdf8"/>
-  <text x="342" y="283" text-anchor="end" class="node">補完 (待機時、p95)</text>
-  <text x="842" y="283" class="description" font-family="monospace">0.7 ms / 10 ms</text>
-  <rect x="360" y="308" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="308" width="14.1" height="24" rx="4" fill="#38bdf8"/>
-  <text x="342" y="327" text-anchor="end" class="node">hover (待機時、p95)</text>
-  <text x="842" y="327" class="description" font-family="monospace">0.3 ms / 10 ms</text>
-  <rect x="360" y="352" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="352" width="15.7" height="24" rx="4" fill="#38bdf8"/>
-  <text x="342" y="371" text-anchor="end" class="node">定義ジャンプ (待機時、p95)</text>
-  <text x="842" y="371" class="description" font-family="monospace">0.3 ms / 10 ms</text>
-  <rect x="360" y="396" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="396" width="197.8" height="24" rx="4" fill="#38bdf8"/>
-  <text x="342" y="415" text-anchor="end" class="node">semantic tokens (待機時、p95)</text>
-  <text x="842" y="415" class="description" font-family="monospace">4.3 ms / 10 ms</text>
-  <rect x="360" y="440" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="440" width="15.4" height="24" rx="4" fill="#2dd4bf"/>
-  <text x="342" y="459" text-anchor="end" class="node">補完 (コンパイル中、p95)</text>
-  <text x="842" y="459" class="description" font-family="monospace">0.8 ms / 25 ms</text>
-  <rect x="360" y="484" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="484" width="6.3" height="24" rx="4" fill="#2dd4bf"/>
-  <text x="342" y="503" text-anchor="end" class="node">hover (コンパイル中、p95)</text>
-  <text x="842" y="503" class="description" font-family="monospace">0.3 ms / 25 ms</text>
-  <rect x="360" y="528" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="528" width="6.7" height="24" rx="4" fill="#2dd4bf"/>
-  <text x="342" y="547" text-anchor="end" class="node">定義ジャンプ (コンパイル中、p95)</text>
-  <text x="842" y="547" class="description" font-family="monospace">0.4 ms / 25 ms</text>
-  <rect x="360" y="572" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="572" width="88.5" height="24" rx="4" fill="#2dd4bf"/>
-  <text x="342" y="591" text-anchor="end" class="node">semantic tokens (コンパイル中、p95)</text>
-  <text x="842" y="591" class="description" font-family="monospace">4.8 ms / 25 ms</text>
-  <rect x="360" y="616" width="460" height="24" rx="4" fill="#262626"/>
-  <rect x="360" y="616" width="386.6" height="24" rx="4" fill="#fbbf24"/>
-  <text x="342" y="635" text-anchor="end" class="node">保存時のバイトコンパイル診断 (p95)</text>
-  <text x="842" y="635" class="description" font-family="monospace">336.2 ms / 400 ms</text>
+  <rect x="0" y="0" width="1100" height="824" rx="16" fill="#181818"/>
+  <text x="36" y="46" class="heading">応答時間の実測値 (短いほど速い)</text>
+  <rect x="36" y="68" width="16" height="16" rx="3" fill="#60a5fa"/><text x="60" y="82" class="description">起動</text>
+  <rect x="120" y="68" width="16" height="16" rx="3" fill="#38bdf8"/><text x="144" y="82" class="description">Rust解析 (待機時)</text>
+  <rect x="308" y="68" width="16" height="16" rx="3" fill="#2dd4bf"/><text x="332" y="82" class="description">Rust解析 (コンパイル中)</text>
+  <rect x="542" y="68" width="16" height="16" rx="3" fill="#fbbf24"/><text x="566" y="82" class="description">バッチEmacs</text>
+  <rect x="24" y="108" width="1052" height="492" rx="12" fill="#202020" stroke="#2f3336" stroke-width="1"/>
+  <text x="44" y="140" class="section">Rust側の処理 (0〜6 ms)</text>
+  <line x1="360.0" y1="156" x2="360.0" y2="562" stroke="#475569" stroke-width="1"/>
+  <text x="360.0" y="584" text-anchor="middle" class="description">0 ms</text>
+  <line x1="470.0" y1="156" x2="470.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="470.0" y="584" text-anchor="middle" class="description">1 ms</text>
+  <line x1="580.0" y1="156" x2="580.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="580.0" y="584" text-anchor="middle" class="description">2 ms</text>
+  <line x1="690.0" y1="156" x2="690.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="690.0" y="584" text-anchor="middle" class="description">3 ms</text>
+  <line x1="800.0" y1="156" x2="800.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="800.0" y="584" text-anchor="middle" class="description">4 ms</text>
+  <line x1="910.0" y1="156" x2="910.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="910.0" y="584" text-anchor="middle" class="description">5 ms</text>
+  <line x1="1020.0" y1="156" x2="1020.0" y2="562" stroke="#2f3540" stroke-width="1"/>
+  <text x="1020.0" y="584" text-anchor="middle" class="description">6 ms</text>
+  <rect x="360" y="164" width="187.0" height="22" rx="4" fill="#60a5fa"/>
+  <text x="344" y="181" text-anchor="end" class="node">キャッシュ済みinitialize (中央値)</text>
+  <text x="557.0" y="181" class="val" font-family="monospace">1.7 ms</text>
+  <rect x="360" y="204" width="539.0" height="22" rx="4" fill="#38bdf8"/>
+  <text x="344" y="221" text-anchor="end" class="node">編集から静的診断まで (p95)</text>
+  <text x="909.0" y="221" class="val" font-family="monospace">4.9 ms</text>
+  <rect x="360" y="244" width="77.0" height="22" rx="4" fill="#38bdf8"/>
+  <text x="344" y="261" text-anchor="end" class="node">補完 (待機時、p95)</text>
+  <text x="447.0" y="261" class="val" font-family="monospace">0.7 ms</text>
+  <rect x="360" y="284" width="33.0" height="22" rx="4" fill="#38bdf8"/>
+  <text x="344" y="301" text-anchor="end" class="node">hover (待機時、p95)</text>
+  <text x="403.0" y="301" class="val" font-family="monospace">0.3 ms</text>
+  <rect x="360" y="324" width="33.0" height="22" rx="4" fill="#38bdf8"/>
+  <text x="344" y="341" text-anchor="end" class="node">定義ジャンプ (待機時、p95)</text>
+  <text x="403.0" y="341" class="val" font-family="monospace">0.3 ms</text>
+  <rect x="360" y="364" width="473.0" height="22" rx="4" fill="#38bdf8"/>
+  <text x="344" y="381" text-anchor="end" class="node">semantic tokens (待機時、p95)</text>
+  <text x="843.0" y="381" class="val" font-family="monospace">4.3 ms</text>
+  <rect x="360" y="404" width="88.0" height="22" rx="4" fill="#2dd4bf"/>
+  <text x="344" y="421" text-anchor="end" class="node">補完 (コンパイル中、p95)</text>
+  <text x="458.0" y="421" class="val" font-family="monospace">0.8 ms</text>
+  <rect x="360" y="444" width="33.0" height="22" rx="4" fill="#2dd4bf"/>
+  <text x="344" y="461" text-anchor="end" class="node">hover (コンパイル中、p95)</text>
+  <text x="403.0" y="461" class="val" font-family="monospace">0.3 ms</text>
+  <rect x="360" y="484" width="44.0" height="22" rx="4" fill="#2dd4bf"/>
+  <text x="344" y="501" text-anchor="end" class="node">定義ジャンプ (コンパイル中、p95)</text>
+  <text x="414.0" y="501" class="val" font-family="monospace">0.4 ms</text>
+  <rect x="360" y="524" width="528.0" height="22" rx="4" fill="#2dd4bf"/>
+  <text x="344" y="541" text-anchor="end" class="node">semantic tokens (コンパイル中、p95)</text>
+  <text x="898.0" y="541" class="val" font-family="monospace">4.8 ms</text>
+  <rect x="24" y="620" width="1052" height="172" rx="12" fill="#202020" stroke="#2f3336" stroke-width="1"/>
+  <text x="44" y="652" class="section">バッチEmacsの処理 (0〜2,000 ms)</text>
+  <line x1="360.0" y1="668" x2="360.0" y2="754" stroke="#475569" stroke-width="1"/>
+  <text x="360.0" y="776" text-anchor="middle" class="description">0 ms</text>
+  <line x1="525.0" y1="668" x2="525.0" y2="754" stroke="#2f3540" stroke-width="1"/>
+  <text x="525.0" y="776" text-anchor="middle" class="description">500 ms</text>
+  <line x1="690.0" y1="668" x2="690.0" y2="754" stroke="#2f3540" stroke-width="1"/>
+  <text x="690.0" y="776" text-anchor="middle" class="description">1,000 ms</text>
+  <line x1="855.0" y1="668" x2="855.0" y2="754" stroke="#2f3540" stroke-width="1"/>
+  <text x="855.0" y="776" text-anchor="middle" class="description">1,500 ms</text>
+  <line x1="1020.0" y1="668" x2="1020.0" y2="754" stroke="#2f3540" stroke-width="1"/>
+  <text x="1020.0" y="776" text-anchor="middle" class="description">2,000 ms</text>
+  <rect x="360" y="676" width="110.9" height="22" rx="4" fill="#fbbf24"/>
+  <text x="344" y="693" text-anchor="end" class="node">保存時のバイトコンパイル診断 (p95)</text>
+  <text x="480.9" y="693" class="val" font-family="monospace">336.2 ms</text>
+  <rect x="360" y="716" width="456.4" height="22" rx="4" fill="#fbbf24"/>
+  <text x="344" y="733" text-anchor="end" class="node">初回キャッシュ作成 (1回)</text>
+  <text x="826.4" y="733" class="val" font-family="monospace">1,383 ms</text>
 </svg>
