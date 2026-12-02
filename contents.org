@@ -37736,122 +37736,189 @@ Those headings are not part of the events, so bb-agent.el does not show them.
 
 * Emacs LispのLSPサーバーのelsmithをRustで作った
 :properties:
-:export_file_name: generated/contents/blog/2026/3ebb89
-:export_date: 2026-12-02 11:42
-:export_updated: 2026-12-02 11:42
+:export_file_name: generated/contents/blog/2026/27ed9e
+:export_date: 2026-12-02 12:33
+:export_updated: 2026-12-02 12:33
 :export_draft: t
 :export_tags: emacs emacs-lisp rust lean lsp formal-verification release rust-elsmith lean-leanfran lean-leanassay rust-lsp-touchstone
 :end:
+Emacs LispのLSPサーバーのelsmithをRustで作りました。
+補完やhoverや定義ジャンプのような対話操作はRustの解析コアで数ミリ秒のうちに返し、標準ライブラリの情報採取と信頼済みワークスペースでの深い診断だけを使い捨ての =emacs -Q --batch= に任せる構成にしています。
 
-elsmithはEmacs Lispの補完や定義ジャンプ、編集中の診断を複数のエディターに提供するRust製のLSPサーバーです。
-[[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith]] でApache-2.0の下に公開していて、crates.ioで [[https://docs.rs/crate/elsmith/0.1.1][v0.1.1]] を配布しているほかNixでも使えます。
-編集時の要求はRustで処理し、プロジェクトのコードを使った検査は信頼済みのワークスペースでのみ =emacs -Q --batch= を起動して実行します。
-通信や編集の規則の一部にはLean 4で証明した定義から生成したRust関数を使います。
+単一バイナリで動くためEmacsやLeanが入っていない環境でもRust解析コアによるLSP機能が動作します。
+手元にEmacsがあれば標準ライブラリカタログと保存時のバイトコンパイル診断が加わり、VS CodeやNeovimやVimやHelixに加えてEmacsからも同じサーバーへ接続できます。
+
+リポジトリは [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith]] で、ライセンスはApache-2.0です。
+この記事では [[https://github.com/conao3/rust-elsmith/releases/tag/v0.1.1][v0.1.1]] を対象に設計と検証結果を紹介していて、crateのドキュメントは [[https://docs.rs/elsmith/0.1.1][docs.rsのv0.1.1ページ]] にあります。
 
 [[github:conao3/rust-elsmith::Rust][A fast Emacs Lisp language server written in Rust]]
 
-[[./resources/public/img/3ebb89-banner.png]]
+[[./resources/public/img/27ed9e-banner.png]]
 
-** 編集中の診断はRustで返す
+** なぜEmacs LispのLSPサーバーをRustで作ったか
+Emacs本体には =elisp-mode= や =elisp-scope.el= に加えて =xref= と =elisp-flymake-byte-compile= のような編集支援機能がそろっていますが、どれもEmacsの中でしか動きません。
+VS CodeやNeovimやVimやHelixのような汎用エディタからLSP経由でEmacs Lispを書こうとすると実用的な選択肢が限られます。
 
-LSPはエディターが言語サーバーに補完や定義の位置を問い合わせるためのプロトコルです。
-elsmithは標準入出力でLSPのメッセージをやり取りし、入力中の構文エラーや未使用の局所変数をRustで診断します。
+既存のサーバーとして [[https://github.com/elisp-lsp/Ellsp][elisp-lsp/Ellsp]] がありますが、Easkプロジェクトを前提にEmacs上でサーバーを動かす構成のためKegやNixや単体の =.el= ファイルでは扱いにくく起動や応答も重くなります。
+一方 [[https://github.com/emacs-elsa/Elsa][emacs-elsa/Elsa]] は静的解析ツールであり、補完や定義ジャンプまで担うLSPサーバー一式ではありません。
 
-パーサーはコメントや空白も含めて原文を復元できる具象構文木を作ります。
-バッファを編集したときは変更の影響を受けないフォームの解析結果を再利用します。
+私はEmacs向けの非同期LSPクライアント [[https://github.com/conao3/vowls.el][vowls.el]] を開発していて、自分で保守できるEmacs Lisp用LSPサーバーがあればクライアントの開発とテストが進めやすくなりますし、LSP通信の仕様準拠を厳格に検査する自作ツール [[https://s.conao3.com/blog/2026/ccc5ed][lsp-touchstone]] で双方を突き合わせて検証したい狙いもありました。
 
-Emacs 31.1の =lisp/= にある1,674ファイルとテスト用ファイルを合わせた1,710ファイルを解析するとすべての構文木から原文を復元できました。
+実際に =vowls.el= と =elsmith= を =lsp-touchstone= で突き合わせたところ、 =workspace/executeCommand= で省略可能な =arguments= に =nil= を送っていた仕様違反を [[https://github.com/conao3/vowls.el/commit/2fe1267fae431f668c57735f1acde8599f84f5b5][修正コミット]] で解消できました。
+いまは双方とも =lsp-touchstone= の検査をエラー0件と警告0件で通過していて、 =vowls.el= の [[https://github.com/conao3/vowls.el/blob/e37f1ba1c34ba92119541fa5560e424af7c46700/vowls.el#L58-L59][vowls-server-programsの既定値]] にも =emacs-lisp-mode= 向けサーバーとして =("elsmith" "server" "run-server")= を登録しています。
 
-エラーノードとEmacsの =read= とのフォーム数の不一致はどちらも0件でした。
-無作為に選んだ範囲への編集2,556件でも増分解析と全文を解析し直した結果が一致しました。 [[https://github.com/conao3/rust-elsmith/blob/6ee067bf4548e5c9685740d3fceb65b7a44799e2/tests/corpus.rs#L154-L223][解析の照合テスト]]
+** できることと導入手順
+elsmithは定義ジャンプと宣言や参照の検索に加えて、補完や未インポートの =require= 挿入、hoverとシグネチャヘルプに対応します。
+semantic tokensやinlay hints、局所リネームと呼び出し階層、静的インデント表による整形も備えていて、編集中の静的診断に加えて信頼済みワークスペースではファイル保存時にバイトコンパイルとCheckdocと導入済みの =package-lint= の結果もエディタへ返します。
 
-Emacs Lispは変数と関数の名前空間が別のLisp-2なので、同じ名前が関数呼び出しと変数参照に現れてもelsmithは別々の定義へ移動できます。
-
-色分けに使う識別子の役割と束縛位置も解析します。
-テスト用ファイルでEmacs 31.1の =elisp-scope= と照合したテストではEmacsが報告した全箇所で両方が一致しました。 [[https://github.com/conao3/rust-elsmith/blob/6ee067bf4548e5c9685740d3fceb65b7a44799e2/AGENTS.md#lean-proofs][スコープの照合条件]]
-
-** 信頼済みのワークスペースでEmacsを起動する
-
-[[./resources/public/img/3ebb89-architecture.svg]]
-
-信頼済みのワークスペースでは保存時のバイトコンパイルと明示的に要求されたマクロ展開を使い捨てのEmacsプロセスで実行します。
-コンパイル中もRust側は補完や定義ジャンプに応答します。
-
-ルートが利用者の許可リストにあり、ファイルと依存先の実パスも信頼済みルート内にある場合だけプロジェクトのコードを実行できます。
-リポジトリ内の設定はRustがデータとして読むので、設定を書き換えてもバッチ実行の権限は得られません。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#workspace-trust][ワークスペースの信頼条件]]
-
-標準ライブラリのカタログを作るときは環境変数を消去して、利用者の環境で指定されたEmacsを一時ディレクトリで起動します。
-プロジェクトのコードを評価せずに組み込み関数や変数を収集するため、信頼を付与していないワークスペースでもカタログを使えます。
-
-標準ライブラリが =.el.gz= で配布されている場合は展開した読み取り専用の =.el= をキャッシュするのでエディターから定義の行を開けます。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#emacs-catalog][カタログとキャッシュ]]
-
-** 編集から診断までの時間を測る
-
-x86_64 LinuxでEmacs 31.1とリリースビルドを使い、プロセスの起動からエディターへの最初の =initialize= 応答までの時間を測りました。
-カタログのキャッシュありとなしで7回ずつ測定し、中央値はどちらも1.4 msでした。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#emacs-catalog][起動時間の計測条件]]
-
-別の計測ではIntel Core i5-8400のx86_64 LinuxでEmacs 31.1とNixのリリースビルドを使い、約29 KBの =vowls-server.el= に対する編集から静的診断までがp95で4.88 ms、信頼済みファイルの保存からバイトコンパイル診断までがp95で336 msでした。
-カタログの初回作成は1回、それ以外の操作は25回ずつ計測しており、p95は遅い方から2番目の値です。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#performance][性能測定の条件と全結果]]
-
-[[./resources/public/img/3ebb89-slo.svg]]
-
-計測した12項目はすべて応答時間の目標を満たし、コンパイル中の補完もp95で0.837 msでした。
-
-| 操作 | 集計 | 実測 | 目標 |
-|-
-| キャッシュ済みの起動応答 | 中央値 | 1.684 ms | 30 ms未満 |
-| カタログの初回作成 | 1回 | 1,383 ms | 2,000 ms未満 |
-| 編集から静的診断 | p95 | 4.876 ms | 5 ms未満 |
-| 待機中の補完 | p95 | 0.661 ms | 10 ms未満 |
-| 待機中のホバー | p95 | 0.306 ms | 10 ms未満 |
-| 待機中の定義検索 | p95 | 0.341 ms | 10 ms未満 |
-| 待機中のセマンティックトークン | p95 | 4.3 ms | 10 ms未満 |
-| コンパイル中の補完 | p95 | 0.837 ms | 25 ms未満 |
-| コンパイル中のホバー | p95 | 0.343 ms | 25 ms未満 |
-| コンパイル中の定義検索 | p95 | 0.365 ms | 25 ms未満 |
-| コンパイル中のセマンティックトークン | p95 | 4.812 ms | 25 ms未満 |
-| 信頼済みの保存からバイトコンパイル診断 | p95 | 336.211 ms | 400 ms未満 |
-
-** LSPの位置と編集の規則をLean 4で証明する
-
-LSPでは文字の位置を行番号と行内の位置で表し、UTF-16なら行内の位置をUTF-16のコード単位で数えます。
-Lean 4では文字境界にある位置からオフセットに変換して逆変換すると元の位置に戻ることや、範囲を置換しても範囲外の前後のテキストが保たれることを証明しています。 [[https://github.com/conao3/rust-elsmith/blob/6ee067bf4548e5c9685740d3fceb65b7a44799e2/src/position.rs#L1-L297][位置と範囲置換の定義と定理]]
-
-接続の状態遷移や診断結果の採用条件にもLean 4で証明した定義を使い、 [[https://s.conao3.com/blog/2026/23d62c/][leanfran]] が生成したRust関数をサーバーが呼びます。
-変異テストには [[https://s.conao3.com/blog/2026/51d6b7/][leanassay]] を使い、関数の実装を少し変えた変異体を定理で検出できるか調べます。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#lean-verification][変異テストの内訳]]
-
-23関数の変異体337件のうち266件を定理が検出し、70件は型検査で拒否されました。
-残る1件は検査した入力で元の関数と同じ結果を返し、結果が変わったのに定理が検出できなかった変異体は0件でした。
-
-証明はLean 4の定義を対象とし、検査はLeanのカーネルに依存します。
-配布バイナリが定義と同じ結果を返すにはleanfranの変換器とRustコンパイラーを信頼する必要があります。
-
-構文解析やJSONと標準入出力の処理はRustで実装し、Emacsとの連携やファイル操作を含めて各テストで検査します。
-OSやファイルシステムと外部Emacsの動作は証明の範囲外です。
-
-** プロトコル検査とエディターでの確認
-
-LSPの通信を [[https://s.conao3.com/blog/2026/ccc5ed/][lsp-touchstone]] で検査し、厳格なテスト用クライアントと設定の異なる2つの中継セッションでエラーと警告がそれぞれ0件でした。
-Lean 4の言語サーバー [[https://s.conao3.com/blog/2026/060bea/][Leansail]] でもこのツールで実際のLSP通信を検査しています。
-
-実際のエディターではVS CodeとVimで定義ジャンプやリネームした内容の保存を確かめました。
-NeovimおよびEmacsのvowls.elとEglotでは診断や補完、整形などを確認しました。
-
-Eglotの通信記録ではクライアント側の警告が2件ありました。
-lsp-modeでは局所定義への移動を確認し、Helixでは言語サーバー設定の認識を確認しました。 [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#development][エディターを使った検査]]
-
-** エディターに接続する
-
-Nix flakesが使えるx86_64 Linuxまたはaarch64 macOSでは次のコマンドでインストールできます。
+導入はNixかCargoから行えます。
+Nix flakeはx86_64 Linuxとaarch64 macOSに対応しています。
 
 #+begin_src bash
-nix profile add github:conao3/rust-elsmith/v0.1.1
+# Nixでプロファイルへ追加する
+nix profile add github:conao3/rust-elsmith
+
+# Cargoでcrates.ioから導入する
+cargo install elsmith --locked
 #+end_src
 
-エディターから見えるPATHにelsmithを置き、LSPサーバーの起動コマンドを =elsmith server run-server= に設定します。
-vowls.elは =emacs-lisp-mode= の既定のサーバーにelsmithを指定しているので、Emacs Lispバッファで =M-x vowls-ensure= を実行すれば接続できます。 [[https://github.com/conao3/vowls.el/blob/e37f1ba1c34ba92119541fa5560e424af7c46700/vowls.el#L58-L63][vowls.elの既定設定]]
+エディタ側には =elsmith server run-server= をLSPサーバーの起動コマンドとして設定します。
+たとえばEmacsで =vowls.el= を使うなら =emacs-lisp-mode-hook= へ =vowls-ensure= を登録するだけで接続できます。
 
-ほかのクライアントの設定例は [[https://github.com/conao3/rust-elsmith/blob/v0.1.1/README.md#editor-setup][READMEのエディター設定]] にあります。
+#+begin_src elisp
+(add-hook 'emacs-lisp-mode-hook #'vowls-ensure)
+#+end_src
+
+NeovimはEmacs LispとCommon Lispの両方に =lisp= のfiletypeを割り当てるため拡張子 =.el= だけに絞って起動します。
+
+#+begin_src lua
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+  pattern = "*.el",
+  callback = function(event)
+    vim.lsp.start({
+      name = "elsmith",
+      cmd = { "elsmith", "server", "run-server" },
+      root_dir = vim.fs.root(event.buf, { "elsmith.toml", ".git" })
+        or vim.fs.dirname(vim.api.nvim_buf_get_name(event.buf)),
+      get_language_id = function() return "emacs-lisp" end,
+    }, { bufnr = event.buf })
+  end,
+})
+#+end_src
+
+VS CodeやVimとHelix、EmacsのEglotとlsp-modeの設定例は [[https://github.com/conao3/rust-elsmith#editor-setup][READMEのEditor setup]] にまとめています。
+サーバー起動以外に単体ファイルの静的診断を返す =elsmith check check-file --file PATH= や環境カタログを管理する =elsmith catalog= サブコマンドも使えます。
+
+** Rust解析コアと使い捨てバッチEmacsの分担
+GNU Emacs 31.1で起動時間とバイトコンパイル時間を測った結果がRustとEmacsの役割分担の直接の根拠になっています。
+=emacs -Q --batch --eval '(princ "")'= の冷起動は中央値62.1 msで55.4 msから74.2 msほどかかるので、打鍵ごとの補完やhoverや定義ジャンプで毎回Emacsを呼ぶと操作感が重くなります。
+
+一方で28 KB規模の =vowls-server.el= に対する =emacs -Q --batch= の =byte-compile-file= は中央値132.9 msで101.2 msから146.9 msに収まりました。
+この時間なら保存時に非同期で使い捨てプロセスとして走らせる用途には十分で、常駐Emacsプロセスで起きやすい =obarray= や =advice= や =provide= の状態汚染も防げるので、普段の編集と探索はすべてRust解析コアで処理し、Emacs本体が持つ標準環境の情報採取と保存時の深い診断だけをバッチEmacsへ任せています。
+
+[[./resources/public/img/27ed9e-architecture.svg]]
+
+素の =emacs -Q --batch= にはspecial formsが22個、C組み込み関数の =subr= が1,455個、autoloadが2,784個、マクロが150個、関数が4,701個、変数が3,756個、 =lisp/= 配下に1,674ファイルが含まれます。
+elsmithは初回起動時だけ =emacs -Q --batch= でこの一覧を採取して =$XDG_CACHE_HOME/elsmith/catalog/<KEY>.json= へ保存し、次回以降はそのキャッシュをRust側で読み込んで使います。
+
+*** エラー回復付きロスレスCSTとLisp-2解決
+Rust解析コアはEmacs 31.1の =src/lread.c= にある =read0= に合わせたエラー回復付きロスレスCSTパーサを持ち、スペースをエスケープしたシンボルや =?\C-x= と =#'= 、 =#s(...)= と =#@N= 、循環参照の ~#1=~ と =#1#= といったリーダー構文を扱えます。
+Emacs 31.1の =lisp/= 全1,674ファイルを含む1,710ファイルのコーパスで、エラーノード0件、Emacsの =read= とのトップレベルフォーム数不一致0件、元のバイト列への完全な可逆復元、無作為な増分編集2,556件での増分解析と全文解析の一致を確認しています。
+
+Emacs Lispは変数用の値セルと関数用の関数セルが別になったLisp-2なので名前解決でも両者を厳密に区別します。
+たとえば次の式でローカル変数 =f= をリネームしても、書き換わるのは束縛と値参照の =f= だけで、関数呼び出しの =(f)= と関数参照の =#'f= とクォートされたデータの ='f= は変わりません。
+
+#+begin_src elisp
+(let ((f 1))
+  (list f (f) #'f 'f))
+#+end_src
+
+この解析は =read-symbol-shorthands= や =defvar= による動的束縛宣言に加えて =cl-flet= や =cl-labels= 、 =pcase= や =rx= 、 =leaf= や =use-package= などの静的マクロ構文にも対応します。
+semantic tokensの役割分類と束縛位置はEmacs 31.1の =elisp-scope.el= の出力と照合して一致を確かめています。
+
+=lexical-binding= クッキーの判定はEmacs 31.1の =load= にある =lisp_file_lexical_cookie= に合わせて1行目のコメントかshebang直後の2行目にある =-*- ... -*-= だけを有効とします。
+ファイル末尾の =Local Variables:= だけに書かれている場合は動的束縛のまま警告を出しますが、勝手に =lexical-binding: t= を補うと実行時の意味が変わるので、自動quickfixではなく明示的なリファクタ操作に留めています。
+
+*** 標準 .el.gz の展開とバッチEmacsオラクル
+LSPクライアント側は圧縮された =.el.gz= ファイルを展開して開けるとは限りません。
+そのため初回カタログ作成時に標準の =.el.gz= を =$XDG_CACHE_HOME/elsmith/stdlib/<KEY>/<相対パス>.el= へ読み取り専用で展開し、VS CodeやNeovimでも展開の手間なく開ける =file://= URIを定義ジャンプ先として返します。
+
+C組み込み関数はローカルに対応するCソースがあるときだけ定義へ飛び、ない場合はhoverでシグネチャとdocstringを表示します。
+
+保存時の深い診断では使い捨ての =emacs -Q --batch= を1プロセス起動し、出力テキストの正規表現解析ではなく =byte-compile-log-warning-function= と =checkdoc-create-error-function= に加えて導入済みの =package-lint-buffer= という構造化コールバックで診断を受け取ります。
+バイトコンパイルの出力先は =#'ignore= にして =.elc= で作業ツリーを汚さないようにしています。
+
+実行には10秒タイムアウトとLinuxの =PR_SET_PDEATHSIG= を含むプロセスグループ終了を設けて孤児プロセスを残さないようにしています。
+プロジェクト固有のマクロ展開は =workspace/executeCommand= の =elsmith.expandMacro= から明示的に実行できます。
+
+** ワークスペースの信頼境界
+Emacs Lispのバイトコンパイルやマクロ展開は =eval-when-compile= や =defmacro= を通じてリポジトリ内の任意コードを実行するため未信頼のプロジェクトを開いただけではEmacsの評価処理を走らせません。
+プロジェクト内の =elsmith.toml= や =Keg= や =Eask= や =Cask= と =.dir-locals.el= はすべてRustのパーサでデータとして読むだけにして評価は行いません。
+
+Emacsの実行権限を決めるのはユーザー管理の許可リスト =$XDG_CONFIG_HOME/elsmith/trusted-roots.toml= だけです。
+信頼するディレクトリはCLIで明示的に登録します。
+
+#+begin_src bash
+elsmith trust add-root --path /path/to/project
+elsmith trust list-roots
+elsmith trust remove-root --path /path/to/project
+#+end_src
+
+判定ではワークスペースルートだけでなくシンボリックリンク先や依存先も実体パスで照合し、 =initializationOptions= や =didChangeConfiguration= やリポジトリ内設定から信頼を昇格させる経路はありません。
+信頼を取り消すと実行中のEmacsジョブを止め、評価由来の診断とキャッシュも破棄します。
+
+一方で初回カタログ採取に使う =emacs= はユーザー指定の =--emacs= か設定ファイルの =emacs_path= かワークスペース外の絶対 =PATH= から見つけたものだけに限っています。
+空の一時ディレクトリと =EMACSLOADPATH= を消した環境で動かすので未信頼ワークスペースでも安全に実行できます。
+
+** Lean 4による検証とプロトコル検査
+文字位置の計算やプロトコルの状態遷移といった純粋な規則はLean 4のv4.35.0で書いて証明し、自作ツール [[https://s.conao3.com/blog/2026/23d62c][leanfran]] でRustへ生成してサーバー本体から呼んでいます。
+証明の対象は次の23関数です。
+
+- UTF-8、UTF-16、UTF-32の文字位置とオフセットの相互変換、範囲置換
+- LSPライフサイクルの状態遷移、キャンセルと応答のちょうど1回保証、クライアント機能ネゴシエーション
+- Emacs 31.1準拠の =lexical-binding= クッキー走査
+- Lisp-2シンボル解決と名前捕捉を起こさないローカルリネーム判定
+- =&optional= 、 =&rest= 、 =&key= を含むシグネチャヘルプの引数位置計算
+- =open_epoch= 、 =doc_version= 、 =dep_gen= 、 =config_gen= 、 =trust_epoch= の5項目による診断世代の採否判定
+
+証明に抜けがないかを測るため自作のミューテーション監査ツール [[https://s.conao3.com/blog/2026/51d6b7][leanassay]] の =#assay= を23関数へ適用しました。
+合計337件の変異体のうち定理が検出して止めたものが266件、Leanの型検査で弾かれたものが70件、テスト入力上で等価なものが1件で、証明の穴と未テストとタイムアウトはいずれも0件でした。
+
+ただしLeanの定理が直接保証するのはこれら純粋な規則の性質に限られます。
+=leanfran= のコード生成器やRustで書いた構文木とJSONやstdioのトランスポート、アトミックな応答確保とファイルシステム連携、Emacsプロセス本体の出力はLeanの証明対象外なので、統合テストと =lsp-touchstone= で検証しています。
+
+=lsp-touchstone= では厳格クライアントセッション、push診断のみのセッション、pull診断とUTF-8とMarkdownとresolveに対応したセッションの計3経路を検査し、すべてエラー0件と警告0件を通過しました。
+実エディタでもVS CodeやNeovimやHelix、Vimの =vim-lsp= 、Emacsの =vowls.el= とEglotと =lsp-mode= で動作を確認しています。
+
+** 実測レイテンシ
+性能はx86_64 LinuxのIntel Core i5-8400環境でGNU Emacs 31.1とNixのリリースビルドを使ってstdio経由で計測しました。
+対象は23ファイル構成の [[https://github.com/conao3/vowls.el/tree/a1727c661ba1362c6bdcf86e2f157acf820c184e][vowls.el]] と29,088バイトの =vowls-server.el= で、初回カタログ構築は単回、それ以外のレイテンシ指標は各25サンプルを取っています。
+
+[[./resources/public/img/27ed9e-slo.svg]]
+
+| 計測項目 | 統計 | 実測値 | 目標上限 |
+|----------+------+--------+----------|
+| キャッシュ済みinitialize | 中央値 | 1.684 ms | 30 ms未満 |
+| 初回カタログ構築 | 単回 | 1,383 ms | 2,000 ms未満 |
+| 編集から静的診断まで | p95 | 4.876 ms | 5 ms未満 |
+| 補完 (待機時) | p95 | 0.661 ms | 10 ms未満 |
+| hover (待機時) | p95 | 0.306 ms | 10 ms未満 |
+| 定義ジャンプ (待機時) | p95 | 0.341 ms | 10 ms未満 |
+| semantic tokens (待機時) | p95 | 4.3 ms | 10 ms未満 |
+| 補完 (コンパイル中) | p95 | 0.837 ms | 25 ms未満 |
+| hover (コンパイル中) | p95 | 0.343 ms | 25 ms未満 |
+| 定義ジャンプ (コンパイル中) | p95 | 0.365 ms | 25 ms未満 |
+| semantic tokens (コンパイル中) | p95 | 4.812 ms | 25 ms未満 |
+| 信頼済み保存のバイトコンパイル診断 | p95 | 336.211 ms | 400 ms未満 |
+
+全12指標が目標内に収まっていて、裏でバイトコンパイルが走っている最中でも補完は0.837 ms、hoverは0.343 ms、定義ジャンプは0.365 msで返ります。
+起動単体を7回測った中央値でも =initialize= は1.4 msで、カタログを使う最初のhoverはキャッシュありで24.8 ms、キャッシュなしで1,384 msでした。
+
+** おわりに
+Emacs Lispを普段のエディタからLSPで扱えるサーバーとしてelsmithを公開しました。
+=nix profile add github:conao3/rust-elsmith= か =cargo install elsmith --locked= で試せるので、手元の =.el= ファイルで動かしてみてください。
+
+Emacsの =vowls.el= なら既定設定で接続でき、詳しいCLIオプションや各エディタの設定は [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmithのREADME]] にまとめています。
 
 * COMMENT Local variables
 # Local Variables:
