@@ -37737,9 +37737,8 @@ Those headings are not part of the events, so bb-agent.el does not show them.
 * Emacs LispのLSPサーバーのelsmithをRustで作った
 :properties:
 :export_file_name: generated/contents/blog/2026/27ed9e
-:export_date: 2026-12-02 12:33
-:export_updated: 2026-12-02 12:33
-:export_draft: t
+:export_date: 2026-12-02 13:54
+:export_updated: 2026-12-02 13:54
 :export_tags: emacs emacs-lisp rust lean lsp formal-verification release rust-elsmith lean-leanfran lean-leanassay rust-lsp-touchstone
 :end:
 Emacs LispのLSPサーバーのelsmithをRustで作りました。
@@ -37875,6 +37874,153 @@ Emacs Lispを普段のエディタからLSPで扱えるサーバーとしてelsm
 NixかCargoで入れられるので、手元の =.el= ファイルで試してみてください。
 
 Emacsの =vowls.el= ならそのままつながりますし、ほかのエディタ向けの設定やCLIの使い方は [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmithのREADME]] にまとめています。
+
+* elsmith: an Emacs Lisp LSP server written in Rust
+:properties:
+:export_file_name: generated/contents/blog/2026/68dcf3
+:export_date: 2026-12-02 13:54
+:export_updated: 2026-12-02 13:54
+:export_lang: en
+:export_original: /blog/2026/27ed9e
+:export_tags: emacs emacs-lisp rust lean lsp formal-verification release rust-elsmith lean-leanfran lean-leanassay rust-lsp-touchstone
+:end:
+I built elsmith, an Emacs Lisp LSP server written in Rust.
+Rust handles everyday operations like completion, hover, and go-to-definition in a few milliseconds, while a disposable =emacs -Q --batch= process runs only for loading the standard library and checking files on save.
+
+The server ships as a standalone binary, so you get editing support on machines without Emacs.
+On machines with Emacs installed, elsmith adds standard function metadata and byte-compilation diagnostics on save.
+Emacs, VS Code, Neovim, Vim, and Helix all connect to the same binary.
+
+The repository is [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith]] under Apache-2.0.
+This post covers [[https://github.com/conao3/rust-elsmith/releases/tag/v0.1.1][v0.1.1]], and the crate documentation lives on [[https://docs.rs/elsmith/0.1.1][docs.rs]].
+
+[[github:conao3/rust-elsmith::Rust][A fast Emacs Lisp language server written in Rust]]
+
+[[./resources/public/img/27ed9e-banner.png]]
+
+** Why I built it
+Emacs has completion, definition lookup, and Flymake built in, yet those tools run inside Emacs alone.
+Outside Emacs, in editors like VS Code or Neovim, options were limited to [[https://github.com/elisp-lsp/Ellsp][Ellsp]], which runs inside Emacs and assumes Eask, or [[https://github.com/emacs-elsa/Elsa][Elsa]], a static analyzer rather than an LSP server.
+
+I maintain [[https://github.com/conao3/vowls.el][vowls.el]], an asynchronous LSP client for Emacs.
+Having an Emacs Lisp server under my control makes client development and testing much easier.
+I also wanted to test both sides against each other with [[https://s.conao3.com/blog/2026/45f8b5][lsp-touchstone]], a strict LSP checker I built earlier.
+
+Pairing the two under =lsp-touchstone= caught a protocol bug in =vowls.el=, which sent =nil= for an optional argument; I fixed that in [[https://github.com/conao3/vowls.el/commit/2fe1267fae431f668c57735f1acde8599f84f5b5][this commit]].
+Both implementations now pass =lsp-touchstone= with zero errors and zero warnings, and =vowls.el= sets elsmith in its [[https://github.com/conao3/vowls.el/blob/e37f1ba1c34ba92119541fa5560e424af7c46700/vowls.el#L58-L59][default server configuration]].
+
+** Install and usage
+elsmith supports go-to-definition, references, completion, hover, signature help, rename, and indentation formatting.
+Rust returns static diagnostics as you type, and trusted projects add Emacs byte-compile and Checkdoc findings on save.
+
+Install elsmith with Nix or Cargo.
+
+#+begin_src bash
+nix profile add github:conao3/rust-elsmith
+cargo install elsmith --locked
+#+end_src
+
+Point your editor at =elsmith server run-server=.
+With =vowls.el= in Emacs, a single hook line connects the buffer.
+
+#+begin_src elisp
+(add-hook 'emacs-lisp-mode-hook #'vowls-ensure)
+#+end_src
+
+Neovim assigns the =lisp= filetype to both Emacs Lisp and Common Lisp, so match =.el= files when starting the server.
+
+#+begin_src lua
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+  pattern = "*.el",
+  callback = function(event)
+    vim.lsp.start({
+      name = "elsmith",
+      cmd = { "elsmith", "server", "run-server" },
+      root_dir = vim.fs.root(event.buf, { "elsmith.toml", ".git" })
+        or vim.fs.dirname(vim.api.nvim_buf_get_name(event.buf)),
+      get_language_id = function() return "emacs-lisp" end,
+    }, { bufnr = event.buf })
+  end,
+})
+#+end_src
+
+Setup examples for VS Code, Vim, Helix, Eglot, and lsp-mode live in [[https://github.com/conao3/rust-elsmith#editor-setup][Editor setup in the README]].
+
+** Splitting work between Rust and Emacs
+Starting =emacs -Q --batch= on GNU Emacs 31.1 takes a median of 62.1 ms, so spawning Emacs on completion or hover makes typing feel sluggish.
+Byte-compiling a 28 KB file took a median of 132.9 ms, which works well for a disposable background run on save.
+
+Spawning a fresh process per save also prevents stale Emacs state from skewing later checks.
+Rust answers interactive editing requests, while batch Emacs handles standard-library collection and save-time checks.
+
+[[./resources/public/img/68dcf3-architecture.svg]]
+
+On first run, =emacs -Q --batch= collects standard functions, variables, and macros into a local cache, and Rust reads that cache on later runs.
+That pass also extracts standard =.el.gz= files into the cache, so jumping to a standard definition from VS Code or Neovim opens a readable file.
+
+** Emacs Lisp analysis and safe execution
+Emacs Lisp is a Lisp-2 with separate namespaces for variables and functions, so rename and reference lookup keep them separate.
+Renaming the local variable =f= in the expression below updates only the binding and the value reference =f=, leaving the call =(f)=, function reference =#'f=, and quoted ='f= intact.
+
+#+begin_src elisp
+(let ((f 1))
+  (list f (f) #'f 'f))
+#+end_src
+
+The Rust parser covers Emacs Lisp reader syntax and parses all 1,674 files in the Emacs 31.1 standard library with zero errors.
+Tests also verify that incremental parsing matches a full reparse across random edits.
+
+Handling of =lexical-binding= at the top of a file follows Emacs load rules, and I checked symbol role classification against Emacs 31.1 =elisp-scope.el=.
+
+Security shaped the design as well.
+Byte compilation and macro expansion run project code, so opening a repository triggers no Emacs evaluation, and Rust reads project config files as plain data.
+Projects that need save-time checks or macro expansion opt in with the command below.
+
+#+begin_src bash
+elsmith trust add-root --path /path/to/project
+#+end_src
+
+Unregistered projects still run the initial cache build outside the workspace, reading only Emacs's own standard library.
+
+** Lean 4 proofs and verification
+LSP servers often hide subtle bugs in character-position math and protocol state transitions.
+I wrote 23 pure functions in Lean 4 covering position conversion, request lifecycle, Lisp-2 resolution and rename checks, and discarding stale diagnostics, then proved their properties.
+My tool [[https://s.conao3.com/blog/2026/21ebbd][leanfran]] generates the Rust code from those functions.
+
+I audited the proofs with [[https://s.conao3.com/blog/2026/e3d3ca][leanassay]], which tested 337 mutants and found zero proof holes.
+Integration tests and =lsp-touchstone= check the parts outside Lean, including parsing, transport, and Emacs process handling.
+
+I also tested elsmith against real editors: Emacs with =vowls.el=, Eglot, and =lsp-mode=, plus VS Code, Neovim, Vim, and Helix.
+
+** Response time
+I measured stdio latency on an Intel Core i5-8400 Linux machine using Emacs 31.1 and a release build against the 23-file [[https://github.com/conao3/vowls.el/tree/a1727c661ba1362c6bdcf86e2f157acf820c184e][vowls.el]] repository.
+Each metric uses 25 samples for median or p95, aside from the single-run initial cache build.
+
+[[./resources/public/img/68dcf3-slo.svg]]
+
+| Metric | Statistic | Measured | Target |
+|--------+-----------+----------+--------|
+| Cached initialize | Median | 1.7 ms | < 30 ms |
+| Initial cache build | 1 run | 1,383 ms | < 2,000 ms |
+| Edit to static diagnostics | p95 | 4.9 ms | < 5 ms |
+| Completion (idle) | p95 | 0.7 ms | < 10 ms |
+| Hover (idle) | p95 | 0.3 ms | < 10 ms |
+| Definition (idle) | p95 | 0.3 ms | < 10 ms |
+| Semantic tokens (idle) | p95 | 4.3 ms | < 10 ms |
+| Completion (during compile) | p95 | 0.8 ms | < 25 ms |
+| Hover (during compile) | p95 | 0.3 ms | < 25 ms |
+| Definition (during compile) | p95 | 0.4 ms | < 25 ms |
+| Semantic tokens (during compile) | p95 | 4.8 ms | < 25 ms |
+| Save-time byte-compile | p95 | 336.2 ms | < 400 ms |
+
+All 12 metrics stay inside their targets; even during a background byte-compile, completion finishes in 0.8 ms, hover in 0.3 ms, and definition lookup in 0.4 ms.
+Cached startup takes around 1.4 ms, so editing feels responsive.
+
+** Conclusion
+I built elsmith so Emacs Lisp works over LSP in whichever editor you prefer.
+Install it with Nix or Cargo and try it on your =.el= files.
+
+Emacs =vowls.el= connects out of the box, and editor configs plus CLI commands live in the [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith README]].
 
 * COMMENT Local variables
 # Local Variables:
