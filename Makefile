@@ -1,3 +1,6 @@
+SITE_ARCHIVE := build/dist.tar.gz
+SITE_URL := https://github.com/conao3/blog-stasis-src/releases/download/site/dist.tar.gz
+
 all:
 
 .PHONY: dev
@@ -7,6 +10,22 @@ dev:
 .PHONY: build
 build:
 	clojure -X blog-clojure.core/export
+
+.PHONY: package
+package:
+	mkdir -p build
+	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --pax-option=delete=atime,delete=ctime \
+	  -C target -cf - . | gzip -n -9 > $(SITE_ARCHIVE)
+	sha256sum $(SITE_ARCHIVE) | cut -d" " -f1 > SITE_SHA256
+
+.PHONY: fetch-site
+fetch-site:
+	mkdir -p build
+	curl -fsSL --retry 3 -o $(SITE_ARCHIVE) $(SITE_URL)
+	echo "$$(cat SITE_SHA256)  $(SITE_ARCHIVE)" | sha256sum --check
+	rm -rf target
+	mkdir target
+	tar -xzf $(SITE_ARCHIVE) -C target
 
 resources/spectrum:
 	mkdir -p $@
