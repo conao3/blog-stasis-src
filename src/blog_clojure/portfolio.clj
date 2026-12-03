@@ -1,5 +1,6 @@
 (ns blog-clojure.portfolio
   (:require
+    [blog-clojure.contributions :as contributions]
     [clojure.data.json :as json]
     [clojure.java.io :as io]
     [hiccup2.core :as hiccup]))
@@ -111,8 +112,8 @@
     :headings {:open-source "OSS 活動"
                :experience "職務経歴"
                :skills "テクニカルスキル"
-               :writing "執筆・登壇"
-               :education "学歴・資格"}
+               :writing "執筆と登壇"
+               :education "学歴と資格"}
     :open-source [["leaf.el" "https://github.com/conao3/leaf.el"
                    "Emacs の宣言的な init.el 設定パッケージ。" "556"]
                   ["chrome-devtools" "https://github.com/conao3/rust-chrome-devtools"
@@ -120,7 +121,7 @@
                   ["lean-ritsuryo" "https://github.com/conao3/lean-ritsuryo"
                    "日本法の期間計算と税額計算を、条文に沿った仕様と一致する証明を付けて実装した Lean 4 のライブラリと CLI。" nil]
                   ["leanfran" "https://github.com/conao3/lean-leanfran"
-                   "Lean 4 で書いて証明した関数から、Rust・Python・TypeScript・Go などのコードを生成するツール。" "51"]
+                   "Lean 4 で書いて証明した関数から、Rust、Python、TypeScript、Go などのコードを生成するツール。" "51"]
                   ["leanassay" "https://github.com/conao3/lean-leanassay"
                    "壊した実装を定理にかけて、Lean の定理が実装を決め切っているかを確かめるツール。" "5"]
                   ["feather.el" "https://github.com/conao3/feather.el"
@@ -146,7 +147,7 @@
                           "最大 4 人のバックエンドチームをリードし、TDD、コードレビュー、CI/CD で開発。SQL のチューニングとメトリクスの監視で稼働率 99.9% を維持。"]}
                  {:heading ["フォーコード株式会社" "業務委託 (フロントエンド)"]
                   :period "2022 年 1 月 〜 2022 年 6 月"
-                  :items ["アーティストのマスタデータと CD・レコードの販売を扱う、大手音楽会社の社内基盤で、React (TypeScript) のフロントエンドを開発。"]}
+                  :items ["アーティストのマスタデータと CD やレコードの販売を扱う、大手音楽会社の社内基盤で、React (TypeScript) のフロントエンドを開発。"]}
                  {:heading ["オプターク合同会社" "アルバイト"]
                   :period "2020 年 9 月 〜 2021 年 3 月"
                   :items ["3 人のチームに CircleCI の CI/CD と自動テストを導入。副作用の多いコードを E2E テストで囲んでからリファクタリングし、テストカバレッジを 60% 以上に向上。"]}
@@ -216,7 +217,7 @@
 
 
 (defn body
-  [lang langs]
+  [lang langs contribution-data]
   (let [{:keys [title role description summary links headings open-source maintained
                 experience skills books talks education]} (pages lang)
         [maintainer projects] maintained]
@@ -249,6 +250,7 @@
              (for [[project href text stars] projects]
                [:li [:a {:href href} [:strong project]] " (★ " stars "): " text])]]]
           (oss-map lang)
+          (contributions/selected lang contribution-data)
           [:h2 (:experience headings)]
           (for [{:keys [heading period items]} experience]
             (list

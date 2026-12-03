@@ -3,6 +3,7 @@
     [clojure.data.json :as json]
     [clojure.java.io :as io]
     [clojure.java.shell :as shell]
+    [blog-clojure.contributions :as contributions]
     [blog-clojure.portfolio :as portfolio]
     [blog-clojure.sites :as sites]
     [clojure.string :as str]
@@ -145,8 +146,10 @@
 (def stylesheets
   ["resources/public/assets/modern-css-reset.css"
    "generated/spectrum/color-palette.css"
-   "generated/spectrum/typography.css"
+   "generated/spectrum/semantic-color-palette.css"
+   "generated/spectrum/color-aliases.css"
    "generated/spectrum/layout.css"
+   "generated/spectrum/typography.css"
    "resources/public/assets/index.css"])
 
 
@@ -389,6 +392,8 @@
        "conao3 (Naoya Yamashita) の技術ブログです。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript などで作ったものと調べたことを日本語で書いています。\n\n"
        "- Portfolio (English): " site-url (portfolio/urls :en) "\n"
        "- ポートフォリオ: " site-url (portfolio/urls :ja) "\n"
+       "- OSS Contributions (English): " site-url (contributions/urls :en) "\n"
+       "- OSS コントリビューション: " site-url (contributions/urls :ja) "\n"
        "- サイト: " site-url sites/url "\n"
        "- GitHub: https://github.com/conao3\n"
        "- X: https://x.com/conao_3\n"
@@ -401,10 +406,10 @@
 (defn llms-txt
   [posts]
   (str "# " blog-name "\n\n"
-       "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure・Rust・Python・TypeScript での開発の記録を日本語で書いている。\n\n"
+       "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure、Rust、Python、TypeScript での開発の記録を日本語で書いている。\n\n"
        "## When to use\n\n"
-       "- conao3 が作った OSS (leaf.el、ox-zenn、lean-clj、lean-rs、lean-py、awsr、plamo-tr-local など) の使い方・設計・作った理由を調べるとき。\n"
-       "- Emacs の設定と Emacs Lisp、Lean 4 での証明と他の言語からの呼び出し、Rust・Python・Clojure のツール作りについて、日本語の実例を探すとき。\n"
+       "- conao3 が作った OSS (leaf.el、ox-zenn、lean-clj、lean-rs、lean-py、awsr、plamo-tr-local など) の使い方、設計、作った理由を調べるとき。\n"
+       "- Emacs の設定と Emacs Lisp、Lean 4 での証明と他の言語からの呼び出し、Rust、Python、Clojure のツール作りについて、日本語の実例を探すとき。\n"
        "- conao3 の経歴や活動を確かめるとき (Portfolio のページ)。\n\n"
        "## How to read\n\n"
        "- 記事の URL に `Accept: text/markdown` を付けて GET すると Markdown が返る。末尾に `.md` を付けた URL でも同じ Markdown を取れる。\n"
@@ -412,6 +417,8 @@
        "## Pages\n\n"
        "- [Portfolio (English)](" site-url (portfolio/urls :en) ")\n"
        "- [ポートフォリオ](" site-url (portfolio/urls :ja) ")\n"
+       "- [OSS Contributions (English)](" site-url (contributions/urls :en) ")\n"
+       "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
        "- [サイト](" site-url sites/url ")\n\n"
        "## Blogs\n\n"
        (post-list-markdown posts) "\n"))
@@ -482,7 +489,7 @@
                 [:button {:type "button" :hidden true} "コピー"]]
                [:p [:a {:href "/feed.xml"} "feed.xml を開く"]]
                [:h2 "feed.xml の冒頭"]
-               [:p "新しい順に記事のタイトル・URL・日時・要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
+               [:p "新しい順に記事のタイトル、URL、日時、要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
                (hiccup/raw (highlight "xml" head))]])}))
 
 
@@ -585,7 +592,7 @@
                       [:meta {:name "viewport" :content "width=device-width,initial-scale=1"}]
                       [:title (if (= title blog-name) blog-name (format "%s - %s" title blog-name))]
                       [:meta {:name "author" :content "conao3 (Naoya Yamashita)"}]
-                      [:meta {:name "theme-color" :content "#1d1d1d"}]
+                      [:meta {:name "theme-color" :content "#111111"}]
                       [:link {:rel "icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "apple-touch-icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "alternate" :type "application/atom+xml" :title blog-name :href "/feed.xml"}]
@@ -637,7 +644,9 @@
                       (when (str/includes? body "class=\"youtube-card\"")
                         [:script {:src "/assets/youtube-card.js" :defer true}])
                       (when (str/includes? body "data-oss-map=\"true\"")
-                        [:script {:src "/assets/oss-map.js" :defer true}])]
+                        [:script {:src "/assets/oss-map.js" :defer true}])
+                      (when (str/includes? body "data-contributions=\"true\"")
+                        [:script {:src "/assets/contributions.js" :defer true}])]
                      [:body
                       [:header
                        [:a {:class "site-title" :href "/"}
@@ -878,7 +887,8 @@
 (defn site
   ([] (site {:drafts? true}))
   ([{:keys [drafts?]}]
-  (let [portfolio-langs (->> (keys portfolio/paths)
+  (let [contribution-data (contributions/load-data)
+        portfolio-langs (->> (keys portfolio/paths)
                              (filter #(or drafts? (not (get-in portfolio/pages [% :draft?]))))
                              set)
         orgs (org-subtrees (slurp "contents.org"))
@@ -917,7 +927,7 @@
                                                  :og-type "profile"
                                                  :draft? (get-in portfolio/pages [lang :draft?])
                                                  :portfolio? true
-                                                 :body (portfolio/body lang portfolio-langs)}]))
+                                                 :body (portfolio/body lang portfolio-langs contribution-data)}]))
                                    (select-keys portfolio/paths portfolio-langs)))
                       check-originals
                       (remove (fn [[_ page]] (and (:draft? page) (not drafts?))))
@@ -960,6 +970,10 @@
                              :date (:date (second (first posts))))
                      (assoc "/feed/index.html" (feed-page feed-xml (:date (second (first posts))))
                             sites/path (sites/page))
+                     (merge (into {}
+                                  (map (fn [[lang path]]
+                                         [path (contributions/page lang contribution-data (portfolio/urls lang))]))
+                                  contributions/paths))
                      (update-vals #(cond-> %
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]

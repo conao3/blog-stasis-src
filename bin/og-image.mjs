@@ -15,7 +15,7 @@ const icon = `data:image/jpeg;base64,${(await readFile("resources/public/assets/
 
 const element = (type, style, children) => ({ type, props: { style, children } });
 
-const frameColors = ["rgb(26, 185, 178)", "rgb(4, 160, 205)", "rgb(64, 150, 243)"];
+const frameColors = ["rgb(12, 173, 142)", "rgb(24, 142, 220)", "rgb(86, 129, 255)"];
 
 const frameSvg = ({ width, height, flip }) => {
   const thickness = 38;
@@ -40,9 +40,9 @@ const card = ({ title, date, site, host }) =>
   element(
     "div",
     {
-      backgroundColor: "rgb(14, 14, 14)",
+      backgroundColor: "rgb(17, 17, 17)",
       boxSizing: "border-box",
-      color: "rgb(235, 235, 235)",
+      color: "rgb(219, 219, 219)",
       display: "flex",
       flexDirection: "column",
       fontFamily: "Noto Sans JP",
@@ -60,7 +60,7 @@ const card = ({ title, date, site, host }) =>
       element(
         "div",
         {
-          color: "rgb(255, 255, 255)",
+          color: "rgb(242, 242, 242)",
           display: "block",
           fontSize: title.length > 40 ? 60 : 68,
           fontWeight: 700,
@@ -78,12 +78,12 @@ const card = ({ title, date, site, host }) =>
             { type: "img", props: { src: icon, width: 96, height: 96, style: { borderRadius: 48 } } },
             element("div", { display: "flex", flexDirection: "column" }, [
               element("div", { fontSize: 40, fontWeight: 700 }, "conao3"),
-              element("div", { color: "rgb(176, 176, 176)", fontSize: 30 }, date ?? ""),
+              element("div", { color: "rgb(175, 175, 175)", fontSize: 30 }, date ?? ""),
             ]),
           ]),
           element("div", { display: "flex", flexDirection: "column", alignItems: "flex-end" }, [
             element("div", { fontSize: 44, fontWeight: 700 }, site),
-            element("div", { color: "rgb(176, 176, 176)", fontSize: 30 }, host),
+            element("div", { color: "rgb(175, 175, 175)", fontSize: 30 }, host),
           ]),
         ],
       ),
