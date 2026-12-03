@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { buildSnapshot, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
+
+const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
+const records = { emacs: [], consulted: [], historical: [], judgments: {} };
+const local = { excludeOwners: ["private-owner"], excludeUrls: [] };
+const today = "2026-12-03";
+
+function patch(number, state = "closed", changes = {}) {
+  const url = `https://github.com/Example/project/pull/${number}`;
+  return { id: itemKey(url), kind: "patch", source: "github", host: "github.com", repo_host: "github.com",
+    repo: "Example/project", number, ref: `#${number}`, title: `Patch ${number}`, url, state,
+    created_at: "2026-11-24T00:00:00Z", merged_at: state === "merged" ? "2026-11-26T00:00:00Z" : null,
+    closed_at: state === "open" ? null : "2026-11-26T00:00:00Z",
+    avatar: "https://github.com/Example.png?size=80", resolution: null, ...changes };
+}
+
+function emacs(number) {
+  return { kind: "patch", host: "debbugs.gnu.org", repo: "emacs-mirror/emacs", ref: `bug#${number}`,
+    url: `https://debbugs.gnu.org/cgi/bugreport.cgi?bug=${number}`, title: `Patch for bug ${number}`,
+    state: "open", date: "2026-11-25", confirmed: false };
+}
+
+test("exclusions fail closed before a snapshot write", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "contributions-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const snapshot = join(dir, "data.json");
+  const exclusions = join(dir, "exclusions.json");
+  writeFileSync(snapshot, "previous snapshot\n");
+  for (const [args, env] of [
+    [[], {}], [["--exclude-file", exclusions], {}], [[], { CONTRIBUTIONS_EXCLUDE_FILE: exclusions }],
+  ]) {
+    await assert.rejects(main(args, env, pathToFileURL(snapshot)), /exclusion/);
+    assert.equal(readFileSync(snapshot, "utf8"), "previous snapshot\n");
+  }
+  for (const input of ["{", '{"unexpected":[]}', '{"excludeOwners":"private-owner"}', '{"excludeUrls":[123]}']) {
+    writeFileSync(exclusions, input);
+    await assert.rejects(main(["--exclude-file", exclusions], {}, pathToFileURL(snapshot)), /exclusion file/);
+    assert.equal(readFileSync(snapshot, "utf8"), "previous snapshot\n");
+  }
+});
+
+test("requires a real calendar date", () => {
+  assert.equal(validDate("2024-02-29"), true);
+  for (const date of ["2026-02-29", "2026-11-31", "2026-13-01", "2026-1-01", "2026-01-01T00:00:00Z"]) {
+    assert.equal(validDate(date), false, date);
+  }
+});
+
+test("stable snapshot order with mixed sources, state collisions and a fixed clock", () => {
+  const fetched = [patch(1, "merged"), patch(1, "open"), patch(2), patch(3, "open")];
+  const manual = { ...records, emacs: [emacs(82327), emacs(82330)] };
+  const featured = [{ url: "https://GITHUB.COM/example/PROJECT/pull/1/?from=portfolio#summary", en: "Patch", ja: "パッチ" }];
+  const first = buildSnapshot({ ...config, featured }, manual, local, fetched, [], today);
+  const second = buildSnapshot({ ...config, featured }, { ...manual, emacs: manual.emacs.toReversed() },
+    local, fetched.toReversed(), [], today);
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  assert.equal(first.snapshot.items.length, 5);
+  assert.equal(first.snapshot.items.find((row) => row.id === fetched[0].id).state, "merged");
+  assert.equal(first.snapshot.updated_at, today);
+});
+
+test("Debbugs keys preserve each bug number", () => {
+  const one = itemKey(emacs(82327).url);
+  const two = itemKey(emacs(82330).url);
+  assert.match(one, /\?bug=82327$/);
+  assert.match(two, /\?bug=82330$/);
+  assert.notEqual(one, two);
+});
+
+test("closure judgments use the latest UTC close date and preserve the source timestamp", () => {
+  const original = patch(1);
+  const judgment = { confirmed: true, closed_at: "2026-11-26", resolution: "effectively_merged" };
+  const manual = { ...records, judgments: { [original.id]: judgment } };
+  const adopted = buildSnapshot(config, manual, local, [original], [], today).snapshot.items[0];
+  assert.equal(adopted.state, "merged");
+  assert.equal(adopted.date, judgment.closed_at);
+  assert.equal(adopted.closed_at, original.closed_at);
+
+  const reopened = patch(1, "closed", { closed_at: "2026-11-26T23:30:00-05:00" });
+  const result = buildSnapshot(config, manual, local, [reopened], [], today);
+  assert.equal(result.snapshot.items[0].state, "closed");
+  assert.equal(result.snapshot.items[0].resolution, "unverified");
+  assert.equal(result.snapshot.items[0].confirmed, false);
+  assert.deepEqual(result.changedClosures, [original.id]);
+  assert.deepEqual(result.orphaned, []);
+});
+
+test("forbidden text fails in both curated and fetched fields", () => {
+  for (const title of ["see mail.google.com for details", "read .claude-dev/sent/report.md", "revisit Private-Owner/project"]) {
+    assert.throws(() => buildSnapshot(config, { ...records, emacs: [{ ...emacs(1), title }] },
+      local, [], [], today), /excluded material/);
+    assert.throws(() => buildSnapshot(config, records, local, [patch(1, "open", { title })], [], today), /excluded material/);
+  }
+  assert.throws(() => buildSnapshot(config, { ...records, emacs: [{ ...emacs(1), note: "free text" }] },
+    local, [], [], today), /Emacs record/);
+});
+
+test("repository exclusions are applied before snapshot diagnostics", () => {
+  const url = "https://github.com/Private-Owner/project/pull/1";
+  const excluded = patch(1, "closed", { id: itemKey(url), url, repo: "Private-Owner/project" });
+  const result = buildSnapshot(config, records, local, [excluded], [], today);
+  assert.deepEqual(result.snapshot.items, []);
+  assert.deepEqual(result.unverified, []);
+  assert.deepEqual(result.orphaned, []);
+});
+
+test("public account name is allowed in external titles while other excluded owners fail", () => {
+  const selfMention = patch(1, "open", { title: "add contributor copyright notice" });
+  const result = buildSnapshot(config, records, local, [selfMention], [], today);
+  assert.equal(result.snapshot.items[0].title, "add contributor copyright notice");
+  const leaked = patch(2, "open", { title: "mention private-owner in title" });
+  assert.throws(() => buildSnapshot(config, records, local, [leaked], [], today), /excluded material/);
+});
+
+test("rejects mismatched kind, state and resolution and rejects a non-merged featured item", () => {
+  const original = buildSnapshot(config, records, local, [patch(1, "merged")], [], today).snapshot.items[0];
+  assert.throws(() => validateItem({ ...original, kind: "issue" }), /snapshot item/);
+  assert.throws(() => validateItem({ ...original, state: "closed", resolution: "effectively_merged" }), /snapshot item/);
+  assert.throws(() => buildSnapshot(config, { ...records, emacs: [{ ...emacs(1), state: "merged", kind: "issue" }] },
+    local, [], [], today), /Emacs record/);
+  const open = patch(2, "open");
+  const featured = [{ url: open.url, en: "Patch", ja: "パッチ" }];
+  assert.throws(() => buildSnapshot({ ...config, featured }, records, local, [open], [], today), /featured patch/);
+});
+
+test("consultations require public GitHub issues and reject authored collisions", () => {
+  const record = { url: "https://github.com/Example/project/issues/1", date: "2026-11-20" };
+  const repo = { private: false, full_name: "example/project" };
+  const issue = { html_url: record.url, title: "Issue", state: "open", created_at: "2026-11-19T00:00:00Z" };
+  assert.throws(() => validateConsulted(record, repo, { ...issue, pull_request: {} }), /consulted public issue/);
+  assert.throws(() => validateConsulted(record, { ...repo, private: true }, issue), /consulted public issue/);
+  assert.throws(() => validateConsulted(record, repo, { ...issue, html_url: record.url.replace(/1$/, "2") }), /consulted public issue/);
+  const consulted = validateConsulted(record, repo, issue);
+  assert.equal(consulted.date, record.date);
+  assert.throws(() => buildSnapshot(config, { ...records, consulted: [record] }, local, [consulted], [consulted], today),
+    /unexpected or duplicate/);
+});

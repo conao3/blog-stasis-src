@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const dataFile = new URL("../resources/contributions/data.json", import.meta.url);
 const githubApi = "https://api.github.com";
-const gitlabHosts = new Set(["gitlab.com", "gitlab.gnome.org"]);
+const allowedGitlabHosts = new Set(["gitlab.com", "gitlab.gnome.org"]);
 const pageSize = 100;
 const searchLimit = 1000;
 const attempts = 6;
@@ -45,7 +46,7 @@ async function getJson(url, token) {
     } else {
       await response.body?.cancel();
       if (![403, 429].includes(response.status) || attempt === attempts - 1) {
-        throw new Error(`${url.host}: HTTP ${response.status} for ${url.pathname}`);
+        throw new Error(`${url.host}: HTTP ${response.status}`);
       }
     }
     const wait = Math.max(1000 * 2 ** attempt, retryDelay(response.headers, attempt) || 0);
@@ -77,10 +78,12 @@ async function githubSearch(query, token, qualifier, window) {
     const middle = Math.floor((first + last) / 2);
     const left = { field, first, last: middle, unboundedFirst };
     const right = { field, first: middle + 1, last, unboundedLast };
-    return [
+    const split = [
       ...await githubSearch(query, token, searchQualifier(field, left), left),
       ...await githubSearch(query, token, searchQualifier(field, right), right),
     ];
+    if (split.length !== total) throw new Error("api.github.com: result count changed across search windows");
+    return split;
   }
 
   for (let page = 2; page <= Math.ceil(total / pageSize); page++) {
@@ -94,46 +97,71 @@ async function githubSearch(query, token, qualifier, window) {
   return items;
 }
 
-function contribution(host, state, item) {
+const githubItem = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(pull|issues)\/([1-9]\d*)$/i;
+const gitlabItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/merge_requests\/([1-9]\d*)$/;
+const debbugsItem = /^https:\/\/debbugs\.gnu\.org\/cgi\/bugreport\.cgi\?bug=([1-9]\d*)$/;
+const listsItem = /^https:\/\/lists\.gnu\.org\/archive\/html\/emacs-devel\/\d{4}-(?:0[1-9]|1[0-2])\/msg\d+\.html$/;
+const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40}))$/;
+const emacsCommit = /^https:\/\/github\.com\/emacs-mirror\/emacs\/commit\/[0-9a-f]{40}$/;
+
+export function itemKey(value) {
+  const url = new URL(value);
+  const path = url.pathname.replace(/\/+$/, "");
+  const key = url.origin + path;
+  if (url.username || url.password) throw new Error("Invalid contribution URL");
+  if (githubItem.test(key)) return key.toLowerCase();
+  if (gitlabItem.test(key) || listsItem.test(key)) return key;
+  if (debbugsItem.test(key + url.search)) return key + url.search;
+  throw new Error("Invalid contribution URL");
+}
+
+export const repoItemKey = (repoHost, repo, kind, number) => `${repoHost}/${repo.toLowerCase()}/${kind}#${number}`;
+
+function contribution(host, kind, state, item) {
   const github = host === "github.com";
-  const url = new URL(github ? item.html_url : item.web_url);
-  const pattern = github ? /^\/([^/]+\/[^/]+)\/pull\/(\d+)\/?$/ : /^\/(.+\/[^/]+)\/-\/merge_requests\/(\d+)\/?$/;
-  const match = url.pathname.match(pattern);
-  if (url.origin !== `https://${host}` || url.username || url.password || !match || typeof item.title !== "string") {
+  const url = (github ? item.html_url : item.web_url).replace(/\/+$/, "");
+  const key = itemKey(url);
+  const match = github ? url.match(githubItem) : url.match(gitlabItem);
+  if (!match || (github ? match[2] !== (kind === "patch" ? "pull" : "issues") : match[1] !== host)) {
     throw new Error(`${host}: invalid contribution`);
   }
-  const [, repo, number] = match;
+  const repo = github ? match[1] : match[2];
+  const number = Number(match[3]);
   return {
-    host, repo, number: Number(number), title: item.title,
-    url: `https://${host}/${repo}/${github ? "pull" : "-/merge_requests"}/${Number(number)}`,
-    state, date: null, created_at: item.created_at,
-    merged_at: state === "open" ? null : github ? item.pull_request?.merged_at : item.merged_at,
+    id: key, kind, source: github ? "github" : "gitlab", host, repo_host: host, repo, number,
+    ref: `${github ? "#" : "!"}${number}`, title: item.title, url, state,
+    created_at: item.created_at, merged_at: (github ? item.pull_request?.merged_at : item.merged_at) ?? null,
+    closed_at: item.closed_at ?? null,
     avatar: github ? `https://github.com/${repo.split("/")[0]}.png?size=80` : null,
+    resolution: kind === "issue" && state === "closed" && ["completed", "not_planned"].includes(item.state_reason)
+      ? item.state_reason : null,
   };
 }
 
-async function githubContributions(username, token, year) {
-  const qualifiers = `is:pr is:public author:${username} -user:${username}`;
-  const mergedQuery = `${qualifiers} is:merged`;
-  const firstSearchDate = seconds("1970-01-01");
-  const merged = await githubSearch(mergedQuery, token, "merged:<2018-01-01", {
-    field: "merged", first: firstSearchDate, last: endOfDay("2017-12-31"), unboundedFirst: true,
-  });
-  for (let start = 2018; start <= year; start++) {
-    merged.push(...await githubSearch(mergedQuery, token, `merged:${start}-01-01..${start}-12-31`, {
-      field: "merged", first: seconds(`${start}-01-01`), last: endOfDay(`${start}-12-31`),
-    }));
+export async function githubContributions(username, token, year) {
+  const qualifiers = `is:public author:${username} -user:${username}`;
+  const first = seconds("1970-01-01");
+  const last = endOfDay(`${year}-12-31`);
+  const result = [];
+  for (const [kind, state, filter, field] of [
+    ["patch", "merged", "is:pr is:merged", "merged"],
+    ["patch", "closed", "is:pr is:closed is:unmerged", "closed"],
+    ["issue", "closed", "is:issue is:closed", "closed"],
+    ["patch", "open", "is:pr is:open", "created"],
+    ["issue", "open", "is:issue is:open", "created"],
+  ]) {
+    const items = await githubSearch(`${qualifiers} ${filter}`, token, null, {
+      field, first, last, unboundedFirst: true, unboundedLast: true,
+    });
+    if (new Set(items.map((item) => itemKey(item.html_url))).size !== items.length) {
+      throw new Error("api.github.com: duplicate search results");
+    }
+    result.push(...items.map((item) => contribution("github.com", kind, state, item)));
   }
-  const open = await githubSearch(`${qualifiers} is:open`, token, null, {
-    field: "created", first: firstSearchDate, last: endOfDay(`${year}-12-31`), unboundedFirst: true, unboundedLast: true,
-  });
-  return [
-    ...merged.map((item) => contribution("github.com", "merged", item)),
-    ...open.map((item) => contribution("github.com", "open", item)),
-  ];
+  return result;
 }
 
-async function gitlabContributions(host, username) {
+export async function gitlabContributions(host, username) {
   const result = [];
   const seen = new Set();
   let page = 1;
@@ -146,8 +174,8 @@ async function gitlabContributions(host, username) {
     for (const item of data) {
       if (!Number.isInteger(item.id) || seen.has(item.id)) throw new Error(`${host}: invalid pagination`);
       seen.add(item.id);
-      if (item.state === "merged" || item.state === "opened") {
-        result.push(contribution(host, item.state === "opened" ? "open" : "merged", item));
+      if (["merged", "opened", "closed"].includes(item.state)) {
+        result.push(contribution(host, "patch", item.state === "opened" ? "open" : item.state, item));
       }
     }
     const next = headers.get("x-next-page");
@@ -157,95 +185,366 @@ async function gitlabContributions(host, username) {
   return result;
 }
 
-function urlKey(value) {
-  const url = new URL(value);
-  const key = `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
-  return url.hostname === "github.com" ? key.toLowerCase() : key;
+const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
+const repoName = /^[\w.-]+\/[\w.-]+$/;
+const resolutions = ["effectively_merged", "resolved_elsewhere", "consolidated", "self_closed", "not_adopted"];
+const matrix = {
+  "patch:merged": [null, "effectively_merged"],
+  "patch:open": [null],
+  "patch:closed": [...resolutions.slice(1), "unverified"],
+  "issue:open": [null],
+  "issue:closed": [null, "completed", "not_planned", "closed"],
+};
+
+function requireValid(condition, label) {
+  if (!condition) throw new Error(`Invalid contributions ${label}`);
 }
 
-function exclusionSet(config, local, field, normalize) {
-  return new Set([config, local].flatMap((source) => {
+function schema(value, required, optional, label) {
+  requireValid(object(value) && required.every((key) => Object.hasOwn(value, key)) &&
+    Object.keys(value).every((key) => required.includes(key) || optional.includes(key)), label);
+}
+
+export function validDate(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+}
+
+function utcDate(value) {
+  requireValid(typeof value === "string" && validDate(value.slice(0, 10)) &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value)), "timestamp");
+  return new Date(value).toISOString().slice(0, 10);
+}
+
+export function readExclusions(values, env) {
+  const path = values["exclude-file"] ?? env.CONTRIBUTIONS_EXCLUDE_FILE;
+  if (values["no-exclude-file"] && !Object.hasOwn(values, "exclude-file")) return {};
+  requireValid(path && !values["no-exclude-file"], "exclusion options (supply --exclude-file or --no-exclude-file)");
+  try {
+    const exclusions = readJson(path);
+    schema(exclusions, [], ["excludeOwners", "excludeUrls"], "exclusion file");
+    exclusionSet(exclusions);
+    return exclusions;
+  } catch {
+    throw new Error("Invalid contributions exclusion file");
+  }
+}
+
+function exclusionSet(...sources) {
+  const collect = (field, normalize) => new Set(sources.flatMap((source) => {
     const values = Object.hasOwn(source, field) ? source[field] : [];
-    if (!Array.isArray(values) || values.some((value) => typeof value !== "string" || !value.trim())) {
-      throw new Error(`Invalid ${field} in contributions exclusions`);
-    }
-    return values.map(normalize);
+    requireValid(Array.isArray(values) && values.every(nonempty), field);
+    return values.map((value) => normalize(value.trim()));
   }));
+  return {
+    owners: collect("excludeOwners", (owner) => {
+      requireValid(/^[\w.-]+(?:\/[\w.-]+)*$/.test(owner), "excludeOwners");
+      return owner.toLowerCase();
+    }),
+    urls: collect("excludeUrls", itemKey),
+  };
 }
 
-function repositoryCounts(items) {
-  const counts = new Map();
-  for (const { host, repo } of items) {
-    const key = `${host}/${repo}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return counts;
+function excludes({ owners, urls }, url, repo) {
+  if (url && urls.has(itemKey(url))) return true;
+  const namespace = repo?.toLowerCase().split("/").slice(0, -1) ?? [];
+  return namespace.some((_, index) => owners.has(namespace.slice(0, index + 1).join("/")));
 }
 
-async function main() {
-  const { values } = parseArgs({ options: { "exclude-file": { type: "string" } } });
-  const config = readJson(new URL("../resources/contributions/config.json", import.meta.url));
-  const excludeFile = values["exclude-file"] ?? process.env.CONTRIBUTIONS_EXCLUDE_FILE;
-  const local = excludeFile ? readJson(excludeFile) : {};
-  if (!local || typeof local !== "object" || Array.isArray(local)) throw new Error("Invalid contributions exclusion file");
-  const excludeOwners = exclusionSet(config, local, "excludeOwners", (value) => value.trim().toLowerCase());
-  const excludeUrls = exclusionSet(config, local, "excludeUrls", (value) => urlKey(value.trim()));
-  const { username } = config;
-  if (!/^[\w-]+$/.test(username) || !config.gitlabHosts.every((host) => gitlabHosts.has(host))) {
-    throw new Error("Invalid contributions account or GitLab host");
-  }
-  excludeOwners.add(username.toLowerCase());
-
-  let previous = [];
-  try {
-    previous = readJson(dataFile).items;
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-
-  const token = process.env.GITHUB_TOKEN?.trim()
-    || execFileSync("gh", ["auth", "token", "--hostname", "github.com"], { encoding: "utf8" }).trim();
-  const updated_at = new Date().toISOString().slice(0, 10);
-  const [github, ...gitlab] = await Promise.all([
-    githubContributions(username, token, Number(updated_at.slice(0, 4))),
-    ...config.gitlabHosts.map((host) => gitlabContributions(host, username)),
-  ]);
-  const githubByUrl = new Map(github.map((item) => [urlKey(item.url), item]));
-  const byUrl = new Map();
-  for (const item of github.concat(...gitlab)) {
-    const key = urlKey(item.url);
-    const namespace = item.repo.toLowerCase().split("/").slice(0, -1);
-    if (excludeUrls.has(key) || namespace.some((_, index) => excludeOwners.has(namespace.slice(0, index + 1).join("/")))) continue;
-    if (item.host !== "github.com" && item.state === "merged" && !item.merged_at) {
-      const original = githubByUrl.get(urlKey(`https://github.com/${item.repo}/pull/${item.number}`));
-      if (original?.title === item.title && Date.parse(original.created_at) === Date.parse(item.created_at)) continue;
+function assertPublic(value, owners) {
+  const forbidden = ["mail.google.com", ".claude-dev/", ...owners];
+  function visit(value) {
+    if (typeof value === "string") {
+      const folded = value.toLowerCase();
+      requireValid(!forbidden.some((pattern) => folded.includes(pattern)), "public text (contains excluded material)");
+    } else if (Array.isArray(value)) {
+      value.forEach(visit);
+    } else if (object(value)) {
+      for (const [key, entry] of Object.entries(value)) {
+        visit(key);
+        visit(entry);
+      }
     }
-    const date = Date.parse(item.state === "merged" ? item.merged_at : item.created_at);
-    if (!Number.isFinite(date)) throw new Error(`${item.host}: missing ${item.state === "merged" ? "merge" : "creation"} timestamp for ${item.url}`);
-    item.date = new Date(date).toISOString().slice(0, 10);
-    if (byUrl.get(key)?.state !== "merged") byUrl.set(key, item);
   }
-  const items = [...byUrl.values()].sort((a, b) =>
-    compare(b.date, a.date) || compare(b.state, a.state) || compare(a.repo, b.repo) ||
-    b.number - a.number || compare(a.url, b.url));
+  visit(value);
+}
 
-  const oldRepos = repositoryCounts(previous);
-  const repos = repositoryCounts(items);
-  const newRepos = [...repos.keys()].filter((repo) => !oldRepos.has(repo)).sort(compare);
-  console.log(`Contributions: ${previous.length} → ${items.length}. Repositories: ${oldRepos.size} → ${repos.size}.`);
-  console.log(`New repositories: ${newRepos.length}`);
-  for (const repo of newRepos) console.log(`  + ${repo} (${repos.get(repo)})`);
+function validateRecords(records) {
+  schema(records, ["emacs", "consulted", "historical", "judgments"], [], "records");
+  for (const field of ["emacs", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
+  requireValid(object(records.judgments), "judgments");
 
-  const temporary = new URL(`data.json.${process.pid}.tmp`, dataFile);
-  try {
-    writeFileSync(temporary, `${JSON.stringify({ updated_at, items }, null, 2)}\n`, { flag: "wx" });
-    renameSync(temporary, dataFile);
-  } finally {
-    rmSync(temporary, { force: true });
+  const keys = new Set();
+  function unique(key) {
+    requireValid(!keys.has(key), "records (duplicate key)");
+    keys.add(key);
+  }
+
+  for (const row of records.emacs) {
+    schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
+      ["commit_url", "resolution"], "Emacs record");
+    const bug = debbugsItem.exec(row.url);
+    requireValid((row.host === "debbugs.gnu.org" && bug && row.ref === `bug#${bug[1]}` ||
+      row.host === "lists.gnu.org" && listsItem.test(row.url) && row.ref === "emacs-devel") &&
+      typeof row.repo === "string" && repoName.test(row.repo) && nonempty(row.title) &&
+      validDate(row.date) && Boolean(matrix[`${row.kind}:${row.state}`]?.includes(row.resolution ?? null)),
+    "Emacs record");
+    const hasCommit = Object.hasOwn(row, "commit_url");
+    const hasResolution = Object.hasOwn(row, "resolution");
+    if (row.state === "merged") {
+      requireValid(hasCommit && emacsCommit.test(row.commit_url) && !hasResolution && row.confirmed === true, "merged Emacs patch");
+    } else if (row.state === "open") {
+      requireValid(!hasCommit && !hasResolution && row.confirmed === false, "open Emacs record");
+    } else {
+      requireValid(!hasCommit && row.confirmed === true &&
+        row.resolution === (row.kind === "patch" ? "not_adopted" : "closed"), "closed Emacs record");
+    }
+    unique(itemKey(row.url));
+  }
+  for (const row of records.consulted) {
+    schema(row, ["url", "date"], ["comment_url"], "consulted record");
+    requireValid(typeof row.url === "string" && githubItem.exec(row.url)?.[2] === "issues" && validDate(row.date), "consulted issue");
+    const key = itemKey(row.url);
+    if (Object.hasOwn(row, "comment_url")) {
+      const comment = typeof row.comment_url === "string" &&
+        /^(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*)#issuecomment-[1-9]\d*$/.exec(row.comment_url);
+      requireValid(comment && itemKey(comment[1]) === key, "consulted comment URL");
+    }
+    unique(key);
+  }
+  for (const row of records.historical) {
+    schema(row, ["id", "kind", "host", "repo_host", "repo", "number", "title", "state", "date", "unavailable"], [], "historical record");
+    requireValid(row.kind === "patch" && row.host === "github.com" && row.repo_host === row.host &&
+      typeof row.repo === "string" && repoName.test(row.repo) && Number.isSafeInteger(row.number) && row.number > 0 &&
+      row.id === `historical:github.com/${row.repo}#${row.number}` && nonempty(row.title) &&
+      row.state === "merged" && validDate(row.date) && row.unavailable === true, "historical record");
+    unique(repoItemKey(row.repo_host, row.repo, row.kind, row.number));
+  }
+  for (const [key, row] of Object.entries(records.judgments)) {
+    schema(row, ["confirmed", "closed_at", "resolution"], ["evidence_url", "evidence_label"], "judgment");
+    requireValid(itemKey(key) === key && (githubItem.exec(key)?.[2] === "pull" || gitlabItem.test(key)) &&
+      row.confirmed === true && validDate(row.closed_at) && resolutions.includes(row.resolution), "judgment");
+    requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
+      (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
+        evidence.test(row.evidence_url) && nonempty(row.evidence_label))), "judgment evidence");
+    unique(key);
   }
 }
 
-main().catch((error) => {
-  console.error(`Could not update contributions: ${error.message}`);
-  process.exitCode = 1;
-});
+export function validateConsulted(record, repo, issue) {
+  const expectedRepo = githubItem.exec(record.url)?.[1];
+  requireValid(expectedRepo && repo?.private === false &&
+    typeof repo.full_name === "string" && repo.full_name.toLowerCase() === expectedRepo.toLowerCase() &&
+    issue && !issue.pull_request && ["open", "closed"].includes(issue.state) &&
+    typeof issue.html_url === "string" && itemKey(issue.html_url) === itemKey(record.url), "consulted public issue");
+  return { ...contribution("github.com", "issue", issue.state, issue), consulted: true,
+    comment_url: record.comment_url, date: issue.state === "open" ? record.date : utcDate(issue.closed_at) };
+}
+
+async function fetchConsulted(record, token) {
+  const [, repo, , number] = githubItem.exec(record.url);
+  const endpoint = `${githubApi}/repos/${repo}`;
+  const { data: repository } = await getJson(new URL(endpoint), token);
+  const { data: issue } = await getJson(new URL(`${endpoint}/issues/${number}`), token);
+  return validateConsulted(record, repository, issue);
+}
+
+function prepare(config, records, local) {
+  const { username, gitlabHosts, featured } = config;
+  requireValid(typeof username === "string" && /^[\w-]+$/.test(username) && Array.isArray(gitlabHosts) &&
+    new Set(gitlabHosts).size === gitlabHosts.length && gitlabHosts.every((host) => allowedGitlabHosts.has(host)) &&
+    Array.isArray(featured), "config");
+  const exclusions = exclusionSet(config, local, { excludeOwners: [username] });
+  const textForbiddenOwners = new Set([...exclusions.owners].filter((owner) => owner !== username.toLowerCase()));
+  validateRecords(records);
+  assertPublic(records, textForbiddenOwners);
+  assertPublic(featured, textForbiddenOwners);
+  return { exclusions, textForbiddenOwners };
+}
+
+const stateRank = { merged: 3, closed: 2, open: 1 };
+
+export function validateItem(item) {
+  requireValid(Boolean(matrix[`${item.kind}:${item.state}`]?.includes(item.resolution)) &&
+    validDate(item.date) && nonempty(item.id) && nonempty(item.repo) && nonempty(item.ref) &&
+    nonempty(item.title) && typeof item.confirmed === "boolean" &&
+    (item.number === null || Number.isSafeInteger(item.number) && item.number > 0), "snapshot item");
+  const { source, host, repo_host: repoHost, url, unavailable, avatar } = item;
+  requireValid(unavailable ? source === "github" && host === "github.com" && repoHost === host &&
+    item.kind === "patch" && item.state === "merged" && item.confirmed && url === null && avatar === null
+    : itemKey(url) === item.id && new URL(url).hostname === host && (
+      source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
+      source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
+      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null
+    ), "snapshot source");
+}
+
+export function buildSnapshot(config, records, local, fetched, consulted, updated_at) {
+  requireValid(validDate(updated_at), "updated date");
+  const { exclusions, textForbiddenOwners } = prepare(config, records, local);
+  const byUrl = new Map();
+  const fetchedStates = new Set();
+  for (const item of fetched) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const key = itemKey(item.url);
+    const identity = `${key} ${item.state}`;
+    requireValid(!fetchedStates.has(identity), "snapshot (duplicate contribution)");
+    fetchedStates.add(identity);
+    const previous = byUrl.get(key);
+    if (!previous || stateRank[item.state] > stateRank[previous.state]) byUrl.set(key, item);
+  }
+  for (const [key, item] of byUrl) {
+    if (item.source !== "gitlab" || item.state !== "merged" || item.merged_at) continue;
+    const original = byUrl.get(itemKey(`https://github.com/${item.repo}/pull/${item.number}`));
+    if (original?.state === "merged" && original.title === item.title &&
+        Date.parse(original.created_at) === Date.parse(item.created_at)) byUrl.delete(key);
+  }
+  const activeJudgments = new Set();
+  const unverified = [];
+  const changedClosures = [];
+  const items = [];
+  for (const [key, item] of byUrl) {
+    const dated = { ...item };
+    if (item.state === "closed" && item.kind === "patch") {
+      dated.date = utcDate(item.closed_at);
+      const judgment = records.judgments[key];
+      if (judgment) activeJudgments.add(key);
+      if (judgment?.closed_at === dated.date) {
+        Object.assign(dated, judgment, { closed_at: item.closed_at });
+        if (judgment.resolution === "effectively_merged") dated.state = "merged";
+      } else {
+        dated.resolution = "unverified";
+        dated.confirmed = false;
+        unverified.push(key);
+        if (judgment) changedClosures.push(key);
+      }
+    } else {
+      dated.date = utcDate(item.state === "merged" ? item.merged_at :
+        item.state === "closed" ? item.closed_at : item.created_at);
+    }
+    items.push(dated);
+  }
+
+  const allowedConsultations = new Set(records.consulted
+    .filter(({ url }) => !excludes(exclusions, url, githubItem.exec(url)[1])).map(({ url }) => itemKey(url)));
+  for (const item of consulted) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const key = itemKey(item.url);
+    requireValid(allowedConsultations.delete(key) && !byUrl.has(key) && item.kind === "issue" &&
+      item.source === "github" && item.consulted === true, "consulted issue (unexpected or duplicate)");
+    items.push(item);
+  }
+  requireValid(allowedConsultations.size === 0, "consulted issue (missing live result)");
+
+  for (const item of records.emacs) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const number = debbugsItem.exec(item.url)?.[1];
+    items.push({ ...item, id: itemKey(item.url), source: "emacs", repo_host: "github.com",
+      number: number ? Number(number) : null });
+  }
+  const identities = new Set(items.filter(({ number }) => number !== null).map(
+    ({ repo_host, repo, kind, number }) => repoItemKey(repo_host, repo, kind, number)));
+  for (const row of records.historical) {
+    if (excludes(exclusions, `https://github.com/${row.repo}/pull/${row.number}`, row.repo)) continue;
+    requireValid(!identities.has(repoItemKey(row.repo_host, row.repo, row.kind, row.number)), "historical record (duplicate live patch)");
+    items.push({ ...row, source: "github", ref: `#${row.number}`, confirmed: true });
+  }
+
+  const ordered = items.map(({
+    id, kind, source, host, repo_host, repo, number, ref, title, url = null, state, date,
+    created_at = null, merged_at = null, closed_at = null, avatar = null, resolution = null,
+    confirmed = state !== "open", commit_url = null, evidence_url = null, evidence_label = null,
+    comment_url = null, consulted = false, unavailable = false,
+  }) => ({
+    id, kind, source, host, repo_host, repo, number, ref, title, url, state, date,
+    created_at, merged_at, closed_at, avatar, resolution, confirmed, commit_url, evidence_url,
+    evidence_label, comment_url, consulted, unavailable,
+  })).sort((a, b) => compare(b.date, a.date) || compare(b.state, a.state) ||
+    compare(a.repo, b.repo) || b.number - a.number || compare(a.id, b.id));
+
+  const seen = new Set();
+  const byKey = new Map();
+  for (const item of ordered) {
+    validateItem(item);
+    requireValid(!seen.has(item.id), "snapshot (duplicate id)");
+    seen.add(item.id);
+    if (item.url) byKey.set(itemKey(item.url), item);
+  }
+  const featured = new Set();
+  for (const entry of config.featured) {
+    schema(entry, ["url", "en", "ja"], [], "featured entry");
+    const key = itemKey(entry.url);
+    const item = byKey.get(key);
+    requireValid(!featured.has(key) && item?.kind === "patch" && item.state === "merged" &&
+      nonempty(entry.en) && nonempty(entry.ja), "featured patch");
+    featured.add(key);
+  }
+  const snapshot = { updated_at, items: ordered };
+  assertPublic(snapshot, textForbiddenOwners);
+  const orphaned = Object.keys(records.judgments).filter((key) =>
+    !activeJudgments.has(key) && !excludes(exclusions, key, githubItem.exec(key)?.[1] ?? gitlabItem.exec(key)?.[2]));
+  return { snapshot, unverified: unverified.sort(compare), changedClosures: changedClosures.sort(compare),
+    orphaned: orphaned.sort(compare) };
+}
+
+export async function main(args = process.argv.slice(2), env = process.env, output = dataFile) {
+  const { values } = parseArgs({ args, options: {
+    "exclude-file": { type: "string" }, "no-exclude-file": { type: "boolean" }, "updated-at": { type: "string" },
+  } });
+  const local = readExclusions(values, env);
+  const updatedAt = values["updated-at"] ?? new Date().toISOString().slice(0, 10);
+  requireValid(validDate(updatedAt), "updated date");
+  const config = readJson(new URL("../resources/contributions/config.json", import.meta.url));
+  const records = readJson(new URL("../resources/contributions/records.json", import.meta.url));
+  const { exclusions } = prepare(config, records, local);
+  const token = env.GITHUB_TOKEN?.trim() ||
+    execFileSync("gh", ["auth", "token", "--hostname", "github.com"], { encoding: "utf8" }).trim();
+
+  const [github, ...gitlab] = await Promise.all([
+    githubContributions(config.username, token, Math.max(Number(updatedAt.slice(0, 4)), new Date().getUTCFullYear())),
+    ...config.gitlabHosts.map((host) => gitlabContributions(host, config.username)),
+  ]);
+  const consulted = [];
+  for (const row of records.consulted) {
+    if (!excludes(exclusions, row.url, githubItem.exec(row.url)[1])) consulted.push(await fetchConsulted(row, token));
+  }
+  const { snapshot, unverified, changedClosures, orphaned } =
+    buildSnapshot(config, records, local, github.concat(...gitlab), consulted, updatedAt);
+
+  const dryRun = values["no-exclude-file"];
+  if (!dryRun) {
+    const temporary = new URL(`data.json.${process.pid}.tmp`, output);
+    const fd = openSync(temporary, "wx");
+    try {
+      try {
+        writeFileSync(fd, `${JSON.stringify(snapshot, null, 2)}\n`);
+      } finally {
+        closeSync(fd);
+      }
+      renameSync(temporary, output);
+    } finally {
+      rmSync(temporary, { force: true });
+    }
+  }
+
+  const repos = new Set(snapshot.items.map(({ repo_host, repo }) => `${repo_host}/${repo.toLowerCase()}`));
+  console.log(`Contributions: ${snapshot.items.length}. Repositories: ${repos.size}.`);
+  for (const [label, keys] of [
+    ["Unverified closed patches", unverified],
+    ["Unverified closed patches (closure date changed)", changedClosures],
+    ["Orphaned judgments", orphaned],
+  ]) {
+    console.log(`${label}: ${keys.length}`);
+    if (!dryRun) for (const key of keys) console.log(`  ${key}`);
+  }
+  if (dryRun) console.log("Dry run: snapshot unchanged.");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(`Could not update contributions: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

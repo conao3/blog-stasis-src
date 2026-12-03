@@ -114,8 +114,7 @@ body > header nav .feed-link svg {
 
 .post-lang,
 .draft-label,
-.contributions-year-count,
-.contribution-host {
+.contributions-year-count {
     background-color: var(--gray-200);
     border: 2px solid transparent;
     border-radius: var(--corner-radius-300);
@@ -140,7 +139,7 @@ body > header nav .feed-link svg {
     margin-left: var(--spacing-100);
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-state) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) {
     align-items: center;
     background-color: var(--gray-100);
     border-radius: var(--corner-radius-large-default);
@@ -157,7 +156,7 @@ body > header nav .feed-link svg {
     margin: 0 0 var(--spacing-200) auto;
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-state) > :is(a, button, [aria-current]) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]) {
     align-items: center;
     background-color: transparent;
     border: 2px solid transparent;
@@ -173,18 +172,18 @@ body > header nav .feed-link svg {
     text-decoration: none;
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-state) > :is(a, button):hover {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button):hover {
     color: var(--gray-900);
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-state) > :is([aria-current], [aria-pressed="true"]) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is([aria-current], [aria-pressed="true"]) {
     background-color: var(--gray-25);
     border-color: var(--gray-900);
     color: var(--gray-900);
     font-weight: 600;
 }
 
-:is(.lang-filter, .contributions-state) > button {
+:is(.lang-filter, .contributions-kind, .contributions-state) > button {
     cursor: pointer;
 }
 
@@ -1384,6 +1383,11 @@ pre code {
     gap: var(--spacing-100);
 }
 
+.contributions-kind,
+.contributions-state {
+    flex-wrap: wrap;
+}
+
 .contributions-year-wrap {
     position: relative;
 }
@@ -1460,7 +1464,7 @@ pre code {
 }
 
 #contributions-search::placeholder {
-    color: var(--gray-600);
+    color: var(--gray-700);
 }
 
 .contributions-empty button {
@@ -1570,7 +1574,7 @@ pre code {
     text-decoration: underline;
 }
 
-.contribution-title a {
+.contribution-title > :is(a, span) {
     color: var(--gray-900);
     min-width: 0;
     overflow-wrap: anywhere;
@@ -1587,6 +1591,10 @@ pre code {
     fill: var(--green-1000);
 }
 
+.contribution-item[data-state="closed"] .contribution-title svg {
+    fill: var(--gray-700);
+}
+
 .contribution-repo {
     align-items: baseline;
     display: flex;
@@ -1595,26 +1603,50 @@ pre code {
     gap: var(--spacing-75) var(--spacing-100);
 }
 
-.contribution-repo a {
+.contribution-repo-name {
     color: var(--gray-700);
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
 .contribution-owner {
-    color: var(--gray-600);
+    color: var(--gray-700);
 }
 
 .contribution-repo-slash {
-    color: var(--gray-500);
+    color: var(--gray-700);
 }
 
-.contribution-host {
+.contribution-badge {
+    background-color: var(--gray-200);
+    border: 1px solid var(--gray-400);
+    border-radius: var(--corner-radius-300);
+    color: var(--gray-800);
+    font-size: var(--body-size-xs);
     max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0 var(--spacing-75);
+}
+
+.contribution-badge.purple {
+    background-color: var(--purple-200);
+    border-color: var(--purple-400);
+    color: var(--purple-1100);
+}
+
+.contribution-badge.blue {
+    background-color: var(--blue-200);
+    border-color: var(--blue-400);
+    color: var(--blue-1100);
+}
+
+.contribution-item .contribution-proof {
+    color: var(--blue-1000);
     overflow-wrap: anywhere;
 }
 
 .contribution-meta {
+    color: var(--gray-700);
     display: grid;
     flex-shrink: 0;
     font-size: var(--body-size-s);
@@ -1665,7 +1697,7 @@ pre code {
     .post-tags a,
     .tag-list a,
     .post-lang,
-    :is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-state) > :is(a, button, [aria-current]),
+    :is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]),
     #contributions-year,
     .contributions-search-wrap,
     .post-list li,

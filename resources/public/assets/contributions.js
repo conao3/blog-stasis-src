@@ -1,6 +1,7 @@
 const contributions = document.querySelector("[data-contributions]");
 const controls = contributions.querySelector(".contributions-controls");
-const buttons = [...controls.querySelectorAll("button[data-state]")];
+const kindButtons = [...controls.querySelectorAll(".contributions-kind button[data-kind]")];
+const stateButtons = [...controls.querySelectorAll(".contributions-state button[data-state]")];
 const yearSelect = controls.querySelector("#contributions-year");
 const search = controls.querySelector("#contributions-search");
 const count = contributions.querySelector(".contributions-result-count");
@@ -12,20 +13,35 @@ const years = [...contributions.querySelectorAll(".contributions-year")].map((se
   count: section.querySelector(".contributions-year-count"),
   rows: [...section.querySelectorAll(".contribution-item")].map((element) => ({
     element,
+    kind: element.dataset.kind,
     state: element.dataset.state,
     search: element.dataset.search.toLowerCase(),
   })),
 }));
 const total = years.reduce((sum, { rows }) => sum + rows.length, 0);
-const states = buttons.map((button) => button.dataset.state);
+const kinds = new Set(kindButtons.map((button) => button.dataset.kind));
+const states = new Set(stateButtons.map((button) => button.dataset.state));
+const availableYears = new Set(years.map(({ year }) => year));
+const defaults = { kind: "all", state: "all", year: "", q: "" };
+let filters = defaults;
 
-const apply = (state, year, query) => {
-  const term = query.trim().toLowerCase();
+function validate({ kind, state, year, q }) {
+  return {
+    kind: kinds.has(kind) ? kind : defaults.kind,
+    state: states.has(state) ? state : defaults.state,
+    year: availableYears.has(year) ? year : defaults.year,
+    q: typeof q === "string" ? q.trim() : defaults.q,
+  };
+}
+
+function apply({ kind, state, year, q }) {
+  const term = q.toLowerCase();
   let visible = 0;
   for (const group of years) {
     let matches = 0;
     for (const row of group.rows) {
       row.element.hidden = Boolean((year && group.year !== year) ||
+        (kind !== "all" && row.kind !== kind) ||
         (state !== "all" && row.state !== state) || !row.search.includes(term));
       if (!row.element.hidden) matches += 1;
     }
@@ -33,44 +49,48 @@ const apply = (state, year, query) => {
     group.count.textContent = matches;
     visible += matches;
   }
-  for (const button of buttons) {
+  for (const button of kindButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+  }
+  for (const button of stateButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.state === state));
   }
   count.textContent = count.dataset.countTemplate.replace("{count}", visible).replace("{total}", total);
   empty.hidden = visible !== 0;
-};
+}
 
-const restore = () => {
+function restore() {
   const params = new URLSearchParams(location.search);
-  const state = states.includes(params.get("state")) ? params.get("state") : "all";
-  yearSelect.value = years.some(({ year }) => year === params.get("year")) ? params.get("year") : "";
-  search.value = params.get("q") ?? "";
-  apply(state, yearSelect.value, search.value);
-};
+  filters = validate(Object.fromEntries(Object.keys(defaults).map((key) => [key, params.get(key)])));
+  yearSelect.value = filters.year;
+  search.value = filters.q;
+  apply(filters);
+}
 
-const update = (state) => {
+function update(changes) {
+  filters = validate({ ...filters, ...changes });
   const url = new URL(location.href);
-  const entries = { state: state === "all" ? "" : state, year: yearSelect.value, q: search.value.trim() };
-  for (const [key, value] of Object.entries(entries)) {
-    if (value) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== defaults[key]) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
   history.replaceState(history.state, "", url);
-  apply(state, entries.year, entries.q);
-};
-
-const updateCurrentState = () => update(controls.querySelector('[aria-pressed="true"]').dataset.state);
-
-for (const button of buttons) {
-  button.addEventListener("click", () => update(button.dataset.state));
+  apply(filters);
 }
-yearSelect.addEventListener("change", updateCurrentState);
-search.addEventListener("input", updateCurrentState);
+
+for (const button of kindButtons) {
+  button.addEventListener("click", () => update({ kind: button.dataset.kind }));
+}
+for (const button of stateButtons) {
+  button.addEventListener("click", () => update({ state: button.dataset.state }));
+}
+yearSelect.addEventListener("change", () => update({ year: yearSelect.value }));
+search.addEventListener("input", () => update({ q: search.value }));
 reset.addEventListener("click", () => {
-  yearSelect.value = "";
-  search.value = "";
-  buttons[0].focus();
-  update("all");
+  yearSelect.value = defaults.year;
+  search.value = defaults.q;
+  update(defaults);
+  kindButtons[0].focus();
 });
 addEventListener("popstate", restore);
 
