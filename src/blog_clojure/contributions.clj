@@ -92,7 +92,7 @@
       (for [{:keys [url repo ref summary]} featured]
         [:li [:a {:href url} (str repo ref)] ": " (summary lang)])]
      [:p [:a {:href (urls lang)}
-          (label (format "すべてのコントリビューションを見る (採用 %d 件・オープン %d 件・Issue %d 件・Emacs ML %d 件) →"
+          (label (format "すべてのコントリビューションを見る (採用 %d 件、オープン %d 件、Issue %d 件、Emacs ML %d 件) →"
                          merged-count open-count issue-count ml-count)
                  (format "View all contributions (%d adopted, %d open, %d issues, %d Emacs ML) →"
                          merged-count open-count issue-count ml-count))]]]))

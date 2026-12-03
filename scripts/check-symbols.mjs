@@ -7,6 +7,7 @@ const targets = [
   "scripts",
   "bin",
   "resources/public/assets",
+  "resources/oss-map/source.json",
   "resources/contributions/config.json",
   "resources/contributions/records.json",
   "README.md",
@@ -15,6 +16,7 @@ const targets = [
 const textExtensions = new Set([".clj", ".cljs", ".css", ".html", ".js", ".json", ".md", ".mjs", ".sh", ".svg", ".txt", ".xml"])
 const forbidden = [
   { char: "\u00b7", code: "U+00B7" },
+  { char: "\u30fb", code: "U+30FB" },
   { char: "\u2014", code: "U+2014" },
 ]
 

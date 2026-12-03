@@ -406,10 +406,10 @@
 (defn llms-txt
   [posts]
   (str "# " blog-name "\n\n"
-       "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure・Rust・Python・TypeScript での開発の記録を日本語で書いている。\n\n"
+       "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure、Rust、Python、TypeScript での開発の記録を日本語で書いている。\n\n"
        "## When to use\n\n"
-       "- conao3 が作った OSS (leaf.el、ox-zenn、lean-clj、lean-rs、lean-py、awsr、plamo-tr-local など) の使い方・設計・作った理由を調べるとき。\n"
-       "- Emacs の設定と Emacs Lisp、Lean 4 での証明と他の言語からの呼び出し、Rust・Python・Clojure のツール作りについて、日本語の実例を探すとき。\n"
+       "- conao3 が作った OSS (leaf.el、ox-zenn、lean-clj、lean-rs、lean-py、awsr、plamo-tr-local など) の使い方、設計、作った理由を調べるとき。\n"
+       "- Emacs の設定と Emacs Lisp、Lean 4 での証明と他の言語からの呼び出し、Rust、Python、Clojure のツール作りについて、日本語の実例を探すとき。\n"
        "- conao3 の経歴や活動を確かめるとき (Portfolio のページ)。\n\n"
        "## How to read\n\n"
        "- 記事の URL に `Accept: text/markdown` を付けて GET すると Markdown が返る。末尾に `.md` を付けた URL でも同じ Markdown を取れる。\n"
@@ -489,7 +489,7 @@
                 [:button {:type "button" :hidden true} "コピー"]]
                [:p [:a {:href "/feed.xml"} "feed.xml を開く"]]
                [:h2 "feed.xml の冒頭"]
-               [:p "新しい順に記事のタイトル・URL・日時・要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
+               [:p "新しい順に記事のタイトル、URL、日時、要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
                (hiccup/raw (highlight "xml" head))]])}))
 
 

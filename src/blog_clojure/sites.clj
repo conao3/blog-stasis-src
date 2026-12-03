@@ -23,7 +23,7 @@
    {:name "ritsulint"
     :host "ritsulint.conao3.com"
     :lang "ja"
-    :text "日本の法令の linter。e-Gov 法令検索の法令 XML を読み、読替えの引用・位置で指す参照・番号・目次が条文と合わない箇所を一覧にします。"
+    :text "日本の法令の linter。e-Gov 法令検索の法令 XML を読み、読替えの引用、位置で指す参照、番号、目次が条文と合わない箇所を一覧にします。"
     :source "https://github.com/conao3/rust-ritsulint"}
    {:name "deva"
     :host "deva.conao3.com"
