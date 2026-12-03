@@ -22,8 +22,8 @@ The English and Japanese contribution pages list public GitHub pull requests and
 | Redirects | Open `/contributions` or `/contributions/` | Both paths return a 301 to `/en/contributions/` |
 | Filters | Choose a kind and state, change the year, or search by repository, reference, or title | Matching rows and counts update. The URL stores active filters and retains unrelated parameters |
 | Restore | Reload a filtered URL or go back or forward | Controls and rows reflect the URL. Invalid kinds, states, and years use the defaults |
-| Empty results | Search for a term with no matches, then choose Reset | All rows return, all four filter parameters clear, and focus returns to the first Kind button |
+| Empty results | Search for a term with no matches, then choose Clear | All rows return, all four filter parameters clear, and focus returns to the first Kind button |
 | Narrow screens | Open either language at 390 px | The segmented controls and long titles wrap, with references and dates readable |
-| Links and icons | Check an adopted Emacs patch, an effectively merged patch, and an unavailable entry | Emacs entries use a mail icon and adopted patches link to both the thread and commit. Effectively merged patches show their badge and link to the evidence when available. Unavailable entries use plain text and an initial in the icon slot |
+| Links and icons | Check a merged Emacs patch, a manually merged patch, an issue, and an archived entry | Issues use issue icons, Emacs entries use a mail icon and link to both the thread and commit, manually merged patches show their badge and direct reference link, and archived entries use plain text and an initial in the icon slot |
 | Avatars | Break a GitHub avatar URL and view a GitLab row | The owner initial and GitLab mark fit inside the fixed-size avatar slot |
 | Without JavaScript | Disable JavaScript and open either language | The full list and links remain available |
