@@ -81,6 +81,13 @@
                      featured)}))
 
 
+(defn- format-ref
+  [repo ref]
+  (if (re-find #"^[#!]" ref)
+    (str repo ref)
+    (str repo " " ref)))
+
+
 (defn selected
   [lang {:keys [featured merged-count open-count merged-repo-count]}]
   (let [label (fn [ja en] (if (= lang :ja) ja en))]
@@ -90,7 +97,7 @@
                 (format "%d merged patches across %d open-source repositories." merged-count merged-repo-count))]
      [:ul
       (for [{:keys [url repo ref summary]} featured]
-        [:li [:a {:href url} (str repo ref)] ": " (summary lang)])]
+        [:li [:a {:href url} (format-ref repo ref)] ": " (summary lang)])]
      [:p [:a {:href (urls lang)}
           (label (format "すべての貢献を見る (マージ済み %d 件、オープン %d 件) →"
                          merged-count open-count)
@@ -147,9 +154,18 @@
                          project)
         icon-key (if (and (= kind "issue") (= state "closed") (= resolution "not_planned"))
                    ["issue" "not_planned"]
-                   [kind state])]
+                   [kind state])
+        resolution-label (when-let [[ja en] (resolution-labels resolution)] (label ja en))
+        search-terms (remove str/blank?
+                             [repo title ref
+                              (when (= source "gitlab") host)
+                              (when (= source "emacs") "Emacs ML")
+                              (when unavailable (label "アーカイブ" "Archived"))
+                              resolution-label
+                              (when (and evidence_url (not unavailable)) evidence_label)
+                              (when (and consulted (not unavailable)) (label "コメント" "Comment"))])]
     [:li {:class "contribution-item" :data-kind kind :data-state state :data-year year
-          :data-resolution resolution :data-search (str repo " " title " " ref)}
+          :data-resolution resolution :data-search (str/join " " search-terms)}
      [:span {:class "contribution-avatar" :aria-hidden "true"}
       (if unavailable
         [:span {:class "contribution-avatar-fallback"} initial]

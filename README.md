@@ -95,6 +95,24 @@ The build reads the Markdown files committed under `generated/contents/`, so a p
 
 ## Additional Commands
 
+### Checks
+
+Run image checks, symbol checks, and contribution updater tests:
+
+```bash
+make check-images
+make check-symbols
+node --test scripts/update-contributions.test.mjs
+```
+
+### OSS Contributions
+
+Refresh `resources/contributions/data.json` (see `docs/contributions.md` for exclusion and record rules):
+
+```bash
+CONTRIBUTIONS_EXCLUDE_FILE=/path/to/exclude.json make contributions
+```
+
 ### Adobe Spectrum 2 tokens
 
 Fetch the pinned token JSON into `resources/spectrum/` and regenerate the CSS:
