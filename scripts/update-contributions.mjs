@@ -101,7 +101,8 @@ const githubItem = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(pull|issues)\/(
 const gitlabItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/merge_requests\/([1-9]\d*)$/;
 const debbugsItem = /^https:\/\/debbugs\.gnu\.org\/cgi\/bugreport\.cgi\?bug=([1-9]\d*)$/;
 const listsItem = /^https:\/\/lists\.gnu\.org\/archive\/html\/emacs-devel\/\d{4}-(?:0[1-9]|1[0-2])\/msg\d+\.html$/;
-const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40}))$/;
+const askClojureItem = /^https:\/\/ask\.clojure\.org\/index\.php\/([1-9]\d*)(?:\/[\w-]+)?$/;
+const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40})|clojure\.atlassian\.net\/browse\/CLJ-[1-9]\d*)$/;
 const emacsCommit = /^https:\/\/github\.com\/emacs-mirror\/emacs\/commit\/[0-9a-f]{40}$/;
 
 export function itemKey(value) {
@@ -111,6 +112,8 @@ export function itemKey(value) {
   if (url.username || url.password) throw new Error("Invalid contribution URL");
   if (githubItem.test(key)) return key.toLowerCase();
   if (gitlabItem.test(key) || listsItem.test(key)) return key;
+  const askClojure = askClojureItem.exec(key);
+  if (askClojure) return `https://ask.clojure.org/index.php/${askClojure[1]}`;
   if (debbugsItem.test(key + url.search)) return key + url.search;
   throw new Error("Invalid contribution URL");
 }
@@ -272,8 +275,8 @@ function assertPublic(value, owners) {
 }
 
 function validateRecords(records) {
-  schema(records, ["emacs", "consulted", "historical", "judgments"], [], "records");
-  for (const field of ["emacs", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
+  schema(records, ["emacs", "ask_clojure", "consulted", "historical", "judgments"], [], "records");
+  for (const field of ["emacs", "ask_clojure", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
   requireValid(object(records.judgments), "judgments");
 
   const keys = new Set();
@@ -301,6 +304,26 @@ function validateRecords(records) {
       requireValid(!hasCommit && row.confirmed === true &&
         row.resolution === (row.kind === "patch" ? "not_adopted" : "closed"), "closed Emacs record");
     }
+    unique(itemKey(row.url));
+  }
+  for (const row of records.ask_clojure) {
+    schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
+      ["resolution", "evidence_url", "evidence_label"], "Ask Clojure record");
+    const question = askClojureItem.exec(row.url);
+    requireValid(row.kind === "issue" && row.host === "ask.clojure.org" && question &&
+      row.ref === `#${question[1]}` && typeof row.repo === "string" && repoName.test(row.repo) &&
+      nonempty(row.title) && validDate(row.date) &&
+      Boolean(matrix[`${row.kind}:${row.state}`]?.includes(row.resolution ?? null)), "Ask Clojure record");
+    const hasResolution = Object.hasOwn(row, "resolution");
+    if (row.state === "open") {
+      requireValid(!hasResolution && row.confirmed === false, "open Ask Clojure record");
+    } else {
+      requireValid(row.confirmed === true && ["completed", "not_planned", "closed"].includes(row.resolution),
+        "closed Ask Clojure record");
+    }
+    requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
+      (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
+        evidence.test(row.evidence_url) && nonempty(row.evidence_label))), "Ask Clojure evidence");
     unique(itemKey(row.url));
   }
   for (const row of records.consulted) {
@@ -377,7 +400,8 @@ export function validateItem(item) {
     : itemKey(url) === item.id && new URL(url).hostname === host && (
       source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
       source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
-      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null
+      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null ||
+      source === "ask_clojure" && host === "ask.clojure.org" && repoHost === "github.com" && nonempty(avatar)
     ), "snapshot source");
 }
 
@@ -444,6 +468,12 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     const number = debbugsItem.exec(item.url)?.[1];
     items.push({ ...item, id: itemKey(item.url), source: "emacs", repo_host: "github.com",
       number: number ? Number(number) : null });
+  }
+  for (const item of records.ask_clojure) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const number = Number(askClojureItem.exec(item.url)[1]);
+    items.push({ ...item, id: itemKey(item.url), source: "ask_clojure", repo_host: "github.com",
+      number, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80` });
   }
   const identities = new Set(items.filter(({ number }) => number !== null).map(
     ({ repo_host, repo, kind, number }) => repoItemKey(repo_host, repo, kind, number)));

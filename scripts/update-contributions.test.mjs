@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { buildSnapshot, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
-const records = { emacs: [], consulted: [], historical: [], judgments: {} };
+const records = { emacs: [], ask_clojure: [], consulted: [], historical: [], judgments: {} };
 const local = { excludeOwners: ["private-owner"], excludeUrls: [] };
 const today = "2026-12-03";
 
@@ -147,4 +147,30 @@ test("consultations require public GitHub issues and reject authored collisions"
   assert.equal(closedConsulted.date, record.date);
   assert.throws(() => buildSnapshot(config, { ...records, consulted: [record] }, local, [consulted], [consulted], today),
     /unexpected or duplicate/);
+});
+
+test("Ask Clojure records normalize question URLs and validate JIRA links", () => {
+  const open = {
+    kind: "issue", host: "ask.clojure.org", repo: "clojure/clojure", ref: "#15302",
+    url: "https://ask.clojure.org/index.php/15302/reduce-dropped-vector-never-terminates-with-65505-elements",
+    title: "reduce on a dropped vector-of never terminates", state: "open", date: "2026-11-24",
+    confirmed: false, evidence_url: "https://clojure.atlassian.net/browse/CLJ-2994", evidence_label: "CLJ-2994",
+  };
+  const closed = {
+    kind: "issue", host: "ask.clojure.org", repo: "clojure/clojure", ref: "#15303",
+    url: "https://ask.clojure.org/index.php/15303/persistent-dissoc-from-hash-collision-another-unreachable",
+    title: "Persistent dissoc from a hash collision node", state: "closed", date: "2026-11-24",
+    confirmed: true, resolution: "closed",
+    evidence_url: "https://clojure.atlassian.net/browse/CLJ-2995", evidence_label: "CLJ-2995",
+  };
+  assert.equal(itemKey(open.url), "https://ask.clojure.org/index.php/15302");
+  assert.equal(itemKey("https://ask.clojure.org/index.php/15302/different-slug"), itemKey(open.url));
+  const result = buildSnapshot(config, { ...records, ask_clojure: [open, closed] }, local, [], [], today);
+  assert.equal(result.snapshot.items.length, 2);
+  assert.equal(result.snapshot.items[0].source, "ask_clojure");
+  assert.equal(result.snapshot.items[0].avatar, "https://github.com/clojure.png?size=80");
+  assert.throws(() => buildSnapshot(config, { ...records, ask_clojure: [{ ...open, kind: "patch" }] },
+    local, [], [], today), /Ask Clojure record/);
+  assert.throws(() => buildSnapshot(config, { ...records, ask_clojure: [{ ...open, evidence_url: "https://example.com/1" }] },
+    local, [], [], today), /Ask Clojure evidence/);
 });

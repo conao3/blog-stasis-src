@@ -45,6 +45,8 @@
                               (str key "?" (.getRawQuery uri)))
           "lists.gnu.org" (when (re-matches #"/archive/html/emacs-devel/\d{4}-(0[1-9]|1[0-2])/msg\d+\.html" path)
                             key)
+          "ask.clojure.org" (when-let [[_ id] (re-matches #"/index\.php/([1-9]\d*)(?:/[\w-]+)?" path)]
+                              (str "https://ask.clojure.org/index.php/" id))
           nil)))))
 
 
@@ -160,6 +162,7 @@
                              [repo title ref
                               (when (= source "gitlab") host)
                               (when (= source "emacs") "Emacs ML")
+                              (when (= source "ask_clojure") "Ask Clojure ask.clojure.org")
                               (when unavailable (label "アーカイブ" "Archived"))
                               resolution-label
                               (when (and evidence_url (not unavailable)) evidence_label)
@@ -172,8 +175,8 @@
         (case source
           "emacs" emacs-icon
           "gitlab" gitlab-icon
-          "github" (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
-                         [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
+          ("github" "ask_clojure") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
+                                         [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
      [:div {:class "contribution-main"}
       [:div {:class "contribution-title"}
        [:svg {:viewBox "0 0 16 16" :width 16 :height 16 :aria-hidden "true"}
@@ -185,8 +188,9 @@
          [:span {:class "contribution-repo-name"} repo-label]
          [:a {:class "contribution-repo-name" :href (str "https://" repo_host "/" repo)} repo-label])
        (when (= source "gitlab") (badge "neutral" host))
-       (when (and (= kind "issue") (not= source "emacs")) (badge "neutral" "Issue"))
+       (when (and (= kind "issue") (not (#{"emacs" "ask_clojure"} source))) (badge "neutral" "Issue"))
        (when (= source "emacs") (badge "blue" "Emacs ML"))
+       (when (= source "ask_clojure") (badge "blue" "Ask Clojure"))
        (when unavailable (badge "neutral" (label "アーカイブ" "Archived")))
        (when-let [[ja en] (resolution-labels resolution)]
          (badge (if (= resolution "effectively_merged") "purple" "neutral") (label ja en)))
@@ -226,8 +230,8 @@
         rows-by-year (group-by #(subs (:date %) 0 4) items)
         years (sort #(compare %2 %1) (keys rows-by-year))]
     {:title title
-     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチの一覧。"
-                         "Pull requests, merge requests, issues, and GNU Emacs patches across open-source projects.")
+     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチ、Ask Clojure 報告の一覧。"
+                         "Pull requests, merge requests, issues, GNU Emacs patches, and Ask Clojure reports across open-source projects.")
      :lang (name lang)
      :og-type "website"
      :date updated-at
