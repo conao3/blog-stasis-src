@@ -1,5 +1,6 @@
 (ns blog-clojure.portfolio
   (:require
+    [blog-clojure.contributions :as contributions]
     [clojure.data.json :as json]
     [clojure.java.io :as io]
     [hiccup2.core :as hiccup]))
@@ -216,7 +217,7 @@
 
 
 (defn body
-  [lang langs]
+  [lang langs contribution-data]
   (let [{:keys [title role description summary links headings open-source maintained
                 experience skills books talks education]} (pages lang)
         [maintainer projects] maintained]
@@ -249,6 +250,7 @@
              (for [[project href text stars] projects]
                [:li [:a {:href href} [:strong project]] " (★ " stars "): " text])]]]
           (oss-map lang)
+          (contributions/selected lang contribution-data)
           [:h2 (:experience headings)]
           (for [{:keys [heading period items]} experience]
             (list

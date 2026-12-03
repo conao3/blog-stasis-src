@@ -3,6 +3,7 @@
     [clojure.data.json :as json]
     [clojure.java.io :as io]
     [clojure.java.shell :as shell]
+    [blog-clojure.contributions :as contributions]
     [blog-clojure.portfolio :as portfolio]
     [blog-clojure.sites :as sites]
     [clojure.string :as str]
@@ -389,6 +390,8 @@
        "conao3 (Naoya Yamashita) の技術ブログです。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript などで作ったものと調べたことを日本語で書いています。\n\n"
        "- Portfolio (English): " site-url (portfolio/urls :en) "\n"
        "- ポートフォリオ: " site-url (portfolio/urls :ja) "\n"
+       "- OSS Contributions (English): " site-url (contributions/urls :en) "\n"
+       "- OSS コントリビューション: " site-url (contributions/urls :ja) "\n"
        "- サイト: " site-url sites/url "\n"
        "- GitHub: https://github.com/conao3\n"
        "- X: https://x.com/conao_3\n"
@@ -412,6 +415,8 @@
        "## Pages\n\n"
        "- [Portfolio (English)](" site-url (portfolio/urls :en) ")\n"
        "- [ポートフォリオ](" site-url (portfolio/urls :ja) ")\n"
+       "- [OSS Contributions (English)](" site-url (contributions/urls :en) ")\n"
+       "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
        "- [サイト](" site-url sites/url ")\n\n"
        "## Blogs\n\n"
        (post-list-markdown posts) "\n"))
@@ -637,7 +642,9 @@
                       (when (str/includes? body "class=\"youtube-card\"")
                         [:script {:src "/assets/youtube-card.js" :defer true}])
                       (when (str/includes? body "data-oss-map=\"true\"")
-                        [:script {:src "/assets/oss-map.js" :defer true}])]
+                        [:script {:src "/assets/oss-map.js" :defer true}])
+                      (when (str/includes? body "data-contributions=\"true\"")
+                        [:script {:src "/assets/contributions.js" :defer true}])]
                      [:body
                       [:header
                        [:a {:class "site-title" :href "/"}
@@ -878,7 +885,8 @@
 (defn site
   ([] (site {:drafts? true}))
   ([{:keys [drafts?]}]
-  (let [portfolio-langs (->> (keys portfolio/paths)
+  (let [contribution-data (contributions/load-data)
+        portfolio-langs (->> (keys portfolio/paths)
                              (filter #(or drafts? (not (get-in portfolio/pages [% :draft?]))))
                              set)
         orgs (org-subtrees (slurp "contents.org"))
@@ -917,7 +925,7 @@
                                                  :og-type "profile"
                                                  :draft? (get-in portfolio/pages [lang :draft?])
                                                  :portfolio? true
-                                                 :body (portfolio/body lang portfolio-langs)}]))
+                                                 :body (portfolio/body lang portfolio-langs contribution-data)}]))
                                    (select-keys portfolio/paths portfolio-langs)))
                       check-originals
                       (remove (fn [[_ page]] (and (:draft? page) (not drafts?))))
@@ -960,6 +968,10 @@
                              :date (:date (second (first posts))))
                      (assoc "/feed/index.html" (feed-page feed-xml (:date (second (first posts))))
                             sites/path (sites/page))
+                     (merge (into {}
+                                  (map (fn [[lang path]]
+                                         [path (contributions/page lang contribution-data (portfolio/urls lang))]))
+                                  contributions/paths))
                      (update-vals #(cond-> %
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]

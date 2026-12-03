@@ -1322,3 +1322,232 @@ pre code {
         max-height: 45%;
     }
 }
+
+.contributions [hidden] {
+    display: none !important;
+}
+
+.contributions > header {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--spacing-400);
+}
+
+.contributions > header p {
+    color: var(--gray-800);
+    margin: var(--spacing-100) 0;
+}
+
+.contributions-header-meta {
+    color: var(--gray-700);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--body-size-s);
+    gap: var(--spacing-75) var(--spacing-300);
+}
+
+.contributions-controls,
+.contributions-state {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-100);
+}
+
+.contributions button,
+.contributions select,
+.contributions input {
+    background-color: var(--gray-200);
+    border: var(--border-width-100) solid var(--gray-400);
+    border-radius: var(--corner-radius-100);
+    color: var(--gray-900);
+    font: inherit;
+    font-size: var(--body-size-s);
+    min-height: 40px;
+    padding: var(--spacing-75) var(--spacing-200);
+}
+
+.contributions button,
+.contributions select {
+    cursor: pointer;
+}
+
+.contributions button:hover,
+.contributions button[aria-pressed="true"] {
+    background-color: var(--gray-300);
+}
+
+.contributions button[aria-pressed="true"] {
+    border-color: var(--blue-900);
+}
+
+.contributions input {
+    box-sizing: border-box;
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.contributions :is(a, button, select, input):focus-visible {
+    outline: 2px solid var(--blue-900);
+    outline-offset: 2px;
+}
+
+.contributions-result-count {
+    color: var(--gray-700);
+    font-size: var(--body-size-s);
+    margin: var(--spacing-200) 0;
+}
+
+.contributions-result-count:empty {
+    margin: 0;
+}
+
+.contributions-year h2 {
+    align-items: baseline;
+    color: var(--gray-900);
+    display: flex;
+    font-size: var(--heading-cjk-size-m);
+    gap: var(--spacing-100);
+    margin: var(--spacing-600) 0 var(--spacing-100);
+}
+
+.contributions-year-count,
+.contribution-host {
+    background-color: var(--gray-200);
+    border: var(--border-width-100) solid var(--gray-400);
+    border-radius: var(--corner-radius-100);
+    color: var(--gray-700);
+    font-size: var(--body-size-xs);
+    font-weight: normal;
+    padding: 0 var(--spacing-75);
+}
+
+.contributions-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.contribution-item {
+    align-items: start;
+    border-top: var(--border-width-100) solid var(--gray-300);
+    display: flex;
+    gap: var(--spacing-200);
+    padding: var(--spacing-200) 0;
+}
+
+.contribution-avatar {
+    background-color: var(--gray-200);
+    border-radius: var(--corner-radius-100);
+    color: var(--gray-800);
+    display: grid;
+    flex-shrink: 0;
+    font-weight: bold;
+    height: 40px;
+    overflow: hidden;
+    place-items: center;
+    position: relative;
+    width: 40px;
+}
+
+.contribution-avatar img {
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    position: absolute;
+    width: 100%;
+}
+
+.contribution-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.contribution-title {
+    align-items: baseline;
+    display: flex;
+    font-weight: bold;
+    gap: var(--spacing-100);
+}
+
+.contribution-item a {
+    text-decoration: none;
+}
+
+.contribution-item a:hover,
+.contribution-item a:focus-visible {
+    text-decoration: underline;
+}
+
+.contribution-title a {
+    color: var(--gray-900);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.contribution-title svg {
+    align-self: start;
+    fill: var(--purple-900);
+    flex: none;
+    margin-top: 0.35em;
+}
+
+.contribution-item[data-state="open"] .contribution-title svg {
+    fill: var(--green-900);
+}
+
+.contribution-repo {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--body-size-s);
+    gap: var(--spacing-75) var(--spacing-100);
+}
+
+.contribution-repo a {
+    color: var(--gray-700);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.contribution-owner {
+    color: var(--gray-600);
+}
+
+.contribution-repo-slash {
+    color: var(--gray-500);
+}
+
+.contribution-host {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.contribution-meta {
+    display: grid;
+    flex-shrink: 0;
+    font-size: var(--body-size-s);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.contribution-meta time {
+    white-space: nowrap;
+}
+
+@media (max-width: 32rem) {
+    .contributions > header,
+    .contribution-item {
+        gap: var(--spacing-100);
+    }
+
+    .contribution-avatar {
+        height: 32px;
+        width: 32px;
+    }
+
+    .contribution-meta,
+    .contribution-meta time {
+        font-size: var(--body-size-xs);
+    }
+}
