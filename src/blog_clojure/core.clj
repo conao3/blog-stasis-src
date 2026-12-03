@@ -584,7 +584,7 @@
 
 
 (defn render-page
-  [path {:keys [title body description lang og-type draft? portfolio-href not-found? preview? markdown? post? datetime updated-datetime alternates] :as page}]
+  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? datetime updated-datetime alternates] :as page}]
   (open-external-links-in-new-tab
    (hiccup.page/html5 {:lang (or lang "ja")}
                      [:head
@@ -659,7 +659,9 @@
                          [:span {:class "feed-label"} "Feed"]]
                         [:a {:href sites/url} "Sites"]
                         (when portfolio-href
-                          [:a {:href portfolio-href} "Portfolio"])]]
+                          [:a {:href portfolio-href} "Portfolio"])
+                        (when contributions-href
+                          [:a {:href contributions-href} "OSS Contribution"])]]
                       (when draft?
                         [:p {:class "draft-banner"} "下書き: 開発用サーバーでだけ表示し、本番のビルドには出しません。"])
                       [:main (hiccup/raw body)]
@@ -938,6 +940,8 @@
                          (let [lang (if (= lang "en") :en :ja)]
                            (when (contains? contents (portfolio/paths lang))
                              (portfolio/urls lang))))
+        contributions-href (fn [lang]
+                             (contributions/urls (if (= lang "en") :en :ja)))
         blog-inx (hiccup/html
                    [:section {:class "post-list"}
                     [:h2 "Blogs"]
@@ -978,7 +982,11 @@
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]
     (stasis/merge-page-sources
-      {:contents (into {} (map (fn [[path page]] [path (render-page path (assoc page :portfolio-href (portfolio-href (:lang page))))])) contents)
+      {:contents (into {} (map (fn [[path page]]
+                                 [path (render-page path (assoc page
+                                                                :portfolio-href (portfolio-href (:lang page))
+                                                                :contributions-href (contributions-href (:lang page))))]))
+                               contents)
        :markdown (-> (into {}
                            (map (fn [[path page]] [(markdown-path path) (post-markdown page (:source page))]))
                            posts)
@@ -998,7 +1006,9 @@
                                     (fn [_]
                                       (let [preview (source-preview-page source-path page (text-fn))]
                                         (render-page (preview-path source-path)
-                                                     (assoc preview :portfolio-href (portfolio-href (:lang page))))))])))
+                                                     (assoc preview
+                                                            :portfolio-href (portfolio-href (:lang page))
+                                                            :contributions-href (contributions-href (:lang page))))))])))
                        posts)
        :agents {"/sitemap.xml" (sitemap-xml (dissoc contents "/404.html"))
                 "/robots.txt" robots-txt
