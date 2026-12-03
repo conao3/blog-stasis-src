@@ -95,10 +95,11 @@ The build reads the Markdown files committed under `generated/contents/`, so a p
 
 ## Additional Commands
 
-### Fetch Adobe Spectrum Tokens
+### Adobe Spectrum 2 tokens
 
-Download design tokens to `resources/spectrum/`:
+Fetch the pinned token JSON into `resources/spectrum/` and regenerate the CSS:
 
 ```bash
-make fetch
+make fetch-spectrum
+make spectrum
 ```

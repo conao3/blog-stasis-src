@@ -146,8 +146,10 @@
 (def stylesheets
   ["resources/public/assets/modern-css-reset.css"
    "generated/spectrum/color-palette.css"
-   "generated/spectrum/typography.css"
+   "generated/spectrum/semantic-color-palette.css"
+   "generated/spectrum/color-aliases.css"
    "generated/spectrum/layout.css"
+   "generated/spectrum/typography.css"
    "resources/public/assets/index.css"])
 
 
@@ -590,7 +592,7 @@
                       [:meta {:name "viewport" :content "width=device-width,initial-scale=1"}]
                       [:title (if (= title blog-name) blog-name (format "%s - %s" title blog-name))]
                       [:meta {:name "author" :content "conao3 (Naoya Yamashita)"}]
-                      [:meta {:name "theme-color" :content "#1d1d1d"}]
+                      [:meta {:name "theme-color" :content "#111111"}]
                       [:link {:rel "icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "apple-touch-icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "alternate" :type "application/atom+xml" :title blog-name :href "/feed.xml"}]

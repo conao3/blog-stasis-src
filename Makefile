@@ -30,20 +30,20 @@ fetch-site:
 resources/spectrum:
 	mkdir -p $@
 
-resources/spectrum/%.json: resources/spectrum
-	curl -L https://raw.githubusercontent.com/adobe/spectrum-tokens/refs/heads/main/packages/tokens/src/$*.json > $@
+SPECTRUM_REF := d3bd04c888933e6850e643ef17adb23aa2710611
+SPECTRUM_FILES := color-palette semantic-color-palette color-aliases layout typography heading body code title detail
 
-SPECTRUM_FILE += color-aliases.json
-SPECTRUM_FILE += color-component.json
-SPECTRUM_FILE += color-palette.json
-SPECTRUM_FILE += icons.json
-SPECTRUM_FILE += layout-component.json
-SPECTRUM_FILE += layout.json
-SPECTRUM_FILE += semantic-color-palette.json
-SPECTRUM_FILE += typography.json
+resources/spectrum/%.json: force-spectrum-fetch | resources/spectrum
+	curl -fsSL -o $@.tmp https://raw.githubusercontent.com/adobe/spectrum-design-data/$(SPECTRUM_REF)/packages/tokens/src/$*.json
+	mv $@.tmp $@
 
-.PHONY: fetch
-fetch: $(SPECTRUM_FILE:%=resources/specturm/%)
+.PHONY: fetch-spectrum force-spectrum-fetch
+fetch-spectrum: $(SPECTRUM_FILES:%=resources/spectrum/%.json)
+force-spectrum-fetch:
+
+.PHONY: spectrum
+spectrum:
+	node scripts/build-spectrum-tokens.mjs
 
 .PHONY: oss-map
 oss-map:

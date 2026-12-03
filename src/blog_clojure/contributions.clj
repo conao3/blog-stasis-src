@@ -142,13 +142,19 @@
                   [:button {:type "button" :data-state state :aria-pressed (str (= state "all"))}
                    (str (state-labels state) " (" total ")")])]
                [:label {:class "visually-hidden" :for "contributions-year"} (label "年で絞り込む" "Filter by year")]
-               [:select {:id "contributions-year"}
-                [:option {:value ""} (label "すべての年" "All years")]
-                (for [year years]
-                  [:option {:value year} (str year " (" (count (rows-by-year year)) ")")])]
+               [:div {:class "contributions-year-wrap"}
+                [:select {:id "contributions-year"}
+                 [:option {:value ""} (label "すべての年" "All years")]
+                 (for [year years]
+                   [:option {:value year} (str year " (" (count (rows-by-year year)) ")")])]
+                [:svg {:viewBox "0 0 10 10" :width 10 :height 10 :aria-hidden "true" :focusable "false"}
+                 [:path {:d "m7.96531,5.17798c.01245-.05957.03369-.11743.03369-.17798s-.02124-.11841-.03369-.17798c-.0105-.05029-.0105-.10205-.03003-.15015-.02344-.05811-.06812-.10669-.10449-.15942-.02905-.04224-.04639-.08997-.08374-.12769-.00122-.00122-.00293-.00146-.00415-.00269s-.00146-.00293-.00269-.00415L3.61521.30273c-.34375-.33984-.89746-.33691-1.2373.00684s-.33691.89844.00684,1.2373l3.49536,3.45312-3.49536,3.45312c-.34375.33887-.34668.89355-.00684,1.2373.1709.17285.39648.25977.62207.25977.22168,0,.44434-.08398.61523-.25293l4.125-4.0752c.00122-.00122.00146-.00293.00269-.00415s.00293-.00146.00415-.00269c.03735-.03772.05469-.08545.08374-.12769.03638-.05273.08105-.10132.10449-.15942.01953-.0481.01953-.09985.03003-.15015Z" :fill "currentColor"}]]]
                [:label {:class "visually-hidden" :for "contributions-search"}
                 (label "リポジトリ名やタイトルで検索" "Search by repository or title")]
-               [:input {:id "contributions-search" :type "search" :placeholder (label "リポジトリ名やタイトルで検索" "Search repositories or titles")}]]
+               [:div {:class "contributions-search-wrap"}
+                [:svg {:viewBox "0 0 20 20" :width 16 :height 16 :aria-hidden "true" :focusable "false"}
+                 [:path {:d "m18.53027,17.46973l-5.08325-5.08325c.96936-1.20142,1.55298-2.72644,1.55298-4.38647,0-3.85938-3.14062-7-7-7S1,4.14062,1,8s3.14062,7,7,7c1.66003,0,3.18506-.58362,4.38647-1.55298l5.08325,5.08325c.14648.14648.33789.21973.53027.21973s.38379-.07324.53027-.21973c.29297-.29297.29297-.76758,0-1.06055Zm-10.53027-3.96973c-3.03223,0-5.5-2.46777-5.5-5.5s2.46777-5.5,5.5-5.5,5.5,2.46777,5.5,5.5-2.46777,5.5-5.5,5.5Z" :fill "currentColor"}]]
+                [:input {:id "contributions-search" :type "search" :placeholder (label "リポジトリ名やタイトルで検索" "Search repositories or titles")}]]]
               [:p {:class "contributions-result-count" :aria-live "polite" :aria-atomic "true"
                    :data-count-template (label "{total} 件中 {count} 件を表示" "Showing {count} of {total}")}]
               [:div {:class "contributions-empty" :hidden true}
