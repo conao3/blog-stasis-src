@@ -73,14 +73,19 @@ test("Debbugs keys preserve each bug number", () => {
   assert.notEqual(one, two);
 });
 
-test("closure judgments use the latest UTC close date and preserve the source timestamp", () => {
+test("closure judgments match the latest UTC close date while keeping first activity date for ordering", () => {
   const original = patch(1);
   const judgment = { confirmed: true, closed_at: "2026-11-26", resolution: "effectively_merged" };
   const manual = { ...records, judgments: { [original.id]: judgment } };
   const adopted = buildSnapshot(config, manual, local, [original], [], today).snapshot.items[0];
   assert.equal(adopted.state, "merged");
-  assert.equal(adopted.date, judgment.closed_at);
+  assert.equal(adopted.date, "2026-11-24");
   assert.equal(adopted.closed_at, original.closed_at);
+
+  const merged = patch(2, "merged", { created_at: "2020-05-01T00:00:00Z", merged_at: "2026-11-30T00:00:00Z" });
+  const closed = patch(3, "closed", { created_at: "2021-06-02T00:00:00Z", closed_at: "2026-01-03T00:00:00Z" });
+  const ordered = buildSnapshot(config, manual, local, [original, merged, closed], [], today).snapshot.items;
+  assert.deepEqual(ordered.map((row) => [row.number, row.date]), [[1, "2026-11-24"], [3, "2021-06-02"], [2, "2020-05-01"]]);
 
   const reopened = patch(1, "closed", { closed_at: "2026-11-26T23:30:00-05:00" });
   const result = buildSnapshot(config, manual, local, [reopened], [], today);
@@ -138,6 +143,8 @@ test("consultations require public GitHub issues and reject authored collisions"
   assert.throws(() => validateConsulted(record, repo, { ...issue, html_url: record.url.replace(/1$/, "2") }), /consulted public issue/);
   const consulted = validateConsulted(record, repo, issue);
   assert.equal(consulted.date, record.date);
+  const closedConsulted = validateConsulted(record, repo, { ...issue, state: "closed", closed_at: "2026-12-01T00:00:00Z" });
+  assert.equal(closedConsulted.date, record.date);
   assert.throws(() => buildSnapshot(config, { ...records, consulted: [record] }, local, [consulted], [consulted], today),
     /unexpected or duplicate/);
 });

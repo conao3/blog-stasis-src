@@ -1,14 +1,25 @@
 {
   "emacs": [
     {
-      "kind": "patch",
+      "kind": "issue",
       "host": "debbugs.gnu.org",
       "repo": "emacs-mirror/emacs",
-      "ref": "bug#82327",
-      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82327",
-      "title": "vc-git: fewer git calls and remote round trips when visiting a file",
+      "ref": "bug#79204",
+      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=79204",
+      "title": "[PATCH] pgtk: Use cairo_set_source_surface()",
       "state": "open",
-      "date": "2026-12-03",
+      "date": "2026-11-28",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "debbugs.gnu.org",
+      "repo": "emacs-mirror/emacs",
+      "ref": "bug#82331",
+      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82331",
+      "title": "eglot: start servers under with-connection-local-application-variables for TRAMP direct async",
+      "state": "open",
+      "date": "2026-11-27",
       "confirmed": false
     },
     {
@@ -19,9 +30,20 @@
       "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82330",
       "title": "Suspend timers while Tramp waits for a regexp",
       "state": "merged",
-      "date": "2026-12-02",
+      "date": "2026-11-27",
       "confirmed": true,
       "commit_url": "https://github.com/emacs-mirror/emacs/commit/adf3827dd6cac7a8b15b0191ba2d47f5b2f7b588"
+    },
+    {
+      "kind": "patch",
+      "host": "debbugs.gnu.org",
+      "repo": "emacs-mirror/emacs",
+      "ref": "bug#82327",
+      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82327",
+      "title": "vc-git: fewer git calls and remote round trips when visiting a file",
+      "state": "open",
+      "date": "2026-11-27",
+      "confirmed": false
     },
     {
       "kind": "patch",
@@ -30,28 +52,6 @@
       "ref": "bug#56342",
       "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=56342",
       "title": "TRAMP (sh) issues way too many commands, thus being very slow over high-ping networks",
-      "state": "open",
-      "date": "2026-12-01",
-      "confirmed": false
-    },
-    {
-      "kind": "issue",
-      "host": "debbugs.gnu.org",
-      "repo": "emacs-mirror/emacs",
-      "ref": "bug#79204",
-      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=79204",
-      "title": "[PATCH] pgtk: Use cairo_set_source_surface()",
-      "state": "open",
-      "date": "2026-12-01",
-      "confirmed": false
-    },
-    {
-      "kind": "issue",
-      "host": "debbugs.gnu.org",
-      "repo": "emacs-mirror/emacs",
-      "ref": "bug#82331",
-      "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82331",
-      "title": "eglot: start servers under with-connection-local-application-variables for TRAMP direct async",
       "state": "open",
       "date": "2026-11-27",
       "confirmed": false
@@ -73,10 +73,10 @@
       "host": "lists.gnu.org",
       "repo": "emacs-mirror/emacs",
       "ref": "emacs-devel",
-      "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-02/msg02005.html",
-      "title": "[PATCH] Interpret #r\"...\" as a raw string",
+      "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-03/msg00032.html",
+      "title": "[PATCH] * src/eval.c: Stop checking for nvars, and use only CONSP",
       "state": "closed",
-      "date": "2021-03-07",
+      "date": "2021-03-02",
       "confirmed": true,
       "resolution": "not_adopted"
     },
@@ -85,10 +85,10 @@
       "host": "lists.gnu.org",
       "repo": "emacs-mirror/emacs",
       "ref": "emacs-devel",
-      "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-03/msg00032.html",
-      "title": "[PATCH] * src/eval.c: Stop checking for nvars, and use only CONSP",
+      "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-02/msg02005.html",
+      "title": "[PATCH] Interpret #r\"...\" as a raw string",
       "state": "closed",
-      "date": "2021-03-02",
+      "date": "2021-02-26",
       "confirmed": true,
       "resolution": "not_adopted"
     },
@@ -124,19 +124,7 @@
       "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=45091",
       "title": "27.1; M-x org-table-paste-rectangle",
       "state": "closed",
-      "date": "2021-01-16",
-      "confirmed": true,
-      "resolution": "closed"
-    },
-    {
-      "kind": "issue",
-      "host": "lists.gnu.org",
-      "repo": "emacs-mirror/emacs",
-      "ref": "emacs-devel",
-      "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-10/msg00376.html",
-      "title": "Include leaf in Emacs distribution",
-      "state": "closed",
-      "date": "2020-11-20",
+      "date": "2021-01-15",
       "confirmed": true,
       "resolution": "closed"
     },
@@ -153,16 +141,16 @@
       "resolution": "closed"
     },
     {
-      "kind": "patch",
+      "kind": "issue",
       "host": "lists.gnu.org",
       "repo": "emacs-mirror/emacs",
       "ref": "emacs-devel",
-      "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-08/msg00503.html",
-      "title": "Add gv-define-expander for plist-get",
-      "state": "merged",
-      "date": "2020-09-09",
+      "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-10/msg00376.html",
+      "title": "Include leaf in Emacs distribution",
+      "state": "closed",
+      "date": "2020-10-08",
       "confirmed": true,
-      "commit_url": "https://github.com/emacs-mirror/emacs/commit/66509f2ead423b814378a44a55c9f63dcb1e149b"
+      "resolution": "closed"
     },
     {
       "kind": "patch",
@@ -172,9 +160,21 @@
       "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-08/msg00514.html",
       "title": "[PATCH] debbugs: Fix wrong lisp indentation",
       "state": "closed",
-      "date": "2020-08-27",
+      "date": "2020-08-17",
       "confirmed": true,
       "resolution": "not_adopted"
+    },
+    {
+      "kind": "patch",
+      "host": "lists.gnu.org",
+      "repo": "emacs-mirror/emacs",
+      "ref": "emacs-devel",
+      "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-08/msg00503.html",
+      "title": "Add gv-define-expander for plist-get",
+      "state": "merged",
+      "date": "2020-08-17",
+      "confirmed": true,
+      "commit_url": "https://github.com/emacs-mirror/emacs/commit/66509f2ead423b814378a44a55c9f63dcb1e149b"
     },
     {
       "kind": "issue",
@@ -184,7 +184,7 @@
       "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-05/msg00741.html",
       "title": "[ELPA] New package: leaf",
       "state": "closed",
-      "date": "2020-06-16",
+      "date": "2020-05-05",
       "confirmed": true,
       "resolution": "closed"
     }

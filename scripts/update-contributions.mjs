@@ -340,7 +340,7 @@ export function validateConsulted(record, repo, issue) {
     issue && !issue.pull_request && ["open", "closed"].includes(issue.state) &&
     typeof issue.html_url === "string" && itemKey(issue.html_url) === itemKey(record.url), "consulted public issue");
   return { ...contribution("github.com", "issue", issue.state, issue), consulted: true,
-    comment_url: record.comment_url, date: issue.state === "open" ? record.date : utcDate(issue.closed_at) };
+    comment_url: record.comment_url, date: record.date };
 }
 
 async function fetchConsulted(record, token) {
@@ -406,12 +406,12 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
   const changedClosures = [];
   const items = [];
   for (const [key, item] of byUrl) {
-    const dated = { ...item };
+    const dated = { ...item, date: utcDate(item.created_at) };
     if (item.state === "closed" && item.kind === "patch") {
-      dated.date = utcDate(item.closed_at);
+      const closedDate = utcDate(item.closed_at);
       const judgment = records.judgments[key];
       if (judgment) activeJudgments.add(key);
-      if (judgment?.closed_at === dated.date) {
+      if (judgment?.closed_at === closedDate) {
         Object.assign(dated, judgment, { closed_at: item.closed_at });
         if (judgment.resolution === "effectively_merged") dated.state = "merged";
       } else {
@@ -420,9 +420,10 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
         unverified.push(key);
         if (judgment) changedClosures.push(key);
       }
-    } else {
-      dated.date = utcDate(item.state === "merged" ? item.merged_at :
-        item.state === "closed" ? item.closed_at : item.created_at);
+    } else if (item.state === "merged") {
+      utcDate(item.merged_at);
+    } else if (item.state === "closed") {
+      utcDate(item.closed_at);
     }
     items.push(dated);
   }
@@ -461,8 +462,9 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     id, kind, source, host, repo_host, repo, number, ref, title, url, state, date,
     created_at, merged_at, closed_at, avatar, resolution, confirmed, commit_url, evidence_url,
     evidence_label, comment_url, consulted, unavailable,
-  })).sort((a, b) => compare(b.date, a.date) || compare(b.state, a.state) ||
-    compare(a.repo, b.repo) || b.number - a.number || compare(a.id, b.id));
+  })).sort((a, b) => compare(b.date, a.date) || compare(b.created_at ?? "", a.created_at ?? "") ||
+    compare(b.state, a.state) || compare(a.repo, b.repo) || (b.number ?? -1) - (a.number ?? -1) ||
+    compare(a.id, b.id));
 
   const seen = new Set();
   const byKey = new Map();
