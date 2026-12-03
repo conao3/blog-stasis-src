@@ -57,6 +57,10 @@ rhythm:
 check-images:
 	node scripts/check-images.mjs
 
+.PHONY: check-symbols
+check-symbols:
+	node scripts/check-symbols.mjs
+
 .PHONY: contributions
 contributions:
 	node scripts/update-contributions.mjs

@@ -1357,11 +1357,20 @@ pre code {
     gap: var(--spacing-400);
 }
 
-.contributions > header p {
+.contributions-stats {
     color: var(--body-color);
+    display: flex;
+    flex-wrap: wrap;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
+    gap: var(--spacing-75) var(--spacing-200);
+    list-style: none;
     margin: var(--spacing-100) 0;
+    padding: 0;
+}
+
+.contributions-stats li {
+    white-space: nowrap;
 }
 
 .contributions > header .portfolio-icon {

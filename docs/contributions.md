@@ -17,7 +17,7 @@ The English and Japanese contribution pages list public GitHub pull requests and
 |---|---|---|
 | Validation | Run `node --test scripts/update-contributions.test.mjs` | Exclusion, schema, determinism, consultation, and reopened-patch checks pass |
 | Snapshot | Run the refresh twice with the same inputs and UTC date | Both snapshots are byte-identical. Review the unverified and orphaned counts |
-| Build | Run `nix develop -c make build` and `nix develop -c make check-images` | Both languages have a contribution page, linked portfolio section, OGP card, sitemap entry, and links in `llms.txt` and `index.md`. The contribution pages stay out of the blog index and feed |
+| Build | Run `nix develop -c make build`, `nix develop -c make check-images`, and `nix develop -c make check-symbols` | Both languages have a contribution page, linked portfolio section, OGP card, sitemap entry, and links in `llms.txt` and `index.md`. The contribution pages stay out of the blog index and feed, and site sources contain no U+00B7 or U+2014 characters |
 | Redirects | Open `/contributions` or `/contributions/` | Both paths return a 301 to `/en/contributions/` |
 | Filters | Choose a kind and state, change the year, or search by repository, reference, or title | Matching rows and counts update. The URL stores active filters and retains unrelated parameters |
 | Restore | Reload a filtered URL or go back or forward | Controls and rows reflect the URL. Invalid kinds, states, and years use the defaults |

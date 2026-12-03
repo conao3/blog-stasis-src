@@ -90,7 +90,7 @@
                 (format "%d patches adopted across %d public open-source repositories." merged-count merged-repo-count))]
      [:ul
       (for [{:keys [url repo ref summary]} featured]
-        [:li [:a {:href url} (str repo ref)] " — " (summary lang)])]
+        [:li [:a {:href url} (str repo ref)] ": " (summary lang)])]
      [:p [:a {:href (urls lang)}
           (label (format "すべてのコントリビューションを見る (採用 %d 件・オープン %d 件・Issue %d 件・Emacs ML %d 件) →"
                          merged-count open-count issue-count ml-count)
@@ -223,8 +223,19 @@
                [:img {:class "portfolio-icon" :src "/assets/icon.jpg" :width 72 :height 72 :alt ""}]
                [:div
                 [:h1 title]
-                [:p (label (format "採用 %d 件・オープン %d 件・Issue %d 件・Emacs ML %d 件・%d リポジトリ" merged-count open-count issue-count ml-count repo-count)
-                           (format "%d adopted · %d open · %d issues · %d Emacs ML · %d repositories" merged-count open-count issue-count ml-count repo-count))]
+                [:ul {:class "contributions-stats"}
+                 (for [stat (if (= lang :ja)
+                              [(format "採用 %d 件" merged-count)
+                               (format "オープン %d 件" open-count)
+                               (format "Issue %d 件" issue-count)
+                               (format "Emacs ML %d 件" ml-count)
+                               (format "%d リポジトリ" repo-count)]
+                              [(format "%d adopted" merged-count)
+                               (format "%d open" open-count)
+                               (format "%d issues" issue-count)
+                               (format "%d Emacs ML" ml-count)
+                               (format "%d repositories" repo-count)])]
+                   [:li stat])]
                 [:div {:class "contributions-header-meta"}
                  [:span (label "最終更新 " "Updated ") [:time {:datetime updated-at} updated-at]]
                  [:a {:href portfolio-url} (label "ポートフォリオへ戻る" "Back to portfolio")]]]]
