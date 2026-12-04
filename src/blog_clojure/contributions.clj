@@ -39,12 +39,17 @@
           "github.com" (when (re-matches #"/[\w.-]+/[\w.-]+/(pull|issues)/[1-9]\d*" path)
                          (str/lower-case key))
           ("gitlab.com" "gitlab.gnome.org")
-          (when (re-matches #"/[\w.-]+(/[\w.-]+)+/-/merge_requests/[1-9]\d*" path) key)
+          (or (when (re-matches #"/[\w.-]+(/[\w.-]+)+/-/merge_requests/[1-9]\d*" path) key)
+              (when-let [[_ repo _ num] (re-matches #"/([\w.-]+(?:/[\w.-]+)+)/-/(issues|work_items)/([1-9]\d*)" path)]
+                (str "https://" host "/" repo "/-/issues/" num)))
           "debbugs.gnu.org" (when (and (= path "/cgi/bugreport.cgi")
                                       (re-matches #"bug=[1-9]\d*" (or (.getRawQuery uri) "")))
                               (str key "?" (.getRawQuery uri)))
           "lists.gnu.org" (when (re-matches #"/archive/html/emacs-devel/\d{4}-(0[1-9]|1[0-2])/msg\d+\.html" path)
                             key)
+          "ask.clojure.org" (when-let [[_ id] (re-matches #"/index\.php/([1-9]\d*)(?:/[\w-]+)?" path)]
+                              (str "https://ask.clojure.org/index.php/" id))
+          "clojure.atlassian.net" (when (re-matches #"/browse/CLJ-[1-9]\d*" path) key)
           nil)))))
 
 
@@ -81,6 +86,13 @@
                      featured)}))
 
 
+(defn- format-ref
+  [repo ref]
+  (if (re-find #"^[#!]" ref)
+    (str repo ref)
+    (str repo " " ref)))
+
+
 (defn selected
   [lang {:keys [featured merged-count open-count merged-repo-count]}]
   (let [label (fn [ja en] (if (= lang :ja) ja en))]
@@ -90,7 +102,7 @@
                 (format "%d merged patches across %d open-source repositories." merged-count merged-repo-count))]
      [:ul
       (for [{:keys [url repo ref summary]} featured]
-        [:li [:a {:href url} (str repo ref)] ": " (summary lang)])]
+        [:li [:a {:href url} (format-ref repo ref)] ": " (summary lang)])]
      [:p [:a {:href (urls lang)}
           (label (format "すべての貢献を見る (マージ済み %d 件、オープン %d 件) →"
                          merged-count open-count)
@@ -147,17 +159,30 @@
                          project)
         icon-key (if (and (= kind "issue") (= state "closed") (= resolution "not_planned"))
                    ["issue" "not_planned"]
-                   [kind state])]
+                   [kind state])
+        resolution-label (when-let [[ja en] (resolution-labels resolution)] (label ja en))
+        search-terms (remove str/blank?
+                             [repo title ref
+                              (when (= source "gitlab") host)
+                              (when (= source "emacs") "Emacs ML")
+                              (when (= source "clojure")
+                                (if (= host "clojure.atlassian.net")
+                                  "Clojure JIRA clojure.atlassian.net"
+                                  "Ask Clojure ask.clojure.org"))
+                              (when unavailable (label "アーカイブ" "Archived"))
+                              resolution-label
+                              (when (and evidence_url (not unavailable)) evidence_label)
+                              (when (and consulted (not unavailable)) (label "コメント" "Comment"))])]
     [:li {:class "contribution-item" :data-kind kind :data-state state :data-year year
-          :data-resolution resolution :data-search (str repo " " title " " ref)}
+          :data-resolution resolution :data-search (str/join " " search-terms)}
      [:span {:class "contribution-avatar" :aria-hidden "true"}
       (if unavailable
         [:span {:class "contribution-avatar-fallback"} initial]
         (case source
           "emacs" emacs-icon
           "gitlab" gitlab-icon
-          "github" (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
-                         [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
+          ("github" "clojure") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
+                                     [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
      [:div {:class "contribution-main"}
       [:div {:class "contribution-title"}
        [:svg {:viewBox "0 0 16 16" :width 16 :height 16 :aria-hidden "true"}
@@ -169,8 +194,10 @@
          [:span {:class "contribution-repo-name"} repo-label]
          [:a {:class "contribution-repo-name" :href (str "https://" repo_host "/" repo)} repo-label])
        (when (= source "gitlab") (badge "neutral" host))
-       (when (and (= kind "issue") (not= source "emacs")) (badge "neutral" "Issue"))
+       (when (and (= kind "issue") (not (#{"emacs" "clojure"} source))) (badge "neutral" "Issue"))
        (when (= source "emacs") (badge "blue" "Emacs ML"))
+       (when (= source "clojure")
+         (badge "blue" (if (= host "clojure.atlassian.net") "Clojure JIRA" "Ask Clojure")))
        (when unavailable (badge "neutral" (label "アーカイブ" "Archived")))
        (when-let [[ja en] (resolution-labels resolution)]
          (badge (if (= resolution "effectively_merged") "purple" "neutral") (label ja en)))
@@ -210,8 +237,8 @@
         rows-by-year (group-by #(subs (:date %) 0 4) items)
         years (sort #(compare %2 %1) (keys rows-by-year))]
     {:title title
-     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチの一覧。"
-                         "Pull requests, merge requests, issues, and GNU Emacs patches across open-source projects.")
+     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチ、Ask Clojure や Clojure JIRA の報告一覧。"
+                         "Pull requests, merge requests, issues, GNU Emacs patches, and Clojure issue reports across open-source projects.")
      :lang (name lang)
      :og-type "website"
      :date updated-at

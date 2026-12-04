@@ -661,7 +661,7 @@
                         (when portfolio-href
                           [:a {:href portfolio-href} "Portfolio"])
                         (when contributions-href
-                          [:a {:href contributions-href} "OSS Contribution"])]]
+                          [:a {:href contributions-href} "OSS Contributions"])]]
                       (when draft?
                         [:p {:class "draft-banner"} "下書き: 開発用サーバーでだけ表示し、本番のビルドには出しません。"])
                       [:main (hiccup/raw body)]

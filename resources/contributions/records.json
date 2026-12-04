@@ -95,7 +95,7 @@
     {
       "kind": "patch",
       "host": "lists.gnu.org",
-      "repo": "emacs-mirror/emacs",
+      "repo": "emacsmirror/oauth2",
       "ref": "emacs-devel",
       "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-02/msg01544.html",
       "title": "[ELPA/oauth2] Use passed id to find plstore entry if specified",
@@ -107,7 +107,7 @@
     {
       "kind": "patch",
       "host": "lists.gnu.org",
-      "repo": "emacs-mirror/emacs",
+      "repo": "emacsmirror/oauth2",
       "ref": "emacs-devel",
       "url": "https://lists.gnu.org/archive/html/emacs-devel/2021-02/msg01523.html",
       "title": "Add oauth2 customize group (resolve FIXME)",
@@ -155,7 +155,7 @@
     {
       "kind": "patch",
       "host": "lists.gnu.org",
-      "repo": "emacs-mirror/emacs",
+      "repo": "emacsmirror/debbugs",
       "ref": "emacs-devel",
       "url": "https://lists.gnu.org/archive/html/emacs-devel/2020-08/msg00514.html",
       "title": "[PATCH] debbugs: Fix wrong lisp indentation",
@@ -189,7 +189,136 @@
       "resolution": "closed"
     }
   ],
+  "clojure": [
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15311",
+      "url": "https://ask.clojure.org/index.php/15311/string-vector-returns-broken-integer-maxvalue-regression",
+      "title": "drop on a string seq or vector seq returns a broken seq when n is close to Integer/MAX_VALUE (regression in 1.12)",
+      "state": "open",
+      "date": "2026-12-03",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15310",
+      "url": "https://ask.clojure.org/index.php/15310/compiled-functional-interface-adapters-silently-truncate",
+      "title": "Compiled functional interface adapters with 3 or more args silently truncate out-of-range numeric return values",
+      "state": "open",
+      "date": "2026-12-03",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15309",
+      "url": "https://ask.clojure.org/index.php/15309/calling-stream-spliterator-classcastexception-regression",
+      "title": "Calling .stream or .spliterator on a subvec of vector-of throws ClassCastException (regression in 1.12)",
+      "state": "open",
+      "date": "2026-12-03",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15308",
+      "url": "https://ask.clojure.org/index.php/15308/assoc-negative-index-subvec-doesnt-throw-writes-before-subvecs",
+      "title": "assoc with a negative index on a subvec doesn't throw and writes before the subvec's start",
+      "state": "open",
+      "date": "2026-12-03",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "clojure.atlassian.net",
+      "repo": "clojure/clojure",
+      "ref": "CLJ-2997",
+      "url": "https://clojure.atlassian.net/browse/CLJ-2997",
+      "title": "Should not use truthy return logic in reflective FI adapters",
+      "state": "open",
+      "date": "2026-11-25",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "clojure.atlassian.net",
+      "repo": "clojure/clojure",
+      "ref": "CLJ-2996",
+      "url": "https://clojure.atlassian.net/browse/CLJ-2996",
+      "title": "vector-of - throws when used with reduce-kv",
+      "state": "open",
+      "date": "2026-11-25",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15303",
+      "url": "https://ask.clojure.org/index.php/15303/persistent-dissoc-from-hash-collision-another-unreachable",
+      "title": "Persistent dissoc from a hash collision node can make another key unreachable",
+      "state": "closed",
+      "date": "2026-11-24",
+      "confirmed": true,
+      "resolution": "closed",
+      "evidence_url": "https://clojure.atlassian.net/browse/CLJ-2995",
+      "evidence_label": "CLJ-2995"
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#15302",
+      "url": "https://ask.clojure.org/index.php/15302/reduce-dropped-vector-never-terminates-with-65505-elements",
+      "title": "reduce on a dropped vector-of never terminates with 65505 or more elements",
+      "state": "open",
+      "date": "2026-11-24",
+      "confirmed": false,
+      "evidence_url": "https://clojure.atlassian.net/browse/CLJ-2994",
+      "evidence_label": "CLJ-2994"
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#14670",
+      "url": "https://ask.clojure.org/index.php/14670/specifying-let-first-element-causes-macro-expansion-error",
+      "title": "specifying `:let` as the first element of `for` causes an macro expansion error",
+      "state": "closed",
+      "date": "2025-08-10",
+      "confirmed": true,
+      "resolution": "not_planned"
+    },
+    {
+      "kind": "issue",
+      "host": "ask.clojure.org",
+      "repo": "clojure/clojure",
+      "ref": "#14027",
+      "url": "https://ask.clojure.org/index.php/14027/type-inference-in-defn",
+      "title": "Type inference in defn?",
+      "state": "closed",
+      "date": "2024-07-22",
+      "confirmed": true,
+      "resolution": "closed"
+    }
+  ],
   "consulted": [
+    {
+      "url": "https://github.com/sourcefrog/cargo-mutants/issues/538",
+      "date": "2026-12-03",
+      "comment_url": "https://github.com/sourcefrog/cargo-mutants/issues/538#issuecomment-7388223914"
+    },
+    {
+      "url": "https://github.com/sourcefrog/cargo-mutants/issues/141",
+      "date": "2026-12-03",
+      "comment_url": "https://github.com/sourcefrog/cargo-mutants/issues/141#issuecomment-7379593618"
+    },
     {
       "url": "https://github.com/AeneasVerif/aeneas/issues/1526",
       "date": "2026-11-13",

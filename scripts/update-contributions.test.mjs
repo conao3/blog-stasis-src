@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { buildSnapshot, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
-const records = { emacs: [], consulted: [], historical: [], judgments: {} };
+const records = { emacs: [], clojure: [], consulted: [], historical: [], judgments: {} };
 const local = { excludeOwners: ["private-owner"], excludeUrls: [] };
 const today = "2026-12-03";
 
@@ -147,4 +147,53 @@ test("consultations require public GitHub issues and reject authored collisions"
   assert.equal(closedConsulted.date, record.date);
   assert.throws(() => buildSnapshot(config, { ...records, consulted: [record] }, local, [consulted], [consulted], today),
     /unexpected or duplicate/);
+});
+
+test("Clojure records and GitLab issues normalize URLs and validate JIRA links", () => {
+  const askOpen = {
+    kind: "issue", host: "ask.clojure.org", repo: "clojure/clojure", ref: "#15302",
+    url: "https://ask.clojure.org/index.php/15302/reduce-dropped-vector-never-terminates-with-65505-elements",
+    title: "reduce on a dropped vector-of never terminates", state: "open", date: "2026-11-24",
+    confirmed: false, evidence_url: "https://clojure.atlassian.net/browse/CLJ-2994", evidence_label: "CLJ-2994",
+  };
+  const askClosed = {
+    kind: "issue", host: "ask.clojure.org", repo: "clojure/clojure", ref: "#15303",
+    url: "https://ask.clojure.org/index.php/15303/persistent-dissoc-from-hash-collision-another-unreachable",
+    title: "Persistent dissoc from a hash collision node", state: "closed", date: "2026-11-24",
+    confirmed: true, resolution: "closed",
+    evidence_url: "https://clojure.atlassian.net/browse/CLJ-2995", evidence_label: "CLJ-2995",
+  };
+  const jiraOpen = {
+    kind: "issue", host: "clojure.atlassian.net", repo: "clojure/clojure", ref: "CLJ-2996",
+    url: "https://clojure.atlassian.net/browse/CLJ-2996",
+    title: "vector-of - throws when used with reduce-kv", state: "open", date: "2026-11-25",
+    confirmed: false,
+  };
+  const gitlabIssue = {
+    id: itemKey("https://gitlab.com/oer/org-re-reveal/-/work_items/48"),
+    kind: "issue", source: "gitlab", host: "gitlab.com", repo_host: "gitlab.com",
+    repo: "oer/org-re-reveal", number: 48, ref: "#48", title: "Modify MELPA recipe",
+    url: "https://gitlab.com/oer/org-re-reveal/-/work_items/48", state: "closed",
+    created_at: "2020-08-22T11:46:47Z", merged_at: null, closed_at: "2020-08-24T06:28:41Z",
+    avatar: null, resolution: null,
+  };
+  assert.equal(itemKey(askOpen.url), "https://ask.clojure.org/index.php/15302");
+  assert.equal(itemKey("https://ask.clojure.org/index.php/15302/different-slug"), itemKey(askOpen.url));
+  assert.equal(itemKey(jiraOpen.url), "https://clojure.atlassian.net/browse/CLJ-2996");
+  assert.equal(itemKey("https://gitlab.com/oer/org-re-reveal/-/work_items/48"),
+    "https://gitlab.com/oer/org-re-reveal/-/issues/48");
+  const result = buildSnapshot(config, { ...records, clojure: [askOpen, askClosed, jiraOpen] },
+    local, [gitlabIssue], [], today);
+  assert.equal(result.snapshot.items.length, 4);
+  assert.equal(result.snapshot.items[0].source, "clojure");
+  assert.equal(result.snapshot.items[0].ref, "CLJ-2996");
+  assert.equal(result.snapshot.items[0].avatar, "https://github.com/clojure.png?size=80");
+  assert.equal(result.snapshot.items[3].source, "gitlab");
+  assert.equal(result.snapshot.items[3].kind, "issue");
+  assert.throws(() => buildSnapshot(config, { ...records, clojure: [{ ...askOpen, kind: "patch" }] },
+    local, [], [], today), /Clojure record/);
+  assert.throws(() => buildSnapshot(config, { ...records, clojure: [{ ...jiraOpen, ref: "CLJ-9999" }] },
+    local, [], [], today), /Clojure record/);
+  assert.throws(() => buildSnapshot(config, { ...records, clojure: [{ ...askOpen, evidence_url: "https://example.com/1" }] },
+    local, [], [], today), /Clojure evidence/);
 });

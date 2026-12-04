@@ -34,11 +34,17 @@ function retryDelay(headers, attempt) {
   return 1000 * 2 ** attempt;
 }
 
-async function getJson(url, token) {
+async function getJson(url, token, body) {
   const headers = { "User-Agent": "oss-contributions/1.0", Accept: "application/json" };
   if (url.origin === githubApi && token) headers.Authorization = `Bearer ${token}`;
+  const init = { headers, redirect: "error" };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    init.method = "POST";
+    init.body = JSON.stringify(body);
+  }
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const response = await fetch(url, { headers, redirect: "error", signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
     if (response.ok) {
       const data = await response.json();
       if (data?.incomplete_results !== true) return { data, headers: response.headers };
@@ -98,10 +104,13 @@ async function githubSearch(query, token, qualifier, window) {
 }
 
 const githubItem = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(pull|issues)\/([1-9]\d*)$/i;
-const gitlabItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/merge_requests\/([1-9]\d*)$/;
+const gitlabMrItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/merge_requests\/([1-9]\d*)$/;
+const gitlabIssueItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/(?:issues|work_items)\/([1-9]\d*)$/;
 const debbugsItem = /^https:\/\/debbugs\.gnu\.org\/cgi\/bugreport\.cgi\?bug=([1-9]\d*)$/;
 const listsItem = /^https:\/\/lists\.gnu\.org\/archive\/html\/emacs-devel\/\d{4}-(?:0[1-9]|1[0-2])\/msg\d+\.html$/;
-const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40}))$/;
+const askClojureItem = /^https:\/\/ask\.clojure\.org\/index\.php\/([1-9]\d*)(?:\/[\w-]+)?$/;
+const clojureJiraItem = /^https:\/\/clojure\.atlassian\.net\/browse\/CLJ-([1-9]\d*)$/;
+const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40})|clojure\.atlassian\.net\/browse\/CLJ-[1-9]\d*)$/;
 const emacsCommit = /^https:\/\/github\.com\/emacs-mirror\/emacs\/commit\/[0-9a-f]{40}$/;
 
 export function itemKey(value) {
@@ -110,7 +119,11 @@ export function itemKey(value) {
   const key = url.origin + path;
   if (url.username || url.password) throw new Error("Invalid contribution URL");
   if (githubItem.test(key)) return key.toLowerCase();
-  if (gitlabItem.test(key) || listsItem.test(key)) return key;
+  if (gitlabMrItem.test(key) || listsItem.test(key) || clojureJiraItem.test(key)) return key;
+  const gitlabIssue = gitlabIssueItem.exec(key);
+  if (gitlabIssue) return `https://${gitlabIssue[1]}/${gitlabIssue[2]}/-/issues/${gitlabIssue[3]}`;
+  const askClojure = askClojureItem.exec(key);
+  if (askClojure) return `https://ask.clojure.org/index.php/${askClojure[1]}`;
   if (debbugsItem.test(key + url.search)) return key + url.search;
   throw new Error("Invalid contribution URL");
 }
@@ -119,9 +132,9 @@ export const repoItemKey = (repoHost, repo, kind, number) => `${repoHost}/${repo
 
 function contribution(host, kind, state, item) {
   const github = host === "github.com";
-  const url = (github ? item.html_url : item.web_url).replace(/\/+$/, "");
+  const url = (github ? item.html_url : (item.web_url ?? item.webUrl)).replace(/\/+$/, "");
   const key = itemKey(url);
-  const match = github ? url.match(githubItem) : url.match(gitlabItem);
+  const match = github ? url.match(githubItem) : url.match(kind === "patch" ? gitlabMrItem : gitlabIssueItem);
   if (!match || (github ? match[2] !== (kind === "patch" ? "pull" : "issues") : match[1] !== host)) {
     throw new Error(`${host}: invalid contribution`);
   }
@@ -129,9 +142,10 @@ function contribution(host, kind, state, item) {
   const number = Number(match[3]);
   return {
     id: key, kind, source: github ? "github" : "gitlab", host, repo_host: host, repo, number,
-    ref: `${github ? "#" : "!"}${number}`, title: item.title, url, state,
-    created_at: item.created_at, merged_at: (github ? item.pull_request?.merged_at : item.merged_at) ?? null,
-    closed_at: item.closed_at ?? null,
+    ref: `${!github && kind === "patch" ? "!" : "#"}${number}`, title: item.title, url, state,
+    created_at: item.created_at ?? item.createdAt,
+    merged_at: (github ? item.pull_request?.merged_at : item.merged_at) ?? null,
+    closed_at: item.closed_at ?? item.closedAt ?? null,
     avatar: github ? `https://github.com/${repo.split("/")[0]}.png?size=80` : null,
     resolution: kind === "issue" && state === "closed" && ["completed", "not_planned"].includes(item.state_reason)
       ? item.state_reason : null,
@@ -161,6 +175,40 @@ export async function githubContributions(username, token, year) {
   return result;
 }
 
+const gitlabIssuesQuery = `query($username: String!, $after: String) {
+  issues(authorUsername: $username, first: 100, after: $after) {
+    pageInfo { hasNextPage endCursor }
+    nodes { id iid title state createdAt closedAt webUrl }
+  }
+}`;
+
+export async function gitlabIssues(host, username) {
+  const result = [];
+  const seen = new Set();
+  let after = null;
+  while (true) {
+    const { data } = await getJson(new URL(`https://${host}/api/graphql`), null, {
+      query: gitlabIssuesQuery, variables: { username, after },
+    });
+    const issues = data?.data?.issues;
+    if (data?.errors?.length || !Array.isArray(issues?.nodes)) {
+      throw new Error(`${host}: invalid issue response`);
+    }
+    for (const item of issues.nodes) {
+      if (!nonempty(item?.id) || seen.has(item.id)) throw new Error(`${host}: invalid issue pagination`);
+      seen.add(item.id);
+      if (["opened", "closed"].includes(item.state)) {
+        result.push(contribution(host, "issue", item.state === "opened" ? "open" : "closed", item));
+      }
+    }
+    if (!issues.pageInfo?.hasNextPage) break;
+    const next = issues.pageInfo.endCursor;
+    if (!nonempty(next) || next === after) throw new Error(`${host}: invalid issue cursor`);
+    after = next;
+  }
+  return result;
+}
+
 export async function gitlabContributions(host, username) {
   const result = [];
   const seen = new Set();
@@ -182,6 +230,7 @@ export async function gitlabContributions(host, username) {
     if (next && Number(next) !== page + 1) throw new Error(`${host}: invalid next page`);
     page = next || (next === null && data.length === pageSize) ? page + 1 : 0;
   }
+  result.push(...await gitlabIssues(host, username));
   return result;
 }
 
@@ -272,8 +321,8 @@ function assertPublic(value, owners) {
 }
 
 function validateRecords(records) {
-  schema(records, ["emacs", "consulted", "historical", "judgments"], [], "records");
-  for (const field of ["emacs", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
+  schema(records, ["emacs", "clojure", "consulted", "historical", "judgments"], [], "records");
+  for (const field of ["emacs", "clojure", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
   requireValid(object(records.judgments), "judgments");
 
   const keys = new Set();
@@ -303,6 +352,29 @@ function validateRecords(records) {
     }
     unique(itemKey(row.url));
   }
+  for (const row of records.clojure) {
+    schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
+      ["resolution", "evidence_url", "evidence_label"], "Clojure record");
+    const question = askClojureItem.exec(row.url);
+    const jira = clojureJiraItem.exec(row.url);
+    requireValid(row.kind === "issue" && (
+      row.host === "ask.clojure.org" && question && row.ref === `#${question[1]}` ||
+      row.host === "clojure.atlassian.net" && jira && row.ref === `CLJ-${jira[1]}`
+    ) && typeof row.repo === "string" && repoName.test(row.repo) &&
+      nonempty(row.title) && validDate(row.date) &&
+      Boolean(matrix[`${row.kind}:${row.state}`]?.includes(row.resolution ?? null)), "Clojure record");
+    const hasResolution = Object.hasOwn(row, "resolution");
+    if (row.state === "open") {
+      requireValid(!hasResolution && row.confirmed === false, "open Clojure record");
+    } else {
+      requireValid(row.confirmed === true && ["completed", "not_planned", "closed"].includes(row.resolution),
+        "closed Clojure record");
+    }
+    requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
+      (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
+        evidence.test(row.evidence_url) && nonempty(row.evidence_label))), "Clojure evidence");
+    unique(itemKey(row.url));
+  }
   for (const row of records.consulted) {
     schema(row, ["url", "date"], ["comment_url"], "consulted record");
     requireValid(typeof row.url === "string" && githubItem.exec(row.url)?.[2] === "issues" && validDate(row.date), "consulted issue");
@@ -324,7 +396,7 @@ function validateRecords(records) {
   }
   for (const [key, row] of Object.entries(records.judgments)) {
     schema(row, ["confirmed", "closed_at", "resolution"], ["evidence_url", "evidence_label"], "judgment");
-    requireValid(itemKey(key) === key && (githubItem.exec(key)?.[2] === "pull" || gitlabItem.test(key)) &&
+    requireValid(itemKey(key) === key && (githubItem.exec(key)?.[2] === "pull" || gitlabMrItem.test(key)) &&
       row.confirmed === true && validDate(row.closed_at) && resolutions.includes(row.resolution), "judgment");
     requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
       (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
@@ -377,7 +449,8 @@ export function validateItem(item) {
     : itemKey(url) === item.id && new URL(url).hostname === host && (
       source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
       source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
-      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null
+      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null ||
+      source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && nonempty(avatar)
     ), "snapshot source");
 }
 
@@ -445,6 +518,12 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     items.push({ ...item, id: itemKey(item.url), source: "emacs", repo_host: "github.com",
       number: number ? Number(number) : null });
   }
+  for (const item of records.clojure) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const number = Number((askClojureItem.exec(item.url) ?? clojureJiraItem.exec(item.url))[1]);
+    items.push({ ...item, id: itemKey(item.url), source: "clojure", repo_host: "github.com",
+      number, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80` });
+  }
   const identities = new Set(items.filter(({ number }) => number !== null).map(
     ({ repo_host, repo, kind, number }) => repoItemKey(repo_host, repo, kind, number)));
   for (const row of records.historical) {
@@ -486,7 +565,7 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
   const snapshot = { updated_at, items: ordered };
   assertPublic(snapshot, textForbiddenOwners);
   const orphaned = Object.keys(records.judgments).filter((key) =>
-    !activeJudgments.has(key) && !excludes(exclusions, key, githubItem.exec(key)?.[1] ?? gitlabItem.exec(key)?.[2]));
+    !activeJudgments.has(key) && !excludes(exclusions, key, githubItem.exec(key)?.[1] ?? gitlabMrItem.exec(key)?.[2]));
   return { snapshot, unverified: unverified.sort(compare), changedClosures: changedClosures.sort(compare),
     orphaned: orphaned.sort(compare) };
 }
