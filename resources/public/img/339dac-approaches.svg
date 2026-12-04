@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="430" rx="16" fill="#ffffff"/>
+
+  <text x="40" y="44" font-size="22" font-weight="bold" fill="#111111">Lean 4 と Rust を組み合わせる 3 つの方法</text>
+
+  <!-- Row 1: C FFI -->
+  <rect x="40" y="70" width="920" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="102" font-size="18" font-weight="bold" fill="#0f172a">1. C FFI でリンク</text>
+  <text x="64" y="128" font-size="15" fill="#475569">実行時に Lean runtime が必要</text>
+  <text x="64" y="150" font-size="15" fill="#475569">Lean の全機能をそのまま呼べる</text>
+
+  <rect x="370" y="88" width="150" height="64" rx="10" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="445" y="126" font-size="18" font-weight="bold" text-anchor="middle" fill="#0f4c81">Lean 4</text>
+
+  <line x1="528" y1="120" x2="742" y2="120" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="635" y="110" font-size="15" text-anchor="middle" fill="#1e293b">C コード + libleanshared</text>
+
+  <rect x="750" y="88" width="180" height="64" rx="10" fill="#f8ece4" stroke="#a0410d" stroke-width="2"/>
+  <text x="840" y="126" font-size="18" font-weight="bold" text-anchor="middle" fill="#a0410d">Rust (FFI)</text>
+
+  <!-- Row 2: IR to Rust (leanfran) -->
+  <rect x="40" y="190" width="920" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="222" font-size="18" font-weight="bold" fill="#0f172a">2. Lean から Rust を生成</text>
+  <text x="64" y="248" font-size="15" fill="#475569">生成後は cargo だけでビルド可能</text>
+  <text x="64" y="270" font-size="15" fill="#475569">lean! マクロ / lake プロジェクト対応</text>
+
+  <rect x="370" y="208" width="150" height="64" rx="10" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="445" y="246" font-size="18" font-weight="bold" text-anchor="middle" fill="#0f4c81">Lean 4 + 証明</text>
+
+  <line x1="528" y1="240" x2="742" y2="240" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="635" y="230" font-size="15" text-anchor="middle" fill="#1e293b">leanfran (IR → Rust)</text>
+
+  <rect x="750" y="208" width="180" height="64" rx="10" fill="#f8ece4" stroke="#a0410d" stroke-width="2"/>
+  <text x="840" y="246" font-size="18" font-weight="bold" text-anchor="middle" fill="#a0410d">Rust クレート</text>
+
+  <!-- Row 3: Rust to Lean model (Charon + Aeneas) -->
+  <rect x="40" y="310" width="920" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="342" font-size="18" font-weight="bold" fill="#0f172a">3. Rust を Lean で検証</text>
+  <text x="64" y="368" font-size="15" fill="#475569">既存 Rust 実装の性質を証明</text>
+  <text x="64" y="390" font-size="15" fill="#475569">safe Rust のサブセットが対象</text>
+
+  <rect x="370" y="328" width="150" height="64" rx="10" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="445" y="366" font-size="18" font-weight="bold" text-anchor="middle" fill="#0f4c81">Lean 4 モデル</text>
+
+  <line x1="742" y1="360" x2="528" y2="360" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="635" y="350" font-size="15" text-anchor="middle" fill="#1e293b">Charon + Aeneas</text>
+
+  <rect x="750" y="328" width="180" height="64" rx="10" fill="#f8ece4" stroke="#a0410d" stroke-width="2"/>
+  <text x="840" y="366" font-size="18" font-weight="bold" text-anchor="middle" fill="#a0410d">Rust 実装</text>
+</svg>
