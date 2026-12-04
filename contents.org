@@ -38022,6 +38022,174 @@ Install it with Nix or Cargo and try it on your =.el= files.
 
 Emacs =vowls.el= connects out of the box, and editor configs plus CLI commands live in the [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith README]].
 
+* Lean 4とRustを連携する3つの方法と使い分け
+:properties:
+:export_file_name: generated/contents/blog/2026/339dac
+:export_date: 2026-12-04 03:46
+:export_updated: 2026-12-04 03:46
+:export_tags: lean rust formal-verification code-generation lean-leanfran tutorial
+:end:
+
+Lean 4とRustを連携するには、C FFIでLeanのランタイムをリンクする方法、LeanのIRからRustのコードを生成する方法、既存のRust実装をLeanのモデルへ抽出して検証する方法の3つがあります。
+ビルド環境にLeanを置けるかとすでにRustの実装があるかで選ぶと、実務のRustプロジェクトへLeanの検査を取り入れやすくなります。
+
+この記事では3つの連携方式を比べたあと、自作のマルチ言語コード生成器[[https://github.com/conao3/lean-leanfran][leanfran]](v0.15.0、Lean 4.35.0、Rust 1.88以上)でRustクレートからLean 4を呼び出す最小手順と、証明が保証する範囲および制約を紹介します。
+Lean 4自体の文法と証明の基礎は[[https://deva.conao3.com/lean/][devaのLeanガイド]]に、多言語バックエンド全体像は[[https://s.conao3.com/blog/2026/23d62c][leanfranの紹介記事]]にまとめています。
+
+[[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
+
+** 3つの連携方法と選び方
+
+Lean 4とRustのつなぎ方は、どちらの言語で実装を書くかと実行時にLeanのランタイムを同梱できるかで3つに分かれます。
+
+[[./resources/public/img/339dac-approaches.svg]]
+
+| 方式 | 実装を書く言語 | 利用側のビルドにLeanが必要か | 主なツール | 向いている場面 |
+|---|---|---|---|---|
+| 1. C FFIでリンク | Lean 4 | 必要(Cランタイムも必要) | =@[export]= と =lean-sys= | Mathlibや外部Cライブラリを含むLean資産をそのまま呼びたいとき |
+| 2. LeanからRustを生成 | Lean 4 | 不要(キャッシュをcommitすれば =cargo= のみ) | =leanfran= ( =lean!= / =generate= ) | パーサや状態機械など純粋ロジックをLeanで証明しRustクレートで配りたいとき |
+| 3. RustをLeanで検証 | Rust | 不要(抽出と証明検査時のみ必要) | Charon、Aeneas、 =#[leanfran::model]= | 既存のRust関数を書き換えずに性質を証明したいとき |
+
+C FFIを使う方式はLeanのCバックエンドが出力するコードと =libleanshared= をRustからリンクするため、Mathlibや外部Cライブラリを含むLeanの機能をそのまま呼べます。
+一方で利用者やCIにもLean 4のツールチェインと共有ライブラリが必要になり、FFI境界の参照カウントも手で管理します。
+
+Leanのコンパイラ中間表現( =Lean.IR= )をRustソースへ変換する =leanfran= を使うと、生成したRustコードとキャッシュをリポジトリにcommitしておくだけで、普段の =cargo build= や =cargo test= ではLeanもCランタイムも動かずにビルドできます。
+生成ランタイムは =wasm32-unknown-unknown= にも対応しています。
+
+すでにRustで書いた実装があり書き直したくない場合は、[[https://github.com/AeneasVerif/charon][Charon]]と[[https://github.com/AeneasVerif/aeneas][Aeneas]]でRust関数をLean 4モデルへ変換して性質を証明します。
+=leanfran= では =#[leanfran::model]= 属性でこの抽出、ランダムテスト、証明状態の管理をCargoのワークフローに統合しています。
+
+** Leanで書いてRustから呼ぶ最小手順
+
+=leanfran= でLean 4の関数をRustから呼ぶ経路は、Rustファイル内に埋め込む =lean!= マクロと、独立した =lake= プロジェクトをRustモジュールへ書き出す =leanfran generate= の2つです。
+
+まずLeanのコード生成を実行する開発環境にだけコンパイラと =cargo-leanfran= を入れ、クレートの =Cargo.toml= に依存を追加します。
+
+#+begin_src sh
+nix profile install 'github:conao3/lean-leanfran/v0.15.0#leanfran'
+nix profile install 'github:conao3/lean-leanfran/v0.15.0#cargo-leanfran'
+#+end_src
+
+#+begin_src toml
+[dependencies]
+leanfran = "0.15.0"
+
+[build-dependencies]
+leanfran-build = "0.15.0"
+#+end_src
+
+=build.rs= に1行置くと、build scriptがキャッシュ済みのRustコードをビルド時に読み込みます。
+
+#+begin_src rust
+fn main() {
+    leanfran_build::Builder::new().compile().unwrap();
+}
+#+end_src
+
+*** 小規模ロジックはlean!マクロで埋め込む
+
+状態遷移や数値計算のような小規模なロジックは、Rustのソース内に =lean!= ブロックとして定義と定理を並べて書けます。
+以下の[[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/02-theorems][step-02-theorems]]の抜粋では、1から =n= までの和を計算する =sumTo= と閉形式の定理 =sumTo_closed= を同時に検査しています。
+
+#+begin_src rust
+leanfran::lean! {
+    pub mod sums;
+    r#"
+    def sumTo : Nat → Nat
+      | 0 => 0
+      | n + 1 => sumTo n + (n + 1)
+
+    theorem sumTo_closed (n : Nat) : 2 * sumTo n = n * (n + 1) := by
+      induction n with
+      | zero => rfl
+      | succ n ih => simp only [sumTo]; grind
+    "#
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sums;
+    use leanfran::Nat;
+
+    #[test]
+    fn sum_to() {
+        assert_eq!(sums::sum_to(100u64.into()), Nat::from(5050u64));
+    }
+}
+#+end_src
+
+ブロックを編集したときだけ =leanfran --lang rust sync= を実行すると、Leanが定理を検証したうえで =.leanfran/rust/cache/= にRustコードを書き出します。
+生成される公開APIは =sums::sum_to= のようなsnake_caseの安全なRust関数になり、定理自体は実行コードに残りません。
+
+*** 中規模以上はlakeプロジェクトからモジュール生成する
+
+定義や補題が増えるとエディタのInfoviewや複数ファイルの分割がほしくなるので、通常の =lake= プロジェクトとしてLeanを書き =leanfran generate= でRustモジュールへ変換します。
+[[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/09-lake-project][step-09-lake-project]]のように、クレート直下へ =leanfran.toml= を置くと指定したモジュール群が =src/generated/= に出力されます。
+
+#+begin_src toml
+[[generate]]
+lang = "rust"
+lake-dir = "lean"
+output-dir = "src/generated"
+path = "crate::generated"
+modules = ["Stats.*"]
+#+end_src
+
+GitHub ActionsのWebhook通知を中継する[[https://lookout.conao3.com/][gh-lookout]]のイベント状態機械には =lean!= マクロを、日本の法令XMLを検査する[[https://ritsulint.conao3.com/][ritsulint]]の条文パーサと読み替え意味論には =lake= プロジェクトからの =leanfran generate= を使っています。
+いずれの方式も生成済みファイルをcommitしてしまえばLeanの入っていない環境で =cargo test= が通り、手元の検証では =rustc= と =cargo= だけの環境で =step-02-theorems= 、 =step-09-lake-project= 、 =step-10-ensures= の全テストが10秒で完了しました。
+
+** 既存のRust関数をLeanで検証する
+
+実装をRustのまま保ちたいときは、仕様だけを =lean!= ブロックに書いて対象のRust関数へ =#[leanfran::model]= を付けます。
+以下の[[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/10-ensures][step-10-ensures]]の例では、飽和2倍を行う =saturating_double= の戻り値が常に引数以上であることを主張しています。
+
+#+begin_src rust
+pub mod spec {
+    leanfran::lean! {
+        #[lean(imports = ["Aeneas"])]
+        pub mod double;
+        r#"
+        open Aeneas Aeneas.Std
+
+        def ge (x r : Std.U32) : Bool := decide (x.val ≤ r.val)
+        "#
+    }
+}
+
+use spec::double;
+
+#[leanfran::model(ensures(ge = double::ge))]
+pub fn saturating_double(x: u32) -> u32 {
+    if x > u32::MAX / 2 { u32::MAX } else { x * 2 }
+}
+#+end_src
+
+=leanfran --lang rust check= を実行するとCharonとAeneasが =saturating_double= をLeanモデルへ抽出し、証明すべき命題を生成したうえで =lean/Proofs/= 内の証明を検査して結果を =leanfran.lock= に記録します。
+Aeneasのモデルは整数オーバーフローやパニックを失敗( =Result.fail= )として扱うので、この義務を証明すると「どの =u32= を渡しても =x * 2= がオーバーフローせず、戻り値が =x= 以上になる」ことが確認できます。
+
+証明を書く前の段階でも =cargo test= を実行するだけで =proptest= による境界値と乱数入力(既定200件)の比較テストが動き、実装と仕様の食い違いを確認できます。
+=Cargo.toml= や環境変数で =LEANFRAN_REQUIRE=proved= を指定しておけば、Rust関数を変更して証明が古くなった状態でビルドを止められます。
+
+** 証明が保証する範囲と制約
+
+Lean 4とRustを連携させるときは、カーネルが保証する範囲と証明外で信頼する要素を分けて把握する必要があります。
+Leanのカーネルが保証するのは「Leanの定義に対して定理の証明が成り立つこと」までであり、定義が意図どおりかや、変換器( =leanfran= のIR変換とランタイム、あるいはCharonとAeneasの抽出)がRustと一致するかは証明の外にあります。
+
+このため =leanfran= では生成したRustコードとLeanのCバックエンドの出力を比べる差分テストをCIで実行していて、定理の網羅性そのものが弱くないかを確認したい場合は変異テストツールを使った[[https://s.conao3.com/blog/2026/51d6b7][LeanでのMutation Test(leanassay)]]も組み合わせられます。
+
+現行の =leanfran= v0.15.0には次の制約があります。
+
+- 生成ランタイムが対応するのはUnix(LinuxとmacOS)と =wasm32-unknown-unknown= であり、Windowsは未対応です。
+- 通常オブジェクトの参照カウントは非アトミックで、 =Task= は別スレッドを作らず同期実行されます(スレッドをまたぐ値には =Lean<L>= ハンドルを使います)。
+- =#[leanfran::model]= で抽出できるのはAeneasが扱えるsafe Rustのサブセットに限られ、 =unsafe= 、内部可変性、並行処理、浮動小数点数や一部の文字列メソッドを含む関数は検証できません。
+
+** おわりに
+
+Lean 4とRustの連携は、既存コード全体を一度に検証しようとせず境界が明確な純粋計算やパーサを =lean!= マクロや =leanfran generate= で切り出すと導入しやすくなります。
+既存のRust実装に仕様を後付けしたい場合は、 =#[leanfran::model]= で =proptest= のランダムテストから始めて重要な関数だけLeanで証明します。
+
+型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[https://s.conao3.com/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
