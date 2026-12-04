@@ -13,7 +13,7 @@
   const zoomLabel = root.querySelector('.oss-map-scale');
   const expandButton = root.querySelector('[data-action="expand"]');
   const ns = 'http://www.w3.org/2000/svg';
-  const MARGIN = 16, MIN_SCALE = 0.1, MAX_SCALE = 2;
+  const MARGIN = 16, MIN_SCALE = 0.05, MAX_SCALE = 2;
   const byId = new Map(map.nodes.map(n => [n.id, n]));
 
   function svgElement(tag, attrs, parent, content) {
@@ -145,7 +145,7 @@
         htmlElement('span', { class: 'oss-map-relation' }, item, text(edge));
       }
     }
-    htmlElement('a', { href: node.url, class: 'oss-map-github' }, detail, t('GitHub で見る', 'View on GitHub'));
+    htmlElement('a', { href: node.url, class: 'oss-map-github', target: '_blank', rel: 'noopener noreferrer' }, detail, t('GitHub で見る', 'View on GitHub'));
   }
   function select(id, { writeUrl = true } = {}) {
     selected = byId.has(id) ? id : null;
