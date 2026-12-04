@@ -38022,7 +38022,7 @@ Install it with Nix or Cargo and try it on your =.el= files.
 
 Emacs =vowls.el= connects out of the box, and editor configs plus CLI commands live in the [[https://github.com/conao3/rust-elsmith][conao3/rust-elsmith README]].
 
-* Lean 4とRustを連携する3つの方法と使い分け
+* Lean 4とRustを組み合わせる3つの方法と使い分け
 :properties:
 :export_file_name: generated/contents/blog/2026/339dac
 :export_date: 2026-12-04 03:46
@@ -38030,15 +38030,15 @@ Emacs =vowls.el= connects out of the box, and editor configs plus CLI commands l
 :export_tags: lean rust formal-verification code-generation lean-leanfran tutorial
 :end:
 
-Lean 4とRustを連携するには、C FFIでLeanのランタイムをリンクする方法、LeanのIRからRustのコードを生成する方法、既存のRust実装をLeanのモデルへ抽出して検証する方法の3つがあります。
+Lean 4とRustを組み合わせるには、C FFIでLeanのランタイムをリンクする方法、LeanのIRからRustのコードを生成する方法、既存のRust実装をLeanのモデルへ抽出して検証する方法の3つがあります。
 ビルド環境にLeanを置けるかとすでにRustの実装があるかで選ぶと、実務のRustプロジェクトへLeanの検査を取り入れやすくなります。
 
-この記事では3つの連携方式を比べたあと、自作のマルチ言語コード生成器[[https://github.com/conao3/lean-leanfran][leanfran]](v0.15.0、Lean 4.35.0、Rust 1.88以上)でRustクレートからLean 4を呼び出す最小手順と、証明が保証する範囲および制約を紹介します。
+この記事では3つの方式を比べたあと、自作のマルチ言語コード生成器[[https://github.com/conao3/lean-leanfran][leanfran]](v0.15.0、Lean 4.35.0、Rust 1.88以上)でRustクレートからLean 4を呼び出す最小手順と、証明が保証する範囲および制約を紹介します。
 Lean 4自体の文法と証明の基礎は[[https://deva.conao3.com/lean/][devaのLeanガイド]]に、多言語バックエンド全体像は[[https://s.conao3.com/blog/2026/23d62c][leanfranの紹介記事]]にまとめています。
 
 [[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
 
-** 3つの連携方法と選び方
+** 3つの方法と選び方
 
 Lean 4とRustのつなぎ方は、どちらの言語で実装を書くかと実行時にLeanのランタイムを同梱できるかで3つに分かれます。
 
@@ -38172,7 +38172,7 @@ Aeneasのモデルは整数オーバーフローやパニックを失敗( =Resul
 
 ** 証明が保証する範囲と制約
 
-Lean 4とRustを連携させるときは、カーネルが保証する範囲と証明外で信頼する要素を分けて把握する必要があります。
+Lean 4とRustを組み合わせるときは、カーネルが保証する範囲と証明外で信頼する要素を分けて把握する必要があります。
 Leanのカーネルが保証するのは「Leanの定義に対して定理の証明が成り立つこと」までであり、定義が意図どおりかや、変換器( =leanfran= のIR変換とランタイム、あるいはCharonとAeneasの抽出)がRustと一致するかは証明の外にあります。
 
 このため =leanfran= では生成したRustコードとLeanのCバックエンドの出力を比べる差分テストをCIで実行していて、定理の網羅性そのものが弱くないかを確認したい場合は変異テストツールを使った[[https://s.conao3.com/blog/2026/51d6b7][LeanでのMutation Test(leanassay)]]も組み合わせられます。
@@ -38185,7 +38185,7 @@ Leanのカーネルが保証するのは「Leanの定義に対して定理の証
 
 ** おわりに
 
-Lean 4とRustの連携は、既存コード全体を一度に検証しようとせず境界が明確な純粋計算やパーサを =lean!= マクロや =leanfran generate= で切り出すと導入しやすくなります。
+Lean 4をRustプロジェクトへ取り入れるときは、既存コード全体を一度に検証しようとせず境界が明確な純粋計算やパーサを =lean!= マクロや =leanfran generate= で切り出すと導入しやすくなります。
 既存のRust実装に仕様を後付けしたい場合は、 =#[leanfran::model]= で =proptest= のランダムテストから始めて重要な関数だけLeanで証明します。
 
 型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[https://s.conao3.com/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
