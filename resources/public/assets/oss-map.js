@@ -13,7 +13,7 @@
   const zoomLabel = root.querySelector('.oss-map-scale');
   const expandButton = root.querySelector('[data-action="expand"]');
   const ns = 'http://www.w3.org/2000/svg';
-  const MARGIN = 16, MIN_SCALE = 0.2, MAX_SCALE = 2;
+  const MARGIN = 16, MIN_SCALE = 0.1, MAX_SCALE = 2;
   const byId = new Map(map.nodes.map(n => [n.id, n]));
 
   function svgElement(tag, attrs, parent, content) {
