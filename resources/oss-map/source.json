@@ -3,7 +3,7 @@
     {
       "ja": "Lean と形式検証",
       "en": "Lean and formal verification",
-      "nodes": ["lean-leanfran", "lean-ritsuryo", "rust-ritsuryo", "rust-leansail", "rust-lsp-touchstone", "lean-leanassay", "rust-leanwisp", "lean-todo-app", "rust-ritsulint", "rust-leanwake", "rust-leankeel", "lean-leangage", "lean-leanclove", "lean-leansplice", "lean-abcbound"]
+      "nodes": ["lean-leanfran", "lean-ritsuryo", "rust-ritsuryo", "rust-leansail", "rust-elsmith", "rust-lsp-touchstone", "lean-leanassay", "rust-leanwisp", "lean-todo-app", "rust-ritsulint", "rust-leanwake", "rust-leankeel", "lean-leangage", "lean-leanclove", "lean-leansplice", "lean-abcbound", "rust-cljsound"]
     },
     {
       "ja": "Emacs",
@@ -67,23 +67,25 @@
         "smie-base.el",
         "ts-elispore",
         "tuiw.el",
-        "worktrunk.el"
+        "worktrunk.el",
+        "setup-keg",
+        "docker-emacs"
       ]
     },
     {
       "ja": "翻訳と文書",
       "en": "Translation and documents",
-      "nodes": ["rust-plamo-tr", "rust-plamo-tr-po", "emacs-doc", "rust-plamo-tr-local", "rust-overhear", "orglyth.el", "ox-zenn.el", "ox-deck.el"]
+      "nodes": ["rust-plamo-tr", "rust-plamo-tr-po", "emacs-doc", "rust-plamo-tr-local", "rust-overhear", "orglyth.el", "ox-zenn.el", "ox-deck.el", "rust-gettextpo", "python-gettextpo"]
     },
     {
       "ja": "AWS とサーバー",
       "en": "AWS and servers",
-      "nodes": ["wasm-wasmo", "bun-bunsai", "rust-awscli", "rust-sqs-poller", "ts-apollo-server-integration-hono", "lambda-helper.ts", "rust-rusuna"]
+      "nodes": ["wasm-wasmo", "bun-bunsai", "rust-awscli", "rust-sqs-poller", "ts-apollo-server-integration-hono", "lambda-helper.ts", "rust-rusuna", "python-yacedar", "python-graphql-core-rs"]
     },
     {
       "ja": "エージェントと開発環境",
       "en": "Agents and development environments",
-      "nodes": ["nix-sel4", "nix-sel4-example", "nix-agents", "rust-relaykit", "rust-inspect-jsonl", "rust-outbound-manifest", "rust-document-packet", "rust-devo", "rust-sellaite", "rust-vug", "gh-lookout", "ts-payproof"]
+      "nodes": ["nix-sel4", "nix-sel4-example", "nix-agents", "rust-relaykit", "rust-inspect-jsonl", "rust-outbound-manifest", "rust-document-packet", "rust-devo", "rust-sellaite", "rust-vug", "gh-lookout", "ts-payproof", "rust-chrome-devtools", "rust-tuiw", "rust-t3code-gpui", "rust-llm-quota", "rust-cagent", "rust-sa", "rust-gitq", "rust-comp", "nix-msb", "clojure-ccboard", "clojure-clantic", "minsky-git", "cpython-pep638"]
     }
   ],
   "nodes": {
@@ -187,7 +189,28 @@
     "rust-sellaite": ["AI エージェントに専用のデスクトップとカーソルを渡す", "Own desktop and cursor for computer-use agents"],
     "rust-vug": ["TOML の宣言で組むパッケージマネージャー", "Declarative package manager and system builder"],
     "gh-lookout": ["GitHub の webhook で CI を待つエージェントを起こす", "Wake agents waiting for CI with GitHub webhooks"],
-    "ts-payproof": ["監査できる建設業向けの請求書処理エージェント", "Auditable invoice agent for construction businesses"]
+    "ts-payproof": ["監査できる建設業向けの請求書処理エージェント", "Auditable invoice agent for construction businesses"],
+    "rust-elsmith": ["Lean で規則を証明した高速な Elisp 言語サーバー", "Fast Rust Elisp language server with Lean proofs"],
+    "rust-cljsound": ["Lean 4 で健全性を証明した Clojure 型チェッカー", "Lean-proved clojure.core type checker and LSP"],
+    "setup-keg": ["GitHub Actions で Keg を導入するアクション", "GitHub Action to install Keg for Elisp CI"],
+    "docker-emacs": ["複数バージョンの Emacs Docker イメージ群", "Ready-to-use Docker images for GNU Emacs"],
+    "rust-gettextpo": ["GNU libgettextpo の Rust FFI バインディング", "Rust FFI bindings for GNU libgettextpo"],
+    "python-gettextpo": ["Rust と PyO3 で組んだ libgettextpo Python 連携", "Python bindings for GNU libgettextpo via PyO3"],
+    "python-yacedar": ["AWS Cedar 認可を評価する PyO3 Python 拡張", "Python bindings for AWS Cedar via Rust/PyO3"],
+    "python-graphql-core-rs": ["Rust の graphql-parser を使う Python 拡張", "Rust-backed GraphQL parser bindings for Python"],
+    "rust-chrome-devtools": ["複数エージェントで CDP セッションを共有する CLI", "Share Chrome DevTools sessions across agents"],
+    "rust-tuiw": ["tmux 経由で TUI を自動操作する Rust CLI", "Headless TUI automation CLI over tmux"],
+    "rust-t3code-gpui": ["T3 Code 用のネイティブ GPUI デスクトップ UI", "Native Rust/GPUI desktop frontend for T3 Code"],
+    "rust-llm-quota": ["主要 AI サービスの利用枠を並列取得する CLI", "Check AI subscription quotas across CLIs"],
+    "rust-cagent": ["Claude と Codex を CLI や Telegram から管理", "Manage Claude and Codex via CLI, API, Telegram"],
+    "rust-sa": ["ローカルの git diff とリポジトリのレビューアプリ", "Local git diff and repository reviewer app"],
+    "rust-gitq": ["ローカル Git リポジトリを閲覧するデスクトップ UI", "Local Git repository browser desktop app"],
+    "rust-comp": ["git diff やパッチを表示するローカル diff ビューア", "Local git diff viewer built with Tauri"],
+    "nix-msb": ["OCI イメージを microsandbox で動かす Nix 基盤", "Run OCI images in microsandbox VMs with Nix"],
+    "clojure-ccboard": ["Claude Code のセッション履歴を分析する画面", "Web dashboard for exploring Claude Code logs"],
+    "clojure-clantic": ["Malli ベースの Pydantic 風 Clojure 検証ライブラリ", "Pydantic-style validation for Clojure on Malli"],
+    "minsky-git": ["git fetch の refspec で動かす Minsky 機械", "Two-counter Minsky machine on git refspecs"],
+    "cpython-pep638": ["PEP 638 構文マクロを実装した CPython フォーク", "CPython 3.15 fork with PEP 638 syntax macros"]
   },
   "edges": [
     ["rust-ritsuryo", "lean-leanfran", "Rust の生成に利用", "generates Rust with"],
@@ -195,6 +218,8 @@
     ["rust-leansail", "lean-leanfran", "規則の生成に利用", "generates rules with"],
     ["rust-lsp-touchstone", "lean-leanfran", "規則の生成に利用", "generates rules with"],
     ["rust-leansail", "rust-lsp-touchstone", "通信の検査に利用", "tests sessions with"],
+    ["rust-elsmith", "lean-leanfran", "規則の生成に利用", "generates rules with"],
+    ["rust-elsmith", "rust-lsp-touchstone", "通信の検査に利用", "tests sessions with"],
     ["lean-leanassay", "rust-lsp-touchstone", "定理を検査", "tests theorems"],
     ["leaf-keywords.el", "leaf.el", "キーワードを追加", "adds keywords"],
     ["leaf-tree.el", "leaf.el", "設定を木で表示", "shows config as a tree"],
