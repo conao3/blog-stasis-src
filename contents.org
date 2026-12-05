@@ -34566,488 +34566,6 @@ Install the package for your language with the following command.
 
 The README has a section for each language that shows how to write tests with its test frameworks.
 
-* BusyBoxとzigの2つのバイナリから、TOMLのレコードだけでLinuxを組み立てるパッケージマネージャーvugを作った
-:properties:
-:export_file_name: generated/contents/blog/2026/d4bc96
-:export_date: 2026-11-27 23:11
-:export_updated: 2026-11-27 23:11
-:export_tags: rust package-management linux zig lean lean-leanfran release rust-vug vug-packages
-:export_draft: t
-:end:
-宣言的なパッケージマネージャーのvugをRustで作りました。
-パッケージとサービスとシステムをデータだけのTOMLのレコードで書くと、BusyBoxとzigの2つのバイナリから始まるサンドボックスでビルドして、QEMUで起動するLinuxのシステムまで組み立てます。
-
-ビルドの出力は中身のハッシュを名前にしたストアのディレクトリに置きます。
-システムはストアのパスを集めた世代なので、切り替えたり前の世代に戻したりできます。
-
-レコードは [[https://github.com/conao3/vug-packages][conao3/vug-packages]] に置いていて、この記事を書いた時点で1,295件のパッケージがあります。
-
-リポジトリは [[https://github.com/conao3/rust-vug][conao3/rust-vug]] で、ライセンスは [[https://github.com/conao3/rust-vug/blob/7026623/LICENSE][Apache-2.0]] です。
-vug-packagesのライセンスは [[https://github.com/conao3/vug-packages/blob/004fd8f/LICENSE][MIT]] で、この記事ではvug 0.2.28とvug-packagesの [[https://github.com/conao3/vug-packages/commit/004fd8f][004fd8f]] を使いました。
-
-[[github:conao3/rust-vug::Rust][A package manager and system builder with declarative TOML package records, a content-addressed store, and sandboxed builds]]
-
-[[github:conao3/vug-packages][Package records for vug]]
-
-** vugでできること
-
-- パッケージとサービスとシステムを、データだけのTOMLのレコードで書く。
-- BusyBoxとzigから始まるサンドボックスでパッケージをビルドし、出力を中身のハッシュの名前でストアに置く。
-- ストアにあるパッケージのプログラムを、 =/vug/store= を見せた環境で動かす。
-- システムのレコードから、QEMUで起動するディスクイメージを作る。
-- 動いているマシンの上で次のシステムをビルドして切り替え、前の世代に戻す。
-- ビルドの出力を署名つきのバイナリキャッシュに書き出し、別のマシンでビルドの代わりに取り込む。
-
-** パッケージをTOMLで書く
-
-パッケージのレコードは =packages/<名前の先頭2文字>/<名前>/= に置き、 =package.toml= とバージョンごとに1つの =versions/<バージョン>.toml= からなります。
-GNU Helloのバージョン2.12.2のレコードは次のとおりです。
-
-#+begin_src toml
-version = "2.12.2"
-
-[source]
-url = "https://ftp.gnu.org/gnu/hello/hello-2.12.2.tar.gz"
-sha256 = "5a9a996dc292cc24dcf411cee87e92f6aae5b8d13bd9c6819b4c7a9dce0818ab"
-
-[build]
-kind = "autotools"
-configure-flags = [
-  "--disable-nls",
-]
-
-[dependencies]
-build = [
-  "make",
-]
-run = []
-
-[check]
-enabled = true
-skip = []
-#+end_src
-
-レコードが持つのはソースのURLとSHA-256とビルドの種類と依存のデータだけです。
-vugが =autotools= や =cmake= や =cargo= のようなビルドの種類ごとにビルドの手順を持っていて、レコードには種類とフラグを書きます。
-
-=vug record check-tree= はリポジトリのすべてのレコードを検査します。
-
-#+begin_src sh
-$ vug record check-tree --root .
-{
-  "Errors": [],
-  "Packages": 1295,
-  "Systems": 5,
-  "Versions": 1328
-}
-#+end_src
-
-** BusyBoxとzigから始まるサンドボックスでビルドする
-
-[[./resources/public/img/d4bc96-flow.svg]]
-
-vugのビルドはseedと呼ぶ2つのバイナリから始まり、vug-packagesでは =seed.toml= にその2つを書いています。
-
-#+begin_src toml
-[busybox]
-url = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox"
-sha256 = "6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348"
-
-[zig]
-url = "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz"
-sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
-#+end_src
-
-seedのBusyBoxが =sh= や =tar= や =sed= になり、 =cc= と =c++= は =zig cc= と =zig c++= を呼ぶので、makeやperlやpython、LLVMやLinuxのカーネルもこのseedからビルドします。
-
-RustとGoのコンパイラは上流が配っているバイナリを展開したものです。
-この記事を書いた時点で99件のパッケージはNixのバイナリキャッシュから出力を取り込むレコードです。
-
-ビルドは =bwrap --unshare-all= でネットワークとホストのファイルシステムから切り離して動かし、見えるのはseedと宣言した依存とソースだけです。
-
-出力は =/vug/store/<id>= に置きます。
-=<id>= は出力のファイルの木をBLAKE3でハッシュした値から作るので、パッケージの名前とバージョンはパスに入りません。
-
-出力をストアに置いて世代を切り替える作りはNixやGuixと似ていますが、 [[https://nix.dev/manual/nix/2.28/store/derivation/outputs/input-address][Nix]] と [[https://guix.gnu.org/manual/1.4.0/en/html_node/Features.html][Guix]] はストアのパスをビルドの入力から決めて、vugは [[https://github.com/conao3/rust-vug/blob/7026623/docs/build.md#store-paths][出力の中身のハッシュ]] から決めます。
-
-出力は自分のパスを含むことがあるので、ビルドでは [[https://github.com/conao3/rust-vug/blob/7026623/docs/build.md#self-references][同じ長さの仮のパス]] に出力を入れて、ハッシュを計算してから仮のパスを本当のパスに書き換えます。
-
-#+begin_src sh
-$ vug package build-package --root . --name hello --output text
-/vug/store/mrhlynr4ckz4frus7zgii7cj4374xedx
-$ vug package run-package --root . --name hello --program bin/hello
-Hello, world!
-#+end_src
-
-=build-package= はストアに出力が無ければビルドして、ストアのパスを返します。
-=run-package= はストアを =/vug/store= にマウントした名前空間でプログラムを動かすので、ストアの共有ライブラリを使うプログラムも動きます。
-
-vug-packagesにはclangを含むLLVMや、vug自身のレコードもあります。
-
-#+begin_src sh
-$ vug package run-package --root . --name llvm:tools --program bin/clang --arguments --version
-clang version 23.1.6
-Target: x86_64-unknown-linux-musl
-Thread model: posix
-InstalledDir: /vug/store/5sbeidlvsehmdgmsvswgq56pnvi7aetf/bin
-$ vug package run-package --root . --name vug --program bin/vug --arguments --version
-vug 0.2.28
-#+end_src
-
-=llvm:tools= はLLVMのパッケージの出力のうち、補助ツールを指しています。
-
-** システムを組み立ててQEMUで起動する
-
-システムのレコードはカーネル、パッケージ、 =/etc= の下のファイル、ユーザーを並べます。
-vug-packagesの =systems/minimal.toml= は、起動するといくつかのコマンドのバージョンを表示してbashを動かすシステムです。
-
-#+begin_src toml
-name = "minimal"
-kernel = "linux"
-init = "{pkg:bash}/bin/bash /etc/vug-init"
-sh = "{pkg:bash}/bin/bash"
-packages = [
-  "bash",
-  "coreutils",
-  "findutils",
-  "grep",
-  "procps",
-  "sed",
-  "util-linux",
-]
-
-[[file]]
-path = "/etc/vug-init"
-mode = "755"
-content = """
-#!/bin/bash
-export PATH=/bin
-mount -t sysfs sys /sys
-echo "vug system: $(cat /etc/hostname)"
-bash --version | head -n 1
-ls --version | head -n 1
-mount --version
-uname -srm
-echo "processes: $(ps -e | wc -l)"
-echo VUG-SYSTEM-OK
-exec bash
-"""
-#+end_src
-
-=vug system build-image= はシステムをストアに組み立てて、ディスクイメージを書き出します。
-=build-image= が出力するJSONの =Kernel= はカーネルのファイルのパスなので、それをQEMUに渡して起動します。
-
-#+begin_src sh
-$ KERNEL=$(vug system build-image --root . --name minimal --image minimal.img | jq -r .Kernel)
-$ qemu-system-x86_64 -enable-kvm -m 2048 -nographic \
-    -kernel "$KERNEL" \
-    -drive file=minimal.img,if=virtio,format=raw \
-    -append "console=ttyS0 root=/dev/vda rw init=/vug/profiles/system/init"
-#+end_src
-
-カーネルのログを除くと、シリアルコンソールには次のように出ます。
-
-#+begin_src sh
-vug system: vug-minimal
-GNU bash, version 5.3.0(1)-release (x86_64-unknown-linux-musl)
-ls (GNU coreutils) 9.12
-mount from util-linux 2.41.2 (libmount 2.41.2: namespaces, idmapping, fd-based-mount, statx, assert, debug)
-Linux 6.18.45 x86_64
-processes: 38
-VUG-SYSTEM-OK
-#+end_src
-
-動いているマシンでは、 =/vug/tree= に置いたレコードを書き換えて =vug system switch-system= を実行すると、マシンの上で次のシステムをビルドして切り替えます。
-切り替えるたびに世代が増えて、 =/vug/profiles/system-<N>/bin/switch-to-system= を実行すると世代Nに戻ります。
-
-システムを切り替える方法と前の世代に戻す方法は [[https://github.com/conao3/rust-vug/blob/7026623/docs/system.md#switching][docs/system.md]] に書いています。
-
-vug-packagesには [[https://github.com/conao3/vug-packages/blob/004fd8f/systems/systemd.toml][systemdとPAMとsshdを入れたシステム]] や [[https://github.com/conao3/vug-packages/blob/004fd8f/systems/generic.toml][EFIで起動してGPTのディスクを使うシステム]] があります。
-このほかにも [[https://github.com/conao3/vug-packages/blob/004fd8f/services/sway.toml][swayのデスクトップを足すサービス]] があります。
-vugで作ったシステムを起動したのはQEMUの中だけで、 [[https://github.com/conao3/rust-vug/blob/7026623/README.md#vug][rust-vugのREADME]] にも書いているとおり実機ではまだ起動していません。
-
-** ビルドの出力をバイナリキャッシュで配る
-
-=vug store export-cache= はストアの出力を、HTTPで配れるディレクトリに書き出して、エントリーごとにEd25519で署名します。
-別のマシンで =--binary-cache= と =--trusted-key= を付けてビルドすると、信頼する鍵が署名した出力だけをキャッシュから取り込みます。
-キャッシュの置き方は [[https://github.com/conao3/rust-vug/blob/7026623/docs/cache.md][docs/cache.md]] に書いています。
-
-** バージョンの比較と名前の規則をLean 4で書く
-
-vugのバージョンの比較と、パッケージの名前とパスの規則はLean 4で書いて、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustのコードにしています。
-
-#+begin_src sh
-$ vug version compare-versions --left 1.2.10 --right 1.2.9
-{
-  "Ordering": "Greater"
-}
-#+end_src
-
-バージョンの数字の並びは数として比べるので、1.2.10は1.2.9より大きくなります。
-
-どの2つの文字列でも、この比較で [[https://github.com/conao3/rust-vug/blob/7026623/src/version.rs#L422][左右を入れ替えると結果が逆になること]] と、 [[https://github.com/conao3/rust-vug/blob/7026623/src/version.rs#L444][小さいという関係が推移的であること]] をLeanで証明しています。
-証明はLeanの定義についてのもので、leanfranが生成したRustのコードが定義どおりに動くことは証明の外にあります。
-
-** vugを入れる
-
-[[https://github.com/conao3/rust-vug/releases/tag/v0.2.28][リリース]] に、x86_64のLinuxで動く静的リンクの実行ファイルを置いています。
-
-#+begin_src sh
-$ curl -sL https://github.com/conao3/rust-vug/releases/download/v0.2.28/vug-0.2.28-x86_64-linux-musl.tar.gz | tar xz
-$ ./vug --version
-vug 0.2.28
-#+end_src
-
-パッケージのビルドには =PATH= に =bwrap= が要ります。
-空のストアで最初にビルドするときは、seedを取ってきてツールチェーンからビルドします。
-
-** おわりに
-
-レコードはデータだけなので、パッケージを足すときはソースのURLとSHA-256とビルドの種類と依存を書いて、 =check-tree= とビルドで確かめます。
-vug-packagesのレコードを読んで、気になったパッケージをvugでビルドしてみてください。
-
-* vug: a declarative package manager that builds Linux from TOML records, starting from BusyBox and zig
-:properties:
-:export_file_name: generated/contents/blog/2026/a4163a
-:export_original: /blog/2026/d4bc96
-:export_date: 2026-11-27 23:11
-:export_updated: 2026-11-27 23:11
-:export_lang: en
-:export_tags: rust package-management linux zig lean lean-leanfran release rust-vug vug-packages
-:export_draft: t
-:end:
-I wrote vug, a declarative package manager, in Rust.
-You write packages, services and systems as TOML records that hold only data, and vug builds them in a sandbox that starts from 2 binaries, BusyBox and zig, all the way up to a Linux system that boots in QEMU.
-
-vug puts each build output in a store directory named after the hash of its contents.
-A system is a generation that collects store paths, so you can switch to it and go back to the previous one.
-
-The records live in [[https://github.com/conao3/vug-packages][conao3/vug-packages]], which held 1,295 packages when I wrote this post.
-
-The repository is [[https://github.com/conao3/rust-vug][conao3/rust-vug]], under [[https://github.com/conao3/rust-vug/blob/7026623/LICENSE][Apache-2.0]].
-vug-packages is under [[https://github.com/conao3/vug-packages/blob/004fd8f/LICENSE][MIT]], and this post uses vug 0.2.28 and [[https://github.com/conao3/vug-packages/commit/004fd8f][004fd8f]] of vug-packages.
-
-[[github:conao3/rust-vug::Rust][A package manager and system builder with declarative TOML package records, a content-addressed store, and sandboxed builds]]
-
-[[github:conao3/vug-packages][Package records for vug]]
-
-** What vug does
-
-- Write packages, services and systems as TOML records that hold only data.
-- Build packages in a sandbox that starts from BusyBox and zig, and put each output in the store under the hash of its contents.
-- Run a program of a package in the store, in an environment that shows the store at =/vug/store=.
-- Write a disk image that boots in QEMU from a system record.
-- Build the next system on a running machine, switch to it, and go back to the previous generation.
-- Export build outputs to a signed binary cache, and take them from the cache on another machine in place of building.
-
-** Writing a package in TOML
-
-A package record lives in =packages/<first 2 letters of the name>/<name>/= and consists of =package.toml= and one =versions/<version>.toml= per version.
-The record for version 2.12.2 of GNU Hello looks like this.
-
-#+begin_src toml
-version = "2.12.2"
-
-[source]
-url = "https://ftp.gnu.org/gnu/hello/hello-2.12.2.tar.gz"
-sha256 = "5a9a996dc292cc24dcf411cee87e92f6aae5b8d13bd9c6819b4c7a9dce0818ab"
-
-[build]
-kind = "autotools"
-configure-flags = [
-  "--disable-nls",
-]
-
-[dependencies]
-build = [
-  "make",
-]
-run = []
-
-[check]
-enabled = true
-skip = []
-#+end_src
-
-A record holds only data: the source URL and its SHA-256, the build kind, and the dependencies.
-vug carries the build steps for each build kind, such as =autotools=, =cmake= and =cargo=, and a record names its kind and passes flags.
-
-=vug record check-tree= checks every record in the repository.
-
-#+begin_src sh
-$ vug record check-tree --root .
-{
-  "Errors": [],
-  "Packages": 1295,
-  "Systems": 5,
-  "Versions": 1328
-}
-#+end_src
-
-** Building in a sandbox that starts from BusyBox and zig
-
-[[./resources/public/img/a4163a-flow.svg]]
-
-A vug build starts from 2 binaries that vug calls the seed, and vug-packages lists them in =seed.toml=.
-
-#+begin_src toml
-[busybox]
-url = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox"
-sha256 = "6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348"
-
-[zig]
-url = "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz"
-sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
-#+end_src
-
-BusyBox from the seed provides =sh=, =tar=, =sed= and the other basic tools, and =cc= and =c++= call =zig cc= and =zig c++=, so make, perl, python, LLVM and the Linux kernel all build from this seed.
-
-The Rust and Go compilers are the binaries their upstreams distribute, unpacked into the store.
-At the time of writing, vug takes the outputs of 99 packages from the Nix binary cache.
-
-The build runs under =bwrap --unshare-all=, cut off from the network and the host file system, and sees only the seed, the declared dependencies and the source.
-
-The output goes to =/vug/store/<id>=.
-vug computes =<id>= from the BLAKE3 hash of the output's file tree, so the package name and version aren't part of the path.
-
-Putting outputs in a store and switching generations resembles Nix and Guix, but [[https://nix.dev/manual/nix/2.28/store/derivation/outputs/input-address][Nix]] and [[https://guix.gnu.org/manual/1.4.0/en/html_node/Features.html][Guix]] derive a store path from the build inputs, and vug derives it from [[https://github.com/conao3/rust-vug/blob/7026623/docs/build.md#store-paths][the hash of the output's contents]].
-
-An output can contain its own path, so vug installs it into [[https://github.com/conao3/rust-vug/blob/7026623/docs/build.md#self-references][a placeholder path of the same length]], computes the hash, and then replaces the placeholder with the real path.
-
-#+begin_src sh
-$ vug package build-package --root . --name hello --output text
-/vug/store/mrhlynr4ckz4frus7zgii7cj4374xedx
-$ vug package run-package --root . --name hello --program bin/hello
-Hello, world!
-#+end_src
-
-=build-package= builds the package when the store has no output for it, and prints the store path.
-=run-package= runs the program in a namespace with the store mounted at =/vug/store=, so programs that load shared libraries from the store run too.
-
-vug-packages also has records for LLVM with clang, and for vug itself.
-
-#+begin_src sh
-$ vug package run-package --root . --name llvm:tools --program bin/clang --arguments --version
-clang version 23.1.6
-Target: x86_64-unknown-linux-musl
-Thread model: posix
-InstalledDir: /vug/store/5sbeidlvsehmdgmsvswgq56pnvi7aetf/bin
-$ vug package run-package --root . --name vug --program bin/vug --arguments --version
-vug 0.2.28
-#+end_src
-
-=llvm:tools= names the auxiliary tools among the outputs of the LLVM package.
-
-** Building a system and booting it in QEMU
-
-A system record lists a kernel, packages, files below =/etc=, and users.
-=systems/minimal.toml= in vug-packages is a system that prints the versions of a few commands at boot and then runs bash.
-
-#+begin_src toml
-name = "minimal"
-kernel = "linux"
-init = "{pkg:bash}/bin/bash /etc/vug-init"
-sh = "{pkg:bash}/bin/bash"
-packages = [
-  "bash",
-  "coreutils",
-  "findutils",
-  "grep",
-  "procps",
-  "sed",
-  "util-linux",
-]
-
-[[file]]
-path = "/etc/vug-init"
-mode = "755"
-content = """
-#!/bin/bash
-export PATH=/bin
-mount -t sysfs sys /sys
-echo "vug system: $(cat /etc/hostname)"
-bash --version | head -n 1
-ls --version | head -n 1
-mount --version
-uname -srm
-echo "processes: $(ps -e | wc -l)"
-echo VUG-SYSTEM-OK
-exec bash
-"""
-#+end_src
-
-=vug system build-image= builds the system into the store and writes a disk image.
-=Kernel= in the JSON that =build-image= prints is the path of the kernel file, and you pass it to QEMU to boot.
-
-#+begin_src sh
-$ KERNEL=$(vug system build-image --root . --name minimal --image minimal.img | jq -r .Kernel)
-$ qemu-system-x86_64 -enable-kvm -m 2048 -nographic \
-    -kernel "$KERNEL" \
-    -drive file=minimal.img,if=virtio,format=raw \
-    -append "console=ttyS0 root=/dev/vda rw init=/vug/profiles/system/init"
-#+end_src
-
-Apart from the kernel log, the serial console shows the following.
-
-#+begin_src sh
-vug system: vug-minimal
-GNU bash, version 5.3.0(1)-release (x86_64-unknown-linux-musl)
-ls (GNU coreutils) 9.12
-mount from util-linux 2.41.2 (libmount 2.41.2: namespaces, idmapping, fd-based-mount, statx, assert, debug)
-Linux 6.18.45 x86_64
-processes: 38
-VUG-SYSTEM-OK
-#+end_src
-
-On a running machine, you edit the records in =/vug/tree= and run =vug system switch-system=, and vug builds the next system on the machine and switches to it.
-Each switch adds a generation, and running =/vug/profiles/system-<N>/bin/switch-to-system= takes you back to generation N.
-
-I describe switching systems and going back to an earlier generation in [[https://github.com/conao3/rust-vug/blob/7026623/docs/system.md#switching][docs/system.md]].
-
-vug-packages also has [[https://github.com/conao3/vug-packages/blob/004fd8f/systems/systemd.toml][a system with systemd, PAM and sshd]] and [[https://github.com/conao3/vug-packages/blob/004fd8f/systems/generic.toml][a system on a GPT disk that boots through EFI]].
-You can add a sway desktop to a system with [[https://github.com/conao3/vug-packages/blob/004fd8f/services/sway.toml][its sway service]].
-I have booted systems built with vug only in QEMU, and as the [[https://github.com/conao3/rust-vug/blob/7026623/README.md#vug][rust-vug README]] says, they haven't run on real hardware yet.
-
-** Sharing build outputs through a binary cache
-
-=vug store export-cache= writes the outputs in the store to a directory you can serve over HTTP, and signs each entry with Ed25519.
-On another machine, you pass =--binary-cache= and =--trusted-key= to the build, and vug takes from the cache only the outputs that the trusted key signed.
-I describe the layout of a cache in [[https://github.com/conao3/rust-vug/blob/7026623/docs/cache.md][docs/cache.md]].
-
-** Writing version comparison and naming rules in Lean 4
-
-I wrote vug's version comparison and the rules for package names and paths in Lean 4, and [[https://github.com/conao3/lean-leanfran][leanfran]] turns them into Rust.
-
-#+begin_src sh
-$ vug version compare-versions --left 1.2.10 --right 1.2.9
-{
-  "Ordering": "Greater"
-}
-#+end_src
-
-vug compares runs of digits in a version as numbers, so 1.2.10 is greater than 1.2.9.
-
-For any 2 strings, I proved in Lean that [[https://github.com/conao3/rust-vug/blob/7026623/src/version.rs#L422][swapping the arguments reverses the result]] of this comparison, and that [[https://github.com/conao3/rust-vug/blob/7026623/src/version.rs#L444][the less-than relation is transitive]].
-The proofs are about the Lean definitions; whether the Rust code that leanfran generates behaves like those definitions lies outside the proofs.
-
-** Installing vug
-
-The [[https://github.com/conao3/rust-vug/releases/tag/v0.2.28][release]] has a statically linked executable for x86_64 Linux.
-
-#+begin_src sh
-$ curl -sL https://github.com/conao3/rust-vug/releases/download/v0.2.28/vug-0.2.28-x86_64-linux-musl.tar.gz | tar xz
-$ ./vug --version
-vug 0.2.28
-#+end_src
-
-Building packages requires =bwrap= on =PATH=.
-With an empty store, the first build fetches the seed and builds the tool chain from it.
-
-** Wrapping up
-
-A record holds only data, so to add a package you write the source URL, its SHA-256, the build kind and the dependencies, then check it with =check-tree= and a build.
-Read the records in vug-packages and try building a package you like with vug.
-
 * AIエージェントが人のカーソルとフォーカスを奪わずにLinuxのGUIを操作できるsellaiteを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/70596e
@@ -38189,6 +37707,173 @@ Lean 4をRustプロジェクトへ取り入れるときは、既存コード全�
 既存のRust実装に仕様を後付けしたい場合は、 =#[leanfran::model]= で =proptest= のランダムテストから始めて重要な関数だけLeanで証明します。
 
 型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[https://s.conao3.com/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
+
+* クライアントでNix評価もビルドもせず署名付き環境を切り替えるvugをRustで作った
+:properties:
+:export_file_name: generated/contents/blog/2026/1c4c27
+:export_date: 2026-12-04 20:31
+:export_updated: 2026-12-04 20:31
+:export_tags: release rust nix linux package-management rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran
+:export_draft: t
+:end:
+Linuxのユーザー環境をStarlarkの宣言ファイルと署名付きロックファイルだけで管理するツール =vug= をRustで作りました。
+管理CIでNixpkgsのパッケージ群を解決してロックファイルに署名し、クライアント端末ではNix式の評価もローカルビルドも行わずバイナリキャッシュからclosureを取得して環境を切り替えます。
+
+本体は [[https://github.com/conao3/rust-vug/tree/136aad68d179307d0f7d49f42506a38f337b80d5][conao3/rust-vug]] で公開していて、ライセンスは [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/LICENSE][Apache-2.0]] です。
+この記事ではcommit =136aad6= 時点のvug 0.2.29と、パッケージレジストリの [[https://github.com/conao3/vug-packages/tree/2f82699f4b4f34d5eb342c1d2f2e7140be8203d4][conao3/vug-packages]] および自動マージゲートの [[https://github.com/conao3/ts-vug-gate/tree/cfd19666f77a4f0a18a384fb05912bc9b728ebf4][conao3/ts-vug-gate]] を対象にし、詳しいリファレンスは [[https://deva.conao3.com/vug/][devaのvugガイド]] にまとめています。
+
+[[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
+
+[[github:conao3/vug-packages::Starlark][Package records for vug]]
+
+** なぜNix評価とビルドをクライアントから切り離したか
+
+Home ManagerでLinuxのホーム環境を管理していると、設定を少し変えただけでも手元の端末でNixpkgsの評価が走り、条件によってはローカルビルドまで始まってしまいます。
+メモリやCPUに余裕がない開発マシンやリモートサーバーでは、この評価とビルドの重さが普段の切り替え作業の負担になります。
+
+そこで =vug= では環境宣言と依存解決の署名と端末への展開の3つに役割を分けました。
+
+[[./resources/public/img/1c4c27-architecture.svg]]
+
+管理CIでは固定リビジョンのNixpkgsから依存バイナリ一式であるclosureを解決し、バイナリキャッシュの署名と実行ファイルのリンク関係を検査したうえで =vug.lock= に署名します。
+クライアント端末はローカルの =trust.toml= で署名鍵とキャッシュだけを検証してビルド済みclosureを取り込むので、手元のマシンに重い評価負荷がかかりません。
+
+既存のHome Managerと比べたときの役割の違いは次のとおりです。
+
+| 観点 | Home Manager | vug |
+|---+---+---|
+| 宣言の書き方 | Nix式 | Starlarkの =vug.star= |
+| クライアントでのNix評価 | 必要 | 不要 |
+| クライアントでのローカルビルド | あり | なし |
+| NixデーモンがないLinux端末 | 非対応 | =vug-owned= ストアと静的バイナリで対応 |
+| 既存セッションや設定の保護 | 設定次第 | =tmux-server.service= やHome Manager管理ファイルを既定で保護 |
+
+** Starlark宣言と署名付きロックで環境を切り替える
+
+環境宣言は =vug.star= にStarlarkで書きます。
+StarlarkはPythonに似た決定的な設定言語で、 =vug= はファイル読み書きもネットワークも持たない別プロセスのサンドボックスで =configure(ctx)= を評価します。
+
+#+begin_src python
+def configure(ctx):
+    return {
+        "schema_version": 1,
+        "profile": {
+            "id": "demo",
+            "kind": "home",
+            "host": "example-host",
+            "user": "example-user",
+            "system": "x86_64-linux",
+            "store_backend": "nix-daemon",
+        },
+        "nixpkgs": {
+            "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+            "allow_unfree": False,
+            "permitted_insecure": [],
+        },
+        "packages": {"hello": {"attr": ["hello"], "outputs": ["out"]}},
+        "dotfiles": {".config/demo.conf": {"owner": "vug", "source": "demo.conf"}},
+    }
+#+end_src
+
+管理CIで [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/docs/home.md][vug record lock]] を実行すると、指定したNixpkgsのコミットから各パッケージの出力パスとclosureを解決します。
+ロックを書き出す前にclosureをビルドなしでCIのストアへ展開し、 =bin/= や =libexec/= 配下のELF実行ファイルと共有ライブラリの依存関係をたどって、1つのSONAMEが複数のストアパスに分かれていないかも検査します。
+
+導入時はNixが使える環境で静的リンクのアーカイブをビルドし、展開した =vug= と =vug-bwrap= をクライアント端末の同じディレクトリに置いて =~/.config/vug/trust.toml= に許可する署名鍵とキャッシュを書きます。
+
+#+begin_src sh
+nix build 'github:conao3/rust-vug/136aad68d179307d0f7d49f42506a38f337b80d5#release'
+tar xzf result/vug-0.2.29-x86_64-linux-musl.tar.gz
+#+end_src
+
+準備ができたら読み取り専用の計画ファイルを作って差分を確認してから適用します。
+
+#+begin_src sh
+vug home plan > plan.json
+vug home apply --plan plan.json --wait
+vug home status --profile demo
+#+end_src
+
+=vug home apply= はSSHの子プロセスではなく独立したsystemdのユーザーサービスとして動くのでリモート作業中に接続が切れても適用処理が途中で止まりません。
+変更の履歴は操作ジャーナルと世代ディレクトリに残るので問題が起きたときは =vug home rollback --generation 1= で前の世代へ戻す計画を作れ、適用が中断された場合も =vug home recover= で復旧を再開できます。
+
+他ツールとの共存も前提にしていて、Home Managerが配置したファイルや =.backup= が横にある未管理ファイルは上書きしません。
+=tmux-server.service= も既定で保護対象になっており、依存関係をたどって保護対象ユニットへ影響する変更は計画時と適用直前の両方で止めます。
+
+一般的なLinuxバイナリが =/usr/lib= やローダーを前提とする場合は、コマンド定義に =fhs_profile= を付けて =vug home run --command <ID>= で起動できます。
+=vug-bwrap= が新しいuser名前空間とPID名前空間を作り、ロック済みのライブラリだけを読み取り専用で =/usr= に見せたうえで、指定したソケットや作業ディレクトリだけを明示的にバインドします。
+
+** パッケージレジストリと8段階の自動マージゲート
+
+パッケージ定義のレジストリは [[https://github.com/conao3/vug-packages/tree/2f82699f4b4f34d5eb342c1d2f2e7140be8203d4][conao3/vug-packages]] に置いてあり、この記事を書いた時点で99件のパッケージと99件のバージョンレコードを収録しています。
+各レコードは =packages/<先頭2文字>/<名前>/= 配下に置き、ほとんどは =cache.nixos.org= が配信するNixpkgsの固定出力を指す =nix-output= レコードです。
+
+#+begin_src python
+load("//lib/records.star", "nix_output")
+
+RECORD = nix_output(
+    version = "7.1.2-35",
+    nixpkgs_rev = "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+    nix_attribute = ["imagemagick"],
+    outputs = ["out"],
+)
+#+end_src
+
+リポジトリ全体の構文と参照制限は =vug record check-tree --root .= で検証できます。
+実際に =vug-packages= のルートで実行すると次のようなJSONが返ります。
+
+#+begin_src json
+{
+  "Errors": [],
+  "Packages": 99,
+  "Versions": 99
+}
+#+end_src
+
+このレジストリへのプルリクエストを検査して自動でマージするのが [[https://github.com/conao3/ts-vug-gate/tree/cfd19666f77a4f0a18a384fb05912bc9b728ebf4][conao3/ts-vug-gate]] です。
+GitHub AppのWebhookをCloudflare Workersが受け取り、SQLiteベースのDurable Objectで作者ごとと全体の上限を制御しながら管理リポジトリ側のGitHub Actionsワークフローを起動します。
+
+検査は次の8段階で実行し、すべての結果が一致してOIDC認証付きのコールバックで戻ってきた場合だけマージへ進みます。
+
+1. Starlarkの形式検査と正規化評価
+2. 差分の範囲分類と実行権限モードの確認
+3. 配布元URLのオリジン照合
+4. HTTPS取得によるソースアーカイブのSHA-256照合
+5. 固定コミット上のパッチとのバイト一致確認
+6. Nixでの展開またはビルドとELFのABI検査および =--version= のスモーク実行
+7. ビルド時逆依存パッケージに対するオーバーレイ適用とderivation到達確認
+8. 別ランナーでの再展開と =nix build --rebuild= による再現性確認
+
+通常のパッケージ追加は8段階すべてを通れば人手なしでマージする一方、共有モジュール =lib/= の変更や既存ソースの差し替えとパッチ変更にはオーナーの承認を必須にします。
+
+** バージョン比較とマージ判定をLean 4で書く
+
+バージョン文字列の比較やパッケージ名の規則、マージ可否の判定ロジックはLean 4で書き [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
+バージョン比較では数字部分を数値として評価するので、次のように =1.2.10= と =1.2.9= を比べると =vug= は =1.2.10= の方が大きいと返します。
+
+#+begin_src sh
+$ vug version compare-versions --left 1.2.10 --right 1.2.9
+{
+  "Ordering": "Greater"
+}
+#+end_src
+
+バージョン比較ではどの2つの文字列に対しても [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/src/version.rs#L422][左右を入れ替えると結果が逆になること]] と [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/src/version.rs#L444][小さいという関係が推移的であること]] をLeanで証明しています。
+マージ判定についても [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/src/merge.rs#L93][自動マージされる条件]] を証明していて、 =make check= で証明ビルドと生成物の一致を毎回確認しています。
+
+この証明はLean上のモデル定義に対するもので、 =leanfran= が生成したRustコードの実行時の挙動や外部コマンドの動作は証明の対象外です。
+
+** 現在の制約と使いどころ
+
+=vug= 0.2.29は =x86_64-linux= を対象にしており、適用とリカバリにはsystemdのユーザーマネージャーと ~Linger=yes~ が有効な環境が必要です。
+クライアント側から新しい =vug.lock= を作る機能は持たないため、管理CIでロックを生成して配布する運用と組み合わせて使います。
+
+コマンド単位のFHSは64ビット環境を想定しており、Steamのような32ビットFHSは対象外です。
+NixOS本体のシステム世代切り替えも =vug= からは行わず、ビルド済み候補のパッケージ差分やユニット変更を切り替え前にJSONで観察する [[https://github.com/conao3/rust-vug/blob/136aad68d179307d0f7d49f42506a38f337b80d5/docs/system.md][vug system observe-os]] だけを提供しています。
+
+** おわりに
+
+クライアント端末からNixの評価とビルドを取り除くと依存バイナリを固定できる再現性を保ったまま低い負荷で既存セッションや設定を守りながらLinuxのユーザー環境を更新できます。
+=vug.star= の詳細スキーマや =trust.toml= の書き方、8段階のマージゲート運用手順は [[https://deva.conao3.com/vug/][devaのvugガイド]] に全11章でまとめているので、試す際はこちらも参照してください。
 
 * COMMENT Local variables
 # Local Variables:

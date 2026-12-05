@@ -36,7 +36,7 @@
           key (str "https://" host path)]
       (when (and (= "https" (some-> (.getScheme uri) str/lower-case)) (nil? (.getUserInfo uri)) (#{-1 443} (.getPort uri)))
         (case host
-          "github.com" (when (re-matches #"/[\w.-]+/[\w.-]+/(pull|issues)/[1-9]\d*" path)
+          "github.com" (when (re-matches #"/[\w.-]+/[\w.-]+/(?:(?:pull|issues)/[1-9]\d*|(?i:commit/[0-9a-f]{40}))" path)
                          (str/lower-case key))
           ("gitlab.com" "gitlab.gnome.org")
           (or (when (re-matches #"/[\w.-]+(/[\w.-]+)+/-/merge_requests/[1-9]\d*" path) key)

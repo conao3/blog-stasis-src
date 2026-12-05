@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="470" rx="16" fill="#ffffff"/>
+  <text x="40" y="46" font-size="22" font-weight="bold" fill="#111111">vugがクライアント端末に署名付き環境を届ける流れ</text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="76" width="230" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="155" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">宣言ファイル</text>
+  <text x="155" y="133" font-size="14" text-anchor="middle" fill="#334155">vug.star (Starlark)</text>
+  <text x="155" y="153" font-size="14" text-anchor="middle" fill="#475569">パッケージと設定を記述</text>
+
+  <line x1="274" y1="122" x2="360" y2="122" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="366" y="76" width="268" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="500" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">管理CIでロック生成</text>
+  <text x="500" y="133" font-size="14" text-anchor="middle" fill="#334155">vug record lock</text>
+  <text x="500" y="153" font-size="14" text-anchor="middle" fill="#475569">Nixpkgs評価とELFのABI検査</text>
+
+  <rect x="730" y="76" width="230" height="92" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="845" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">バイナリキャッシュ</text>
+  <text x="845" y="133" font-size="14" text-anchor="middle" fill="#334155">cache.nixos.orgなど</text>
+  <text x="845" y="153" font-size="14" text-anchor="middle" fill="#475569">署名済みNARとnarinfo</text>
+
+  <line x1="726" y1="122" x2="640" y2="122" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="683" y="112" font-size="13" text-anchor="middle" fill="#475569">narinfo確認</text>
+
+  <!-- Connectors to Row 2 -->
+  <polyline points="155,168 155,204 420,204 420,232" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="285" y="196" font-size="13" text-anchor="middle" fill="#475569">宣言ファイルを渡す</text>
+
+  <line x1="500" y1="168" x2="500" y2="232" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="580" y="206" font-size="13" text-anchor="middle" fill="#475569">署名付きvug.lock</text>
+
+  <polyline points="845,168 845,284 640,284" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="742" y="274" font-size="13" text-anchor="middle" fill="#475569">ビルド済みclosureを取得</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="238" width="230" height="92" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="155" y="270" font-size="17" font-weight="bold" text-anchor="middle" fill="#5b21b6">署名鍵とキャッシュの設定</text>
+  <text x="155" y="295" font-size="14" text-anchor="middle" fill="#334155">trust.toml</text>
+  <text x="155" y="315" font-size="14" text-anchor="middle" fill="#475569">許可する鍵と保護対象</text>
+
+  <line x1="274" y1="284" x2="360" y2="284" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="366" y="238" width="268" height="92" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="500" y="270" font-size="17" font-weight="bold" text-anchor="middle" fill="#92400e">クライアント端末</text>
+  <text x="500" y="295" font-size="14" text-anchor="middle" fill="#334155">vug home plan / apply</text>
+  <text x="500" y="315" font-size="14" text-anchor="middle" fill="#475569">Nix評価もビルドもせず展開</text>
+
+  <!-- Row 3 -->
+  <line x1="500" y1="330" x2="500" y2="366" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="280" y="372" width="440" height="72" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="500" y="402" font-size="17" font-weight="bold" text-anchor="middle" fill="#0f172a">ユーザー環境と世代管理</text>
+  <text x="500" y="426" font-size="14" text-anchor="middle" fill="#475569">dotfilesとsystemdユーザーサービスを世代ごとに切り替え</text>
+</svg>
