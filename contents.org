@@ -37712,6 +37712,180 @@ Lean 4をRustプロジェクトへ取り入れるときは、既存コード全�
 
 型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
 
+* Three Ways to Combine Lean 4 and Rust
+:properties:
+:export_file_name: generated/contents/blog/2026/7a37d0
+:export_date: 2026-12-04 03:46
+:export_updated: 2026-12-04 03:46
+:export_lang: en
+:export_original: /blog/2026/339dac
+:export_tags: lean rust formal-verification code-generation lean-leanfran tutorial
+:end:
+
+You can combine Lean 4 and Rust in three ways: link the Lean runtime over C FFI, generate Rust code from Lean IR, or extract existing Rust functions into a Lean model for verification.
+Pick an approach based on whether your build environment can host Lean and whether you have a Rust implementation in place.
+
+Below, I compare the three approaches and walk through a minimal Rust setup with [[https://github.com/conao3/lean-leanfran][leanfran]] (v0.15.0, Lean 4.35.0, Rust 1.88+), along with the proof boundary and current limits.
+Read [[https://deva.conao3.com/lean/][deva's Lean guide]] for Lean 4 syntax and proof basics, and the [[/blog/2026/21ebbd][leanfran overview post]] for the full multi-language backend design.
+
+[[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
+
+** Three approaches and how to choose
+
+Two factors separate the three paths: which language holds the implementation, and whether you can ship the Lean runtime with the binary.
+
+[[./resources/public/img/7a37d0-approaches.svg]]
+
+| Approach | Implementation language | Lean needed in consumer builds | Main tools | Best fit |
+|---|---|---|---|---|
+| 1. Link via C FFI | Lean 4 | Yes (plus the Lean C runtime) | =@[export]= and =lean-sys= | Calling Lean libraries, including Mathlib and C bindings, as-is |
+| 2. Generate Rust from Lean | Lean 4 | No (=cargo= alone once cached files are in git) | =leanfran= ( =lean!= / =generate= ) | Proving pure logic such as parsers or state machines in Lean and shipping a Rust crate |
+| 3. Verify Rust in Lean | Rust | No (only during extraction and proof checks) | Charon, Aeneas, =#[leanfran::model]= | Proving properties of existing Rust functions without rewriting them |
+
+C FFI links Lean's C backend output and =libleanshared= into Rust, so you can call Mathlib and external C libraries with no subset restrictions.
+That freedom costs build simplicity: both consumers and CI need the Lean 4 toolchain and shared libraries, and you manage reference counts across the FFI boundary by hand.
+
+=leanfran= compiles Lean's intermediate representation (=Lean.IR=) into plain Rust source files.
+Commit the generated Rust files and cache to your repository, and routine =cargo build= and =cargo test= runs need neither Lean nor the C runtime.
+The generated runtime also targets =wasm32-unknown-unknown=.
+
+To keep an existing Rust implementation intact, use [[https://github.com/AeneasVerif/charon][Charon]] and [[https://github.com/AeneasVerif/aeneas][Aeneas]] to translate Rust functions into Lean 4 models and prove properties about them.
+=leanfran= wraps extraction, random testing, and proof tracking inside Cargo via the =#[leanfran::model]= attribute.
+
+** Minimal steps to write Lean and call it from Rust
+
+=leanfran= offers two entry points for Rust callers: the inline =lean!= macro inside a Rust source file, and =leanfran generate= to emit Rust modules from a standalone =lake= project.
+
+Install the compiler and =cargo-leanfran= on the development machine where you run code generation, then add the crate dependencies to =Cargo.toml=.
+
+#+begin_src sh
+nix profile install 'github:conao3/lean-leanfran/v0.15.0#leanfran'
+nix profile install 'github:conao3/lean-leanfran/v0.15.0#cargo-leanfran'
+#+end_src
+
+#+begin_src toml
+[dependencies]
+leanfran = "0.15.0"
+
+[build-dependencies]
+leanfran-build = "0.15.0"
+#+end_src
+
+Add one line to =build.rs= so the build script loads the cached Rust output during compilation.
+
+#+begin_src rust
+fn main() {
+    leanfran_build::Builder::new().compile().unwrap();
+}
+#+end_src
+
+*** Embed small logic with the lean! macro
+
+For compact state transitions or numeric routines, you can place Lean definitions and theorems right inside a Rust file using a =lean!= block.
+This excerpt from [[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/02-theorems][step-02-theorems]] defines =sumTo= for the sum from 1 to =n= and checks its closed-form theorem =sumTo_closed= at the same time.
+
+#+begin_src rust
+leanfran::lean! {
+    pub mod sums;
+    r#"
+    def sumTo : Nat → Nat
+      | 0 => 0
+      | n + 1 => sumTo n + (n + 1)
+
+    theorem sumTo_closed (n : Nat) : 2 * sumTo n = n * (n + 1) := by
+      induction n with
+      | zero => rfl
+      | succ n ih => simp only [sumTo]; grind
+    "#
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sums;
+    use leanfran::Nat;
+
+    #[test]
+    fn sum_to() {
+        assert_eq!(sums::sum_to(100u64.into()), Nat::from(5050u64));
+    }
+}
+#+end_src
+
+Run =leanfran --lang rust sync= whenever you edit a block; Lean checks the theorem and writes the generated Rust into =.leanfran/rust/cache/=.
+The public API exposes safe snake_case Rust functions such as =sums::sum_to=, and proof terms stay out of the compiled binary.
+
+*** Generate modules from a lake project for larger codebases
+
+Once definitions and lemmas grow, you want editor Infoview feedback and multiple Lean files.
+Keep the Lean code in a normal =lake= project and place =leanfran.toml= at the crate root, as in [[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/09-lake-project][step-09-lake-project]], so =leanfran generate= writes the selected modules under =src/generated/=.
+
+#+begin_src toml
+[[generate]]
+lang = "rust"
+lake-dir = "lean"
+output-dir = "src/generated"
+path = "crate::generated"
+modules = ["Stats.*"]
+#+end_src
+
+I use the =lean!= macro for the event state machine in [[https://lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the Japanese legal XML parser and statutory reading rules in [[https://ritsulint.conao3.com/][ritsulint]].
+In both workflows, committing the generated files lets =cargo test= pass without Lean on the machine.
+In my local check with =rustc= and =cargo= alone, the full test suites for =step-02-theorems=, =step-09-lake-project=, and =step-10-ensures= finished in 10 seconds.
+
+** Verify existing Rust functions in Lean
+
+To keep the implementation in Rust, put the specification in a =lean!= block and annotate the Rust function with =#[leanfran::model]=.
+This example from [[https://github.com/conao3/lean-leanfran/tree/v0.15.0/langs/Rust/samples/steps/10-ensures][step-10-ensures]] specifies that =saturating_double= returns a value at least as large as its input.
+
+#+begin_src rust
+pub mod spec {
+    leanfran::lean! {
+        #[lean(imports = ["Aeneas"])]
+        pub mod double;
+        r#"
+        open Aeneas Aeneas.Std
+
+        def ge (x r : Std.U32) : Bool := decide (x.val ≤ r.val)
+        "#
+    }
+}
+
+use spec::double;
+
+#[leanfran::model(ensures(ge = double::ge))]
+pub fn saturating_double(x: u32) -> u32 {
+    if x > u32::MAX / 2 { u32::MAX } else { x * 2 }
+}
+#+end_src
+
+=leanfran --lang rust check= invokes Charon and Aeneas to extract =saturating_double= into a Lean model, emits the proof obligations, checks your proofs under =lean/Proofs/=, and writes the status into =leanfran.lock=.
+Aeneas models integer overflow and panics as =Result.fail=, so closing this proof establishes that =x * 2= does not overflow for any =u32= input and the result is at least =x=.
+
+Before you write a single proof, =cargo test= runs =proptest= against boundary values and random inputs (200 cases by default) to catch mismatches between your Rust code and the Lean spec.
+Set =LEANFRAN_REQUIRE=proved= in =Cargo.toml= or the environment to fail the build whenever a Rust edit makes a proof stale.
+
+** Proof guarantees and limits
+
+Separate what the Lean kernel proves from what you trust outside the kernel.
+The kernel checks that your theorems hold for your Lean definitions.
+Whether those definitions match your intent, and whether the translators (=leanfran= IR codegen and runtime, or Charon and Aeneas extraction) match Rust semantics, sits outside the proof.
+
+To shrink that gap, =leanfran= runs differential tests in CI comparing generated Rust output against Lean's C backend.
+If you want to check whether your theorems leave holes in coverage, pair them with mutation testing in [[/blog/2026/e3d3ca][leanassay]].
+
+=leanfran= v0.15.0 has three main limits:
+
+- The generated runtime targets Unix (Linux and macOS) and =wasm32-unknown-unknown=; Windows support is absent.
+- Reference counting on ordinary objects is non-atomic, and =Task= runs on the calling thread instead of spawning OS threads (use =Lean<L>= handles to pass values across threads).
+- =#[leanfran::model]= supports the safe Rust subset that Aeneas extracts, excluding =unsafe=, interior mutability, concurrency, floating-point values, and some string methods.
+
+** Closing
+
+Start small when bringing Lean 4 into a Rust project: extract pure calculations or parsers with clear boundaries using =lean!= or =leanfran generate= instead of verifying an entire codebase at once.
+If you are adding specs to existing Rust code, begin with =#[leanfran::model]= and =proptest= random tests, then prove the critical functions in Lean.
+
+For type conversions, thread handles, and all 17 walkthrough steps, see the [[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfran Rust guide]] and the [[/blog/2026/1ff994][earlier lean-rs post]].
+
 * クライアントでNix評価もビルドもせず署名付き環境を切り替えるvugをRustで作った
 :properties:
 :export_file_name: generated/contents/blog/2026/1c4c27
@@ -38274,6 +38448,115 @@ Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけ�
 手元の環境が一般的なデスクトップなら =ask= か =always= に任せ、NixOSなど事前配布環境なら =never= と導入済みモードのリスト指定を組み合わせると設定を最小限に保てます。
 
 各オプションの定義と変更点の詳細は[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]]および[[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]]を参照してください。
+
+* Minimal Tree-sitter Setup in Emacs 31
+:properties:
+:export_file_name: generated/contents/blog/2026/092152
+:export_date: 2026-12-05 00:32
+:export_updated: 2026-12-05 00:32
+:export_lang: en
+:export_original: /blog/2026/64079b
+:export_tags: emacs tree-sitter emacs-31 tutorial
+:end:
+
+Emacs 31.1 adds =treesit-enabled-modes=, =treesit-auto-install-grammar=, and built-in grammar recipes inside each standard =*-ts-mode=.
+You can enable Tree-sitter with one or two lines in =init.el=, without hand-writing =major-mode-remap-alist= and =treesit-language-source-alist= as in Emacs 29 or 30, and without installing [[https://github.com/renzmann/treesit-auto][treesit-auto]].
+
+I verified the minimal setup in GNU Emacs 31.1 and [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]], covering automatic grammar installation, the =setq= pitfall, and prebuilt environments such as NixOS.
+For other Emacs 31 changes, see [[/blog/2026/26ed0f][Seven fun new features in Emacs 31]]; for the Elisp Tree-sitter API reference, see [[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][Tree-sitter Major Modes]] and [[https://emacs-doc.conao3.com/elisp/Language-Grammar][Language Grammar]] on emacs-doc.
+
+** Minimal config and what changed from Emacs 29 and 30
+
+To enable all built-in Tree-sitter modes in Emacs 31.1, one line in =init.el= is enough.
+Add the second line for =treesit-auto-install-grammar= if you want Emacs to compile missing grammars with no prompt.
+
+#+begin_src elisp
+(setopt treesit-enabled-modes t)
+;; Default is 'ask (prompt before installing); set 'always to install with no prompt
+(setopt treesit-auto-install-grammar 'always)
+#+end_src
+
+Pass a list of mode symbols instead of =t= to opt in per language.
+
+#+begin_src elisp
+(setopt treesit-enabled-modes
+        '(python-ts-mode rust-ts-mode typescript-ts-mode
+          tsx-ts-mode json-ts-mode yaml-ts-mode))
+#+end_src
+
+Three built-in mechanisms make this short config work in Emacs 31.1.
+
+[[./resources/public/img/092152-treesit-flow.svg]]
+
+First, =treesit-enabled-modes= defines a =:set= function that reads the built-in 26-entry =treesit-major-mode-remap-alist= and populates =major-mode-remap-alist= when you configure it via =setopt=.
+For languages with no classic built-in major mode (such as =.rs= or =.ts=), dispatchers such as =rust-ts-mode-maybe= check =treesit-enabled-modes= and switch into =*-ts-mode=.
+
+Second, built-in mode files such as =rust-ts-mode=, =python.el=, and =markdown-ts-mode= append pinned grammar recipes to the tail of =treesit-language-source-alist= upon load.
+=rust-ts-mode= even selects a different pinned commit depending on whether =(treesit-library-abi-version)= is below 15 or at least 15, and because Emacs appends built-in entries, your own overrides in =init.el= win.
+
+Third, each =*-ts-mode= calls =treesit-ensure-installed= on startup.
+If the shared grammar library is missing, Emacs installs it according to =treesit-auto-install-grammar=, so you no longer run =M-x treesit-install-language-grammar= by hand for each language.
+
+| Feature | Emacs 29 and 30 built-in | With treesit-auto | Emacs 31.1 built-in |
+|---|---|---|---|
+| Classic-to-TS mode remap | Hand-written =major-mode-remap-alist= | Automatic | =treesit-enabled-modes= populates 26 built-in pairs |
+| Grammar download recipes | Hand-written =treesit-language-source-alist= | Bundled in package | Bundled with pinned commits in each built-in =*-ts-mode= |
+| Auto-installing missing grammars | Manual =treesit-install-language-grammar= | Prompt or auto-install on file open | Controlled by =treesit-auto-install-grammar= (default =ask=) |
+| Fallback when a grammar is missing | Varies by mode | Falls back to classic mode | Keeps the remapped =*-ts-mode= (some modes signal an error) |
+
+** Choosing treesit-auto-install-grammar and install paths
+
+=treesit-auto-install-grammar= accepts four values.
+
+| Value | Behavior when opening a file with a missing grammar | Best fit |
+|---|---|---|
+| =ask= (default) | Prompts in the minibuffer and builds on =y= | Standard desktop setups installing languages on demand |
+| =always= | Clones with Git and compiles with no prompt | Fast setup on a fresh machine |
+| =ask-dir= | Prompts for confirmation and an install directory | Splitting grammar directories by project or environment |
+| =never= | Skips auto-install | NixOS, Guix, or any setup providing prebuilt grammars |
+
+Emacs writes compiled shared libraries into the first writable directory in =treesit-extra-load-path=, which is now a customizable user option.
+If =treesit-extra-load-path= is =nil=, Emacs falls back to =tree-sitter/= inside =user-emacs-directory=.
+Auto-building requires =git=, a C compiler, a C++ compiler for some grammars, and a linker on =exec-path=.
+
+To override one language with a different repository or commit, use the new keyword syntax in =treesit-language-source-alist=.
+You can name =:revision=, =:commit=, =:source-dir=, =:cc=, =:c++=, and =:copy-queries= instead of padding positional arguments with =nil=.
+
+#+begin_src elisp
+(with-eval-after-load 'treesit
+  (add-to-list 'treesit-language-source-alist
+               '(json "https://github.com/tree-sitter/tree-sitter-json"
+                      :commit "4d770d3")))
+#+end_src
+
+As listed in the [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1079][Tree-sitter section of etc/NEWS]], Emacs 31.1 also adds =define-treesit-generic-mode= in =treesit-x.el=, shipping =gitattributes-generic-ts-mode= and =liquid-generic-ts-mode= out of the box.
+
+** Pitfalls and cases that still need manual config
+
+Testing Emacs 31.1 with =emacs --batch -Q= turned up three gotchas.
+
+First, configure =treesit-enabled-modes= with =setopt= (or Customize), not =setq=.
+Because =treesit-enabled-modes= updates =major-mode-remap-alist= inside its =:set= function, evaluating =(setq treesit-enabled-modes t)= in Emacs 31.1 left =major-mode-remap-alist= at 0 entries.
+Switching to =(setopt treesit-enabled-modes t)= registers all 26 entries right away.
+
+Second, watch the combination of =treesit-auto-install-grammar= set to =never= and =treesit-enabled-modes= set to =t=.
+In =emacs -Q= with no grammars installed, opening =.py=, =.rs=, =.json=, and =.toml= under that pair opened =python-ts-mode= and =rust-ts-mode= without parsers, whereas =json-ts-mode= raised =File mode specification error: (error "Tree-sitter for JSON isn’t available")=.
+If you supply grammars through NixOS =treesit-grammars.with-grammars= and set ='never=, bundle all matching grammars or list only installed modes in =treesit-enabled-modes=.
+
+Third, =markdown-ts-mode= and external =*-ts-mode= packages sit outside =treesit-major-mode-remap-alist=.
+Emacs 31.1 ships =markdown-ts-mode=, yet has no built-in non-Tree-sitter Markdown mode, so =treesit-major-mode-remap-alist= omits it and =.md= maps to =nil= in the default =auto-mode-alist=.
+Add one line for Markdown, and keep individual activation config for external modes such as [[/blog/2026/7a84c4][leaner-ts-mode]].
+
+#+begin_src elisp
+(add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode))
+#+end_src
+
+** Closing
+
+In Emacs 31.1, setting =treesit-enabled-modes= with =setopt= covers 26 mode remaps, pinned grammar recipes, and on-demand compilation with built-in options alone.
+Use =ask= or =always= on a regular desktop, and pair =never= with an explicit mode list on NixOS or other prebuilt setups.
+
+For option definitions and the full change list, see [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1 etc/NEWS]] and [[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][Parsing Program Source on emacs-doc]].
 
 * COMMENT Local variables
 # Local Variables:
