@@ -37922,7 +37922,7 @@ NixOS本体の世代切り替えはNixOSに任せ、切り替え前にパッケ�
 :export_tags: rust webassembly performance ai-agent zstd-rs
 :end:
 
-時雨堂が開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
+時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
 私がやったのはローカルのGemini 4 NeonとWeb版のGemini 4 Neon 10体スウォームをつなぎ、検証を別系統のモデルへ任せるよう数回指示を出しただけで、Rustのコードは1行も書いていません。
 
 具体的にどのような技術要素で高速化したかは [[https://s.conao3.com/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
@@ -37932,7 +37932,7 @@ NixOS本体の世代切り替えはNixOSに任せ、切り替え前にパッケ�
 ** きっかけになった2つのポスト
 
 始まりはXで見かけた2つのポストでした。
-1つ目は時雨堂のvoluntasさんによる性能改善提案の募集で、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0を維持したままChromiumのWebAssemblyベンチマークで改善する条件が示されていました。
+1つ目は時雨堂さんのvoluntasさんによる性能改善提案の募集で、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0を維持したままChromiumのWebAssemblyベンチマークで改善する条件が示されていました。
 
 [[tweet:voluntas/2128689403686166705::America/Toronto::V][圧縮率を維持しつつ性能改善提案をしてくれる方を募集しています。unsafe 禁止 / no_std / 依存 0 / wasm (chromium)でのベンチマークという条件です。]]
 
@@ -38010,7 +38010,7 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 こうして統合された最適化は上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
 
 上流GitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
-この改善は時雨堂のブラウザ向けストレージエンジン [[https://github.com/shiguredo/ake][shiguredo/ake]] にも反映されました。
+この改善は時雨堂さんのブラウザ向けストレージエンジン [[https://github.com/shiguredo/ake][shiguredo/ake]] にも反映されました。
 
 ** おわりに
 
@@ -38026,7 +38026,7 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 :export_tags: rust webassembly performance differential-testing zstd-rs
 :end:
 
-時雨堂のPure Rust製Zstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対し、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0の制約をすべて守ったままWebAssemblyでの圧縮を52.6%、復号を70.7%高速化し、単独線形メモリも52.0%削減した改善提案 [[https://github.com/conao3/zstd-rs/tree/feature/optimize-wasm-perf][conao3/zstd-rsの92aa3fc]] をまとめました。
+時雨堂さんのPure Rust製Zstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対し、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0の制約をすべて守ったままWebAssemblyでの圧縮を52.6%、復号を70.7%高速化し、単独線形メモリも52.0%削減した改善提案 [[https://github.com/conao3/zstd-rs/tree/feature/optimize-wasm-perf][conao3/zstd-rsの92aa3fc]] をまとめました。
 safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ配置に合わせてループとデータ構造を組み直し、実測のアブレーションで逆効果の案を落とせば、公式C実装のEmscriptenビルドに迫る速度とそれ以下のメモリ使用量を両立できます。
 
 ローカルとWeb版のAIエージェントをどう連携させてこの提案を作ったかは [[https://s.conao3.com/blog/2026/587a92][開発プロセスの記録]] に書いています。
