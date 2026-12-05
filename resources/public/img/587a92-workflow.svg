@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="470" rx="16" fill="#ffffff"/>
+  <text x="40" y="44" font-size="22" font-weight="bold" fill="#111111">ローカルとWeb版のモデルを連携させた最適化の流れ</text>
+
+  <!-- Row 1: Human -> Local Neon -> Web Neon Swarm -->
+  <rect x="40" y="76" width="210" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="145" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#5b21b6">私 (人間)</text>
+  <text x="145" y="133" font-size="14" text-anchor="middle" fill="#334155">課題と方針を6回指示</text>
+  <text x="145" y="154" font-size="14" text-anchor="middle" fill="#475569">コード編集は0行</text>
+
+  <line x1="254" y1="124" x2="344" y2="124" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="299" y="114" font-size="13" text-anchor="middle" fill="#475569">課題と方針</text>
+
+  <rect x="350" y="76" width="270" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="485" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">ローカルのGemini 4 Neon</text>
+  <text x="485" y="133" font-size="14" text-anchor="middle" fill="#334155">計測と進行のまとめ役</text>
+  <text x="485" y="154" font-size="14" text-anchor="middle" fill="#475569">Chromium実行と結果回収</text>
+
+  <line x1="624" y1="108" x2="714" y2="108" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="669" y="98" font-size="13" text-anchor="middle" fill="#475569">ソース一式</text>
+  <line x1="714" y1="142" x2="624" y2="142" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="669" y="160" font-size="13" text-anchor="middle" fill="#475569">39 KB設計書</text>
+
+  <rect x="720" y="76" width="240" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="840" y="108" font-size="17" font-weight="bold" text-anchor="middle" fill="#92400e">Web版Neon 10体</text>
+  <text x="840" y="133" font-size="14" text-anchor="middle" fill="#334155">Encoder 5体とDecoder 5体</text>
+  <text x="840" y="154" font-size="14" text-anchor="middle" fill="#475569">独立枠で案を並列生成</text>
+
+  <!-- Connectors to Row 2 -->
+  <polyline points="435,172 435,204 260,204 260,232" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="348" y="196" font-size="13" text-anchor="middle" fill="#475569">設計書と実測値を渡す</text>
+
+  <polyline points="535,172 535,204 710,204 710,232" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="625" y="196" font-size="13" text-anchor="middle" fill="#475569">次段の性能改善を依頼</text>
+
+  <!-- Row 2: Two Fable-class models -->
+  <rect x="40" y="238" width="430" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="255" y="270" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">Claude Fable 5.2 (独立検証と復号刷新)</text>
+  <text x="255" y="295" font-size="14" text-anchor="middle" fill="#334155">Neon案を反証し256 B未満のパニック不具合を修正</text>
+  <text x="255" y="316" font-size="14" text-anchor="middle" fill="#475569">2相バッチ復号で復号速度を465.8 MiB/sへ</text>
+
+  <line x1="474" y1="286" x2="524" y2="286" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="530" y="238" width="430" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="745" y="270" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">GPT-6.2 Astra (戦略相談と最終調整)</text>
+  <text x="745" y="295" font-size="14" text-anchor="middle" fill="#334155">Chromiumアブレーションと8.7万件の差分検証</text>
+  <text x="745" y="316" font-size="14" text-anchor="middle" fill="#475569">圧縮190.4 MiB/s 復号476.9 MiB/sへ到達</text>
+
+  <!-- Row 3: Delivery -->
+  <polyline points="745,334 745,360 500,360 500,378" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="150" y="384" width="700" height="66" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="500" y="412" font-size="17" font-weight="bold" text-anchor="middle" fill="#0f172a">forkブランチとSecret GistをDiscordで共有</text>
+  <text x="500" y="435" font-size="14" text-anchor="middle" fill="#475569">上流コミット2b5fd0b35eへ取り込まれ、READMEのパフォーマンスコントリビューターに掲載</text>
+</svg>
