@@ -38164,6 +38164,116 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 =#![forbid(unsafe_code)]= と =#![no_std]= の制約があっても、対象データの分布を測り、V8 TurboFanがレジスタに収められる粒度へループを分割し、WebAssemblyの線形メモリ配置を崩さない案だけをアブレーションで残せば圧縮で52.6%、復号で70.7%性能を伸ばせます。
 人間がコードを1行も書かずにローカルとWeb版のAIモデルを連携させてこの改善を進めた経緯は [[/blog/2026/587a92][エージェント協業の記録]] にまとめています。
 
+* Emacs 31のTree-sitter設定を最小化する
+:properties:
+:export_file_name: generated/contents/blog/2026/64079b
+:export_date: 2026-12-05 00:32
+:export_updated: 2026-12-05 00:32
+:export_tags: emacs tree-sitter emacs-31 tutorial
+:export_draft: t
+:end:
+
+Emacs 31.1では =treesit-enabled-modes= と =treesit-auto-install-grammar= が標準に追加され、各組み込み =*-ts-mode= がグラマー取得レシピも内蔵するようになりました。
+Emacs 29や30のように =major-mode-remap-alist= と =treesit-language-source-alist= を手書きしたり、外部パッケージの[[https://github.com/renzmann/treesit-auto][treesit-auto]]を入れたりしなくても、 =init.el= 数行でTree-sitterを有効化できます。
+
+この記事ではGNU Emacs 31.1の実機と[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]]の実装をもとに、最小設定の書き方と自動導入の仕組み、 =setq= の落とし穴やNixOSなど事前配布環境での注意点をまとめます。
+Emacs 31のその他の新機能は[[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]]に、Tree-sitterのElisp API仕様は[[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][emacs-docのTree-sitter Major Modes]]と[[https://emacs-doc.conao3.com/elisp/Language-Grammar][Language Grammar]]にまとまっています。
+
+** 最小設定とEmacs 29や30からの変化
+
+組み込みのTree-sitter対応モードをまとめて有効にするなら、Emacs 31.1の =init.el= に書く最小設定は1行です。
+グラマー共有ライブラリが未導入のファイルを開いたときの確認を省きたい場合だけ、2行目の =treesit-auto-install-grammar= を足します。
+
+#+begin_src elisp
+(setopt treesit-enabled-modes t)
+;; 既定値は 'ask(確認後に導入)。確認なしで入れるなら 'always にする
+(setopt treesit-auto-install-grammar 'always)
+#+end_src
+
+特定の言語だけTree-sitter版へ切り替えたい場合は、 =t= の代わりにモード名のリストを渡します。
+
+#+begin_src elisp
+(setopt treesit-enabled-modes
+        '(python-ts-mode rust-ts-mode typescript-ts-mode
+          tsx-ts-mode json-ts-mode yaml-ts-mode))
+#+end_src
+
+この短い設定だけで動く背景には、Emacs 31.1が標準で備えた3つの仕組みがあります。
+
+[[./resources/public/img/64079b-treesit-flow.svg]]
+
+1つ目は =treesit-enabled-modes= の =:set= 関数です。
+Emacs 31.1には26組の対応表を持つ =treesit-major-mode-remap-alist= が用意されており、 =setopt= で有効化すると該当エントリが自動で =major-mode-remap-alist= へ反映されます。
+また =.rs= や =.ts= のように非Tree-sitter版の標準モードを持たない言語でも、 =rust-ts-mode-maybe= などのディスパッチャが =treesit-enabled-modes= を参照して =*-ts-mode= を起動します。
+
+2つ目は各 =*-ts-mode= へのレシピ内蔵です。
+=rust-ts-mode= や =python.el= 、 =markdown-ts-mode= などの組み込みファイルは、読み込み時に固定コミット付きの取得先を =treesit-language-source-alist= の末尾へ自動登録します。
+たとえば =rust-ts-mode= は =(treesit-library-abi-version)= が15未満か15以上かで参照するコミットを自動で切り替えており、末尾追加のためユーザー側の独自定義があればそちらが優先されます。
+
+3つ目は各モード起動時の =treesit-ensure-installed= です。
+共有ライブラリが見つからないと =treesit-auto-install-grammar= の値に従ってビルド導入を実行するため、従来のように言語ごとに =M-x treesit-install-language-grammar= を手動実行する必要がなくなりました。
+
+| 項目 | Emacs 29や30の標準 | treesit-auto利用時 | Emacs 31.1の標準 |
+|---|---|---|---|
+| 従来モードからのリマップ | =major-mode-remap-alist= を手書き | 自動設定 | =treesit-enabled-modes= で26組を自動反映 |
+| グラマー取得レシピ | =treesit-language-source-alist= を手書き | パッケージ内蔵レシピ | 各組み込み =*-ts-mode= が固定コミット付きで内蔵 |
+| 未導入グラマーの自動導入 | 手動で =treesit-install-language-grammar= | 開いたときに確認または自動導入 | =treesit-auto-install-grammar= で制御(既定は =ask= ) |
+| グラマー欠如時のフォールバック | モードごとに挙動が異なる | 非Tree-sitterモードへ自動退避 | リマップ先の =*-ts-mode= がそのまま動く(一部はエラー) |
+
+** treesit-auto-install-grammarと配置先の選び方
+
+=treesit-auto-install-grammar= には4つの値を指定できます。
+
+| 値 | 未導入グラマーを開いたときの動作 | 向いている環境 |
+|---|---|---|
+| =ask= (既定) | ミニバッファで確認し、 =y= でビルドして導入する | 通常のデスクトップ環境で必要な言語だけ入れたいとき |
+| =always= | 確認なしでGit取得とCコンパイルを実行する | 新環境セットアップ時に手間を減らしたいとき |
+| =ask-dir= | 確認に加えて配置先ディレクトリも対話的に選ぶ | プロジェクトや環境ごとに配置先を分けたいとき |
+| =never= | 自動導入しない | NixOSやGuixなどグラマーをパッケージ管理で事前配布するとき |
+
+自動ビルドで生成した共有ライブラリは、カスタマイズ可能になった =treesit-extra-load-path= のうち書き込み可能な先頭ディレクトリへ保存されます。
+=treesit-extra-load-path= が =nil= の場合は既定で =user-emacs-directory= 配下の =tree-sitter/= に入ります。
+自動ビルドは =git= 、Cコンパイラ、一部のグラマー向けC++コンパイラ、リンカが =exec-path= にあることが前提です。
+
+特定の言語だけ別リポジトリや特定コミットへ差し替えたい場合は、Emacs 31.1で追加されたキーワード記法を =treesit-language-source-alist= に書きます。
+従来の位置引数のように =nil= を並べる必要がなくなり、 =:revision= 、 =:commit= 、 =:source-dir= 、 =:cc= 、 =:c++= 、 =:copy-queries= を名前付きで指定できます。
+
+#+begin_src elisp
+(with-eval-after-load 'treesit
+  (add-to-list 'treesit-language-source-alist
+               '(json "https://github.com/tree-sitter/tree-sitter-json"
+                      :commit "4d770d3")))
+#+end_src
+
+このほか[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1079][etc/NEWSのTree-sitter節]]にあるとおり、 =treesit-x.el= で簡易モードを定義する =define-treesit-generic-mode= も入り、 =gitattributes-generic-ts-mode= と =liquid-generic-ts-mode= が標準で用意されました。
+
+** はまりやすい点と今なお手動設定が要る場面
+
+Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気をつけたい点が3つありました。
+
+1つ目は =treesit-enabled-modes= に =setq= ではなく必ず =setopt= (またはCustomize)を使う点です。
+=treesit-enabled-modes= は =:set= 関数の中で =major-mode-remap-alist= を書き換えるため、手元のEmacs 31.1で =(setq treesit-enabled-modes t)= を評価しても =major-mode-remap-alist= は0件のままでした。
+=(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
+
+2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
+グラマーが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
+NixOSの =treesit-grammars.with-grammars= のように外部でグラマーを配布する環境で ='never= を使うなら、対応する全グラマーを同梱するか、導入済み言語だけを =treesit-enabled-modes= にリスト指定する方が安全です。
+
+3つ目は =markdown-ts-mode= や外部パッケージの =*-ts-mode= です。
+Emacs 31.1には =markdown-ts-mode= が組み込まれていますが、非Tree-sitter版の標準モードが存在しないため =treesit-major-mode-remap-alist= には入っておらず、初期状態の =auto-mode-alist= でも =.md= は =nil= です。
+Markdownで使うなら次のように1行足す必要があり、[[/blog/2026/15007e][leaner-ts-mode]]のような外部パッケージも引き続き個別の有効化設定を書きます。
+
+#+begin_src elisp
+(add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode))
+#+end_src
+
+** おわりに
+
+Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけで、26組のモード切り替え、各言語の固定コミット付きレシピ、未導入グラマーの自動ビルド導入まで標準機能で完結します。
+手元の環境が一般的なデスクトップなら =ask= か =always= に任せ、NixOSなど事前配布環境なら =never= と導入済みモードのリスト指定を組み合わせると設定を最小限に保てます。
+
+各オプションの定義と変更点の詳細は[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]]および[[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]]を参照してください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
