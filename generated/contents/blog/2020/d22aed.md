@@ -13,9 +13,9 @@ leafが設定の簡略化をしてくれるとはいえ、基本的なEmacsの�
 この記事では初期状態のEmacsからleaf.elの導入と利用までを解説します。この記事を読んだ後なら、下記のleafの記事をスムーズに読むことができ、Emacsの動作をあなたの好きなようにカスタマイズできるようになると思います。
 
 -   公式ドキュメント: [conao3/leaf.el](https://github.com/conao3/leaf.el)
--   プレリリース記事: [use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く](https://s.conao3.com/blog/2018/8aa938)
--   リリース記事: [[正式リリース]leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする](https://s.conao3.com/blog/2019/2b6cbf)
--   2019年アップデート記事: [[2019年アップデート] leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする](https://s.conao3.com/blog/2019/3279ec)
+-   プレリリース記事: [use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く](/blog/2018/8aa938)
+-   リリース記事: [[正式リリース]leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする](/blog/2019/2b6cbf)
+-   2019年アップデート記事: [[2019年アップデート] leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする](/blog/2019/3279ec)
 
 また、leafも一定の知名度を得てきたようで、レポジトリは [記念すべき100スター](https://github.com/conao3/leaf.el) を達成し、[MELPAでは3万ダウンロード](https://melpa.org/#/?q=conao3&sort=downloads&asc=false) を達成しました!
 

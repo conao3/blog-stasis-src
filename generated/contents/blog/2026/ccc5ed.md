@@ -8,7 +8,7 @@ Tags: lean rust lsp formal-verification testing release rust-lsp-touchstone
 いろいろなエディタと言語サーバーを使っていて、どれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
 
 そこで、仕様に厳格なクライアントとサーバーを作って、通信が仕様どおりかを判定できるようにしました。
-判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[lean-rs](https://s.conao3.com/blog/2026/b43a06) でRustに変換しています。
+判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[lean-rs](/blog/2026/b43a06) でRustに変換しています。
 これを5つのエディタとrust-analyzerにつないでみたところ、lsp-mode、Neovim、VS Code、rust-analyzerには仕様が禁じる動きがあり、eglotとHelixにも仕様の読み方が分かれる動きがありました。
 
 作った道具はlsp-touchstoneで、リポジトリは [conao3/rust-lsp-touchstone](https://github.com/conao3/rust-lsp-touchstone)、ライセンスはApache-2.0です。

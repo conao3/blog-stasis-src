@@ -349,6 +349,7 @@
                    "[^$1]")
       (str/replace #"(?m)^<sup><a id=\"fn\.(\d+)\" href=\"#fnr\.\d+\">\d+</a></sup> " "[^$1]: ")
       (str/replace #"\]\((?:\.\./)+resources/public/" (str "](" site-url "/"))
+      (str/replace #"\]\(/" (str "](" site-url "/"))
       (str/replace #"\n{3,}" "\n\n")
       str/trim))
 

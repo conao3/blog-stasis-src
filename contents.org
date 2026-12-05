@@ -182,6 +182,10 @@
       (stasis-md-tweet-card (org-element-property :path link) desc))
      ((string= type "youtube")
       (stasis-md-youtube-card (org-element-property :path link) desc))
+     ((and (string= type "file")
+           (string-prefix-p "/" (org-element-property :path link)))
+      (let ((path (org-element-property :path link)))
+        (format "[%s](%s)" (or desc path) path)))
      ((string= type "file")
       (let* ((path (org-element-property :path link))
              (new-path (file-relative-name (expand-file-name path)
@@ -875,12 +879,12 @@ clean:
 
 ** はじめに
 この記事は [[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018 - Qiita]] の8日目の記事です。
-前日は私の「[[https://s.conao3.com/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」でした。
+前日は私の「[[/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」でした。
 
 [[./resources/public/img/48bb55-Untitled2.gif]]
 
 ** モチベーション
-「[[https://s.conao3.com/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」で紹介したように、私はレガシーEmacsでも「程々に」動くようにしたいという動機でEmacs-22から動作する [[https://github.com/jwiegley/use-package][use-package]] と同様のDSLを提供する [[https://github.com/conao3/leaf.el][leaf.el]] を開発しています。
+「[[/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」で紹介したように、私はレガシーEmacsでも「程々に」動くようにしたいという動機でEmacs-22から動作する [[https://github.com/jwiegley/use-package][use-package]] と同様のDSLを提供する [[https://github.com/conao3/leaf.el][leaf.el]] を開発しています。
 
 さて、ソフトウェアを開発する際はデグレードがよく発生します。単純なデグレードを防ぐには、あるコミットまでに達成できたケースをアップデートしたソフトでも変わらず実行できるか確かめる方法があります。
 
@@ -1487,7 +1491,7 @@ RewriteRule ^(/archives/.*)$ $1.html [L]
 もちろん文書間リンクや画像リンクなどはいつもどおり書いたものをorg-publishがWebで表示できるように、よしなに変更してくれます。具体的には =.org= へのリンクは =.html= へのリンクに変更され、メディアはそのままターゲットディレクトリの対応するパスにコピーします。（orglyth.elでは =orglyth-html-default-resources-option= で制御してます）
 
 ** init.elの設定
-私は今init.elの大改革（[[https://s.conao3.com/blog/2018/07b41c][.emacs.dの構造から見直したり]]、[[https://github.com/conao3/leaf.el][use-packageの別実装を作ったり]]（Qiita記事は21日目に予約済み）、[[https://s.conao3.com/blog/2018/48bb55][新しいテストフレームワークを作ったり]]）を行っていて、init.elの編集まで作業が追いついていないのですがとりあえずOrg-Modeに関する今の設定は以下です。
+私は今init.elの大改革（[[/blog/2018/07b41c][.emacs.dの構造から見直したり]]、[[https://github.com/conao3/leaf.el][use-packageの別実装を作ったり]]（Qiita記事は21日目に予約済み）、[[/blog/2018/48bb55][新しいテストフレームワークを作ったり]]）を行っていて、init.elの編集まで作業が追いついていないのですがとりあえずOrg-Modeに関する今の設定は以下です。
 
 新しいパッケージマネージャ(feather.el)の開発が終わり次第、シームレスに設定できるようになりますが、現状では伝統的なパッケージ管理のように =site-lisp= にレポジトリをクローンして =load-path= を通す必要があります。
 
@@ -1703,7 +1707,7 @@ AMP対応してGoogleのサーバーにホスティングしてもらうのも�
 ** モチベーション
 私は [[https://github.com/conao3/dotfiles/commit/fd06cea5dd040ec1fb34225a3f3202200e00801e][8月]] から.emacs.d/init.elの大改革を行っており、その副産物としての成果物をEmacs Advent Calendarで共有させていただいていました。
 
-まず「[[https://s.conao3.com/blog/2018/07b41c][.emacs.dの理想的なディレクトリ構造]]」(7日目)について考え、一番カオスになっていた「[Org-Modeのエクスポート関連の設定] ([[https://s.conao3.com/blog/2018/611299]]) - ([[https://github.com/conao3/orglyth.el][orglyth.el]])」(14日目)を見直し、「[[https://github.com/jwiegley/use-package][use-package]] の細かなストレスを解消するために作り直し - ([[https://github.com/conao3/leaf.el][leaf.el]])」(この記事(21日目))、そのサポートのために「並列パッケージダウンロードを実現するパッケージ - ([[https://github.com/conao3/feather.el][feather.el]])」と「[[https://s.conao3.com/blog/2018/48bb55][新しいElispテストフレームワーク]] - ([[https://github.com/conao3/cort.el][cort.el]])」(8日目)を開発しています。
+まず「[[/blog/2018/07b41c][.emacs.dの理想的なディレクトリ構造]]」(7日目)について考え、一番カオスになっていた「[Org-Modeのエクスポート関連の設定] ([[/blog/2018/611299]]) - ([[https://github.com/conao3/orglyth.el][orglyth.el]])」(14日目)を見直し、「[[https://github.com/jwiegley/use-package][use-package]] の細かなストレスを解消するために作り直し - ([[https://github.com/conao3/leaf.el][leaf.el]])」(この記事(21日目))、そのサポートのために「並列パッケージダウンロードを実現するパッケージ - ([[https://github.com/conao3/feather.el][feather.el]])」と「[[/blog/2018/48bb55][新しいElispテストフレームワーク]] - ([[https://github.com/conao3/cort.el][cort.el]])」(8日目)を開発しています。
 
 これらのパッケージとディレクトリ構造により、私のinit.elはEmacs-22からEmacs-26までのEmacsでエラーなく動作 +し+ （する予定です（泣）feather.elの開発が間に合わなかったので、package.elに依存しているため、現状Emacs-24以上でしか動作しません。）、それらの環境は完全に分離されています。
 
@@ -2070,7 +2074,7 @@ Elispの場合、C言語で実装されている関数はすべてスペシャ�
 
 ** leaf.elの概略
 [[https://github.com/conao3/leaf.el][leaf.el]] はjwiegley氏の [[https://github.com/jwiegley/use-package][use-package]] と同様に、Emacsのinit.elで頻出のイディオムを隠蔽し、編集しやすく、そして管理しやすくするものです。
-~use-package~ はとても良く出来ていて、愛用していたのですが、問題もありました。（省略するので、別途 [[https://s.conao3.com/blog/2018/8aa938][Qiita記事]] を参照）
+~use-package~ はとても良く出来ていて、愛用していたのですが、問題もありました。（省略するので、別途 [[/blog/2018/8aa938][Qiita記事]] を参照）
 
 - ~:if~ ~:disabled~ で無効化されているパッケージがなぜか読み込まれている。
 - 新しいキーワードを追加するのが困難。
@@ -2164,7 +2168,7 @@ use-packageはinit.el記述において、素晴らしいブレイクスルー�
 
 ** 背景
 先日MELPAにleaf.elがマージされ、導入のコストが最小限になりました。
-  - [[https://s.conao3.com/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+  - [[/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
 
 その折にQiitaで紹介記事を書いたのですが、実際どの様に使えばいいのか、そもそもEmacsにパッケージをどの様にインストールすればよいのか、
 そういう視点での補足記事が必要であろうと思ったので、この記事を書く次第です。
@@ -2260,7 +2264,7 @@ lispは極めて先進的な機能を多く有しており、GCや高階関数�
 
 ** leafとは
 leafとはEmacsの拡張パッケージであり、その説明記事はこちらで読むことが出来ます。
-- [[https://s.conao3.com/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- [[/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
 
 Emacs初心者の方でもleafを使うことで、「パッケージの設定」に集中できますし、出力するコードを読んでみることでElisp力を
 
@@ -2334,7 +2338,7 @@ Qiitaでは @kai2nenobuさんの「[[https://qiita.com/kai2nenobu/items/5dfae376
 #+end_src
 
 ** use-packageの問題点
-=use-package= を使っていて、ストレスだった点をつらつら書きます。[[https://s.conao3.com/blog/2018/8aa938][年末のAdvent Calendar]] にも少し書いたのですが、それに加えて、話の流れとしてもう少し書きます。
+=use-package= を使っていて、ストレスだった点をつらつら書きます。[[/blog/2018/8aa938][年末のAdvent Calendar]] にも少し書いたのですが、それに加えて、話の流れとしてもう少し書きます。
 
 *** use-packageが想定していなかった使い方
 =use-package= は「パッケージ設定」のためのパッケージです。そのため、「パッケージのインストールとその設定」を考えるel-getとは一線を画しています。そのため「el-getでは。。」という [[https://github.com/jwiegley/use-package/issues/470][issueは1レスで閉じられ]] ます。もちろんjwiegleyさんの方針は理解できます。OSSでは風見鶏な運営をするとすぐ破綻してしまうので、ばっさり閉じられたことに意見はありません。
@@ -2345,7 +2349,7 @@ Qiitaでは @kai2nenobuさんの「[[https://qiita.com/kai2nenobu/items/5dfae376
 
 Spacemacsは使っていないのですが、言語毎、目的毎に =Layer= が管理されており、それを有効にするか無効にするかによって典型的な設定を行うという薄い知識があります。 =leaf= はひとつの「葉」に複数のパッケージの設定を内包することが出来ることから、Spacemacsのそれと同様な使い方が可能です。
 
-なぜ一つの =use-package= に複数のパッケージの設定を書くようになったのかというと、その書き方がS式の折り畳みをするパッケージとの相性がとても良いからです。その話については年末のAdvent Calendarで [[https://s.conao3.com/blog/2018/8aa938][leafの記事の一部]] として書いています。
+なぜ一つの =use-package= に複数のパッケージの設定を書くようになったのかというと、その書き方がS式の折り畳みをするパッケージとの相性がとても良いからです。その話については年末のAdvent Calendarで [[/blog/2018/8aa938][leafの記事の一部]] として書いています。
 
 また条件分岐キーワードとの相性もとても良くなります。例えば =:disabled= や =:when= キーワードで、ある親パッケージを無効にすると、そのパッケージに依存する子パッケージも同時に無効にすることができます。
 
@@ -4275,7 +4279,7 @@ GitHubのバッジより豊富なスタイル指定ができることが特徴�
 
 ** はじめに
 この記事は「Emacs Advent Calendar 2019」の3日目の記事として書いたのです。
-昨日は私の「[[https://s.conao3.com/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
+昨日は私の「[[/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
 
 まだ空きがあるので、ぜひ参加頂ければと思います!
 
@@ -4496,7 +4500,7 @@ init.elに下記のleafを書きます。
 :end:
 
 ** はじめに
-この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の2日目の記事として書いたものです。昨日は私の「[[https://s.conao3.com/blog/2019/a95917][依存関係をスマートに解決しつつ「GitHub Actions」でCIを無料でぶん回す]]」でした。
+この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の2日目の記事として書いたものです。昨日は私の「[[/blog/2019/a95917][依存関係をスマートに解決しつつ「GitHub Actions」でCIを無料でぶん回す]]」でした。
 
 まだ空きがあるので、ぜひ参加頂ければと思います!
 
@@ -4505,8 +4509,8 @@ init.elに下記のleafを書きます。
 ** leafについて
 [[https://github.com/conao3/leaf.el][leaf.el]] はjwiegleyさんの [[https://github.com/jwiegley/use-package][use-package]] を2.5年使った上で、私が感じていたストレスを解消するためにスクラッチから開発したパッケージです。Qiitaでもプレリリースとリリース時に記事を書きましたが、半年経つと新機能も増えてきます。
 
-- プレリリース記事: [[https://s.conao3.com/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
-- リリース記事: [[https://s.conao3.com/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- プレリリース記事: [[/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
+- リリース記事: [[/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
 
 リリースしたときの記事に追記しようかと思いましたが、別記事にすることにしました。
 
@@ -4515,7 +4519,7 @@ leaf.elの [[https://github.com/conao3/leaf.el/issues?utf8=%E2%9C%93&q=][issues/
 
 リリース記事を見ると、2019/06/15に投稿されており、この記事には2019/06/14にマージした「[[https://github.com/conao3/leaf.el/issues/253][Treat pair which car is list in :hook, :defun etc]]」までの情報で書かれています。
 
-これは =:hook= や =:modes=, =:defun= の分配指定の機能です。[[https://s.conao3.com/blog/2019/2b6cbf][leaf.elとは/変数設定のためのキーワード/:hook]] の章で紹介されている、3つ目の例がちゃんと動くようにしたPRでした。(これはuse-packageでも実装されている機能なので、これをマージしないと記事として収まりが悪かった。)
+これは =:hook= や =:modes=, =:defun= の分配指定の機能です。[[/blog/2019/2b6cbf][leaf.elとは/変数設定のためのキーワード/:hook]] の章で紹介されている、3つ目の例がちゃんと動くようにしたPRでした。(これはuse-packageでも実装されている機能なので、これをマージしないと記事として収まりが悪かった。)
 
 #+begin_src emacs-lisp
 (cort-deftest-with-macroexpand leaf/hook
@@ -4782,7 +4786,7 @@ use-packageにもあるみたいですが、どうやらバグっているとの
 
 leafの =leaf-expand-minimally= の実装は =leaf-expand-minimally-suppress-keywords= に指定されたキーワードに対して、優先度最大で、 =nil= を指定するというものです。
 
-今のところ =leaf-expand-minimally-suppress-keywords= には =:leaf-protect= のみが指定されているので、有効にした場合は [[https://s.conao3.com/blog/2019/2b6cbf][:leaf-protect]] だけが無効化されます。
+今のところ =leaf-expand-minimally-suppress-keywords= には =:leaf-protect= のみが指定されているので、有効にした場合は [[/blog/2019/2b6cbf][:leaf-protect]] だけが無効化されます。
 
 #+begin_src emacs-lisp
 (defmacro p (form)
@@ -4997,7 +5001,7 @@ leafを使用したinit.elをバイトコンパイルしたときにワーニン
 なお、 =:bind=, =:bind*= ではlambda式をバインドすることが [[https://github.com/conao3/leaf.el/issues/322][現状できない]] ので、 =:preface= で関数を宣言してバインドしてもらえればと思います。。
 
 ** まとめ
-leafはIssueやPRを放置することなく、後方互換性を保った上で精力的に機能拡張を行なっています。ぜひこの記事や [[https://s.conao3.com/blog/2019/2b6cbf][リリース記事]] を参考にして、leafで快適なEmacs生活を送って頂ければと思います。
+leafはIssueやPRを放置することなく、後方互換性を保った上で精力的に機能拡張を行なっています。ぜひこの記事や [[/blog/2019/2b6cbf][リリース記事]] を参考にして、leafで快適なEmacs生活を送って頂ければと思います。
 
 なお、12/18には「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の18日目の記事として @keita44_f4さんによるleafの記事がでるようなので、それも参考にしていただければと思います。
 
@@ -5014,7 +5018,7 @@ leafはIssueやPRを放置することなく、後方互換性を保った上で
 
 ** はじめに
 この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の2日目の記事として書いたものです。
-昨日は私の「[[https://s.conao3.com/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
+昨日は私の「[[/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
 
 まだ空きがあるので、ぜひ参加頂ければと思います!
 
@@ -5042,7 +5046,7 @@ dashの関数を既に大量に使っている場合は [[https://github.com/bba
 :end:
 
 ** はじめに
-この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の3日目の記事として書いたものです。昨日は私の「[[https://s.conao3.com/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
+この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の3日目の記事として書いたものです。昨日は私の「[[/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]」でした。
 
 まだ空きがあるので、ぜひ参加頂ければと思います!
 
@@ -5058,9 +5062,9 @@ Elispはバイトコンパイルすることができ、通常の =.el= から =
 ** leaf.elとは
 [[https://github.com/conao3/leaf.el][leaf.el]] はjwiegleyさんの [[https://github.com/jwiegley/use-package][use-package]] を2.5年使った上で、私が感じていたストレスを解消するためにスクラッチから開発したパッケージです。本体の説明はQiitaに何回か記事を書いたので、そちらを参照してください
 
-- プレリリース記事: [[https://s.conao3.com/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
-- リリース記事: [[https://s.conao3.com/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
-- 2019年アップデート記事: [[https://s.conao3.com/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- プレリリース記事: [[/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
+- リリース記事: [[/blog/2019/2b6cbf][{正式リリース}leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- 2019年アップデート記事: [[/blog/2019/3279ec][{2019年アップデート} leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
 
 ** let'sバイトコンパイル
 *** お題について
@@ -5349,12 +5353,12 @@ leaf.elを使っているinit.elをバイトコンパイルする方法を紹介
 ** はじめに
 この記事は「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の4日目の記事として書いたものです。
 
-昨日は私の「[[https://s.conao3.com/blog/2019/6c5374][leaf.elに依存したEmacs設定ファイル「init.el」をバイトコンパイルして爆速にする]]」でした。
+昨日は私の「[[/blog/2019/6c5374][leaf.elに依存したEmacs設定ファイル「init.el」をバイトコンパイルして爆速にする]]」でした。
 
 まだ空きがあるので、ぜひ参加頂ければと思います!
 
 ** 去年のディレクトリ構造
-去年、私は「[[https://s.conao3.com/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」を「[[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018]]」に投稿しました。
+去年、私は「[[/blog/2018/07b41c][Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]]」を「[[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018]]」に投稿しました。
 
 そこで提案したのは以下の構造でした。
 
@@ -5422,7 +5426,7 @@ leaf.elを使っているinit.elをバイトコンパイルする方法を紹介
 ** 今年のディレクトリ構造
 さて、1年使ってみると考えも変わってきます。大きく変わったのは「モダンなinit.elはファイル分割する」という観点です。実際、ファイル分割によって見通しのよいinit.el群の管理と読み込み順の管理、さらには条件付きの設定が実現できていました。
 
-しかし、leaf.elの開発によって、巨大なinit.elを一つだけもっていたとしても [[https://s.conao3.com/blog/2019/3279ec][imenuですぐにジャンプ]] できますし、leaf.elには [[https://s.conao3.com/blog/2019/2b6cbf][強力な条件分岐キーワード]] があります。
+しかし、leaf.elの開発によって、巨大なinit.elを一つだけもっていたとしても [[/blog/2019/3279ec][imenuですぐにジャンプ]] できますし、leaf.elには [[/blog/2019/2b6cbf][強力な条件分岐キーワード]] があります。
 
 よって、現在ではこのようなディレクトリ構造になっています
 
@@ -5494,7 +5498,7 @@ leaf.elを使っているinit.elをバイトコンパイルする方法を紹介
 これなら =user-emacs-directory= 以下にどれだけセンシティブな情報を保存したとしてもまとめてignoreされます。
 
 ** Makefile
-現在のMakefileを紹介します。これを見ると、[[https://s.conao3.com/blog/2018/07b41c][去年]] よりは簡単になっています。
+現在のMakefileを紹介します。これを見ると、[[/blog/2018/07b41c][去年]] よりは簡単になっています。
 
 #+begin_src makefile
 ## Makefile
@@ -5580,7 +5584,7 @@ $(SYMS):
 #+end_src
 
 ** バイトコンパイルについて
-昨日の記事、「[[https://s.conao3.com/blog/2019/6c5374][leaf.elに依存したemacs設定ファイル「init.el」をバイトコンパイルして爆速にする]]」の [[https://s.conao3.com/blog/2019/6c5374][まとめ]] でも触れましたが、バイトコンパイルした後の =elc= はメジャーバージョンをまたいでの互換性はありません。
+昨日の記事、「[[/blog/2019/6c5374][leaf.elに依存したemacs設定ファイル「init.el」をバイトコンパイルして爆速にする]]」の [[/blog/2019/6c5374][まとめ]] でも触れましたが、バイトコンパイルした後の =elc= はメジャーバージョンをまたいでの互換性はありません。
 
 つまり異なるメジャーバージョンのEmacsを同時に動かそうとすると =elc= にコンパイルできませんでした。
 
@@ -5881,7 +5885,7 @@ defunした関数は (function hoge) の様にするのみなので、これは�
 :end:
 
 
-[[https://s.conao3.com/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]
+[[/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]
 
 * COMMENT mewが遅い件について
 :properties:
@@ -6129,13 +6133,13 @@ https://emacs-jp.slack.com
 3. 風になりたい奴だけがEmacsを使えばいい2020 - https://blog.tomoya.dev/posts/only-those-who-want-to-be-the-wind-should-use-emacs-2020/
 4. Zenn needs help - https://catnose99.com/zenn-needs-help/
 5. Eric Schulte, Dan Davison, Thomas Dye, et.al., "A Multi-Language Computing Environment for Literate Programming and Reproducible Research" https://www.jstatsoft.org/article/view/v046i03
-6. ox-zennの使い方 - https://s.conao3.com/blog/2020/6dae6b
+6. ox-zennの使い方 - [[/blog/2020/6dae6b]]
 
 [fn:0bb7dc-3] 2020年代のEmacs入門 - https://emacs-jp.github.io/tips/emacs-in-2020.html
 [fn:0bb7dc-4] Emacsに一生入門できねえ2020 - https://anond.hatelabo.jp/20200921040234
 [fn:0bb7dc-5] 風になりたい奴だけがEmacsを使えばいい2020 - https://blog.tomoya.dev/posts/only-those-who-want-to-be-the-wind-should-use-emacs-2020/
 [fn:0bb7dc-6] Zenn needs help - https://catnose99.com/zenn-needs-help/
-[fn:0bb7dc-7] ox-zennの使い方 - https://s.conao3.com/blog/2020/6dae6b
+[fn:0bb7dc-7] ox-zennの使い方 - [[/blog/2020/6dae6b]]
 [fn:0bb7dc-8] Eric Schulte, Dan Davison, Thomas Dye, et.al., "A Multi-Language Computing Environment for Literate Programming and Reproducible Research" https://www.jstatsoft.org/article/view/v046i03
 
 * COMMENT Arch printer
@@ -6350,9 +6354,9 @@ leafが設定の簡略化をしてくれるとはいえ、基本的なEmacsの�
 この記事では初期状態のEmacsからleaf.elの導入と利用までを解説します。この記事を読んだ後なら、下記のleafの記事をスムーズに読むことができ、Emacsの動作をあなたの好きなようにカスタマイズできるようになると思います。
 
 - 公式ドキュメント: [[https://github.com/conao3/leaf.el][conao3/leaf.el]]
-- プレリリース記事: [[https://s.conao3.com/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
-- リリース記事: [[https://s.conao3.com/blog/2019/2b6cbf][[正式リリース]leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
-- 2019年アップデート記事: [[https://s.conao3.com/blog/2019/3279ec][[2019年アップデート] leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- プレリリース記事: [[/blog/2018/8aa938][use-packageからの移行のすゝめ - leaf.elでバージョン安全なinit.elを書く]]
+- リリース記事: [[/blog/2019/2b6cbf][[正式リリース]leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
+- 2019年アップデート記事: [[/blog/2019/3279ec][[2019年アップデート] leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする]]
 
 また、leafも一定の知名度を得てきたようで、レポジトリは [[https://github.com/conao3/leaf.el][記念すべき100スター]] を達成し、[[https://melpa.org/#/?q=conao3&sort=downloads&asc=false][MELPAでは3万ダウンロード]] を達成しました!
 
@@ -7006,7 +7010,7 @@ Webで情報を公開するにあたって、パーマリンクの設計は将�
 
 しかしこのブログは今のところ死ぬまで付き合うつもりであり、それが出来るようにコンテンツの少ない今、設計する必要があります。
 
-ブログ管理の裏側については「[[https://s.conao3.com/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]」に書きましたが、パーマリンクの設計は表側の設計であり、ブログの人生の中で途中で変えることは許されていません。
+ブログ管理の裏側については「[[/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]」に書きましたが、パーマリンクの設計は表側の設計であり、ブログの人生の中で途中で変えることは許されていません。
 
 もし無理矢理変えれば、これまでシェアしてもらったURLの意味は失くなり、404ページに多くの読者を案内してしまうことになります。
 
@@ -7104,7 +7108,7 @@ URLから得られる情報もありますし、後述するランダム値の�
 使用するパーマリンクを設計することができました。
 しかし、 ={{random}}= はどれだけのビット数を使い、どのようなフォーマットを使うべきでしょうか。
 
-その考察は次の記事「[[https://s.conao3.com/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」に譲るとして、この記事ではパーマリンク設計について大きな決定ができたので、とても満足しています。
+その考察は次の記事「[[/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」に譲るとして、この記事ではパーマリンク設計について大きな決定ができたので、とても満足しています。
 
 なお、例外的に ={{base-url}}= / emacs / ={{package-name}}= というURLを使おうと思っています。
 これはるびきちさんの [[http://emacs.rubikitch.com/#outline-container-9b95cd58a36fa4354dfb22f76d9b2460][パーマリンク設計]] を踏襲しています。
@@ -7121,9 +7125,9 @@ URLから得られる情報もありますし、後述するランダム値の�
 ** Intro
 下記のブログの記事で考えて、ようやく記事を新規作成するために必要な情報が整いました。
 
-- 「[[https://s.conao3.com/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]」
-- 「[[https://s.conao3.com/blog/2020/0bc44c][個人ブログのパーマリンクに関する最適戦略について]]」
-- 「[[https://s.conao3.com/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」
+- 「[[/blog/2020/0a23fb][Netlify + Hugo + ox-hugoでブログを始める第一歩]]」
+- 「[[/blog/2020/0bc44c][個人ブログのパーマリンクに関する最適戦略について]]」
+- 「[[/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」
 
 org-captureはいつも設定しておきながら、設定したことを忘れているのですが、ox-hugoを使うにあたってきちんと入門したいと思います。
 
@@ -7196,7 +7200,7 @@ transient-dwimを =M-== に設定している場合、org-captureは =M-== =M-o 
 
 =p= はパッケージの紹介用で =emacs= ツリー以下に展開されます。
 
-=b= は簡単なブログ用で =:EXPORT_FILE_NAME= は「[[https://s.conao3.com/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」をもとに8桁の16進数を使って自動生成します。
+=b= は簡単なブログ用で =:EXPORT_FILE_NAME= は「[[/blog/2020/9383f3][誕生日のパラドックスから考察する、個人ブログURLに必要なランダムビット数]]」をもとに8桁の16進数を使って自動生成します。
 
 8桁の16進数は =/dev/urandom= から1KB読んで、それのsha1の先頭8桁のみを取ることにしました。
 この乱数は衝突するときわめて面倒なことになるので、できるだけ均質なランダム値を得る必要があります。
@@ -7221,7 +7225,7 @@ org-captureの設定をすることによってブログ記事を書くハード
 - 数学的な裏付けの元で、ランダムビットを28桁確保すれば十分
 
 ** Intro
-「[[https://s.conao3.com/blog/2020/0bc44c][個人ブログのパーマリンクに関する最適戦略について]]」において、
+「[[/blog/2020/0bc44c][個人ブログのパーマリンクに関する最適戦略について]]」において、
 
 - ={{base-url}}= / blog / ={{year}}= / ={{random}}=
 
@@ -7421,7 +7425,7 @@ $2^{32} = (42.9\text{億})$ 個([[https://www.wolframalpha.com/input/?i=2%5E%283
 
 長々書いてきましたが、数学的な裏付けのもとで必要なランダムビット数が分かり、パーマリンクのフォーマットを決めることができました。
 
-次の記事「[[https://s.conao3.com/blog/2020/e6234e][ox-hugo用のorg-captureテンプレートについて]]」ではこのフォーマットを実現するためのox-hugoの運用について書きたいと思います。
+次の記事「[[/blog/2020/e6234e][ox-hugo用のorg-captureテンプレートについて]]」ではこのフォーマットを実現するためのox-hugoの運用について書きたいと思います。
 
 ** 参考
 - [[https://ja.wikipedia.org/wiki/%E8%AA%95%E7%94%9F%E6%97%A5%E3%81%AE%E3%83%91%E3%83%A9%E3%83%89%E3%83%83%E3%82%AF%E3%82%B9][誕生日のパラドックス - Wikipedia]]
@@ -8073,7 +8077,7 @@ MELPAのクローンを作ろうとしているわけではないので、MELPA�
 
 *** サーバーの用意
 いい感じのサーバーとドメインを用意し、rsyncでよしなに同期できるようにします。
-その話については「[[https://s.conao3.com/blog/2020/55bf86][Archのrsyncで転送できないときに確認すること]]」に書きました。
+その話については「[[/blog/2020/55bf86][Archのrsyncで転送できないときに確認すること]]」に書きました。
 
 *** index.htmlの修正
 いい感じに [[https://github.com/conao3/celpa/blob/master/html/index.html][index.html]] を修正します。
@@ -11008,7 +11012,7 @@ v1がリリースされたらまたチャレンジしてみようかなと思い
 ** Intro
 エンジニアは2~3年ごとにブログを作りなおす。私もその習性に従って新しいブログを作った。
 
-前回のブログで [[https://s.conao3.com/blog/2020/0a23fb][新しいブログ作ったよ記事]] が2020年の5月だったので、まぁそれくらいの周期でやってくる。
+前回のブログで [[/blog/2020/0a23fb][新しいブログ作ったよ記事]] が2020年の5月だったので、まぁそれくらいの周期でやってくる。
 
 技術まわりの備忘録を書いておいて、また3年経ったらこの記事を参照することになるだろう。
 
@@ -11556,7 +11560,7 @@ Pythonには様々なパッケージがあり、簡単にインストールし�
 
 ** 前提
 Pythonの環境はpyenv + poetryで構築されているとします。
-[[https://s.conao3.com/blog/2023/d76e1d][2023年の環境構築記事]] が参考になるかもしれません。
+[[/blog/2023/d76e1d][2023年の環境構築記事]] が参考になるかもしれません。
 
 ** フォルダ構成
 playgroundのフォルダ構成は以下のようになります。
@@ -11912,7 +11916,7 @@ print(user1.json())
 :end:
 
 ** はじめに
-[[https://s.conao3.com/blog/2023/b81579][Hello Astro]] で厨二なのでnpmではなくyarnを使うという話をしましたが、
+[[/blog/2023/b81579][Hello Astro]] で厨二なのでnpmではなくyarnを使うという話をしましたが、
 巷でpnpmが話題になってるので、素振りも兼ねてpnpmに移行してみました。
 
 ** なぜpnpmを使うのか
@@ -12016,7 +12020,7 @@ pnpm run dev
 
 ** はじめに
 [[https://reactflow.dev/][React Flow]] に一目惚れしたので、このブログでも使ってみたい。
-[[https://s.conao3.com/blog/2023/b81579][Hello Astro]] で素のReactが動くことは確かめたのだけど、このクラスのライブラリが動くかどうかは分からないので、ちょっとチャレンジングな課題。
+[[/blog/2023/b81579][Hello Astro]] で素のReactが動くことは確かめたのだけど、このクラスのライブラリが動くかどうかは分からないので、ちょっとチャレンジングな課題。
 
 ** pnpm install
 まずは、React Flowをインストールする。
@@ -12874,7 +12878,7 @@ export function LaunchesList() {
 :end:
 
 ** はじめに
-[[https://s.conao3.com/blog/2023/d76e1d][2023年のPython環境構築: pyenv + poetry]] を書いた当時はPyPIにライブラリを公開することがほとんどなかったので、publishについては意図的に省いていた。
+[[/blog/2023/d76e1d][2023年のPython環境構築: pyenv + poetry]] を書いた当時はPyPIにライブラリを公開することがほとんどなかったので、publishについては意図的に省いていた。
 最近やってみると予想外に簡単だったので小物をどんどん公開するようにしている。この記事では私のいつものフローについて解説する。
 
 ** プロジェクト作成
@@ -13415,7 +13419,7 @@ maturinに興味が出てきたので触ってみると意外と簡単に使え�
 *** Install dependency
 Python, Rust, maturin, pdmをインストールします。
 
-- Python: [[https://s.conao3.com/blog/2023/d76e1d][2023年のPython環境構築: pyenv + poetry]]
+- Python: [[/blog/2023/d76e1d][2023年のPython環境構築: pyenv + poetry]]
 - Rust: [[https://www.rust-lang.org/ja/tools/install][公式ページ]]
 
 #+begin_src bash
@@ -14553,7 +14557,7 @@ Emacsこわくないよ！
 
 近々Clojureの勉強会をしようと思っているので、興味がある方はVim-jpの #tech-lispにぜひぜひ参加お願いします!
 
-- スライド(記事) :: https://s.conao3.com/blog/2024/d27077
+- スライド(記事) :: [[/blog/2024/d27077]]
 - スライド(元ソース) :: [[https://github.com/conao3/blog-astro-src/blob/master/src/content/blog/2024/_7c7c265.org][https://github.com/conao3/blog-astro-src/.../src/content/blog/2024/_7c7c265.org]]
 
 * COMMENT tree-sitter入門とEmacsにおけるtree-sitter
@@ -15535,7 +15539,7 @@ int main() {
 
 さらにはコミュニティにより他にも様々なフォーマットへの変換がサポートされています。
 エクスポートパッケージは =ox=- を付けることが慣習のため、[[https://melpa.org/#/?q=ox-][MELPAでこのクエリを入れて検索]] すると追加で実に40種ほどのエクスポート先を利用することができます。
-その中には私が作成した [[https://s.conao3.com/blog/2020/6dae6b][ox-zenn]] もあります。
+その中には私が作成した [[/blog/2020/6dae6b][ox-zenn]] もあります。
 
 今回は簡単にテキストフォーマットのエクスポートを試してみましょう。
 org-modeの文書を開いた状態で、 =C-c C-t (org-export-dispatch)= を実行します。
@@ -17767,7 +17771,7 @@ Opus 5.5は =git-minsky= とそのテストとこの記事の最初の下書き�
 :export_tags: lean paper formal-verification ai-agent lean-ritsuryo
 :end:
 
-[[https://s.conao3.com/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
+[[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
 論文は [[https://aixiv.online/abs/2611.00464][aiXiv:2611.00464]] で読めて、ページにはタイトルと著者のほか、AIの関与の区分のAI-derivedなどが出ます。
 
 [[./resources/public/img/bfc7fe-aixiv-abs.png]]
@@ -17857,7 +17861,7 @@ Claude Codeと書いた [[https://aixiv.online/abs/2611.00464][論文]] と [[ht
 :export_tags: lean paper formal-verification ai-agent lean-ritsuryo
 :end:
 
-I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in [[https://s.conao3.com/blog/2026/232531][an earlier post]], and submitted it to aiXiv.
+I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in [[/blog/2026/232531][an earlier post]], and submitted it to aiXiv.
 You can read the paper at [[https://aixiv.online/abs/2611.00464][aiXiv:2611.00464]], and its page shows the title, the authors, and the AI involvement category, AI-derived, among other fields.
 
 [[./resources/public/img/bfc7fe-aixiv-abs.png]]
@@ -18675,7 +18679,7 @@ json、text、tableの出力も =--query= の結果も本家と同じバイト�
 
 本家は、AWSのPython向けSDKの土台であるbotocoreを同梱していて、botocoreは各サービスのAPI (操作、引数、応答の形) を [[https://github.com/aws/aws-cli/tree/2.39.3/awscli/botocore/data][JSONのモデル]] として持っています。
 =awsr= はこの記事を書いた時点で本家の2.39.3からbotocoreのモデルを取り込んでいて、モデルにある全サービスの全操作を =awsr <サービス> <操作>= の形で呼べます。
-取り込むバージョンは [[https://s.conao3.com/blog/2026/7fe084][本家のリリースに毎日追従]] させています。
+取り込むバージョンは [[/blog/2026/7fe084][本家のリリースに毎日追従]] させています。
 =s3 cp= や =s3 sync= などの高レベルのコマンド、 =configure= 、 =sso login= も本家から移植しました。
 
 ** 速さ
@@ -18997,7 +19001,7 @@ Lean 4で書いて証明した関数をClojureから呼び、Clojureで書いた
 リポジトリは [[https://github.com/conao3/lean-clj][conao3/lean-clj]]、ライセンスはApache-2.0で、Clojarsに =io.github.conao3/lean-clj= として公開しています。
 
 この記事は0.3.0をもとに書いています。
-lean-cljの開発は [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][conao3/lean-leanfran]] に移していて、leanfranは [[https://s.conao3.com/blog/2026/23d62c][こちらの記事]] で紹介しています。
+lean-cljの開発は [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][conao3/lean-leanfran]] に移していて、leanfranは [[/blog/2026/23d62c][こちらの記事]] で紹介しています。
 
 lean-cljはLeanのコンパイラの中間表現をClojureのソースに変換するので、JVMの上では、LeanのC backendがビルドするのと同じプログラムから型と証明を消したものが動きます。
 
@@ -19163,7 +19167,7 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 (sum-to 1000000)  ;=> 500000500000
 #+end_src
 
-等しいことを証明して置き換えるこの形は、[[https://s.conao3.com/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoの書き方をClojureの実装に当てはめたもので、実装と仕様の関係ごとに次のサンプルがあります。
+等しいことを証明して置き換えるこの形は、[[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoの書き方をClojureの実装に当てはめたもので、実装と仕様の関係ごとに次のサンプルがあります。
 
 | 実装と仕様の関係                         | lean-cljでの書き方                                    | サンプル                                    |
 |------------------------------------------+--------------------------------------------------------+---------------------------------------------|
@@ -19510,7 +19514,7 @@ As a result, a call of =sum-to= from Clojure runs the Clojure =sum-to-fast= inst
 (sum-to 1000000)  ;=> 500000500000
 #+end_src
 
-lean-ritsuryo, which I introduced in [[https://s.conao3.com/blog/2026/5499a8][a post in Japanese]], relates implementations to specifications in several ways, and lean-clj applies the same ways to implementations in Clojure.
+lean-ritsuryo, which I introduced in [[/blog/2026/5499a8][a post in Japanese]], relates implementations to specifications in several ways, and lean-clj applies the same ways to implementations in Clojure.
 Each relation has a sample:
 
 | How the implementation relates to the specification              | How to write it in lean-clj                                                | Sample                                          |
@@ -19683,7 +19687,7 @@ I welcome issues and pull requests.
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli
 :end:
 
-[[https://s.conao3.com/blog/2026/f681b9][前の記事]] で紹介した =awsr= はAWS CLI v2とバイト単位で同じ出力を返すRust製のCLIなので、同じ出力を返し続けるには、本家の新しいバージョンが出るたびに =awsr= も同じバージョンへ上げる必要があります。
+[[/blog/2026/f681b9][前の記事]] で紹介した =awsr= はAWS CLI v2とバイト単位で同じ出力を返すRust製のCLIなので、同じ出力を返し続けるには、本家の新しいバージョンが出るたびに =awsr= も同じバージョンへ上げる必要があります。
 
 本家は2026-09-30から2026-11-05までの36日間に [[https://github.com/aws/aws-cli/tags][20回リリース]] していて、平日はほぼ毎日新しいバージョンが出るので、この追従をGitHub Actionsで毎日回すことにしました。
 新しいバージョンが出ると、workflowがバージョンを上げる変更を作って本家と比べ、結果を載せたPRを作ってくれます。
@@ -19788,7 +19792,7 @@ PRのブランチにmasterをmergeし、その上に移植のcommitを積んで�
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli
 :end:
 
-=awsr=, the Rust CLI from [[https://s.conao3.com/blog/2026/87e5cb][my previous post]], returns output byte for byte identical to the AWS CLI v2, so to keep returning the same output, =awsr= has to move to each new AWS CLI version as it comes out.
+=awsr=, the Rust CLI from [[/blog/2026/87e5cb][my previous post]], returns output byte for byte identical to the AWS CLI v2, so to keep returning the same output, =awsr= has to move to each new AWS CLI version as it comes out.
 
 The AWS CLI [[https://github.com/aws/aws-cli/tags][released 20 times]] in the 36 days from 2026-09-30 to 2026-11-05, with a new version almost every weekday, so I set up GitHub Actions to run this update every day.
 For each new version, the workflow makes the change that bumps the version, compares =awsr= with the AWS CLI, and opens a PR with the results.
@@ -19899,10 +19903,10 @@ Lean 4で書いて証明した関数をRustから呼べるようにする、lean
 
 リポジトリは [[https://github.com/conao3/lean-rs][conao3/lean-rs]] で、ライセンスはApache-2.0です。
 crates.ioには =lean-rust= の名前で公開していて、この記事は0.2.1で動かした結果をもとに書いています。
-lean-rsは現在 [[https://s.conao3.com/blog/2026/23d62c][leanfran]] のRustのバックエンドになっていて、リポジトリは [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][conao3/lean-leanfranのlangs/Rust/]]、crateの名前は =leanfran= です。
+lean-rsは現在 [[/blog/2026/23d62c][leanfran]] のRustのバックエンドになっていて、リポジトリは [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][conao3/lean-leanfranのlangs/Rust/]]、crateの名前は =leanfran= です。
 
 lean-rsはLeanのコンパイラの中間表現をRustのソースに変換するので、生成したRustはcargoだけでビルドでき、LeanのtoolchainもLeanのCのruntimeも要りません。
-先日紹介した [[https://s.conao3.com/blog/2026/4e5aa2][lean-clj]] はLeanの関数をClojureから呼ぶもので、lean-rsはその仕組みをRustに移したものです。
+先日紹介した [[/blog/2026/4e5aa2][lean-clj]] はLeanの関数をClojureから呼ぶもので、lean-rsはその仕組みをRustに移したものです。
 
 [[github:conao3/lean-rs::Rust][Lean 4 to Rust: run Lean functions from Rust, embed Lean in Rust with lean!, and verify Rust functions in Lean on top of Aeneas]]
 
@@ -20200,10 +20204,10 @@ It also works in the other direction, so you can prove properties of Rust functi
 
 The repository is [[https://github.com/conao3/lean-rs][conao3/lean-rs]], under Apache-2.0.
 The crate is on crates.io as =lean-rust=, and this post shows results from version 0.2.1.
-lean-rs is now the Rust backend of [[https://s.conao3.com/blog/2026/21ebbd][leanfran]], in [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][langs/Rust/ of conao3/lean-leanfran]], with the crate name =leanfran=.
+lean-rs is now the Rust backend of [[/blog/2026/21ebbd][leanfran]], in [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][langs/Rust/ of conao3/lean-leanfran]], with the crate name =leanfran=.
 
 lean-rs compiles the intermediate representation of the Lean compiler to Rust source, so cargo alone builds the generated Rust, with no Lean toolchain and no Lean C runtime.
-[[https://s.conao3.com/blog/2026/311be4][lean-clj]], which I introduced earlier, calls Lean functions from Clojure, and lean-rs brings the same mechanism to Rust.
+[[/blog/2026/311be4][lean-clj]], which I introduced earlier, calls Lean functions from Clojure, and lean-rs brings the same mechanism to Rust.
 
 [[github:conao3/lean-rs::Rust][Lean 4 to Rust: run Lean functions from Rust, embed Lean in Rust with lean!, and verify Rust functions in Lean on top of Aeneas]]
 
@@ -20494,8 +20498,8 @@ I welcome issues and pull requests.
 :export_tags: lean rust formal-verification tax release rust-ritsuryo lean-ritsuryo lean-rs
 :end:
 
-[[https://s.conao3.com/blog/2026/5499a8][lean-ritsuryo]] は、日本の法令が定める期間と税額の計算をLean 4で書き、条文を写した仕様と一致することを証明したライブラリです。
-これを [[https://s.conao3.com/blog/2026/b43a06][lean-rs]] でRustに変換して、Rustのcrateと、ブラウザだけで計算するWebページにしました。
+[[/blog/2026/5499a8][lean-ritsuryo]] は、日本の法令が定める期間と税額の計算をLean 4で書き、条文を写した仕様と一致することを証明したライブラリです。
+これを [[/blog/2026/b43a06][lean-rs]] でRustに変換して、Rustのcrateと、ブラウザだけで計算するWebページにしました。
 
 リポジトリは [[https://github.com/conao3/rust-ritsuryo][conao3/rust-ritsuryo]] で、ライセンスはApache-2.0、crateは [[https://crates.io/crates/ritsuryo][crates.io]] に =ritsuryo= の名前で公開しています。
 
@@ -20577,8 +20581,8 @@ Rustのコードを作るときはlean-ritsuryoの証明も含めてLeanのパ�
 :export_tags: lean rust formal-verification tax release rust-ritsuryo lean-ritsuryo lean-rs
 :end:
 
-[[https://s.conao3.com/blog/2026/232531][lean-ritsuryo]] is a library that computes the periods and tax amounts set by Japanese law in Lean 4, with proofs that the calculations match a specification transcribed from the statutes.
-I compiled it to Rust with [[https://s.conao3.com/blog/2026/1ff994][lean-rs]] and turned it into a Rust crate and a web page that does the calculations in the browser alone.
+[[/blog/2026/232531][lean-ritsuryo]] is a library that computes the periods and tax amounts set by Japanese law in Lean 4, with proofs that the calculations match a specification transcribed from the statutes.
+I compiled it to Rust with [[/blog/2026/1ff994][lean-rs]] and turned it into a Rust crate and a web page that does the calculations in the browser alone.
 
 The repository is [[https://github.com/conao3/rust-ritsuryo][conao3/rust-ritsuryo]], under Apache-2.0, and the crate is on [[https://crates.io/crates/ritsuryo][crates.io]] as =ritsuryo=.
 
@@ -20663,10 +20667,10 @@ Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリク�
 
 リポジトリは [[https://github.com/conao3/lean-py][conao3/lean-py]] で、ライセンスはApache-2.0です。
 PyPIには =lean-python= の名前で公開していて、この記事は0.2.0で動かした結果をもとに書いています。
-lean-pyは現在 [[https://s.conao3.com/blog/2026/23d62c][leanfran]] のPythonのバックエンドになっていて、リポジトリは [[https://github.com/conao3/lean-leanfran/tree/master/langs/Python][conao3/lean-leanfranのlangs/Python/]]、パッケージの名前は =leanfran= です。
+lean-pyは現在 [[/blog/2026/23d62c][leanfran]] のPythonのバックエンドになっていて、リポジトリは [[https://github.com/conao3/lean-leanfran/tree/master/langs/Python][conao3/lean-leanfranのlangs/Python/]]、パッケージの名前は =leanfran= です。
 
 lean-pyはLeanのコンパイラの中間表現をPythonのソースに変換していて、生成したPythonは =lean-python= のパッケージとpydanticだけで動くので、実行するときにLeanは要りません。
-[[https://s.conao3.com/blog/2026/4e5aa2][lean-clj]] と [[https://s.conao3.com/blog/2026/b43a06][lean-rs]] はLeanの関数をClojureとRustから呼ぶもので、lean-pyは同じ仕組みをPythonに移したものです。
+[[/blog/2026/4e5aa2][lean-clj]] と [[/blog/2026/b43a06][lean-rs]] はLeanの関数をClojureとRustから呼ぶもので、lean-pyは同じ仕組みをPythonに移したものです。
 
 [[github:conao3/lean-py::Python][Run Lean 4 as Python: a backend from Lean's IR, Lean blocks in Python files, pydantic models for Lean types, and Python functions verified in Lean]]
 
@@ -20990,10 +20994,10 @@ Lean structures and inductive types become pydantic models, so you can use them 
 
 The repository is [[https://github.com/conao3/lean-py][conao3/lean-py]], under Apache-2.0.
 The package is on PyPI as =lean-python=, and this post shows results from version 0.2.0.
-lean-py is now the Python backend of [[https://s.conao3.com/blog/2026/21ebbd][leanfran]], in [[https://github.com/conao3/lean-leanfran/tree/master/langs/Python][langs/Python/ of conao3/lean-leanfran]], with the package name =leanfran=.
+lean-py is now the Python backend of [[/blog/2026/21ebbd][leanfran]], in [[https://github.com/conao3/lean-leanfran/tree/master/langs/Python][langs/Python/ of conao3/lean-leanfran]], with the package name =leanfran=.
 
 lean-py compiles the intermediate representation of the Lean compiler to Python source, and the generated Python runs on the =lean-python= package and pydantic alone, so you don't need Lean at run time.
-[[https://s.conao3.com/blog/2026/311be4][lean-clj]] and [[https://s.conao3.com/blog/2026/1ff994][lean-rs]] call Lean functions from Clojure and Rust, and lean-py brings the same mechanism to Python.
+[[/blog/2026/311be4][lean-clj]] and [[/blog/2026/1ff994][lean-rs]] call Lean functions from Clojure and Rust, and lean-py brings the same mechanism to Python.
 
 [[github:conao3/lean-py::Python][Run Lean 4 as Python: a backend from Lean's IR, Lean blocks in Python files, pydantic models for Lean types, and Python functions verified in Lean]]
 
@@ -21314,7 +21318,7 @@ I made it possible to write Python functions in Lean, to turn Lean types into py
 いろいろなエディタと言語サーバーを使っていて、どれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
 
 そこで、仕様に厳格なクライアントとサーバーを作って、通信が仕様どおりかを判定できるようにしました。
-判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[[https://s.conao3.com/blog/2026/b43a06][lean-rs]] でRustに変換しています。
+判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[[/blog/2026/b43a06][lean-rs]] でRustに変換しています。
 これを5つのエディタとrust-analyzerにつないでみたところ、lsp-mode、Neovim、VS Code、rust-analyzerには仕様が禁じる動きがあり、eglotとHelixにも仕様の読み方が分かれる動きがありました。
 
 作った道具はlsp-touchstoneで、リポジトリは [[https://github.com/conao3/rust-lsp-touchstone][conao3/rust-lsp-touchstone]]、ライセンスはApache-2.0です。
@@ -21443,7 +21447,7 @@ Editors and language servers talk to each other over the Language Server Protoco
 I use many editors and language servers, and each of them seemed to miss small details of the spec, but LSP has no official conformance test, and I found tools that check parts of a server but none that check a client.
 
 So I built a client and a server that follow the spec strictly, and they judge whether the messages they exchange follow the spec.
-I wrote the three parts of the checks where a calculation is easy to get wrong in Lean 4, proved their properties, and turned them into Rust with [[https://s.conao3.com/blog/2026/1ff994][lean-rs]].
+I wrote the three parts of the checks where a calculation is easy to get wrong in Lean 4, proved their properties, and turned them into Rust with [[/blog/2026/1ff994][lean-rs]].
 When I connected it to five editors and rust-analyzer, lsp-mode, Neovim, VS Code, and rust-analyzer did things the spec forbids, and eglot and Helix did things that people read the spec differently on.
 
 The tool is lsp-touchstone, the repository is [[https://github.com/conao3/rust-lsp-touchstone][conao3/rust-lsp-touchstone]], and the license is Apache-2.0.
@@ -22353,7 +22357,7 @@ Leanで書いた関数をRustに変換して使っている自作のツール6�
 [[github:conao3/lean-leanassay::Lean][Check whether your Lean theorems pin down your implementation, by running broken implementations against them]]
 
 ** 証明が通る壊れた実装
-[[https://s.conao3.com/blog/2026/ccc5ed][lsp-touchstone]] はLSPの通信が仕様どおりかを判定する道具です。
+[[/blog/2026/ccc5ed][lsp-touchstone]] はLSPの通信が仕様どおりかを判定する道具です。
 進捗の通知で状態がどう移るかをLeanで書いていて、leanassayを当てる前は6つの定理を証明していました。
 
 #+begin_src lean
@@ -22536,7 +22540,7 @@ The results in this post come from Lean 4.35.0 and leanassay at commit [[https:/
 [[github:conao3/lean-leanassay::Lean][Check whether your Lean theorems pin down your implementation, by running broken implementations against them]]
 
 ** A broken implementation that passes the proofs
-[[https://s.conao3.com/blog/2026/45f8b5][lsp-touchstone]] is a tool that checks whether LSP messages follow the spec.
+[[/blog/2026/45f8b5][lsp-touchstone]] is a tool that checks whether LSP messages follow the spec.
 It describes in Lean how progress notifications move the state, and before I ran leanassay it had six proved theorems.
 
 #+begin_src lean
@@ -22706,7 +22710,7 @@ npmには =lean-ts= の名前で公開していて、この記事は0.5.0で動�
 
 lean-tsはLeanのコンパイラの中間表現をTypeScriptのソースに変換するもので、生成したTypeScriptは =lean-ts= のパッケージだけで動き、実行するときにLeanは要りません。
 
-[[https://s.conao3.com/blog/2026/4e5aa2][lean-clj]]、[[https://s.conao3.com/blog/2026/b43a06][lean-rs]]、[[https://s.conao3.com/blog/2026/dc65bb][lean-py]] はLeanの関数をClojure・Rust・Pythonから呼ぶもので、lean-tsは同じ仕組みをTypeScriptに移したものです。
+[[/blog/2026/4e5aa2][lean-clj]]、[[/blog/2026/b43a06][lean-rs]]、[[/blog/2026/dc65bb][lean-py]] はLeanの関数をClojure・Rust・Pythonから呼ぶもので、lean-tsは同じ仕組みをTypeScriptに移したものです。
 この4つはlean-leanfranのリポジトリにまとめています。
 
 [[github:conao3/lean-leanfran::Rust][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
@@ -24685,7 +24689,7 @@ backendは [[https://github.com/leanprover/lean4/tree/master/src/Lean/Server][Le
 hover、ゴールの表示、Widgetなど、Leanの言語サーバーの機能は本体の実装をそのまま使っています。
 
 hostが自分で判断するのは、メッセージを中継してよいかどうかです。
-その規則はLeanで書いて証明し、[[https://s.conao3.com/blog/2026/23d62c][leanfran]] でRustの関数にしていて、初期化の前後や終了の後に届いたリクエストの扱い、クライアントが対応を宣言していない要求の止め方、FileWorkerが落ちたときの立て直し方をこの規則で決めています。
+その規則はLeanで書いて証明し、[[/blog/2026/23d62c][leanfran]] でRustの関数にしていて、初期化の前後や終了の後に届いたリクエストの扱い、クライアントが対応を宣言していない要求の止め方、FileWorkerが落ちたときの立て直し方をこの規則で決めています。
 
 ** 使い方
 Lean 4.35.0のプロジェクトのルートで次のコマンドを実行すると、標準入出力で話す言語サーバーが起動します。
@@ -24718,7 +24722,7 @@ Neovimの設定とゴールを表示するコマンドは [[https://github.com/c
 - FileWorkerのプロセスを止めて、次のリクエストで同じ内容から立ち直ることを確かめます。
 - EmacsのEglotとNeovimの組み込みのLSPを画面なしで起動し、診断、hover、定義へのジャンプ、補完、ゴールの表示、閉じて開き直す操作の結果を本体と比べます。
 
-通信が仕様どおりかは、以前作った [[https://s.conao3.com/blog/2026/ccc5ed][lsp-touchstone]] で検査しています。
+通信が仕様どおりかは、以前作った [[/blog/2026/ccc5ed][lsp-touchstone]] で検査しています。
 最初に検査したときに、本体のbackendが、クライアントが対応を宣言していない [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#semanticTokens_refreshRequest][workspace/semanticTokens/refresh]] などのリクエストを送っていたので、Leansailではhostがこのリクエストをクライアントへ送らず、backendには代わりに =null= を返すようにしました。
 
 これらの検査はすべてCIで回しています。
@@ -24837,7 +24841,7 @@ The backend is an executable that embeds [[https://github.com/leanprover/lean4/t
 Hover, the goal view, widgets, and the other features of Lean's language server use Lean's own implementation as it is.
 
 The host decides one thing itself: whether it may relay a message.
-I wrote those rules in Lean, proved them, and turned them into Rust functions with [[https://s.conao3.com/blog/2026/21ebbd][leanfran]], and they decide how the host handles requests that arrive before or after initialization or after shutdown, how it stops requests for features the client hasn't declared support for, and how it restarts a FileWorker that crashed.
+I wrote those rules in Lean, proved them, and turned them into Rust functions with [[/blog/2026/21ebbd][leanfran]], and they decide how the host handles requests that arrive before or after initialization or after shutdown, how it stops requests for features the client hasn't declared support for, and how it restarts a FileWorker that crashed.
 
 ** How to use Leansail
 Run the following command at the root of a Lean 4.35.0 project to start a language server that talks over standard input and output.
@@ -24870,7 +24874,7 @@ A faster server is no use if its responses change, so I built tests that start =
 - They kill the FileWorker process and check that the next request brings it back with the same content.
 - They start Eglot in Emacs and the built-in LSP client in Neovim headless, and compare diagnostics, hover, jump to definition, completion, the goal view, and closing and reopening a file with Lean's own server.
 
-I check that the traffic follows the specification with [[https://s.conao3.com/blog/2026/45f8b5][lsp-touchstone]], which I wrote earlier.
+I check that the traffic follows the specification with [[/blog/2026/45f8b5][lsp-touchstone]], which I wrote earlier.
 The first run showed that the backend from Lean's server sent requests such as [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#semanticTokens_refreshRequest][workspace/semanticTokens/refresh]], which the client hadn't declared support for, so in Leansail the host doesn't forward this request to the client and answers the backend with =null= instead.
 
 CI runs all of these tests.
@@ -25453,7 +25457,7 @@ nix run github:conao3/rust-ritsulint -- corpus check-corpus \
 実際の条文に対する出力は =decide= で検査し、Leanのカーネルが確かめます。
 読み替え規定の「AとあるのはBと」の1組を、この記事では句と呼びます。
 入管法の第13条第7項なら、4つの読み替えの句がそれぞれ第40条、第40条、第41条第1項、第41条第3項と第42条第1項を指すことを確かめています。
-Leanのコードは [[https://s.conao3.com/blog/2026/23d62c][leanfran]] でRustに変換し、XMLの読み込みと照合をするRustから呼びます。
+Leanのコードは [[/blog/2026/23d62c][leanfran]] でRustに変換し、XMLの読み込みと照合をするRustから呼びます。
 
 解決できない書き方には警告を出しません。
 読み替えの句59,659件のうち、同じ法令の条・項に解決して照合したのは21,848件です。
@@ -25650,7 +25654,7 @@ I wrote the rules for reading provisions, such as kanji numerals, splitting read
 =decide= checks their output on real provisions, and Lean's kernel verifies it.
 In this post I call one "the term 'A' shall be read as 'B'" pair of a read-as provision a clause.
 For Article 13, paragraph 7 of the Immigration Control Act, the checks confirm that its 4 read-as clauses point to Article 40, Article 40, Article 41 paragraph 1, and Article 41 paragraph 3 with Article 42 paragraph 1.
-[[https://s.conao3.com/blog/2026/21ebbd][leanfran]] compiles the Lean code to Rust, and the Rust code that loads the XML and matches the quotations calls it.
+[[/blog/2026/21ebbd][leanfran]] compiles the Lean code to Rust, and the Rust code that loads the XML and matches the quotations calls it.
 
 ritsulint gives no warning for wording it can't resolve.
 Of the 59,659 read-as clauses, it resolved 21,848 to an article and paragraph of the same statute and matched them.
@@ -25903,7 +25907,7 @@ theorem regression_monotone {b h h' a r : Nat}
 - 比較が失敗するのは、遅くなったコマンドが1つ以上あるときだけです。
 
 定理は全部で22件あり、このコードはRustのソースの =leanfran::lean!= の中に書いています。
-ビルドのときにLeanが証明を検査して [[https://s.conao3.com/blog/2026/23d62c][leanfran]] がRustの関数にするので、Rustの側はJSONを読んでこの関数に渡し、結果を表示するだけです。
+ビルドのときにLeanが証明を検査して [[/blog/2026/23d62c][leanfran]] がRustの関数にするので、Rustの側はJSONを読んでこの関数に渡し、結果を表示するだけです。
 
 ** 確かめられないこと
 内訳の割合は回によって動き、 =quickCents_bounds= の =split= は4回の実行で69.6%から82.6%でした。
@@ -26099,7 +26103,7 @@ I also proved these properties:
 - The comparison fails only when one or more commands got slower.
 
 There are 22 theorems in total, and the code lives inside =leanfran::lean!= in the Rust source.
-At build time Lean checks the proofs and [[https://s.conao3.com/blog/2026/21ebbd][leanfran]] turns the definitions into Rust functions, so the Rust side reads the JSON, passes it to these functions, and prints the result.
+At build time Lean checks the proofs and [[/blog/2026/21ebbd][leanfran]] turns the definitions into Rust functions, so the Rust side reads the JSON, passes it to these functions, and prints the result.
 
 ** What Leanwake cannot tell you
 The shares in the breakdown move between runs, and the =split= in =quickCents_bounds= ranged from 69.6% to 82.6% over 4 runs.
@@ -26548,7 +26552,7 @@ Next I plan to try preparing the checks first and then cutting out the tasks.
 :export_tags: ai-agent vercel-board t3-code nix
 :end:
 
-ソフトウェア工場の事例を [[https://s.conao3.com/blog/2026/bab1ba][前の記事]] で調べたので、手元でもVercel Boardを使って工場を組んでみました。
+ソフトウェア工場の事例を [[/blog/2026/bab1ba][前の記事]] で調べたので、手元でもVercel Boardを使って工場を組んでみました。
 私が話しかけるのは指揮役と呼んでいるエージェントのスレッド1本で、指揮役は仕事をタスクに分けてBoardに積みます。
 積まれたタスクは、常時動かしているデスクトップとノートPCの2台でワーカーと呼んでいる別のエージェントが1件ずつ片付けます。
 
@@ -26710,7 +26714,7 @@ crates.ioへの公開のように取り消せない操作ではワーカーが�
 :export_tags: ai-agent vercel-board t3-code nix
 :end:
 
-I looked into software factory cases in [[https://s.conao3.com/blog/2026/5e0ecc][the previous post]], so I built my own software factory with Vercel Board.
+I looked into software factory cases in [[/blog/2026/5e0ecc][the previous post]], so I built my own software factory with Vercel Board.
 I talk to a single agent thread that I call the conductor, and the conductor splits the work into tasks and puts them on the Board.
 Other agents that I call workers then take those tasks one at a time on two PCs: a desktop that runs all the time and a laptop.
 
@@ -26878,7 +26882,7 @@ Packagistには [[https://packagist.org/packages/conao3/leanfran][conao3/leanfra
 
 leanfranはLeanのコンパイラの中間表現をPHPのソースに変換するもので、生成したPHPはComposerのパッケージだけで動き、実行するときにLeanは要りません。
 
-Rust・Python・TypeScript・Clojureの4つは [[https://s.conao3.com/blog/2026/23d62c][leanfranを紹介した記事]] で取り上げていて、PHPもそれらと同じリポジトリから同じ版で出しています。
+Rust・Python・TypeScript・Clojureの4つは [[/blog/2026/23d62c][leanfranを紹介した記事]] で取り上げていて、PHPもそれらと同じリポジトリから同じ版で出しています。
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
@@ -27222,7 +27226,7 @@ The package is on Packagist as [[https://packagist.org/packages/conao3/leanfran]
 
 leanfran turns the intermediate representation of the Lean compiler into PHP source, and the generated PHP runs with only the Composer package, so you don't need Lean at run time.
 
-[[https://s.conao3.com/blog/2026/21ebbd][The post that introduced leanfran]] covers the other four languages, Rust, Python, TypeScript, and Clojure, and PHP ships from the same repository at the same version.
+[[/blog/2026/21ebbd][The post that introduced leanfran]] covers the other four languages, Rust, Python, TypeScript, and Clojure, and PHP ships from the same repository at the same version.
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
@@ -28032,7 +28036,7 @@ Goのmoduleは [[https://pkg.go.dev/github.com/conao3/leanfran-go@v0.13.2][githu
 leanfranはLeanのコンパイラの中間表現をGoに変換するものです。
 生成したGoはこのmoduleとGoの標準ライブラリだけで動き、実行するときにLeanもcgoも要りません。
 
-Rust・Python・TypeScript・Clojureの4つは [[https://s.conao3.com/blog/2026/23d62c][leanfranを紹介した記事]] で、PHPは [[https://s.conao3.com/blog/2026/ec8faf][PHP版の記事]] で取り上げています。
+Rust・Python・TypeScript・Clojureの4つは [[/blog/2026/23d62c][leanfranを紹介した記事]] で、PHPは [[/blog/2026/ec8faf][PHP版の記事]] で取り上げています。
 Go版も同じリポジトリから同じ版で出しています。
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript, Clojure, PHP and Go]]
@@ -28472,7 +28476,7 @@ I publish the Go module as [[https://pkg.go.dev/github.com/conao3/leanfran-go@v0
 leanfran converts the intermediate representation of the Lean compiler into Go.
 The generated Go runs with only this module and the Go standard library, so you need neither Lean nor cgo at run time.
 
-[[https://s.conao3.com/blog/2026/21ebbd][The post that introduced leanfran]] covers Rust, Python, TypeScript, and Clojure, and [[https://s.conao3.com/blog/2026/88e5f5][the PHP post]] covers PHP.
+[[/blog/2026/21ebbd][The post that introduced leanfran]] covers Rust, Python, TypeScript, and Clojure, and [[/blog/2026/88e5f5][the PHP post]] covers PHP.
 The Go version ships from the same repository at the same version.
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript, Clojure, PHP and Go]]
@@ -29365,7 +29369,7 @@ Leanにはkernelのほかに、どのサービスでも使う部品が書いて�
 
 サービスごとにLeanで書くものには、kernelと、要求を命令に直す関数と、kernelの結果を返信に直す関数と、PostgreSQLの表の定義があります。
 
-これらを [[https://s.conao3.com/blog/2026/23d62c][leanfran]] でRustとPythonとGoのコードに変換して、手で書いたサーバーから呼びます。
+これらを [[/blog/2026/23d62c][leanfran]] でRustとPythonとGoのコードに変換して、手で書いたサーバーから呼びます。
 サーバーが受け持つのはHTTPの受け付けとJSONの読み取りと署名の計算と状態の保存で、状態の置き場所はメモリとPostgreSQLから選べます。
 
 ** 電卓のkernelを書く
@@ -29611,7 +29615,7 @@ SQLの文はLeanで書いたコンパイラがこの定義から作ります。
 leanfranと各言語のコンパイラは信頼しています。
 変換したコードがLeanの関数と同じ結果を返すことは、出力を比べるテストで確かめています。
 
-定理が関数の書き換えを見逃さないかは [[https://s.conao3.com/blog/2026/51d6b7][leanassay]] で調べています。
+定理が関数の書き換えを見逃さないかは [[/blog/2026/51d6b7][leanassay]] で調べています。
 leanassayは関数を少しずつ書き換えて、書き換えたあとも定理が成り立ってしまうものを探す道具です。
 
 電卓のkernelでは167通りの書き換えを試していて、出力を変えながらすべての定理を満たす書き換えは見つかっていません。
@@ -29722,7 +29726,7 @@ LeanからCへの向きではLeanコンパイラが出力するCにleanfranが�
 リポジトリは [[https://github.com/conao3/lean-leanfran/tree/95f3161cfd5cf8c1d0f0d2812c6e7bd1a48173d9/langs/C][conao3/lean-leanfranのlangs/C]] で、ライセンスは [[https://github.com/conao3/lean-leanfran/blob/95f3161cfd5cf8c1d0f0d2812c6e7bd1a48173d9/LICENSE][Apache-2.0]] です。
 Nixでビルドできて、この記事ではmasterの [[https://github.com/conao3/lean-leanfran/commit/95f3161cfd5cf8c1d0f0d2812c6e7bd1a48173d9][95f3161]] からビルドしたleanfran-c 0.13.3とLean 4.35.0を使いました。
 
-ほかの言語での使い方は [[https://s.conao3.com/blog/2026/23d62c][leanfranの紹介記事]] と [[https://s.conao3.com/blog/2026/ec8faf][PHP版の記事]]、 [[https://s.conao3.com/blog/2026/ad14a8][Go版の記事]] に書いています。
+ほかの言語での使い方は [[/blog/2026/23d62c][leanfranの紹介記事]] と [[/blog/2026/ec8faf][PHP版の記事]]、 [[/blog/2026/ad14a8][Go版の記事]] に書いています。
 
 [[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
 
@@ -30572,11 +30576,11 @@ sshの先のEmacs 31.1に新しいバージョンのCorfuを入れていれば�
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
+- [[/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Seven fun new features in Emacs 31, shown in screenshots
 :properties:
@@ -30734,11 +30738,11 @@ With Emacs 31.1 and a recent Corfu on the remote host, completion candidates pop
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
+- [[/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
+- [[/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
+- [[/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
+- [[/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
+- [[/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
 
 * Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する
 :properties:
@@ -30866,11 +30870,11 @@ Pythonのクラス =Store= のメソッド =put= の中にポイントがあり�
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
+- [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Seven fun new features in Emacs 30, shown in screenshots
 :properties:
@@ -31002,11 +31006,11 @@ Line numbers and matching lines sit under the green file names, so a file with m
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
+- [[/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
+- [[/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
+- [[/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
+- [[/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
+- [[/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
 
 * Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する
 :properties:
@@ -31110,11 +31114,11 @@ Emacsを使い始めた人の隣に出しておくと、 =C-x 0= と =C-x 1= の
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
+- [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Seven fun new features in Emacs 29, shown in screenshots
 :properties:
@@ -31221,11 +31225,11 @@ When you share your screen to explain something, one key makes everything readab
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
+- [[/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
+- [[/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
+- [[/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
+- [[/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
+- [[/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
 
 * Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する
 :properties:
@@ -31328,11 +31332,11 @@ Pythonのファイルでは貼り付けや選択に加えて =Find Definition= �
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
+- [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Seven fun new features in Emacs 28, shown in screenshots
 :properties:
@@ -31438,11 +31442,11 @@ In a Python file, the menu has =Find Definition=, =Find References= and a =Pytho
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
+- [[/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
+- [[/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
+- [[/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
+- [[/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
+- [[/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
 
 * Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する
 :properties:
@@ -31548,11 +31552,11 @@ Icompleteを元にしたidoに似た [[https://github.com/emacs-mirror/emacs/blo
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/d711ab][Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する]]
+- [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Seven fun new features in Emacs 27, shown in screenshots
 :properties:
@@ -31664,11 +31668,11 @@ After =M-x tab-bar=, the tab bar commands appear separated by =|=, with =tab-bar
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
+- [[/blog/2026/4d4a52][Fun new features in the Emacs development version, shown in screenshots]]
+- [[/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
+- [[/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
+- [[/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
+- [[/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
 
 * Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する
 :properties:
@@ -31815,11 +31819,11 @@ MMXXVI
 
 Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介しています。
 
-- [[https://s.conao3.com/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
-- [[https://s.conao3.com/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/771a69][Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/43487f][Emacs 29の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
+- [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
 * Fun new features in the Emacs development version, shown in screenshots
 :properties:
@@ -31970,11 +31974,11 @@ MMXXVI
 
 I wrote one post in the same format for each Emacs release from 27 to the development version.
 
-- [[https://s.conao3.com/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
-- [[https://s.conao3.com/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
+- [[/blog/2026/26ed0f][Seven fun new features in Emacs 31, shown in screenshots]]
+- [[/blog/2026/516114][Seven fun new features in Emacs 30, shown in screenshots]]
+- [[/blog/2026/9e936f][Seven fun new features in Emacs 29, shown in screenshots]]
+- [[/blog/2026/5e8afb][Seven fun new features in Emacs 28, shown in screenshots]]
+- [[/blog/2026/5265b1][Seven fun new features in Emacs 27, shown in screenshots]]
 
 * Lean 4の警告についた修正をまとめて当てて、警告が減るものだけを残すlinterのLeankeelを作った
 :properties:
@@ -32204,7 +32208,7 @@ Mathlibはビルドで警告を出さないように保たれているので、M
 
 ** Leanで証明した判定
 当てる修正や残す変更の選び方と、規則のレベルや終了コードの決め方は、Leanの定義と定理としてRustのソースの =leanfran::lean!= の中に書いています。
-ビルドのときにLeanが証明を検査して [[https://s.conao3.com/blog/2026/23d62c][leanfran]] がRustの関数にします。
+ビルドのときにLeanが証明を検査して [[/blog/2026/23d62c][leanfran]] がRustの関数にします。
 
 変更を残すかどうかは次の =accept= で決めていて、ここではほかの2つの定理を省いています。
 
@@ -32240,7 +32244,7 @@ theorem accept_no_new (before after : List String) (h : accept before after = tr
 - エラーはいつも =deny= で、 =allow= の規則は直さない。
 - 終了コードが0になるのは、 =deny= の警告が1つも無いときだけ。
 
-定理は全部で25件あり、Rustから呼んでいる7つの関数は [[https://s.conao3.com/blog/2026/51d6b7][leanassay]] で監査しています。
+定理は全部で25件あり、Rustから呼んでいる7つの関数は [[/blog/2026/51d6b7][leanassay]] で監査しています。
 =make check= は定理が触れていない箇所があるときと、出力を変える書き換えを定理が弾けなかったとき、仮定が満たされない定理があるときに失敗します。
 
 Leanのfrontendを動かしてメッセージを取り出す =native/Main.lean= のadapterと、Rustの側でファイルを読み書きして警告を文字列にする部分、それにleanfranの変換は証明の外にあります。
@@ -32487,7 +32491,7 @@ The repository holds [[https://github.com/conao3/rust-leankeel/blob/b55c84a/resu
 
 ** Decisions proved in Lean
 The choice of which fixes to apply and which changes to keep, and the rule levels and exit status, are Lean definitions and theorems that I wrote inside =leanfran::lean!= in the Rust source.
-At build time Lean checks the proofs and [[https://s.conao3.com/blog/2026/21ebbd][leanfran]] turns the definitions into Rust functions.
+At build time Lean checks the proofs and [[/blog/2026/21ebbd][leanfran]] turns the definitions into Rust functions.
 
 The =accept= below decides whether to keep a change, and I left out two other theorems here.
 
@@ -32523,7 +32527,7 @@ I also proved the following properties.
 - Errors are always =deny=, and Leankeel never fixes an =allow= rule.
 - The exit status is 0 only when no warning is =deny=.
 
-There are 25 theorems in all, and I audit the seven functions that Rust calls with [[https://s.conao3.com/blog/2026/e3d3ca][leanassay]].
+There are 25 theorems in all, and I audit the seven functions that Rust calls with [[/blog/2026/e3d3ca][leanassay]].
 =make check= fails when a part has no theorem that covers it, when no theorem catches a rewrite that changes the output, or when a theorem has a hypothesis that nothing satisfies.
 
 The adapter =native/Main.lean=, which runs the Lean frontend and extracts the messages, the Rust code that reads and writes files and turns warnings into strings, and the leanfran translation all sit outside the proofs.
@@ -32556,7 +32560,7 @@ Lean 4でclojure.coreの =partition-all= や =frequencies= など46個の関数�
 この記事はLean 4.35.0と、この記事を書いた時点のmainの [[https://github.com/conao3/lean-leanclove/tree/9312d6c8ac058383d0fae6ffda2d2942e1906e50][9312d6c]] をもとに書いています。
 
 定理は使う側の証明から呼べるので、Leanで書いたプログラムの性質を証明するときに =partition-all= や =group-by= の性質を自分で証明し直さずに済みます。
-Clojureの記事としては [[https://s.conao3.com/blog/2026/8bda7e][Clojure本体をLeanと差分テストで調べた記事]] と [[https://s.conao3.com/blog/2026/76293c][clojure.coreの関数を数式で表したチートシート]] も書いています。
+Clojureの記事としては [[/blog/2026/8bda7e][Clojure本体をLeanと差分テストで調べた記事]] と [[/blog/2026/76293c][clojure.coreの関数を数式で表したチートシート]] も書いています。
 
 [[github:conao3/lean-leanclove::Lean][clojure.core functions for Lean 4, with proofs]]
 
@@ -32678,7 +32682,7 @@ The repository is [[https://github.com/conao3/lean-leanclove][conao3/lean-leancl
 This post uses Lean 4.35.0 and commit [[https://github.com/conao3/lean-leanclove/tree/9312d6c8ac058383d0fae6ffda2d2942e1906e50][9312d6c]], the head of main when I wrote it.
 
 Your own proofs can call these theorems, so when you prove a property of a Lean program you can use the laws of =partition-all= or =group-by= without proving them again.
-I have also written about Clojure in [[https://s.conao3.com/blog/2026/e4f733][I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of]] and [[https://s.conao3.com/blog/2026/315a71][A Clojure core cheat sheet in math notation]].
+I have also written about Clojure in [[/blog/2026/e4f733][I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of]] and [[/blog/2026/315a71][A Clojure core cheat sheet in math notation]].
 
 [[github:conao3/lean-leanclove::Lean][clojure.core functions for Lean 4, with proofs]]
 
@@ -34225,7 +34229,7 @@ Dockerもポートも別のプロセスも使わずに、DynamoDBに書いた値
 リポジトリは [[https://github.com/conao3/wasm-wasmo][conao3/wasm-wasmo]] で、ライセンスはApache-2.0です。
 この記事では各言語のレジストリに公開している0.1.1を使います。
 
-同じくAWSのモックの [[https://s.conao3.com/blog/2026/2653f0][bunsai]] は別のプロセスのサーバーとしてポート4566で待ち受けますが、wasmoはテストのプロセスの中で動きます。
+同じくAWSのモックの [[/blog/2026/2653f0][bunsai]] は別のプロセスのサーバーとしてポート4566で待ち受けますが、wasmoはテストのプロセスの中で動きます。
 
 [[github:conao3/wasm-wasmo::Rust][Stateful in-process AWS mock for every language, powered by a single WebAssembly module]]
 
@@ -34405,7 +34409,7 @@ All six packages run the same WebAssembly module, written in Rust, so the mock a
 The repository is [[https://github.com/conao3/wasm-wasmo][conao3/wasm-wasmo]], under the Apache-2.0 license.
 This post uses 0.1.1, the version on each language's registry.
 
-Another AWS mock I wrote, [[https://s.conao3.com/blog/2026/2653f0][bunsai]], listens on port 4566 as a separate server process, while wasmo runs inside the test process.
+Another AWS mock I wrote, [[/blog/2026/2653f0][bunsai]], listens on port 4566 as a separate server process, while wasmo runs inside the test process.
 
 [[github:conao3/wasm-wasmo::Rust][Stateful in-process AWS mock for every language, powered by a single WebAssembly module]]
 
@@ -35992,7 +35996,7 @@ leaf.elの行にはGitHubのスター数557と19/19が出ていて、検査し�
 式は初めはleafの形で、コードブロックの右上のボタンでuse-packageの形に切り替えられます。
 
 GitHubにだけあるパッケージはリポジトリのURLを =:vc= に書いた式になります。
-例えば [[https://s.conao3.com/blog/2026/7d9eba][vow]] の行には次の式が出ます。
+例えば [[/blog/2026/7d9eba][vow]] の行には次の式が出ます。
 
 #+begin_src emacs-lisp
 (leaf vow
@@ -36033,7 +36037,7 @@ leafはMELPAのバージョン20261122.915が19個のルールをすべて通し
 
 GitHubのリポジトリだけで確かめるルールが3つと、MELPAのバージョンだけで確かめるルールが1つあるので、通ったルールの数の分母はMELPAで19、GNU ELPAで18になります。
 
-検査するコマンドはRustで書いていて、必須のルールは [[https://s.conao3.com/blog/2026/23d62c][leanfran]] を使ってLeanで定義し、Rustのコードにしています。
+検査するコマンドはRustで書いていて、必須のルールは [[/blog/2026/23d62c][leanfran]] を使ってLeanで定義し、Rustのコードにしています。
 GitHubのリポジトリを手元で検査するときは、 =owner/repo= を1行に1つ書いたファイルを渡します。
 
 #+begin_src sh
@@ -36058,7 +36062,7 @@ flylintはテストで使うファイル =flylint-tests-flylint.el= に =provide
 GitHubのleaf.elは必須のルールをすべて通っています。
 著作権をFSFに譲渡したGNU ELPAのパッケージなので、著作権の表示にmelpazoidの「Have you done the paperwork to assign this copyright?」の助言が付きます。
 
-[[https://s.conao3.com/blog/2026/a80aa6][Vercel Boardで組んだソフトウェア工場]] では、私のEmacsパッケージ20個をこの検査にかける仕事を、パッケージごとのタスク20件に分けて動かしました。
+[[/blog/2026/a80aa6][Vercel Boardで組んだソフトウェア工場]] では、私のEmacsパッケージ20個をこの検査にかける仕事を、パッケージごとのタスク20件に分けて動かしました。
 
 ** カタログに載るEmacsパッケージ
 
@@ -36140,7 +36144,7 @@ When you open a row, you see the license, the date of the last push and the sour
 The form starts in leaf style, and the button at the top right of the code block switches it to use-package.
 
 For a package that exists only on GitHub, the form puts the repository URL in =:vc=.
-The row for [[https://s.conao3.com/blog/2026/aeda19][vow]] shows this form:
+The row for [[/blog/2026/aeda19][vow]] shows this form:
 
 #+begin_src emacs-lisp
 (leaf vow
@@ -36181,7 +36185,7 @@ For leaf, the MELPA version 20261122.915 passes all 19 rules, and the GNU ELPA v
 
 Elispore runs three rules only on GitHub repositories and one rule only on MELPA versions, so the count is out of 19 for MELPA and out of 18 for GNU ELPA.
 
-The checker is a command written in Rust, and I defined its required rules in Lean and turned them into Rust code with [[https://s.conao3.com/blog/2026/21ebbd][leanfran]].
+The checker is a command written in Rust, and I defined its required rules in Lean and turned them into Rust code with [[/blog/2026/21ebbd][leanfran]].
 To check GitHub repositories on your machine, pass it a file with one =owner/repo= per line.
 
 #+begin_src sh
@@ -36206,7 +36210,7 @@ flylint fails two required rules because its test helper file =flylint-tests-fly
 The leaf.el repository on GitHub passes all the required rules.
 It is a GNU ELPA package whose copyright belongs to the FSF, so its copyright notice gets melpazoid's advice "Have you done the paperwork to assign this copyright?"
 
-In the [[https://s.conao3.com/blog/2026/048a8b][software factory I built on Vercel Board]], I ran 20 of my Emacs packages through these checks as 20 tasks, one per package.
+In the [[/blog/2026/048a8b][software factory I built on Vercel Board]], I ran 20 of my Emacs packages through these checks as 20 tasks, one per package.
 
 ** Emacs packages in the catalog
 
@@ -36675,7 +36679,7 @@ gog.elは =gog auth list= に出てくるすべてのアカウントのメール
 
 ** gog.elを入れる
 
-gog.elはEmacs 31.1と、私が作った非同期処理のライブラリの [[https://s.conao3.com/blog/2026/7d9eba][vow]] を使います。
+gog.elはEmacs 31.1と、私が作った非同期処理のライブラリの [[/blog/2026/7d9eba][vow]] を使います。
 leafなら次の式で入ります。
 
 #+begin_src emacs-lisp
@@ -37010,7 +37014,7 @@ bbにはデスクトップアプリとブラウザの画面のほかに、どの
 
 ** bb-agent.elを入れる
 
-bb-agent.elはEmacs 31.1と、私が作った非同期処理のライブラリの [[https://s.conao3.com/blog/2026/7d9eba][vow]] を使います。
+bb-agent.elはEmacs 31.1と、私が作った非同期処理のライブラリの [[/blog/2026/7d9eba][vow]] を使います。
 ほかにbbのサーバーにつながった =bb= のCLIとbb-eventsが要ります。
 
 bb-eventsはNixで入れられます。
@@ -37154,7 +37158,7 @@ I took the screenshots with a script that returns made-up data in place of the b
 
 ** Installing bb-agent.el
 
-bb-agent.el needs Emacs 31.1 and [[https://s.conao3.com/blog/2026/7d9eba][vow]], my library for asynchronous code.
+bb-agent.el needs Emacs 31.1 and [[/blog/2026/7d9eba][vow]], my library for asynchronous code.
 You also need the =bb= CLI connected to a bb server, and bb-events.
 
 You can install bb-events with Nix.
@@ -37277,7 +37281,7 @@ Emacs本体にも補完や定義ジャンプやFlymakeの機能はそろって�
 VS CodeやNeovimのような別のエディタでEmacs Lispを書こうとすると、既存のサーバーはEask前提でEmacs上で動く [[https://github.com/elisp-lsp/Ellsp][Ellsp]] や、LSPサーバーではない静的解析ツールの [[https://github.com/emacs-elsa/Elsa][Elsa]] くらいに限られていました。
 
 私はEmacs向けの非同期LSPクライアントの [[https://github.com/conao3/vowls.el][vowls.el]] を開発していて、自分で手元から直せるEmacs Lisp用のサーバーがあるとクライアントの開発やテストが進めやすくなります。
-前に作った厳格なLSP検査ツールの [[https://s.conao3.com/blog/2026/ccc5ed][lsp-touchstone]] で、クライアントとサーバーの両方を突き合わせて試したい狙いもありました。
+前に作った厳格なLSP検査ツールの [[/blog/2026/ccc5ed][lsp-touchstone]] で、クライアントとサーバーの両方を突き合わせて試したい狙いもありました。
 
 実際に2つをつないで検査してみたところ、 =vowls.el= 側で省略できる引数に =nil= を送っていた仕様違反が見つかって [[https://github.com/conao3/vowls.el/commit/2fe1267fae431f668c57735f1acde8599f84f5b5][修正コミット]] で直せました。
 いまはどちらも =lsp-touchstone= をエラーと警告なしで通っていて、 =vowls.el= の [[https://github.com/conao3/vowls.el/blob/e37f1ba1c34ba92119541fa5560e424af7c46700/vowls.el#L58-L59][既定のサーバー設定]] にもelsmithを登録しています。
@@ -37356,9 +37360,9 @@ elsmith trust add-root --path /path/to/project
 
 ** Lean 4での証明と検証
 LSPの実装は文字位置の数え方や状態の移り方で細かいバグが出やすいので、文字位置の変換やリクエストの状態遷移、Lisp-2の名前解決とリネーム可否、古い診断結果を捨てる判定など23個の純粋な関数をLean 4で書いて性質を証明しました。
-証明した関数からは自作ツールの [[https://s.conao3.com/blog/2026/23d62c][leanfran]] でRustのコードを生成しています。
+証明した関数からは自作ツールの [[/blog/2026/23d62c][leanfran]] でRustのコードを生成しています。
 
-証明に抜けがないかはミューテーション検査ツールの [[https://s.conao3.com/blog/2026/51d6b7][leanassay]] で確かめていて、337件の変異体のうち証明の穴は0件でした。
+証明に抜けがないかはミューテーション検査ツールの [[/blog/2026/51d6b7][leanassay]] で確かめていて、337件の変異体のうち証明の穴は0件でした。
 構文解析や通信やEmacsプロセスの呼び出しといったLeanの外側の処理は、統合テストと =lsp-touchstone= の検査で確かめています。
 
 実エディタでもEmacsの =vowls.el= やEglotや =lsp-mode= に加えて、VS Code、Neovim、Vim、Helixにつないで動くことを確認しました。
@@ -37422,7 +37426,7 @@ Outside Emacs, in editors like VS Code or Neovim, options were limited to [[http
 
 I maintain [[https://github.com/conao3/vowls.el][vowls.el]], an asynchronous LSP client for Emacs.
 Having an Emacs Lisp server under my control makes client development and testing much easier.
-I also wanted to test both sides against each other with [[https://s.conao3.com/blog/2026/45f8b5][lsp-touchstone]], a strict LSP checker I built earlier.
+I also wanted to test both sides against each other with [[/blog/2026/45f8b5][lsp-touchstone]], a strict LSP checker I built earlier.
 
 Pairing the two under =lsp-touchstone= caught a protocol bug in =vowls.el=, which sent =nil= for an optional argument; I fixed that in [[https://github.com/conao3/vowls.el/commit/2fe1267fae431f668c57735f1acde8599f84f5b5][this commit]].
 Both implementations now pass =lsp-touchstone= with zero errors and zero warnings, and =vowls.el= sets elsmith in its [[https://github.com/conao3/vowls.el/blob/e37f1ba1c34ba92119541fa5560e424af7c46700/vowls.el#L58-L59][default server configuration]].
@@ -37503,9 +37507,9 @@ Unregistered projects still run the initial cache build outside the workspace, r
 ** Lean 4 proofs and verification
 LSP servers often hide subtle bugs in character-position math and protocol state transitions.
 I wrote 23 pure functions in Lean 4 covering position conversion, request lifecycle, Lisp-2 resolution and rename checks, and discarding stale diagnostics, then proved their properties.
-My tool [[https://s.conao3.com/blog/2026/21ebbd][leanfran]] generates the Rust code from those functions.
+My tool [[/blog/2026/21ebbd][leanfran]] generates the Rust code from those functions.
 
-I audited the proofs with [[https://s.conao3.com/blog/2026/e3d3ca][leanassay]], which tested 337 mutants and found zero proof holes.
+I audited the proofs with [[/blog/2026/e3d3ca][leanassay]], which tested 337 mutants and found zero proof holes.
 Integration tests and =lsp-touchstone= check the parts outside Lean, including parsing, transport, and Emacs process handling.
 
 I also tested elsmith against real editors: Emacs with =vowls.el=, Eglot, and =lsp-mode=, plus VS Code, Neovim, Vim, and Helix.
@@ -37552,7 +37556,7 @@ Lean 4とRustを組み合わせるには、C FFIでLeanのランタイムをリ�
 ビルド環境にLeanを置けるかとすでにRustの実装があるかで選ぶと、実務のRustプロジェクトへLeanの検査を取り入れやすくなります。
 
 この記事では3つの方式を比べたあと、自作のマルチ言語コード生成器[[https://github.com/conao3/lean-leanfran][leanfran]](v0.15.0、Lean 4.35.0、Rust 1.88以上)でRustクレートからLean 4を呼び出す最小手順と、証明が保証する範囲および制約を紹介します。
-Lean 4自体の文法と証明の基礎は[[https://deva.conao3.com/lean/][devaのLeanガイド]]に、多言語バックエンド全体像は[[https://s.conao3.com/blog/2026/23d62c][leanfranの紹介記事]]にまとめています。
+Lean 4自体の文法と証明の基礎は[[https://deva.conao3.com/lean/][devaのLeanガイド]]に、多言語バックエンド全体像は[[/blog/2026/23d62c][leanfranの紹介記事]]にまとめています。
 
 [[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
 
@@ -37693,7 +37697,7 @@ Aeneasのモデルは整数オーバーフローやパニックを失敗( =Resul
 Lean 4とRustを組み合わせるときは、カーネルが保証する範囲と証明外で信頼する要素を分けて把握する必要があります。
 Leanのカーネルが保証するのは「Leanの定義に対して定理の証明が成り立つこと」までであり、定義が意図どおりかや、変換器( =leanfran= のIR変換とランタイム、あるいはCharonとAeneasの抽出)がRustと一致するかは証明の外にあります。
 
-このため =leanfran= では生成したRustコードとLeanのCバックエンドの出力を比べる差分テストをCIで実行していて、定理の網羅性そのものが弱くないかを確認したい場合は変異テストツールを使った[[https://s.conao3.com/blog/2026/51d6b7][LeanでのMutation Test(leanassay)]]も組み合わせられます。
+このため =leanfran= では生成したRustコードとLeanのCバックエンドの出力を比べる差分テストをCIで実行していて、定理の網羅性そのものが弱くないかを確認したい場合は変異テストツールを使った[[/blog/2026/51d6b7][LeanでのMutation Test(leanassay)]]も組み合わせられます。
 
 現行の =leanfran= v0.15.0には次の制約があります。
 
@@ -37706,7 +37710,7 @@ Leanのカーネルが保証するのは「Leanの定義に対して定理の証
 Lean 4をRustプロジェクトへ取り入れるときは、既存コード全体を一度に検証しようとせず境界が明確な純粋計算やパーサを =lean!= マクロや =leanfran generate= で切り出すと導入しやすくなります。
 既存のRust実装に仕様を後付けしたい場合は、 =#[leanfran::model]= で =proptest= のランダムテストから始めて重要な関数だけLeanで証明します。
 
-型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[https://s.conao3.com/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
+型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
 
 * クライアントでNix評価もビルドもせず署名付き環境を切り替えるvugをRustで作った
 :properties:
@@ -37924,7 +37928,8 @@ NixOS本体の世代切り替えはNixOSに任せ、切り替え前にパッケ�
 時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
 私がやったのはローカルのGemini 4 NeonとWeb版のGemini 4 Neon 10体スウォームをつなぎ、検証を別系統のモデルへ任せるよう数回指示を出しただけで、Rustのコードは1行も書いていません。
 
-具体的にどのような技術要素で高速化したかは [[https://s.conao3.com/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
+具体的にどのような技術要素で高速化したかは [[/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
+時雨堂さん側でのベンチマーク整備や取り込み方を振り返ったvoluntasさんの記事 [[https://voluntas.ghost.io/rapid-zstd-rs/][zstd-rs に性能改善提案をいただいて約 2 倍早くなった]] も公開されています。
 
 [[github:shiguredo/zstd-rs::Rust][Zstandard (RFC 8878) Library]]
 
@@ -38015,7 +38020,7 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 ** おわりに
 
 今回の作業を振り返ると、人間側でやったことは制約条件を添えて課題を渡し、Web版のスウォームで案を広げたあとに別系統のモデルへ実測検証を振り分けることだけでした。
-提案ブランチで実際にどのデータ構造やループ分割を採用し、どの案をアブレーションで除外したのかは [[https://s.conao3.com/blog/2026/315c2e][技術要素を解説した記事]] に詳しく書いています。
+提案ブランチで実際にどのデータ構造やループ分割を採用し、どの案をアブレーションで除外したのかは [[/blog/2026/315c2e][技術要素を解説した記事]] に詳しく書いています。
 
 * unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素
 :properties:
@@ -38028,7 +38033,8 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 時雨堂さんのPure Rust製Zstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対し、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0の制約をすべて守ったままWebAssemblyでの圧縮を52.6%、復号を70.7%高速化し、単独線形メモリも52.0%削減した改善提案 [[https://github.com/conao3/zstd-rs/tree/feature/optimize-wasm-perf][conao3/zstd-rsの92aa3fc]] をまとめました。
 safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ配置に合わせてループとデータ構造を組み直し、実測のアブレーションで逆効果の案を落とせば、公式C実装のEmscriptenビルドに迫る速度とそれ以下のメモリ使用量を両立できます。
 
-ローカルとWeb版のAIエージェントをどう連携させてこの提案を作ったかは [[https://s.conao3.com/blog/2026/587a92][開発プロセスの記録]] に書いています。
+ローカルとWeb版のAIエージェントをどう連携させてこの提案を作ったかは [[/blog/2026/587a92][開発プロセスの記録]] に書いています。
+時雨堂さん側でのベンチマーク整備や取り込み方を振り返ったvoluntasさんの記事 [[https://voluntas.ghost.io/rapid-zstd-rs/][zstd-rs に性能改善提案をいただいて約 2 倍早くなった]] も公開されています。
 
 [[github:shiguredo/zstd-rs::Rust][Zstandard (RFC 8878) Library]]
 
@@ -38158,7 +38164,116 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 ** おわりに
 
 =#![forbid(unsafe_code)]= と =#![no_std]= の制約があっても、対象データの分布を測り、V8 TurboFanがレジスタに収められる粒度へループを分割し、WebAssemblyの線形メモリ配置を崩さない案だけをアブレーションで残せば圧縮で52.6%、復号で70.7%性能を伸ばせます。
-人間がコードを1行も書かずにローカルとWeb版のAIモデルを連携させてこの改善を進めた経緯は [[https://s.conao3.com/blog/2026/587a92][エージェント協業の記録]] にまとめています。
+人間がコードを1行も書かずにローカルとWeb版のAIモデルを連携させてこの改善を進めた経緯は [[/blog/2026/587a92][エージェント協業の記録]] にまとめています。
+
+* Emacs 31でTree-sitterを使う最小限の設定
+:properties:
+:export_file_name: generated/contents/blog/2026/64079b
+:export_date: 2026-12-05 00:32
+:export_updated: 2026-12-05 00:32
+:export_tags: emacs tree-sitter emacs-31 tutorial
+:end:
+
+Emacs 31.1では =treesit-enabled-modes= と =treesit-auto-install-grammar= が標準に追加され、各組み込み =*-ts-mode= が文法取得レシピも内蔵するようになりました。
+Emacs 29や30のように =major-mode-remap-alist= と =treesit-language-source-alist= を手書きしたり、外部パッケージの[[https://github.com/renzmann/treesit-auto][treesit-auto]]を入れたりしなくても、 =init.el= 数行でTree-sitterを有効化できます。
+
+この記事ではGNU Emacs 31.1の実機と[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]]の実装をもとに、最小限の設定と自動導入の仕組み、 =setq= の落とし穴やNixOSなど事前配布環境での注意点をまとめます。
+Emacs 31のその他の新機能は[[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]]に、Tree-sitterのElisp API仕様は[[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][emacs-docのTree-sitter Major Modes]]と[[https://emacs-doc.conao3.com/elisp/Language-Grammar][Language Grammar]]にまとまっています。
+
+** 最小限の設定とEmacs 29や30からの変化
+
+組み込みのTree-sitter対応モードをまとめて有効にするなら、Emacs 31.1の =init.el= に書く設定は1行で足ります。
+文法ライブラリが未導入のファイルを開いたときの確認を省きたい場合だけ、2行目の =treesit-auto-install-grammar= を足します。
+
+#+begin_src elisp
+(setopt treesit-enabled-modes t)
+;; 既定値は 'ask(確認後に導入)。確認なしで入れるなら 'always にする
+(setopt treesit-auto-install-grammar 'always)
+#+end_src
+
+特定の言語だけTree-sitter版へ切り替えたい場合は、 =t= の代わりにモード名のリストを渡します。
+
+#+begin_src elisp
+(setopt treesit-enabled-modes
+        '(python-ts-mode rust-ts-mode typescript-ts-mode
+          tsx-ts-mode json-ts-mode yaml-ts-mode))
+#+end_src
+
+この短い設定だけで動く背景には、Emacs 31.1が標準で備えた3つの仕組みがあります。
+
+[[./resources/public/img/64079b-treesit-flow.svg]]
+
+1つ目は =treesit-enabled-modes= の =:set= 関数です。
+Emacs 31.1には26組の対応表を持つ =treesit-major-mode-remap-alist= が用意されており、 =setopt= で有効化すると該当エントリが自動で =major-mode-remap-alist= へ反映されます。
+また =.rs= や =.ts= のように非Tree-sitter版の標準モードを持たない言語でも、 =rust-ts-mode-maybe= などのディスパッチャが =treesit-enabled-modes= を参照して =*-ts-mode= を起動します。
+
+2つ目は各 =*-ts-mode= へのレシピ内蔵です。
+=rust-ts-mode= や =python.el= 、 =markdown-ts-mode= などの組み込みファイルは、読み込み時に固定コミット付きの取得先を =treesit-language-source-alist= の末尾へ自動登録します。
+たとえば =rust-ts-mode= は =(treesit-library-abi-version)= が15未満か15以上かで参照するコミットを自動で切り替えており、末尾追加のためユーザー側の独自定義があればそちらが優先されます。
+
+3つ目は各モード起動時の =treesit-ensure-installed= です。
+文法の共有ライブラリが見つからないと =treesit-auto-install-grammar= の値に従ってビルド導入を実行するため、従来のように言語ごとに =M-x treesit-install-language-grammar= を手動実行する必要がなくなりました。
+
+| 項目 | Emacs 29や30の標準 | treesit-auto利用時 | Emacs 31.1の標準 |
+|---|---|---|---|
+| 従来モードからのリマップ | =major-mode-remap-alist= を手書き | 自動設定 | =treesit-enabled-modes= で26組を自動反映 |
+| 文法取得レシピ | =treesit-language-source-alist= を手書き | パッケージ内蔵レシピ | 各組み込み =*-ts-mode= が固定コミット付きで内蔵 |
+| 未導入文法の自動導入 | 手動で =treesit-install-language-grammar= | 開いたときに確認または自動導入 | =treesit-auto-install-grammar= で制御(既定は =ask= ) |
+| 文法欠如時のフォールバック | モードごとに挙動が異なる | 非Tree-sitterモードへ自動退避 | リマップ先の =*-ts-mode= がそのまま動く(一部はエラー) |
+
+** treesit-auto-install-grammarと配置先の選び方
+
+=treesit-auto-install-grammar= には4つの値を指定できます。
+
+| 値 | 文法未導入の言語を開いたときの動作 | 向いている環境 |
+|---|---|---|
+| =ask= (既定) | ミニバッファで確認し、 =y= でビルドして導入する | 通常のデスクトップ環境で必要な言語だけ入れたいとき |
+| =always= | 確認なしでGit取得とCコンパイルを実行する | 新環境セットアップ時に手間を減らしたいとき |
+| =ask-dir= | 確認に加えて配置先ディレクトリも対話的に選ぶ | プロジェクトや環境ごとに配置先を分けたいとき |
+| =never= | 自動導入しない | NixOSやGuixなど文法ライブラリをパッケージ管理で事前配布するとき |
+
+自動ビルドで生成した共有ライブラリは、カスタマイズ可能になった =treesit-extra-load-path= のうち書き込み可能な先頭ディレクトリへ保存されます。
+=treesit-extra-load-path= が =nil= の場合は既定で =user-emacs-directory= 配下の =tree-sitter/= に入ります。
+自動ビルドは =git= 、Cコンパイラ、一部の文法向けC++コンパイラ、リンカが =exec-path= にあることが前提です。
+
+特定の言語だけ別リポジトリや特定コミットへ差し替えたい場合は、Emacs 31.1で追加されたキーワード記法を =treesit-language-source-alist= に書きます。
+従来の位置引数のように =nil= を並べる必要がなくなり、 =:revision= 、 =:commit= 、 =:source-dir= 、 =:cc= 、 =:c++= 、 =:copy-queries= を名前付きで指定できます。
+
+#+begin_src elisp
+(with-eval-after-load 'treesit
+  (add-to-list 'treesit-language-source-alist
+               '(json "https://github.com/tree-sitter/tree-sitter-json"
+                      :commit "4d770d3")))
+#+end_src
+
+このほか[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1079][etc/NEWSのTree-sitter節]]にあるとおり、 =treesit-x.el= で簡易モードを定義する =define-treesit-generic-mode= も入り、 =gitattributes-generic-ts-mode= と =liquid-generic-ts-mode= が標準で用意されました。
+
+** はまりやすい点と今なお手動設定が要る場面
+
+Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気をつけたい点が3つありました。
+
+1つ目は =treesit-enabled-modes= に =setq= ではなく必ず =setopt= (またはCustomize)を使う点です。
+=treesit-enabled-modes= は =:set= 関数の中で =major-mode-remap-alist= を書き換えるため、手元のEmacs 31.1で =(setq treesit-enabled-modes t)= を評価しても =major-mode-remap-alist= は0件のままでした。
+=(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
+
+2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
+文法ライブラリが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
+NixOSの =treesit-grammars.with-grammars= のように外部で文法ライブラリを配布する環境で ='never= を使うなら、対応する全文法を同梱するか、導入済み言語だけを =treesit-enabled-modes= にリスト指定する方が安全です。
+
+3つ目は =markdown-ts-mode= や外部パッケージの =*-ts-mode= です。
+Emacs 31.1には =markdown-ts-mode= が組み込まれていますが、非Tree-sitter版の標準モードが存在しないため =treesit-major-mode-remap-alist= には入っておらず、初期状態の =auto-mode-alist= でも =.md= は =nil= です。
+Markdownで使うなら次のように1行足す必要があり、[[/blog/2026/15007e][leaner-ts-mode]]のような外部パッケージも引き続き個別の有効化設定を書きます。
+
+#+begin_src elisp
+(add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode))
+#+end_src
+
+** おわりに
+
+Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけで、26組のモード切り替え、各言語の固定コミット付きレシピ、未導入文法の自動ビルド導入まで標準機能で完結します。
+手元の環境が一般的なデスクトップなら =ask= か =always= に任せ、NixOSなど事前配布環境なら =never= と導入済みモードのリスト指定を組み合わせると設定を最小限に保てます。
+
+各オプションの定義と変更点の詳細は[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]]および[[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]]を参照してください。
 
 * COMMENT Local variables
 # Local Variables:

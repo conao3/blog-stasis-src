@@ -28,7 +28,7 @@ The results in this post come from Lean 4.35.0 and leanassay at commit [ef054d7]
 
 # A broken implementation that passes the proofs
 
-[lsp-touchstone](https://s.conao3.com/blog/2026/45f8b5) is a tool that checks whether LSP messages follow the spec.
+[lsp-touchstone](/blog/2026/45f8b5) is a tool that checks whether LSP messages follow the spec.
 It describes in Lean how progress notifications move the state, and before I ran leanassay it had six proved theorems.
 
 ```lean
