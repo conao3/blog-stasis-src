@@ -37932,7 +37932,7 @@ NixOS本体の世代切り替えはNixOSに任せ、切り替え前にパッケ�
 ** きっかけになった2つのポスト
 
 始まりはXで見かけた2つのポストでした。
-1つ目は時雨堂のvoluntas氏による性能改善提案の募集で、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0を維持したままChromiumのWebAssemblyベンチマークで改善する条件が示されていました。
+1つ目は時雨堂のvoluntasさんによる性能改善提案の募集で、 =#![forbid(unsafe_code)]= と =#![no_std]= と依存0を維持したままChromiumのWebAssemblyベンチマークで改善する条件が示されていました。
 
 [[tweet:voluntas/2128689403686166705::America/Toronto::V][圧縮率を維持しつつ性能改善提案をしてくれる方を募集しています。unsafe 禁止 / no_std / 依存 0 / wasm (chromium)でのベンチマークという条件です。]]
 
@@ -37950,11 +37950,11 @@ Web版GeminiはローカルのAntigravityとは別枠で動くので、探索や
 
 [[./resources/public/img/587a92-workflow.svg]]
 
-最初のスレッドではvoluntas氏のポストURLを貼って「これやって。fable級モデルと相談しながら報告に値する成果をあげて下さい」とローカルのGemini 4 Neonへ頼みました。
+最初のスレッドではvoluntasさんのポストURLを貼って「これやって。fable級モデルと相談しながら報告に値する成果をあげて下さい」とローカルのGemini 4 Neonへ頼みました。
 
 ローカルのGemini 4 Neonは =shiguredo/zstd-rs= のベースライン計測とV8のCPUプロファイル取得を終えたあと、GPT-6.2 Astraへ最適化戦略のレビューを依頼し、さらにClaude Fable 5.2へ批判的レビューを依頼しながら6回の反復を進めてくれました。
 
-その途中で2本目のスレッドを立ち上げ、Ryu氏のポストにあるスウォーム運用を再現して現在のzstd-rsの課題をWeb版Gemini 4 Neonへ委譲するよう頼みました。
+その途中で2本目のスレッドを立ち上げ、Ryuさんのポストにあるスウォーム運用を再現して現在のzstd-rsの課題をWeb版Gemini 4 Neonへ委譲するよう頼みました。
 
 Web版の10体スウォームから39 KBの統合設計書が返ってきた段階で、私はローカル側へ「こちらもneonで確かめてもあまり意味がないから、ローカル側ではfable級モデルを起動して別の視点を提供してあげましょう」と伝えました。
 
