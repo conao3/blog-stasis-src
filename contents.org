@@ -38002,8 +38002,15 @@ Web版ではローカルのエージェントがブラウザ経由で現行の�
 上流の =shiguredo/zstd-rs= は外部からのIssueとPull Requestを無効にしており、Discordでの相談を前提にしています。
 そのため提案本文はSecret Gistへ載せ、forkブランチのURLと一緒に時雨堂コミュニティのDiscordへ共有しました。
 
-その後、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にWebAssembly向けの最適化が取り込まれ、これまでREADMEの冒頭にあったEmscripten版より2倍近い時間がかかるという警告文も削除されました。
-他の方の提案やメンテナ側の調整も含めた上流GitHub Actionsの計測では、圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
+Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさんもそれぞれの改善提案を寄せており、voluntasさんがfuzzingで検証しながら3人の案を統合してくれました。
+その検証の中で、私の提案ブランチには2バイト表現でシーケンス数 =nb_sequences= が0になる入力でアンダーフローする不具合が残っていたことが判明しました。
+この問題はcp-20さんが修正していた処理と合わせて解消されています。
+
+複数人がforkとGistで気軽に案を持ち寄り、メンテナ側が検証しながらよい部分を取り込む進め方でした。
+こうして統合された最適化は上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
+
+上流GitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
+この改善は時雨堂のブラウザ向けストレージエンジン [[https://github.com/shiguredo/ake][shiguredo/ake]] にも反映されました。
 
 ** おわりに
 
@@ -38061,7 +38068,7 @@ safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ�
 | mozilla | 130.6 → 223.8 MiB/s | 342.6 → 536.9 MiB/s | -19,789 B |
 | samba | 162.2 → 240.2 MiB/s | 323.3 → 540.6 MiB/s | -383 B |
 
-なお上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] には他の方の改善提案やメンテナ側の調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
+なお上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にはcp-20さんやserinuntiusさんの改善提案とvoluntasさんの調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
 この記事の以下の数値はすべて、提案ブランチ =92aa3fc= のローカルChromium計測とアブレーション記録に基づくものです。
 
 ** 復号を70.7%伸ばした技術要素
@@ -38139,6 +38146,13 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 最終的な安全性の確認では変異させたフレーム87,228件に対する差分デコーダテストとエラー後に同じデコーダを再利用する1,747件のテストを実行し、出力やエラー種別の不一致とパニックがいずれも0件であることを確かめています。
 6ファイルすべての圧縮出力がnativeとWebAssemblyでバイト単位に一致することも確認済みです。
 
+ただしこの差分テストは前世代の実装と出力を突き合わせる方式だったため、元のコードから引き継いでいた前提の穴までは見抜けませんでした。
+共有後のvoluntasさんによるfuzzing検証で、提案ブランチの [[https://github.com/conao3/zstd-rs/blob/92aa3fc21f6517d23e6df5f8de3d60563afa3f6e/src/decoder.rs#L1421-L1532][デコーダ処理]] に整数アンダーフローの不具合が見つかりました。
+=Number_of_Sequences= の2バイト表現で先頭が =0x80= 、次バイトが =0x00= となる非正規入力を渡すと、 ~byte0 == 0~ の早期リターンをすり抜けて =nb_sequences= が0のまま =nb_sequences - 1= へ到達してしまいます。
+
+通常のエンコーダは0を1バイトの =0x00= でしか出力しないため、正常フレームを元にした変異テストでは踏みにくい境界でした。
+上流コミット =2b5fd0b35e= ではcp-20さんが修正していた処理を取り込み、先に =nb_sequences= を算出してから0を判定する形へ改めて解消しています。
+
 最後に最終版のV8 CPUプロファイルを確認すると、復号ではシーケンス高速経路が43.6%を占める一方で、JavaScript側の =decompress= ラッパーと =wasm-bindgen= の入出力コピーが23.8%を占めていました。
 圧縮側でも自己サンプルの71.2%が履歴マッチ探索に集中しており、 =wasm-bindgen= の境界コピーを含む条件でEmscriptenビルドの圧縮0.85倍、復号0.89倍に到達していることから、Pure Rustのコア計算自体はC実装に近い水準に到達しています。
 
@@ -38146,6 +38160,7 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 
 =#![forbid(unsafe_code)]= と =#![no_std]= の制約があっても、対象データの分布を測り、V8 TurboFanがレジスタに収められる粒度へループを分割し、WebAssemblyの線形メモリ配置を崩さない案だけをアブレーションで残せば圧縮で52.6%、復号で70.7%性能を伸ばせます。
 人間がコードを1行も書かずにローカルとWeb版のAIモデルを連携させてこの改善を進めた経緯は [[https://s.conao3.com/blog/2026/587a92][エージェント協業の記録]] にまとめています。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
