@@ -38173,7 +38173,7 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 :export_draft: t
 :end:
 
-Emacs 31.1では =treesit-enabled-modes= と =treesit-auto-install-grammar= が標準に追加され、各組み込み =*-ts-mode= がグラマー取得レシピも内蔵するようになりました。
+Emacs 31.1では =treesit-enabled-modes= と =treesit-auto-install-grammar= が標準に追加され、各組み込み =*-ts-mode= が文法取得レシピも内蔵するようになりました。
 Emacs 29や30のように =major-mode-remap-alist= と =treesit-language-source-alist= を手書きしたり、外部パッケージの[[https://github.com/renzmann/treesit-auto][treesit-auto]]を入れたりしなくても、 =init.el= 数行でTree-sitterを有効化できます。
 
 この記事ではGNU Emacs 31.1の実機と[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]]の実装をもとに、最小設定の書き方と自動導入の仕組み、 =setq= の落とし穴やNixOSなど事前配布環境での注意点をまとめます。
@@ -38182,7 +38182,7 @@ Emacs 31のその他の新機能は[[/blog/2026/a0c17f][Emacs 31の新機能紹�
 ** 最小設定とEmacs 29や30からの変化
 
 組み込みのTree-sitter対応モードをまとめて有効にするなら、Emacs 31.1の =init.el= に書く最小設定は1行です。
-グラマー共有ライブラリが未導入のファイルを開いたときの確認を省きたい場合だけ、2行目の =treesit-auto-install-grammar= を足します。
+文法ライブラリが未導入のファイルを開いたときの確認を省きたい場合だけ、2行目の =treesit-auto-install-grammar= を足します。
 
 #+begin_src elisp
 (setopt treesit-enabled-modes t)
@@ -38211,29 +38211,29 @@ Emacs 31.1には26組の対応表を持つ =treesit-major-mode-remap-alist= が�
 たとえば =rust-ts-mode= は =(treesit-library-abi-version)= が15未満か15以上かで参照するコミットを自動で切り替えており、末尾追加のためユーザー側の独自定義があればそちらが優先されます。
 
 3つ目は各モード起動時の =treesit-ensure-installed= です。
-共有ライブラリが見つからないと =treesit-auto-install-grammar= の値に従ってビルド導入を実行するため、従来のように言語ごとに =M-x treesit-install-language-grammar= を手動実行する必要がなくなりました。
+文法の共有ライブラリが見つからないと =treesit-auto-install-grammar= の値に従ってビルド導入を実行するため、従来のように言語ごとに =M-x treesit-install-language-grammar= を手動実行する必要がなくなりました。
 
 | 項目 | Emacs 29や30の標準 | treesit-auto利用時 | Emacs 31.1の標準 |
 |---|---|---|---|
 | 従来モードからのリマップ | =major-mode-remap-alist= を手書き | 自動設定 | =treesit-enabled-modes= で26組を自動反映 |
-| グラマー取得レシピ | =treesit-language-source-alist= を手書き | パッケージ内蔵レシピ | 各組み込み =*-ts-mode= が固定コミット付きで内蔵 |
-| 未導入グラマーの自動導入 | 手動で =treesit-install-language-grammar= | 開いたときに確認または自動導入 | =treesit-auto-install-grammar= で制御(既定は =ask= ) |
-| グラマー欠如時のフォールバック | モードごとに挙動が異なる | 非Tree-sitterモードへ自動退避 | リマップ先の =*-ts-mode= がそのまま動く(一部はエラー) |
+| 文法取得レシピ | =treesit-language-source-alist= を手書き | パッケージ内蔵レシピ | 各組み込み =*-ts-mode= が固定コミット付きで内蔵 |
+| 未導入文法の自動導入 | 手動で =treesit-install-language-grammar= | 開いたときに確認または自動導入 | =treesit-auto-install-grammar= で制御(既定は =ask= ) |
+| 文法欠如時のフォールバック | モードごとに挙動が異なる | 非Tree-sitterモードへ自動退避 | リマップ先の =*-ts-mode= がそのまま動く(一部はエラー) |
 
 ** treesit-auto-install-grammarと配置先の選び方
 
 =treesit-auto-install-grammar= には4つの値を指定できます。
 
-| 値 | 未導入グラマーを開いたときの動作 | 向いている環境 |
+| 値 | 文法未導入の言語を開いたときの動作 | 向いている環境 |
 |---|---|---|
 | =ask= (既定) | ミニバッファで確認し、 =y= でビルドして導入する | 通常のデスクトップ環境で必要な言語だけ入れたいとき |
 | =always= | 確認なしでGit取得とCコンパイルを実行する | 新環境セットアップ時に手間を減らしたいとき |
 | =ask-dir= | 確認に加えて配置先ディレクトリも対話的に選ぶ | プロジェクトや環境ごとに配置先を分けたいとき |
-| =never= | 自動導入しない | NixOSやGuixなどグラマーをパッケージ管理で事前配布するとき |
+| =never= | 自動導入しない | NixOSやGuixなど文法ライブラリをパッケージ管理で事前配布するとき |
 
 自動ビルドで生成した共有ライブラリは、カスタマイズ可能になった =treesit-extra-load-path= のうち書き込み可能な先頭ディレクトリへ保存されます。
 =treesit-extra-load-path= が =nil= の場合は既定で =user-emacs-directory= 配下の =tree-sitter/= に入ります。
-自動ビルドは =git= 、Cコンパイラ、一部のグラマー向けC++コンパイラ、リンカが =exec-path= にあることが前提です。
+自動ビルドは =git= 、Cコンパイラ、一部の文法向けC++コンパイラ、リンカが =exec-path= にあることが前提です。
 
 特定の言語だけ別リポジトリや特定コミットへ差し替えたい場合は、Emacs 31.1で追加されたキーワード記法を =treesit-language-source-alist= に書きます。
 従来の位置引数のように =nil= を並べる必要がなくなり、 =:revision= 、 =:commit= 、 =:source-dir= 、 =:cc= 、 =:c++= 、 =:copy-queries= を名前付きで指定できます。
@@ -38256,8 +38256,8 @@ Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気�
 =(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
 
 2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
-グラマーが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
-NixOSの =treesit-grammars.with-grammars= のように外部でグラマーを配布する環境で ='never= を使うなら、対応する全グラマーを同梱するか、導入済み言語だけを =treesit-enabled-modes= にリスト指定する方が安全です。
+文法ライブラリが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
+NixOSの =treesit-grammars.with-grammars= のように外部で文法ライブラリを配布する環境で ='never= を使うなら、対応する全文法を同梱するか、導入済み言語だけを =treesit-enabled-modes= にリスト指定する方が安全です。
 
 3つ目は =markdown-ts-mode= や外部パッケージの =*-ts-mode= です。
 Emacs 31.1には =markdown-ts-mode= が組み込まれていますが、非Tree-sitter版の標準モードが存在しないため =treesit-major-mode-remap-alist= には入っておらず、初期状態の =auto-mode-alist= でも =.md= は =nil= です。
@@ -38269,7 +38269,7 @@ Markdownで使うなら次のように1行足す必要があり、[[/blog/2026/1
 
 ** おわりに
 
-Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけで、26組のモード切り替え、各言語の固定コミット付きレシピ、未導入グラマーの自動ビルド導入まで標準機能で完結します。
+Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけで、26組のモード切り替え、各言語の固定コミット付きレシピ、未導入文法の自動ビルド導入まで標準機能で完結します。
 手元の環境が一般的なデスクトップなら =ask= か =always= に任せ、NixOSなど事前配布環境なら =never= と導入済みモードのリスト指定を組み合わせると設定を最小限に保てます。
 
 各オプションの定義と変更点の詳細は[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]]および[[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]]を参照してください。
