@@ -34,7 +34,7 @@ The backend is an executable that embeds [Lean.Server](https://github.com/leanpr
 Hover, the goal view, widgets, and the other features of Lean's language server use Lean's own implementation as it is.
 
 The host decides one thing itself: whether it may relay a message.
-I wrote those rules in Lean, proved them, and turned them into Rust functions with [leanfran](https://s.conao3.com/blog/2026/21ebbd), and they decide how the host handles requests that arrive before or after initialization or after shutdown, how it stops requests for features the client hasn't declared support for, and how it restarts a FileWorker that crashed.
+I wrote those rules in Lean, proved them, and turned them into Rust functions with [leanfran](/blog/2026/21ebbd), and they decide how the host handles requests that arrive before or after initialization or after shutdown, how it stops requests for features the client hasn't declared support for, and how it restarts a FileWorker that crashed.
 
 
 # How to use Leansail
@@ -71,7 +71,7 @@ A faster server is no use if its responses change, so I built tests that start `
 -   They kill the FileWorker process and check that the next request brings it back with the same content.
 -   They start Eglot in Emacs and the built-in LSP client in Neovim headless, and compare diagnostics, hover, jump to definition, completion, the goal view, and closing and reopening a file with Lean's own server.
 
-I check that the traffic follows the specification with [lsp-touchstone](https://s.conao3.com/blog/2026/45f8b5), which I wrote earlier.
+I check that the traffic follows the specification with [lsp-touchstone](/blog/2026/45f8b5), which I wrote earlier.
 The first run showed that the backend from Lean's server sent requests such as [workspace/semanticTokens/refresh](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#semanticTokens_refreshRequest), which the client hadn't declared support for, so in Leansail the host doesn't forward this request to the client and answers the backend with `null` instead.
 
 CI runs all of these tests.

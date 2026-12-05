@@ -4,7 +4,7 @@ Updated: 2026-11-04 14:43
 Tags: lean paper formal-verification ai-agent lean-ritsuryo
 
 
-[Leanで書く証明付きの日付と税計算](https://s.conao3.com/blog/2026/5499a8) で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
+[Leanで書く証明付きの日付と税計算](/blog/2026/5499a8) で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
 論文は [aiXiv:2611.00464](https://aixiv.online/abs/2611.00464) で読めて、ページにはタイトルと著者のほか、AIの関与の区分のAI-derivedなどが出ます。
 
 ![img](../../../../resources/public/img/bfc7fe-aixiv-abs.png)

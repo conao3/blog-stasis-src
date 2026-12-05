@@ -64,7 +64,7 @@ leaf.elの行にはGitHubのスター数557と19/19が出ていて、検査し�
 式は初めはleafの形で、コードブロックの右上のボタンでuse-packageの形に切り替えられます。
 
 GitHubにだけあるパッケージはリポジトリのURLを `:vc` に書いた式になります。
-例えば [vow](https://s.conao3.com/blog/2026/7d9eba) の行には次の式が出ます。
+例えば [vow](/blog/2026/7d9eba) の行には次の式が出ます。
 
 ```emacs-lisp
 (leaf vow
@@ -106,7 +106,7 @@ leafはMELPAのバージョン20261122.915が19個のルールをすべて通し
 
 GitHubのリポジトリだけで確かめるルールが3つと、MELPAのバージョンだけで確かめるルールが1つあるので、通ったルールの数の分母はMELPAで19、GNU ELPAで18になります。
 
-検査するコマンドはRustで書いていて、必須のルールは [leanfran](https://s.conao3.com/blog/2026/23d62c) を使ってLeanで定義し、Rustのコードにしています。
+検査するコマンドはRustで書いていて、必須のルールは [leanfran](/blog/2026/23d62c) を使ってLeanで定義し、Rustのコードにしています。
 GitHubのリポジトリを手元で検査するときは、 `owner/repo` を1行に1つ書いたファイルを渡します。
 
 ```sh
@@ -131,7 +131,7 @@ flylintはテストで使うファイル `flylint-tests-flylint.el` に `provide
 GitHubのleaf.elは必須のルールをすべて通っています。
 著作権をFSFに譲渡したGNU ELPAのパッケージなので、著作権の表示にmelpazoidの「Have you done the paperwork to assign this copyright?」の助言が付きます。
 
-[Vercel Boardで組んだソフトウェア工場](https://s.conao3.com/blog/2026/a80aa6) では、私のEmacsパッケージ20個をこの検査にかける仕事を、パッケージごとのタスク20件に分けて動かしました。
+[Vercel Boardで組んだソフトウェア工場](/blog/2026/a80aa6) では、私のEmacsパッケージ20個をこの検査にかける仕事を、パッケージごとのタスク20件に分けて動かしました。
 
 
 # カタログに載るEmacsパッケージ
