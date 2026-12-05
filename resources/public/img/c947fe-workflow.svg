@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="470" viewBox="0 0 1040 470" font-family="'Noto Sans', 'DejaVu Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1040" height="470" rx="16" fill="#ffffff"/>
+  <text x="40" y="44" font-size="22" font-weight="bold" fill="#111111">Optimization Workflow Coordinating Local and Web Models</text>
+
+  <!-- Row 1: Human -> Local Neon -> Web Neon Swarm -->
+  <rect x="40" y="76" width="215" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="147" y="108" font-size="16" font-weight="bold" text-anchor="middle" fill="#5b21b6">Me (Human)</text>
+  <text x="147" y="133" font-size="13" text-anchor="middle" fill="#334155">6 prompts with constraints</text>
+  <text x="147" y="154" font-size="13" text-anchor="middle" fill="#475569">0 lines of Rust edited</text>
+
+  <line x1="259" y1="124" x2="349" y2="124" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="304" y="114" font-size="12" text-anchor="middle" fill="#475569">Goals &amp; rules</text>
+
+  <rect x="355" y="76" width="285" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="497" y="108" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Local Gemini 4 Neon (T3 Code)</text>
+  <text x="497" y="133" font-size="13" text-anchor="middle" fill="#334155">Benchmarks &amp; coordination</text>
+  <text x="497" y="154" font-size="13" text-anchor="middle" fill="#475569">Runs Chromium &amp; collects results</text>
+
+  <line x1="644" y1="108" x2="738" y2="108" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="691" y="98" font-size="12" text-anchor="middle" fill="#475569">Source tree</text>
+  <line x1="738" y1="142" x2="644" y2="142" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="691" y="160" font-size="12" text-anchor="middle" fill="#475569">39 KB design doc</text>
+
+  <rect x="744" y="76" width="256" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="872" y="108" font-size="16" font-weight="bold" text-anchor="middle" fill="#92400e">Web Neon 10-Agent Swarm</text>
+  <text x="872" y="133" font-size="13" text-anchor="middle" fill="#334155">5 Encoder + 5 Decoder agents</text>
+  <text x="872" y="154" font-size="13" text-anchor="middle" fill="#475569">Parallel design on web quota</text>
+
+  <!-- Connectors to Row 2 -->
+  <polyline points="445,172 445,204 265,204 265,232" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="352" y="196" font-size="12" text-anchor="middle" fill="#475569">Design doc &amp; benchmarks</text>
+
+  <polyline points="550,172 550,204 750,204 750,232" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="650" y="196" font-size="12" text-anchor="middle" fill="#475569">Next optimization pass</text>
+
+  <!-- Row 2: Two Fable-class models -->
+  <rect x="40" y="238" width="450" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="265" y="270" font-size="16" font-weight="bold" text-anchor="middle" fill="#065f46">Claude Fable 5.2 (Audit &amp; Decoder Rewrite)</text>
+  <text x="265" y="295" font-size="13" text-anchor="middle" fill="#334155">Refuted Neon ideas &amp; fixed &lt;256 B panic bug</text>
+  <text x="265" y="316" font-size="13" text-anchor="middle" fill="#475569">Two-phase batch decode hit 465.8 MiB/s</text>
+
+  <line x1="494" y1="286" x2="544" y2="286" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="550" y="238" width="450" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="775" y="270" font-size="16" font-weight="bold" text-anchor="middle" fill="#065f46">GPT-6.2 Astra (Strategy &amp; Final Tuning)</text>
+  <text x="775" y="295" font-size="13" text-anchor="middle" fill="#334155">Chromium ablations &amp; 87k differential tests</text>
+  <text x="775" y="316" font-size="13" text-anchor="middle" fill="#475569">Reached 190.4 MiB/s comp &amp; 476.9 MiB/s decomp</text>
+
+  <!-- Row 3: Delivery -->
+  <polyline points="775,334 775,360 520,360 520,378" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <rect x="140" y="384" width="760" height="66" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="520" y="412" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">Shared Fork Branch &amp; Secret Gist in Discord</text>
+  <text x="520" y="435" font-size="13" text-anchor="middle" fill="#475569">Integrated into upstream commit 2b5fd0b35e and credited in README Performance Contributors</text>
+</svg>

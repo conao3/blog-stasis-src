@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="440" viewBox="0 0 1040 440" font-family="'Noto Sans', 'DejaVu Sans', sans-serif">
+  <rect x="0" y="0" width="1040" height="440" rx="16" fill="#ffffff"/>
+  <text x="40" y="44" font-size="22" font-weight="bold" fill="#111111">zstd-rs WebAssembly Benchmarks (Chromium / 6 Silesia Files)</text>
+
+  <!-- Legend -->
+  <rect x="40" y="64" width="16" height="16" rx="3" fill="#94a3b8"/>
+  <text x="64" y="78" font-size="14" fill="#334155">Baseline (3894aa1)</text>
+  <rect x="235" y="64" width="16" height="16" rx="3" fill="#2563eb"/>
+  <text x="259" y="78" font-size="14" fill="#1e3a8a">Proposal (92aa3fc)</text>
+  <rect x="430" y="64" width="16" height="16" rx="3" fill="#059669"/>
+  <text x="454" y="78" font-size="14" fill="#065f46">Emscripten Level 1 (reference)</text>
+
+  <!-- Panel 1: Compression Speed -->
+  <rect x="40" y="102" width="960" height="96" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="62" y="130" font-size="16" font-weight="bold" fill="#0f172a">Compression Speed (MiB/s, higher is faster)</text>
+  <text x="62" y="156" font-size="14" fill="#475569">Baseline</text>
+  <rect x="210" y="143" width="300" height="16" rx="4" fill="#94a3b8"/>
+  <text x="520" y="156" font-size="14" fill="#334155">124.8 MiB/s</text>
+
+  <text x="62" y="180" font-size="14" fill="#1e3a8a">Proposal (+52.6%)</text>
+  <rect x="210" y="167" width="458" height="16" rx="4" fill="#2563eb"/>
+  <text x="678" y="180" font-size="14" font-weight="bold" fill="#1e3a8a">190.4 MiB/s (0.85x Emscripten)</text>
+
+  <rect x="782" y="114" width="200" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+  <text x="882" y="133" font-size="13" text-anchor="middle" fill="#065f46">Emscripten: 223.3 MiB/s</text>
+
+  <!-- Panel 2: Decompression Speed -->
+  <rect x="40" y="214" width="960" height="96" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="62" y="242" font-size="16" font-weight="bold" fill="#0f172a">Decompression Speed (MiB/s, higher is faster)</text>
+  <text x="62" y="268" font-size="14" fill="#475569">Baseline</text>
+  <rect x="210" y="255" width="280" height="16" rx="4" fill="#94a3b8"/>
+  <text x="500" y="268" font-size="14" fill="#334155">279.4 MiB/s</text>
+
+  <text x="62" y="292" font-size="14" fill="#1e3a8a">Proposal (+70.7%)</text>
+  <rect x="210" y="279" width="478" height="16" rx="4" fill="#2563eb"/>
+  <text x="698" y="292" font-size="14" font-weight="bold" fill="#1e3a8a">476.9 MiB/s (0.89x Emscripten)</text>
+
+  <rect x="782" y="226" width="200" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+  <text x="882" y="245" font-size="13" text-anchor="middle" fill="#065f46">Emscripten: 537.1 MiB/s</text>
+
+  <!-- Panel 3: Linear Memory -->
+  <rect x="40" y="326" width="960" height="96" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="62" y="354" font-size="16" font-weight="bold" fill="#0f172a">Standalone Linear Memory After Aggregate Decode (MiB, lower is better)</text>
+  <text x="62" y="380" font-size="14" fill="#475569">Baseline</text>
+  <rect x="210" y="367" width="520" height="16" rx="4" fill="#94a3b8"/>
+  <text x="740" y="380" font-size="14" fill="#334155">144.063 MiB</text>
+
+  <text x="62" y="404" font-size="14" fill="#1e3a8a">Proposal (-52.0%)</text>
+  <rect x="210" y="391" width="250" height="16" rx="4" fill="#2563eb"/>
+  <text x="470" y="404" font-size="14" font-weight="bold" fill="#1e3a8a">69.188 MiB (38.4 MiB less than Emscripten)</text>
+
+  <rect x="782" y="338" width="200" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+  <text x="882" y="357" font-size="13" text-anchor="middle" fill="#065f46">Emscripten: 107.563 MiB</text>
+</svg>
