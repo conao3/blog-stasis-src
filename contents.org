@@ -37929,6 +37929,7 @@ NixOS本体の世代切り替えはNixOSに任せ、切り替え前にパッケ�
 私がやったのはローカルのGemini 4 NeonとWeb版のGemini 4 Neon 10体スウォームをつなぎ、検証を別系統のモデルへ任せるよう数回指示を出しただけで、Rustのコードは1行も書いていません。
 
 具体的にどのような技術要素で高速化したかは [[/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
+時雨堂さん側でのベンチマーク整備や取り込み方を振り返ったvoluntasさんの記事 [[https://voluntas.ghost.io/rapid-zstd-rs/][zstd-rs に性能改善提案をいただいて約 2 倍早くなった]] も公開されています。
 
 [[github:shiguredo/zstd-rs::Rust][Zstandard (RFC 8878) Library]]
 
@@ -38033,6 +38034,7 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ配置に合わせてループとデータ構造を組み直し、実測のアブレーションで逆効果の案を落とせば、公式C実装のEmscriptenビルドに迫る速度とそれ以下のメモリ使用量を両立できます。
 
 ローカルとWeb版のAIエージェントをどう連携させてこの提案を作ったかは [[/blog/2026/587a92][開発プロセスの記録]] に書いています。
+時雨堂さん側でのベンチマーク整備や取り込み方を振り返ったvoluntasさんの記事 [[https://voluntas.ghost.io/rapid-zstd-rs/][zstd-rs に性能改善提案をいただいて約 2 倍早くなった]] も公開されています。
 
 [[github:shiguredo/zstd-rs::Rust][Zstandard (RFC 8878) Library]]
 
