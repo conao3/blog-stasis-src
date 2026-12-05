@@ -38826,6 +38826,160 @@ Use =ask= or =always= on a regular desktop, and pair =never= with an explicit mo
 
 For option definitions and the full change list, see [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1 etc/NEWS]] and [[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][Parsing Program Source on emacs-doc]].
 
+* GitHub ActionsのCI待ちでAPI上限を使い切らないgh-lookoutを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/bc0993
+:export_date: 2026-12-05 16:27
+:export_updated: 2026-12-05 16:27
+:export_draft: t
+:export_tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
+:end:
+複数のAIエージェントに作業を任せていると、pushのあとに =gh run watch= でGitHub Actionsの完了を待つ場面が重なります。
+この =gh run watch= は [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][実装]] にあるとおり既定の3秒ごとにrun本体とjobsの2回APIを呼ぶため、1エージェントだけで1時間に2,400回を消費します。
+
+3台同時に待つと7,200回になってサインイン済みユーザーの [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][REST API上限である1時間5,000回]] を超えてしまうので、GitHub Appの =workflow_run= webhookを1台のデーモンで受ける =gh= CLI拡張のgh-lookoutを作りました。
+待機中のREST API呼び出しはゼロになり、App未導入の他者OSSリポジトリでも同じ =gh lookout wait= コマンドのままフォールバックのポーリングへ自動で切り替わります。
+
+リポジトリは [[https://github.com/conao3/gh-lookout][conao3/gh-lookout]] で、ライセンスは [[https://github.com/conao3/gh-lookout/blob/v0.1.4/LICENSE][Apache-2.0]] です。
+この記事では [[https://github.com/conao3/gh-lookout/releases/tag/v0.1.4][v0.1.4]] を使い、自前でGitHub Appを用意せずに使える中継サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] も合わせて紹介します。
+
+[[github:conao3/gh-lookout::Rust][Receive GitHub webhooks once and wake the agents waiting for CI]]
+
+** 全体の仕組み
+
+gh-lookoutはRustで書いた常駐デーモン =gh lookout serve= と、待機や状態確認に使うクライアントコマンドで構成しています。
+デーモンはSQLiteにcommitごとのworkflow runを保存し、通知が届くたびに待機中のクライアントを起こします。
+
+[[./resources/public/img/bc0993-architecture.svg]]
+
+デーモンへ状態を取り込む経路は3つあります。
+
+- 自前のGitHub Appから =POST /github= へ直接webhookを受けます。
+- 中継サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] から署名付きで =POST /relay= へ転送してもらいます。
+- GitHub Appが入っていない他者OSSリポジトリに対してはデーモンがAPIで自動取得します。
+
+webhookは =workflow_run= イベントだけを受け取るので、pull requestを作らずに =master= へ直接pushしたcommitでも同じように待てます。
+デーモンが止まっている間に終わったworkflow runは、次の起動時にGitHub APIから取得して取り込みます。
+
+** インストールと使い方
+
+gh-lookoutは =gh= CLIの拡張として入れられます。
+
+#+begin_src sh
+gh extension install conao3/gh-lookout
+#+end_src
+
+Nixを使う環境なら =nix run github:conao3/gh-lookout -- --help= でも動かせます。
+
+自前ホストで直接webhookを受けるときは、ActionsとMetadataの読み取り権限とWorkflow runイベントを有効にしたGitHub Appを作り、Tailscale Funnelなどで =POST /github= を公開します。
+あとはデーモンを =gh lookout serve= で常駐させておけば、エージェントはcommitのSHAを渡すだけで完了を待てます。
+
+#+begin_src sh
+gh lookout wait conao3/gh-lookout ae939e5
+#+end_src
+
+実際に実行するとcommitにひもづくworkflowごとの結果とURLが出力されます。
+
+#+begin_example
+conao3/gh-lookout ae939e5 success
+  CI success https://github.com/conao3/gh-lookout/actions/runs/47567481390
+  Release success https://github.com/conao3/gh-lookout/actions/runs/47568102191
+#+end_example
+
+すべてのworkflowが通れば0、失敗があれば1、CIが無ければ3の終了コードで終わります。
+出力を機械処理したいときは =--json= を付けます。
+
+設定ファイルの =~/.config/gh-lookout/config.toml= にフックを書いておくと、run単位の =run_completed= やcommit単位の =commit_completed= で外部コマンドをシェルを介さず実行できます。
+自分のリポジトリでCIが落ちたときだけデスクトップ通知を出す設定です。
+
+#+begin_src toml
+[[hook]]
+when = { event = "run_completed", conclusion = ["failure", "timed_out"], repo = "conao3/*" }
+run = ["notify-send", "{repo}: {workflow} failed", "{url}"]
+#+end_src
+
+別マシンから待ちたいときはデーモン側で =server.api_listen= を開いてtailnet内へ公開し、クライアント側の =config.toml= に =[client] url= を書きます。
+私は常時稼働のLinux機で =gh lookout serve= を動かし、手元のノートPCからも同じ =gh lookout wait= で問い合わせています。
+
+** 他者OSSリポジトリでのフォールバックと承認待ち
+
+自前のアカウントやOrganizationにはGitHub Appを入れられますが、貢献先の他者OSSリポジトリには入れられないので、他者OSSでも同じコマンドで待てるようownerごとに待ち方を切り替えます。
+
+gh-lookoutは =github.webhook_owners= の設定かwebhookを受信した履歴があるownerだけをwebhook対象とみなし、待機中のAPI呼び出しをゼロに保ちます。
+対象外のリポジトリへ =gh lookout wait= が呼ばれると、デーモンが自動で =GET /repos/{repo}/actions/runs?head_sha={sha}= のポーリングへ切り替えます。
+
+#+begin_src sh
+gh lookout wait clojure-lsp/clojure-lsp 2ecf241
+#+end_src
+
+#+begin_example
+clojure-lsp/clojure-lsp 2ecf241 success
+  CI success https://github.com/clojure-lsp/clojure-lsp/actions/runs/47556737140
+#+end_example
+
+ポーリングはレート制限を無駄に消費しないよう次の仕組みを組み合わせています。
+
+- 同じリポジトリとSHAへ複数のクライアントが同時待機しても、デーモン内のポーリングタスクは1本だけにまとめます。
+- レスポンスの =ETag= を保持して =If-None-Match= を送り、変化がない間は =304 Not Modified= でレート制限を消費しません。
+- 取得間隔は15秒から30秒、60秒と段階的に広げ、すべてのクライアントが完了するか切断した時点でタスクを即座に止めます。
+- 7文字などの短縮SHAが渡された場合は =GET /repos/{repo}/commits/{sha}= で完全な40文字SHAを1回だけ解決します。
+
+外部フォークからのpull requestではメンテナの承認待ちでworkflowが =action_required= のまま止まることがあります。
+gh-lookoutは =status= か =conclusion= が =action_required= のrunを検知するとタイムアウトまで待たず終了コード5で即座に返します。
+
+メンテナが承認したあとに再度 =gh lookout wait= を実行すれば、キャッシュした =ETag= で最新状態を確認して通常の待機へ移ります。
+
+** ホスト型リレー
+
+自分でGitHub Appを作成して秘密鍵やwebhook secretを管理したくない人向けに、Cloudflare WorkersとDurable Objectsで動くホスト型リレーを [[https://lookout.conao3.com/][lookout.conao3.com]] で公開しています。
+
+[[./resources/public/img/bc0993-relay-chart.png]]
+
+リレーは公開GitHub Appの [[https://github.com/apps/gh-lookout][gh-lookout]] でwebhookを受け取り、購読している利用者のデーモンへ =X-Lookout-Signature-256= の署名付きで転送します。
+1つのOrganizationに管理者が一度だけAppを入れておけば、リポジトリの読み取り権限を持つ他のメンバーも同じアカウント画面から自分のデーモンを購読できます。
+
+内部ではインストール単位のDurable Objectがwebhookを1回だけ受け、購読者ごとのDurable Objectへファンアウトします。
+privateリポジトリの通知は送信直前にもGitHub APIで購読者の閲覧権限を確認しており、権限を外されたメンバーへは届きません。
+
+無料枠はGitHubアカウントごとに週500件の完了通知まで無遅延で、超えた分は月曜00:00 UTCのリセットまで10分遅延します。
+GitHub Sponsorsのスポンサーには遅延がありません。
+
+アカウント画面のテスト送信ボタンを押すとデーモンの =POST /relay= へ =ping= が届き、設定したsecretが合っているかをその場で確かめられます。
+
+** Lean 4による判定ロジックと定理監査
+
+複数のworkflowが並行して走るcommitの完了判定は、再実行された古いattemptの扱い、実行中と承認待ちの優先順位、新規workflowの起動を待つsettle時間など条件の抜け漏れが起きやすい箇所です。
+そこで判定の中核となる4つの関数をLean 4で書き、私が作った [[/blog/2026/23d62c][leanfran]] でRustへ変換して組み込んでいます。
+
+commitの状態を決める =verdict= は [[https://github.com/conao3/gh-lookout/blob/v0.1.4/src/model.rs#L23-L31][src/model.rs]] に書いています。
+
+#+begin_src lean
+def verdict (runs : List Run) (now waitStart lastEvent settle noCiAfter : Nat) : Verdict :=
+  let rs := latest runs
+  if rs.isEmpty then
+    if waitStart + noCiAfter ≤ now then .noCi else .pending
+  else if !(rs.all (fun r => r.completed || r.actionRequired)) then .pending
+  else if rs.any (·.actionRequired) then .actionRequired
+  else if now < lastEvent + settle then .pending
+  else if rs.all (·.passed) then .succeeded
+  else .failed
+#+end_src
+
+この関数に成功、失敗、承認待ち、CIなし、実行中継続の5つの定理をLean 4で証明し、定理が壊れた実装を通さないかを [[/blog/2026/51d6b7][leanassay]] の変異テストで監査しています。
+この記事を書いた時点の =v0.1.4= では =verdict= に対して生成された23件の変異のうち等価な1件を除く22件すべてを定理が検出し、穴は0件でした。
+
+ただしLean 4で証明しているのは、集まったrunの一覧から完了判定とフック一致を計算する部分までです。
+SQLiteへの保存、HTTPとUnixソケットの通信、GitHub APIのレスポンス解釈、singleflightの停止制御はRust側で実装し、署名付きwebhookとモックGitHub APIを使った単体テストと結合テストで確かめています。
+
+** 制約と使いどころ
+
+gh-lookoutはGitHub Actionsの =workflow_run= だけを対象にしているので、CircleCIやBuildkiteのような外部CIだけが動いているリポジトリではアクティブなworkflowが見つからずCIなしと判定されます。
+
+ホスト型リレーを使う場合でも、自分のデーモンがリレーからの =POST /relay= をHTTPSで受け取れる環境が必要です。
+手元のマシンではTailscale Funnelと組み合わせると追加のポート開放なしでHTTPSを受信できます。
+
+詳しい設定項目やセルフホストの手順は [[https://github.com/conao3/gh-lookout][README]] にまとめています。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
