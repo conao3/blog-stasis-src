@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { buildSnapshot, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
-const records = { emacs: [], clojure: [], consulted: [], historical: [], judgments: {} };
+const records = { emacs: [], clojure: [], commits: [], consulted: [], historical: [], judgments: {} };
 const local = { excludeOwners: ["private-owner"], excludeUrls: [] };
 const today = "2026-12-03";
 
@@ -25,6 +25,14 @@ function emacs(number) {
     url: `https://debbugs.gnu.org/cgi/bugreport.cgi?bug=${number}`, title: `Patch for bug ${number}`,
     state: "open", date: "2026-11-25", confirmed: false };
 }
+
+const commit = {
+  kind: "patch", host: "github.com", repo: "Example/project", ref: "abcdef0123",
+  url: "https://github.com/example/Project/commit/abcdef0123456789abcdef0123456789abcdef01",
+  title: "Optimize the WebAssembly encoder", state: "merged", date: today, confirmed: true,
+  evidence_url: "https://github.com/Example/project#%E8%B2%A2%E7%8C%AE",
+  evidence_label: "README",
+};
 
 test("exclusions fail closed before a snapshot write", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "contributions-"));
@@ -71,6 +79,83 @@ test("Debbugs keys preserve each bug number", () => {
   assert.match(one, /\?bug=82327$/);
   assert.match(two, /\?bug=82330$/);
   assert.notEqual(one, two);
+});
+
+test("GitHub commit keys normalize case, trailing slash, query and fragment", () => {
+  const canonical = commit.url.toLowerCase();
+  assert.equal(itemKey(commit.url), canonical);
+  assert.equal(itemKey(`${commit.url.toUpperCase()}/?diff=split#readme`), canonical);
+  assert.throws(() => itemKey(commit.url.slice(0, -1)), /Invalid contribution URL/);
+});
+
+test("direct commits are ordered with other patches and resolve as featured contributions", () => {
+  const older = { ...commit, url: commit.url.replace(/1$/, "2"), date: "2026-11-20" };
+  delete older.evidence_url;
+  delete older.evidence_label;
+  const featured = [{ url: `${commit.url.toUpperCase()}/?diff=split`, en: "Optimize", ja: "最適化" }];
+  const fetched = [patch(1, "merged")];
+  const first = buildSnapshot({ ...config, featured }, { ...records, commits: [older, commit] },
+    local, fetched, [], today);
+  const second = buildSnapshot({ ...config, featured }, { ...records, commits: [commit, older] },
+    local, fetched, [], today);
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  assert.deepEqual(first.snapshot.items.map(({ id }) => id), [itemKey(commit.url), fetched[0].id, itemKey(older.url)]);
+  const [item, , olderItem] = first.snapshot.items;
+  assert.deepEqual(item, {
+    id: itemKey(commit.url), kind: "patch", source: "github", host: "github.com",
+    repo_host: "github.com", repo: commit.repo, number: null, ref: commit.ref,
+    title: commit.title, url: commit.url, state: "merged", date: today,
+    created_at: null, merged_at: null, closed_at: null, avatar: "https://github.com/Example.png?size=80",
+    resolution: null, confirmed: true, commit_url: null, evidence_url: commit.evidence_url,
+    evidence_label: "README", comment_url: null, consulted: false, unavailable: false,
+  });
+  assert.equal(olderItem.evidence_url, null);
+  const manual = { ...records, commits: [commit] };
+  const byUrl = buildSnapshot(config, manual, { excludeUrls: [featured[0].url] }, [], [], today);
+  assert.deepEqual(byUrl.snapshot.items, []);
+  const byOwner = buildSnapshot({ ...config, username: "example" }, manual, local, [], [], today);
+  assert.deepEqual(byOwner.snapshot.items, []);
+});
+
+test("rejects invalid direct commit records and duplicate commit keys", () => {
+  const build = (commits) => buildSnapshot(config, { ...records, commits }, local, [], [], today);
+  const { commits, ...missingCommits } = records;
+  assert.throws(() => buildSnapshot(config, missingCommits, local, [], [], today), /records/);
+  assert.throws(() => build(null), /commits/);
+  for (const changes of [
+    { url: commit.url.slice(0, -1) },
+    { url: commit.url.replace(/commit\/(.+)$/, (_, sha) => `commit/${sha.toUpperCase()}`) },
+    { url: `${commit.url}?diff=split` },
+    { repo: "other/project" },
+    { ref: "1234567" },
+    { ref: commit.ref.slice(0, 6) },
+    { ref: `${commit.ref}4` },
+    { state: "open" },
+    { kind: "issue" },
+    { host: "gitlab.com" },
+    { confirmed: false },
+    { title: " " },
+    { date: "2026-02-29" },
+  ]) {
+    assert.throws(() => build([{ ...commit, ...changes }]), /commit record/);
+  }
+  for (const evidence_url of [
+    "https://example.com/Example/project#readme",
+    "https://github.com/Example/project#",
+    "https://github.com/Example/project?x=y#readme",
+    "https://github.com/Example/project#readme?x=y",
+    "https://github.com/Example/project#bad anchor",
+    "https://github.com/Example/project#bad%0Aanchor",
+    "https://github.com/Example/project#readme%3Fx=y",
+  ]) {
+    assert.throws(() => build([{ ...commit, evidence_url }]), /commit evidence/);
+  }
+  const { evidence_label, ...missingLabel } = commit;
+  const { evidence_url, ...missingUrl } = commit;
+  assert.throws(() => build([missingLabel]), /commit evidence/);
+  assert.throws(() => build([missingUrl]), /commit evidence/);
+  assert.throws(() => build([commit, { ...commit, url: commit.url.toLowerCase() }]), /duplicate key/);
+  assert.equal(build([{ ...commit, ref: commit.ref.slice(0, 7) }]).snapshot.items.length, 1);
 });
 
 test("closure judgments match the latest UTC close date while keeping first activity date for ordering", () => {

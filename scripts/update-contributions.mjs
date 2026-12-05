@@ -104,6 +104,7 @@ async function githubSearch(query, token, qualifier, window) {
 }
 
 const githubItem = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(pull|issues)\/([1-9]\d*)$/i;
+const githubCommit = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/commit\/([0-9a-f]{40})$/;
 const gitlabMrItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/merge_requests\/([1-9]\d*)$/;
 const gitlabIssueItem = /^https:\/\/(gitlab\.(?:com|gnome\.org))\/([\w.-]+(?:\/[\w.-]+)+)\/-\/(?:issues|work_items)\/([1-9]\d*)$/;
 const debbugsItem = /^https:\/\/debbugs\.gnu\.org\/cgi\/bugreport\.cgi\?bug=([1-9]\d*)$/;
@@ -111,6 +112,7 @@ const listsItem = /^https:\/\/lists\.gnu\.org\/archive\/html\/emacs-devel\/\d{4}
 const askClojureItem = /^https:\/\/ask\.clojure\.org\/index\.php\/([1-9]\d*)(?:\/[\w-]+)?$/;
 const clojureJiraItem = /^https:\/\/clojure\.atlassian\.net\/browse\/CLJ-([1-9]\d*)$/;
 const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40})|clojure\.atlassian\.net\/browse\/CLJ-[1-9]\d*)$/;
+const githubReadme = /^https:\/\/github\.com\/(?!\.{1,2}\/)[\w.-]+\/(?!\.{1,2}#)[\w.-]+#([^\s\p{Cc}?#\\]+)$/u;
 const emacsCommit = /^https:\/\/github\.com\/emacs-mirror\/emacs\/commit\/[0-9a-f]{40}$/;
 
 export function itemKey(value) {
@@ -118,7 +120,7 @@ export function itemKey(value) {
   const path = url.pathname.replace(/\/+$/, "");
   const key = url.origin + path;
   if (url.username || url.password) throw new Error("Invalid contribution URL");
-  if (githubItem.test(key)) return key.toLowerCase();
+  if (githubItem.test(key) || githubCommit.test(key.toLowerCase())) return key.toLowerCase();
   if (gitlabMrItem.test(key) || listsItem.test(key) || clojureJiraItem.test(key)) return key;
   const gitlabIssue = gitlabIssueItem.exec(key);
   if (gitlabIssue) return `https://${gitlabIssue[1]}/${gitlabIssue[2]}/-/issues/${gitlabIssue[3]}`;
@@ -255,6 +257,24 @@ function schema(value, required, optional, label) {
     Object.keys(value).every((key) => required.includes(key) || optional.includes(key)), label);
 }
 
+function validEvidenceUrl(url) {
+  if (typeof url !== "string") return false;
+  if (evidence.test(url)) return true;
+  const readme = githubReadme.exec(url);
+  if (!readme) return false;
+  try {
+    return !/[\s\p{Cc}?#\\]/u.test(decodeURIComponent(readme[1]));
+  } catch {
+    return false;
+  }
+}
+
+function validateEvidence(row, label) {
+  const hasUrl = Object.hasOwn(row, "evidence_url");
+  requireValid(hasUrl === Object.hasOwn(row, "evidence_label") &&
+    (!hasUrl || (validEvidenceUrl(row.evidence_url) && nonempty(row.evidence_label))), label);
+}
+
 export function validDate(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -321,8 +341,9 @@ function assertPublic(value, owners) {
 }
 
 function validateRecords(records) {
-  schema(records, ["emacs", "clojure", "consulted", "historical", "judgments"], [], "records");
-  for (const field of ["emacs", "clojure", "consulted", "historical"]) requireValid(Array.isArray(records[field]), field);
+  const arrays = ["emacs", "clojure", "commits", "consulted", "historical"];
+  schema(records, [...arrays, "judgments"], [], "records");
+  for (const field of arrays) requireValid(Array.isArray(records[field]), field);
   requireValid(object(records.judgments), "judgments");
 
   const keys = new Set();
@@ -370,9 +391,19 @@ function validateRecords(records) {
       requireValid(row.confirmed === true && ["completed", "not_planned", "closed"].includes(row.resolution),
         "closed Clojure record");
     }
-    requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
-      (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
-        evidence.test(row.evidence_url) && nonempty(row.evidence_label))), "Clojure evidence");
+    validateEvidence(row, "Clojure evidence");
+    unique(itemKey(row.url));
+  }
+  for (const row of records.commits) {
+    schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
+      ["evidence_url", "evidence_label"], "commit record");
+    const commit = typeof row.url === "string" && githubCommit.exec(row.url);
+    requireValid(commit && typeof row.repo === "string" && repoName.test(row.repo) &&
+      commit[1].toLowerCase() === row.repo.toLowerCase() &&
+      typeof row.ref === "string" && /^[0-9a-f]{7,10}$/.test(row.ref) && commit[2].startsWith(row.ref) &&
+      row.kind === "patch" && row.host === "github.com" && row.state === "merged" && row.confirmed === true &&
+      nonempty(row.title) && validDate(row.date), "commit record");
+    validateEvidence(row, "commit evidence");
     unique(itemKey(row.url));
   }
   for (const row of records.consulted) {
@@ -398,9 +429,7 @@ function validateRecords(records) {
     schema(row, ["confirmed", "closed_at", "resolution"], ["evidence_url", "evidence_label"], "judgment");
     requireValid(itemKey(key) === key && (githubItem.exec(key)?.[2] === "pull" || gitlabMrItem.test(key)) &&
       row.confirmed === true && validDate(row.closed_at) && resolutions.includes(row.resolution), "judgment");
-    requireValid(Object.hasOwn(row, "evidence_url") === Object.hasOwn(row, "evidence_label") &&
-      (!Object.hasOwn(row, "evidence_url") || (typeof row.evidence_url === "string" &&
-        evidence.test(row.evidence_url) && nonempty(row.evidence_label))), "judgment evidence");
+    validateEvidence(row, "judgment evidence");
     unique(key);
   }
 }
@@ -523,6 +552,11 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     const number = Number((askClojureItem.exec(item.url) ?? clojureJiraItem.exec(item.url))[1]);
     items.push({ ...item, id: itemKey(item.url), source: "clojure", repo_host: "github.com",
       number, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80` });
+  }
+  for (const item of records.commits) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    items.push({ ...item, id: itemKey(item.url), source: "github", repo_host: "github.com",
+      number: null, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80` });
   }
   const identities = new Set(items.filter(({ number }) => number !== null).map(
     ({ repo_host, repo, kind, number }) => repoItemKey(repo_host, repo, kind, number)));
