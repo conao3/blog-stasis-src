@@ -805,8 +805,6 @@
                                      [:span {:class "post-version" :data-lang code}
                                       [:time {:datetime datetime} date]
                                       [:a {:href (translations code) :hreflang code} title]])
-                                   (for [code (rest codes)]
-                                     [:a {:class "post-lang" :href (translations code) :hreflang code} (str/upper-case code)])
                                    (when (:draft? v) [:span {:class "draft-label"} "下書き"])]}))))]
     (list
       (when (< 1 (count (reduce into #{} (map :langs rows))))

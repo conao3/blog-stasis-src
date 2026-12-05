@@ -112,7 +112,6 @@ body > header nav .feed-link svg {
     padding: var(--spacing-100) var(--spacing-200);
 }
 
-.post-lang,
 .draft-label,
 .contributions-year-count {
     background-color: var(--gray-200);
@@ -123,16 +122,6 @@ body > header nav .feed-link svg {
     font-weight: 500;
     letter-spacing: normal;
     padding: 0 var(--spacing-75);
-}
-
-.post-lang {
-    flex-shrink: 0;
-    text-decoration: none;
-}
-
-.post-lang:hover {
-    background-color: var(--gray-300);
-    color: var(--gray-1000);
 }
 
 .draft-label {
@@ -777,7 +766,6 @@ pre code {
 }
 
 .post-list:not([data-filter]) .post-version ~ .post-version,
-.post-list[data-filter] .post-lang,
 .post-list[data-filter="ja"] li:not([data-langs~="ja"]),
 .post-list[data-filter="ja"] .post-version:not([data-lang="ja"]),
 .post-list[data-filter="en"] li:not([data-langs~="en"]),
@@ -1715,7 +1703,6 @@ pre code {
     .source-badge,
     .post-tags a,
     .tag-list a,
-    .post-lang,
     :is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]),
     #contributions-year,
     .contributions-search-wrap,
