@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="508" viewBox="0 0 1080 508" font-family="'Inter', 'Noto Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="508" rx="16" fill="#ffffff"/>
+  <text x="32" y="44" font-size="20" font-weight="bold" fill="#111111">vug Architecture and Signed Environment Switch Flow</text>
+
+  <!-- Row 1: Sources & Caches -->
+  <rect x="28" y="72" width="290" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="173" y="102" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Environment Declaration</text>
+  <text x="173" y="126" font-size="13" text-anchor="middle" fill="#334155">vug.star and vug/files/</text>
+  <text x="173" y="147" font-size="13" text-anchor="middle" fill="#475569">nixpkgs.rev, dotfiles, and units</text>
+
+  <rect x="395" y="72" width="290" height="92" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="540" y="102" font-size="16" font-weight="bold" text-anchor="middle" fill="#166534">Exception Registry &amp; Gate</text>
+  <text x="540" y="126" font-size="13" text-anchor="middle" fill="#334155">vug-packages and ts-vug-gate</text>
+  <text x="540" y="147" font-size="13" text-anchor="middle" fill="#475569">8-stage check and auto-merge</text>
+
+  <line x1="690" y1="118" x2="756" y2="118" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="723" y="106" font-size="12" text-anchor="middle" fill="#475569">R2 publish</text>
+
+  <rect x="762" y="72" width="290" height="92" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="907" y="102" font-size="16" font-weight="bold" text-anchor="middle" fill="#065f46">Signed Binary Caches</text>
+  <text x="907" y="126" font-size="13" text-anchor="middle" fill="#334155">cache.nixos.org and Cloudflare R2</text>
+  <text x="907" y="147" font-size="13" text-anchor="middle" fill="#475569">Standard Nix NAR and narinfo</text>
+
+  <!-- Connectors Row 1 to Row 2 -->
+  <line x1="130" y1="164" x2="130" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="82" y="196" font-size="12" text-anchor="middle" fill="#475569">Evaluate</text>
+
+  <polyline points="235,164 235,193 470,193 470,218" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="352" y="185" font-size="12" text-anchor="middle" fill="#475569">Declaration and dotfiles</text>
+
+  <polyline points="907,164 907,193 610,193 610,218" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="758" y="185" font-size="12" text-anchor="middle" fill="#475569">Fetch signed closures</text>
+
+  <!-- Row 2: Lock, Client, Trust/OS -->
+  <rect x="28" y="224" width="290" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="173" y="254" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Lock Generation</text>
+  <text x="173" y="278" font-size="13" text-anchor="middle" fill="#334155">vug record lock</text>
+  <text x="173" y="299" font-size="13" text-anchor="middle" fill="#475569">Closure resolution and ELF ABI check</text>
+
+  <line x1="323" y1="270" x2="389" y2="270" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="356" y="258" font-size="12" text-anchor="middle" fill="#475569">vug.lock</text>
+
+  <rect x="395" y="224" width="290" height="92" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="540" y="254" font-size="16" font-weight="bold" text-anchor="middle" fill="#92400e">Client Host</text>
+  <text x="540" y="278" font-size="13" text-anchor="middle" fill="#334155">vug plan and vug switch</text>
+  <text x="540" y="299" font-size="13" text-anchor="middle" fill="#475569">Signature check and fetch plan</text>
+
+  <line x1="757" y1="270" x2="691" y2="270" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="724" y="258" font-size="12" text-anchor="middle" fill="#475569">Keys &amp; OS</text>
+
+  <rect x="762" y="224" width="290" height="92" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="907" y="254" font-size="16" font-weight="bold" text-anchor="middle" fill="#5b21b6">Trust Policy &amp; Optional OS</text>
+  <text x="907" y="278" font-size="13" text-anchor="middle" fill="#334155">trust.toml and --os-candidate</text>
+  <text x="907" y="299" font-size="13" text-anchor="middle" fill="#475569">Trusted keys, guards, NixOS gen</text>
+
+  <!-- Connectors Row 2 to Row 3 -->
+  <polyline points="485,316 485,350 335,350 335,382" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="405" y="342" font-size="12" text-anchor="middle" fill="#475569">Apply home</text>
+
+  <polyline points="595,316 595,350 745,350 745,382" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="675" y="342" font-size="12" text-anchor="middle" fill="#475569">Only if OS changed</text>
+
+  <!-- Row 3: Outputs -->
+  <rect x="155" y="388" width="360" height="88" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="335" y="418" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">User Environment &amp; Generations</text>
+  <text x="335" y="442" font-size="13" text-anchor="middle" fill="#334155">Dotfiles, stable bin paths, systemd units</text>
+  <text x="335" y="462" font-size="13" text-anchor="middle" fill="#475569">Switch and roll back without sudo</text>
+
+  <rect x="565" y="388" width="360" height="88" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="745" y="418" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">Optional NixOS Switch</text>
+  <text x="745" y="442" font-size="13" text-anchor="middle" fill="#334155">observe-os guard check and switch</text>
+  <text x="745" y="462" font-size="13" text-anchor="middle" fill="#475569">Skip same generation, apply only on diff</text>
+</svg>
