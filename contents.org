@@ -39032,7 +39032,8 @@ Durable Objectsへの保存やWebSocketの制御、GitHub APIとの通信、CLI�
 公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] は1アカウントにつき週500件の完了runまで無料で遅延なく使えます。
 実際に待って受け取った完了runだけを数え、同じ試行を何度待ち直しても重複しません。
 
-週500件を超えた分は月曜00:00 UTCのリセットまで10分遅れて届きますが、GitHub Sponsorsのスポンサーには遅延がありません。
+Cloudflare Workersの運用費用をまかなうため、無料枠に上限を設けて [[https://github.com/sponsors/conao3][GitHub Sponsors]] で支援を募っています。
+週500件を超えた分は月曜00:00 UTCのリセットまで10分遅れて届きますが、スポンサーのアカウントには遅延がありません。
 
 gh-lookoutはGitHub Actionsの =workflow_run= を対象にしているので、CircleCIやBuildkiteだけを使うリポジトリではCIなしと判定されます。
 privateリポジトリで使うには [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]] のインストールが必要です。
@@ -39186,7 +39187,8 @@ TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls,
 The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] gives each account 500 completed runs per week for free without delay.
 Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
-Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC reset, while GitHub Sponsors receive results without delay.
+To help cover Cloudflare Workers costs, I cap the free tier and invite support through [[https://github.com/sponsors/conao3][GitHub Sponsors]].
+Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC reset, while sponsor accounts have no delay.
 
 gh-lookout targets GitHub Actions =workflow_run= events, so repositories using external CI such as CircleCI or Buildkite report no CI.
 Private repositories require installing the [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]].
