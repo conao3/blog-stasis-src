@@ -37886,270 +37886,110 @@ If you are adding specs to existing Rust code, begin with =#[leanfran::model]= a
 
 For type conversions, thread handles, and all 17 walkthrough steps, see the [[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfran Rust guide]] and the [[/blog/2026/1ff994][earlier lean-rs post]].
 
-* Starlark宣言と署名付きロックでLinux環境を安全に切り替えるvugをRustで作った
+* Nixの上に独自の環境マネージャvugを16日間作って見えた3つの構造的な障壁
 :properties:
 :export_file_name: generated/contents/blog/2026/1c4c27
 :export_date: 2026-12-04 20:31
-:export_updated: 2026-12-05 23:30
-:export_tags: release rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran
+:export_updated: 2026-12-06 01:37
+:export_tags: rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran
 :export_draft: t
 :end:
-Nixpkgsと公式キャッシュによるエコシステムでは、依存関係ごと署名して固定したバイナリ一式であるclosureをビルドせずに取得できます。
-一方で日常運用では端末での重いNix評価や意図しないローカルビルド、例外パッケージ更新のレビュー待ち、切り替え時のセッション停止が負担になります。
+Nixの日常運用で感じていた101件の課題を出発点に、Nixpkgsと公式キャッシュの資産を活かしながらHome Managerと例外パッケージ更新を置き換える環境マネージャ =vug= をRustで作りました。
+3リポジトリ合計1,620コミットとRust約18,800行を16日間で実装し、自分のNixOSマシン2台へ実機展開するところまで動かしています。
 
-そこでNixpkgsと公式キャッシュを活かしたまま、Starlarkの宣言と署名付きロックでLinuxのユーザー環境を切り替える =vug= をRustで作りました。
-flakeに依存せず通常パッケージは =cache.nixos.org= から直接引き、例外パッケージだけを2層レジストリとCloudflare R2の署名付きキャッシュで配信し、ビルド済みのNixOS世代があればOS側の切り替えにも対応します。
+作り切って実測した結果、現行の =vug= はNixやHome Managerとの本質的な差別化にならないことが分かりました。
+技術的に動かなかったのではなく、エコシステムへの依存、純粋宣言と現実運用の矛盾、1人保守の固定費という3つの構造的な障壁に突き当たったためです。
 
-本体は [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] で公開しており、ライセンスは [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/LICENSE][Apache-2.0]] です。
-この記事ではcommit =e2e7048= 時点のvug 0.2.29と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] を扱います。
+対象リポジトリは [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] で、実機への適用構成は [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]] に置いています。
 
 [[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
 
 [[github:conao3/vug-packages::Nix][Package records for vug]]
 
-** vugの全体構成とHome Managerとの違い
+** 作った仕組みと実機で動いた範囲
 
-=vug= はOS本体やディストリビューションを作り直さず、Nixpkgsと公式キャッシュを活かしたまま日常のLinux環境運用で困りやすい次の3点を設計で解決します。
-
-1. 通常パッケージは =nixpkgs.rev= と =cache.nixos.org= から直接解決し、例外パッケージだけを2層レジストリとCloudflare R2の署名付きキャッシュで配る
-2. 宣言と取得計画と世代切り替えを分離し、既存セッションや他ツールの設定を守りながら =vug switch= で切り替える
-3. 例外パッケージのバージョン更新を純粋データに絞り、8段階の機械検査を通して人手レビューなしで自動マージする
+=vug= はOS本体を作り直さず、Starlarkの宣言ファイル =vug.star= と署名付きロックファイルからLinuxのユーザー環境を切り替える構成をとっています。
+通常パッケージは =nixpkgs.rev= と =cache.nixos.org= から直接解決し、Nixpkgsより速く追従したい例外パッケージだけを2層レジストリとCloudflare R2の署名付きキャッシュで配信します。
 
 [[./resources/public/img/1c4c27-architecture.svg]]
 
-全体の流れは環境宣言と例外配信から始まり、ロック生成を経てクライアント展開へ進みます。
-まず環境宣言の =vug.star= と設定ファイル群から =vug record lock= で署名付きのロックファイルを作り、次にクライアント端末が =trust.toml= で署名鍵とキャッシュを検証してclosureを取り込みます。
+各コンポーネントの役割は次のとおりです。
 
-OSの切り替えは任意なので、非NixOSのLinux端末ではHome専用ツールとして完結します。
-NixOS端末ではビルド済み世代を =--os-candidate= で渡し、差分があるときだけOSを切り替えます。
+- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: I/Oとネットワークを禁じた別プロセスで =vug.star= を評価し、 =vug record lock= でclosure解決とELFのABI検査とEd25519署名を行う。端末では =vug switch= が独立したsystemdユーザーサービスとして世代を切り替え、 =tmux-server.service= やHome Manager管理ファイルを保護する。バージョン比較とマージ判定はLean 4で証明して [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成している。
+- [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]]: 例外パッケージの2層レジストリ。オーナー承認が必要な =package.star= と =recipes/<名前>.nix= の下に、URLとSHA-256だけを純粋Starlarkデータで書く =versions/<バージョン>.star= を置く。
+- [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]]: Cloudflare WorkersとDurable ObjectとGitHub App 2個でプルリクエストを8段階検査し、承認済みレシピ配下のバージョン追加PRを人手レビューなしで自動マージする。マージ後はEd25519鍵 =vug-cache-1= で署名した標準Nix形式のNARをCloudflare R2へ公開する。
 
-Home Managerとは次の点で異なります。
+実際に [[https://github.com/conao3/vug-packages/pull/187][Brave 1.100.62のPR]] は自動検査の完了後にGitHub Appがマージし、別ホストのNixOS端末からR2経由で署名を検証して起動するところまで動きました。
 
-| 観点 | Home Manager | vug |
-|---+---+---|
-| 宣言の書き方 | Nix式 | Starlarkの =vug.star= |
-| flakeへの依存 | 構成による | 不要 |
-| 例外パッケージの配布 | 各端末で評価とビルド | 2層レジストリとR2の署名付きNixキャッシュ |
-| キャッシュ不在時のビルド | 評価の途中で暗黙に開始 | 計画時に明示し =--allow-local-build= 指定時のみ許可 |
-| 既存セッションや設定の保護 | 設定次第 | =tmux-server.service= やHome Manager管理ファイルと =.backup= を既定で保護 |
-| OS切り替えとの連携 | 別コマンドで実行 | =--os-candidate= で差分時のみ保護検査つきで実行し同一ならsudoなし |
+自分の環境でも [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][移行一覧]] にある38モジュールのうち6モジュール、34パッケージ、39個の静的ファイル =vug/files/= 、596件のストアパスをLinuxマシン2台へ展開しています。
+そのうえで =make switch= から =vug switch --os-candidate= を呼び、OS差分がないときはsudoゼロで切り替える運用まで到達しました。
 
-** 1. Starlarkの純粋宣言と安全な設定ファイル管理
+** 障壁1: Nixpkgsと公式キャッシュというエコシステムへの依存
 
-環境宣言はPythonに似た決定的な言語であるStarlarkで =vug.star= に書き、 =vug= がI/Oもネットワークも禁止した別プロセスで =configure(ctx)= を評価します。
+依存関係ごと署名して固定したバイナリ一式であるclosureをビルドせずにすぐ取得できる価値は、Nix単体の性質ではなくNixpkgsと =cache.nixos.org= というエコシステムが支えています。
+この資産を手放してゼロから別エコシステムを作るのは1人保守の規模を超えるため、 =vug= はNixpkgsと公式キャッシュの上に乗る設計を選びました。
 
-#+begin_src python
-def configure(ctx):
-    return {
-        "schema_version": 1,
-        "profile": {
-            "id": "home",
-            "kind": "home",
-            "host": ctx.host,
-            "user": ctx.user,
-            "system": ctx.system,
-            "store_backend": "nix-daemon",
-        },
-        "nixpkgs": {
-            "rev": "643809054d65fdd466a63e3155b8c498cb483c04",
-            "allow_unfree": True,
-            "permitted_insecure": [],
-        },
-        "overlays": [{
-            "id": "vug-packages",
-            "visibility": "public",
-            "registry_rev": "9bd1fa97e9447716f15b99ca771bed297dabd55b",
-            "digest": "0b042e20ca737146e8d2cc0bcd60be9405bb83bb0293a035059cd81504fe8097",
-        }],
-        "packages": {
-            "ripgrep": {"attr": ["ripgrep"], "outputs": ["out"]},
-            "brave": {
-                "attr": ["brave"],
-                "outputs": ["out"],
-                "overlay": "vug-packages",
-                "record": "brave",
-                "version": "1.100.62",
-            },
-        },
-        "dotfiles": {
-            ".config/zellij/config.kdl": {
-                "owner": "vug",
-                "source": "vug/files/.config/zellij/config.kdl",
-            },
-            ".config/mimeapps.list": {
-                "owner": "vug",
-                "format": "ini",
-                "data": {"Default Applications": {"text/html": "firefox.desktop"}},
-            },
-        },
-        "desktop_entries": {
-            "brave-browser": {
-                "owner": "vug",
-                "name": "Brave Web Browser",
-                "package": "brave",
-                "executable": "bin/brave",
-                "icon": "brave-browser",
-                "categories": ["Network", "WebBrowser"],
-            },
-        },
-    }
-#+end_src
+ところがNixの上に乗る限り、パッケージ定義もclosureもストアもビルドもNixのまま残ります。
+着工前に整理した手元の課題101件のうち、現行の =vug= が本番宣言で対象にできたのは約10件にとどまり、件数が最も多いdev shellの初回評価、flakeのlock連鎖、言語ごとの固定出力ハッシュという計59件の主課題には一歩も触れられていません。
 
-=dotfiles= が受け付けるのはリポジトリ内の静的ファイルを指す =source= 、非実行権限 =0644= のプレーンテキスト =text= 、Rust側で出力する構造化データ形式だけです。
-構造化データ形式は =json= と =toml= と =yaml= と =ini= の4種類に対応しているので、設定ファイルの構文崩れや実行スクリプトの混入を宣言の段階で防げます。
+さらに差別化だと考えていた機能の多くも、実装をたどるとNixやNixOSの既存機能の上に乗っていました。
 
-デスクトップ運用向けの機能も宣言に収めています。
-=desktop_entries= は =~/.local/state/vug/current/bin/<app>= の安定パスを指す =.desktop= を生成するので、世代を切り替えてもアプリランチャーが古いNixストアパスを参照し続けません。
+| 当初の狙い | 実装と既存Nix機能の照合結果 |
+|---|---|
+| 暗黙のローカルビルドを防ぐ | =vug= 自身も [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/environment_host.rs#L459][nix-store --option max-jobs 0]] と ~fallback false~ を呼んでおり、 [[https://nix.dev/manual/nix/stable/command-ref/conf-file.html][Nixの設定オプション]] で同じ制御ができる |
+| R2で例外パッケージを配信する | Nixは [[https://nix.dev/manual/nix/stable/store/types/s3-binary-cache-store][S3互換バイナリキャッシュ]] を標準で持ち、 =vug= も標準Nix形式でR2へ置いて =nix-store --realise= で取得している |
+| =--os-candidate= でOSを切り替える | =nixos-rebuild= に =--store-path= が既にあり、OSとHome Managerの一括切り替えもNixOSモジュール組込なら元から1コマンドで動く |
+| クライアントの重いNix評価をなくす | 評価は消えておらず =vug record lock= へ移っただけで、同じ端末群でロックを作るため実行場所は変わらない |
 
-systemdのユーザーサービスやタイマーもシェルスクリプトではなくパッケージ所有の固定実行ファイルと引数配列で定義します。
-タイマーの個別管理や =sxhkd= のようなシグナル再読み込みにも対応しており、設定の不備は =warnings= としてCLIへ直接出ます。
+速度面でも、稼働中の端末で596パスがすべてストアにある状態のウォーム =vug switch= は約33秒かかり、操作ジャーナルを見ると世代切り替え自体は1秒未満でロールバックも0.6秒でした。
+既存596パスをループで逐次デーモン確認する処理が33秒を消費しているため、同じ端末でNixOS全体をキャッシュなしで評価する26.5秒より長くなっています。
 
-** 2. 署名付きロックとvug switchによる安全な切り替え
+** 障壁2: 純粋宣言の制約と現実のデスクトップ運用の矛盾
 
-ロック生成では [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/docs/home.md][vug record lock]] を使い、指定した =nixpkgs.rev= と例外overlayから各パッケージのclosureを解決します。
-さらに =bin/= と =libexec/= 配下のELF依存をたどって1つのSONAMEが複数パスに分かれていないか検査したうえで、ロックファイルにEd25519で署名します。
+=vug= はコマンドインジェクションと意図しない副作用を防ぐため、Starlarkの純粋データ宣言、activationフックの禁止、シェルスクリプトの禁止、承認済みレシピ経由のみのビルドという厳格な制約を置きました。
+しかしHome Managerに残る32モジュールでは、普段の作業で頻繁に触る中核の大半がこの制約とぶつかります。
 
-バイナリキャッシュに存在しない出力は既定で拒否しますが、ローカルビルドしたい対象があるときだけ =--allow-local-build= を付けてロックと計画に明示できます。
-こうして日常の切り替え中に意図せず重いビルドが始まる事故を防ぎます。
+| 残り32モジュールの分類 | 件数 | 主な対象と障壁 |
+|---|---|---|
+| =programs.*= の設定生成のみ | 10 | =zsh= や =git= 、 =direnv= 、 =mise= など。シェル初期化を静的ファイルへ手書きし直して自前保守する必要がある |
+| 独自パッケージやflake inputを参照 | 11 | =claude= や =t3code= 、 =bb-desktop= など。レジストリへのレシピ登録が必要で、一部は =home.activation= で設定マージも行う |
+| シェルスクリプト生成や =xfconf= | 7 | =xfce= や =onepassword= 、 =t3code-server= など。スクリプト禁止の原則に当たり移せない |
+| プラグイン合成パッケージ | 2 | =emacs= と =neovim= 。Nix評価でプラグイン込みパッケージを合成しておりレジストリ登録が要る |
+| その他 | 2 | ユーザーユニットや =xfconf= の個別対応が必要 |
 
-導入時は静的リンクのリリースアーカイブをビルドして =vug= と =vug-bwrap= を同じディレクトリに置き、 =~/.config/vug/trust.toml= に許可する署名鍵とキャッシュを書きます。
+安全制約を守り抜くと移せる対象はほとんど変更しない静的設定ファイルと汎用CLIだけになり、残り32モジュールとmacOS環境はHome Managerに残り続けるため2系統の二重管理が終わりません。
+さらにOS側とHome側でNixpkgsの固定リビジョンがずれると、実測で596パス中505パスにあたる2.55 GiBのclosureがシステム側と共有されず二重持ちになります。
 
-#+begin_src sh
-nix build \
-  'github:conao3/rust-vug/e2e7048ab2eabe54682b924385bc5218246941cb#release'
-tar xzf result/vug-0.2.29-x86_64-linux-musl.tar.gz
-#+end_src
+一方で残り20件以上を移すためにスクリプト禁止を緩めて独自パッケージをレジストリへ載せ始めると、Home ManagerとNix overlayを独自の手続きで再実装することになります。
+なおactivationフックを避ける方向自体には [[https://discourse.nixos.org/t/nix-maid-systemd-native-dotfile-management/64619][nix-maid]] や [[https://github.com/feel-co/hjem][hjem]] といった既存ツールがあり、これらはNix式のまま書けるため独自パッケージの扱いで詰まりません。
 
-日常の環境更新は =vug plan= で取得経路と変更内容を確認し、 =vug switch= で適用します。
+** 障壁3: 1人保守の規模に対する供給網の固定費
 
-#+begin_src sh
-vug plan --file vug.star --lock vug.lock
-vug switch --file vug.star --lock vug.lock
-vug home status --profile home
-#+end_src
+例外パッケージを人手レビューなしで安全に自動マージする仕組み自体は動作しましたが、その安全性を支える固定費が1人運用の規模と見合いませんでした。
+Cloudflare Worker、Durable Object、GitHub App 2個、別ランナーでの =nix build --rebuild= 、Ed25519署名とR2配信という基盤を保守する対象は、実運用ではBraveの1パッケージだけです。
 
-=vug switch= はホーム環境の適用をSSHの子プロセスではなく独立したsystemdユーザーサービスとして実行するので、リモート作業中に接続が切れても適用が途中で止まりません。
-操作ジャーナルと世代ディレクトリから =vug home rollback= で前の世代へ戻せるほか、中断後の復旧も =vug home recover= で再開できます。
+しかもBraveの更新手数は =pkgs/brave/update.sh= を実行して2台で切り替える5手順よりむしろ増えました。
+現行経路ではバージョンファイルのPR作成、自動検査の完了待ち17分、 =vug.star= のバージョンとダイジェスト更新、2ホスト分のロック再生成とコミット、2台での切り替えという手順を踏みます。
 
-他ツールとの共存も前提にしており、Home Managerが所有するファイルや =.backup= が隣にある未管理ファイルは上書きしません。
-=tmux-server.service= も既定の保護対象で、依存関係をたどって影響する変更は計画時と適用直前の両方で止めます。
+さらにBraveのバージョンレコードが要求する =nixpkgs_rev= に =vug.star= 全体の =nixpkgs.rev= を合わせる必要があり、1つの例外パッケージが残り33個の通常パッケージのNixpkgs固定を縛る結合まで生じました。
+Lean 4で証明したコードも、 [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/main.rs#L362][バージョン比較]] は単体サブコマンドからしか呼ばれず、マージ判定の証明も自動マージ機構の専用部品にとどまっています。
 
-=/usr/lib= や固定ローダーを前提とするLinuxバイナリは =fhs_profile= を付けて =vug home run --command <ID>= で起動できます。
-実行時は =vug-bwrap= が新しいuser名前空間とPID名前空間を作り、ロック済みのライブラリだけを =/usr= に見せたうえで許可したリソースだけをバインドします。
+** それでも固有の価値として残ったもの
 
-NixOS本体と組み合わせて使いたい場合は、ビルド済みのNixOSシステムパスを =--os-candidate= で渡します。
+すべてが既存ツールの重複だったわけではありません。
+NixやHome Managerだけでは埋めにくい固有の価値として、実機運用の中で次の3点は明確に機能しました。
 
-#+begin_src sh
-vug switch --file vug.star --lock vug.lock \
-  --os-candidate /nix/store/...-nixos-system-host
-#+end_src
+1. 切替前の計画と保護対象ユニットの停止拒否: =nixos-rebuild dry-activate= は再起動されるユニットを表示するだけで止めないが、 =observe-os= と保護検査は =tmux-server.service= などの停止を切替前に拒否できる
+2. 切断耐性のある適用と操作ジャーナルによる復旧: 独立したsystemdユーザーサービスでの適用と =vug home recover= 、0.6秒の世代ロールバックはリモート作業中の事故を抑えられる
+3. 世代をまたぐ安定 =.desktop= パス: =~/.local/state/vug/current/bin/<app>= を経由することで、切り替え後もアプリランチャーが古いNixストアパスを参照し続けない
 
-渡したパスが =/run/current-system= と一致していればOSの観察も =sudo= も走らせずHomeだけを切り替えます。
-差分があるときだけ [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/docs/system.md][observe-os]] でユニット変更を検査し、保護対象に問題がなければOSを切り替えてからHomeへ進みます。
-
-=vug= 自身はNixOSのflake評価もOSビルドも持たず、外から渡されたビルド済みストアパスだけを受け取ります。
-OSをflakeで組んでもflakeなしの純Nixで組んでも、非NixOSでオプション自体を使わなくても、 =vug= 本体は同じ契約のまま動きます。
-
-** 3. 例外専用の2層レジストリとR2署名キャッシュ配信
-
-通常パッケージは =vug.star= の =nixpkgs.rev= から直接解決するため、公開レジストリの [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] には例外パッケージだけを置きます。
-対象はNixpkgsより速く追従したい =fast-lane= 、Nixpkgsに存在しない =missing= 、独自パッチを当てる =patch= 、公式配布バイナリを使う =upstream-binary= の4種です。
-
-レジストリは次の2層構造で権限と自動化の境界を分けています。
-
-- パッケージ定義とレシピ層: =packages/<先頭2文字>/<名前>/package.star= と =recipes/<名前>.nix= にライセンスと許可URLプレフィックスとNixレシピを置き、変更にはオーナー承認を必須にする
-- バージョンデータ層: =packages/<先頭2文字>/<名前>/versions/<バージョン>.star= にバージョンと =nixpkgs_rev= と配布URLとSHA-256だけを純粋Starlarkデータで書く
-
-たとえばBraveのバージョンレコードは次の9行だけです。
-
-#+begin_src python
-load("//lib/records.star", "version")
-
-RECORD = version(
-    version = "1.100.62",
-    nixpkgs_rev = "643809054d65fdd466a63e3155b8c498cb483c04",
-    url = "https://github.com/brave/brave-browser/releases/download/v1.100.62/brave-browser_1.100.62_amd64.deb",
-    sha256 = "e27933119cbdea1effe55b03177bb83909a414a9776144bd2dd4a2e8ca137155",
-)
-#+end_src
-
-リポジトリ全体の構文と参照制限は [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/docs/record.md][vug record check-tree]] で検証できます。
-この記事を書いた時点で =vug-packages= のルートで実行すると、Braveの1パッケージと2バージョンに対して次のJSONが返ります。
-
-#+begin_src json
-{
-  "Errors": [],
-  "Packages": 1,
-  "Versions": 2
-}
-#+end_src
-
-このレジストリへのプルリクエストを検証して自動マージとキャッシュ公開まで担うのが [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] です。
-Cloudflare WorkersがGitHub AppのWebhookを受け取り、Durable Objectで並列数を制御しながらGitHub Actionsの [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/docs/merge-checks.md][8段階の検査]] を起動します。
-
-1. Starlarkの形式検査と正規化評価
-2. 差分の範囲分類と実行権限モードの確認
-3. 配布元URLのオリジン照合
-4. HTTPS取得によるソースアーカイブのSHA-256照合
-5. 固定コミット上のパッチとのバイト一致確認
-6. Nixでの展開またはビルドとELFのABI検査および =--version= のスモーク実行
-7. ビルド時逆依存パッケージに対するオーバーレイ適用とderivation到達確認
-8. 別ランナーでの再ビルドと =nix build --rebuild= による再現性確認
-
-=package.star= と =recipes/<名前>.nix= が承認済みであれば、パッチなしの新しいバージョンファイルだけを追加するPRは8段階すべてを通った時点で人手レビューなしで自動マージされます。
-実際に [[https://github.com/conao3/vug-packages/pull/187][Brave 1.100.62を追加したPR]] も自動検査の完了後にGitHub Appによってマージされました。
-
-マージ後には検証済みの出力をEd25519鍵 =vug-cache-1= で署名して、 =nix-cache-info= や =.narinfo= 、 =.nar.zst= といった標準Nixバイナリキャッシュ形式のファイルをCloudflare R2へ公開します。
-クライアント端末は =cache.nixos.org= と同じNixキャッシュの仕組みで署名検証しながら取得できるため、例外パッケージでもローカルビルドを待たずに導入できます。
-
-非公開ソースや社内ツールは公開レジストリに入れず、同じディレクトリ構成の別リポジトリとアクセス制御付きのキャッシュへ分離できます。
-
-** 4. バージョン比較とマージ判定をLean 4で証明する
-
-バージョン文字列の比較とパッケージ名の規則とマージ可否の判定はLean 4で書き、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
-バージョン比較は数字部分を数値として扱うので、 =1.2.10= と =1.2.9= を比べると =1.2.10= の方が大きいと返します。
-
-#+begin_src sh
-$ vug version compare-versions --left 1.2.10 --right 1.2.9
-{
-  "Ordering": "Greater"
-}
-#+end_src
-
-バージョン比較ではどの2つの文字列に対しても [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/version.rs#L422][左右を入れ替えると結果が逆になること]] と [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/version.rs#L444][小さいという関係が推移的であること]] をLeanで証明しています。
-マージ判定でも [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/merge.rs#L93][自動マージされる条件]] を証明しており、 =make check= で証明と生成物の一致を毎回確認しています。
-
-この証明はLean上のモデル定義に対するものです。
-=leanfran= が生成したRustコードの実行時の挙動や外部コマンドの動作は証明の対象外です。
-
-** 5. nixos-configurationの段階的な移行
-
-私自身の環境を管理する [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]] でも、Linuxマシン2台のHome Manager環境を =vug= へ段階的に移行しています。
-この記事を書いた時点で [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][移行台帳]] にある38モジュールのうち6モジュールと34パッケージを =vug= 管理へ移し、残り32モジュールはHome Managerに残して共存させています。
-
-移行済みの対象は =zellij= や =worktrunk= 、 =fcitx5= の設定群とXDGの既定アプリ設定で、パッケージはNixpkgsの33個に加えてBraveもR2から署名付きで取得しています。
-各ホストの署名付きロックに入る596件のストアパスは、594件が =cache.nixos.org= から、Braveの1件がCloudflare R2の =vug-cache-1= から取得され、残る1件がローカルビルドの =vug= ランタイムです。
-
-=vug= で配置する39個の静的設定ファイルは =vug/files/= 配下にホームディレクトリと同じ相対パスでまとめ、 [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug.star][vug.star]] から参照しています。
-macOS環境は引き続きHome Managerで管理しつつ同じ =vug/files/= を参照する形にしたので、OSごとの設定重複を持たずに移行を進められます。
-
-普段の運用では [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/Makefile][Makefile]] の2つの入口を使い分けており、パッケージや =vug/files/= だけを更新するときは =make vug-switch= でflake評価も =sudo= もせずに反映します。
-OS設定まで揃えたいときは =make switch= を実行して、ビルドしたNixOS世代を =vug switch --os-candidate= へ渡しています。
-
-シェル初期化やホスト固有のユーザーサービスなど残りのモジュールも、Home Managerとの所有境界を守りながら順次 =vug= 側へ移していく予定です。
-
-** あえてやらないことと現在の制約
-
-=vug= はOS本体のパッケージ構築やflake評価を行いません。
-NixOSの世代切り替えは外から =--os-candidate= で渡されたビルド済みパスだけを扱う任意機能にとどめています。
-
-現行のvug 0.2.29は =x86_64-linux= を対象にしており、適用とリカバリにはsystemdのユーザーマネージャーと ~Linger=yes~ が必要です。
-コマンド単位のFHSは64ビット環境を想定しており、Steamのような32ビットFHSは対象外です。
+ただこれらを得るために4リポジトリとHome Managerの二重管理を背負う必要はありません。
+最も実益が大きい保護ユニットの停止拒否は、NixOS切り替えの前段ガードとして薄く切り出すだけで二重管理なしに得られます。
 
 ** おわりに
 
-=vug= はNixpkgsと公式キャッシュを活かして通常パッケージを直接解決しつつ、例外パッケージを2層レジストリからR2へ署名配信し、保護検査つきの =vug switch= で切り替えることで日常運用の負担を減らします。
-宣言スキーマやロック運用、キャッシュ設定、OS観察の詳細は [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb/docs][rust-vugのdocs]] と [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/docs/cache.md][キャッシュ仕様]] にまとめています。
+=vug= を16日間かけて実機2台で動くところまで作り切ったことで、Nixのエコシステムに乗る設計の限界と本当に必要な安全装置の境界を一次データで切り分けられました。
+パッケージ管理とHome設定の二重管理は避けつつ、ここで得られた保護ユニット検査の仕組みだけを日常のNixOS運用へ残すのが現実的な着地点だと考えています。
 
 
 * コードを1行も書かずローカルとWeb版のGemini 4 Neonを連携させてzstd-rsを高速化した話
