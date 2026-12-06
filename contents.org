@@ -37889,10 +37889,9 @@ For type conversions, thread handles, and all 17 walkthrough steps, see the [[ht
 * Nixの上に独自の環境マネージャvugを16日間作って見えた3つの壁
 :properties:
 :export_file_name: generated/contents/blog/2026/1c4c27
-:export_date: 2026-12-04 20:31
-:export_updated: 2026-12-06 09:42
+:export_date: 2026-12-06 09:55
+:export_updated: 2026-12-06 09:55
 :export_tags: rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran
-:export_draft: t
 :end:
 NixやHome Managerを毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。
 そこでNixpkgsと公式キャッシュは活かしつつ、Home Managerと例外パッケージの更新を置き換える道具として =vug= をRustで作りました。
@@ -38008,6 +38007,129 @@ NixやHome Managerだけでは足りない部分として、次の3点は実機�
 
 =vug= を16日間かけて実機2台で動かしたことで、Nixpkgsと公式キャッシュに乗る設計の限界と、本当に要る安全装置を手元の計測で切り分けられました。
 パッケージやHomeの二重管理はやめて、ここで得られた保護ユニット検査の仕組みだけを日常のNixOS運用へ残すのが現実的な着地点だと思っています。
+
+
+* Three Walls I Hit Building vug, a Custom Environment Manager on Nix, in 16 Days
+:properties:
+:export_file_name: generated/contents/blog/2026/126d56
+:export_date: 2026-12-06 09:55
+:export_updated: 2026-12-06 09:55
+:export_lang: en
+:export_original: /blog/2026/1c4c27
+:export_tags: rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran
+:end:
+I listed the pain points from my day-to-day Nix and Home Manager setup and ended up with 101 issues.
+To tackle them, I built =vug= in Rust to replace Home Manager and exception package updates while keeping Nixpkgs and the official binary cache.
+
+Over 16 days, I pushed 1,620 commits across 3 repositories, wrote around 18,800 lines of Rust, and deployed it on my 2 NixOS machines.
+Once I ran and measured it, the current =vug= gave too little differentiation over Nix and Home Manager.
+
+The implementation worked on real hardware.
+Building it exposed 3 walls that appear as soon as you build on top of Nixpkgs and the official cache.
+
+The source lives in [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]], [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]], and [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]], with my host setup in [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]].
+
+[[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
+
+[[github:conao3/vug-packages::Nix][Package records for vug]]
+
+** What I Built and How Far It Ran
+
+=vug= leaves the base OS intact and switches a Linux user environment from a Starlark file, =vug.star=, paired with a signed lockfile.
+
+Regular packages come straight from =cache.nixos.org=.
+Exception packages that can't wait for Nixpkgs live in a separate registry and ship through a signed Cloudflare R2 binary cache.
+
+[[./resources/public/img/126d56-architecture.svg]]
+
+The 3 repositories split the work like this:
+
+- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: The CLI that builds signed locks from =vug.star= and switches user environments. I proved version comparison and merge decisions in Lean 4 and generated the Rust with [[https://github.com/conao3/lean-leanfran][leanfran]].
+- [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]]: The exception package registry. Under recipes that require owner approval, contributors add version files containing a URL and a SHA-256 hash.
+- [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]]: The gate that runs an 8-stage check on PRs, merges them without human review, signs the closures with Ed25519, and publishes them to Cloudflare R2.
+
+The whole pipeline ran end to end on my machines.
+[[https://github.com/conao3/vug-packages/pull/187][The Brave 1.100.62 PR]] merged with no manual review, and a second NixOS host verified the R2 signature and launched the binary.
+
+On my own hosts, I moved 6 modules, 34 packages, and 39 config files out of the [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][38-module migration inventory]] into =vug=.
+=make switch= calls =vug switch --os-candidate= and skips sudo when the NixOS generation has no diff.
+
+** Wall 1: Riding Nixpkgs and the Official Cache Keeps Nix's Pain Points
+
+Nixpkgs and =cache.nixos.org= supply the real convenience of pulling prebuilt closures in seconds.
+Building a replacement package ecosystem from scratch isn't feasible for 1 person, so I kept Nixpkgs and the official cache underneath =vug=.
+
+Keeping Nix underneath leaves package definitions, the store, and builds in Nix.
+Out of my 101 tracked issues, production =vug= addressed about 10.
+
+It didn't touch the 59 issues that hurt most: slow dev shell evaluation, flake lock chains, and per-language fixed-output hashes.
+
+I compared the implementation side by side and found that features I expected to set =vug= apart overlapped with built-in Nix and NixOS options.
+
+| Original Goal | What =vug= Does vs. Built-In Nix |
+|---|---|
+| Block unintended local builds | =vug= passes =max-jobs 0= and =fallback false= to its [[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/environment_host.rs#L459][internal nix-store call]], which [[https://nix.dev/manual/nix/stable/command-ref/conf-file.html][nix.conf]] supports on its own |
+| Serve exception packages from R2 | Nix supports [[https://nix.dev/manual/nix/stable/store/types/s3-binary-cache-store][S3-compatible binary caches]] out of the box |
+| Switch the OS with =--os-candidate= | =nixos-rebuild= has =--store-path=, and Home Manager as a NixOS module switches both in 1 command |
+| Remove heavy Nix evaluation on client hosts | Evaluation moved into =vug record lock=, which runs on the same machines I use for locking |
+
+Switch speed also fell short.
+With all 596 locked store paths on disk, =vug switch= still took about 33 seconds.
+
+In the operation log, the generation switch took under 1 second and rollback took 0.6 seconds.
+The other 33 seconds went into a loop querying the Nix daemon for each of those 596 paths, slower than the 26.5 seconds it takes the same machine to evaluate the full NixOS config with no eval cache.
+
+** Wall 2: Strict Safety Rules Block Everyday Configuration
+
+I added hard limits to =vug= to prevent broken switches.
+Starlark returns pure data, activation hooks and shell scripts are banned, and custom builds must go through approved recipes.
+
+Looking at the 32 modules still in Home Manager, most configs I edit often hit those limits.
+
+| Remaining 32 Modules | Count | Why Migration Stalls |
+|---|---|---|
+| =programs.*= config generation | 10 | =zsh=, =git=, and similar modules require rewriting shell init by hand as static files |
+| Custom packages or flake inputs | 11 | =claude=, =t3code=, and similar tools need registry recipes plus activation merging |
+| Shell scripts or =xfconf= | 7 | =xfce=, =onepassword=, and similar configs violate the no-script rule |
+| Plugin-composed packages | 2 | =emacs= and =neovim= compose packages through Nix evaluation and need custom recipes |
+| Other | 2 | Custom user units and =xfconf= edge cases |
+
+Holding those safety rules leaves =vug= with static dotfiles and stock CLI tools.
+The other 32 modules and macOS stay in Home Manager, so maintaining 2 tools side by side drags on.
+
+If OS and Home drift to different Nixpkgs revisions, my measurements showed 505 of 596 store paths (2.55 GiB) stored twice instead of shared.
+
+Relaxing the rules to move the remaining 20+ modules would rebuild Home Manager and Nix overlays from scratch.
+For pure dotfile management without activation hooks, [[https://discourse.nixos.org/t/nix-maid-systemd-native-dotfile-management/64619][nix-maid]] and [[https://github.com/feel-co/hjem][hjem]] already run on Nix expressions, so custom packages don't stall migration.
+
+** Wall 3: Automated Package Delivery Is Too Heavy for 1 Person
+
+Zero-review auto-merge worked as designed.
+In practice, maintaining a Cloudflare Worker, a Durable Object, 2 GitHub Apps, separate rebuild runners, Ed25519 signing, and R2 publishing exists for 1 package: Brave.
+
+Updating Brave also takes more steps than running =pkgs/brave/update.sh= across 2 hosts (5 steps before).
+Now each update needs a PR, a 17-minute automated gate wait, a =vug.star= edit, lock regeneration and commits for 2 hosts, and switches on both machines.
+
+Brave's version record also pins =nixpkgs_rev= for the whole =vug.star=, so 1 exception package locks the Nixpkgs revision of 33 other packages.
+
+The Lean 4 proofs sit outside the switch path as well.
+[[https://github.com/conao3/rust-vug/blob/e2e7048ab2eabe54682b924385bc5218246941cb/src/main.rs#L362][Version comparison]] runs from a standalone subcommand, and the merge proof serves the auto-merge gate alone.
+
+** What Paid Off Anyway
+
+Three pieces proved useful on my NixOS machines where stock Nix and Home Manager leave gaps:
+
+- Protected unit guard before switching: =nixos-rebuild dry-activate= lists restarted units without stopping the switch, whereas =observe-os= blocks changes that would stop services like =tmux-server.service=.
+- Disconnect-safe switches and operation-log recovery: Running switches inside a dedicated systemd user service survives dropped SSH sessions and rolls back to the prior generation in 0.6 seconds.
+- Generation-stable =.desktop= paths: Routing launchers through =~/.local/state/vug/current/bin/<app>= keeps desktop entries from pointing at stale Nix store paths.
+
+None of those 3 requires 4 repositories or running Home Manager in parallel.
+I can extract the protected-unit check as a thin pre-switch guard for NixOS.
+
+** Closing Thoughts
+
+Running =vug= on 2 NixOS machines for 16 days separated the limits of building on Nixpkgs from the safety checks I want in practice.
+Dropping dual package and Home management and keeping the protected-unit guard for routine NixOS switches is the practical landing spot.
 
 
 * コードを1行も書かずローカルとWeb版のGemini 4 Neonを連携させてzstd-rsを高速化した話
