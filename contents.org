@@ -38891,85 +38891,87 @@ For option definitions and the full change list, see [[https://github.com/emacs-
 :properties:
 :export_file_name: generated/contents/blog/2026/bc0993
 :export_date: 2026-12-05 16:27
-:export_updated: 2026-12-06 00:15
+:export_updated: 2026-12-06 00:30
 :export_tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
 :end:
-複数のAIエージェントに作業を任せていると、pushのあとに =gh run watch= でGitHub Actionsの完了を待つ場面が重なります。
-この =gh run watch= は [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][実装]] にあるとおり既定の3秒ごとにrun本体とjobsの2回APIを呼ぶため、1エージェントだけで1時間に2,400回を消費します。
+複数のAIエージェントに作業を任せていると、pushのあとに =gh run watch= でGitHub Actionsの終わりを待つ場面が重なります。
+=gh run watch= は [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][実装]] のとおり既定の3秒ごとに2回APIを呼ぶので、1台だけでも1時間に2,400回を使います。
 
-3台同時に待つと7,200回になってサインイン済みユーザーの [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][REST API上限である1時間5,000回]] を超えてしまうので、GitHub Appの =workflow_run= webhookを公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] で受け、薄いCLIからWebSocketで完了を待つ =gh= CLI拡張のgh-lookoutを作りました。
-ローカルに常駐デーモンや公開エンドポイントを用意する必要はなく、App未導入の他者OSSリポジトリでも同じ =gh lookout wait= コマンドのままサーバー側の共有ポーリングへ自動で切り替わります。
+3台同時に待つと7,200回になり、サインイン済みユーザーの [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][REST API上限である1時間5,000回]] を超えてしまいます。
+そこで、GitHubのwebhookを公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] で受けてCLIへ知らせる =gh= 拡張のgh-lookoutを作りました。
+
+手元にデーモンを常駐させずに使えて、待機中のAPI呼び出しはゼロになります。
+GitHub Appを入れられない他者OSSリポジトリでも、同じ =gh lookout wait= のまま待てます。
 
 リポジトリは [[https://github.com/conao3/gh-lookout][conao3/gh-lookout]] で、ライセンスは [[https://github.com/conao3/gh-lookout/blob/v0.2.0/LICENSE][Apache-2.0]] です。
-この記事では [[https://github.com/conao3/gh-lookout/releases/tag/v0.2.0][v0.2.0]] を対象に、Cloudflare WorkersとDurable Objectsで動く [[https://lookout.conao3.com/][lookout.conao3.com]] 、他者OSSリポジトリ向けの共有ポーリング、Lean 4で検証してTypeScriptへ変換した判定モデルを紹介します。
+この記事では [[https://github.com/conao3/gh-lookout/releases/tag/v0.2.0][v0.2.0]] を使って、使い方と全体の仕組みを紹介します。
 
 [[github:conao3/gh-lookout::Rust][Wait for GitHub Actions from the command line]]
 
-** 全体の仕組み
+** API呼び出しをゼロにする
 
 3台のエージェントが1時間CIを待ったときのREST API呼び出し回数を比べると、 =gh run watch= の7,200回に対して =gh lookout wait= は0回です。
-下のグラフは [[https://lookout.conao3.com/][lookout.conao3.com]] のトップページに載せている比較です。
+下のグラフは [[https://lookout.conao3.com/][lookout.conao3.com]] のトップページに載せています。
 
 [[./resources/public/img/bc0993-relay-chart.png]]
 
-gh-lookoutはGitHub、公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] 、手元で実行する =gh lookout= CLIの3要素だけで構成しています。
-ローカルにデーモンを常駐させたりTailscale Funnelなどでポートを公開したりする必要はありません。
+gh-lookoutはGitHubと公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] と手元の =gh lookout= CLIの3つだけで動きます。
 
 [[./resources/public/img/bc0993-architecture.svg]]
 
-公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] はCloudflare Workers上で動き、GitHubのowner単位の =Owner= Durable Objectとアカウント単位の =User= Durable Objectに状態を分けています。
-
-公開GitHub Appの [[https://github.com/apps/gh-lookout][gh-lookout]] が入っているリポジトリでは、GitHubから =POST /github= へ届く =workflow_run= webhookをHMAC-SHA256で検証し、配信IDで重複を除いてから14日ぶんの実行履歴を =Owner= Durable Objectへ保存します。
-pull requestを前提にせずcommitのSHA単位で追跡するので、 =master= へ直接pushする開発でも同じように待てます。
-
-CLIからの待機は =GET /ws/wait= へのWebSocket接続で受けてDurable ObjectsのWebSocket Hibernation APIで休止させるため、待機中はDurable Objectsの実行時間課金が発生せず、CLIが30秒ごとに送る =ping= にもWorkerを起こさずに =pong= を自動応答します。
-次の =workflow_run= webhookか完了後の猶予タイマーで =Owner= Durable Objectが起きると、Lean 4の判定モデルでcommitの状態を評価して決着した瞬間に結果を返し、接続を閉じます。
-
-privateリポジトリの情報を返す前には =User= Durable Objectが利用者のGitHub OAuthトークンで読み取り権限を確認しており、閲覧権限のないアカウントからは参照できません。
-
-** インストールと使い方
+** 使い方
 
 gh-lookoutは =gh= CLIの拡張として入れられます。
-Nixを使う環境なら =nix run github:conao3/gh-lookout -- --help= でも動かせます。
+Nixの環境なら =nix run github:conao3/gh-lookout -- --help= でも動きます。
 
 #+begin_src sh
 gh extension install conao3/gh-lookout
 gh lookout login
 #+end_src
 
-=gh lookout login= はデバイスコード認証でサインインします。
-ターミナルに表示されたURLとコードをブラウザで開いて承認するだけで完了するので、ローカルポートを開けられないSSH先のリモートマシンやコンテナ上でもそのまま認証できます。
+=gh lookout login= を実行するとURLと確認コードが出るので、ブラウザで開いて承認します。
+ローカルポートを開かずに認証できるので、SSH先のリモートマシンやコンテナでもそのまま使えます。
 
-認証で取得した端末ごとのCLIトークンは =~/.config/gh-lookout/config.toml= へ権限 =0600= で保存し、1アカウントにつき最大20台まで独立して管理できます。
-アカウント画面の [[https://lookout.conao3.com/account][lookout.conao3.com/account]] で手動発行したトークンを =gh lookout login --with-token= で標準入力から渡したり、環境変数 =GH_LOOKOUT_TOKEN= で上書きしたりもできます。
-
-自分のリポジトリやOrganizationでゼロAPIのwebhook待機やprivateリポジトリ監視を使うときは、公開GitHub Appの [[https://github.com/apps/gh-lookout/installations/new][gh-lookout]] を対象アカウントへ入れておきます。
-あとはどのマシンからでもcommitのSHAを渡すだけで完了を待てます。
+自分のリポジトリやOrganizationで使うときは、公開GitHub Appの [[https://github.com/apps/gh-lookout/installations/new][gh-lookout]] を対象アカウントへ入れておきます。
+あとはcommitのSHAを渡して待つだけです。
 
 #+begin_src sh
 gh lookout wait conao3/gh-lookout 5f15b63
 #+end_src
 
-実際に実行するとcommitにひもづくworkflowごとの結果とURLが出力されます。
+終わるとworkflowごとの結果とURLが出ます。
 
 #+begin_example
 conao3/gh-lookout 5f15b63 success
   CI success https://github.com/conao3/gh-lookout/actions/runs/47608418024
 #+end_example
 
-すべてのworkflowが通れば0、失敗があれば1、CIが無ければ3の終了コードで終わり、出力を機械処理したいときは =--json= を付けます。
-監視しているownerや特定リポジトリの直近commitを一覧したいときは =gh lookout status= を使います。
+すべてのworkflowが通れば終了コード0、失敗があれば1、CIが無ければ3で終わります。
+出力をスクリプトで扱いたいときは =--json= を付けます。
+
+直近のcommitを一覧したいときは =gh lookout status= を使います。
 
 #+begin_src sh
 gh lookout status conao3/gh-lookout
 #+end_src
 
-待機中にネットワークの一時断やエッジの再デプロイでWebSocketが切れても、CLIが元の開始時刻と残りタイムアウトを引き継いで自動再接続します。
+** 仕組み
 
-** 他者OSSリポジトリでの共有ポーリングと承認待ち
+公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] はCloudflare WorkersとDurable Objectsで動かしています。
+公開GitHub Appの [[https://github.com/apps/gh-lookout][gh-lookout]] が入っているリポジトリでは、GitHubから届く =workflow_run= webhookを受けて実行結果を保存します。
 
-自分のアカウントやOrganizationにはGitHub Appを入れられますが、貢献先の他者OSSリポジトリには入れられません。
-gh-lookoutは対象リポジトリにGitHub Appが入っているかを =Owner= Durable Objectでキャッシュして判定し、App未導入の公開リポジトリではサーバー側で自動的にポーリングへ切り替えます。
+pull requestではなくcommitのSHA単位で追っているので、 =master= へ直接pushする開発でも同じように待てます。
+
+CLIが =gh lookout wait= を呼ぶとWebSocketでつながり、Durable ObjectsのWebSocket Hibernation APIで休止します。
+休止中は実行時間の課金が発生せず、次のwebhookが届いた瞬間に起きて結果を返します。
+
+ネットワークの一時断などで接続が切れても、CLIが残り時間を引き継いで自動でつなぎ直します。
+privateリポジトリの結果を返す前には利用者のGitHub OAuthトークンで読み取り権限を確認しているので、権限のないアカウントからは見られません。
+
+** 他者OSSリポジトリでの待ち方
+
+自分のアカウントにはGitHub Appを入れられますが、貢献先の他者OSSリポジトリには入れられません。
+gh-lookoutは対象リポジトリにAppが入っているかを自動で判定し、入っていない公開リポジトリではサーバー側のポーリングへ切り替えます。
 
 #+begin_src sh
 gh lookout wait clojure-lsp/clojure-lsp 2ecf241
@@ -38980,21 +38982,26 @@ clojure-lsp/clojure-lsp 2ecf241 success
   CI success https://github.com/clojure-lsp/clojure-lsp/actions/runs/47556737140
 #+end_example
 
-このポーリングはサービスの共通枠を圧迫せずレート制限の消費を抑える仕組みになっています。
+サーバー側のポーリングではレート制限の消費を抑えます。
 
-- API呼び出しには待機を依頼した利用者本人のGitHub App OAuthユーザートークンを使います。公開リポジトリだけを参照でき、App未導入のprivateリポジトリにはアクセスできません。
-- 同じリポジトリとSHAへ複数のエージェントが同時待機しても、 =Owner= Durable Object内のポーリング状態は1本だけにまとめます。
-- レスポンスの =ETag= を保持して =If-None-Match= を送り、変化がない間は =304 Not Modified= でレート制限を消費しません。
-- 取得間隔はDurable Objectアラームで15秒から30秒、60秒と段階的に広げ、待機中のWebSocketが0本になった瞬間にポーリングを即座に止めます。
-- 7文字などの短縮SHAが渡された場合は =GET /repos/{repo}/commits/{sha}= で完全な40文字SHAを1回だけ解決し、runが0件のときは有効なworkflow定義の有無を確認して無ければ即座に終了コード3を返します。
+- 同じcommitへ複数台が同時に待っていても、サーバー側のポーリングは1本にまとめます。
+- レスポンスの =ETag= を使って =304 Not Modified= を活かし、変化がない間の消費を抑えます。
+- 間隔を15秒、30秒、60秒と広げ、待っているCLIがいなくなった瞬間に止めます。
 
-外部フォークからのpull requestではメンテナの承認待ちでworkflowが =action_required= のまま止まることがありますが、gh-lookoutは =status= か =conclusion= が =action_required= のrunを検知するとタイムアウトまで待たず終了コード5で即座に返します。
-メンテナが承認したあとに再度 =gh lookout wait= を実行すれば、 =action_required= 状態のキャッシュを無視して最新状態を取り直し、通常の完了待ちへ移ります。
+APIの呼び出しには待機を依頼した利用者本人のGitHub OAuthトークンを使うので、公開リポジトリだけを参照できます。
+Appが入っていないprivateリポジトリにはアクセスできません。
 
-** Lean 4による判定ロジックと定理監査
+外部フォークからのpull requestでは、メンテナの承認待ちでworkflowが =action_required= のまま止まることがあります。
+gh-lookoutはこれを見つけるとタイムアウトまで待たず終了コード5で返します。
 
-複数のworkflowが並行して走るcommitの完了判定は古い試行を除き実行中と承認待ちの優先順位を決めたうえで後続の起動を30秒待つ条件が重なるので抜け漏れが起きやすくなります。
-そこで判定の中核となる3つの関数をLean 4のプロジェクト [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] で書き、私が作った [[/blog/2026/23d62c][leanfran]] のTypeScriptバックエンドでCloudflare Worker用のTypeScriptモジュールへ変換して組み込んでいます。
+メンテナが承認したあとに再度 =gh lookout wait= を実行すれば、最新状態を取り直して通常の待ちへ戻ります。
+
+** Lean 4で書いた完了判定
+
+複数のworkflowが並行して走るcommitの完了判定には、いくつかの条件が重なります。
+古い再実行分を除き、実行中と承認待ちを見分け、1つ終わった直後に後続が立ち上がるのを30秒待つ必要があるからです。
+
+そこで中核となる3つの関数を [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] にLean 4で書き、私が作った [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してCloudflare Workerへ入れました。
 
 - =latest= は同じrun IDの中から最新の試行だけを残します。
 - =verdict= は最新の試行一覧と経過時間から、待機継続、成功、失敗、承認待ち、CIなしのどれかを決めます。
@@ -39014,109 +39021,111 @@ def verdict (runs : List Run) (now waitStart lastEvent settle noCiAfter : Nat) :
   else .failed
 #+end_src
 
-3つの関数それぞれについて仕様を表す定理をLean 4で証明し、定理が壊れた実装を通さないかを [[/blog/2026/51d6b7][leanassay]] の変異テストで監査しています。
-=v0.2.0= では3つの関数に対して生成された36件の変異のうち等価な5件を除く31件すべてを定理が検出し、穴は0件でした。
+3つの関数それぞれに仕様の定理を証明し、壊れた実装を通さないかを [[/blog/2026/51d6b7][leanassay]] の変異テストで監査しています。
+=v0.2.0= では生成された36件の変異のうち、等価な5件を除く31件すべてを定理が検出し、穴は0件でした。
 
-ただしLean 4で証明しているのは、集まったrunの一覧から完了判定を計算する判定ロジックまでです。
-Durable Objectsへの永続化、WebSocket Hibernationとアラーム制御、GitHub APIとの通信と権限確認、Rust CLIの自動再接続はTypeScriptとRustで実装し、Workerの単体テストとCLIの結合テストで確かめています。
+Lean 4で証明しているのは、集まったrunから完了判定を計算する部分までです。
+Durable Objectsへの保存やWebSocketの制御、GitHub APIとの通信、CLIの再接続はTypeScriptとRustで書き、単体テストと結合テストで確かめています。
 
-** 料金と制約
+** 料金と対象
 
-公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] は1つのGitHubアカウントにつき週500件の完了runまで無料で遅延なく結果を受け取れます。
-カウント対象は実際に待機して受け取った完了runだけで、同じrun試行への再待機は重複カウントされません。
+公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] は1アカウントにつき週500件の完了runまで無料で遅延なく使えます。
+実際に待って受け取った完了runだけを数え、同じ試行を何度待ち直しても重複しません。
 
-週500件を超えた分は月曜00:00 UTCのリセットまで10分遅延しますが、GitHub Sponsorsのスポンサーには遅延がありません。
+週500件を超えた分は月曜00:00 UTCのリセットまで10分遅れて届きますが、GitHub Sponsorsのスポンサーには遅延がありません。
 
-gh-lookoutはGitHub Actionsの =workflow_run= を対象にしているため、CircleCIやBuildkiteのような外部CIだけが動いているリポジトリでは有効なworkflowが見つからずCIなしと判定されます。
-またprivateリポジトリを監視するには [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]] のインストールが必要です。
+gh-lookoutはGitHub Actionsの =workflow_run= を対象にしているので、CircleCIやBuildkiteだけを使うリポジトリではCIなしと判定されます。
+privateリポジトリで使うには [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]] のインストールが必要です。
 
-コマンドオプションや開発手順は [[https://github.com/conao3/gh-lookout][README]] にまとめています。
+コマンドの細かいオプションやアカウント管理は [[https://github.com/conao3/gh-lookout][README]] と [[https://lookout.conao3.com/account][アカウント画面]] にまとめています。
 
 * I Built gh-lookout to Wait for GitHub Actions CI Without Hitting API Limits
 :properties:
 :export_file_name: generated/contents/blog/2026/abbc02
 :export_date: 2026-12-06 00:15
-:export_updated: 2026-12-06 00:15
+:export_updated: 2026-12-06 00:30
 :export_lang: en
 :export_original: /blog/2026/bc0993
 :export_tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
 :end:
 Multiple AI agents working in parallel stack up =gh run watch= calls after each push.
-As shown in its [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][source]], =gh run watch= makes two REST API requests (one for the run and one for its jobs) at 3-second intervals by default, consuming 2,400 requests per hour for a single agent.
+As shown in its [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][source]], =gh run watch= makes two API requests at 3-second intervals by default, consuming 2,400 requests per hour per agent.
 
 Three agents waiting at once reach 7,200 requests per hour, passing the [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][5,000-request hourly REST API limit]] for signed-in users.
-I built gh-lookout, a =gh= CLI extension that receives GitHub App =workflow_run= webhooks on the public service [[https://lookout.conao3.com/][lookout.conao3.com]] and wakes a thin CLI over WebSocket.
-You do not need a local daemon or a public port on your machine, and the same =gh lookout wait= command switches to shared server-side polling for external open-source repositories without the App installed.
+I built gh-lookout, a =gh= extension that receives GitHub webhooks on the public service [[https://lookout.conao3.com/][lookout.conao3.com]] and notifies your CLI.
+
+You run no local daemon and make zero API requests while waiting.
+Even on external open-source repositories where you cannot install the GitHub App, the same =gh lookout wait= command works.
 
 The source lives at [[https://github.com/conao3/gh-lookout][conao3/gh-lookout]] under the [[https://github.com/conao3/gh-lookout/blob/v0.2.0/LICENSE][Apache-2.0]] license.
-This post covers [[https://github.com/conao3/gh-lookout/releases/tag/v0.2.0][v0.2.0]], detailing [[https://lookout.conao3.com/][lookout.conao3.com]] on Cloudflare Workers and Durable Objects, shared polling for external open-source repositories, and the commit verdict model verified in Lean 4 and compiled to TypeScript.
+This post walks through usage and architecture based on [[https://github.com/conao3/gh-lookout/releases/tag/v0.2.0][v0.2.0]].
 
 [[github:conao3/gh-lookout::Rust][Wait for GitHub Actions from the command line]]
 
-** How It Works
+** Zero API Requests While Waiting
 
-Three agents waiting for CI for one hour make 7,200 REST API requests with =gh run watch= versus 0 requests with =gh lookout wait=.
-The chart below comes from the [[https://lookout.conao3.com/][lookout.conao3.com]] landing page.
+Three agents waiting for CI for one hour make 7,200 REST API requests with =gh run watch= versus 0 with =gh lookout wait=.
+The chart below comes from the [[https://lookout.conao3.com/][lookout.conao3.com]] home page.
 
 [[./resources/public/img/bc0993-relay-chart.png]]
 
-gh-lookout has three parts: GitHub, the hosted service [[https://lookout.conao3.com/][lookout.conao3.com]], and the local =gh lookout= CLI.
-You skip running a background daemon and exposing ports through Tailscale Funnel.
+gh-lookout runs on three parts: GitHub, the hosted service [[https://lookout.conao3.com/][lookout.conao3.com]], and the local =gh lookout= CLI.
 
 [[./resources/public/img/abbc02-architecture.svg]]
 
-The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] runs on Cloudflare Workers and splits state between per-owner =Owner= Durable Objects and per-account =User= Durable Objects.
+** Usage
 
-For repositories with the public [[https://github.com/apps/gh-lookout][gh-lookout]] GitHub App installed, =POST /github= verifies each =workflow_run= webhook with HMAC-SHA256, deduplicates deliveries by delivery ID, and stores 14 days of run history in the =Owner= Durable Object.
-Because Lookout tracks runs by commit SHA rather than pull requests, direct pushes to =master= work the same way.
-
-Wait connections arrive at =GET /ws/wait= and sleep through the Durable Objects WebSocket Hibernation API, incurring zero duration charges while idle and answering 30-second CLI =ping= frames with =pong= without waking the Worker.
-Once the next =workflow_run= webhook or post-completion settle timer wakes the =Owner= Durable Object, the Lean 4 verdict model evaluates the commit, sends the result, and closes the socket.
-
-Before returning data for a private repository, the =User= Durable Object verifies read access with your GitHub OAuth token so accounts without read permission receive nothing.
-
-** Installation and Usage
-
-Install gh-lookout as a =gh= CLI extension, or run =nix run github:conao3/gh-lookout -- --help= on Nix.
+Install gh-lookout as a =gh= CLI extension.
+On Nix, you can also run =nix run github:conao3/gh-lookout -- --help=.
 
 #+begin_src sh
 gh extension install conao3/gh-lookout
 gh lookout login
 #+end_src
 
-=gh lookout login= uses device-code authentication.
-Open the URL and code printed in your terminal and approve the request in your browser; this works over SSH sessions and inside containers without opening local ports.
+Running =gh lookout login= prints a URL and verification code for you to approve in your browser.
+Because authentication opens no local port, it works over SSH sessions and inside containers.
 
-The CLI saves each machine's token to =~/.config/gh-lookout/config.toml= with mode =0600=, and one account holds up to 20 separate tokens.
-You can also mint a token on [[https://lookout.conao3.com/account][lookout.conao3.com/account]] and pipe it into =gh lookout login --with-token=, or override it through =GH_LOOKOUT_TOKEN=.
-
-Install the public [[https://github.com/apps/gh-lookout/installations/new][gh-lookout]] GitHub App on your account or organization for zero-API webhook waits and private repositories.
-After that, pass a repository and commit SHA from any machine.
+For your own repositories or organizations, install the public [[https://github.com/apps/gh-lookout/installations/new][gh-lookout]] GitHub App on that account.
+After that, pass a repository and commit SHA to wait.
 
 #+begin_src sh
 gh lookout wait conao3/gh-lookout 5f15b63
 #+end_src
 
-The command prints each workflow's conclusion and URL for that commit.
+Once CI finishes, the command prints each workflow's conclusion and URL.
 
 #+begin_example
 conao3/gh-lookout 5f15b63 success
   CI success https://github.com/conao3/gh-lookout/actions/runs/47608418024
 #+end_example
 
-The command exits with 0 if all workflows pass, 1 on failure, and 3 when the commit has no CI; pass =--json= for structured output.
-Run =gh lookout status= to list recent commits across watched owners or one repository.
+The command exits with 0 if all workflows pass, 1 on failure, and 3 when the commit has no CI.
+Pass =--json= if a script needs structured output.
+
+Run =gh lookout status= to list recent commits.
 
 #+begin_src sh
 gh lookout status conao3/gh-lookout
 #+end_src
 
-If a network blip or edge deploy drops the WebSocket mid-wait, the CLI reconnects with the original start time and remaining timeout.
+** How It Works
 
-** Shared Polling and Approval Waits for External OSS Repositories
+The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] runs on Cloudflare Workers and Durable Objects.
+For repositories with the public [[https://github.com/apps/gh-lookout][gh-lookout]] GitHub App installed, Lookout receives =workflow_run= webhooks from GitHub and saves the run state.
 
-You can install the GitHub App on your own account or organization, not on third-party open-source repositories where you contribute.
-The =Owner= Durable Object caches installation status per repository and switches public repositories without the App to server-side polling.
+Lookout tracks commits by SHA instead of pull requests, so direct pushes to =master= work the same way.
+
+Running =gh lookout wait= opens a WebSocket connection that sleeps through the Durable Objects WebSocket Hibernation API.
+Idle connections incur zero duration charges and wake the moment the next webhook arrives.
+
+If a network blip drops the socket, the CLI reconnects with the remaining timeout.
+Before returning results for a private repository, Lookout verifies read access with your GitHub OAuth token so unauthorized accounts see nothing.
+
+** External OSS Repositories
+
+You can install the GitHub App on your own account, not on third-party open-source repositories where you contribute.
+gh-lookout detects whether the App is installed on the target repository and switches uninstalled public repositories to server-side polling.
 
 #+begin_src sh
 gh lookout wait clojure-lsp/clojure-lsp 2ecf241
@@ -39127,24 +39136,29 @@ clojure-lsp/clojure-lsp 2ecf241 success
   CI success https://github.com/clojure-lsp/clojure-lsp/actions/runs/47556737140
 #+end_example
 
-This polling path avoids draining a shared service quota and keeps API usage low:
+Server-side polling keeps rate-limit usage low:
 
-- Requests use the waiting user's own GitHub App OAuth token, which reads public repositories and gets denied on uninstalled private ones.
-- Concurrent agents waiting on the same repository and SHA share a single poll state inside the =Owner= Durable Object.
-- Lookout stores each response =ETag= and sends =If-None-Match= so =304 Not Modified= responses consume zero rate limit.
-- Durable Object alarms step the poll interval from 15 seconds to 30 seconds and 60 seconds, stopping as soon as the last waiting WebSocket closes.
-- Short SHAs such as 7-character prefixes resolve once via =GET /repos/{repo}/commits/{sha}=, and commits with zero runs check for active workflow definitions so repositories without Actions return exit code 3 right away.
+- Concurrent clients waiting on the same commit share a single server-side poll loop.
+- Lookout caches each response =ETag= so =304 Not Modified= replies consume no rate limit.
+- The poll interval steps through 15, 30, and 60 seconds and stops as soon as the last waiting CLI disconnects.
 
-Pull requests from external forks can pause in =action_required= pending maintainer approval, so gh-lookout returns exit code 5 upon seeing any run with =status= or =conclusion= set to =action_required= instead of waiting for timeout.
-After a maintainer approves the run, running =gh lookout wait= again bypasses the =action_required= cache, fetches fresh state, and resumes normal waiting.
+Requests use the waiting user's own GitHub OAuth token, covering public repositories.
+Uninstalled private repositories remain inaccessible.
 
-** Decision Logic and Theorem Auditing with Lean 4
+Pull requests from external forks can pause in =action_required= pending maintainer approval.
+Upon seeing that state, gh-lookout returns exit code 5 instead of waiting for timeout.
 
-Deciding commit completion across parallel workflows combines filtering stale run attempts, ordering running jobs against approval waits, and waiting 30 seconds after completion for follow-up workflows to start.
-I wrote the three core decision functions in [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] and compiled them into a Cloudflare Worker TypeScript module using the TypeScript backend of [[/blog/2026/21ebbd][leanfran]].
+After a maintainer approves the run, running =gh lookout wait= again fetches fresh state and resumes normal waiting.
+
+** Commit Verdicts in Lean 4
+
+Deciding commit completion across parallel workflows involves several overlapping rules.
+You must ignore older rerun attempts, distinguish running jobs from approval waits, and wait 30 seconds after a workflow finishes for follow-up runs to start.
+
+I wrote the three core functions in Lean 4 in [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] and compiled them to TypeScript for the Cloudflare Worker with [[/blog/2026/21ebbd][leanfran]].
 
 - =latest= keeps the newest attempt for each run ID.
-- =verdict= computes pending, succeeded, failed, action-required, or no-CI from the latest attempts and timestamps.
+- =verdict= computes pending, succeeded, failed, action-required, or no-CI from the latest attempts and elapsed time.
 - =passedConclusion= treats =success=, =skipped=, and =neutral= as passing.
 
 The =verdict= function takes this form:
@@ -39161,23 +39175,23 @@ def verdict (runs : List Run) (now waitStart lastEvent settle noCiAfter : Nat) :
   else .failed
 #+end_src
 
-I proved specification theorems for all three functions in Lean 4 and audited them with mutation testing in [[/blog/2026/e3d3ca][leanassay]].
-In =v0.2.0=, the theorems killed all 31 non-equivalent mutants out of 36 generated across the three functions (5 equivalent, 0 holes).
+I proved specification theorems for each of the three functions and audited them with mutation testing in [[/blog/2026/e3d3ca][leanassay]].
+In =v0.2.0=, the theorems killed all 31 non-equivalent mutants out of 36 generated (5 equivalent, 0 holes).
 
-Lean 4 proves the decision logic that turns a list of runs into a commit verdict.
-TypeScript and Rust handle Durable Object storage, WebSocket Hibernation and alarms, GitHub API calls and access checks, and CLI reconnection, backed by Worker unit tests and CLI integration tests.
+Lean 4 proves the decision logic that turns collected runs into a commit verdict.
+TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls, and CLI reconnection, verified by unit and integration tests.
 
-** Pricing and Limitations
+** Pricing and Scope
 
-The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] gives each GitHub account 500 completed runs per week for free without delay.
-Lookout counts completed runs that you wait on and deduplicates repeated waits on the same run attempt.
+The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] gives each account 500 completed runs per week for free without delay.
+Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
 Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC reset, while GitHub Sponsors receive results without delay.
 
-gh-lookout tracks GitHub Actions =workflow_run= events, so repositories that run external CI such as CircleCI or Buildkite report no CI.
+gh-lookout targets GitHub Actions =workflow_run= events, so repositories using external CI such as CircleCI or Buildkite report no CI.
 Private repositories require installing the [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]].
 
-Command flags and development steps are in the [[https://github.com/conao3/gh-lookout][README]].
+Command flags and account management are in the [[https://github.com/conao3/gh-lookout][README]] and on your [[https://lookout.conao3.com/account][account page]].
 
 * COMMENT Local variables
 # Local Variables:
