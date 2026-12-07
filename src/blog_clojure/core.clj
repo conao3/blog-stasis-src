@@ -238,9 +238,14 @@
        (into {})))
 
 
+(defn page-href
+  [path]
+  (str/replace path #"(index)?\.html$" ""))
+
+
 (defn page-url
   [path]
-  (str site-url (str/replace path #"(index)?\.html$" "")))
+  (str site-url (page-href path)))
 
 
 (defn og-image-path
@@ -719,7 +724,7 @@
          :when (contains? translations code)]
      (if (= code lang)
        [:span {:aria-current "page"} label]
-       [:a {:href (translations code) :hreflang code} label]))])
+       [:a {:href (page-href (translations code)) :hreflang code} label]))])
 
 
 (defn render-content
@@ -745,7 +750,7 @@
       (when (seq tags)
         [:ul {:class "post-tags"}
          (for [tag tags]
-           [:li [:a {:href (tag-path tag)} (str "#" tag)]])])]
+           [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
      [:div {:class "content"} (hiccup/raw body)]]))
 
 
@@ -804,7 +809,7 @@
                                          :let [{:keys [title date datetime]} (versions code)]]
                                      [:span {:class "post-version" :data-lang code}
                                       [:time {:datetime datetime} date]
-                                      [:a {:href (translations code) :hreflang code} title]])
+                                      [:a {:href (page-href (translations code)) :hreflang code} title]])
                                    (when (:draft? v) [:span {:class "draft-label"} "下書き"])]}))))]
     (list
       (when (< 1 (count (reduce into #{} (map :langs rows))))
@@ -832,7 +837,7 @@
                        [:ul {:class "tag-list"}
                         (for [[tag tagged] (sort-by (fn [[tag tagged]] [(- (count (listed-posts tagged))) tag]) by-tag)
                               :let [n (count (listed-posts tagged))]]
-                          [:li [:a (cond-> {:href (tag-path tag)} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
+                          [:li [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
             (map (fn [[tag tagged]]
                    [(tag-path tag)
                     {:title (str "#" tag)
@@ -861,9 +866,8 @@
 
 (defn translation-alternates
   [{:keys [original path translations]}]
-  (let [href #(subs (page-url %) (count site-url))]
-    (concat (map (fn [[code p]] [code (href p)]) (sort translations))
-            [["x-default" (href (or original path))]])))
+  (concat (map (fn [[code p]] [code (page-href p)]) (sort translations))
+          [["x-default" (page-href (or original path))]]))
 
 
 (defn link-translations
