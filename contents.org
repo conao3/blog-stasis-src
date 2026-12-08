@@ -40352,7 +40352,7 @@ Serving static assets without a Worker script comes with four constraints.
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
 
-* Plan-as-Data：ClojureでGraphQLエンジンをゼロから作り直した話 — Grafir
+* クエリの実行計画をEDNデータとして検証できるClojureのGraphQLエンジンGrafirを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/0e2216
 :export_date: 2026-12-08 15:08
@@ -40360,18 +40360,24 @@ If you are preparing a static site for AI agents, start with what Static Assets 
 :export_draft: t
 :export_tags: clojure graphql grafir
 :end:
-ClojureでGraphQLサーバーを書くとき、長年私たちの選択肢は事実上 Lacinia 一択でした。
-Laciniaは堅実で素晴らしいライブラリですが、設計の根幹は2017年当時の前提（SDLのEDN写像、ANTLRによるJVM依存パーサー、Pedestal前提のWeb層、外部DataLoaderによるN+1対策、手動のPromise管理）に根ざしています。
+ClojureでGraphQLサーバーを書くときの定番はLaciniaです。
+しかしANTLRを使うJVM依存のパーサーやPedestal前提のWeb層に加え、外部ライブラリによるDataLoaderの組み込みやリゾルバごとの手動Promise管理といった設計は2017年当時の前提のまま残っています。
 
-一方で、ここ数年のClojureエコシステムは Malli・Reitit・HoneySQL・Babashka・Portal・Java 21+ Virtual Threads へと大きく進化しました。
-またGraphQLの世界でも、深さ優先のリゾルバツリー走査から Plan-based Execution（クエリ全体の事前最適化）、 =@defer= / =@stream= 、Apollo Federation v2 / Composite Schemas、コスト制御（Demand Control）へと標準が移り変わっています。
+一方で最近のClojureではMalliやReitit、HoneySQLに加え、BabashkaやPortalとJava 21以降のVirtual Threadsが定着しています。
+GraphQL仕様の側も事前プランニングや =@defer= と =@stream= に加え、Apollo Federation v2やコスト制御が標準になりつつあります。
 
-そこで今回、「Laciniaのちょっと便利なラッパー」ではなく、クエリの実行計画そのものを純粋なEDNデータへコンパイルする、ゼロ依存 =.cljc= ベースの新しいGraphQLエンジン「Grafir」を設計・実装しました。
+そこでGrafirを作りました。
+スキーマとクエリの実行計画を純粋なEDNデータとして扱うClojure向けGraphQLエンジンです。
 
-** 1. まずコードを見てほしい
+基本となる =.cljc= コアには外部依存がありません。
+Malliによる型定義とDBやサーバーを起動しない実行計画の単体テストに加え、PostgreSQLやDatomicへの1クエリ化とRingやReititとの統合をモジュールごとに選んで使えます。
 
-Grafirでは、GraphQLの型定義・ドメインバリデーション・Coercion・認可・クエリコスト・DBマッピングをMalliベースの単一EDN（Schema IR）に統合します。
-型定義の二重管理も、リゾルバごとの =try/catch= も、DataLoaderの配線も必要ありません。
+** Malliでスキーマと認可とDBマッピングを1か所に書く
+
+LaciniaではGraphQLの型定義をEDNで書き直してMalliやSpecのドメイン型と二重に管理する場面がよくあり、リゾルバごとの =try/catch= によるエラー変換やDataLoaderの組み込みも手作業で増えがちです。
+
+GrafirではGraphQLの型定義とドメインバリデーションに加え、Coercionや認可ルール、クエリコストとDBテーブルの対応までMalliベースの1つのEDNマップへまとめます。
+この統合スキーマ定義をSchema IRと呼びます。
 
 #+begin_src clojure
 (def schema-ir
@@ -40405,8 +40411,10 @@ Grafirでは、GraphQLの型定義・ドメインバリデーション・Coercio
       :title {:malli :string, :sql/col :title}}}}})
 #+end_src
 
-スキーマのコンパイル時に、認可ルールが未設定のMutationや循環参照の不整合は即座にエラーとして検出されます（Security-by-Default）。
-Web層もPedestalを強制せず、RingやReititのハンドラとして数行でマウントできます。
+スキーマをコンパイルする段階で認可ルールが未設定のMutationや循環参照の不整合をエラーとして止めます。
+
+Web層はPedestalに固定しません。
+RingやReititのハンドラとして数行で組み込めます。
 
 #+begin_src clojure
 (def handler
@@ -40417,13 +40425,12 @@ Web層もPedestalを強制せず、RingやReititのハンドラとして数行�
                     (grafir.sec/cost-rate-limit-interceptor rate-limiter)]}))
 #+end_src
 
-** 2. 核心となる思想：「Plan-as-Data」
+** 実行計画をEDNデータとして検証する
 
-従来のGraphQLライブラリで最も辛いのは、「あるクエリを投げたとき、裏で実際に何が起きるか」を実行してみるまで分からないことです。
-N+1が紛れ込んでいないか、不要なJOINが増えていないか、認可フィルタが抜けていないかを確認するには、テストDBやコンテナを立ててログを覗くしかありませんでした。
+従来のGraphQLライブラリでN+1クエリや不要なJOINが増えていないか、認可フィルタが抜けていないかを確かめるにはテストDBやコンテナを起動してログを見る必要がありました。
 
-Grafirは、クエリをいきなり実行しません。
-まず純粋関数 =grafir/plan= で、クエリ全体を最適化したPlan IR（ただのEDNマップ）にコンパイルします。
+Grafirはクエリをいきなり実行しません。
+まず純粋関数の =grafir/plan= でクエリ全体の実行計画をEDNマップへ変換し、このデータをPlan IRと呼びます。
 
 #+begin_src clojure
 (grafir/plan compiled-schema
@@ -40451,7 +40458,8 @@ Grafirは、クエリをいきなり実行しません。
    :path        [:user :aiSummary]}]}
 #+end_src
 
-実行計画そのものがデータなので、DBもHTTPサーバーも起動せずに、1ミリ秒のユニットテストでクエリ性能とセキュリティを検証できます。
+Plan IRはただのEDNマップなので、DBもHTTPサーバーも起動せずに1ミリ秒ほどのユニットテストでクエリ性能と認可条件を検証できます。
+SQLの =EXPLAIN= で問い合わせ計画を読む仕組みをアプリケーション全体のグラフ実行へ広げています。
 
 #+begin_src clojure
 (deftest user-query-plan-test
@@ -40462,63 +40470,86 @@ Grafirは、クエリをいきなり実行しません。
     (is (<= (:plan/cost p) 50))))
 #+end_src
 
-SQLの =EXPLAIN= を、アプリケーション全体のグラフ実行レベルに引き上げた体験です。
+** DBへの1クエリ化とアプリ側バッチ処理を組み合わせる
 
-** 3. 透過的Partial Pushdown：「Hasuraの爆速」と「アプリ内ロジック」の両立
+HasuraのようにDBへ直結する構成は1クエリで高速に返せますが、独自ロジックや外部API呼び出しを混ぜたい場面では別サービスやWebhookへ切り出す必要があります。
+反対にApolloやLaciniaのようにリゾルバを自由に書ける構成ではDataLoaderの組み込みが煩雑になりDBへの往復回数も増えやすくなります。
 
-現在のGraphQLエコシステムは、Hasuraのように「DB直結で1クエリ爆速だが、独自ロジックや外部APIを混ぜる瞬間に別サービス・Webhookになって辛い」世界と、ApolloやLaciniaのように「ロジックは自由に書けるが、DataLoader配線地獄と多段ラウンドトリップで遅い」世界に二分されています。
+Grafirのプランナーはクエリの選択木をDBで解決できる部分とアプリ側で解決する部分へ分割します。
+DBで処理できる部分木は1クエリへ畳み込みます。
 
-Grafirのプランナーは、Plan Splittingによってこの境界を溶かします。
+PostgreSQLなら =LEFT JOIN LATERAL= と =jsonb_agg= を使ったHoneySQLマップへ、DatomicやXTDBならPullとDatalogのクエリへ変換し、データDSLで書いた認可ルールも =WHERE= 句へ組み込みます。
 
-- DBで解決できる部分木は、PostgreSQLなら =LEFT JOIN LATERAL= + =jsonb_agg= のHoneySQLマップへ、Datomic/XTDBならPull/Datalogクエリへと1クエリに畳み込みます。データDSLで書かれた認可ルールもそのまま =WHERE= 句へコンパイルされます。
-- 外部API呼び出しやLLM推論、複雑なドメイン計算などDBに落とせないフィールド（ =:pushdown? false= ）だけは、プランナーが親クエリへ =:requires= 列を暗黙注入し、同じJVM内の自動バッチ関数へ透過的に受け渡します。
+外部API呼び出しやLLM推論と複雑なドメイン計算などDBへ落とせないフィールドには =:pushdown? false= と親クエリから受け取る依存列 =:requires= を指定します。
+プランナーが親のDBクエリへ依存列を自動で追加し、取得したレコードを同じJVM内のバッチ関数へまとめて渡します。
 
-GraphQL AST・Plan IR・HoneySQL・Datomic PullのすべてがClojureの純粋データだからこそ、文字列テンプレートの魔術に頼らず、透明で拡張可能なコンパイラとして成立します。
+GraphQL ASTとPlan IR、HoneySQLとDatomic PullはいずれもClojureのEDNデータなので、文字列テンプレートに頼らず見通しよく変換と拡張を組み立てられます。
 
-** 4. ゼロ依存 =.cljc= コアと =eval= なしのクロージャ事前コンパイル
+** 外部依存のない.cljcコアと事前コンパイル
 
-Grafirのコア（ =grafir-core= ）は外部依存ゼロの純粋な =.cljc= で書いています。
-ANTLRを捨て、インデックスベースの手書き再帰下降パーサーを実装しました。
+コアモジュールの =grafir-core= は外部ライブラリに依存しない =.cljc= で書いており、ANTLRを使わず文字列のインデックスをたどる手書きの再帰下降パーサーを実装しました。
 
-さらに、リクエストごとにASTを走査するインタプリタ方式ではなく、クエリとスキーマを事前結合してクロージャ合成による専用実行関数を生成・キャッシュします。
-=eval= や動的バイトコード生成を一切使わないため、以下のすべての環境で同じコアがそのまま動きます。
+クエリ実行もリクエストごとにASTをたどるインタプリタ方式ではなく、クエリとスキーマを事前に結合してクロージャ合成による専用の実行関数を生成し、キャッシュします。
+=eval= や動的なバイトコード生成を使わないので、次のどの実行環境でも同じコアが動きます。
 
-- JVM（Clojure）: 同期ファースト実行（同期値をPromiseでラップしない）＋プリミティブ型ヒントで低GC・高スループット
-- ClojureScript（ブラウザ）: Dead Code Eliminationが効き、数KB〜十数KBの軽量バンドル
-- Cloudflare Workers / エッジ環境: =unsafe-eval= 禁止下でも動作し、Persisted Queriesをビルド時マクロでAOTコンパイルすればパーサー自体をバンドルから除外可能
-- Babashka / GraalVM Native Image: リフレクションゼロでミリ秒起動
+| 実行環境 | 動作の特徴 |
+|---|---|
+| JVM上のClojure | 同期値をPromiseで包まない同期ファースト実行と型ヒントでGC負荷を抑える |
+| ClojureScript | Dead Code Eliminationが効き、数KBから十数KBのバンドルに収まる |
+| Cloudflare Workersなどのエッジ環境 | =unsafe-eval= 禁止下で動き、Persisted QueriesをAOTコンパイルすればパーサーも除外できる |
+| BabashkaとGraalVM Native Image | リフレクションなしでミリ秒単位の起動を保つ |
 
-** 5. 壊れない =@defer= / =@stream= とゼロネットワークSupergraph
+** @deferと@streamの安全な実行と分散グラフ
 
-モダンなGraphQL仕様の「理想と現場のギャップ」も、Clojureの武器で真正面から解決しました。
+リアルタイム配信や分散グラフは仕様上便利でも運用でつまずきやすい領域ですが、GrafirではClojureの並行処理とデータ構造を使ってこの2つの課題に対処しています。
 
-- 矛盾ゼロ＆構造的キャンセルのIncremental Delivery: Java 21+ Virtual Threads上で既存の同期リゾルバをそのまま高並列実行しつつ、Missionaryの構造的並行性で実行ツリーを管理します。クライアントがHTTP/SSE/WebSocketを切断した瞬間、配下の未完了 =@defer= タスクやDBクエリ・外部API呼び出しまで連鎖的にキャンセルされます。さらにDatomicバックエンドではリクエスト開始時の不変DB値（ =basis-t= ）を固定するため、初回ペイロードと遅延パッチの間でデータが食い違うリードスキューが原理的に起きません。
-- 本番は分散、REPLでは1関数のSupergraph: 単一のSchema IRから、本番用にはApollo Federation v2.15とオープン標準のComposite Schemas（ =@lookup= ）の両方をコンパイル出力できます。一方で開発時とCIでは、複数サブグラフのEDNをHTTP通信ゼロのインプロセス関数として合成・実行できます。最初はモジュラーモノリスとして始め、スケール後にコード変更ゼロでサブグラフ分割へ移行できる「可逆な境界」が手に入ります。
+*** クライアント切断に連動する@deferと@stream
 
-** 6. REPL駆動開発の極致：ファジング・可視化・1行リプレイ
+Java 21以降のVirtual Threads上で既存の同期リゾルバを書き換えずに並列実行しつつ、Missionaryの構造的並行性で実行ツリーを管理します。
+クライアントがHTTPやSSEやWebSocketの接続を切ると、配下で動いている未完了の =@defer= タスクとDBクエリ、外部API呼び出しまで連鎖的にキャンセルします。
 
-Malliスキーマとデータ指向の恩恵は、日々の開発体験に直結します。
+さらにDatomicバックエンドではリクエスト開始時点の不変DB値 =basis-t= を固定するため、初回のペイロードと遅延パッチが同じ時点のデータを参照して応答の途中で値が食い違うリードスキューが起きません。
 
-- スキーマ駆動の自動ファジング＆モック: スキーマを定義した瞬間に =malli.generator= によるリアルなモックサーバーが立ち上がり、 =test.check= がスキーマ準拠の意地悪なランダムクエリ（深いネスト・フラグメント・エイリアス・変数）を何千個も生成してNon-Null違反やクラッシュを自動発見します。
-- Portalウォーターフォール可視化と1行リプレイ: 開発モードでは全リクエストのPlan IR・SQL・各ステップの所要時間が =tap>= へ流れ、Portal上でそのままウォーターフォール図として描画されます。エラーが起きたリゾルバは入力コンテキストごとリングバッファに保存されるため、REPLで =(dx/replay! :err-42)= と評価するだけで、同じ引数・同じ状態で何度でも手元リプレイできます。
+*** サブグラフを1関数としてテストできるSupergraph
 
-** 7. ロックインしないモジュラー構成
+単一のSchema IRから本番向けにはApollo Federation v2.15とオープン標準のComposite Schemasの =@lookup= 形式の両方をコンパイル出力できます。
 
-Grafirは巨大フレームワークではありません。
-必要な層だけを =deps.edn= で足して使います。
+一方で開発時とCIでは複数のサブグラフEDNをHTTP通信なしのインプロセス関数として合成して実行できます。
+最初はモジュラーモノリスとして運用し、スケールした段階でコードを変えずにサブグラフへ分割できます。
 
-- =grafir-core=: ゼロ依存 =.cljc= （パーサー、バリデータ、Plan IR、クロージャ事前コンパイラ）
-- =grafir-malli=: Malli-firstスキーマ、Coercion、Error-as-Data、モック＆ファジング
-- =grafir-http=: Ring/Reitit、Interceptor（APQ・コスト返却レートリミット・OTel）、 =graphql-transport-ws= / SSE / Multipart
-- =grafir-pg= / =grafir-datomic= / =grafir-pathom=: 各バックエンド向けPartial Pushdown＆リアクティブアダプタ
-- =grafir-federation=: Federation v2.15 & Composite Schemasデュアル出力、インプロセスSupergraph
-- =grafir-dx=: Portalビューア、スキーマ破壊的変更Diff、 =(replay!)=
+** Malliスキーマを使ったテストとデバッグ
 
-GraphQLは本来「宣言的にデータを要求する」という、Clojureと最も相性が良い思想を持った仕様です。
-それを文字列やクラスや手続き的なリゾルバ配線に押し込めるのではなく、スキーマもクエリも実行計画もエラーもすべて第一級の「データ」に戻してあげることで、GraphQLはもっとシンプルに、もっと速く、もっと検証可能になります。
+MalliベースのEDNスキーマは開発時のテストと調査にも活かせます。
 
-まずは =grafir-core= と =grafir-malli= からぜひ触ってみてください。
-フィードバックやIssue、お待ちしています。
+*** モックサーバーとクエリの自動ファジング
+
+スキーマを定義すると =malli.generator= によるモックサーバーをすぐに立ち上げられます。
+さらに =test.check= がスキーマに沿ったランダムなクエリを生成して実行し、深いネストやフラグメント、エイリアスや変数の組み合わせで起きるNon-Null違反や例外を自動で洗い出します。
+
+*** Portalでの可視化とREPLリプレイ
+
+開発モードではリクエストごとのPlan IRと生成したSQLや各ステップの所要時間が =tap>= へ流れ、Portalでウォーターフォール図として確認できます。
+エラーが起きたリゾルバは入力コンテキストごとリングバッファへ保存するので、REPLで =(dx/replay! :err-42)= を評価すれば同じ引数と状態で何度でも再現できます。
+
+** 必要な層だけ選べるモジュール構成
+
+Grafirは単一の巨大フレームワークではありません。
+必要な層だけを =deps.edn= へ足して使う構成です。
+
+| モジュール | 役割 |
+|---|---|
+| =grafir-core= | 外部依存のない =.cljc= コア。パーサー、バリデータ、Plan IR、クロージャ事前コンパイラ |
+| =grafir-malli= | Malliベースのスキーマ定義、Coercion、Error-as-Data、モックとファジング |
+| =grafir-http= | RingとReititのアダプタ、APQやコスト返却レートリミットとOTelのInterceptor、 =graphql-transport-ws= とSSEとMultipart |
+| =grafir-pg= と =grafir-datomic= と =grafir-pathom= | バックエンド別のPartial Pushdownとリアクティブアダプタ |
+| =grafir-federation= | Federation v2.15とComposite Schemasのデュアル出力、インプロセスSupergraph |
+| =grafir-dx= | Portalビューア、スキーマ破壊的変更のDiff、 =(replay!)= |
+
+GraphQLは欲しいデータを宣言的に記述する仕様であり、データをマップやベクタのまま扱うClojureと相性の良い仕組みです。
+スキーマやクエリ、実行計画とエラーをすべて第一級のEDNデータとして扱うと検証しやすく見通しの良いGraphQLサーバーを書けます。
+
+まずは =grafir-core= と =grafir-malli= から試してみてください。
+フィードバックやIssueをお待ちしています。
 
 * COMMENT Local variables
 # Local Variables:
