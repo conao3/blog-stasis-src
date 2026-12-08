@@ -39927,7 +39927,6 @@ Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and
 :export_date: 2026-12-08 12:08
 :export_updated: 2026-12-08 12:08
 :export_tags: cloudflare ai-agent static-site deployment
-:export_draft: t
 :end:
 Cloudflareの [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] はPro以上の有料プラン向け機能で、無料プランのゾーンでは使えません。
 Workerスクリプトで ~Accept: text/markdown~ を振り分ける方法もありますが、無料プランでは1日100,000リクエストの上限を超えると429エラーになります。
@@ -40133,6 +40132,225 @@ Workerスクリプトを使わない静的配信には次の制約がありま�
 
 無料プランのCloudflare WorkersではMarkdown for Agentsを使えませんが、ビルド時に出力した =.md= と2つのTransform Rulesと =_headers= を組み合わせれば、Workerの実行枠を消費せずに ~Accept: text/markdown~ へ対応できます。
 静的サイトをAIエージェント向けに整えるときは、まずWorkerスクリプトを書かずに静的アセットとTransform Rulesだけで収まる範囲から試してみてください。
+
+* Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan
+:properties:
+:export_file_name: generated/contents/blog/2026/bb15df
+:export_date: 2026-12-08 13:12
+:export_updated: 2026-12-08 13:12
+:export_tags: cloudflare ai-agent static-site deployment
+:export_lang: en
+:export_original: /blog/2026/62c78e
+:end:
+Cloudflare's [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] requires a Pro or higher paid plan and is unavailable on Free Plan zones.
+Routing ~Accept: text/markdown~ through a Worker script works on the Free Plan, yet exceeding the 100,000 requests per day limit returns 429 errors.
+
+This blog runs on Cloudflare Workers Static Assets without a Worker script, combining Transform Rules, =_headers=, and build-time files for Agent-Ready delivery.
+Using the configuration in [[https://github.com/conao3/blog-stasis-src][conao3/blog-stasis-src]] and live =curl= responses from production, this guide walks through a zero-Worker-invocation architecture, the Transform Rules and =_headers= setup, and deployment via Workers Builds.
+
+[[github:conao3/blog-stasis-src::Clojure]]
+
+** Serving Static Assets Without a Worker Script
+
+The Cloudflare Workers Free Plan caps Worker script executions at 100,000 requests per day.
+If a configuration invokes a script first via =run_worker_first=, requests past that cap receive HTTP 429.
+Under the [[https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/][Static Assets billing specification]], requests that return static assets without running a Worker script are free and unlimited.
+
+Because of that rule, =wrangler.toml= omits =main= and declares =[assets]= on its own, serving requests as static assets.
+The full [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/wrangler.toml][wrangler.toml]] in production is 10 lines long.
+
+#+begin_src toml
+name = "blog-stasis-src"
+compatibility_date = "2026-11-04"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "s.conao3.com", custom_domain = true }]
+
+[assets]
+directory = "./target"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+#+end_src
+
+[[./resources/public/img/bb15df-agent-ready-flow.svg]]
+
+Cloudflare offers three ways to serve Markdown for ~Accept: text/markdown~.
+They differ in plan requirements, Free Plan quota usage, and control over the output.
+
+| Approach | Plan and Free Tier Quota | Output Control | Use Case |
+|---|---|---|---|
+| [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] | Pro or higher paid plan | Cloudflare converts HTML on the edge | Returning existing HTML as Markdown on a paid plan |
+| Route via a Worker script | Free Plan available; consumes 100,000 requests/day | Full custom and dynamic processing | Sites that need auth or request-time transforms |
+| Rewrite to build-time =.md= with Transform Rules | Free Plan available; zero Worker invocations | Complete control during the build | Static sites running on the Free Plan |
+
+For a static site, emitting both HTML and Markdown at build time and rewriting paths at the edge keeps Worker script usage at zero even when crawler and agent traffic spikes.
+
+** Routing Accept: text/markdown With Transform Rules
+
+To serve HTML to browsers and Markdown to AI agents at the same URL, the zone uses two [[https://developers.cloudflare.com/rules/transform/url-rewrite/][URL Rewrite Rules]].
+Their definitions live in [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/cloudflare/request-transform.json][cloudflare/request-transform.json]].
+
+#+begin_src json
+{
+  "rules": [
+    {
+      "description": "markdown for the top page",
+      "expression": "(http.host eq \"s.conao3.com\" and http.request.uri.path eq \"/\" and any(http.request.headers[\"accept\"][*] contains \"text/markdown\"))",
+      "action": "rewrite",
+      "action_parameters": {
+        "uri": {
+          "path": {
+            "value": "/index.md"
+          }
+        }
+      }
+    },
+    {
+      "description": "markdown for posts",
+      "expression": "(http.host eq \"s.conao3.com\" and starts_with(http.request.uri.path, \"/blog/\") and http.request.uri.path.extension eq \"\" and not ends_with(http.request.uri.path, \"/\") and any(http.request.headers[\"accept\"][*] contains \"text/markdown\"))",
+      "action": "rewrite",
+      "action_parameters": {
+        "uri": {
+          "path": {
+            "expression": "concat(http.request.uri.path, \".md\")"
+          }
+        }
+      }
+    }
+  ]
+}
+#+end_src
+
+The first rule rewrites the root path =/= to =/index.md=.
+The second appends =.md= to paths under =/blog/= that have neither a file extension nor a trailing slash.
+Clients sending ~Accept: */*~ receive HTML, while requests whose =Accept= header includes =text/markdown= receive Markdown.
+
+Sending =curl= requests to a live article URL confirms that =Content-Type=, =Link=, and the response body switch at the same address.
+
+#+begin_src sh
+$ curl -sI https://s.conao3.com/blog/2026/baa5a7 \
+  | grep -iE '^(HTTP/|content-type:|vary:|link:)'
+HTTP/2 200
+content-type: text/html
+link: <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml", <https://s.conao3.com/llms.txt>; rel="describedby"; type="text/plain"
+vary: Accept
+
+$ curl -sI -H 'Accept: text/markdown' https://s.conao3.com/blog/2026/baa5a7 \
+  | grep -iE '^(HTTP/|content-type:|vary:|link:)'
+HTTP/2 200
+content-type: text/markdown; charset=utf-8
+link: <https://s.conao3.com/blog/2026/baa5a7>; rel="canonical"; type="text/html", <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml"
+vary: Accept
+#+end_src
+
+Each Markdown document opens with the title, publish date, update date, tags, URL, and author in plain text.
+
+#+begin_src sh
+$ curl -s -H 'Accept: text/markdown' https://s.conao3.com/blog/2026/baa5a7 \
+  | head -n 7
+# Managing Claude Code and Codex CLI on NixOS and Home Manager Without nix-ld
+
+Date: 2026-12-08
+Updated: 2026-12-08
+Tags: nix, home-manager, ai-agent, claude-code, codex, nix-agents
+URL: https://s.conao3.com/blog/2026/baa5a7
+Author: conao3 (Naoya Yamashita)
+#+end_src
+
+During the build, embedded GitHub cards, X post cards, and YouTube cards expand into standard Markdown links and inline text.
+Relative image paths and internal blog links are rewritten to absolute URLs so the Markdown file resolves links on its own.
+
+** Setting Vary, Link, and Content-Type in _headers
+
+Response headers are handled through Cloudflare's [[https://developers.cloudflare.com/workers/static-assets/headers/][Static Assets _headers]] file.
+The build copies [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/resources/_headers][resources/_headers]] to =target/_headers=, saving the Free Plan Transform Rules quota for URL rewrites.
+
+#+begin_src text
+/*
+  Vary: Accept
+  Link: <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml", <https://s.conao3.com/llms.txt>; rel="describedby"; type="text/plain"
+
+/
+  Link: <https://s.conao3.com/index.md>; rel="alternate"; type="text/markdown"
+
+/*.md
+  ! Link
+  Content-Type: text/markdown; charset=utf-8
+
+/*.org
+  ! Link
+  Content-Type: text/plain; charset=utf-8
+
+/index.md
+  Link: <https://s.conao3.com/>; rel="canonical"; type="text/html", <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml"
+
+/blog/:year/:id.md
+  Link: <https://s.conao3.com/blog/:year/:id>; rel="canonical"; type="text/html", <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml"
+#+end_src
+
+This file prevents three recurring header problems.
+
+First, =/*= adds =Vary: Accept= so caches separate HTML and Markdown responses served at the same URL.
+
+Second, =.md= and =.org= receive explicit UTF-8 =Content-Type= headers.
+By default, Static Assets omits the charset on =.md= and serves =.org= as =application/vnd.lotus-organizer=.
+Overriding them with =text/markdown; charset=utf-8= and =text/plain; charset=utf-8= fixes garbled multibyte text and unwanted downloads.
+
+Third, =/*.md= uses =! Link= to clear the inherited =/*= header before attaching ~rel="canonical"~ pointing back to the HTML page.
+Going the other direction from article HTML to Markdown fails in =_headers= because the =/blog/:year/:id= pattern matches =.md= and =.org= too and causes a collision.
+HTML pages declare ~rel="alternate" type="text/markdown"~ inside =<head>= so =_headers= stays clean.
+
+** Adding llms.txt, robots.txt, and Search for Agents
+
+To help agents map the site and jump to relevant pages, the build outputs [[https://llmstxt.org/][llms.txt]], =robots.txt=, =sitemap.xml=, and JSON-LD alongside the pages.
+
+=llms.txt= describes the blog, states when to reference it, explains how to fetch pages via ~Accept: text/markdown~, and lists key pages and recent posts.
+=robots.txt= sets ~Allow: /~ and ~Content-Signal: search=yes, ai-input=yes, ai-train=no~ for =User-agent: *= and major AI crawlers, allowing search and answer citation while opting out of model training.
+
+#+begin_src text
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+#+end_src
+
+Site search runs on Cloudflare's [[https://developers.cloudflare.com/ai-search/how-to/search-for-agents/][Search for Agents]].
+A GET request to =https://s.conao3.com/.well-known/search?q=<term>= returns search results as Markdown, and Cloudflare injects =agent:instructions= and =agent:endpoint= meta tags into each HTML page.
+
+#+begin_src sh
+$ curl -sI 'https://s.conao3.com/.well-known/search?q=nix-agents' \
+  | grep -iE '^(HTTP/|content-type:)'
+HTTP/2 200
+content-type: text/markdown; charset=utf-8
+#+end_src
+
+Scanning =https://s.conao3.com= with two public Agent-Ready checkers produced these results at the time of writing.
+
+| Checker | Score / Result | Remaining Gaps |
+|---|---|---|
+| [[https://isitagentready.com/][isitagentready.com]] | Level 5 (Agent-Native) | DNS-AID check failed |
+| [[https://is-agentic.com/][is-agentic.com]] | 100 points (Essential 80/80, Recommended 16.7/20) | About, Contact, and Privacy pages; API docs |
+
+** Deploying Through Workers Builds Without an API Token
+
+Because this blog builds with Clojure, Nix, and Node, the standard Workers Builds image cannot compile it from source.
+GitHub Actions (=deploy.yml=) builds the site, uploads =build/dist.tar.gz= to the =site= GitHub Release, and pushes its SHA-256 hash in =SITE_SHA256= to the =deploy= branch.
+
+Cloudflare Workers Builds watches the =deploy= branch, downloads the archive with =make fetch-site=, verifies the SHA-256 digest, and runs =npx wrangler deploy=.
+The full setup for keeping Cloudflare API tokens out of GitHub Secrets and making the tar archive reproducible is documented in [[/blog/2026/881c64][Deploying GitHub Actions builds to Cloudflare Workers without an API token in GitHub]].
+
+** Limits of This Static Setup
+
+Serving static assets without a Worker script comes with four constraints.
+
+- Transform Rules do not run in =wrangler dev=, so you verify ~Accept: text/markdown~ routing by running =curl= against the deployed URL.
+- Sending ~Accept: text/markdown~ to a nonexistent path under =/blog/= rewrites the path before returning the 404 page, leaving the HTML 404 response with =Content-Type: text/markdown=.
+- A Free Plan zone allows up to 10 Transform Rules across URL rewrites and response header modifications, which limits setups that need per-subdomain custom rules.
+- The rule expression checks whether =Accept= contains =text/markdown= without parsing =q= quality weights.
+
+** Closing
+
+Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
+If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
 
 * COMMENT Local variables
 # Local Variables:

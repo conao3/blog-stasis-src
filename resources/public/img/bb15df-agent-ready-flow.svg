@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460" font-family="'Inter', 'Noto Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="460" rx="16" fill="#ffffff"/>
+
+  <text x="36" y="42" font-size="21" font-weight="bold" fill="#0f172a">Serving an Agent-Ready Static Site on Cloudflare Workers Free Plan</text>
+
+  <!-- Column 1: Clients -->
+  <rect x="36" y="70" width="296" height="354" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="56" y="102" font-size="16" font-weight="bold" fill="#1e40af">1. Incoming Requests</text>
+
+  <rect x="56" y="122" width="256" height="86" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="148" font-size="15" font-weight="bold" fill="#0f172a">Browsers &amp; Search Crawlers</text>
+  <text x="72" y="172" font-size="13" font-family="monospace" fill="#1e3a8a">GET /blog/2026/baa5a7</text>
+  <text x="72" y="192" font-size="13" fill="#475569">Accept: text/html</text>
+
+  <rect x="56" y="222" width="256" height="88" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="248" font-size="15" font-weight="bold" fill="#0f172a">AI Agents</text>
+  <text x="72" y="272" font-size="13" font-family="monospace" fill="#1e3a8a">Accept: text/markdown</text>
+  <text x="72" y="292" font-size="13" fill="#475569">Request Markdown at same URL</text>
+
+  <rect x="56" y="324" width="256" height="82" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="350" font-size="15" font-weight="bold" fill="#0f172a">Agent Site Search</text>
+  <text x="72" y="374" font-size="13" font-family="monospace" fill="#1e3a8a">GET /.well-known/search</text>
+  <text x="72" y="394" font-size="13" fill="#475569">Query site search endpoint</text>
+
+  <line x1="332" y1="165" x2="368" y2="165" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <line x1="332" y1="266" x2="368" y2="266" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <line x1="332" y1="365" x2="368" y2="365" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: Cloudflare Edge -->
+  <rect x="376" y="70" width="336" height="354" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="396" y="102" font-size="16" font-weight="bold" fill="#9a3412">2. Cloudflare Edge (Free Plan)</text>
+
+  <rect x="396" y="122" width="296" height="86" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="412" y="148" font-size="15" font-weight="bold" fill="#0f172a">Pass Through to Static Assets</text>
+  <text x="412" y="172" font-size="13" fill="#475569">Serve HTML and JSON-LD</text>
+  <text x="412" y="192" font-size="13" fill="#475569">No Worker script invoked</text>
+
+  <rect x="396" y="222" width="296" height="88" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="412" y="248" font-size="15" font-weight="bold" fill="#0f172a">Transform Rules (2 Rules)</text>
+  <text x="412" y="272" font-size="13" font-family="monospace" fill="#7c2d12">/ → /index.md</text>
+  <text x="412" y="292" font-size="13" font-family="monospace" fill="#7c2d12">/blog/:y/:id → /blog/:y/:id.md</text>
+
+  <rect x="396" y="324" width="296" height="82" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="412" y="350" font-size="15" font-weight="bold" fill="#0f172a">Search for Agents</text>
+  <text x="412" y="374" font-size="13" fill="#475569">Return Markdown search results</text>
+  <text x="412" y="394" font-size="13" fill="#475569">Inject agent:* meta tags into HTML</text>
+
+  <line x1="712" y1="215" x2="748" y2="215" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: Static Assets -->
+  <rect x="756" y="70" width="308" height="354" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="776" y="102" font-size="16" font-weight="bold" fill="#166534">3. Workers Static Assets (target/)</text>
+
+  <rect x="776" y="122" width="268" height="86" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="792" y="148" font-size="15" font-weight="bold" fill="#0f172a">Build-Time Static Output</text>
+  <text x="792" y="172" font-size="13" fill="#475569">HTML, .md, .org, index.md</text>
+  <text x="792" y="192" font-size="13" fill="#475569">Free, unlimited static requests</text>
+
+  <rect x="776" y="222" width="268" height="88" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="792" y="248" font-size="15" font-weight="bold" fill="#0f172a">Response Headers (_headers)</text>
+  <text x="792" y="272" font-size="13" fill="#475569">Vary: Accept and Link headers</text>
+  <text x="792" y="292" font-size="13" fill="#475569">UTF-8 Content-Type for .md / .org</text>
+
+  <rect x="776" y="324" width="268" height="82" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="792" y="350" font-size="15" font-weight="bold" fill="#0f172a">Discovery &amp; Crawl Files</text>
+  <text x="792" y="374" font-size="13" fill="#475569">llms.txt and sitemap.xml</text>
+  <text x="792" y="394" font-size="13" fill="#475569">robots.txt with Content-Signal</text>
+</svg>
