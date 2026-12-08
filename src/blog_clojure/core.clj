@@ -489,30 +489,45 @@
           "</feed>\n"))))
 
 
-(defn feed-page
-  [feed-xml date]
-  (let [feed-url (str site-url "/feed.xml")
-        lines (str/split-lines feed-xml)
-        rest-count (dec (count (filter #(= "  <entry>" %) lines)))
-        head (let [n (count (take-while #(not= "  </entry>" %) lines))]
-               (str/join "\n" (concat (take (inc n) lines) [(str "  <!-- 残りの " rest-count " 件の entry -->") "</feed>"])))]
-    {:title "フィード"
-     :description "Conao3 Notes の新着記事を配る Atom フィードの URL と中身。"
-     :date date
-     :body (hiccup/html
-             [:article
-              [:header [:h1 "フィード"]]
-              [:div {:class "content"}
-               [:p "新着記事を Atom フィード (XML) で配っています。Feedly や Inoreader などのフィードリーダーに、次の URL を登録してください。"]
-               [:div {:class "feed-copy"}
-                [:input {:type "text" :readonly true :value feed-url :aria-label "フィードの URL"}]
-                [:button {:type "button" :hidden true} "コピー"]]
-               [:p [:a {:href "/feed.xml"} "feed.xml を開く"]]
-               [:h2 "タグごとのフィード"]
-               [:p [:a {:href "/tags/"} "タグ一覧"] "の各ページから、タグ別の Atom フィード (" [:code "/tags/<タグ>.xml"] ") と、言語別のフィード (" [:code ".ja.xml"] " と " [:code ".en.xml"] ") を取得できます。"]
-               [:h2 "feed.xml の冒頭"]
-               [:p "新しい順に記事のタイトル、URL、日時、要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
-               (hiccup/raw (highlight "xml" head))]])}))
+(defn site-feed-entries
+  [posts]
+  (let [ja-posts (filter (fn [[_ page]] (= (or (:lang page) "ja") "ja")) posts)
+        en-posts (filter (fn [[_ page]] (= (:lang page) "en")) posts)]
+    (cond-> [{:path "/feed.xml"
+              :title blog-name
+              :subtitle site-description
+              :id (str site-url "/")
+              :alternate-url (str site-url "/")
+              :lang "ja"
+              :posts posts}]
+      (seq ja-posts)
+      (conj {:path "/feed.ja.xml"
+             :title (str blog-name " (日本語)")
+             :subtitle "conao3 (Naoya Yamashita) の技術ブログ (日本語記事)。"
+             :id (str site-url "/feed.ja.xml")
+             :alternate-url (str site-url "/?lang=ja")
+             :lang "ja"
+             :posts ja-posts})
+      (seq en-posts)
+      (conj {:path "/feed.en.xml"
+             :title (str blog-name " (English)")
+             :subtitle "Technical blog by conao3 (Naoya Yamashita). English posts on Emacs Lisp, Lean 4, Clojure, Rust, Python, and TypeScript."
+             :id (str site-url "/feed.en.xml")
+             :alternate-url (str site-url "/?lang=en")
+             :lang "en"
+             :posts en-posts}))))
+
+
+(defn site-feeds
+  [posts]
+  (into {}
+        (for [{:keys [path title subtitle id alternate-url lang posts]} (site-feed-entries posts)]
+          [path (atom-feed posts {:title title
+                                  :subtitle subtitle
+                                  :id id
+                                  :alternate-url alternate-url
+                                  :self-url (str site-url path)
+                                  :lang lang})])))
 
 
 (defn sitemap-xml
@@ -812,29 +827,40 @@
 
 
 (defn post-list-items
-  [posts]
-  (let [rows (->> (listed-posts posts)
-                  (sort-by (fn [[k v]] [(:datetime v) k]))
-                  reverse
-                  (map (fn [[k v]]
-                         (let [lang (or (:lang v) "ja")
-                               translations (or (:translations v) {lang k})
-                               versions (or (:versions v) {lang (select-keys v [:title :date :datetime])})
-                               codes (cons lang (sort (keys (dissoc translations lang))))]
-                           {:langs (set codes)
-                            :html [:li {:data-langs (str/join " " codes)}
-                                   (for [code codes
-                                         :let [{:keys [title date datetime]} (versions code)]]
-                                     [:span {:class "post-version" :data-lang code}
-                                      [:time {:datetime datetime} date]
-                                      [:a {:href (page-href (translations code)) :hreflang code} title]])
-                                   (when (:draft? v) [:span {:class "draft-label"} "下書き"])]}))))]
-    (list
-      (when (< 1 (count (reduce into #{} (map :langs rows))))
-        [:div {:class "lang-switch lang-filter" :role "group" :aria-label "Language" :hidden true}
-         (for [[code label] lang-filters]
-           [:button {:type "button" :data-filter code :aria-pressed (str (= code ""))} label])])
-      [:ul (map :html rows)])))
+  ([posts]
+   (post-list-items posts nil))
+  ([posts {:keys [feed-href feed-tag]}]
+   (let [rows (->> (listed-posts posts)
+                   (sort-by (fn [[k v]] [(:datetime v) k]))
+                   reverse
+                   (map (fn [[k v]]
+                          (let [lang (or (:lang v) "ja")
+                                translations (or (:translations v) {lang k})
+                                versions (or (:versions v) {lang (select-keys v [:title :date :datetime])})
+                                codes (cons lang (sort (keys (dissoc translations lang))))]
+                            {:langs (set codes)
+                             :html [:li {:data-langs (str/join " " codes)}
+                                    (for [code codes
+                                          :let [{:keys [title date datetime]} (versions code)]]
+                                      [:span {:class "post-version" :data-lang code}
+                                       [:time {:datetime datetime} date]
+                                       [:a {:href (page-href (translations code)) :hreflang code} title]])
+                                    (when (:draft? v) [:span {:class "draft-label"} "下書き"])]}))))
+         has-filter (< 1 (count (reduce into #{} (map :langs rows))))
+         feed-link (when feed-href
+                     [:a (cond-> {:class "source-badge tag-feed-link" :href feed-href}
+                           feed-tag (assoc :data-feed-tag feed-tag))
+                      (hiccup/raw feed-icon)
+                      "Feed"])]
+     (list
+       (when (or feed-link has-filter)
+         [:div {:class "post-list-bar"}
+          feed-link
+          (when has-filter
+            [:div {:class "lang-switch lang-filter" :role "group" :aria-label "Language" :hidden true}
+             (for [[code label] lang-filters]
+               [:button {:type "button" :data-filter code :aria-pressed (str (= code ""))} label])])])
+       [:ul (map :html rows)]))))
 
 
 (defn posts-by-tag
@@ -905,9 +931,7 @@
                               :let [n (count (listed-posts tagged))]]
                           [:li [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
             (map (fn [[tag tagged]]
-                   (let [feeds (tag-feed-entries tag tagged)
-                         by-lang (into {} (map (juxt :lang-key identity) feeds))
-                         all-feed (:all by-lang)]
+                   (let [feeds (tag-feed-entries tag tagged)]
                      [(tag-path tag)
                       {:title (str "#" tag)
                        :description (str "タグ「" tag "」を付けた記事の一覧。")
@@ -915,24 +939,58 @@
                        :feeds (mapv (fn [{:keys [title path]}] {:title title :href path}) feeds)
                        :body (hiccup/html
                                [:article
-                                [:header
-                                 [:h1 (str "#" tag)]
-                                 [:div {:class "post-meta"}
-                                  [:a (cond-> {:class "source-badge tag-feed-link"
-                                               :href (:path all-feed)
-                                               :title (:title all-feed)
-                                               :data-feed-all (:path all-feed)
-                                               :data-title-all (:title all-feed)}
-                                        (:ja by-lang) (assoc :data-feed-ja (:path (:ja by-lang))
-                                                             :data-title-ja (:title (:ja by-lang)))
-                                        (:en by-lang) (assoc :data-feed-en (:path (:en by-lang))
-                                                             :data-title-en (:title (:en by-lang))))
-                                   (hiccup/raw feed-icon)
-                                   [:span {:class "tag-feed-name"} (str tag ".xml")]]]]
+                                [:header [:h1 (str "#" tag)]]
                                 [:section {:class "post-list"}
-                                 (post-list-items tagged)]
+                                 (post-list-items tagged {:feed-href (str "/feed/?tag=" tag)
+                                                          :feed-tag tag})]
                                 [:p [:a {:href "/tags/"} "All tags"]]])}])))
             by-tag))))
+
+
+(defn feed-page
+  [feed-xml posts date]
+  (let [feed-url (str site-url "/feed.xml")
+        lines (str/split-lines feed-xml)
+        rest-count (dec (count (filter #(= "  <entry>" %) lines)))
+        head (let [n (count (take-while #(not= "  </entry>" %) lines))]
+               (str/join "\n" (concat (take (inc n) lines) [(str "  <!-- 残りの " rest-count " 件の entry -->") "</feed>"])))
+        by-tag (posts-by-tag posts)
+        tag-options (for [[tag tagged] (sort-by (fn [[tag tagged]] [(- (count (listed-posts tagged))) tag]) by-tag)
+                          :let [langs (->> tagged (map (fn [[_ p]] (or (:lang p) "ja"))) set sort)
+                                n (count (listed-posts tagged))]]
+                      {:tag tag :count n :langs langs})]
+    {:title "フィード"
+     :description "Conao3 Notes の新着記事を配る Atom フィードの URL と中身。"
+     :date date
+     :body (hiccup/html
+             [:article
+              [:header [:h1 "フィード"]]
+              [:div {:class "content"}
+               [:p "新着記事を Atom フィード (XML) で配っています。対象と言語を選ぶと、フィードリーダーに登録する URL を取得できます。"]
+               [:div {:class "feed-controls" :hidden true :data-site-url site-url}
+                [:label {:class "visually-hidden" :for "feed-tag"} "対象"]
+                [:div {:class "feed-select-wrap"}
+                 [:select {:id "feed-tag"}
+                  [:option {:value "" :data-langs "en ja"} "すべての記事"]
+                  (for [{:keys [tag count langs]} tag-options]
+                    [:option {:value tag :data-langs (str/join " " langs)} (str "#" tag " (" count ")")])]
+                 [:svg {:viewBox "0 0 10 10" :width 10 :height 10 :aria-hidden "true" :focusable "false"}
+                  [:path {:d "m7.96531,5.17798c.01245-.05957.03369-.11743.03369-.17798s-.02124-.11841-.03369-.17798c-.0105-.05029-.0105-.10205-.03003-.15015-.02344-.05811-.06812-.10669-.10449-.15942-.02905-.04224-.04639-.08997-.08374-.12769-.00122-.00122-.00293-.00146-.00415-.00269s-.00146-.00293-.00269-.00415L3.61521.30273c-.34375-.33984-.89746-.33691-1.2373.00684s-.33691.89844.00684,1.2373l3.49536,3.45312-3.49536,3.45312c-.34375.33887-.34668.89355-.00684,1.2373.1709.17285.39648.25977.62207.25977.22168,0,.44434-.08398.61523-.25293l4.125-4.0752c.00122-.00122.00146-.00293.00269-.00415s.00293-.00146.00415-.00269c.03735-.03772.05469-.08545.08374-.12769.03638-.05273.08105-.10132.10449-.15942.01953-.0481.01953-.09985.03003-.15015Z" :fill "currentColor"}]]]
+                [:div {:class "feed-lang" :role "group" :aria-label "Language"}
+                 (for [[code label] lang-filters]
+                   [:button {:type "button" :data-lang code :aria-pressed (str (= code ""))} label])]]
+               [:div {:class "feed-copy"}
+                [:input {:type "text" :readonly true :value feed-url :aria-label "フィードの URL"}]
+                [:button {:type "button" :hidden true} "コピー"]]
+               [:p [:a {:class "feed-open" :href "/feed.xml"} "feed.xml を開く"]]
+               [:h2 "サイト全体のフィード"]
+               [:ul
+                [:li [:a {:href "/feed.xml"} "feed.xml"] " (すべての記事)"]
+                [:li [:a {:href "/feed.ja.xml"} "feed.ja.xml"] " (日本語のみ)"]
+                [:li [:a {:href "/feed.en.xml"} "feed.en.xml"] " (英語のみ)"]]
+               [:h2 "feed.xml の冒頭"]
+               [:p "新しい順に記事のタイトル、URL、日時、要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
+               (hiccup/raw (highlight "xml" head))]])}))
 
 
 (defn check-originals
@@ -1049,7 +1107,11 @@
                                                    [:p "お探しのページは、移動したか削除された可能性があります。"]
                                                    [:p {:lang "en"} "The page you are looking for may have been moved or deleted."]
                                                    [:p [:a {:href "/"} "トップページへ"] " / " [:a {:href (portfolio/urls :ja)} "ポートフォリオ"] " / " [:a {:href (portfolio/urls :en) :lang "en"} "Portfolio"]]]])}))
-        feed-xml (atom-feed posts)
+        all-site-feeds (site-feeds posts)
+        feed-xml (get all-site-feeds "/feed.xml")
+        site-extra-feeds (->> (site-feed-entries posts)
+                              (remove #(= "/feed.xml" (:path %)))
+                              (mapv (fn [{:keys [title path]}] {:title title :href path})))
         portfolio-alternates (let [langs (filter #(contains? contents (portfolio/paths %)) [:en :ja])]
                                (when (< 1 (count langs))
                                  (concat (map (fn [lang] [(name lang) (portfolio/urls lang)]) langs)
@@ -1057,8 +1119,10 @@
         contents (-> contents
                      (update "/index.html" assoc
                              :description site-description
-                             :date (:date (second (first posts))))
-                     (assoc "/feed/index.html" (feed-page feed-xml (:date (second (first posts))))
+                             :date (:date (second (first posts)))
+                             :feeds site-extra-feeds)
+                     (assoc "/feed/index.html" (assoc (feed-page feed-xml posts (:date (second (first posts))))
+                                                      :feeds site-extra-feeds)
                             sites/path (sites/page))
                      (merge (into {}
                                   (map (fn [[lang path]]
@@ -1096,10 +1160,10 @@
                                                             :portfolio-href (portfolio-href (:lang page))
                                                             :contributions-href (contributions-href (:lang page))))))])))
                        posts)
-       :agents {"/sitemap.xml" (sitemap-xml (dissoc contents "/404.html"))
-                "/robots.txt" robots-txt
-                "/llms.txt" (llms-txt posts)
-                "/feed.xml" feed-xml}
+       :agents (merge {"/sitemap.xml" (sitemap-xml (dissoc contents "/404.html"))
+                       "/robots.txt" robots-txt
+                       "/llms.txt" (llms-txt posts)}
+                      all-site-feeds)
        :tag-feeds (tag-feeds posts)
        :og-images (into {}
                         (keep (fn [[path page]]
