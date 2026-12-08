@@ -364,6 +364,13 @@
   (str "/tags/" tag ".html"))
 
 
+(defn tag-feed-path
+  ([tag]
+   (str "/tags/" tag ".xml"))
+  ([tag lang]
+   (str "/tags/" tag "." lang ".xml")))
+
+
 (defn parse-tags
   [s]
   (let [tags (some-> s str/trim not-empty (str/split #"\s+"))]
@@ -449,30 +456,37 @@
 
 
 (defn atom-feed
-  [posts]
-  (let [entries (take 30 posts)]
-    (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-         "<feed xmlns=\"http://www.w3.org/2005/Atom\" xml:lang=\"ja\">\n"
-         "  <title>" (xml-escape blog-name) "</title>\n"
-         "  <subtitle>" (xml-escape site-description) "</subtitle>\n"
-         "  <id>" site-url "/</id>\n"
-         "  <link rel=\"alternate\" type=\"text/html\" href=\"" site-url "/\"/>\n"
-         "  <link rel=\"self\" type=\"application/atom+xml\" href=\"" site-url "/feed.xml\"/>\n"
-         "  <updated>" (->> entries (map (fn [[_ {:keys [datetime updated-datetime]}]] (rfc3339 (or updated-datetime datetime)))) sort last) "</updated>\n"
-         "  <author><name>conao3 (Naoya Yamashita)</name><uri>" site-url (portfolio/urls :en) "</uri></author>\n"
-         "  <icon>" site-url "/assets/icon.jpg</icon>\n"
-         (->> entries
-              (map (fn [[path {:keys [title url datetime updated-datetime description lang]}]]
-                     (str "  <entry>\n"
-                          "    <title>" (xml-escape title) "</title>\n"
-                          "    <id>" url "</id>\n"
-                          "    <link rel=\"alternate\" type=\"text/html\" href=\"" url "\"/>\n"
-                          "    <published>" (rfc3339 datetime) "</published>\n"
-                          "    <updated>" (rfc3339 (or updated-datetime datetime)) "</updated>\n"
-                          (when description (str "    <summary xml:lang=\"" (or lang "ja") "\">" (xml-escape description) "</summary>\n"))
-                          "  </entry>\n")))
-              (apply str))
-         "</feed>\n")))
+  ([posts]
+   (atom-feed posts {:title blog-name
+                     :subtitle site-description
+                     :id (str site-url "/")
+                     :alternate-url (str site-url "/")
+                     :self-url (str site-url "/feed.xml")
+                     :lang "ja"}))
+  ([posts {:keys [title subtitle id alternate-url self-url lang]}]
+   (let [entries (take 30 posts)]
+     (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+          "<feed xmlns=\"http://www.w3.org/2005/Atom\" xml:lang=\"" (or lang "ja") "\">\n"
+          "  <title>" (xml-escape title) "</title>\n"
+          "  <subtitle>" (xml-escape subtitle) "</subtitle>\n"
+          "  <id>" (xml-escape id) "</id>\n"
+          "  <link rel=\"alternate\" type=\"text/html\" href=\"" (xml-escape alternate-url) "\"/>\n"
+          "  <link rel=\"self\" type=\"application/atom+xml\" href=\"" (xml-escape self-url) "\"/>\n"
+          "  <updated>" (->> entries (map (fn [[_ {:keys [datetime updated-datetime]}]] (rfc3339 (or updated-datetime datetime)))) sort last) "</updated>\n"
+          "  <author><name>conao3 (Naoya Yamashita)</name><uri>" site-url (portfolio/urls :en) "</uri></author>\n"
+          "  <icon>" site-url "/assets/icon.jpg</icon>\n"
+          (->> entries
+               (map (fn [[_ {:keys [title url datetime updated-datetime description lang]}]]
+                      (str "  <entry>\n"
+                           "    <title>" (xml-escape title) "</title>\n"
+                           "    <id>" url "</id>\n"
+                           "    <link rel=\"alternate\" type=\"text/html\" href=\"" url "\"/>\n"
+                           "    <published>" (rfc3339 datetime) "</published>\n"
+                           "    <updated>" (rfc3339 (or updated-datetime datetime)) "</updated>\n"
+                           (when description (str "    <summary xml:lang=\"" (or lang "ja") "\">" (xml-escape description) "</summary>\n"))
+                           "  </entry>\n")))
+               (apply str))
+          "</feed>\n"))))
 
 
 (defn feed-page
@@ -494,6 +508,8 @@
                 [:input {:type "text" :readonly true :value feed-url :aria-label "フィードの URL"}]
                 [:button {:type "button" :hidden true} "コピー"]]
                [:p [:a {:href "/feed.xml"} "feed.xml を開く"]]
+               [:h2 "タグごとのフィード"]
+               [:p [:a {:href "/tags/"} "タグ一覧"] "の各ページから、タグ別の Atom フィード (" [:code "/tags/<タグ>.xml"] ") と、言語別のフィード (" [:code ".ja.xml"] " と " [:code ".en.xml"] ") を取得できます。"]
                [:h2 "feed.xml の冒頭"]
                [:p "新しい順に記事のタイトル、URL、日時、要約が入っています。最初の 1 件までを抜き出すと次のとおりです。"]
                (hiccup/raw (highlight "xml" head))]])}))
@@ -590,7 +606,7 @@
 
 
 (defn render-page
-  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? datetime updated-datetime alternates] :as page}]
+  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? datetime updated-datetime alternates feeds] :as page}]
   (open-external-links-in-new-tab
    (hiccup.page/html5 {:lang (or lang "ja")}
                      [:head
@@ -602,6 +618,8 @@
                       [:link {:rel "icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "apple-touch-icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "alternate" :type "application/atom+xml" :title blog-name :href "/feed.xml"}]
+                      (for [{:keys [title href]} feeds]
+                        [:link {:rel "alternate" :type "application/atom+xml" :title title :href href}])
                       (for [[hreflang href] alternates]
                         [:link {:rel "alternate" :hreflang hreflang :href (str site-url href)}])
                       (when-not (or not-found? preview?)
@@ -819,12 +837,60 @@
       [:ul (map :html rows)])))
 
 
+(defn posts-by-tag
+  [posts]
+  (->> posts
+       (mapcat (fn [[path page]] (map (fn [tag] [tag [path page]]) (:tags page))))
+       (group-by first)
+       (#(update-vals % (partial map second)))))
+
+
+(defn tag-feed-entries
+  [tag tagged]
+  (let [ja-posts (filter (fn [[_ page]] (= (or (:lang page) "ja") "ja")) tagged)
+        en-posts (filter (fn [[_ page]] (= (:lang page) "en")) tagged)
+        tag-url (page-url (tag-path tag))]
+    (cond-> [{:path (tag-feed-path tag)
+              :label "Atom"
+              :title (str "#" tag " - " blog-name)
+              :subtitle (str "Conao3 Notes のタグ「#" tag "」の記事フィード。")
+              :alternate-url tag-url
+              :lang "ja"
+              :posts tagged}]
+      (seq ja-posts)
+      (conj {:path (tag-feed-path tag "ja")
+             :label "JA"
+             :title (str "#" tag " (日本語) - " blog-name)
+             :subtitle (str "Conao3 Notes のタグ「#" tag "」の日本語記事フィード。")
+             :alternate-url (str tag-url "?lang=ja")
+             :lang "ja"
+             :posts ja-posts})
+      (seq en-posts)
+      (conj {:path (tag-feed-path tag "en")
+             :label "EN"
+             :title (str "#" tag " (English) - " blog-name)
+             :subtitle (str "English posts tagged #" tag " on " blog-name ".")
+             :alternate-url (str tag-url "?lang=en")
+             :lang "en"
+             :posts en-posts}))))
+
+
+(defn tag-feeds
+  [posts]
+  (into {}
+        (for [[tag tagged] (posts-by-tag posts)
+              {:keys [path title subtitle alternate-url lang posts]} (tag-feed-entries tag tagged)]
+          [path (atom-feed posts {:title title
+                                  :subtitle subtitle
+                                  :id (str site-url path)
+                                  :alternate-url alternate-url
+                                  :self-url (str site-url path)
+                                  :lang lang})])))
+
+
 (defn tag-pages
   [posts]
-  (let [by-tag (->> posts
-                    (mapcat (fn [[path page]] (map (fn [tag] [tag [path page]]) (:tags page))))
-                    (group-by first)
-                    (#(update-vals % (partial map second))))
+  (let [by-tag (posts-by-tag posts)
         latest-date #(->> % (keep (comp :date second)) sort last)]
     (when (seq by-tag)
       (into {"/tags/index.html"
@@ -839,16 +905,26 @@
                               :let [n (count (listed-posts tagged))]]
                           [:li [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
             (map (fn [[tag tagged]]
-                   [(tag-path tag)
-                    {:title (str "#" tag)
-                     :description (str "タグ「" tag "」を付けた記事の一覧。")
-                     :date (latest-date tagged)
-                     :body (hiccup/html
-                             [:article
-                              [:header [:h1 (str "#" tag)]]
-                              [:section {:class "post-list"}
-                               (post-list-items tagged)]
-                              [:p [:a {:href "/tags/"} "タグの一覧へ"]]])}]))
+                   (let [feeds (tag-feed-entries tag tagged)]
+                     [(tag-path tag)
+                      {:title (str "#" tag)
+                       :description (str "タグ「" tag "」を付けた記事の一覧。")
+                       :date (latest-date tagged)
+                       :feeds (mapv (fn [{:keys [title path]}] {:title title :href path}) feeds)
+                       :body (hiccup/html
+                               [:article
+                                [:header
+                                 [:h1 (str "#" tag)]
+                                 [:div {:class "post-meta"}
+                                  [:div {:class "source-group"}
+                                   (map-indexed (fn [idx {:keys [path label title]}]
+                                                  [:a {:href path :title title}
+                                                   (when (zero? idx) (hiccup/raw feed-icon))
+                                                   label])
+                                                feeds)]]]
+                                [:section {:class "post-list"}
+                                 (post-list-items tagged)]
+                                [:p [:a {:href "/tags/"} "タグの一覧へ"]]])}])))
             by-tag))))
 
 
@@ -950,9 +1026,13 @@
                     [:h2 "Blogs"]
                     (post-list-items (->> (dissoc contents "/index.html")
                                           (remove (comp :portfolio? second))))])
+        posts (->> contents
+                   (filter (comp :post? second))
+                   (sort-by (fn [[k v]] [(:datetime v) k]))
+                   reverse)
         contents (-> contents
                      (update-in ["/index.html" :body] #(str % blog-inx))
-                     (merge (tag-pages (filter (comp :post? second) contents)))
+                     (merge (tag-pages posts))
                      (assoc "/404.html" {:title "ページが見つかりません"
                                          :not-found? true
                                          :body (hiccup/html
@@ -962,10 +1042,6 @@
                                                    [:p "お探しのページは、移動したか削除された可能性があります。"]
                                                    [:p {:lang "en"} "The page you are looking for may have been moved or deleted."]
                                                    [:p [:a {:href "/"} "トップページへ"] " / " [:a {:href (portfolio/urls :ja)} "ポートフォリオ"] " / " [:a {:href (portfolio/urls :en) :lang "en"} "Portfolio"]]]])}))
-        posts (->> contents
-                   (filter (comp :post? second))
-                   (sort-by (fn [[k v]] [(:datetime v) k]))
-                   reverse)
         feed-xml (atom-feed posts)
         portfolio-alternates (let [langs (filter #(contains? contents (portfolio/paths %)) [:en :ja])]
                                (when (< 1 (count langs))
@@ -1017,6 +1093,7 @@
                 "/robots.txt" robots-txt
                 "/llms.txt" (llms-txt posts)
                 "/feed.xml" feed-xml}
+       :tag-feeds (tag-feeds posts)
        :og-images (into {}
                         (keep (fn [[path page]]
                                (when-not (:not-found? page)
