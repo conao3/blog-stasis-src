@@ -39929,21 +39929,21 @@ Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and
 :export_tags: cloudflare ai-agent static-site deployment
 :export_draft: t
 :end:
-Cloudflare Workersの無料プランで静的サイトを運用しながら、AIエージェント向けに ~Accept: text/markdown~ での出し分けや =llms.txt= 、 =Link= ヘッダーを揃えるには、Workerスクリプトを書かずに構成するのが一番安定します。
-私はこのブログをWorkerスクリプトなしの静的アセットとして配信し、CloudflareのTransform Rulesと =_headers= とビルド時に生成したファイルの組み合わせでAgent-Readyに対応しています。
+Cloudflareの [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] はPro以上の有料プラン向け機能で、無料プランのゾーンでは使えません。
+Workerスクリプトで ~Accept: text/markdown~ を振り分ける方法もありますが、無料プランでは1日100,000リクエストの上限を超えると429エラーになります。
 
-この記事では [[https://github.com/conao3/blog-stasis-src][conao3/blog-stasis-src]] の実稼働構成と本番への =curl= 実測結果をもとに、無料プランの枠を消費しない設計、Transform Rulesと =_headers= の設定、Workers Buildsを使ったAPIトークン不要のデプロイまでをまとめます。
-APIトークンをGitHubに置かずにWorkers Buildsでデプロイする仕組みの詳細は [[/blog/2026/12e5f6][APIトークンを持たずにGitHub ActionsのビルドをCloudflare Workersへデプロイする]] に書いています。
+私はこのブログをWorkerスクリプトなしの静的アセットとして配信し、Transform Rulesと =_headers= とビルド時に生成したファイルを組み合わせてAgent-Readyに対応しています。
+この記事では [[https://github.com/conao3/blog-stasis-src][conao3/blog-stasis-src]] の設定と本番への =curl= 応答をもとに、無料枠を消費しない構成、Transform Rulesと =_headers= の書き方、Workers Buildsによるデプロイの流れをまとめます。
 
 [[github:conao3/blog-stasis-src::Clojure]]
 
 ** Workerスクリプトを書かずに静的アセットだけで配信する
 
-Cloudflare Workersの無料プランでは、Workerスクリプトの実行回数が1日100,000リクエストまでに制限されています。
-一方で [[https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/][Static Assetsの料金仕様]] では、Workerスクリプトを呼ばずに静的アセットを直接返すリクエストは無料で無制限とされています。
+Cloudflare Workersの無料プランはWorkerスクリプトの実行回数が1日100,000リクエストまでで、 =run_worker_first= でスクリプトを先に呼ぶ構成だと上限を超えると429を返します。
+一方 [[https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/][Static Assetsの料金仕様]] ではWorkerスクリプトを呼ばずに静的アセットを返すリクエストは無料かつ無制限です。
 
 そのため =wrangler.toml= に =main= を書かず、 =[assets]= だけを宣言して全リクエストを静的アセットとして配信しています。
-実運用中の [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/wrangler.toml][wrangler.toml]] は10行だけです。
+実際に使っている [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/wrangler.toml][wrangler.toml]] は10行だけです。
 
 #+begin_src toml
 name = "blog-stasis-src"
@@ -39960,15 +39960,15 @@ not_found_handling = "404-page"
 
 [[./resources/public/img/62c78e-agent-ready-flow.svg]]
 
-~Accept: text/markdown~ でMarkdownを返す方法は大きく3つあり、無料プランの消費と出力内容の制御しやすさが異なります。
+Cloudflare上で ~Accept: text/markdown~ に応じてMarkdownを返す方法は3つあり、必要なプランと無料枠の消費、出力内容の制御しやすさが異なります。
 
-| 実装方法 | 無料枠の消費 | 出力内容の制御 | 向く用途 |
+| 実装方法 | 必要なプランと無料枠 | 出力内容の制御 | 向く用途 |
 |---|---|---|---|
-| Workerスクリプトで振り分ける | 1日100,000リクエストを消費 | 動的な加工まで自由に書ける | 認証や複雑な変換が要る場合 |
-| HTMLからMarkdownへ自動変換する | 変換処理の対応範囲に依存 | 独自カードや数式の整形は任せきり | 既存HTMLをすぐMarkdown化したい場合 |
-| 事前生成した =.md= をTransform Rulesで返す | Worker実行回数は消費しない | ビルド時に出力を細部まで決められる | 静的サイトを無料プランで運用する場合 |
+| [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] | Pro以上の有料プランが必要 | Cloudflare側でHTMLから自動変換 | 有料プランで既存HTMLをすぐ返したい場合 |
+| Workerスクリプトで振り分ける | 無料プラン可、1日100,000リクエストを消費 | 動的な加工まで自由に書ける | 認証や動的な変換が要る場合 |
+| ビルド時に生成した =.md= をTransform Rulesで返す | 無料プラン可、Worker実行回数は消費しない | ビルド時に出力を細部まで決められる | 静的サイトを無料プランで運用する場合 |
 
-静的サイトならビルド時にHTMLとMarkdownの両方を出力しておき、エッジ側でURLを書き換えるだけに留めると、クローラーやエージェントからのアクセスが増えてもWorkerの実行上限に達しません。
+静的サイトならビルド時にHTMLとMarkdownの両方を出力しておき、エッジ側でパスを書き換えるだけにすれば、クローラーやエージェントのアクセスが増えてもWorkerの実行上限に達しません。
 
 ** Transform RulesでAccept: text/markdownを出し分ける
 
@@ -40007,9 +40007,9 @@ not_found_handling = "404-page"
 #+end_src
 
 1つ目のルールはトップページの =/= を =/index.md= へ書き換え、2つ目のルールは =/blog/= 配下で拡張子も末尾スラッシュもないパスへ =.md= を付けます。
-~Accept: */*~ だけを送るクライアントにはHTMLを返し、 =Accept= ヘッダーに =text/markdown= を含む場合だけMarkdownへ切り替わります。
+~Accept: */*~ だけを送るクライアントにはHTMLを返し、 =Accept= ヘッダーに =text/markdown= を含むときだけMarkdownを返します。
 
-本番の記事URLへ =curl= でリクエストを送ると、同じURLのまま =Content-Type= と =Link= ヘッダーと本文が切り替わっていることを確認できます。
+本番の記事URLへ =curl= でリクエストを送ると、同じURLで =Content-Type= と =Link= ヘッダーと本文が切り替わることを確認できます。
 
 #+begin_src sh
 $ curl -sI https://s.conao3.com/blog/2026/a2aa98 \
@@ -40027,7 +40027,7 @@ link: <https://s.conao3.com/blog/2026/a2aa98>; rel="canonical"; type="text/html"
 vary: Accept
 #+end_src
 
-返ってくるMarkdownの先頭には、タイトルと日付とタグとURLと著者をテキストで並べています。
+返ってくるMarkdownの先頭にはタイトルと日付、タグ、URL、著者をテキストで並べています。
 
 #+begin_src sh
 $ curl -s -H 'Accept: text/markdown' https://s.conao3.com/blog/2026/a2aa98 \
@@ -40041,12 +40041,13 @@ URL: https://s.conao3.com/blog/2026/a2aa98
 Author: conao3 (Naoya Yamashita)
 #+end_src
 
-なおビルド時に生成するMarkdownでは、記事内のGitHubカードやXポストカード、YouTubeカードを通常のMarkdownリンクと本文へ展開し、相対パスの画像やブログ内リンクも絶対URLへ揃えています。
+ビルド時に出力するMarkdownでは、記事内のGitHubカードやXポストカード、YouTubeカードを通常のMarkdownリンクと本文へ展開しています。
+相対パスの画像やブログ内リンクも絶対URLへ変換しているので、Markdown単体でリンク先を解決できます。
 
 ** _headersでVaryとLinkとContent-Typeを整える
 
 応答ヘッダーの制御にはCloudflareの [[https://developers.cloudflare.com/workers/static-assets/headers/][Static Assetsの_headers]] を使い、ビルド時に [[https://github.com/conao3/blog-stasis-src/blob/99469e75c77a87b67f92d7e799e629cbccf6079d/resources/_headers][resources/_headers]] を =target/_headers= へコピーしています。
-Transform Rules側で応答ヘッダーを増やさずに済むので、無料プランのルール上限を節約できます。
+Transform Rules側で応答ヘッダーのルールを増やさずに済むため、無料プランのルール枠をURL書き換えに使えます。
 
 #+begin_src text
 /*
@@ -40071,25 +40072,22 @@ Transform Rules側で応答ヘッダーを増やさずに済むので、無料�
   Link: <https://s.conao3.com/blog/:year/:id>; rel="canonical"; type="text/html", <https://s.conao3.com/sitemap.xml>; rel="sitemap"; type="application/xml"
 #+end_src
 
-この設定で実際の運用で起きやすい問題を3つ防いでいます。
+この設定では運用時に起きやすい問題を3つ防いでいます。
 
-1つ目は =Vary: Accept= の付与です。
-同じURLでHTMLとMarkdownを出し分けるため、途中のキャッシュが両者を混同しないよう全パスへ =Vary: Accept= を付けています。
+まず同じURLでHTMLとMarkdownを出し分けるときにキャッシュが混ざらないよう、全パスへ =Vary: Accept= を付けています。
 
-2つ目は =.md= と =.org= に =Content-Type= を明示することです。
-静的アセットの既定では =.md= に文字コードが付かず、 =.org= は =application/vnd.lotus-organizer= として返るため、それぞれUTF-8付きの =text/markdown= と =text/plain= で上書きしています。
+次に =.md= と =.org= にUTF-8付きの =Content-Type= を明示しています。
+静的アセットの既定では =.md= に文字コードが付かず、 =.org= は =application/vnd.lotus-organizer= として返るため、それぞれ =text/markdown; charset=utf-8= と =text/plain; charset=utf-8= で上書きしています。
 
-3つ目は =Link= ヘッダーの打ち消しと使い分けです。
-=/*.md= で =! Link= を書いて =/*= からの継承をいったん外し、Markdown側にはHTML版を指す ~rel="canonical"~ を付け直しています。
-
+最後に =/*.md= で =! Link= を書いて =/*= からの継承をいったん外し、Markdown側にはHTML版を指す ~rel="canonical"~ を付け直しています。
 記事HTMLからMarkdown版への案内は、 =/blog/:year/:id= のパターンが =.md= や =.org= にも一致して衝突するため、 =_headers= ではなくHTMLの =<head>= にある ~rel="alternate" type="text/markdown"~ に任せています。
 
 ** llms.txtとrobots.txtとSearch for Agentsを揃える
 
-エージェントがサイト全体を見渡して必要なページへたどり着けるよう、ビルド時に [[https://llmstxt.org/][llms.txt]] と =robots.txt= と =sitemap.xml= とJSON-LDを出力しています。
+エージェントがサイト全体の構成を把握して必要なページへたどり着けるよう、ビルド時に [[https://llmstxt.org/][llms.txt]] と =robots.txt= と =sitemap.xml= とJSON-LDを出力しています。
 
-=llms.txt= にはブログの概要と「どの用途で参照すべきか」、 ~Accept: text/markdown~ での読み方、主要ページと記事の一覧を載せています。
-=robots.txt= には =User-agent: *= と主要AIクローラー向けに ~Allow: /~ と ~Content-Signal: search=yes, ai-input=yes, ai-train=no~ を書き、検索や回答参照は許可しつつ学習利用の意図を明示しています。
+=llms.txt= にはブログの概要と「どの用途で参照すべきか」に加えて、 ~Accept: text/markdown~ での読み方や主要ページと記事の一覧を載せています。
+=robots.txt= には =User-agent: *= と主要AIクローラー向けに ~Allow: /~ と ~Content-Signal: search=yes, ai-input=yes, ai-train=no~ を書き、検索や回答への参照は許可する一方で学習への利用は許可しない方針を明示しています。
 
 #+begin_src text
 User-agent: *
@@ -40097,8 +40095,8 @@ Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 #+end_src
 
-さらにサイト内検索の受け皿として、Cloudflareの [[https://developers.cloudflare.com/ai-search/how-to/search-for-agents/][Search for Agents]] を有効にしています。
-これにより =https://s.conao3.com/.well-known/search?q=<語>= へGETを送ると検索結果がMarkdownで返り、各ページのHTMLにもCloudflare側で =agent:instructions= や =agent:endpoint= のメタタグが自動で挿入されます。
+サイト内検索にはCloudflareの [[https://developers.cloudflare.com/ai-search/how-to/search-for-agents/][Search for Agents]] を有効にしています。
+=https://s.conao3.com/.well-known/search?q=<語>= へGETリクエストを送ると検索結果がMarkdownで返り、各ページのHTMLにもCloudflare側で =agent:instructions= や =agent:endpoint= のメタタグが自動で挿入されます。
 
 #+begin_src sh
 $ curl -sI 'https://s.conao3.com/.well-known/search?q=nix-agents' \
@@ -40107,16 +40105,16 @@ HTTP/2 200
 content-type: text/markdown; charset=utf-8
 #+end_src
 
-この構成で公開している =https://s.conao3.com= を外部のチェッカーで計測すると、この記事を書いた時点で次の結果になっています。
+この構成で公開している =https://s.conao3.com= を外部のチェッカーでスキャンしたところ、この記事を書いた時点では次の結果でした。
 
 | チェッカー | 評価結果 | 未対応として残る項目 |
 |---|---|---|
 | [[https://isitagentready.com/][isitagentready.com]] | Level 5 の Agent-Native | DNS-AID のみ不合格 |
-| is-agentic.com | 100点、Essential 80/80 と Recommended 16.7/20 | About と Contact と Privacy ページ、APIドキュメント |
+| [[https://is-agentic.com/][is-agentic.com]] | 100点、Essential 80/80 と Recommended 16.7/20 | About と Contact と Privacy ページ、APIドキュメント |
 
 ** APIトークンを置かずにWorkers Buildsでデプロイする
 
-このブログはClojureとNixとNodeを使ってビルドするため、Workers Buildsの標準イメージだけではビルドできません。
+このブログはClojureとNixとNodeで生成しているため、Workers Buildsの標準イメージ上では構築できません。
 そこでGitHub Actionsの =deploy.yml= がサイトをビルドして =build/dist.tar.gz= をGitHub Releaseの =site= へ上げ、そのSHA-256を書いた =SITE_SHA256= を =deploy= ブランチへpushしています。
 
 CloudflareのWorkers Buildsは =deploy= ブランチだけを監視し、 =make fetch-site= でアーカイブを取得してSHA-256を照合したうえで =npx wrangler deploy= を実行します。
@@ -40124,17 +40122,17 @@ GitHubリポジトリのSecretsにCloudflare APIトークンを置かずに済�
 
 ** この構成で扱えない範囲
 
-Workerスクリプトを使わない静的配信には、次の制約があります。
+Workerスクリプトを使わない静的配信には次の制約があります。
 
 - Transform Rulesはローカルの =wrangler dev= では動かないため、 ~Accept: text/markdown~ の出し分けはデプロイ後に本番URLへ =curl= でリクエストを送って確認する必要があります。
 - =/blog/= 配下の存在しないURLへ ~Accept: text/markdown~ を送ると、パスを書き換えたあとで404ページが返るため、HTMLの404ページに =Content-Type: text/markdown= が付きます。
 - 無料プランのゾーンではURL書き換えと応答ヘッダーのTransform Rulesが合計10個までに限られるため、多数のサブドメインで個別に複雑な書き換えルールを増やす構成には向きません。
-- ルール式では =Accept= ヘッダーの =text/markdown= の有無だけを見ており、 =q= 値による優先度計算は行いません。
+- ルール式では =Accept= ヘッダーに =text/markdown= が含まれるかだけを見ており、 =q= 値による優先度は計算しません。
 
 ** おわりに
 
-Cloudflare Workersの無料プランでも、静的アセット配信にTransform Rulesと =_headers= とビルド時に生成したファイルを組み合わせれば、Workerの実行枠を消費せずに ~Accept: text/markdown~ や =llms.txt= を備えたAgent-Readyな静的サイトを運用できます。
-これから静的サイトをAIエージェント向けに対応させるときは、まずWorkerスクリプトを書かずに静的アセットとTransform Rulesだけで収まる範囲を試してみてください。
+無料プランのCloudflare WorkersではMarkdown for Agentsを使えませんが、ビルド時に出力した =.md= と2つのTransform Rulesと =_headers= を組み合わせれば、Workerの実行枠を消費せずに ~Accept: text/markdown~ へ対応できます。
+静的サイトをAIエージェント向けに整えるときは、まずWorkerスクリプトを書かずに静的アセットとTransform Rulesだけで収まる範囲から試してみてください。
 
 * COMMENT Local variables
 # Local Variables:
