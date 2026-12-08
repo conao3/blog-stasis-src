@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="460" viewBox="0 0 1040 460" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1040" height="460" rx="16" fill="#ffffff"/>
+
+  <text x="36" y="42" font-size="21" font-weight="bold" fill="#0f172a">Cloudflare Workers無料プランで静的サイトをAgent-Readyにする配信構成</text>
+
+  <!-- Column 1: Clients -->
+  <rect x="36" y="70" width="276" height="354" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="56" y="102" font-size="16" font-weight="bold" fill="#1e40af">1. クライアントからの要求</text>
+
+  <rect x="56" y="122" width="236" height="86" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="148" font-size="15" font-weight="bold" fill="#0f172a">ブラウザと検索クローラー</text>
+  <text x="72" y="172" font-size="13" font-family="monospace" fill="#1e3a8a">GET /blog/2026/a2aa98</text>
+  <text x="72" y="192" font-size="13" fill="#475569">Accept: text/html</text>
+
+  <rect x="56" y="222" width="236" height="88" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="248" font-size="15" font-weight="bold" fill="#0f172a">AIエージェント</text>
+  <text x="72" y="272" font-size="13" font-family="monospace" fill="#1e3a8a">Accept: text/markdown</text>
+  <text x="72" y="292" font-size="13" fill="#475569">同じURLでMarkdownを要求</text>
+
+  <rect x="56" y="324" width="236" height="82" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="350" font-size="15" font-weight="bold" fill="#0f172a">エージェントのサイト検索</text>
+  <text x="72" y="374" font-size="13" font-family="monospace" fill="#1e3a8a">GET /.well-known/search</text>
+  <text x="72" y="394" font-size="13" fill="#475569">クエリに応じた検索結果を要求</text>
+
+  <line x1="312" y1="165" x2="348" y2="165" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <line x1="312" y1="266" x2="348" y2="266" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <line x1="312" y1="365" x2="348" y2="365" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: Cloudflare Edge -->
+  <rect x="356" y="70" width="316" height="354" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="376" y="102" font-size="16" font-weight="bold" fill="#9a3412">2. Cloudflareエッジ (無料プラン)</text>
+
+  <rect x="376" y="122" width="276" height="86" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="392" y="148" font-size="15" font-weight="bold" fill="#0f172a">書き換えなしで静的配信へ</text>
+  <text x="392" y="172" font-size="13" fill="#475569">HTMLとJSON-LDを配信</text>
+  <text x="392" y="192" font-size="13" fill="#475569">Workerスクリプトは実行しない</text>
+
+  <rect x="376" y="222" width="276" height="88" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="392" y="248" font-size="15" font-weight="bold" fill="#0f172a">Transform Rules (2ルール)</text>
+  <text x="392" y="272" font-size="13" font-family="monospace" fill="#7c2d12">/ → /index.md</text>
+  <text x="392" y="292" font-size="13" font-family="monospace" fill="#7c2d12">/blog/:y/:id → /blog/:y/:id.md</text>
+
+  <rect x="376" y="324" width="276" height="82" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="392" y="350" font-size="15" font-weight="bold" fill="#0f172a">Search for Agents</text>
+  <text x="392" y="374" font-size="13" fill="#475569">Markdown形式の検索結果を返却</text>
+  <text x="392" y="394" font-size="13" fill="#475569">HTMLにagent:*メタタグを自動で挿入</text>
+
+  <line x1="672" y1="215" x2="708" y2="215" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: Static Assets -->
+  <rect x="716" y="70" width="288" height="354" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="736" y="102" font-size="16" font-weight="bold" fill="#166534">3. Workers静的アセット (target/)</text>
+
+  <rect x="736" y="122" width="248" height="86" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="752" y="148" font-size="15" font-weight="bold" fill="#0f172a">ビルド時に出力するページ</text>
+  <text x="752" y="172" font-size="13" fill="#475569">HTML、.md、.org、index.md</text>
+  <text x="752" y="192" font-size="13" fill="#475569">静的配信は無料枠を消費しない</text>
+
+  <rect x="736" y="222" width="248" height="88" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="752" y="248" font-size="15" font-weight="bold" fill="#0f172a">_headersでの応答ヘッダー</text>
+  <text x="752" y="272" font-size="13" fill="#475569">Vary: AcceptとLinkヘッダー</text>
+  <text x="752" y="292" font-size="13" fill="#475569">.mdにUTF-8のContent-Type付与</text>
+
+  <rect x="736" y="324" width="248" height="82" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="752" y="350" font-size="15" font-weight="bold" fill="#0f172a">案内とクロール用ファイル</text>
+  <text x="752" y="374" font-size="13" fill="#475569">llms.txtとsitemap.xml</text>
+  <text x="752" y="394" font-size="13" fill="#475569">Content-Signal付きrobots.txt</text>
+</svg>
