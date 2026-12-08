@@ -850,24 +850,24 @@
   (let [ja-posts (filter (fn [[_ page]] (= (or (:lang page) "ja") "ja")) tagged)
         en-posts (filter (fn [[_ page]] (= (:lang page) "en")) tagged)
         tag-url (page-url (tag-path tag))]
-    (cond-> [{:path (tag-feed-path tag)
-              :label "Atom"
+    (cond-> [{:lang-key :all
+              :path (tag-feed-path tag)
               :title (str "#" tag " - " blog-name)
               :subtitle (str "Conao3 Notes のタグ「#" tag "」の記事フィード。")
               :alternate-url tag-url
               :lang "ja"
               :posts tagged}]
       (seq ja-posts)
-      (conj {:path (tag-feed-path tag "ja")
-             :label "JA"
+      (conj {:lang-key :ja
+             :path (tag-feed-path tag "ja")
              :title (str "#" tag " (日本語) - " blog-name)
              :subtitle (str "Conao3 Notes のタグ「#" tag "」の日本語記事フィード。")
              :alternate-url (str tag-url "?lang=ja")
              :lang "ja"
              :posts ja-posts})
       (seq en-posts)
-      (conj {:path (tag-feed-path tag "en")
-             :label "EN"
+      (conj {:lang-key :en
+             :path (tag-feed-path tag "en")
              :title (str "#" tag " (English) - " blog-name)
              :subtitle (str "English posts tagged #" tag " on " blog-name ".")
              :alternate-url (str tag-url "?lang=en")
@@ -905,7 +905,9 @@
                               :let [n (count (listed-posts tagged))]]
                           [:li [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
             (map (fn [[tag tagged]]
-                   (let [feeds (tag-feed-entries tag tagged)]
+                   (let [feeds (tag-feed-entries tag tagged)
+                         by-lang (into {} (map (juxt :lang-key identity) feeds))
+                         all-feed (:all by-lang)]
                      [(tag-path tag)
                       {:title (str "#" tag)
                        :description (str "タグ「" tag "」を付けた記事の一覧。")
@@ -916,12 +918,17 @@
                                 [:header
                                  [:h1 (str "#" tag)]
                                  [:div {:class "post-meta"}
-                                  [:div {:class "source-group"}
-                                   (map-indexed (fn [idx {:keys [path label title]}]
-                                                  [:a {:href path :title title}
-                                                   (when (zero? idx) (hiccup/raw feed-icon))
-                                                   label])
-                                                feeds)]]]
+                                  [:a (cond-> {:class "source-badge tag-feed-link"
+                                               :href (:path all-feed)
+                                               :title (:title all-feed)
+                                               :data-feed-all (:path all-feed)
+                                               :data-title-all (:title all-feed)}
+                                        (:ja by-lang) (assoc :data-feed-ja (:path (:ja by-lang))
+                                                             :data-title-ja (:title (:ja by-lang)))
+                                        (:en by-lang) (assoc :data-feed-en (:path (:en by-lang))
+                                                             :data-title-en (:title (:en by-lang))))
+                                   (hiccup/raw feed-icon)
+                                   [:span {:class "tag-feed-name"} (str tag ".xml")]]]]
                                 [:section {:class "post-list"}
                                  (post-list-items tagged)]
                                 [:p [:a {:href "/tags/"} "All tags"]]])}])))
