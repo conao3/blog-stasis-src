@@ -39328,7 +39328,6 @@ Command flags and account management are in the [[https://github.com/conao3/gh-l
 :export_date: 2026-12-07 23:38
 :export_updated: 2026-12-07 23:38
 :export_tags: nix home-manager ai-agent claude-code codex nix-agents
-:export_draft: t
 :end:
 NixOSとHome ManagerでClaude CodeとCodex CLIを日常運用するとき、動的リンクの違いと、Home Managerが作る読み取り専用の設定ファイルでつまずきがちです。
 私は =programs.nix-ld= を有効にせず、パッケージ側で動的リンクに対応し、CLIが書き換える設定ファイルは自作のHome Managerモジュール [[https://github.com/conao3/nix-agents][conao3/nix-agents]] でキー単位にマージしています。
@@ -39620,6 +39619,307 @@ in
 
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
+
+* Managing Claude Code and Codex CLI on NixOS and Home Manager Without nix-ld
+:properties:
+:export_file_name: generated/contents/blog/2026/baa5a7
+:export_date: 2026-12-08 00:04
+:export_updated: 2026-12-08 00:04
+:export_tags: nix home-manager ai-agent claude-code codex nix-agents
+:export_lang: en
+:export_original: /blog/2026/a2aa98
+:end:
+Running Claude Code and Codex CLI on NixOS and Home Manager often breaks on two fronts: missing dynamic linkers and read-only configuration files under =/nix/store=.
+I leave =programs.nix-ld= off, handle dynamic linking at the package layer, and merge the config files that both CLIs rewrite using my Home Manager module [[https://github.com/conao3/nix-agents][conao3/nix-agents]].
+
+This guide covers package choices, NixOS runtime workarounds, and config management based on Claude Code 2.1.337 and Codex CLI 0.167.2 running on NixOS unstable with Home Manager.
+For running an Emacs daemon on NixOS, see [[/blog/2026/7d3afe][emacsclient on NixOS: run Emacs as a server with services.emacs]].
+For a look at Nix design limits I hit in another project, see [[/blog/2026/126d56][Three Walls I Hit Building vug, a Custom Environment Manager on Nix, in 16 Days]].
+
+[[github:conao3/nix-agents::Nix][home-manager module for running coding agents (Claude Code, Codex, pi, cursor-agent) as multiple instances]]
+
+** Choosing packages and handling dynamic linking
+
+NixOS does not ship =/lib64/ld-linux-x86-64.so.2=, so binaries from upstream installers and built-in auto-updaters fail to start without a dynamic linker.
+You can avoid enabling =programs.nix-ld= system-wide by picking packages built for the Nix store.
+
+[[./resources/public/img/baa5a7-nixos-agents-architecture.svg]]
+
+Four packaging paths trade off dynamic linking, release lag, and build time.
+
+| Source | Dynamic linking | Update speed and build time | Best fit |
+|---|---|---|---|
+| =nixpkgs-unstable= | =autoPatchelfHook= or source build | Stable, lags a few days behind upstream | Minimal flake inputs |
+| [[https://github.com/ryoppippi/nix-claude-code][ryoppippi/nix-claude-code]] | =autoPatchelfHook= and ~dontStrip = true~ | Tracks upstream releases fast, no local build | Staying current on Claude Code |
+| [[https://github.com/numtide/llm-agents.nix][numtide/llm-agents.nix]] | Handled per package with a binary cache | Updates several agent CLIs together | Installing multiple agents at once |
+| Official musl archive | Static binary, no patching needed | Pins an exact version with no build | Pinning Codex CLI on Linux |
+
+I use =ryoppippi/nix-claude-code= for Claude Code and pull the official musl release tarball for Codex CLI on =x86_64-linux=.
+On macOS and other systems, my derivation falls back to =numtide/llm-agents.nix=.
+
+*** Using an autoPatchelf flake for Claude Code
+
+The [[https://github.com/ryoppippi/nix-claude-code/blob/e49d9b4d6b48217ee087c7bb665035c4bf3143c0/package.nix][package.nix]] in =ryoppippi/nix-claude-code= runs =autoPatchelfHook= on the upstream binary and rewrites its dynamic linker path to glibc inside the Nix store.
+It sets ~dontStrip = true~ so the embedded Bun runtime stays intact, and wraps the binary with ~DISABLE_AUTOUPDATER=1~ and ~DISABLE_INSTALLATION_CHECKS=1~.
+
+Running =file= and =ldd= on the installed binary shows it pointing at glibc in =/nix/store= instead of a system loader.
+
+#+begin_src sh
+$ file /nix/store/rfk0fj0xl1gi6hv2p2fg0v10mjr4nm5n-claude-2.1.337/bin/.claude-wrapped \
+  | sed 's/, /,\n  /g'
+/nix/store/rfk0fj0xl1gi6hv2p2fg0v10mjr4nm5n-claude-2.1.337/bin/.claude-wrapped: ELF 64-bit LSB executable,
+  x86-64,
+  version 1 (SYSV),
+  dynamically linked,
+  interpreter /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/ld-linux-x86-64.so.2,
+  for GNU/Linux 3.2.0,
+  BuildID[sha1]=f23f6c3eadc87d8ebfeed1e74033bf3a1a55394c,
+  not stripped
+
+$ ldd /nix/store/rfk0fj0xl1gi6hv2p2fg0v10mjr4nm5n-claude-2.1.337/bin/.claude-wrapped
+	linux-vdso.so.1 (0x000072aa7b56f000)
+	librt.so.1 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/librt.so.1 (0x000072aa7b562000)
+	libc.so.6 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libc.so.6 (0x000072aa7b200000)
+	/nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/ld-linux-x86-64.so.2 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib64/ld-linux-x86-64.so.2 (0x000072aa7b571000)
+	libpthread.so.0 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libpthread.so.0 (0x000072aa7b55d000)
+	libdl.so.2 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libdl.so.2 (0x000072aa7b558000)
+	libm.so.6 => /nix/store/754mnxiiif3q5jm5qvczm0a0d50bp9zf-glibc-2.44-57/lib/libm.so.6 (0x000072aa7b435000)
+#+end_src
+
+Day-to-day Claude Code runs without =programs.nix-ld= and hits no missing shared-library errors.
+If you need features that download unpatched Linux binaries at runtime, the same flake exports =claude-fhs=, which wraps Claude Code in =buildFHSEnv=.
+
+*** Using the official static musl binary for Codex CLI
+
+Codex CLI is a Rust binary, so building it from source via =nixpkgs= or an external flake takes a long compile on a cache miss.
+The official [[https://github.com/openai/codex][openai/codex]] releases include a static musl tarball, so on =x86_64-linux= I unpack it in a short derivation.
+
+#+begin_src nix
+{ lib, stdenvNoCC, fetchurl, fallbackPackage }:
+if stdenvNoCC.hostPlatform.system != "x86_64-linux" then
+  fallbackPackage
+else
+  stdenvNoCC.mkDerivation {
+    pname = "codex-release";
+    version = "0.167.2";
+    src = fetchurl {
+      url = "https://github.com/openai/codex/releases/download/rust-v0.167.2/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "3d77be1748d35a4bb0e7f8752cde3b11890c63338e8c599f01eafa4a59e17b3d";
+    };
+    sourceRoot = ".";
+    dontConfigure = true;
+    dontBuild = true;
+    dontStrip = true;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -a bin codex-package.json codex-path codex-resources "$out/"
+      runHook postInstall
+    '';
+    doInstallCheck = true;
+    installCheckPhase = ''
+      "$out/bin/codex" --version | grep -F '0.167.2'
+    '';
+  }
+#+end_src
+
+Checking the unpacked =codex= binary with =file= and =ldd= confirms it links no shared libraries.
+
+#+begin_src sh
+$ file /nix/store/4glgkla8m45h27ilx76bb4v237ccymlg-codex-release-0.167.2/bin/codex \
+  | sed 's/, /,\n  /g'
+/nix/store/4glgkla8m45h27ilx76bb4v237ccymlg-codex-release-0.167.2/bin/codex: ELF 64-bit LSB pie executable,
+  x86-64,
+  version 1 (SYSV),
+  static-pie linked,
+  stripped
+
+$ ldd /nix/store/4glgkla8m45h27ilx76bb4v237ccymlg-codex-release-0.167.2/bin/codex
+	statically linked
+#+end_src
+
+Setting ~inputs.nixpkgs.follows = "nixpkgs";~ across flake inputs avoids duplicate evaluations and mismatched libraries.
+My =flake.nix= adds an assertion that stops evaluation if any input carries a different nixpkgs =outPath=.
+
+#+begin_src nix
+mismatchedNixpkgs = builtins.filter (
+  name:
+  name != "self"
+  && inputs.${name} ? inputs.nixpkgs
+  && inputs.${name}.inputs.nixpkgs.outPath != inputs.nixpkgs.outPath
+) (builtins.attrNames inputs);
+#+end_src
+
+** Common NixOS runtime snags and fixes
+
+Getting the binaries to launch leaves four runtime snags on NixOS and Home Manager.
+I work around them with thin wrappers and explicit config values.
+
+*** Disabling the background server for interactive Codex sessions
+
+The Codex CLI interactive TUI tries to launch a shared background server by default, which fails when you unpack the official release archive into =/nix/store=.
+The =codex= package in =numtide/llm-agents.nix= patches the daemon for the Nix store, whereas the official musl binary needs =--no-daemon=.
+
+Only interactive runs, =resume=, and =fork= accept =--no-daemon=, and passing it to =codex exec --no-daemon= exits with =unexpected argument '--no-daemon' found=.
+A thin wrapper injects =--no-daemon= for interactive runs, =resume=, and =fork=, and leaves =exec= and other subcommands untouched.
+
+#+begin_src nix
+pkgs.writeShellScript "codex-no-daemon" ''
+  real=${codexPackage}/bin/codex
+  case "''${1-}" in
+    "" | -*) exec "$real" --no-daemon "$@" ;;
+    resume | fork)
+      sub=$1
+      shift
+      exec "$real" "$sub" --no-daemon "$@"
+      ;;
+    *) exec "$real" "$@" ;;
+  esac
+''
+#+end_src
+
+*** Pinning the tool execution shell to bash
+
+Using zsh as your login shell can break bash-syntax commands and shell initialization triggered by an agent.
+I set ~CLAUDE_CODE_SHELL = "${pkgs.bashInteractive}/bin/bash";~ inside =env= in Claude Code's =settings.json=, and point Codex CLI's =developer_instructions= in =config.toml= to that exact Nix store path.
+
+*** Voice input dependencies and telemetry settings
+
+Claude Code's =/voice= command invokes =rec= to record audio, so it stays unavailable unless =home.packages= includes =pkgs.sox=.
+Setting ~DISABLE_TELEMETRY = "1"~ under =env= in =settings.json= also stops GrowthBook feature gate fetches, which turns gated features off by default.
+
+To disable telemetry without disabling feature gates, I leave =DISABLE_TELEMETRY= empty and set =CLAUDE_CODE_ENABLE_TELEMETRY= to ="0"= and =DISABLE_ERROR_REPORTING= to ="1"=.
+
+*** Computing Codex hook trusted_hash in Nix
+
+Codex CLI skips command hooks in =config.toml= unless =hooks.state= contains the SHA-256 hash of the normalized hook definition.
+Updating that hash by hand drifts whenever you edit a hook, so Nix computes it with =builtins.hashString= during evaluation and writes it into =config.toml=.
+
+#+begin_src nix
+agentModelHookGroup = {
+  matcher = "^Bash$";
+  hooks = [
+    {
+      type = "command";
+      command = "${myHookScript}";
+      timeout = 10;
+      async = false;
+    }
+  ];
+};
+agentModelHookHash =
+  "sha256:"
+  + builtins.hashString "sha256" (
+    builtins.toJSON (agentModelHookGroup // { event_name = "pre_tool_use"; })
+  );
+#+end_src
+
+** Managing mutable config files and MCP with Home Manager
+
+Claude Code rewrites =settings.json= and =.claude.json= on startup and during sessions, and Codex CLI does the same to =config.toml=.
+Linking those files into =/nix/store= with =home.file= makes them read-only, which causes write errors when either CLI saves account state or updates settings.
+
+Home Manager's built-in [[https://github.com/nix-community/home-manager/blob/b477e688fdb29844e805cc87dd2417875fbdb853/modules/programs/claude-code/options.nix][programs.claude-code]] and [[https://github.com/nix-community/home-manager/blob/b477e688fdb29844e805cc87dd2417875fbdb853/modules/programs/codex/options.nix][programs.codex]] modules now offer ~mutableSettings = true~ and ~enableMcpIntegration~.
+For a single account, enabling ~mutableSettings = true~ on the built-in modules is the fastest starting point.
+
+Those built-in modules assume one config directory per user and do not manage account state inside Claude Code's =.claude.json=.
+I want separate profiles for multiple accounts, one shared MCP server list across both CLIs, and per-key control over overwrites and deletions, so I use [[https://github.com/conao3/nix-agents][conao3/nix-agents]].
+
+| Requirement | Built-in Home Manager modules | =conao3/nix-agents= |
+|---|---|---|
+| Merging config files | Supported via ~mutableSettings = true~ | Key-level merging by default with conflict logs |
+| Multiple accounts | Single config directory | Per-instance wrappers and config directories |
+| Sharing rules and history | Manual setup | =share.enable= and =share.exclude= split credentials out |
+| Shared MCP definitions | Integrated through =programs.mcp= | Renders =programs.agents.mcpServers= to each CLI format |
+| Auth token handling | Managed per config file | Reads outside =/nix/store= via =bearerTokenEnvVar= and =bearerTokenFile= |
+
+Declaring Claude Code and Codex CLI side by side in =nix-agents= looks like this.
+
+#+begin_src nix
+{ pkgs, inputs, system, agentsLib, ... }:
+let
+  codexPackage = pkgs.callPackage ./pkgs/codex.nix {
+    fallbackPackage = inputs.llm-agents.packages.${system}.codex;
+  };
+in
+{
+  programs.agents = {
+    enable = true;
+    instructions = ./AGENTS.md;
+
+    types.claude = {
+      package = inputs.nix-claude-code.packages.${system}.default;
+      envVar = "CLAUDE_CONFIG_DIR";
+      homeDir = ".claude";
+      instructionsFile = "CLAUDE.md";
+      share = {
+        enable = true;
+        exclude = [
+          ".claude.json"
+          ".claude.json.tmp"
+          ".claude.json.*"
+          ".credentials.json"
+        ];
+      };
+      mcp = {
+        format = "claude";
+        key = "mcpServers";
+        files = [ "settings.json" ".claude.json" ];
+      };
+      files."settings.json".settings = {
+        theme = "dark";
+        env.CLAUDE_CODE_SHELL = agentsLib.force "${pkgs.bashInteractive}/bin/bash";
+      };
+    };
+
+    types.codex = {
+      package = codexPackage;
+      envVar = "CODEX_HOME";
+      homeDir = ".codex";
+      share = {
+        enable = true;
+        exclude = [ "auth.json" ];
+      };
+      mcp = {
+        format = "codex";
+        key = "mcp_servers";
+        files = [ "config.toml" ];
+      };
+      files."config.toml".settings.model_reasoning_effort = "medium";
+    };
+
+    instances = {
+      "claude.personal" = { };
+      "claude.work" = { };
+      "codex.personal" = { };
+    };
+
+    mcpServers.example = {
+      url = "https://mcp.example.com/mcp";
+      bearerTokenFile = "~/.config/example/token";
+    };
+  };
+}
+#+end_src
+
+Running =home-manager switch= puts wrappers such as =claude.personal= and =codex.personal= on =PATH=, each exporting its own config-directory variable before launching the CLI.
+Passing tokens through =bearerTokenFile= writes only the file path into =/nix/store=, keeping plaintext secrets out of the store.
+
+Generating =statusLine= and hook scripts with =pkgs.writeShellScript= also pins =jq= and =coreutils= inside those scripts to Nix store paths.
+If a manual edit conflicts with a declared key, =nix-agents= keeps the current value and logs a warning line; wrap a key in =agentsLib.force= to overwrite it on each switch.
+
+** Limits of this setup
+
+This setup manages the CLI binaries and their config files, leaving three boundaries outside it.
+
+- Claude Code and Codex CLI release new versions often, so you still need to bump flake inputs and update the official musl tarball version and hash.
+- Plugins or helper tools that download unpatched Linux binaries at runtime still fail in a pure Nix store environment, so those workloads need =claude-fhs= or =buildFHSEnv=.
+- Electron apps like Claude Desktop and Codex Desktop have separate desktop dependencies, so I manage them apart from the CLIs with =buildFHSEnv= and dedicated flake modules.
+
+** Conclusion
+
+Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
+Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and =programs.codex=, then look at [[https://github.com/conao3/nix-agents][nix-agents]] once you need multiple accounts or shared MCP definitions.
 
 * COMMENT Local variables
 # Local Variables:
