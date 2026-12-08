@@ -40352,6 +40352,174 @@ Serving static assets without a Worker script comes with four constraints.
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
 
+* Plan-as-Data：ClojureでGraphQLエンジンをゼロから作り直した話 — Strata
+:properties:
+:export_file_name: generated/contents/blog/2026/0e2216
+:export_date: 2026-12-08 15:08
+:export_updated: 2026-12-08 15:08
+:export_draft: t
+:export_tags: clojure graphql strata
+:end:
+ClojureでGraphQLサーバーを書くとき、長年私たちの選択肢は事実上 Lacinia 一択でした。
+Laciniaは堅実で素晴らしいライブラリですが、設計の根幹は2017年当時の前提（SDLのEDN写像、ANTLRによるJVM依存パーサー、Pedestal前提のWeb層、外部DataLoaderによるN+1対策、手動のPromise管理）に根ざしています。
+
+一方で、ここ数年のClojureエコシステムは Malli・Reitit・HoneySQL・Babashka・Portal・Java 21+ Virtual Threads へと大きく進化しました。
+またGraphQLの世界でも、深さ優先のリゾルバツリー走査から Plan-based Execution（クエリ全体の事前最適化）、 =@defer= / =@stream= 、Apollo Federation v2 / Composite Schemas、コスト制御（Demand Control）へと標準が移り変わっています。
+
+そこで今回、「Laciniaのちょっと便利なラッパー」ではなく、クエリの実行計画そのものを純粋なEDNデータへコンパイルする、ゼロ依存 =.cljc= ベースの新しいGraphQLエンジン「Strata」（仮称）を設計・実装しました。
+
+** 1. まずコードを見てほしい
+
+Strataでは、GraphQLの型定義・ドメインバリデーション・Coercion・認可・クエリコスト・DBマッピングをMalliベースの単一EDN（Schema IR）に統合します。
+型定義の二重管理も、リゾルバごとの =try/catch= も、DataLoaderの配線も必要ありません。
+
+#+begin_src clojure
+(def schema-ir
+  {:registry
+   {:domain/email [:and {:gql/scalar :String}
+                   :string [:re #"^[^@]+@[^@]+\.[^@]+$"]]}
+
+   :objects
+   {:User
+    {:backend   :pg
+     :sql/table :users
+     :fed/keys  [[:id]]
+     :fields
+     {:id        {:malli :uuid, :sql/col :id}
+      :email     {:malli :domain/email, :sql/col :email
+                  :sec/authz [:or :role/admin [:= :id :ctx/user-id]]
+                  :sec/on-deny :mask}
+      :posts     {:malli [:vector [:ref :Post]]
+                  :sql/join {:table :posts :on [:= :posts.author_id :users.id]}
+                  :sec/cost {:base 2 :multiplier-arg :limit :default 20}}
+      :aiSummary {:malli [:maybe :string]
+                  :pushdown? false          ;; DBから切り離し、後段バッチへ
+                  :requires  [:id :email]   ;; 親クエリに暗黙注入する依存列
+                  :batch-resolve #'fetch-ai-summaries}}}
+
+    :Post
+    {:backend   :pg
+     :sql/table :posts
+     :fields
+     {:id    {:malli :uuid, :sql/col :id}
+      :title {:malli :string, :sql/col :title}}}}})
+#+end_src
+
+スキーマのコンパイル時に、認可ルールが未設定のMutationや循環参照の不整合は即座にエラーとして検出されます（Security-by-Default）。
+Web層もPedestalを強制せず、RingやReititのハンドラとして数行でマウントできます。
+
+#+begin_src clojure
+(def handler
+  (strata.http/ring-handler
+    {:schema       (strata/compile-schema #'schema-ir)
+     :interceptors [(strata.sec/apq-interceptor {:allowlist-only? prod?})
+                    (strata.sec/cost-limit-interceptor {:max-cost 1000 :max-depth 8})
+                    (strata.sec/cost-rate-limit-interceptor rate-limiter)]}))
+#+end_src
+
+** 2. 核心となる思想：「Plan-as-Data」
+
+従来のGraphQLライブラリで最も辛いのは、「あるクエリを投げたとき、裏で実際に何が起きるか」を実行してみるまで分からないことです。
+N+1が紛れ込んでいないか、不要なJOINが増えていないか、認可フィルタが抜けていないかを確認するには、テストDBやコンテナを立ててログを覗くしかありませんでした。
+
+Strataは、クエリをいきなり実行しません。
+まず純粋関数 =strata/plan= で、クエリ全体を最適化したPlan IR（ただのEDNマップ）にコンパイルします。
+
+#+begin_src clojure
+(strata/plan compiled-schema
+  "query { user(id: \"u1\") { email posts(limit: 5) { title } ... @defer { aiSummary } } }"
+  {:auth/roles #{:member} :ctx/user-id "u1"})
+
+;; => 返ってくるのは実行結果ではなく、最適化された実行計画（純粋なEDN）
+{:plan/cost  14
+ :plan/depth 3
+ :plan/steps
+ [{:step/id     :s1
+   :phase       :initial
+   :backend     :pg-honeysql
+   :inject-cols [:id :email]
+   :query       {:select [[[:jsonb_build_object "id" :u.id "email" :u.email ...] :result]]
+                 :from   [[:users :u]]
+                 :left-join-lateral [...]
+                 :where  [:and [:= :u.id "u1"]
+                               [:= :u.tenant_id :ctx/tenant-id]]}}
+  {:step/id     :s2
+   :phase       :deferred
+   :depends-on  [:s1]
+   :backend     :batch-fn
+   :fn          #'fetch-ai-summaries
+   :path        [:user :aiSummary]}]}
+#+end_src
+
+実行計画そのものがデータなので、DBもHTTPサーバーも起動せずに、1ミリ秒のユニットテストでクエリ性能とセキュリティを検証できます。
+
+#+begin_src clojure
+(deftest user-query-plan-test
+  (let [p (strata/plan compiled-schema query {:auth/roles #{:member}})]
+    ;; DBラウンドトリップが1回のままであること（N+1回帰の防止）
+    (is (= 1 (count (filter #(= :pg-honeysql (:backend %)) (:plan/steps p)))))
+    ;; コスト予算内に収まっていること
+    (is (<= (:plan/cost p) 50))))
+#+end_src
+
+SQLの =EXPLAIN= を、アプリケーション全体のグラフ実行レベルに引き上げた体験です。
+
+** 3. 透過的Partial Pushdown：「Hasuraの爆速」と「アプリ内ロジック」の両立
+
+現在のGraphQLエコシステムは、Hasuraのように「DB直結で1クエリ爆速だが、独自ロジックや外部APIを混ぜる瞬間に別サービス・Webhookになって辛い」世界と、ApolloやLaciniaのように「ロジックは自由に書けるが、DataLoader配線地獄と多段ラウンドトリップで遅い」世界に二分されています。
+
+Strataのプランナーは、Plan Splittingによってこの境界を溶かします。
+
+- DBで解決できる部分木は、PostgreSQLなら =LEFT JOIN LATERAL= + =jsonb_agg= のHoneySQLマップへ、Datomic/XTDBならPull/Datalogクエリへと1クエリに畳み込みます。データDSLで書かれた認可ルールもそのまま =WHERE= 句へコンパイルされます。
+- 外部API呼び出しやLLM推論、複雑なドメイン計算などDBに落とせないフィールド（ =:pushdown? false= ）だけは、プランナーが親クエリへ =:requires= 列を暗黙注入し、同じJVM内の自動バッチ関数へ透過的に受け渡します。
+
+GraphQL AST・Plan IR・HoneySQL・Datomic PullのすべてがClojureの純粋データだからこそ、文字列テンプレートの魔術に頼らず、透明で拡張可能なコンパイラとして成立します。
+
+** 4. ゼロ依存 =.cljc= コアと =eval= なしのクロージャ事前コンパイル
+
+Strataのコア（ =strata-core= ）は外部依存ゼロの純粋な =.cljc= で書いています。
+ANTLRを捨て、インデックスベースの手書き再帰下降パーサーを実装しました。
+
+さらに、リクエストごとにASTを走査するインタプリタ方式ではなく、クエリとスキーマを事前結合してクロージャ合成による専用実行関数を生成・キャッシュします。
+=eval= や動的バイトコード生成を一切使わないため、以下のすべての環境で同じコアがそのまま動きます。
+
+- JVM（Clojure）: 同期ファースト実行（同期値をPromiseでラップしない）＋プリミティブ型ヒントで低GC・高スループット
+- ClojureScript（ブラウザ）: Dead Code Eliminationが効き、数KB〜十数KBの軽量バンドル
+- Cloudflare Workers / エッジ環境: =unsafe-eval= 禁止下でも動作し、Persisted Queriesをビルド時マクロでAOTコンパイルすればパーサー自体をバンドルから除外可能
+- Babashka / GraalVM Native Image: リフレクションゼロでミリ秒起動
+
+** 5. 壊れない =@defer= / =@stream= とゼロネットワークSupergraph
+
+モダンなGraphQL仕様の「理想と現場のギャップ」も、Clojureの武器で真正面から解決しました。
+
+- 矛盾ゼロ＆構造的キャンセルのIncremental Delivery: Java 21+ Virtual Threads上で既存の同期リゾルバをそのまま高並列実行しつつ、Missionaryの構造的並行性で実行ツリーを管理します。クライアントがHTTP/SSE/WebSocketを切断した瞬間、配下の未完了 =@defer= タスクやDBクエリ・外部API呼び出しまで連鎖的にキャンセルされます。さらにDatomicバックエンドではリクエスト開始時の不変DB値（ =basis-t= ）を固定するため、初回ペイロードと遅延パッチの間でデータが食い違うリードスキューが原理的に起きません。
+- 本番は分散、REPLでは1関数のSupergraph: 単一のSchema IRから、本番用にはApollo Federation v2.15とオープン標準のComposite Schemas（ =@lookup= ）の両方をコンパイル出力できます。一方で開発時とCIでは、複数サブグラフのEDNをHTTP通信ゼロのインプロセス関数として合成・実行できます。最初はモジュラーモノリスとして始め、スケール後にコード変更ゼロでサブグラフ分割へ移行できる「可逆な境界」が手に入ります。
+
+** 6. REPL駆動開発の極致：ファジング・可視化・1行リプレイ
+
+Malliスキーマとデータ指向の恩恵は、日々の開発体験に直結します。
+
+- スキーマ駆動の自動ファジング＆モック: スキーマを定義した瞬間に =malli.generator= によるリアルなモックサーバーが立ち上がり、 =test.check= がスキーマ準拠の意地悪なランダムクエリ（深いネスト・フラグメント・エイリアス・変数）を何千個も生成してNon-Null違反やクラッシュを自動発見します。
+- Portalウォーターフォール可視化と1行リプレイ: 開発モードでは全リクエストのPlan IR・SQL・各ステップの所要時間が =tap>= へ流れ、Portal上でそのままウォーターフォール図として描画されます。エラーが起きたリゾルバは入力コンテキストごとリングバッファに保存されるため、REPLで =(dx/replay! :err-42)= と評価するだけで、同じ引数・同じ状態で何度でも手元リプレイできます。
+
+** 7. ロックインしないモジュラー構成
+
+Strataは巨大フレームワークではありません。
+必要な層だけを =deps.edn= で足して使います。
+
+- =strata-core=: ゼロ依存 =.cljc= （パーサー、バリデータ、Plan IR、クロージャ事前コンパイラ）
+- =strata-malli=: Malli-firstスキーマ、Coercion、Error-as-Data、モック＆ファジング
+- =strata-http=: Ring/Reitit、Interceptor（APQ・コスト返却レートリミット・OTel）、 =graphql-transport-ws= / SSE / Multipart
+- =strata-pg= / =strata-datomic= / =strata-pathom=: 各バックエンド向けPartial Pushdown＆リアクティブアダプタ
+- =strata-federation=: Federation v2.15 & Composite Schemasデュアル出力、インプロセスSupergraph
+- =strata-dx=: Portalビューア、スキーマ破壊的変更Diff、 =(replay!)=
+
+GraphQLは本来「宣言的にデータを要求する」という、Clojureと最も相性が良い思想を持った仕様です。
+それを文字列やクラスや手続き的なリゾルバ配線に押し込めるのではなく、スキーマもクエリも実行計画もエラーもすべて第一級の「データ」に戻してあげることで、GraphQLはもっとシンプルに、もっと速く、もっと検証可能になります。
+
+まずは =strata-core= と =strata-malli= からぜひ触ってみてください。
+フィードバックやIssue、お待ちしています。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
