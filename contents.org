@@ -40352,7 +40352,7 @@ Serving static assets without a Worker script comes with four constraints.
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
 
-* 認可込みの実行計画をEDNで監査しカーネルをLean 4で証明したClojureのGraphQLエンジンGrafirを作った
+* 実行計画をEDNで確かめられ、中核をLean 4で証明したClojureのGraphQLエンジンGrafirを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/0e2216
 :export_date: 2026-12-08 15:08
@@ -40360,35 +40360,31 @@ If you are preparing a static site for AI agents, start with what Static Assets 
 :export_draft: t
 :export_tags: clojure graphql lean formal-verification postgresql grafir lean-leanfran lean-leanassay
 :end:
-ClojureでGraphQLサーバーを書くときの定番はLaciniaです。
-しかし不透明なリゾルバ関数を都度実行する設計では、あるクエリがどのSQLを発行してどこで認可が漏れるかを実行前に確かめられません。
+ClojureでGraphQLを書くときはLaciniaを使うことが多いと思います。
+ただLaciniaのようにリゾルバ関数を順番に呼ぶ仕組みでは、あるクエリがどのSQLを発行してどこで権限チェックが抜けるかを動かす前に確かめにくいのが難点です。
 
-AIエージェントや複雑なクライアントが動的なクエリを投げる場面では、GraphQLで最も危険な障害は速度低下ではなく認可漏れと過剰取得です。
+最近はAIエージェントが動的にクエリを組み立てて投げる場面も増えていて、GraphQLで一番怖いのは処理の遅さよりも権限漏れやデータの取りすぎです。
+TypeScriptのGrafastは実行前にデータ取得の計画を作る仕組みを切り拓きましたが、計画がオブジェクトの集まりなのでテキストへ書き出してPRの差分で読む使い方は想定されていません。
 
-先行研究のGrafastは実行前にデータフロー計画を組み立てる方式を切り拓きました。
-ただし可変オブジェクトのグラフを使うため、計画そのものを直列化してPRの差分でレビューしたり数学的に証明したりできる構造ではありません。
+そこでJVM Clojure向けのGrafirを作りました。
+このGraphQLエンジンはクエリを実行する前に、発行するSQLや権限の条件まで含めた実行計画をEDNのデータとして取り出せるので、DBを動かさずに単体テストやPRの差分で確かめられます。
 
-そこでJVM Clojure向けのGraphQLエンジンGrafirを作りました。
-GraphQLのオペレーションを認可条件込みの実行計画という不変EDNデータへ落とし、実行前に読んで差分を取り、単体テストで検査できます。
+権限チェックや結果の組み立てといった間違いやすい中核の処理はLean 4で書いて性質を証明し、私が作った [[/blog/2026/23d62c][leanfran]] でClojureへ変換して [[/blog/2026/51d6b7][leanassay]] で変異テストを通しています。
+RingやReititのハンドラとして使えるほか、既存のLaciniaスキーマを読み込む機能とPostgreSQL向けのバッチSQL生成も用意しました。
 
-さらに最もバグが起きやすい結果整形と認可判定のカーネルはLean 4で書きました。
-全称定理を証明し、 [[/blog/2026/23d62c][leanfran]] でClojureへ生成して [[/blog/2026/51d6b7][leanassay]] で変異体監査を通しています。
+** 実行計画をEDNで確かめる
 
-RingやReititのハンドラとして組み込めるほか、既存のLaciniaスキーマを読み込む互換レイヤーとPostgreSQL向けバッチSQLアダプタを備えています。
+従来のGraphQLライブラリではN+1クエリや不要なJOINが増えていないか、権限の条件が抜けていないかを調べるにはテスト用のDBやサーバーを立ち上げてログを見る必要がありました。
 
-** 認可込みの実行計画をEDNで監査する
-
-従来のGraphQLライブラリではN+1クエリや不要なJOINが増えていないか、認可フィルタが抜けていないかを確かめるにはテストDBやコンテナを起動してログを見る必要がありました。
-
-Grafirはクエリをいきなり実行しません。
-まず純粋関数の =grafir/explain= でクエリ全体を不変のEDNデータへコンパイルし、この実行計画をPlan IRと呼びます。
+Grafirではクエリをいきなり実行しません。
+まず =grafir/explain= に渡して実行計画のEDNデータを作ります。
 
 #+begin_src clojure
 (grafir/explain compiled-schema
   "query GetUser($id: ID!) { user(id: $id) { email posts(limit: 5) { title } aiSummary } }"
   {:auth/roles #{:member} :ctx/user-id "u1"})
 
-;; => 実行せずに、認可条件とSQLとコスト上界を含むPlan IRを返す
+;; => 実行せずに、SQL・権限条件・コスト上限を含む実行計画のEDNを返す
 {:plan/cost-bound 14
  :plan/depth      3
  :plan/steps
@@ -40411,32 +40407,31 @@ Grafirはクエリをいきなり実行しません。
    :fn          #'fetch-ai-summaries}]}
 #+end_src
 
-Plan IRは直列化できるEDNデータです。
-DBもHTTPサーバーも起動せず、1ミリ秒ほどのユニットテストでN+1の回帰やコスト上限と認可ガードを検証できます。
+返ってくるのはただのEDNマップなので、DBもHTTPサーバーも立ち上げずに1ミリ秒ほどの単体テストでSQLの本数やコスト上限や権限条件を確かめられます。
 
 #+begin_src clojure
 (deftest get-user-plan-test
   (let [p (grafir/explain compiled-schema get-user-query {:auth/roles #{:member}})]
     ;; 階層ごとのバッチSQLに収まっていること
     (is (= 2 (count (filter #(= :pg/batch-select (:kind %)) (:plan/steps p)))))
-    ;; コスト上界が予算内であること
+    ;; コスト上限が予算内であること
     (is (<= (:plan/cost-bound p) 50))
-    ;; 行認可と列マスクのガードが抜けていないこと
+    ;; 行の権限条件がすべてのSQLに入っていること
     (is (every? :row-authz (filter #(= :pg/batch-select (:kind %)) (:plan/steps p))))))
 #+end_src
 
-Persisted Queriesを登録しておけば、オペレーションごとのPlan IRと生成SQLと認可述語をスナップショットとしてリポジトリに残し、PRの差分でレビューできます。
-認可ルールが定義されたフィールドにガードが付かない計画や認可未設定のMutationはコンパイル時にfail-closedで拒否します。
+事前登録したクエリごとにこの実行計画をファイルへ残しておけば、コードを変えたときにSQLや権限条件がどう変わったかをPRの差分で読めます。
+権限ルールがあるフィールドにチェックが付かない計画や、権限が未設定のMutationはコンパイル時にエラーで止めます。
 
-** 正準Schema IRと3つのスキーマ変換器
+** スキーマの書き方とLaciniaからの移行
 
-Grafirの内部では独自のEDN表現であるSchema IRを正準形にします。
-Malliを唯一の定義元にしてコアをMalliの表現力へ縛るのではなく、MalliとLaciniaとSDLの3つをいずれもSchema IRへの変換器として用意しています。
+Grafirの内部では独自のEDN形式でスキーマを持ち、MalliとLaciniaとGraphQL SDLの3つをいずれもその内部形式へ変換して読み込みます。
+どの書き方から始めても実行計画の仕組みは共通です。
 
-*** MalliのOpt-in Overlayで型重複と露出事故を同時に防ぐ
+*** Malliの型を使い回しつつ、公開する項目だけを選ぶ
 
-既存のドメイン用MalliマップをGraphQLへ丸ごと自動公開する設計では、内部用の機密カラムをドメインモデルへ足した瞬間に意図せずAPIへ露出する危険があります。
-Grafirの =grafir.malli= では =:malli/ref= でドメインのMalliマップを参照しつつ、公開するフィールドは =:expose= で明示的に列挙するOpt-in Overlay方式を採りました。
+アプリ内のMalliの型定義を丸ごとGraphQLへ公開すると、パスワードハッシュのような内部用の項目を足したときに意図せずAPIへ出てしまう恐れがあります。
+そこで =grafir.malli= では =:malli/ref= で元のMalli定義を参照しながら、APIへ出す項目だけは =:expose= で明示して並べる形にしました。
 
 #+begin_src clojure
 (def domain-registry
@@ -40465,24 +40460,24 @@ Grafirの =grafir.malli= では =:malli/ref= でドメインのMalliマップを
                   :batch-resolve #'fetch-ai-summaries}}}}})
 #+end_src
 
-変換契約は機械的に固定します。
-=[:maybe T]= はNullable、非maybeはNon-Null、 =:gql/int32= や =:gql/id= は対応するGraphQLスカラーへ写します。
+Malliの型とGraphQLの型の対応は固定しています。
+=[:maybe T]= はnullを許す型、それ以外は必須の型になり、 =:gql/int32= や =:gql/id= は対応するGraphQLのスカラー型へ変換します。
 
-=:map-of= やGraphQL名に使えないenumなど写せない構成は黙ってJSONスカラーへ落とさずコンパイルエラーにします。
+=:map-of= や名前規則に合わないenumなどGraphQLの型へ対応づけられない定義は、黙ってJSON型にせずコンパイルエラーにします。
+定義したスキーマからは =malli.generator= でモックサーバーを立てたり、 =test.check= でランダムなクエリを作ってテストしたりできます。
 
-スキーマから =malli.generator= によるモックサーバーと =test.check= によるランダムクエリ生成も利用できます。
+*** Laciniaからの段階移行とRingへの組み込み
 
-*** Lacinia互換レイヤーとRingハンドラ
+すでにLaciniaで動いているアプリを一度に書き直すのは大変です。
+そのため =grafir.lacinia= では既存のLaciniaスキーマを書き換えずに読み込めます。
 
-動いているLaciniaアプリを最初から書き直す必要はありません。
-=grafir.lacinia= で既存のLaciniaスキーマEDNを読み込めば、元のリゾルバ関数を不透明ステップとして書き換えずに実行できます。
+既存のリゾルバ関数も手を加えずに動かせます。
+まずは =grafir/explain= による計画の確認だけを入れておき、後から少しずつバッチ処理や権限宣言へ移せます。
 
-まずスキーマを載せ替えて =grafir/explain= による監査を入れ、効果の大きい箇所から段階的にバッチステップや宣言的認可へ移行できます。
+WebサーバーにはPedestalを強制しません。
+RingやReititのハンドラとして組み込めます。
 
-Web層はPedestalを前提としません。
-RingやReititのハンドラとして組み込みます。
-
-APQやコスト制限、仮引き落としと実返却件数の差分を返すコストベースレートリミットもInterceptorとして合成できます。
+事前登録クエリやコスト上限に加え、実行前に上限コストを仮引き落としして実返却件数との差を戻すレートリミットもInterceptorとして並べられます。
 
 #+begin_src clojure
 (def handler
@@ -40493,97 +40488,104 @@ APQやコスト制限、仮引き落としと実返却件数の差分を返す�
                     (grafir.sec/cost-rate-limit-interceptor rate-limiter)]}))
 #+end_src
 
-** Lean 4で証明しleanassayで監査する検証済みカーネル
+** Lean 4とleanassayで中核の判定を証明する
 
-Grafirはエンジン全体ではなく、認可漏れと仕様違反が致命傷になりやすい判定コアを「検証済みカーネル」として切り出しています。
-JVM Clojure専用と割り切ることで、 [[/blog/2026/23d62c][leanfran]] によるLean 4からClojureへの成熟したコード生成を活用できます。
+Grafirはエンジン全体を証明するわけではありません。
+バグが出ると情報漏洩や停止不能につながる中核の判定処理だけを切り出してLean 4で書いています。
 
-*** 2層構造とフラット表現によるカーネル設計
+JVM Clojure専用に絞ったおかげで、 [[/blog/2026/23d62c][leanfran]] を使ってLean 4からClojureコードを生成する仕組みを制約なく使えます。
 
-Clojure側の外殻では慣用的な名前空間付きキーワードのEDNを扱い、カーネル境界で型やフィールドや計画ノードを連続整数IDのフラット配列へ変換してLean生成コードへ渡します。
+*** ClojureのEDNとLeanの配列をつなぐ
 
-生成済みの =_lean/= ファイルはクラスパスに同梱します。
-そのためJVMでの実行時にLeanコンパイラや子プロセスは起動しません。
+Clojure側ではふだんどおり名前空間付きキーワードのEDNを扱い、Leanから生成した関数を呼ぶ直前で型やフィールドを配列と番号へ並べ替えて渡します。
 
-=leanassay= の =#assay= はネスト帰納型への =DecidableEq= 自動導出に対応していないため、木構造はフラット配列と整数インデックスで表現しています。
-フラット表現にしておけば自動導出が効き、循環検出や停止性の証明も素直に書けます。
+生成した =_lean/= 配下のファイルはjarやクラスパスへ同梱します。
+本番のJVMで動かすときにLeanコンパイラは必要ありません。
 
-*** v1.0で証明する性質とleanassayによる変異体監査
+変異テストに使う [[/blog/2026/51d6b7][leanassay]] は入れ子の木構造に対して値どうしの比較関数を自動で生成できません。
+そのため木構造を入れ子の型にせず配列と番号で並べています。
 
-v1.0では最も仕様が明確で情報漏洩に直結するResult Shaperカーネルを最優先に据えました。
-あわせて循環検出と静的コスト上界もLean 4で証明します。
+配列と番号の形にしておくと比較関数が自動で揃います。
+循環参照の検出や処理が必ず終わる証明も素直に書けます。
 
-| 対象カーネル | 証明する全称定理 |
+*** v1.0で証明する性質と変異テスト
+
+v1.0では権限のない値を隠しつつ応答JSONを組み立てる結果整形の処理を最優先でLean 4に置き、循環参照の検出とコスト上限の計算も合わせて証明します。
+
+| 対象の処理 | Lean 4で証明する性質 |
 |---|---|
-| Result Shaperの認可非漏洩 | 拒否されたフィールドの入力値をどのように変えても出力が変わらない非干渉性と、未選択の =:requires= 注入列が出力へ残らないこと |
-| Non-Nullバブリングとエラー記録 | Non-Null位置にnullを出さず、バブリングは最も近いNullable祖先で止まり、拒否ごとに正しい =path= のエラーがちょうど1件出ること |
-| 循環検出と展開停止 | フラグメントやInput型の循環を検出したとき必ず拒否し、通過した入力は明示的なステップ上界内で停止すること |
-| 静的コスト上界 | 各リストの返却件数がスキーマ上限以下である限り、走査ノード総数が事前の =:plan/cost-bound= を超えないこと |
+| 権限がない値の秘匿 | 権限がないフィールドの入力値を何に変えても出力が変わらず、内部計算のために裏で取得した =:requires= 列も出力へ残らない |
+| Non-Nullの伝播とエラー | 必須フィールドにnullを出さず、エラーの伝播は一番近いnull許容の親で止まり、拒否ごとに正しい =path= のエラーが1件だけ出る |
+| 循環参照と停止性 | フラグメントや入力型に循環があれば必ずエラーにし、通過した入力は決まった回数以内で処理が終わる |
+| コスト上限の計算 | 各リストの件数がスキーマの上限以下なら、実際に処理するノード数が事前の =:plan/cost-bound= を超えない |
 
-定理が通っても、恒等式や緩い条件だけの主張ではバグを弾けません。
-そこで =lean/= とは独立したLakeパッケージ =audit/= を置き、Clojureから呼ぶ関数ごとに =leanassay= の =#assay= で変異体テストを回します。
+定理の証明が通っても中身が緩すぎる定理では壊れた実装を止められません。
+そこで =lean/= とは別に監査用のパッケージ =audit/= を置き、Clojureから呼ぶ関数ごとに =leanassay= の =#assay= で変異テストを回しています。
 
-=#assay= は関数を少しずつ壊した変異体を自動生成し、全定理を通過したまま出力が変わる穴を =HOLE= として報告します。
+=#assay= は関数を少しずつ壊した実装を自動で作り、すべての定理を通ったまま結果が変わるものを穴として見つけます。
+=make audit= で穴が0件になるまで定理を補強し、同じ性質を =test.check= のプロパティテストにも書いて日々の開発で回します。
 
-=make audit= で =HOLE= が0件になるまで定理を補強します。
-同じ性質は =test.check= のプロパティテストにも併記して日常のテストで検証します。
+*** Lean 4で証明する範囲とテストで確かめる範囲
 
-*** 信頼基盤として切り分ける証明の対象外
+Lean 4で証明する範囲は配列へ並べ替えたあとの判定と結果整形のロジックまでです。
+EDNから配列への変換やSQLの組み立てに加え、PostgreSQL上での実際の挙動と =leanfran= のコード生成器そのものは証明の対象外です。
 
-Leanのカーネルが保証するのはLean上の定義に対して全称定理が成り立つ範囲までです。
-EDNからカーネル入力への変換層、SQL生成器、PostgreSQLの実行意味論、 =leanfran= のコード生成器自体は信頼基盤として証明の対象外に明記します。
+これらの部分は公式の =graphql-js= と結果を突き合わせる仕様テストと、通常のバッチ実行とSQL最適化の結果を比べるランダムテストで確かめます。
 
-これらの境界は =graphql-js= をオラクルにした仕様差分テストと、参照実行とPostgreSQL実行の出力を比べる差分ファジングで押さえます。
+** 壊れにくいPostgreSQLアダプタ
 
-** 破綻しないPostgreSQLアダプタ
+GraphQLクエリを丸ごと1本の巨大なSQLへ変える方式は速い反面、権限チェックや部分エラーやUnion型が重なるとSQL生成が急激に複雑になります。
+そこでPostgreSQL向けの機能は別パッケージの =grafir-pg= へ切り離しました。
 
-DB直結の単一SQL生成は速い反面、GraphQLの認可や部分エラーや多態性と掛け合わせると組み合わせ爆発を起こして保守が破綻しがちです。
+単純さを保つためにルールを3つ決めています。
 
-公式拡張モジュールの =grafir-pg= ではRDB方言をコアから切り離しています。
-次の3つの原則で複雑さを抑えています。
+*** 階層ごとのバッチSQLを基本にする
 
-*** 階層バッチSQLを正準意味論にする
+基本の実行方式は親の階層で集めたIDを使って子の階層を1本のバッチSQLでまとめて引く形に統一します。
+Superlifterを設定しなくてもクエリ回数はネストの深さ分まで抑えられます。
 
-意味論の基準は参照実行と階層ごとの自動バッチSQLの1本に統一します。
-親階層で集めたID群を子階層の1本のバッチSQLでまとめて取得するため、Superlifterの組み込みなしでN+1クエリを階層数まで確実に抑えられます。
+1本のSQLへまとめる最適化は、同じテーブル内で収まる狭い範囲のうち通常のバッチ実行と結果が一致することをランダムテストで確かめたパターンだけに絞ります。
+DBのテーブルからGraphQLスキーマや検索条件を自動生成する機能も作りません。
 
-単一SQLへの畳み込みは同一テーブル内の狭い部分集合など参照実行との差分ファジングで等価性を確認できたケースに限定した最適化パスとして扱います。
-DBからのスキーマ自動生成やフィルタDSLの自動生成も行いません。
+*** SQLの結果も必ず結果整形を通す
 
-*** すべての出力を検証済みResult Shaperに通す
+PostgreSQLが返したJSON文字列を加工せずクライアントへ返す経路は作りません。
+すべての出力をLean 4で証明した結果整形に通すことで、権限のない値が漏れる経路をなくし、PostgreSQLとClojureで数値や日時の書式が食い違う問題も防ぎます。
 
-SQLのJSON結果を加工せずクライアントへ返すDirect JSON経路は設けません。
-出力は必ず検証済みResult Shaperを通します。
+*** 権限チェックは安全な範囲から始める
 
-認可非漏洩とNon-Nullバブリングの検証が常に効くうえ、PostgreSQLのJSON化とClojureの直列化で数値型や時刻型の表現が食い違う問題も防ぎます。
+v1.0のSQLでは行を絞る =WHERE= 条件と、権限がない列をnullに隠す =:mask= に対応します。
+必須フィールドへの =:mask= 指定やマスク対象の列を使った絞り込みと並び替えは計画の段階でエラーにし、並び順から元の値を推測される問題を防ぎます。
 
-*** 認可は推測や衝突が起きない範囲から始める
+SQLの結果に権限エラーの目印を混ぜる方式は元のデータとぶつかる恐れがあります。
+そのため別の真偽列で返す仕組みとしてv1.xに回しています。
 
-v1.0のSQL認可は行認可の =WHERE= と列マスクの =:mask= を扱います。
-Non-Nullフィールドへの =:mask= 指定と、マスク対象列をフィルタやソート引数に使うクエリはスキーマ検証と計画段階で拒否し、並び順からの値推測を防ぎます。
+** パッケージ構成とv1.0でやらないこと
 
-フィールド単位の拒否エラーをSQL結果へ混ぜる方式は帯域内マーカーによるデータ衝突を招くため、帯域外の真偽列を使う設計としてv1.x以降へ分離しています。
+v1.0では機能を2つのパッケージに絞りました。
+単独でも保守できる大きさに収めています。
 
-** v1.0の2パッケージ構成と引き算の判断
-
-v1.0は2つのパッケージへ絞り、単独でも保守し切れる規模に収めました。
-
-| パッケージ | 役割 |
+| パッケージ | 含まれる機能 |
 |---|---|
-| =conao3/clojure-grafir= | 正準Schema IR、Malli Opt-in Overlay、Lacinia互換レイヤー、Lean 4検証済みカーネル、参照実行器と自動バッチ、 =grafir/explain= 、Ringハンドラ |
-| =grafir-pg= | 階層バッチSQLコンパイラ、差分検証済みの単一SQL最適化、 =next.jdbc= 実行アダプタ |
+| =conao3/clojure-grafir= | スキーマ内部表現、MalliとLaciniaとSDLの変換、Lean 4で証明した判定と結果整形、バッチ実行、 =grafir/explain= 、Ringハンドラ |
+| =grafir-pg= | 階層ごとのバッチSQL生成、安全にまとめられる範囲の単一SQL最適化、 =next.jdbc= アダプタ |
 
-あえてv1.0から外した要素も明確に線を引いています。
-Stage 2 RFCの段階にある =@defer= と =@stream= 、Subscriptions、Apollo Federation v2とComposite Schemas、DatomicやPathom 3の専用アダプタ、多テーブルをまたぐInterfaceやUnionの単一SQL化はいずれもv1.0の対象外です。
+v1.0では次の機能を入れないことも決めています。
 
-またCLIで =grafir/explain= を高速に起動したい用途は =clj-nix= のGraalVM Native Imageで対応します。
-将来JavaScriptやEdge環境が必要になった場合は、同じLean 4カーネルを =leanfran= のTypeScript backendから出力できる余地を残しています。
+- 仕様がまだStage 2 RFCの =@defer= と =@stream= 、およびSubscriptions
+- Apollo Federation v2やComposite Schemasの分散グラフ機能
+- DatomicやPathom 3の専用アダプタ
+- 複数テーブルをまたぐInterfaceやUnionの1クエリ化
 
-GraphQLの強みは必要なデータを宣言的に書ける点にありますが、実運用で本当に欲しいのは実行前に安全性を確かめられる透明性です。
+CLIで =grafir/explain= をすぐ動かしたい場面は =clj-nix= のGraalVM Native Imageで対応します。
+将来JavaScriptやエッジ環境が必要になった場合も、同じLean 4の中核コードを =leanfran= のTypeScript向け機能で出力できます。
 
-認可込みの実行計画をEDNデータとして監査でき、要の判定カーネルをLean 4と =leanassay= で検証したGrafirは、ClojureからGraphQLコミュニティへ出す新しい選択肢になります。
+GraphQLの強みは欲しいデータを宣言的に書けることです。
+ただ現場では実行前にSQLと権限の安全性を確かめられる点が一番助かります。
 
-まずは =grafir/explain= で既存クエリの実行計画を確認するところから試してみてください。
+実行計画をEDNデータとして読めて、中核の判定をLean 4と =leanassay= で確かめたGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
+
+まずは =grafir/explain= で手元のクエリの実行計画を確かめてみてください。
 フィードバックやIssueをお待ちしています。
 
 * COMMENT Local variables
