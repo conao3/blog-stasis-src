@@ -3,8 +3,7 @@ for (const list of document.querySelectorAll(".post-list")) {
   if (!group) continue;
   const buttons = [...group.querySelectorAll("button")];
   const filters = buttons.map((button) => button.dataset.filter);
-  const feed = list.closest("article")?.querySelector(".tag-feed-link");
-  const feedName = feed?.querySelector(".tag-feed-name");
+  const feed = list.querySelector(".tag-feed-link");
   const apply = () => {
     const value = new URLSearchParams(location.search).get("lang");
     const filter = filters.includes(value) ? value : "";
@@ -13,15 +12,10 @@ for (const list of document.querySelectorAll(".post-list")) {
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
     }
-    if (feed) {
-      const key = filter === "ja" ? "Ja" : filter === "en" ? "En" : "All";
-      const href = feed.dataset[`feed${key}`] || feed.dataset.feedAll;
-      const title = feed.dataset[`title${key}`] || feed.dataset.titleAll;
-      if (href) {
-        feed.setAttribute("href", href);
-        if (feedName) feedName.textContent = href.slice(href.lastIndexOf("/") + 1);
-      }
-      if (title) feed.setAttribute("title", title);
+    if (feed && feed.dataset.feedTag) {
+      const params = new URLSearchParams({ tag: feed.dataset.feedTag });
+      if (filter) params.set("lang", filter);
+      feed.setAttribute("href", `/feed/?${params.toString()}`);
     }
   };
   for (const button of buttons) {

@@ -58,6 +58,56 @@ body > header nav .feed-link svg {
     width: 12px;
 }
 
+.feed-controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-100);
+    margin-bottom: var(--spacing-200);
+}
+
+.feed-controls[hidden] {
+    display: none;
+}
+
+.feed-select-wrap {
+    max-width: 100%;
+    position: relative;
+}
+
+#feed-tag {
+    appearance: none;
+    background-color: var(--gray-100);
+    border: 1px solid transparent;
+    border-radius: var(--corner-radius-medium-default);
+    color: var(--gray-900);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--body-size-s);
+    font-weight: 500;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 var(--spacing-400) 0 var(--spacing-200);
+}
+
+#feed-tag:hover {
+    background-color: var(--gray-200);
+}
+
+#feed-tag option {
+    background-color: var(--background-elevated-color);
+    color: var(--gray-900);
+}
+
+.feed-select-wrap svg {
+    color: var(--gray-900);
+    inset-inline-end: var(--spacing-200);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+}
+
 .feed-copy {
     display: flex;
     gap: var(--spacing-100);
@@ -128,7 +178,7 @@ body > header nav .feed-link svg {
     margin-left: var(--spacing-100);
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) {
     align-items: center;
     background-color: var(--gray-100);
     border-radius: var(--corner-radius-large-default);
@@ -145,7 +195,7 @@ body > header nav .feed-link svg {
     margin: 0 0 var(--spacing-200) auto;
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]) {
     align-items: center;
     background-color: transparent;
     border: 2px solid transparent;
@@ -161,19 +211,28 @@ body > header nav .feed-link svg {
     text-decoration: none;
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button):hover {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) > :is(a, button):hover {
     color: var(--gray-900);
 }
 
-:is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is([aria-current], [aria-pressed="true"]) {
+:is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) > :is([aria-current], [aria-pressed="true"]) {
     background-color: var(--gray-25);
     border-color: var(--gray-900);
     color: var(--gray-900);
     font-weight: 600;
 }
 
-:is(.lang-filter, .contributions-kind, .contributions-state) > button {
+:is(.lang-filter, .feed-lang, .contributions-kind, .contributions-state) > button {
     cursor: pointer;
+}
+
+.feed-lang > button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.feed-lang > button:disabled:hover {
+    color: var(--neutral-subdued-content-color-default);
 }
 
 .portfolio > header {
@@ -737,6 +796,24 @@ pre code {
     border: 0;
     border-top: 1px solid var(--gray-200);
     margin: var(--spacing-500) 0;
+}
+
+.post-list-bar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-200);
+    justify-content: space-between;
+    margin: var(--spacing-300) 0 var(--spacing-200);
+}
+
+.post-list-bar .lang-filter {
+    margin: 0 0 0 auto;
+}
+
+.post-list-bar .tag-feed-link {
+    min-height: 36px;
+    padding: 0 var(--spacing-200);
 }
 
 .post-list ul {
@@ -1703,7 +1780,8 @@ pre code {
     .source-badge,
     .post-tags a,
     .tag-list a,
-    :is(.portfolio-lang, .lang-switch, .lang-filter, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]),
+    :is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) > :is(a, button, [aria-current]),
+    #feed-tag,
     #contributions-year,
     .contributions-search-wrap,
     .post-list li,
