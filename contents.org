@@ -18217,46 +18217,82 @@ Workers Builds compares the release archive with =SITE_SHA256= on master and dep
 :properties:
 :export_file_name: generated/contents/blog/2026/33d2c2
 :export_date: 2026-11-05 02:00
-:export_updated: 2026-11-05 02:00
-:export_tags: rust cargo nix llm cli release rust-plamo-tr-local
+:export_updated: 2026-12-07 18:45
+:export_tags: rust cargo nix llm cli translation release rust-plamo-tr-local
 :end:
 
-2026-11-05にPreferred Networksの翻訳特化LLMであるPLaMo 3 Translateの重みが公開されたので、このモデルを手元のPCで動かして、シェルのパイプで文章を訳すコマンド =plamo-tr-local= を作りました。
+Preferred Networksの翻訳特化LLM「PLaMo 3 Translate」をローカルで動かし、シェルのパイプで文章を訳せるRust製CLI =plamo-tr-local= を作りました。
+公式の =plamo-translate-cli= とは別に、Python環境や外部の =llama-server= を用意せず単一バイナリで動かせます。
+
+用語集や文体や参考文脈を引数で渡してJSONで受け取れます。
 公開リポジトリは [[https://github.com/conao3/rust-plamo-tr-local][conao3/rust-plamo-tr-local]] で、ライセンスはApache-2.0です。
 
-記事の中の訳文の例は、すべてPLaMo 3 Translateが生成したものです。
+記事の中の訳文の例はすべてPLaMo 3 Translateが生成したものです。
 
 [[./resources/public/img/33d2c2-flow.svg]]
 
 [[github:conao3/rust-plamo-tr-local::Rust][Translate text from the command line with PLaMo 3 Translate running on your machine]]
 
 ** きっかけ
-[[https://www.preferred.jp/ja/blog/tech/plamo-3-translate-weight-release][Preferred Networksのテックブログ]] によると、PLaMo 3 Translateは0.8B・2B・8B・31Bの4つの大きさで公開されていて、llama.cpp向けのGGUFやMLX向けの量子化版もそろっています。
-ただ、重みをダウンロードしただけでは訳せず、文章を少し訳したいだけでも、PFML3という形式でプロンプトを組んでllama.cppなどでモデルを動かす必要があります。
+2026-11-05の [[https://www.preferred.jp/ja/blog/tech/plamo-3-translate-weight-release][Preferred Networksのテックブログ]] によると、PLaMo 3 Translateは0.8B、2B、8B、31Bの4つの大きさで公開されていて、llama.cpp向けのGGUFやMLX向けの量子化版もそろっています。
+ただ重みをダウンロードしただけでは訳せず、文章を少し訳したいだけでもPFML3という形式でプロンプトを組んでllama.cppなどでモデルを動かす必要があります。
 
-作ろうと思ったのは、kat0hさんの [[https://x.com/kat0h/status/2118173128207851727][ポスト]] を見たからです。
+作ろうと思ったのはkat0hさんの [[https://x.com/kat0h/status/2118173128207851727][ポスト]] を見たからです。
 kat0hさんはClaudeの日本語の言い回しが嫌で、その応答を手元のPLaMoに通して表示するスクリプトを用意したそうです。
 
 手元の翻訳モデルをパイプの1段として使えれば、こうした使い方をすぐに試せます。
 
-** 使い方
-Nixがあれば、インストールせずに実行できます。
+** 公式plamo-translate-cliとの違いと使い分け
+Preferred Networksからも公式のローカル翻訳CLI [[https://github.com/pfnet/plamo-translate-cli][pfnet/plamo-translate-cli]] が公開されています。
+同じPLaMo 3 Translateをローカルで動かすツールですが、導入方法や出力形式や得意な使い方が異なります。
+
+| 項目 | 公式 =plamo-translate-cli= | =plamo-tr-local= |
+|------+----------------------------+------------------|
+| 実装と導入 | Python 3.10〜3.14 (=pip= や =uv tool= ) | Rust単一バイナリ (=nix run= や =cargo install= ) |
+| 推論バックエンド | Apple SiliconはMLX、LinuxとIntel Macは外部の =llama-server= | =llama.cpp= を組み込み (GPU向けVulkanビルドあり) |
+| モデル指定 | 既定は2B (=--model= で別モデルやPLaMo 2も指定可) | =--model-size= で =0.8b= 、 =2b= 、 =8b= 、 =31b= を切替 (=--model-file= 可) |
+| 実行形態 | 対話モード、パイプ、常駐サーバー (MCP対応) | 単発翻訳とJSON Linesバッチ翻訳 (常駐サーバー非対応) |
+| 出力と制御 | 訳文テキスト (=--from= と =--to= 、ストリーミング対応) | 既定はJSON (=--glossary= 、 =--writing-style= 、 =--context= 対応) |
+
+Apple SiliconのMacでMLXによる高速推論や対話モードを使いたい場合や、MCPサーバーとしてClaude Desktopから呼びたい場合は公式の =plamo-translate-cli= が向いています。
+公式CLIをLinuxで動かすにはllama.cpp 0.8.0以降の =llama-server= を用意する必要があります。
+
+LinuxでPythonや外部の =llama-server= を用意せず単一バイナリで動かしたいときや、用語集と文体と参考文脈を引数から指定してJSONを後段のコマンドへ渡したいときは =plamo-tr-local= が合います。
+
+手元のPC資源を使わずに大量の文書をまとめて訳すなら、クラウドのPLaMo翻訳APIを同じAWS CLI型のコマンド体系で呼ぶ [[https://github.com/conao3/rust-plamo-tr][plamo-tr]] もあります。
+
+GNU Emacsマニュアルの日本語訳サイト [[https://emacs-doc.conao3.com][emacs-doc.conao3.com]] ではクラウド版でPOファイルを訳しています。
+機密文書やオフライン環境など文章をPCの外に出したくない場面では =plamo-tr-local= を使っています。
+
+** 導入と基本的な使い方
+Nixがあればインストールせずにそのまま実行でき、プロファイルへ入れて常時使うこともできます。
 
 #+begin_src console
 $ nix run github:conao3/rust-plamo-tr-local -- text translate-text --text 今日はいい天気ですね。
+$ nix profile install github:conao3/rust-plamo-tr-local
 #+end_src
 
-Cargoでもインストールできますが、ビルドの途中でllama.cppをコンパイルするので、CMake、C++コンパイラ、libclangが要ります。
+Cargoでもインストールできますが、ビルドの途中でllama.cppをコンパイルするのでCMake、C++コンパイラ、libclangが要ります。
 
 #+begin_src console
 $ cargo install --git https://github.com/conao3/rust-plamo-tr-local
 #+end_src
 
-初めて実行すると、Hugging Faceの =pfnet/plamo-3-translate-<大きさ>-GGUF= からQ4_K_MのGGUFをキャッシュへ自動でダウンロードします (Linuxなら =~/.cache/plamo-tr-local= です)。
-Q4_K_Mは重みを1つあたり約4ビットに量子化した版で、2bのモデルは1.81 GBです。
+Vulkan対応のGPUで動かしたい場合は =vulkan= パッケージを入れるか、 =vulkan= featureでビルドします。
+Vulkanビルドでは既定でモデルの全レイヤーをGPUへ載せ、 =--gpu-layers= でオフロードするレイヤー数を調整できます。
+
+#+begin_src console
+$ nix profile install github:conao3/rust-plamo-tr-local#vulkan
+$ cargo install --git https://github.com/conao3/rust-plamo-tr-local --features vulkan
+#+end_src
+
+初めて実行するとHugging Faceの =pfnet/plamo-3-translate-<大きさ>-GGUF= からQ4_K_MのGGUFをキャッシュへ自動でダウンロードします。
+Linuxの既定キャッシュ先は =~/.cache/plamo-tr-local= で、2bのモデルは1.81 GBです。
+
+事前に重みだけ落としておきたいときは =plamo-tr-local model download-model= を実行します。
 アカウントもAPIキーも要らず、訳す文章はPCの外に出ません。
 
-訳文の言語を指定しなければ、日本語の文は英語に、それ以外の言語の文は日本語に訳し、既定ではJSONで出力します。
+訳文の言語を指定しなければ日本語の文は英語に、それ以外の言語の文は日本語に訳し、既定ではJSONで出力します。
 
 #+begin_src console
 $ plamo-tr-local text translate-text --text 今日はいい天気ですね。
@@ -18267,6 +18303,8 @@ $ plamo-tr-local text translate-text --text 今日はいい天気ですね。
 }
 #+end_src
 
+** パイプで使う実用レシピ
+*** 標準入力とjqで訳文だけを取り出す
 標準入力から読むときは =--text= を省き、訳文だけを取り出したいときは出力のJSONを =jq= に渡します。
 
 #+begin_src console
@@ -18275,6 +18313,9 @@ $ echo "Since it's raining today, I think I'll relax at home and read a book." \
 今日は雨だから、家でゆっくり本を読んでいようと思う。
 #+end_src
 
+ファイルの本文をそのまま渡すときは =--text file://LICENSE= のように =file://= を付けて指定できます。
+
+*** 用語集と文体と参考文脈を指定する
 =--glossary= で語の訳を指定でき、 =--writing-style= で日本語の文体を常体の =plain= と敬体の =polite= から選べます。
 
 #+begin_src console
@@ -18283,17 +18324,36 @@ $ plamo-tr-local text translate-text --text "Filter tasks by owner." \
 担当者でタスクを絞り込みます。
 #+end_src
 
-ほかに、前後の段落やページの種類を伝える =--context= と、モデルの大きさを選ぶ =--model-size= があります。
-=--model-size= には =0.8b= ・ =2b= ・ =8b= ・ =31b= を指定でき (既定は =2b= )、小さいモデルほど速く動き、大きいモデルほど自然に訳します。
+ほかに前後の段落やページの種類を伝える =--context= もあります。
+
+モデルの大きさを選ぶ =--model-size= には =0.8b= 、 =2b= 、 =8b= 、 =31b= を指定でき、既定は =2b= です。
+小さいモデルほど速く動き、大きいモデルほど自然に訳します。
+
+*** 複数の文章を1回のモデル読み込みでまとめて訳す
+単発の =text translate-text= はコマンドを呼ぶたびにモデルを読み込むため、何十行ものメッセージを1行ずつループで渡すと読み込み時間が積み重なります。
+複数の文章を続けて訳すときは、モデルを1回だけ読み込んで標準入力のJSON Linesを順に訳す [[https://github.com/conao3/rust-plamo-tr-local#text-batch-translate-text][text batch-translate-text]] を使います。
+
+#+begin_src console
+$ printf '%s\n' '{"Id": 1, "Text": "Configure your index"}' '{"Id": 2, "Text": "Delete an index"}' \
+    | plamo-tr-local text batch-translate-text --target-language-code ja
+{"Id":1,"TranslatedText":"インデックスを設定する"}
+{"Id":2,"TranslatedText":"インデックスを削除する"}
+#+end_src
+
+プレーンテキストを1行ずつJSON Linesへ変換して渡したいときは、前段に =jq -Rc '{Id: input_line_number, Text: .}'= を挟めばパイプで流せます。
+
+各行のJSONオブジェクトには =Context= と =Glossary= も個別に付けられます。
+1行がモデル制約で失敗してもその行だけ =Error= を出して残りの処理を続けます。
 
 ** AWS CLI型のコマンド体系
 コマンド体系はAWS CLIと同じ形にしていて、 =<コマンド> <サブコマンド>= の後に名前付きの引数を並べます。
+出力形式は既定の =json= のほかにグローバルオプションの =--output text= と =--output table= を選べます。
 
 ** PFML3のプロンプトを組む
-PLaMo 3 Translateへ渡すプロンプトの形式はPFML3で、 =<|plamo:tag|>= で始まる節を連ねて、データセットの種類、参考文脈、用語集、原文、訳文の言語と文体を順に書きます。
-=plamo-tr-local= は、GGUFのリポジトリに付く [[https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/chat_template.jinja][chat_template.jinja]] と同じ手順で、引数からこのプロンプトを組み立てています。
+PLaMo 3 Translateへ渡すプロンプトの形式はPFML3で、 =<|plamo:tag|>= で始まる節を連ねてデータセットの種類、参考文脈、用語集、原文、訳文の言語と文体を順に書きます。
+=plamo-tr-local= はGGUFのリポジトリに付く [[https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/chat_template.jinja][chat_template.jinja]] と同じ手順で引数からこのプロンプトを組み立てています。
 
-たとえば、参考文脈に "A task list" 、用語集にowner → 担当者を指定して、"Filter by owner." を日本語の敬体に訳すときのプロンプトは次のようになります。
+たとえば参考文脈に "A task list" 、用語集にowner → 担当者を指定して "Filter by owner." を日本語の敬体に訳すときのプロンプトは次のようになります。
 実際は1行の文字列ですが、ここでは読みやすいように節ごとに改行しています。
 
 #+begin_example
@@ -18304,18 +18364,21 @@ PLaMo 3 Translateへ渡すプロンプトの形式はPFML3で、 =<|plamo:tag|>=
 <|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>ja<|plamo:key|>form<|plamo:val|>polite<|plamo:msg|>
 #+end_example
 
-=input= の節で =lang= に原文の言語を指定しなければ、モデルが言語を判定してくれます。
-モデルは最後の =<|plamo:msg|>= に続けて訳文を生成し、 =plamo-tr-local= は =<|plamo:tag|>= などの区切りのトークンが出たところで生成を止めますが、トークンは毎回もっとも確率の高い候補を選ぶgreedy方式で決めています。
+=input= の節で =lang= に原文の言語を指定しなければモデルが言語を判定してくれます。
+
+モデルは最後の =<|plamo:msg|>= に続けて訳文を生成し、 =plamo-tr-local= は =<|plamo:tag|>= などの区切りトークンが出たところで生成を止めます。
+トークンは毎回もっとも確率の高い候補を選ぶgreedy方式で決めています。
+
 原文に =<|plamo:= を含む文字列があるとプロンプトの区切りと見分けられないので、そのときは =plamo-tr-local= が終了コード254で止まります。
 
 ** 長い文は段落ごとに訳す
-[[https://huggingface.co/pfnet/plamo-3-translate-2b][モデルカード]] によると、モデルが一度に扱えるのは入力と出力を合わせて32,768トークンまでなので、 =plamo-tr-local= は長い文章を空行で段落に分け、4,096トークン以下の塊にまとめて1回ずつ訳します。
+モデルが一度に扱えるのは [[https://huggingface.co/pfnet/plamo-3-translate-2b][モデルカード]] によると入力と出力を合わせて32,768トークンまでなので、 =plamo-tr-local= は長い文章を空行で段落に分け、4,096トークン以下の塊にまとめて1回ずつ訳します。
 1つの段落が4,096トークンを超えるときは行ごとに分け、訳した結果は元の文章と同じ空行と改行でつなぎ直します。
 
 ** 作るときに当たったこと
 *** llama-cpp-2のリビジョンの固定
-Rustからllama.cppを呼ぶのに [[https://github.com/utilityai/llama-cpp-rs][llama-cpp-rs]] の =llama-cpp-2= クレートを使っているのですが、crates.ioの0.1.161に同梱されたllama.cppでは、モデルの読み込みが =unknown tokenizer: 'plamo3'= で失敗しました。
-そこで、llama.cpp v0.8.0を取り込んだllama-cpp-rsのgitのリビジョンに依存を固定しました。
+Rustからllama.cppを呼ぶのに [[https://github.com/utilityai/llama-cpp-rs][llama-cpp-rs]] の =llama-cpp-2= クレートを使っているのですが、crates.ioの0.1.161に同梱されたllama.cppではモデルの読み込みが =unknown tokenizer: 'plamo3'= で失敗しました。
+そこでllama.cpp v0.8.0を取り込んだllama-cpp-rsのgitのリビジョンに依存を固定しました。
 
 #+begin_src toml
 [dependencies.llama-cpp-2]
@@ -18324,7 +18387,7 @@ rev = "0364f5da1c6a6ee37f507031f116ce4a09b28594"
 version = "0.1.162"
 #+end_src
 
-Nixでビルドするときは、gitから取る依存の中身を固定するために、 =flake.nix= の =cargoLock.outputHashes= にハッシュを書いておきます。
+Nixでビルドするときはgitから取る依存の中身を固定するために =flake.nix= の =cargoLock.outputHashes= にハッシュを書いておきます。
 
 #+begin_src nix
 cargoLock = {
@@ -18337,7 +18400,7 @@ cargoLock = {
 =llama-cpp-2= が使うバインディングのllama-cpp-sys-2は、llama.cppのCPU向けの命令セットをRustのtarget featureから決めます。
 Rustのx86_64向けの既定はSSE2までなので、そのままビルドするとllama.cppもAVX2を使わず、そのビルドはAVX2を使うビルドより3〜4倍遅くなりました。
 
-そこで =.cargo/config.toml= で、x86_64 Linux向けのtarget CPUを =x86-64-v3= にしています。
+そこで =.cargo/config.toml= でx86_64 Linux向けのtarget CPUを =x86-64-v3= にしています。
 =x86-64-v3= はAVX2を含む水準で、IntelはHaswell以降、AMDはExcavator以降のCPUが当てはまります。
 
 #+begin_src toml
@@ -18346,7 +18409,7 @@ rustflags = ["-C", "target-cpu=x86-64-v3"]
 #+end_src
 
 *** スレッド数の既定
-手元のIntel Core Ultra 5 225Uは、性能重視のPコアと省電力のEコアが混ざった論理CPU 14個のCPUなので、MITライセンスの本文を2bのモデルで日本語に訳す時間を、スレッド数を変えて測ってみました。
+手元のIntel Core Ultra 5 225Uは性能重視のPコアと省電力のEコアが混ざった論理CPU 14個のCPUなので、MITライセンスの本文を2bのモデルで日本語に訳す時間をスレッド数を変えて測ってみました。
 表の「最初のトークンまで」はモデルを読み込んだあとプロンプトを読んで最初のトークンを出すまでの時間で、4スレッドは1回、ほかは3回以上測った中央値です。
 
 | スレッド数 | 最初のトークンまで | 出力 (214トークン) | 全体    |
@@ -18358,12 +18421,14 @@ rustflags = ["-C", "target-cpu=x86-64-v3"]
 
 [[./resources/public/img/33d2c2-threads.svg]]
 
-プロンプトの処理は14スレッドがもっとも速かったのですが、出力の生成は10スレッドがもっとも速く、8・9・11・12スレッドも測ったものの、どれも10スレッドより遅くなりました。
-14スレッドに至っては、出力の生成が7スレッドより遅くなっています。
-そこでスレッド数の既定は論理CPUの3/4 (手元のCPUでは10) にして、環境変数 =PLAMO_TR_LOCAL_THREADS= で変えられるようにしました。
+プロンプトの処理は14スレッドがもっとも速かったのですが、出力の生成は10スレッドがもっとも速く、8、9、11、12スレッドも測ったものの、どれも10スレッドより遅くなりました。
+14スレッドに至っては出力の生成が7スレッドより遅くなっています。
+
+そこでスレッド数の既定は論理CPUの3/4にあたる10とし、環境変数 =PLAMO_TR_LOCAL_THREADS= で変えられるようにしました。
 
 ** 速さ
-同じMITライセンスの本文を日本語に訳す時間を、モデルの大きさごとに比べてみました。
+同じMITライセンスの本文を日本語に訳す時間をモデルの大きさごとに比べてみました。
+
 原文は英語169語でプロンプトは252トークン、Intel Core Ultra 5 225UのCPUだけを使ってスレッド数は既定の10にし、どちらも3回以上測った中央値です。
 処理ごとの時間は =--debug= が出す値を使っています。
 
@@ -18378,7 +18443,7 @@ $ plamo-tr-local text translate-text --text file://LICENSE | jq -r .TranslatedTe
 
 [[./resources/public/img/33d2c2-speed.svg]]
 
-グラフの「読み込みなど」は、全体から「最初のトークンまで」と出力の生成の時間を引いた残りで、モデルの読み込みを含みます。
+グラフの「読み込みなど」は全体から「最初のトークンまで」と出力の生成の時間を引いた残りで、モデルの読み込みを含みます。
 訳文は0.8bが229トークン、2bが214トークンで、2bの訳文は次のとおりです。
 
 #+begin_quote
@@ -18393,21 +18458,29 @@ Copyright (c) \lt{}year\gt{} \lt{}copyright holders\gt{}
 本ソフトウェアは「現状のまま」提供され、明示的か黙示的かを問わず、商品性、特定目的への適合性、および非侵害性に関する保証を含むがこれらに限定されない、いかなる種類の保証も伴わない。いかなる場合においても、著作者または著作権者は、契約上の行為、不法行為、またはその他の事由を問わず、本ソフトウェアに起因し、または本ソフトウェアの使用もしくはその他の取り扱いに関連して生じたいかなる請求、損害、またはその他の責任についても、一切の責任を負わないものとする。
 #+end_quote
 
-モデルの読み込みはコマンドを呼ぶたびにかかり、0.8bでは全体の4割を占めるので、Claudeの応答を段落ごとにパイプで渡して訳すような使い方だと、この読み込みの時間が段落の数だけ積み重なってしまいます。
-複数の文章を続けて訳すときは、モデルを1回だけ読み込んで1行ずつ訳す [[https://github.com/conao3/rust-plamo-tr-local#text-batch-translate-text][text batch-translate-text]] を使えます。
+メモリ8 GBのAMD Radeon RX 570をRADV経由のVulkanで使い、Intel Core i5-8400と組み合わせて同じMITライセンスの本文を訳した結果は次のとおりです。
+
+| モデル | 読み込み | 最初のトークンまで | 出力の速さ        | 全体     |
+|--------+----------+--------------------+-------------------+----------|
+| 0.8b   | 2.1秒    | 0.1秒              | 153トークン/秒    | 約3.7秒  |
+| 2b     | 2.7秒    | 0.4秒              | 60トークン/秒     | 約6.5秒  |
+| 8b     | 2.9秒    | 1.4秒              | 23トークン/秒     | 約12秒   |
+
+同じCore i5-8400のCPUだけで6スレッド実行すると0.8bは全体が約6秒で出力が55トークン/秒、2bは全体が約17秒で出力が16トークン/秒でした。
+VulkanでGPUへ載せると2bは全体が約2.6倍速くなりました。
 
 ** 文体の指定で試したこと
 PLaMo 3 Translateの文体の指定 =form= に使える値は常体の =plain= と敬体の =polite= の2つですが、お嬢様言葉や関西弁に訳せないかを試してみました。
 llama.cppの =llama-server= で2Bと8BのQ4_K_MのGGUFを動かし、temperatureを0にして次の指定を試しています。
 
-- 訳文の言語の =lang= に =お嬢様言葉= ・ =関西弁= ・ =Japanese (Kansai dialect)= を入れると、原文の日本語をそのまま返しました。
-- =form= に =お嬢様言葉= ・ =ojousama= ・ =kansai= を入れると、常体で訳しました。
+- 訳文の言語の =lang= に =お嬢様言葉= 、 =関西弁= 、 =Japanese (Kansai dialect)= を入れると、原文の日本語をそのまま返しました。
+- =form= に =お嬢様言葉= 、 =ojousama= 、 =kansai= を入れると、常体で訳しました。
 - 参考文脈の =context= に「お嬢様言葉で訳す」と書くと、ふつうの口調で訳しました。
 - お嬢様言葉の対訳の例を2組、履歴として原文の前に置くと、ふつうの口調で訳しました。
 
-結局、2Bと8Bのどちらでも、お嬢様言葉や関西弁の訳文は出ませんでした。
+結局2Bと8Bのどちらでもお嬢様言葉や関西弁の訳文は出ませんでした。
 
-一方で、日本語から日本語へ ~form=polite~ を付けて訳すと、2Bのモデルで常体の文を敬体に書き換えられました。
+一方で日本語から日本語へ ~form=polite~ を付けて訳すと、2Bのモデルで常体の文を敬体に書き換えられました。
 =plamo-tr-local= は原文と訳文に同じ言語を指定すると止まるので、この書き換えは =llama-server= で試しています。
 
 #+begin_example
@@ -18416,51 +18489,77 @@ llama.cppの =llama-server= で2Bと8BのQ4_K_MのGGUFを動かし、temperature
 #+end_example
 
 ** ライセンス
-=plamo-tr-local= のライセンスはApache-2.0ですが、 =plamo-tr-local= がダウンロードするモデルにはPreferred Networksの [[https://huggingface.co/pfnet/plamo-3-translate-8b/raw/main/LICENSE/ja][PLaMoコミュニティライセンス]] が適用され、要点は次のとおりです。
+=plamo-tr-local= のライセンスはApache-2.0ですが、ダウンロードするモデルにはPreferred Networksの [[https://huggingface.co/pfnet/plamo-3-translate-8b/raw/main/LICENSE/ja][PLaMoコミュニティライセンス]] が適用され、要点は次のとおりです。
 
 - 私的な利用と非商用の利用は無償です。
 - 商用の利用はPLaMo商用利用登録フォームで登録したうえで、直近の事業年度の売上が10億円以下である間は無償です。
-- ライセンスの第5条は、翻訳のような変換だけを行うモデルの生成物を明示なしに公表できると定めています。書籍や論文のような独立した長文の全部か実質的な部分として公表するときだけ、PLaMoを翻訳に使ったことの明示を求めています。
+- ライセンスの第5条は翻訳のような変換だけを行うモデルの生成物を明示なしに公表できると定めています。書籍や論文のような独立した長文の全部か実質的な部分として公表するときだけ、PLaMoを翻訳に使ったことの明示を求めています。
 - モデルや派生モデルを第三者に提供するときは「Built with PLaMo」と表示します。
 
 =plamo-tr-local= のREADMEにもこの表示を書いているので、使う前にライセンスの本文を読んでください。
 
 ** おわりに
-文章をPCの外に出さずに訳したいときに使ってください。
+文章をPCの外に出さずに訳したいときや、単一バイナリとJSON出力でシェルのパイプへ組み込みたいときに使ってください。
 
 * plamo-tr-local: a CLI that runs PLaMo 3 Translate on your machine and translates text in a shell pipe
 :properties:
 :export_file_name: generated/contents/blog/2026/c5f673
 :export_date: 2026-11-27 18:30
-:export_updated: 2026-11-27 18:30
+:export_updated: 2026-12-07 18:45
 :export_lang: en
 :export_original: /blog/2026/33d2c2
-:export_tags: rust cargo nix llm cli release rust-plamo-tr-local
+:export_tags: rust cargo nix llm cli translation release rust-plamo-tr-local
 :end:
 
-Preferred Networks released the weights of PLaMo 3 Translate, its LLM for translation, on 2026-11-05, so I wrote =plamo-tr-local=, a CLI that runs the model locally on my PC and translates text in a shell pipe.
+I wrote =plamo-tr-local=, a Rust CLI that runs Preferred Networks' translation model PLaMo 3 Translate on your machine and translates text in a shell pipe.
+Unlike the official =plamo-translate-cli=, it ships as a single binary and needs no Python environment or external =llama-server=.
+
+You can pass a glossary, writing style, and reference context as CLI flags and get JSON back.
 The repository is [[https://github.com/conao3/rust-plamo-tr-local][conao3/rust-plamo-tr-local]], under the Apache-2.0 license.
 
-PLaMo 3 Translate produced every translation example in this post.
+PLaMo 3 Translate produced all translation examples in this post.
 
 [[./resources/public/img/c5f673-flow.svg]]
 
 [[github:conao3/rust-plamo-tr-local::Rust][Translate text from the command line with PLaMo 3 Translate running on your machine]]
 
 ** Why I wrote it
-The [[https://www.preferred.jp/ja/blog/tech/plamo-3-translate-weight-release][Preferred Networks tech blog]] says PLaMo 3 Translate comes in four sizes, 0.8B, 2B, 8B, and 31B, with GGUF files for llama.cpp and quantized versions for MLX.
-The weights alone don't translate anything, though, and even for a short passage you have to build a prompt in the PFML3 format and run the model with llama.cpp or a similar runtime.
+The [[https://www.preferred.jp/ja/blog/tech/plamo-3-translate-weight-release][Preferred Networks tech blog]] lists four sizes for PLaMo 3 Translate (0.8B, 2B, 8B, and 31B), with GGUF files for llama.cpp and quantized releases for MLX.
+The weights alone do not translate anything, though, and even for a short passage you have to build a prompt in the PFML3 format and run the model with llama.cpp or another runtime.
 
 I started on it after I saw a [[https://x.com/kat0h/status/2118173128207851727][post]] by kat0h.
-kat0h didn't like the way Claude phrases Japanese, so they wrote a script that passes Claude's replies through PLaMo on their own machine before showing them.
+kat0h disliked the way Claude phrases Japanese, so they wrote a script that passes Claude's replies through PLaMo on their own machine before showing them.
 
 With a local translation model as one stage of a pipe, you can try setups like that right away.
 
-** Usage
-With Nix, you can run it without installing it.
+** Differences from official plamo-translate-cli and when to use each
+Preferred Networks publishes an official local translation CLI at [[https://github.com/pfnet/plamo-translate-cli][pfnet/plamo-translate-cli]].
+Both tools run PLaMo 3 Translate on your machine, but they differ in installation, output format, and workflow fit.
+
+| Item | Official =plamo-translate-cli= | =plamo-tr-local= |
+|------+--------------------------------+------------------|
+| Implementation and install | Python 3.10–3.14 (=pip= or =uv tool=) | Single Rust binary (=nix run= or =cargo install=) |
+| Inference backend | MLX on Apple Silicon, external =llama-server= on Linux and Intel Mac | Embedded =llama.cpp= (Vulkan build available for GPUs) |
+| Model selection | Defaults to 2B (=--model= accepts other models and PLaMo 2) | =--model-size= picks =0.8b=, =2b=, =8b=, or =31b= (=--model-file= supported) |
+| Execution modes | Interactive, pipe, persistent server (with MCP) | One-shot translation and JSON Lines batch mode (no server) |
+| Output and controls | Plain text (=--from= and =--to=, streaming) | JSON by default (=--glossary=, =--writing-style=, =--context=) |
+
+Choose the official =plamo-translate-cli= if you use an Apple Silicon Mac for fast MLX inference, want interactive mode, or want an MCP server for Claude Desktop.
+On Linux, the official CLI needs a separate =llama-server= binary from llama.cpp 0.8.0 or newer.
+
+Choose =plamo-tr-local= on Linux if you want a single binary without installing Python or a separate =llama-server=, or if you want to pass a glossary, writing style, and context on the command line and feed JSON to downstream tools.
+
+For large batches that would tax your own PC, [[https://github.com/conao3/rust-plamo-tr][plamo-tr]] calls the cloud PLaMo Translate API with the same AWS CLI-style grammar.
+
+I use the cloud tool to translate PO files for the Japanese GNU Emacs manual site [[https://emacs-doc.conao3.com][emacs-doc.conao3.com]].
+For private documents or offline work where text must stay on the machine, I use =plamo-tr-local=.
+
+** Install and basic usage
+With Nix, you can run it without installing it, or add it to your profile.
 
 #+begin_src console
 $ nix run github:conao3/rust-plamo-tr-local -- text translate-text --text 今日はいい天気ですね。
+$ nix profile install github:conao3/rust-plamo-tr-local
 #+end_src
 
 You can also install it with Cargo.
@@ -18470,8 +18569,18 @@ The build compiles llama.cpp, so you need CMake, a C++ compiler, and libclang.
 $ cargo install --git https://github.com/conao3/rust-plamo-tr-local
 #+end_src
 
-On the first run, =plamo-tr-local= downloads the Q4_K_M GGUF from =pfnet/plamo-3-translate-<size>-GGUF= on Hugging Face into its cache (=~/.cache/plamo-tr-local= on Linux).
-Q4_K_M quantizes each weight to about 4 bits, and the 2b model takes 1.81 GB.
+To run the model on a Vulkan-capable GPU, install the =vulkan= package or build with the =vulkan= feature.
+The Vulkan build puts all model layers on the GPU by default, and =--gpu-layers= sets how many layers to offload.
+
+#+begin_src console
+$ nix profile install github:conao3/rust-plamo-tr-local#vulkan
+$ cargo install --git https://github.com/conao3/rust-plamo-tr-local --features vulkan
+#+end_src
+
+On the first run, =plamo-tr-local= downloads the Q4_K_M GGUF from =pfnet/plamo-3-translate-<size>-GGUF= on Hugging Face into its cache.
+On Linux the cache lives at =~/.cache/plamo-tr-local=, and the 2b model takes 1.81 GB.
+
+Run =plamo-tr-local model download-model= to fetch the weights ahead of time.
 You need no account or API key, and your text stays on your PC.
 
 Without a target language, =plamo-tr-local= translates Japanese text into English and text in any other language into Japanese, and it prints JSON by default.
@@ -18485,7 +18594,9 @@ $ plamo-tr-local text translate-text --text 今日はいい天気ですね。
 }
 #+end_src
 
-To read standard input, leave out =--text=, and to get only the translation, pipe the JSON to =jq=.
+** Practical pipe recipes
+*** Read standard input and extract text with jq
+Leave out =--text= to read standard input, and pipe the JSON to =jq= to extract the translation text alone.
 
 #+begin_src console
 $ echo "Since it's raining today, I think I'll relax at home and read a book." \
@@ -18493,7 +18604,10 @@ $ echo "Since it's raining today, I think I'll relax at home and read a book." \
 今日は雨だから、家でゆっくり本を読んでいようと思う。
 #+end_src
 
-=--glossary= sets the translation of a term, and =--writing-style= picks the Japanese style: =plain= for the plain form or =polite= for the polite form.
+Prefix a path with =file://=, such as =--text file://LICENSE=, to read text straight from a file.
+
+*** Set a glossary, writing style, and context
+=--glossary= fixes the translation of a term, and =--writing-style= picks the Japanese style: =plain= for the plain form or =polite= for the polite form.
 
 #+begin_src console
 $ plamo-tr-local text translate-text --text "Filter tasks by owner." \
@@ -18501,15 +18615,34 @@ $ plamo-tr-local text translate-text --text "Filter tasks by owner." \
 担当者でタスクを絞り込みます。
 #+end_src
 
-Two more options exist: =--context= describes the surrounding paragraphs or the kind of page, and =--model-size= picks the model size.
-=--model-size= accepts =0.8b=, =2b=, =8b=, and =31b= (the default is =2b=). Smaller models run faster, and larger models translate more naturally.
+Pass =--context= to describe the surrounding paragraphs or the kind of page.
+
+=--model-size= accepts =0.8b=, =2b=, =8b=, and =31b=, with =2b= as the default.
+Smaller models run faster, while larger models produce better translations.
+
+*** Translate multiple texts with a single model load
+One-shot =text translate-text= loads the model on each invocation, so looping over dozens of lines piles up model load times.
+To translate a stream of inputs in one run, use [[https://github.com/conao3/rust-plamo-tr-local#text-batch-translate-text][text batch-translate-text]], which loads the model once and translates JSON Lines from standard input in order.
+
+#+begin_src console
+$ printf '%s\n' '{"Id": 1, "Text": "Configure your index"}' '{"Id": 2, "Text": "Delete an index"}' \
+    | plamo-tr-local text batch-translate-text --target-language-code ja
+{"Id":1,"TranslatedText":"インデックスを設定する"}
+{"Id":2,"TranslatedText":"インデックスを削除する"}
+#+end_src
+
+To turn plain text into JSON Lines before the batch step, put =jq -Rc '{Id: input_line_number, Text: .}'= in front of it in the pipe.
+
+Each JSON object can also carry its own =Context= and =Glossary= fields.
+If one line hits a model limit, =plamo-tr-local= writes an =Error= for that line and continues with the rest.
 
 ** A command structure like the AWS CLI
 The commands follow the layout of the AWS CLI: =<command> <subcommand>= followed by named arguments.
+Besides the default =json= format, the global =--output text= and =--output table= flags switch the output format.
 
 ** Building the PFML3 prompt
 PLaMo 3 Translate takes its prompt in the PFML3 format, a series of sections that each start with =<|plamo:tag|>= and give the dataset type, the reference context, the glossary, the source text, and the target language and style, in that order.
-=plamo-tr-local= builds this prompt from its arguments in the same way as the [[https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/chat_template.jinja][chat_template.jinja]] in the GGUF repository.
+=plamo-tr-local= builds this prompt from its arguments in the same way as [[https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/chat_template.jinja][chat_template.jinja]] in the GGUF repository.
 
 Below is the prompt for translating "Filter by owner." into polite Japanese, with "A task list" as the reference context and owner → 担当者 in the glossary.
 The real prompt is a single-line string, and I put each section on its own line here to make it easier to read.
@@ -18523,7 +18656,10 @@ The real prompt is a single-line string, and I put each section on its own line 
 #+end_example
 
 If you leave out =lang= for the source language in the =input= section, the model detects the language.
-The model generates the translation after the last =<|plamo:msg|>=, and =plamo-tr-local= stops generating when a delimiter token such as =<|plamo:tag|>= comes out. It picks each token greedily, taking the most probable candidate every time.
+
+The model generates the translation after the last =<|plamo:msg|>=, and =plamo-tr-local= stops when a delimiter token such as =<|plamo:tag|>= comes out.
+It uses greedy decoding, picking the highest-probability token at each step.
+
 If the source text contains a string with =<|plamo:=, the program can't tell it apart from the prompt delimiters, so =plamo-tr-local= exits with code 254.
 
 ** Translating long text paragraph by paragraph
@@ -18565,7 +18701,8 @@ rustflags = ["-C", "target-cpu=x86-64-v3"]
 
 *** The default thread count
 My Intel Core Ultra 5 225U has 14 logical CPUs that mix performance P-cores with efficient E-cores, so I measured how long the 2b model took to translate the MIT License text into Japanese at different thread counts.
-In the table, "To first token" is the time from the end of model loading until the model has read the prompt and produced the first token. I measured 4 threads once and took the median of three or more runs for the others.
+In the table, "To first token" is the time from the end of model loading until the model has read the prompt and produced the first token.
+I measured 4 threads once and took the median of three or more runs for the others.
 
 | Threads | To first token | Output (214 tokens) | Total  |
 |---------+----------------+---------------------+--------|
@@ -18578,11 +18715,13 @@ In the table, "To first token" is the time from the end of model loading until t
 
 14 threads processed the prompt fastest, but 10 threads generated the output fastest, and 8, 9, 11, and 12 threads all came out slower than 10.
 With 14 threads, output generation was even slower than with 7.
+
 I set the default thread count to 3/4 of the logical CPUs (10 on my CPU), and the =PLAMO_TR_LOCAL_THREADS= environment variable changes it.
 
 ** Speed
 I compared how long each model size took to translate the same MIT License text into Japanese.
-The source was 169 English words and the prompt 252 tokens. I used only the CPU of the Intel Core Ultra 5 225U with the default 10 threads, and each value is the median of three or more runs.
+
+The source was 169 English words and the prompt 252 tokens. I ran on the CPU of the Intel Core Ultra 5 225U with the default 10 threads, and each value is the median of three or more runs.
 The time of each step comes from the values that =--debug= prints.
 
 #+begin_src console
@@ -18611,8 +18750,16 @@ Copyright (c) \lt{}year\gt{} \lt{}copyright holders\gt{}
 本ソフトウェアは「現状のまま」提供され、明示的か黙示的かを問わず、商品性、特定目的への適合性、および非侵害性に関する保証を含むがこれらに限定されない、いかなる種類の保証も伴わない。いかなる場合においても、著作者または著作権者は、契約上の行為、不法行為、またはその他の事由を問わず、本ソフトウェアに起因し、または本ソフトウェアの使用もしくはその他の取り扱いに関連して生じたいかなる請求、損害、またはその他の責任についても、一切の責任を負わないものとする。
 #+end_quote
 
-The command loads the model on every run, and for 0.8b the load takes 40% of the total, so if you pipe Claude's replies in one paragraph at a time, you pay the load time once per paragraph.
-To translate several texts in a row, use [[https://github.com/conao3/rust-plamo-tr-local#text-batch-translate-text][text batch-translate-text]], which loads the model once and translates one line at a time.
+I also translated the same MIT License text on an 8 GB AMD Radeon RX 570 using Vulkan through RADV paired with an Intel Core i5-8400:
+
+| Model | Load  | To first token | Output speed | Total       |
+|-------+-------+----------------+--------------+-------------|
+| 0.8b  | 2.1 s | 0.1 s          | 153 tokens/s | about 3.7 s |
+| 2b    | 2.7 s | 0.4 s          | 60 tokens/s  | about 6.5 s |
+| 8b    | 2.9 s | 1.4 s          | 23 tokens/s  | about 12 s  |
+
+On the Core i5-8400 CPU alone with 6 threads, 0.8b took about 6 seconds at 55 tokens/s, and 2b took about 17 seconds at 16 tokens/s.
+Offloading to the GPU with Vulkan made 2b about 2.6 times faster in total.
 
 ** Trying other writing styles
 The =form= setting of PLaMo 3 Translate accepts two values, =plain= for the plain form and =polite= for the polite form, and I tried to get translations in ojousama speech (the refined speech of a well-bred young lady in Japanese fiction) and in the Kansai dialect.
@@ -18625,8 +18772,8 @@ I ran the 2B and 8B Q4_K_M GGUF files with =llama-server= from llama.cpp, set th
 
 In the end, neither 2B nor 8B produced ojousama speech or the Kansai dialect.
 
-Translating Japanese into Japanese with ~form=polite~, on the other hand, the 2B model rewrote plain-form sentences in the polite form.
-=plamo-tr-local= stops when the source and target languages are the same, so I tried this rewrite with =llama-server=.
+Translating Japanese into Japanese with ~form=polite~, on the other hand, let the 2B model rewrite plain-form sentences in the polite form.
+=plamo-tr-local= stops if the source and target languages match, so I tried this rewrite with =llama-server=.
 
 #+begin_example
 今日は雨だから家で本読むわ。
@@ -18634,17 +18781,17 @@ Translating Japanese into Japanese with ~form=polite~, on the other hand, the 2B
 #+end_example
 
 ** License
-=plamo-tr-local= is under the Apache-2.0 license, but the models it downloads come under the [[https://huggingface.co/pfnet/plamo-3-translate-8b/raw/main/LICENSE/ja][PLaMo Community License]] from Preferred Networks. The main points are:
+=plamo-tr-local= uses the Apache-2.0 license, while the models it downloads come under the [[https://huggingface.co/pfnet/plamo-3-translate-8b/raw/main/LICENSE/ja][PLaMo Community License]] from Preferred Networks. The main points are:
 
 - Personal and non-commercial use is free.
 - Commercial use is free after you register through the PLaMo commercial use registration form, as long as your revenue for the most recent fiscal year is 1 billion yen or less.
-- Article 5 of the license lets you publish the output of a model that only transforms text, such as translation, without saying so. It asks you to state that you used PLaMo for translation only when you publish the output as all or a substantial part of an independent long text such as a book or a paper.
+- Article 5 of the license lets you publish the output of a model that transforms text, such as translation, without saying so, except when you publish the output as all or a substantial part of an independent long text such as a book or a paper.
 - Anyone who provides the model or a derived model to a third party displays "Built with PLaMo".
 
 The =plamo-tr-local= README carries this notice too, and you should read the full license text before you use it.
 
 ** Closing
-Use it when you want to translate text without sending it off your PC.
+Use =plamo-tr-local= if you want to translate text without sending it off your PC, or if you want a single binary with JSON output inside a shell pipe.
 * AWS CLI v2と出力が同じで最大550倍速いawsrをRustで作った
 :properties:
 :export_file_name: generated/contents/blog/2026/f681b9
