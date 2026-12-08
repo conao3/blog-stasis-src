@@ -924,7 +924,7 @@
                                                 feeds)]]]
                                 [:section {:class "post-list"}
                                  (post-list-items tagged)]
-                                [:p [:a {:href "/tags/"} "タグの一覧へ"]]])}])))
+                                [:p [:a {:href "/tags/"} "All tags"]]])}])))
             by-tag))))
 
 
