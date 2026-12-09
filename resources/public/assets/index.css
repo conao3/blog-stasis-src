@@ -571,12 +571,14 @@ pre.source-text {
 .content h3,
 .content h4,
 .content h5,
-.post-list h2 {
+.post-list h2,
+.backlinks h2 {
     line-height: var(--heading-cjk-line-height);
 }
 
 .content h2,
-.post-list h2 {
+.post-list h2,
+.backlinks h2 {
     border-bottom: 1px solid var(--gray-200);
     font-size: var(--heading-cjk-size-l);
     margin: var(--spacing-700) 0 var(--spacing-300);
@@ -816,12 +818,14 @@ pre code {
     padding: 0 var(--spacing-200);
 }
 
-.post-list ul {
+.post-list ul,
+.backlinks ul {
     list-style: none;
     padding: 0;
 }
 
-.post-list li {
+.post-list li,
+.backlinks li {
     align-items: baseline;
     border-radius: var(--corner-radius-medium-default);
     display: flex;
@@ -829,11 +833,13 @@ pre code {
     padding: 8px 10px;
 }
 
-.post-list li:is(:hover, :focus-within) {
+.post-list li:is(:hover, :focus-within),
+.backlinks li:is(:hover, :focus-within) {
     background-color: var(--background-layer-1-color);
 }
 
-.post-version a {
+.post-version a,
+.backlinks a {
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -854,9 +860,14 @@ pre code {
     display: none;
 }
 
-.post-list time {
+.post-list time,
+.backlinks time {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+}
+
+.backlinks {
+    margin-top: var(--spacing-800);
 }
 
 .content a {
@@ -869,7 +880,8 @@ pre code {
     }
 
     .content h2,
-    .post-list h2 {
+    .post-list h2,
+    .backlinks h2 {
         font-size: var(--heading-cjk-size-m);
     }
 
@@ -1785,6 +1797,7 @@ pre code {
     #contributions-year,
     .contributions-search-wrap,
     .post-list li,
+    .backlinks li,
     .contribution-item,
     .github-card-star {
         transition: background-color 130ms ease-out, border-color 130ms ease-out, color 130ms ease-out;
