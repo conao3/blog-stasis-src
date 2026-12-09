@@ -381,14 +381,21 @@
 
 
 (defn post-markdown
-  [{:keys [title date updated url tags]} body]
+  [{:keys [title date updated url tags lang backlinks]} body]
   (str "# " title "\n\n"
        (when date (str "Date: " date "\n"))
        (when updated (str "Updated: " updated "\n"))
        (when (seq tags) (str "Tags: " (str/join ", " tags) "\n"))
        "URL: " url "\n"
        "Author: conao3 (Naoya Yamashita)\n\n"
-       (plain-markdown body) "\n"))
+       (plain-markdown body)
+       (when (seq backlinks)
+         (str "\n\n## " (if (= lang "en") "Referenced by" "この記事へのリンク") "\n\n"
+              (str/join "\n"
+                        (map (fn [{:keys [path title date]}]
+                               (str "- " date " [" title "](" site-url (markdown-path path) ")"))
+                             backlinks))))
+       "\n"))
 
 
 (defn post-list-markdown
@@ -761,30 +768,46 @@
 
 
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? tags sources lang translations]}]
-  (hiccup/html
-    [:article
-     [:header
-      (when (seq translations) (lang-switch (or lang "ja") translations))
-      [:h1 title]
-      (when post?
-        [:div {:class "post-meta"}
-         [:div {:class "post-meta-main"}
-          [:span {:class "post-dates"}
-           [:span {:class "post-date" :title "公開"}
-            (hiccup/raw calendar-icon) [:span {:class "visually-hidden"} "公開"] [:time {:datetime datetime} date]]
-           (when (and updated (not= updated date))
-             [:span {:class "post-date" :title "更新"}
-              (hiccup/raw pencil-icon) [:span {:class "visually-hidden"} "更新"] [:time {:datetime updated-datetime} updated]])]
-          [:a {:class "share-x" :href (x-share-url title url) :target "_blank" :rel "noopener"}
-           (hiccup/raw x-logo)
-           "ポスト"]]
-         (when sources (source-group sources))])
-      (when (seq tags)
-        [:ul {:class "post-tags"}
-         (for [tag tags]
-           [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
-     [:div {:class "content"} (hiccup/raw body)]]))
+  [{:keys [title body date datetime updated updated-datetime url post? tags sources lang translations backlinks]}]
+  (let [page-lang (or lang "ja")
+        en? (= page-lang "en")]
+    (hiccup/html
+      [:article
+       [:header
+        (when (seq translations) (lang-switch page-lang translations))
+        [:h1 title]
+        (when post?
+          [:div {:class "post-meta"}
+           [:div {:class "post-meta-main"}
+            [:span {:class "post-dates"}
+             [:span {:class "post-date" :title "公開"}
+              (hiccup/raw calendar-icon) [:span {:class "visually-hidden"} "公開"] [:time {:datetime datetime} date]]
+             (when (and updated (not= updated date))
+               [:span {:class "post-date" :title "更新"}
+                (hiccup/raw pencil-icon) [:span {:class "visually-hidden"} "更新"] [:time {:datetime updated-datetime} updated]])]
+            [:a {:class "share-x" :href (x-share-url title url) :target "_blank" :rel "noopener"}
+             (hiccup/raw x-logo)
+             "ポスト"]]
+           (when sources (source-group sources))])
+        (when (seq tags)
+          [:ul {:class "post-tags"}
+           (for [tag tags]
+             [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
+       [:div {:class "content"} (hiccup/raw body)]
+       (when (seq backlinks)
+         (let [heading (if en? "Referenced by" "この記事へのリンク")]
+           [:section {:class "backlinks" :aria-label heading}
+            [:h2 heading]
+            [:ul
+             (for [{:keys [path title date datetime draft?] src-lang :lang} backlinks
+                   :let [src-lang (or src-lang "ja")]]
+               [:li
+                [:time {:datetime datetime} date]
+                [:a (cond-> {:href (page-href path)}
+                      (not= src-lang page-lang)
+                      (assoc :hreflang src-lang :lang src-lang))
+                 title]
+                (when draft? [:span {:class "draft-label"} "下書き"])])]]))])))
 
 
 (defn source-preview-page
@@ -1030,6 +1053,52 @@
                      page)))))
 
 
+(defn normalize-blog-target
+  [href]
+  (when href
+    (let [path (-> href
+                   (str/replace #"^https?://s\.conao3\.com" "")
+                   (str/replace #"[#?].*$" ""))]
+      (when-let [[_ base] (re-matches #"^(/blog/\d{4}/[a-z0-9]+)(?:/|\.html)?$" path)]
+        (str base ".html")))))
+
+
+(defn internal-blog-targets
+  [html]
+  (->> (re-seq #"<a\b[^>]*\bhref=(?:\"([^\"]+)\"|'([^']+)')" (or html ""))
+       (keep (fn [[_ dq sq]] (normalize-blog-target (or dq sq))))
+       distinct))
+
+
+(defn link-backlinks
+  [pages]
+  (let [incoming (->> pages
+                      (filter (fn [[_ page]] (and (:post? page) (:markdown? page))))
+                      (mapcat (fn [[src-path src]]
+                                (for [target (internal-blog-targets (:body src))
+                                      :when (and (not= target src-path)
+                                                 (:post? (get pages target)))]
+                                  [target src])))
+                      (group-by first)
+                      (#(update-vals % (partial map second))))]
+    (update-vals pages
+                 (fn [page]
+                   (if-let [sources (seq (get incoming (:path page)))]
+                     (let [target-lang (or (:lang page) "ja")
+                           chosen (->> sources
+                                       (group-by #(or (:original %) (:path %)))
+                                       vals
+                                       (map (fn [group]
+                                              (or (first (filter #(= (or (:lang %) "ja") target-lang) group))
+                                                  (first (filter #(nil? (:original %)) group))
+                                                  (first group))))
+                                       (sort-by (fn [src] [(:datetime src) (:path src)]))
+                                       reverse
+                                       (mapv #(select-keys % [:path :title :date :datetime :lang :draft?])))]
+                       (assoc page :backlinks chosen))
+                     page)))))
+
+
 (defn site
   ([] (site {:drafts? true}))
   ([{:keys [drafts?]}]
@@ -1079,6 +1148,7 @@
                       (remove (fn [[_ page]] (and (:draft? page) (not drafts?))))
                       (into {})
                       link-translations
+                      link-backlinks
                       (#(update-vals % (fn [page] (cond-> page (:markdown? page) (assoc :body (render-content page)))))))
         portfolio-href (fn [lang]
                          (let [lang (if (= lang "en") :en :ja)]
