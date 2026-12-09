@@ -40734,6 +40734,157 @@ Tree-sitterによる構文解析とRust側でのファイル探索やLSP通信�
 HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljsoundで早めに止める構成は、既存のMalli中心のClojureプロジェクトへ段階的に導入できます。
 まずは手元で試してみてください。
 
+* Lean 4で仮定法なし可解を証明し、TypeScriptへ変換して動かすロジックパズル「ぺこらを探せ」を作った
+:properties:
+:export_file_name: generated/contents/blog/2026/2ce74f
+:export_date: 2026-12-09 00:25
+:export_updated: 2026-12-09 00:25
+:export_draft: t
+:export_tags: lean typescript cloudflare formal-verification puzzle lean-leanfran lean-pekopuzzle
+:end:
+LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと複数解が残ったり途中で当てずっぽうが必要になったりします。
+そこでLean 4で推論規則の健全性と唯一解を証明し、自作の [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してそのままブラウザで動かせる9×9パズル「ぺこらを探せ」を作りました。
+
+デモは [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で無料かつ広告なしで遊べます。
+本デモはカバー株式会社の [[https://hololivepro.com/terms/][ホロライブプロダクション 二次創作ガイドライン]] に沿って制作した非公式のファンメイド作品で、アイコンはすべて手書きのSVGです。
+
+[[./resources/public/img/2ce74f-board-initial.png]]
+
+** きっかけになったファンメイドパズルと運ゲーの原因
+
+発端はXで見かけた、茜亭くつさんによるファンメイドパズル「らでんを探せ」です。
+広告のない快適な操作感で、9×9や8×8の色分け盤面から条件に合う位置を探す1-Star Star Battle型のパズルを手軽に遊べます。
+
+[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
+無料で広告もないんでよかったら暇つぶしにどうぞ😎
+https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+
+この種のパズルでは各行と各列と各色エリアに1人ずつ配置し、斜めも含めた周囲8マス同士が隣り合わないようにします。
+盤面をランダムに作るだけで運ゲーをなくそうとすると、主に2つの落とし穴があります。
+
+- 複数解のチェックを省略すると、同じ盤面に対して複数の正解が存在して最後に運任せになります。
+- 8近傍の隣接判定で自分自身を除き忘れると、論理ソルバーが正解マスを誤って除外してしまい、本当は唯一解の盤面まで弾いてしまいます。
+
+仮定法で枝分かれ探索をすれば唯一解かどうかは判定できますが、人間が頭の中で何手も仮置きしないと解けない盤面は遊んでいて楽しくありません。
+人間が使う推論規則だけで最後まで解ける盤面を残し、その推論規則に誤りがないことを証明すれば、運ゲーも仮置きも不要になります。
+
+** Lean 4で証明した4段階の推論規則と反例
+
+推論規則は人間が紙とペンでも追えるLv1からLv4の4段階に整理しました。
+Mathlibを使わない純粋なLean 4.35で形式化しています。
+
+各レベルの内容はゲーム内の「論理のテクニック図鑑」でもミニ盤面付きで読めます。
+
+[[./resources/public/img/2ce74f-logic-guide.png]]
+
+- Lv1 基本: 置いたぺこらの同じ段、同じ筋、同じ色エリア、周囲8マスに×を付け、候補が1マスだけになったグループを確定します。
+- Lv2 絞り込み: ある色エリアの候補がすべて同じ段か同じ筋に収まるとき、その段や筋の他色を除外します。
+- Lv3 隣り合い: ある色エリアの残り候補のどれを選んでも隣り合うマスを除外します。
+- Lv4 組み合わせ: k個の色エリアの候補がちょうどk個の段や筋に収まるとき、Hallの結婚定理と鳩の巣の原理により同じk個の段や筋にある他色をまとめて除外します。
+
+隣接判定の書き間違いがどれだけ危険かもLean 4で証明しました。
+=Pekopuzzle/Model.lean= では自分自身を除く正しい隣接判定 =isAdjacent= と、自分自身を除外し忘れた =isAdjacentBuggy= を並べて定義しています。
+
+#+begin_src lean
+def isAdjacent {n : Nat} (p q : Coord n) : Prop :=
+  p ≠ q ∧ natDist p.1.val q.1.val ≤ 1 ∧ natDist p.2.val q.2.val ≤ 1
+
+def isAdjacentBuggy {n : Nat} (p q : Coord n) : Prop :=
+  natDist p.1.val q.1.val ≤ 1 ∧ natDist p.2.val q.2.val ≤ 1
+#+end_src
+
+この =isAdjacentBuggy= をLv3の共通近傍除外へ使うと、4×4の有効な盤面で正解マスを×にしてしまう反例が構成でき、 =Pekopuzzle/Soundness.lean= ではこれを =buggy_common_neighbor_unsound= として定理にしました。
+正しい =isAdjacent= を使う推論規則については、任意の盤面サイズ =n : Nat= に対して健全性 =step_sound= と唯一解 =solved_implies_unique= を証明しました。
+
+証明の前提に不備がないか確かめるため =Audit.lean= で主要11定理の依存公理を検査しています。
+
+#+begin_src text
+'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
+'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
+'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+#+end_src
+
+すべてLeanの標準公理だけで閉じています。
+=sorryAx= や =Lean.ofReduceBool= は使っていません。
+
+なおLean 4で証明している範囲は推論規則の健全性、ソルバーの唯一解保証、ヒントとレベル判定の健全性です。
+盤面生成の局所修復ヒューリスティック、 =leanfran= による変換器、ブラウザ上のUI描画は証明対象外です。
+
+** leanfranでLean 4をそのままブラウザのTypeScriptへ変換する
+
+Lean 4で証明したロジックをWebアプリへ載せるとき、TypeScript側で同じソルバーを手書きし直すと二重実装になってバグが紛れ込みます。
+そこで =leanfran.toml= に1モジュールだけ指定し、 =Pekopuzzle.Api= をそのままブラウザ向けのTypeScriptへ生成しました。
+
+#+begin_src toml
+[[generate]]
+lang = "typescript"
+lake-dir = "."
+output-dir = "web/src/_lean"
+modules = ["Pekopuzzle.Api"]
+#+end_src
+
+生成された =Api.ts= にはソルバー =solveFlat= 、ヒント探索 =findHintFlat= 、プレイヤーの手のレベル判定 =classifyMoveFlat= が含まれます。
+内部表現には平坦な配列 =Array CellMark= を使い、元の抽象状態との同値性を証明しているため、TypeScriptへ変換しても9×9の探索が高速に動きます。
+
+さらに盤面生成をWeb Workerへ移し、各難易度の次の問題をバックグラウンドで用意しています。
+難易度を切り替えても先読み済みの盤面を即座に出せます。
+
+どの難易度でも指定した最大レベルの論理が必ず1回以上登場する盤面だけを採択しています。
+簡単は最大Lv2、普通は最大Lv3、難しいは最大Lv4の問題が出ます。
+
+** 飛躍ゼロのヒントと解き筋ログ、遊び心地の工夫
+
+盤面を9×9にしたので座標表示には将棋盤と同じ9筋から1筋と一段から九段の記法を採用しました。
+「1行3列」と数える手間がなくなり、ヒント文も直感的に読めます。
+
+ヒント探索の =findHintAction_sound= は内部で暗黙に盤面を進めません。
+画面に見えている現在の状態から1手で言える根拠だけを返すので、まだ×を付けていないマスを飛ばして先の結論を出す論理の飛躍が起きず、ヒントを見ながら手順を追うだけでも考え方が身に付きます。
+
+[[./resources/public/img/2ce74f-hint.png]]
+
+メニューから「この問題の解き筋を見る」を開くと、その盤面を仮定法なしで解き切る全ステップがLv1からLv4の色分けバッジ付きで並びます。
+
+[[./resources/public/img/2ce74f-proof-modal.png]]
+
+遊んでいて気持ちよく続けられるよう、プレイヤーが×やぺこらを置くたびに =classifyMoveFlat= でその1手の論理レベルを判定し、レベルに応じた累計ポイントとランク称号をリアルタイムに加算します。
+Lv4のHall理論を自力で決めたときは高ポイントのバッジが浮かび上がります。
+
+9人目のぺこらを置いてクリアした瞬間は、まだ×を付けていなかった残りマスを左上から右下へ高速で連続して開きながら1マスずつポイントを加算するので、最後に×を塗りつぶす作業は強制されません。
+一気にスコアが積み上がる演出のあとにクリアスタンプが出ます。
+
+[[./resources/public/img/2ce74f-clear-cascade.png]]
+
+クリア後は盤面のどこをタップしても次の問題へ進めるようにしました。
+やり直しボタンや新しい問題ボタンは盤面を進めているときだけ確認モーダルを出し、誤タップで途中経過が消えるのを防いでいます。
+
+[[./resources/public/img/2ce74f-cleared.png]]
+
+** パステル配色と色覚サポート、手書きSVGと静的配信
+
+標準の配色は目に優しいモダンなパステル9色にしました。
+罫線と領域境界は各マスのCSSボーダーではなく盤面全体に対する単一のSVGオーバーレイで描いているので、CSSボーダーで起きがちなL字や十字の頂点の欠けとピクセルずれがなくなり、全81マスが均一なサイズで揃います。
+
+色覚多様性への配慮として、メニューから色覚サポートのCUD9色パレットと領域ごとの幾何学模様表示を切り替えられます。
+CUDパレットはMachadoらの色覚シミュレーションを使い、一般色覚だけでなく1型、2型、3型色覚のすべてでCIEDE2000の最小色差が12以上になるよう最適化しました。
+
+[[./resources/public/img/2ce74f-cud-pattern.png]]
+
+ぺこらとにんじんのアイコンは画像生成を使わず手書きのSVGで作成しています。
+42pxほどの小さなマスでも表情が潰れないよう垂れうさ耳にして顔の面積を広く取り、白いステッカー縁を付けてどの背景色の上でも見やすくしました。
+
+公開先にはCloudflareの静的アセット配信を使っています。
+=cloudflare.config.ts= でエントリポイントを指定しないassets-only構成にしているため、アクセスごとのWorker実行は発生せず完全無料で配信できます。
+
+** おわりに
+
+パズルが運ゲーになるかどうかは実装の勘に頼らなくても、推論規則をLean 4で形式化して健全性を証明すれば明確に保証できます。
+しかも =leanfran= を使えば証明済みのLean 4をそのままブラウザのTypeScriptとして動かせるため、数学的な裏付けと遊びやすいWeb UIを1つのコードベースで両立できます。
+
+ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
