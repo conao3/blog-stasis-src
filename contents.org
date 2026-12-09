@@ -40740,13 +40740,16 @@ HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljso
 :export_date: 2026-12-09 00:25
 :export_updated: 2026-12-09 00:25
 :export_draft: t
-:export_tags: lean typescript cloudflare formal-verification puzzle lean-leanfran lean-pekopuzzle
+:export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
 :end:
 LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと複数解が残ったり途中で当てずっぽうが必要になったりします。
 そこでLean 4で推論規則の健全性と唯一解を証明し、自作の [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してそのままブラウザで動かせる9×9パズル「ぺこらを探せ」を作りました。
 
 デモは [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で無料かつ広告なしで遊べます。
+Lean 4の証明とWebアプリのソースコードはGitHubで公開しています。
 本デモはカバー株式会社の [[https://hololivepro.com/terms/][ホロライブプロダクション 二次創作ガイドライン]] に沿って制作した非公式のファンメイド作品です。
+
+[[github:conao3/lean-pekopuzzle::Lean][1-Star Star Battle / Queens logic puzzle with Lean 4 soundness & uniqueness proofs compiled to browser TypeScript via leanfran]]
 
 [[./resources/public/img/2ce74f-board-initial.png]]
 
@@ -40885,6 +40888,7 @@ CUDパレットはMachadoらの色覚シミュレーションを使い、一般�
 しかも =leanfran= を使えば証明済みのLean 4をそのままブラウザのTypeScriptとして動かせるため、数学的な裏付けと遊びやすいWeb UIを1つのコードベースで両立できます。
 
 ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
+Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 
 * COMMENT Local variables
 # Local Variables:
