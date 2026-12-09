@@ -40583,6 +40583,146 @@ GraphQLの強みは欲しいデータを宣言的に書けることです。
 まずは =grafir/explain= で手元のクエリの実行計画を確かめてみてください。
 フィードバックやIssueをお待ちしています。
 
+* MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/dfce8d
+:export_date: 2026-12-08 23:00
+:export_updated: 2026-12-08 23:00
+:export_tags: clojure malli pydantic lean rust lsp formal-verification release clojure-clantic rust-cljsound lean-leanfran
+:export_draft: t
+:end:
+
+ClojureでWebアプリやCLIを書いていると、外部入力を変換する決まりきった記述と関数内部で起きるNullPointerExceptionの両方が負担になります。
+そこでMalliスキーマを共通の契約にして実行時と静的検査をつなぐ2つのOSSを作り、 [[https://clojars.org/io.github.conao3/clantic][Clojars]] と [[https://github.com/conao3/rust-cljsound/releases/tag/v0.2.0][GitHub Releases]] に公開しました。
+
+実行時境界を受け持つのがClojureライブラリの [[https://github.com/conao3/clojure-clantic][clantic]] で、静的型検査を受け持つのがRust製バイナリの [[https://github.com/conao3/rust-cljsound][cljsound]] です。
+いずれもApache-2.0ライセンスで公開しており、clanticはClojure 1.12とMalli 0.20系で動作し、cljsoundはJVMなしで単体動作します。
+
+[[github:conao3/clojure-clantic::Clojure][Validate, coerce, and clean Clojure maps in one call]]
+
+[[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server for diagnostics and hover.]]
+
+[[./resources/public/img/dfce8d-malli-architecture.svg]]
+
+** 実行時境界と静的検査の2つの課題
+
+HTTPリクエストやJSONをClojureで受け取るとき、型変換とデフォルト値補完に加えて余剰キー除去やエラー整形もまとめて行いたくなります。
+素のMalliでは =string-transformer= や =strip-extra-keys-transformer= と =java.time= 用のデコーダを毎回組み立てる必要があります。
+
+コードベース内部ではclj-kondoが構文や引数の個数を検査してくれるものの、閉じたマップのキー名の打ち間違いや =:or= デフォルトに =nil= が渡る不具合までは止められません。
+動的型付けの柔軟さを保ちつつ境界の記述を短くして内部の型バグを事前に見つける仕組みが欲しくなりました。
+
+** 1呼び出しで変換と検証を済ませるclantic
+
+clanticはClojureとPydanticを組み合わせた名前で、素のClojureマップをスキーマとしてそのまま書けます。
+=deps.edn= に1行追加すれば導入できます。
+
+#+begin_src clojure
+{:deps {io.github.conao3/clantic {:mvn/version "0.2.0"}}}
+#+end_src
+
+バージョン0.2.0ではプリミティブ型の自動変換と =java.time= 型に加え、数値や文字列の範囲制約と正規表現に対応しています。
+複数フィールドを横断するカスタムバリデータも書けます。
+
+たとえば入力文字列を数値と日付へ変換しつつデフォルト補完と余剰キー除去と大小比較を1回の =c/validate= で実行できます。
+
+#+begin_src clojure
+(require '[conao3.clantic :as c])
+
+(def UserRange
+  [:validate
+   {:name [:string {:min 1 :max 100}]
+    :min [:int {:min 0}]
+    :max [:default :int 10]
+    :joined-on :local-date}
+   #(<= (:min %) (:max %))
+   "min must be <= max"])
+
+(c/validate UserRange
+  {:name "Alice"
+   :min "5"
+   :joined-on "2026-01-15"
+   :extra "ignored"})
+;;=> {:name "Alice"
+;;    :min 5
+;;    :max 10
+;;    :joined-on #object[java.time.LocalDate "2026-01-15"]}
+#+end_src
+
+この例では =:min= の文字列が整数へ変換されて欠けていた =:max= に10が補完され、スキーマにない =:extra= が除かれたうえで横断チェックが走ります。
+フィールドに型エラーがあれば横断チェックは走りません。
+
+*** Malliの既存資産と切れない設計
+
+独自DSLだけで閉じると既存のMalli関連ライブラリと分断されてしまうため、clanticのスキーマは =c/->malli= で標準のMalliベクタへ戻せるようにしました。
+
+#+begin_src clojure
+(c/->malli {:user {:name :string}} {:closed true})
+;;=> [:map {:closed true}
+;;    [:user [:map {:closed true}
+;;            [:name :string]]]]
+#+end_src
+
+変換したスキーマは =malli.json-schema= や =malli.generator= やReititへそのまま渡せます。
+=malli.experimental.lite= でも短く書けますが、transformerの組み合わせや =java.time= 変換を省いて1呼び出しで完結させたい場面ではclanticのほうが手順が少なくなります。
+
+** JVMなしでMalli契約を静的に検査するcljsound
+
+cljsoundはClojureとsoundnessを組み合わせた静的型チェッカー兼LSPサーバーです。
+型検査のコアをLean 4で実装して健全性を証明し、自作コンパイラの [[https://github.com/conao3/lean-leanfran][leanfran]] でネイティブRustへ変換しています。
+
+たとえば次の2つの関数はclj-kondoで警告が0件ですが、実行するとどちらもNullPointerExceptionを投げます。
+
+#+begin_src clojure
+(ns app.core)
+
+(defn position->row-col
+  {:malli/schema [:=> [:cat [:map {:closed true} [:line :int] [:character :int]]] [:vector :int]]}
+  [{:keys [lin character]}]
+  [(inc lin) (inc character)])
+
+(defn next-port []
+  (let [{:keys [port] :or {port 8080}} {:port nil}]
+    (inc port)))
+#+end_src
+
+1つ目は閉じたマップに存在しない =:lin= を取り出しており、2つ目は =:port= に明示的な =nil= が入っているため =:or= のデフォルト値8080が使われません。
+=cljsound check src= を実行すると2か所ともその場でエラーになります。
+
+#+begin_src text
+$ nix run github:conao3/rust-cljsound -- check src
+src/app/core.clj:6:4: error [definite-type-error]: `inc` expects Int64, got Nil (under the Malli input contract)
+src/app/core.clj:10:5: error [definite-type-error]: `inc` expects Int64, got Nil
+# exit status: 1
+#+end_src
+
+バージョン0.2.0では同一ファイル内だけでなく =:require= をまたいだ別名前空間でも公開関数の =:malli/schema= と =m/=>= 契約を解決できます。
+さらにGitHub Code Scanning向けのSARIF出力とcomposite actionを備えているためCIにもそのまま組み込めます。
+
+*** 実在するClojure OSSでの計測結果
+
+静的型チェッカーは誤検知が多いと現場で使われなくなるため、未改変のClojure OSS3リポジトリ合計124ファイルを使い、Linux x86-64環境で1回ウォームアップ後に5回実行した誤検知数と実行時間の中央値を計測しました。
+
+| リポジトリ | 対象 | ファイル数 | 誤検知数 | 中央値 |
+|---|---|---|---|---|
+| clojure-lsp | =lib/src= | 68 | 0 | 131.9 ms |
+| clojure | =src/clj= | 49 | 0 | 129.4 ms |
+| leanfran | =langs/Clojure/src/leanfran= | 7 | 0 | 29.6 ms |
+
+誤検知はすべて0件でした。
+68ファイル規模の =clojure-lsp= でも約132 msで終わり、 =clojure-lsp= と併用するアドオンLSPとしてエディタ上のホバー型表示とリアルタイム診断にも使えます。
+
+** 限界と証明の範囲
+
+clanticは現状JVM Clojure向けであり、ClojureScript対応やフィールドエイリアスや再帰スキーマは未実装です。
+必要なときは =c/->malli= でMalliへ落として併用します。
+
+cljsoundがLean 4で証明している健全性はモデル化した =clojure.core= の純粋な部分集合に限られます。
+Tree-sitterによる構文解析とRust側でのファイル探索やLSP通信および実際のJVM Clojure 1.12.7との一致は証明対象外ですが、JVMとの一致は83件の差分オラクルテストで確かめています。
+
+HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljsoundで早めに止める構成は、既存のMalli中心のClojureプロジェクトへ段階的に導入できます。
+まずは手元で試してみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
