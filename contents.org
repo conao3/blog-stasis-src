@@ -40741,11 +40741,17 @@ HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljso
 :export_updated: 2026-12-09 00:25
 :export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
 :end:
-LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと、最後まで進めたところで複数解が残って2択の運任せになることがあります。
+Xで、茜亭くつさんが作ったファンメイドパズル「らでんを探せ」を見かけました。
+LinkedInのQueensやStar Battleの一種で、8×8の色分け盤面から条件に合う位置を探すゲームを広告なしで快適に遊べます。
+
+[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
+無料で広告もないんでよかったら暇つぶしにどうぞ😎
+https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+
+ただ、この種のパズルでは盤面を作るときに唯一解を確かめないと、最後まで進めたところで複数解が残って2択の運任せになることがあります。
+実際に「らでんを探せ」でも、残った青と緑の2色が2行2列でちょうど入れ替え可能になってしまい、どちらを選んでもルールをすべて満たす盤面が報告されていました。
 
 [[tweet:1214_rainy/2130424237383119122::Asia/Tokyo::︎ ︎☂︎][これこうなったらめっちゃ運じゃない？どっちでもできてしまう]]
-
-この盤面では残った青と緑の2色が2行2列でちょうど入れ替え可能になっており、どちらを選んでもルールをすべて満たします。
 
 そこで推論規則の健全性と唯一解をLean 4で証明した9×9パズル「ぺこらを探せ」を作りました。
 証明したロジックは自作の [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換しており、書き直さずにブラウザで動きます。
@@ -40757,14 +40763,7 @@ LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面�
 
 [[./resources/public/img/2ce74f-board-initial.png]]
 
-** きっかけになったファンメイドパズルと運ゲーの原因
-
-発端はXで見かけた、茜亭くつさんが作ったファンメイドパズル「らでんを探せ」です。
-冒頭で触れたStar Battleの一種で、8×8の色分け盤面から条件に合う位置を探す遊びを広告なしで快適に楽しめます。
-
-[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
-無料で広告もないんでよかったら暇つぶしにどうぞ😎
-https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+** 運ゲーにならない盤面を作る難しさと2つの課題
 
 この種のパズルでは各行と各列と各色エリアに1人ずつ配置し、配置した人同士が斜めも含めた周囲8マスで隣り合わないようにします。
 
@@ -40908,11 +40907,17 @@ Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-peko
 :export_original: /blog/2026/2ce74f
 :export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
 :end:
-In 1-Star Star Battle puzzles (like LinkedIn Queens), skipping uniqueness checks during board generation can leave multiple valid solutions, turning the final move into a 50/50 coin flip.
+I spotted "Raden o Sagase", a fan-made puzzle created by Akanetei Kutsu (茜亭くつ) on X.
+It's a 1-Star Star Battle puzzle (like LinkedIn Queens) on an 8x8 colored grid that lets you play smoothly without fighting mobile ads.
+
+[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
+無料で広告もないんでよかったら暇つぶしにどうぞ😎
+https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+
+In this genre, however, skipping uniqueness checks during board generation can leave multiple valid solutions and turn the final move into a 50/50 coin flip.
+In fact, a player shared a "Raden o Sagase" board where the last two regions (blue and green) form a 2x2 interchangeable rectangle in which either placement satisfies every rule.
 
 [[tweet:1214_rainy/2130424237383119122::Asia/Tokyo::︎ ︎☂︎][これこうなったらめっちゃ運じゃない？どっちでもできてしまう]]
-
-In this board, the last two regions (blue and green) form a 2x2 interchangeable rectangle where either placement satisfies every rule.
 
 To fix that, I built "Find Pekora" (ぺこらを探せ), a 9x9 logic puzzle whose deduction rules and uniqueness guarantees are formally proved in Lean 4.
 The verified solver compiles to browser TypeScript via [[/blog/2026/21ebbd][leanfran]], so the exact proved logic runs directly on the client without rewriting it by hand.
@@ -40924,14 +40929,7 @@ This puzzle is an unofficial fan-made work created under Cover Corp.'s [[https:/
 
 [[./resources/public/img/2ce74f-board-initial.png]]
 
-** The Fan-Made Puzzle That Sparked This, and Why Guessing Happens
-
-The starting point was "Raden o Sagase", a fan-made puzzle by Akanetei Kutsu (茜亭くつ) that I spotted on X.
-It's a clean, ad-free 1-Star Star Battle puzzle on an 8x8 colored grid where you hunt for valid placements without fighting mobile ads.
-
-[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
-無料で広告もないんでよかったら暇つぶしにどうぞ😎
-https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+** Why Guess-Free Boards Are Hard: Two Separate Challenges
 
 In this genre, you place one character per row, column, and colored region so that no two characters touch, even diagonally.
 
