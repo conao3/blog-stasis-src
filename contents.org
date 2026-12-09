@@ -40352,7 +40352,7 @@ Serving static assets without a Worker script comes with four constraints.
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
 
-* 実行計画をEDNで確かめられ、中核をLean 4で証明したClojureのGraphQLエンジンGrafirを作った
+* 実行計画をEDNで確かめられ、コアをLean 4で証明したClojureのGraphQLエンジンGrafirを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/0e2216
 :export_date: 2026-12-08 15:08
@@ -40369,7 +40369,7 @@ TypeScriptのGrafastは実行前にデータ取得の計画を作る仕組みを
 そこでJVM Clojure向けのGrafirを作りました。
 このGraphQLエンジンはクエリを実行する前に、発行するSQLや権限の条件まで含めた実行計画をEDNのデータとして取り出せるので、DBを動かさずに単体テストやPRの差分で確かめられます。
 
-権限チェックや結果の組み立てといった間違いやすい中核の処理はLean 4で書いて性質を証明し、私が作った [[/blog/2026/23d62c][leanfran]] でClojureへ変換して [[/blog/2026/51d6b7][leanassay]] で変異テストを通しています。
+権限チェックや結果の組み立てといった間違いやすい処理はLean 4で書いて性質を証明し、私が作った [[/blog/2026/23d62c][leanfran]] でClojureへ変換して [[/blog/2026/51d6b7][leanassay]] で変異テストを通しています。
 RingやReititのハンドラとして使えるほか、既存のLaciniaスキーマを読み込む機能とPostgreSQL向けのバッチSQL生成も用意しました。
 
 ** 実行計画をEDNで確かめる
@@ -40488,10 +40488,10 @@ RingやReititのハンドラとして組み込めます。
                     (grafir.sec/cost-rate-limit-interceptor rate-limiter)]}))
 #+end_src
 
-** Lean 4とleanassayで中核の判定を証明する
+** Lean 4とleanassayでコアの判定を証明する
 
 Grafirはエンジン全体を証明するわけではありません。
-バグが出ると情報漏洩や停止不能につながる中核の判定処理だけを切り出してLean 4で書いています。
+バグが出ると情報漏洩や停止不能につながる判定処理だけを切り出してLean 4で書いています。
 
 JVM Clojure専用に絞ったおかげで、 [[/blog/2026/23d62c][leanfran]] を使ってLean 4からClojureコードを生成する仕組みを制約なく使えます。
 
@@ -40578,12 +40578,12 @@ v1.0では次の機能を入れないことも決めています。
 - 複数テーブルをまたぐInterfaceやUnionの1クエリ化
 
 CLIで =grafir/explain= をすぐ動かしたい場面は =clj-nix= のGraalVM Native Imageで対応します。
-将来JavaScriptやエッジ環境が必要になった場合も、同じLean 4の中核コードを =leanfran= のTypeScript向け機能で出力できます。
+将来JavaScriptやエッジ環境が必要になった場合も、同じLean 4の判定コードを =leanfran= のTypeScript向け機能で出力できます。
 
 GraphQLの強みは欲しいデータを宣言的に書けることです。
 ただ現場では実行前にSQLと権限の安全性を確かめられる点が一番助かります。
 
-実行計画をEDNデータとして読めて、中核の判定をLean 4と =leanassay= で確かめたGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
+実行計画をEDNデータとして読めて、コアの判定をLean 4と =leanassay= で確かめたGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
 
 まずは =grafir/explain= で手元のクエリの実行計画を確かめてみてください。
 フィードバックやIssueをお待ちしています。
