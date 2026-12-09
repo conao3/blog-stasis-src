@@ -40742,7 +40742,11 @@ HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljso
 :export_draft: t
 :export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
 :end:
-LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと複数解が残ったり途中で当てずっぽうが必要になったりします。
+LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと、最後まで進めたところで複数解が残って2択の運任せになることがあります。
+
+[[tweet:1214_rainy/2130424237383119122::Asia/Tokyo::︎ ︎☂︎][これこうなったらめっちゃ運じゃない？どっちでもできてしまう]]
+
+この盤面では残った青と緑の2色が2行2列でちょうど入れ替え可能になっており、どちらを選んでもルールをすべて満たします。
 そこでLean 4で推論規則の健全性と唯一解を証明し、自作の [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してそのままブラウザで動かせる9×9パズル「ぺこらを探せ」を作りました。
 
 デモは [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で無料かつ広告なしで遊べます。
