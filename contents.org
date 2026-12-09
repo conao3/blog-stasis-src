@@ -40382,42 +40382,42 @@ Grafirではクエリをいきなり実行しません。
 #+begin_src clojure
 (grafir/explain compiled-schema
   "query GetUser($id: ID!) { user(id: $id) { email posts(limit: 5) { title } aiSummary } }"
-  {:auth/roles #{:member} :ctx/user-id "u1"})
+  {:variables {:id "u1"}
+   :ctx {:roles #{:member} :user-id "u1" :tenant-id "t1"}})
 
-;; => 実行せずに、SQL・権限条件・コスト上限を含む実行計画のEDNを返す
+;; => 実行せずに、SQLや権限条件やコスト上限を含む実行計画のEDNを返す
 {:plan/cost-bound 14
  :plan/depth      3
+ :plan/auth       {:status :allowed :predicates [...]}
  :plan/steps
- [{:step/id     :s1
-   :kind        :pg/batch-select
-   :table       :users
-   :inject-cols [:id :email]
-   :row-authz   [:= :users.tenant_id :ctx/tenant-id]
-   :mask-cols   {:email [:or :role/admin [:= :users.id :ctx/user-id]]}
-   :sql         ["SELECT id, CASE WHEN ... THEN email ELSE NULL END AS email FROM users WHERE id = ? AND tenant_id = ?" "u1" "t1"]}
-  {:step/id     :s2
-   :kind        :pg/batch-select
-   :depends-on  [:s1]
-   :table       :posts
-   :limit       5}
-  {:step/id     :s3
-   :kind        :batch-fn
-   :depends-on  [:s1]
-   :requires    [:id :email]
-   :fn          #'fetch-ai-summaries}]}
+ [{:step/id      0
+   :step/kind    :pg/root-select
+   :step/adapter :pg
+   :pg/table     :users
+   :pg/sql       ["SELECT \"_t\".\"id\" AS \"id\", CASE WHEN \"_t\".\"id\" = ? THEN \"_t\".\"email\" ELSE NULL END AS \"email\" FROM \"users\" AS \"_t\" WHERE \"_t\".\"tenant_id\" = ? ..." "u1" "t1"]}
+  {:step/id         1
+   :step/kind       :pg/batch-select
+   :step/depends-on [0]
+   :pg/table        :posts
+   :pg/sql          ["SELECT ... CROSS JOIN LATERAL (SELECT ... FROM \"posts\" ... LIMIT ?) ..." 5]}
+  {:step/id         2
+   :step/kind       :batch-resolve
+   :step/depends-on [0]
+   :step/field      :aiSummary}]}
 #+end_src
 
 返ってくるのはただのEDNマップなので、DBもHTTPサーバーも立ち上げずに1ミリ秒ほどの単体テストでSQLの本数やコスト上限や権限条件を確かめられます。
 
 #+begin_src clojure
 (deftest get-user-plan-test
-  (let [p (grafir/explain compiled-schema get-user-query {:auth/roles #{:member}})]
+  (let [p (grafir/explain compiled-schema get-user-query {:ctx {:roles #{:member}}})
+        pg-steps (filter #(= :pg (:step/adapter %)) (:plan/steps p))]
     ;; 階層ごとのバッチSQLに収まっていること
-    (is (= 2 (count (filter #(= :pg/batch-select (:kind %)) (:plan/steps p)))))
+    (is (= 2 (count pg-steps)))
     ;; コスト上限が予算内であること
     (is (<= (:plan/cost-bound p) 50))
-    ;; 行の権限条件がすべてのSQLに入っていること
-    (is (every? :row-authz (filter #(= :pg/batch-select (:kind %)) (:plan/steps p))))))
+    ;; 権限条件が計画へ入っていること
+    (is (seq (:predicates (:plan/auth p))))))
 #+end_src
 
 事前登録したクエリごとにこの実行計画をファイルへ残しておけば、コードを変えたときにSQLや権限条件がどう変わったかをPRの差分で読めます。
@@ -40431,7 +40431,7 @@ Grafirの内部では独自のEDN形式でスキーマを持ち、MalliとGraphQ
 *** Malliの型を使い回しつつ、公開する項目だけを選ぶ
 
 アプリ内のMalliの型定義を丸ごとGraphQLへ公開すると、パスワードハッシュのような内部用の項目を足したときに意図せずAPIへ出てしまう恐れがあります。
-そこで =grafir.malli= では =:malli/ref= で元のMalli定義を参照しながら、APIへ出す項目だけは =:expose= で明示して並べる形にしました。
+そこで =grafir.schema.malli= では =:malli/ref= で元のMalli定義を参照しながら、APIへ出す項目だけは =:expose= で明示して並べる形にしました。
 
 #+begin_src clojure
 (def domain-registry
@@ -40442,20 +40442,23 @@ Grafirの内部では独自のEDN形式でスキーマを持ち、MalliとGraphQ
                   [:password-hash :string]]})
 
 (def user-overlay
-  {:objects
+  {:malli/registry domain-registry
+   :type-mappers   {:uuid :ID}
+   :types
    {:User
-    {:malli/ref :domain/User
-     :expose    [:id :email] ;; password-hash は明示しない限り公開されない
-     :backend   :pg
-     :sql/table :users
-     :row-authz [:= :users.tenant_id :ctx/tenant-id]
+    {:malli/ref    :domain/User
+     :expose       [:id :email] ;; password-hash は明示しない限り公開されない
+     :adapter      :pg
+     :pg/table     :users
+     :pg/row-authz [:= :tenant_id :ctx/tenant-id]
      :fields
-     {:email     {:authz [:or :role/admin [:= :id :ctx/user-id]]
+     {:email     {:auth [:or [:role :admin] [:self :id]]
                   :on-deny :mask}
-      :posts     {:type [:vector [:ref :Post]]
-                  :args {:limit {:type :gql/int32 :default 20 :max 50}}
-                  :join {:table :posts :on [:= :posts.author_id :users.id]}}
-      :aiSummary {:type [:maybe :string]
+      :posts     {:type [:list :Post]
+                  :max 50
+                  :args {:limit {:type :Int :default 20 :max 50}}
+                  :pg/fk :author_id}
+      :aiSummary {:type :String
                   :requires [:id :email]
                   :batch-resolve #'fetch-ai-summaries}}}}})
 #+end_src
@@ -40475,10 +40478,10 @@ RingやReititのハンドラとして組み込めます。
 
 #+begin_src clojure
 (def handler
-  (grafir.ring/handler
-    {:schema    (grafir/compile-schema schema-ir)
-     :max-cost  1000
-     :max-depth 8}))
+  (grafir/ring-handler
+    {:schema   (grafir/compile-schema schema-ir)
+     :max-cost 1000
+     :limits   {:max-depth 8}}))
 #+end_src
 
 ** Lean 4とleanassayでコアの判定を証明する
