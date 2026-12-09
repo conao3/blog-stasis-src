@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="540" viewBox="0 0 1060 540">
+  <rect width="1060" height="540" rx="16" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-green" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="none" stroke="#276749" stroke-width="1.8"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="none" stroke="#285ea8" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <style>
+    .heading { font-size: 26px; font-weight: 700; }
+    .node { font-size: 22px; font-weight: 700; }
+    .description { font-size: 18px; }
+  </style>
+  <g font-family="sans-serif" fill="#172b4d">
+    <text x="40" y="52" class="heading">実行前に EDN 計画を検査する (grafir/explain)</text>
+
+    <rect x="40" y="82" width="280" height="145" rx="12" fill="#eef1f5"/>
+    <rect x="390" y="82" width="280" height="145" rx="12" fill="#fff4e5"/>
+    <rect x="740" y="82" width="280" height="145" rx="12" fill="#e7f0ff"/>
+
+    <g text-anchor="middle">
+      <text x="180" y="128" class="node">スキーマ + クエリ</text>
+      <text x="180" y="166" class="description">Malli / SDL / EDN</text>
+      <text x="180" y="196" class="description">認可ルールと型定義</text>
+
+      <text x="530" y="128" class="node">Plan IR (EDN)</text>
+      <text x="530" y="166" class="description">SQL と権限条件</text>
+      <text x="530" y="196" class="description">静的コスト上限 (Lean 4)</text>
+
+      <text x="880" y="128" class="node">単体テスト / PR差分</text>
+      <text x="880" y="166" class="description">DB 起動なしで検証</text>
+      <text x="880" y="196" class="description">N+1 と権限漏れを検出</text>
+    </g>
+
+    <text x="40" y="302" class="heading">Lean 4 証明済みコアで実行し結果を整形する (grafir/execute)</text>
+
+    <rect x="40" y="332" width="280" height="165" rx="12" fill="#e1f5ed"/>
+    <rect x="390" y="332" width="280" height="165" rx="12" fill="#eef1f5"/>
+    <rect x="740" y="332" width="280" height="165" rx="12" fill="#e1f5ed"/>
+
+    <g text-anchor="middle">
+      <text x="180" y="380" class="node">Plan IR + Lean 4 コア</text>
+      <text x="180" y="418" class="description">Cycle / Cost / Shaper</text>
+      <text x="180" y="448" class="description">leanfran で Clojure 生成</text>
+      <text x="180" y="478" class="description">leanassay 94 変異体 穴 0</text>
+
+      <text x="530" y="380" class="node">階層バッチ実行</text>
+      <text x="530" y="418" class="description">Clojure バッチリゾルバ</text>
+      <text x="530" y="448" class="description">grafir-pg (LATERAL Top-N)</text>
+      <text x="530" y="478" class="description">行権限 WHERE と列マスク</text>
+
+      <text x="880" y="380" class="node">Result Shaper</text>
+      <text x="880" y="418" class="description">権限外の値を秘匿</text>
+      <text x="880" y="448" class="description">:requires 内部列を除去</text>
+      <text x="880" y="478" class="description">Non-Null 伝播と path</text>
+    </g>
+  </g>
+
+  <g fill="none" stroke-width="3">
+    <path d="M326 154H382" stroke="#285ea8" marker-end="url(#arrow-blue)"/>
+    <path d="M676 154H732" stroke="#285ea8" marker-end="url(#arrow-blue)"/>
+    <path d="M326 414H382" stroke="#276749" marker-end="url(#arrow-green)"/>
+    <path d="M676 414H732" stroke="#276749" marker-end="url(#arrow-green)"/>
+  </g>
+</svg>
