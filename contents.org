@@ -39128,7 +39128,7 @@ gh-lookoutはこれを見つけるとタイムアウトまで待たず終了コ�
 複数のworkflowが並行して走るcommitの完了判定には、いくつかの条件が重なります。
 古い再実行分を除き、実行中と承認待ちを見分け、1つ終わった直後に後続が立ち上がるのを30秒待つ必要があるからです。
 
-そこで中核となる3つの関数を [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] にLean 4で書き、私が作った [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してCloudflare Workerへ入れました。
+そこで中心となる3つの関数を [[https://github.com/conao3/gh-lookout/blob/v0.2.0/lean/Lookout/Model.lean][lean/Lookout/Model.lean]] にLean 4で書き、私が作った [[/blog/2026/23d62c][leanfran]] でTypeScriptへ変換してCloudflare Workerへ入れました。
 
 - =latest= は同じrun IDの中から最新の試行だけを残します。
 - =verdict= は最新の試行一覧と経過時間から、待機継続、成功、失敗、承認待ち、CIなしのどれかを決めます。
