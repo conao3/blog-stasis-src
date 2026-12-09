@@ -6,6 +6,7 @@
     [blog-clojure.contributions :as contributions]
     [blog-clojure.portfolio :as portfolio]
     [blog-clojure.sites :as sites]
+    [clojure.set :as set]
     [clojure.string :as str]
     [hiccup.page :as hiccup.page]
     [hiccup2.core :as hiccup]
@@ -679,7 +680,10 @@
                       [:script {:type "speculationrules"} (hiccup/raw speculation-rules)]
                       (when (str/includes? body "data-tex")
                         [:script {:src "/assets/math.js" :defer true}])
-                      (when (str/includes? body "lang-filter")
+                      (when (and post? (str/includes? body "<pre"))
+                        [:script {:src "/assets/code-copy.js" :defer true}])
+                      (when (or (str/includes? body "lang-filter")
+                                (str/includes? body "post-search-wrap"))
                         [:script {:src "/assets/post-list.js" :defer true}])
                       (when (str/includes? body "class=\"feed-copy\"")
                         [:script {:src "/assets/feed.js" :defer true}])
@@ -767,10 +771,56 @@
        [:a {:href (page-href (translations code)) :hreflang code} label]))])
 
 
+(def heading-pattern
+  #"<h([23])\b([^>]*\bid=\"([^\"]+)\"[^>]*)>(.*?)</h\1>")
+
+
+(defn extract-headings
+  [html]
+  (->> (re-seq heading-pattern (or html ""))
+       (keep (fn [[_ level _ id inner]]
+               (when-not (= id "footnotes")
+                 {:level (parse-long level)
+                  :id id
+                  :html-label (str/trim (str/replace inner #"<[^>]+>" ""))})))
+       vec))
+
+
+(defn add-heading-anchors
+  [html en?]
+  (let [label (if en? "Link to this section" "この見出しへのリンク")]
+    (str/replace (or html "")
+                 heading-pattern
+                 (fn [[_ level attrs id inner]]
+                   (str "<h" level attrs ">" inner
+                        "<a class=\"heading-anchor\" href=\"#" id "\" aria-label=\"" label "\">#</a>"
+                        "</h" level ">")))))
+
+
+(defn post-ref-section
+  [section-class heading page-lang items]
+  (when (seq items)
+    [:section {:class section-class :aria-label heading}
+     [:h2 heading]
+     [:ul
+      (for [{:keys [path title date datetime draft?] src-lang :lang} items
+            :let [src-lang (or src-lang "ja")]]
+        [:li
+         [:time {:datetime datetime} date]
+         [:a (cond-> {:href (page-href path)}
+               (not= src-lang page-lang)
+               (assoc :hreflang src-lang :lang src-lang))
+          title]
+         (when draft? [:span {:class "draft-label"} "下書き"])])]]))
+
+
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? tags sources lang translations backlinks]}]
+  [{:keys [title body date datetime updated updated-datetime url post? tags sources lang translations backlinks related-posts]}]
   (let [page-lang (or lang "ja")
-        en? (= page-lang "en")]
+        en? (= page-lang "en")
+        headings (when post? (extract-headings body))
+        show-toc? (and post? (>= (count (filter #(= 2 (:level %)) headings)) 3))
+        rendered-body (if post? (add-heading-anchors body en?) body)]
     (hiccup/html
       [:article
        [:header
@@ -793,21 +843,18 @@
           [:ul {:class "post-tags"}
            (for [tag tags]
              [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
-       [:div {:class "content"} (hiccup/raw body)]
-       (when (seq backlinks)
-         (let [heading (if en? "Referenced by" "この記事へのリンク")]
-           [:section {:class "backlinks" :aria-label heading}
-            [:h2 heading]
-            [:ul
-             (for [{:keys [path title date datetime draft?] src-lang :lang} backlinks
-                   :let [src-lang (or src-lang "ja")]]
-               [:li
-                [:time {:datetime datetime} date]
-                [:a (cond-> {:href (page-href path)}
-                      (not= src-lang page-lang)
-                      (assoc :hreflang src-lang :lang src-lang))
-                 title]
-                (when draft? [:span {:class "draft-label"} "下書き"])])]]))])))
+       (when show-toc?
+         (let [toc-label (if en? "Table of contents" "目次")]
+           [:nav {:class "toc" :aria-label toc-label}
+            [:details
+             [:summary toc-label]
+             [:ol
+              (for [{:keys [level id html-label]} headings]
+                [:li (when (= level 3) {:class "toc-sub"})
+                 [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
+       [:div {:class "content"} (hiccup/raw rendered-body)]
+       (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks)
+       (post-ref-section "related-posts" (if en? "Related posts" "関連記事") page-lang related-posts)])))
 
 
 (defn source-preview-page
@@ -849,20 +896,34 @@
   [["" "All"] ["ja" "Japanese"] ["en" "English"]])
 
 
+(def search-icon
+  "<svg viewBox=\"0 0 20 20\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m18.53027,17.46973l-5.08325-5.08325c.96936-1.20142,1.55298-2.72644,1.55298-4.38647,0-3.85938-3.14062-7-7-7S1,4.14062,1,8s3.14062,7,7,7c1.66003,0,3.18506-.58362,4.38647-1.55298l5.08325,5.08325c.14648.14648.33789.21973.53027.21973s.38379-.07324.53027-.21973c.29297-.29297.29297-.76758,0-1.06055Zm-10.53027-3.96973c-3.03223,0-5.5-2.46777-5.5-5.5s2.46777-5.5,5.5-5.5,5.5,2.46777,5.5,5.5-2.46777,5.5-5.5,5.5Z\" fill=\"currentColor\"/></svg>")
+
+
 (defn post-list-items
   ([posts]
    (post-list-items posts nil))
-  ([posts {:keys [feed-href feed-tag]}]
+  ([posts {:keys [feed-href feed-tag searchable?]}]
    (let [rows (->> (listed-posts posts)
                    (sort-by (fn [[k v]] [(:datetime v) k]))
                    reverse
                    (map (fn [[k v]]
                           (let [lang (or (:lang v) "ja")
                                 translations (or (:translations v) {lang k})
-                                versions (or (:versions v) {lang (select-keys v [:title :date :datetime])})
-                                codes (cons lang (sort (keys (dissoc translations lang))))]
+                                versions (or (:versions v) {lang (select-keys v [:title :date :datetime :description])})
+                                codes (cons lang (sort (keys (dissoc translations lang))))
+                                search-text (when searchable?
+                                              (str/lower-case
+                                                (str/join " "
+                                                          (concat
+                                                            (mapcat (fn [code]
+                                                                      (let [{:keys [title date description]} (versions code)]
+                                                                        [title date description]))
+                                                                    codes)
+                                                            (:tags v)))))]
                             {:langs (set codes)
-                             :html [:li {:data-langs (str/join " " codes)}
+                             :html [:li (cond-> {:data-langs (str/join " " codes)}
+                                          search-text (assoc :data-search search-text))
                                     (for [code codes
                                           :let [{:keys [title date datetime]} (versions code)]]
                                       [:span {:class "post-version" :data-lang code}
@@ -876,13 +937,25 @@
                       (hiccup/raw feed-icon)
                       "Feed"])]
      (list
-       (when (or feed-link has-filter)
+       (when (or feed-link has-filter searchable?)
          [:div {:class "post-list-bar"}
           feed-link
+          (when searchable?
+            (list
+              [:label {:class "visually-hidden" :for "post-search"} "タイトルやタグで記事を検索"]
+              [:div {:class "post-search-wrap" :hidden true}
+               (hiccup/raw search-icon)
+               [:input {:id "post-search" :type "search" :placeholder "タイトルやタグで記事を検索"}]]))
           (when has-filter
             [:div {:class "lang-switch lang-filter" :role "group" :aria-label "Language" :hidden true}
              (for [[code label] lang-filters]
                [:button {:type "button" :data-filter code :aria-pressed (str (= code ""))} label])])])
+       (when searchable?
+         (list
+           [:p {:class "post-result-count" :aria-live "polite" :aria-atomic "true" :hidden true}]
+           [:div {:class "post-empty" :hidden true}
+            [:p "一致する記事がありません。"]
+            [:button {:type "button"} "クリア"]]))
        [:ul (map :html rows)]))))
 
 
@@ -1048,7 +1121,7 @@
                      (assoc page
                             :translations translations
                             :versions (into {}
-                                            (map (fn [[code p]] [code (select-keys (get pages p) [:title :date :datetime])]))
+                                            (map (fn [[code p]] [code (select-keys (get pages p) [:title :date :datetime :description])]))
                                             translations))
                      page)))))
 
@@ -1099,6 +1172,55 @@
                      page)))))
 
 
+(defn check-internal-links
+  [drafts? pages]
+  (doseq [[src-path src] pages
+          :when (and (:post? src) (:markdown? src))
+          target (internal-blog-targets (:body src))]
+    (let [dest (get pages target)]
+      (when-not (and dest (:post? dest))
+        (throw (ex-info (str "Broken internal link: " src-path " -> " target)
+                        {:source src-path :target target})))
+      (when (and (not drafts?) (not (:draft? src)) (:draft? dest))
+        (throw (ex-info (str "Published post links to draft: " src-path " -> " target)
+                        {:source src-path :target target})))))
+  pages)
+
+
+(defn link-related-posts
+  [pages]
+  (let [posts (->> pages
+                   (filter (fn [[_ page]] (and (:post? page) (:markdown? page))))
+                   (map second))]
+    (update-vals pages
+                 (fn [page]
+                   (if (and (:post? page) (:markdown? page) (seq (:tags page)))
+                     (let [page-lang (or (:lang page) "ja")
+                           page-tags (set (:tags page))
+                           self-group (or (:original page) (:path page))
+                           backlink-groups (into #{}
+                                                 (map (fn [b]
+                                                        (let [bp (get pages (:path b))]
+                                                          (or (:original bp) (:path b)))))
+                                                 (:backlinks page))
+                           related (->> posts
+                                        (keep (fn [cand]
+                                                (let [cand-group (or (:original cand) (:path cand))]
+                                                  (when (and (= (or (:lang cand) "ja") page-lang)
+                                                             (not= cand-group self-group)
+                                                             (not (contains? backlink-groups cand-group)))
+                                                    (let [shared (count (set/intersection page-tags (set (:tags cand))))]
+                                                      (when (pos? shared)
+                                                        [shared cand]))))))
+                                        (sort-by (fn [[shared cand]] [shared (:datetime cand) (:path cand)]))
+                                        reverse
+                                        (take 5)
+                                        (mapv (fn [[_ cand]]
+                                                (select-keys cand [:path :title :date :datetime :lang :draft?]))))]
+                       (cond-> page (seq related) (assoc :related-posts related)))
+                     page)))))
+
+
 (defn site
   ([] (site {:drafts? true}))
   ([{:keys [drafts?]}]
@@ -1145,10 +1267,12 @@
                                                  :body (portfolio/body lang portfolio-langs contribution-data)}]))
                                    (select-keys portfolio/paths portfolio-langs)))
                       check-originals
+                      (check-internal-links drafts?)
                       (remove (fn [[_ page]] (and (:draft? page) (not drafts?))))
                       (into {})
                       link-translations
                       link-backlinks
+                      link-related-posts
                       (#(update-vals % (fn [page] (cond-> page (:markdown? page) (assoc :body (render-content page)))))))
         portfolio-href (fn [lang]
                          (let [lang (if (= lang "en") :en :ja)]
@@ -1160,7 +1284,8 @@
                    [:section {:class "post-list"}
                     [:h2 "Blogs"]
                     (post-list-items (->> (dissoc contents "/index.html")
-                                          (remove (comp :portfolio? second))))])
+                                          (remove (comp :portfolio? second)))
+                                     {:searchable? true})])
         posts (->> contents
                    (filter (comp :post? second))
                    (sort-by (fn [[k v]] [(:datetime v) k]))
