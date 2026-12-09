@@ -40739,7 +40739,6 @@ HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljso
 :export_file_name: generated/contents/blog/2026/2ce74f
 :export_date: 2026-12-09 00:25
 :export_updated: 2026-12-09 00:25
-:export_draft: t
 :export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
 :end:
 LinkedInのQueensやStar Battleのようなロジックパズルでは、盤面を作るときに唯一解を確かめないと、最後まで進めたところで複数解が残って2択の運任せになることがあります。
@@ -40899,6 +40898,175 @@ CUDパレットはMachadoらのシミュレーションを使い、一般色覚�
 
 ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
 Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
+
+* Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran
+:properties:
+:export_file_name: generated/contents/blog/2026/968559
+:export_date: 2026-12-09 00:25
+:export_updated: 2026-12-09 00:25
+:export_lang: en
+:export_original: /blog/2026/2ce74f
+:export_tags: lean typescript cloudflare formal-verification puzzle release lean-leanfran lean-pekopuzzle
+:end:
+In 1-Star Star Battle puzzles (like LinkedIn Queens), skipping uniqueness checks during board generation can leave multiple valid solutions, turning the final move into a 50/50 coin flip.
+
+[[tweet:1214_rainy/2130424237383119122::Asia/Tokyo::︎ ︎☂︎][これこうなったらめっちゃ運じゃない？どっちでもできてしまう]]
+
+In this board, the last two regions (blue and green) form a 2x2 interchangeable rectangle where either placement satisfies every rule.
+
+To fix that, I built "Find Pekora" (ぺこらを探せ), a 9x9 logic puzzle whose deduction rules and uniqueness guarantees are formally proved in Lean 4.
+The verified solver compiles to browser TypeScript via [[/blog/2026/21ebbd][leanfran]], so the exact proved logic runs directly on the client without rewriting it by hand.
+
+You can play the free, ad-free demo at [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]], and both the Lean 4 proofs and web app code are on GitHub.
+This puzzle is an unofficial fan-made work created under Cover Corp.'s [[https://hololivepro.com/terms/][hololive production Derivative Works Guidelines]].
+
+[[github:conao3/lean-pekopuzzle::Lean][1-Star Star Battle / Queens logic puzzle with Lean 4 soundness & uniqueness proofs compiled to browser TypeScript via leanfran]]
+
+[[./resources/public/img/2ce74f-board-initial.png]]
+
+** The Fan-Made Puzzle That Sparked This, and Why Guessing Happens
+
+The starting point was "Raden o Sagase", a fan-made puzzle by Akanetei Kutsu (茜亭くつ) that I spotted on X.
+It's a clean, ad-free 1-Star Star Battle puzzle on an 8x8 colored grid where you hunt for valid placements without fighting mobile ads.
+
+[[tweet:kutudendosi/2130149941792432480::Asia/Tokyo::茜亭くつ🐚♌️💀☄️🥐🎧🔧🎤👑][広告で見かけたゲームが暇つぶしにちょうどよかったんだけどインストールしたら広告がウザすぎてまともに遊べなかったので自分で作りました✌️
+無料で広告もないんでよかったら暇つぶしにどうぞ😎
+https://knmt9rynhh-lgtm.github.io/radenpuzzle/search.html]]
+
+In this genre, you place one character per row, column, and colored region so that no two characters touch, even diagonally.
+
+Randomly partitioned grids rarely have a unique solution, so shipping a board without checking uniqueness leaves players guessing at the end.
+Brute-force backtracking can check uniqueness, yet it still lets through boards that force players to branch and guess in their heads.
+Keeping puzzles fun means filtering for boards solvable purely with human deduction rules.
+
+The second catch is that hand-writing a deduction solver makes tiny bugs easy to slip in.
+Leave out one self-exclusion check in the 8-neighbor rule, for instance, and the solver mistakenly crosses out valid solution cells.
+
+Filtering boards with human deduction rules while proving those rules sound solves ambiguous endgames, forced trial-and-error, and solver bugs all at once.
+
+** Four Human Deduction Levels and a Counterexample in Lean 4
+
+I organized the deduction engine into four levels (Lv1 through Lv4) that a human can follow with pen and paper.
+Everything is formalized in pure Lean 4.35 with zero Mathlib dependencies.
+
+Players can also browse each level with mini-board diagrams inside the in-game Logic Technique Guide.
+
+[[./resources/public/img/2ce74f-logic-guide.png]]
+
+- Lv1 Basic: Cross out the same row, column, color region, and 8 neighbors of a placed Pekora. When a row, column, or region has one open cell left, place Pekora there.
+- Lv2 Locked Line: When all remaining candidates of a color region lie in a single row or column, cross out all other colors in that line.
+- Lv3 Touching: Cross out any cell that touches every remaining candidate of a color region.
+- Lv4 Combined: When k color regions fit inside exactly k rows or columns, cross out all other colors in those k lines using Hall's Marriage Theorem and the Pigeonhole Principle.
+
+I also proved in Lean 4 just how dangerous a small adjacency bug is.
+=Pekopuzzle/Model.lean= defines both the strict adjacency predicate =isAdjacent= and a buggy version =isAdjacentBuggy= that forgets =p ≠ q=.
+
+#+begin_src lean
+def isAdjacent {n : Nat} (p q : Coord n) : Prop :=
+  p ≠ q ∧ natDist p.1.val q.1.val ≤ 1 ∧ natDist p.2.val q.2.val ≤ 1
+
+def isAdjacentBuggy {n : Nat} (p q : Coord n) : Prop :=
+  natDist p.1.val q.1.val ≤ 1 ∧ natDist p.2.val q.2.val ≤ 1
+#+end_src
+
+Plugging =isAdjacentBuggy= into the Lv3 touching rule lets us construct a valid 4x4 board where the rule crosses out a true solution cell.
+=Pekopuzzle/Soundness.lean= captures that counterexample as the theorem =buggy_common_neighbor_unsound=.
+
+With the strict =isAdjacent= predicate, I proved both soundness =step_sound= (no rule ever eliminates a valid solution) and uniqueness =solved_implies_unique= for any board size =n : Nat=.
+
+To verify the proof assumptions, =Audit.lean= inspects the axioms of all 11 core theorems.
+
+#+begin_src text
+'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
+'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
+'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+#+end_src
+
+Every theorem closes under Lean's standard axioms alone.
+Neither =sorryAx= nor =Lean.ofReduceBool= appears anywhere.
+
+The Lean 4 proofs cover rule soundness, solver uniqueness, hint soundness, and move-level classification.
+The random board generator and local repair heuristic, the =leanfran= transpiler, and browser UI rendering sit outside the proof boundary.
+
+** Compiling Lean 4 Directly to Browser TypeScript with leanfran
+
+Re-implementing a Lean 4 solver by hand in TypeScript creates two separate codebases and invites subtle drift.
+Instead, =leanfran.toml= points to a single module, =Pekopuzzle.Api=, and compiles it directly to browser TypeScript.
+
+#+begin_src toml
+[[generate]]
+lang = "typescript"
+lake-dir = "."
+output-dir = "web/src/_lean"
+modules = ["Pekopuzzle.Api"]
+#+end_src
+
+The generated =Api.ts= exports the solver =solveFlat=, the hint finder =findHintFlat=, and the player move classifier =classifyMoveFlat=.
+Under the hood it uses a flat =Array CellMark= representation proved equivalent to the abstract board state, so 9x9 deduction stays fast even after compiling to TypeScript.
+
+Board generation runs in a Web Worker that prepares the next puzzle for every difficulty in the background.
+Switching difficulties shows a verified board with zero wait time.
+
+Each difficulty only accepts boards where its target maximum deduction level actually fires at least once.
+Easy requires Lv2, Normal requires Lv3, and Hard requires Lv4.
+
+** Zero-Leap Hints, Proof Logs, and Playability Details
+
+To avoid counting "row 1, column 3" in Japanese hint text, I adopted shogi file-and-rank notation (9 through 1 across the top, 一 through 九 down the right; English mode switches to A through I and 1 through 9).
+A 9x9 grid feels natural for shogi coordinates.
+Because every theorem holds for arbitrary =n=, sizing the board to 9x9 preserves all proofs intact.
+
+The hint finder proved sound by =findHintAction_sound= never advances the board silently behind the scenes, returning only a single deduction justified by the marks currently visible on screen.
+It never skips uncrossed cells to jump ahead, so stepping through hints teaches the logic naturally.
+
+[[./resources/public/img/2ce74f-hint.png]]
+
+Opening "View Proof Log" from the menu lists every guess-free step needed to finish the current board, tagged with color-coded Lv1 through Lv4 badges.
+
+[[./resources/public/img/2ce74f-proof-modal.png]]
+
+Whenever you mark an × or place a Pekora, =classifyMoveFlat= grades the deduction level of that move, awards points, and updates your rank in real time.
+Pulling off a Lv4 Hall elimination on your own pops a high-point badge right on the board.
+
+To save players from tediously filling in leftover × marks, placing the 9th Pekora sweeps all remaining unopened cells open from top-left to bottom-right at high speed.
+Each cell adds 10pt in a rapid cascade before the clear stamp drops in.
+
+[[./resources/public/img/2ce74f-clear-cascade.png]]
+
+Once cleared, tapping anywhere on the board advances to the next puzzle.
+The Retry and New Puzzle buttons show a confirmation modal whenever a board is in progress, preventing accidental taps from wiping your work.
+
+[[./resources/public/img/2ce74f-cleared.png]]
+
+** Pastel Palette, Colorblind Support, Icons, and Static Hosting
+
+The default theme uses a soft 9-color pastel palette.
+Region boundaries and grid lines render as a single SVG overlay across the whole board rather than per-cell CSS borders, eliminating L-shaped and cross-shaped corner notches so all 81 cells stay pixel-uniform.
+
+For color accessibility, the menu toggles a Color Universal Design (CUD) 9-color palette and geometric region patterns.
+The CUD palette is tuned with Machado's color vision simulation so minimum CIEDE2000 color difference stays above 12 across normal vision as well as Protan, Deutan, and Tritan vision.
+
+[[./resources/public/img/2ce74f-cud-pattern.png]]
+
+All icons are SVG.
+Each Pekora icon has a white sticker outline so expressions stay clear even inside small cells on any region color.
+
+Hosting uses Cloudflare static asset delivery.
+Because =cloudflare.config.ts= configures static files with no Worker script, page loads trigger zero Worker invocations and stay completely free.
+
+** Wrapping Up
+
+Formalizing puzzle deduction rules in Lean 4 and proving them sound removes guesswork from checking whether a board is fair.
+With =leanfran=, that verified Lean 4 code runs directly in the browser as TypeScript, combining mathematical guarantees with a responsive web UI in one codebase.
+
+Looking back, the deduction and proof work was just implementing the spec, while tuning the game feel took repeated rounds of detailed direction to AI; I kinda wish I could have wrapped it up faster.
+Checking the commit history, the whole build seems to have taken around 3 hours.
+
+Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
+The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
 * COMMENT Local variables
 # Local Variables:
