@@ -1,7 +1,6 @@
 Title: Dockerもsudoも使わずにcargo test内で実Linuxのネットワーク障害を検証するwirebenchを作った
 Date: 2026-12-10 13:58
 Updated: 2026-12-10 13:58
-Draft: true
 Tags: rust linux webassembly testing networking release rust-wirebench
 
 

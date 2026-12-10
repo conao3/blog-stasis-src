@@ -42220,7 +42220,6 @@ Try =cloaksh mcp= or the Rust library in your own agent setup.
 :export_date: 2026-12-10 13:58
 :export_updated: 2026-12-10 13:58
 :export_tags: rust linux webassembly testing networking release rust-wirebench
-:export_draft: t
 :end:
 
 Rustで書いたネットワーククライアントの再接続やタイムアウトを本物のLinuxカーネル上でテストしようとすると、Dockerやroot権限の =tc= や =netns= を整える手間がかかります。
@@ -42389,6 +42388,181 @@ Wasmtime上でエミュレーション実行するため、数Gbpsのスルー�
 
 まずは手元のRustプロジェクトで =cargo add --dev wirebench= を試してみてください。
 普段の =cargo test= からケーブルを切る体験を確かめられます。
+
+* wirebench: test real Linux network faults inside cargo test without Docker or sudo
+:properties:
+:export_file_name: generated/contents/blog/2026/b7c044
+:export_date: 2026-12-10 14:19
+:export_updated: 2026-12-10 14:19
+:export_lang: en
+:export_original: /blog/2026/d5f6da
+:export_tags: rust linux webassembly testing networking release rust-wirebench
+:end:
+
+Testing reconnect loops and timeouts in a Rust network client against a real Linux kernel takes extra setup with Docker, root =tc= rules, or =netns= namespaces.
+Userspace socket mocks require rewriting test targets and skip kernel behavior such as TCP retransmission and Path MTU Discovery.
+
+To solve both constraints, I built [[https://github.com/conao3/rust-wirebench][wirebench]], a Rust test harness on top of [[https://github.com/NJannasch/unkernel-rs][unkernel-rs]], which runs a real Linux 7.x kernel inside Wasmtime.
+Inside a standard =cargo test= run, you wire multiple Linux nodes with virtual L2 cables and run unmodified =aarch64-unknown-linux-musl= binaries under cable cuts, latency, packet drops, MTU limits, and NAT failures.
+
+=wirebench= caches the post-boot VM memory image on disk and in process memory.
+On Linux x86_64, starting a two-node topology drops from 3.35 seconds on cold boot to 68 ms.
+
+=wirebench= ships under the Apache-2.0 license on [[https://crates.io/crates/wirebench][wirebench v0.1.2 on crates.io]] and [[https://github.com/conao3/rust-wirebench/releases/tag/v0.1.2][GitHub Releases v0.1.2]].
+Its sibling tool [[/blog/2026/d2c999][cargo-unkernel]] runs single-node Cargo tests, whereas =wirebench= focuses on multi-node L2 networks and fault injection.
+
+[[github:conao3/rust-wirebench::Rust][Test unmodified Rust network binaries across real Linux 7.x micro-VMs with programmable L2 fault injection inside cargo test]]
+
+[[./resources/public/img/b7c044-wirebench-topology.svg]]
+
+** Barriers to testing network faults without mocks or Docker
+
+[[https://github.com/tokio-rs/turmoil][turmoil]] simulates distributed systems in Rust with strict determinism, yet it asks the tested code to switch to custom socket types.
+Testing third-party HTTP clients or existing Tokio binaries without modification requires an OS network stack.
+
+Combining Docker containers with =tc netem= and =iptables= exercises a real kernel, yet requiring a Docker daemon and privileged containers complicates macOS setups and locked-down CI runners.
+I turned to =unkernel-rs= because it runs a real Linux 7.3.4+ kernel inside Wasmtime as an unprivileged single process.
+
+Upstream =unkernel-rs v0.11.3= ships =VirtualSwitch= for a single L2 broadcast domain, without per-cable asymmetric faults, MTU enforcement, or custom packet inspection hooks.
+It lacks a hook to swap each node's network device on snapshot restore.
+
+=wirebench= publishes an internal crate, =wirebench-unkernel=, that adds around 55 lines to upstream =unkernel-rs= for =NetDeviceFactory= and ~RamSnapshot::restore_with_config~, then builds a graph-based L2 virtual fabric on top.
+The diff lives in the repository as [[https://github.com/conao3/rust-wirebench/blob/main/patches/unkernel-rs-net-device-hook.patch][unkernel-rs-net-device-hook.patch]].
+
+** Minimal setup and testing an unmodified Tokio binary
+
+Add =wirebench= as a dev-dependency and install the =aarch64-unknown-linux-musl= target.
+Install the companion CLI =cargo-wirebench= if you want environment diagnostics and snapshot generation.
+
+#+begin_src bash
+cargo add --dev wirebench
+rustup target add aarch64-unknown-linux-musl
+
+# Optional CLI companion
+cargo binstall cargo-wirebench
+#+end_src
+
+In your test, declare nodes and cables with =Lab::builder()=, compile unmodified server and client binaries through =GuestBinary::cargo_build=, and launch them on each node.
+
+=wirebench= mounts each binary into the guest over read-only 9P2000.L, avoiding copy overhead.
+Guest stdout streams back over =vsock= so the test can wait for specific log lines.
+
+#+begin_src rust
+use std::time::Duration;
+use wirebench::{GuestBinary, Lab};
+
+#[test]
+fn client_recovers_after_cable_cut() -> wirebench::Result<()> {
+    let server_bin = GuestBinary::cargo_build("examples/reconnecting-app", "echo-server")?;
+    let client_bin = GuestBinary::cargo_build("examples/reconnecting-app", "reconnecting-client")?;
+
+    let lab = Lab::builder()
+        .seed(42)
+        .node("server", |n| n.ip("10.0.0.2/24"))
+        .node("client", |n| n.ip("10.0.0.1/24"))
+        .cable("link", "client", "server")
+        .build()?;
+
+    let cable = lab.cable("link");
+    let server = lab.node("server").spawn_binary(&server_bin, ["0.0.0.0:8080"])?;
+    server.wait_for_stdout("LISTENING", Duration::from_secs(10))?;
+
+    let client = lab.node("client").spawn_binary(&client_bin, ["10.0.0.2:8080"])?;
+    client.wait_for_stdout("PONG seq=3 ", Duration::from_secs(10))?;
+
+    cable.cut();
+    client.wait_for_stdout("DISCONNECTED", Duration::from_secs(10))?;
+
+    cable.reconnect();
+    client.wait_for_stdout("RECONNECTED count=2", Duration::from_secs(10))?;
+
+    cable.set_delay(Duration::from_millis(80));
+    Ok(())
+}
+#+end_src
+
+The repository's =examples/reconnecting-app= contains a plain Tokio TCP server and a reconnecting client with zero dependency on =wirebench=.
+Running =cargo test --release --workspace -- --nocapture --test-threads=1= on Linux x86_64 verifies normal traffic, cable cut and reconnect, latency injection, probabilistic packet drops, and Wireshark-compatible PCAPng capture in one test.
+
+#+begin_src text
+[bench:2-node] total_ms: 376 (vm_boot_or_restore_ms: 36, guest_net_config_ms: 32)
+[e2e:normal] baseline pongs=[(1, 1), (2, 0), (3, 3)], min_rtt=0ms
+[e2e:cut+reconnect] recovered! total pongs=4
+[e2e:delay] one-way=80ms -> measured TCP RTTs=[161, 164, 163]ms (max=164ms)
+[e2e:drop] 30% drop -> new_drops=25, new_forwarded=56, ping_summary=round-trip min/avg/max = 0.231/0.461/0.888 ms
+[e2e:done] pcap=12556 bytes, total test elapsed=8104ms
+#+end_src
+
+Baseline TCP round-trip time stays between 0 and 3 ms, and ICMP ping averages 0.461 ms.
+Calling =cable.set_delay(Duration::from_millis(80))= raises TCP RTT to 161 to 164 ms, and a 30% drop rate discards 25 out of 81 frames.
+
+** Virtual L2 fabric, routing, and NAT
+
+A virtual cable supports runtime toggling of link cuts, one-way delay, jitter, drop rate, packet duplication, bandwidth limits, asymmetric faults, and custom =on_packet= filters.
+=wirebench= passes parsed IPv4, TCP, and UDP headers into the =on_packet= callback, so a test that drops TCP SYN packets to check connection timeouts takes a few lines of Rust.
+
+Calling =cable.set_mtu_with_pmtud(700)= drops IPv4 frames over 700 bytes and sends an RFC 1191 ICMP Type 3 Code 4 response back to the sender.
+The E2E test confirms that Linux 7.3.4+ receives this ICMP message, runs Path MTU Discovery, and segments a 1,200-byte TCP payload across the link.
+
+For multi-subnet topologies, =Lab::builder().router(...)= boots a real Linux L3 router node.
+Each =unkernel= VM exposes a single =eth0= NIC with 802.1Q VLAN disabled, so =wirebench= assigns multiple subnet IPs and ~net.ipv4.ip_forward=1~ to the router's =eth0= while the host L2 fabric isolates outbound frames per cable based on destination MAC and ARP target IP.
+
+Connecting Client, Router, and Server in this layout lets the router's Linux kernel resolve ARP and forward IP packets, incrementing =Ip.ForwDatagrams= in =/proc/net/snmp=.
+
+Cutting the =wan= cable keeps Client-to-Router traffic alive on =lan=.
+A single virtual NIC isolates link failures across multi-hop topologies.
+
+Upstream =unkernel.wasm= omits =ip_tables=, and the Alpine root image has no =nft= binary.
+=wirebench= implements stateful SNAT and connection tracking in pure Rust as =NatTable= inside the host fabric, attachable to any cable via =lab.attach_nat("wan", "10.20.0.1", Direction::AtoB)=.
+
+With no route to the Client's private subnet on the Server, incoming connections show the WAN address =10.20.0.1= as their source IP.
+Calling =nat.flush_conntrack()= mid-test reproduces a NAT reboot or table timeout, breaking the existing TCP session and letting you test automatic reconnect through a new NAT port offline.
+
+** Snapshot caching and comparison with existing tools
+
+Booting fresh Linux kernels for each test case takes over 3 seconds even for two nodes.
+=wirebench= saves a warm base VM memory image with =eth0= initialized into a =.ukram= file and restores test nodes in parallel.
+
+The base snapshot weighs about 4.9 MiB.
+After the first disk load, a =OnceLock= keeps it in process memory.
+
+Right after restore, =wirebench= rewrites each guest's MAC address via =ip link set dev eth0 address=, letting one snapshot clone any number of independent nodes.
+
+Linux x86_64 startup measurements:
+
+| Boot pattern | VM boot or restore | Guest network setup | Total startup |
+| --- | --- | --- | --- |
+| 2-node cold boot | 3,299 to 3,358 ms | 54 to 205 ms | 3,353 to 3,563 ms |
+| 2-node first DiskCache restore | 36 ms | 32 ms | 376 ms |
+| 2-node MemoryCache restore | 33 to 94 ms | 34 to 81 ms | 68 to 175 ms |
+| 3-node router MemoryCache restore | 36 to 98 ms | 46 to 126 ms | 82 to 224 ms |
+
+Each node gets 128 MiB of RAM, and reading the first DiskCache image adds 308 ms, bringing the 2-node total to 376 ms alongside 36 ms of VM restore and 32 ms of network setup.
+Subsequent labs in the same test process start in 68 to 175 ms for two nodes and 82 to 224 ms for a three-node router topology.
+
+Comparing =wirebench= with other network testing setups shows where each fits:
+
+| Approach | Extra infrastructure | Binary changes | Real Linux TCP/IP | Best fit |
+| --- | --- | --- | --- | --- |
+| =wirebench= | None | None | Yes | Testing unmodified binaries under cuts, MTU limits, and NAT |
+| =turmoil= | None | Custom socket types | No | Strict deterministic simulation of distributed protocols |
+| Docker and =tc netem= | Docker and privileges | None | Yes | Heavy throughput tests and x86_64 binaries |
+| VMs or Linux CI | VM or CI runners | None | Yes | Final integration checks close to production |
+
+** Current limits and next steps
+
+As of v0.1.2, =wirebench= supports =aarch64= Linux guests to match =unkernel-rs=.
+
+Because guests run under Wasmtime emulation, multi-Gbps throughput benchmarks and heavy CPU load tests fit native Linux machines or containers better.
+
+Cable packet drops, jitter, and duplication follow a deterministic PRNG seeded from =LabBuilder::seed=, while multiple Linux VMs run on host wall-clock time and keep real kernel nondeterminism in TCP retransmission timers and kernel entropy.
+
+Upstream =unkernel-rs= lacks the network device swap hook today, so =wirebench= publishes the patched =wirebench-unkernel= crate from its workspace.
+The patch spans around 55 lines, and I plan to send it upstream as a PR and switch to official =unkernel-rs= once it lands.
+
+Next, I want to couple =unkernel-rs= =time_warp= with the cable delay scheduler on a shared virtual clock, compressing multi-minute TCP keepalive and NAT idle timeout tests down to milliseconds.
+
+Run =cargo add --dev wirebench= in your Rust project to try cutting a real Linux cable from =cargo test=.
 
 * COMMENT Local variables
 # Local Variables:
