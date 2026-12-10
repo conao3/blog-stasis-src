@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="330" viewBox="0 0 1080 330" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="330" rx="16" fill="#fff"/>
+
+  <!-- Left: Build time (cli2web) -->
+  <rect x="24" y="40" width="268" height="250" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="158" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">ビルド時 (cli2web)</text>
+  <text x="158" y="108" font-size="14" text-anchor="middle" fill="#334">Apache-2.0 CLI</text>
+  <rect x="44" y="130" width="228" height="140" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="158" y="160" font-size="14" text-anchor="middle" fill="#234">aarch64静的バイナリを取込</text>
+  <text x="158" y="188" font-size="13" text-anchor="middle" fill="#445">サンプル群をdemo.ext4へ格納</text>
+  <text x="158" y="214" font-size="13" text-anchor="middle" fill="#445">unkernel等をSHA-256検証取得</text>
+  <text x="158" y="240" font-size="13" text-anchor="middle" fill="#445">preview.svgとライセンス生成</text>
+
+  <!-- Center: Static hosting (GitHub Pages) -->
+  <rect x="388" y="40" width="304" height="250" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="540" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">静的配信 (GitHub Pages)</text>
+  <text x="540" y="108" font-size="14" text-anchor="middle" fill="#443">サーバー不要の静的ファイル一式</text>
+  <rect x="408" y="130" width="264" height="140" rx="10" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="540" y="160" font-size="14" text-anchor="middle" fill="#334">gzip換算 約5.7 MiBを配信</text>
+  <text x="540" y="188" font-size="13" text-anchor="middle" fill="#445">unkernel.wasm と xterm.js</text>
+  <text x="540" y="214" font-size="13" text-anchor="middle" fill="#445">demo.ext4 を HTTP Range 応答</text>
+  <text x="540" y="240" font-size="13" text-anchor="middle" fill="#445">coi-serviceworker で COI 付与</text>
+
+  <!-- Right: Browser (unkernel + xterm.js) -->
+  <rect x="788" y="40" width="268" height="250" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="922" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">ブラウザ実行環境</text>
+  <text x="922" y="108" font-size="14" text-anchor="middle" fill="#234">Web Worker + xterm.js</text>
+  <rect x="808" y="130" width="228" height="140" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="922" y="160" font-size="14" text-anchor="middle" fill="#234">Linux カーネルが約1秒で起動</text>
+  <text x="922" y="188" font-size="13" text-anchor="middle" fill="#345">OverlayFS で書き込みをRAM隔離</text>
+  <text x="922" y="214" font-size="13" text-anchor="middle" fill="#345">実PTYでfork/exec・Ctrl-C動作</text>
+  <text x="922" y="240" font-size="13" text-anchor="middle" fill="#345">Reset VM で初期状態へ復帰</text>
+
+  <!-- Arrows -->
+  <line x1="292" y1="165" x2="383" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="340" y="151" font-size="13" text-anchor="middle" fill="#222">dist/ を配置</text>
+
+  <line x1="692" y1="165" x2="783" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="740" y="151" font-size="13" text-anchor="middle" fill="#222">HTTP 206取得</text>
+</svg>
