@@ -4,6 +4,7 @@
     [clojure.java.io :as io]
     [clojure.java.shell :as shell]
     [blog-clojure.contributions :as contributions]
+    [blog-clojure.oss-map :as oss-map]
     [blog-clojure.portfolio :as portfolio]
     [blog-clojure.sites :as sites]
     [clojure.set :as set]
@@ -169,33 +170,60 @@
     (str/replace css declaration #(if (used (nth % 1)) (first %) ""))))
 
 
+(defn minify-css
+  [css]
+  (-> css
+      (str/replace #"/\*[\s\S]*?\*/" "")
+      (str/replace #"\s+" " ")
+      (str/replace #"\s*([{};,])\s*" "$1")
+      (str/replace #":\s+" ":")
+      (str/replace #";\}" "}")
+      str/trim))
+
+
 (defn inline-style
   []
   (->> (map slurp stylesheets)
        (str/join "\n")
        prune-custom-properties
-       (#(str/replace % #"\n{2,}" "\n"))))
+       minify-css))
 
 
 (def speculation-rules
   "{\"prerender\":[{\"where\":{\"href_matches\":\"/*\"},\"eagerness\":\"moderate\"}]}")
 
 
+(defn paragraph-text
+  [paragraph]
+  (->> (tree-seq some? #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %))) paragraph)
+       (keep #(cond
+                (instance? org.commonmark.node.Text %) (.getLiteral %)
+                (instance? org.commonmark.node.Code %) (.getLiteral %)
+                (instance? org.commonmark.node.SoftLineBreak %) " "))
+       (apply str)
+       str/trim))
+
+
 (defn markdown-description
   [document]
-  (let [paragraph (->> (tree-seq some?
-                                 #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
-                                 document)
-                       (filter #(instance? org.commonmark.node.Paragraph %))
-                       first)
-        text (some->> paragraph
-                      (tree-seq some? #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %))))
-                      (keep #(cond
-                               (instance? org.commonmark.node.Text %) (.getLiteral %)
-                               (instance? org.commonmark.node.Code %) (.getLiteral %)
-                               (instance? org.commonmark.node.SoftLineBreak %) " "))
-                      (apply str)
-                      str/trim)]
+  (let [paragraphs (->> (tree-seq some?
+                                  #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
+                                  document)
+                        (filter #(instance? org.commonmark.node.Paragraph %))
+                        (map paragraph-text)
+                        (remove str/blank?))
+        text (loop [acc ""
+                    [p & more] paragraphs]
+               (cond
+                 (nil? p) acc
+                 (str/blank? acc) (if (and (seq more) (< (count p) 80))
+                                    (recur p more)
+                                    p)
+                 :else (let [sep (if (re-find #"[。！？]$" acc) "" " ")
+                             combined (str acc sep p)]
+                         (if (and (seq more) (< (count combined) 80))
+                           (recur combined more)
+                           combined))))]
     (cond
       (str/blank? text) nil
       (< 120 (count text)) (str (subs text 0 119) "…")
@@ -290,8 +318,12 @@
     (if (zero? exit) (str/trim out) "master")))
 
 
-(defn org-subtrees
-  [text]
+(def org-source-files
+  ["contents.org" "articles.org"])
+
+
+(defn org-file-subtrees
+  [file text]
   (let [lines (vec (str/split text #"\n" -1))
         starts (keep-indexed (fn [i line] (when (str/starts-with? line "* ") i)) lines)]
     (->> (map vector starts (concat (rest starts) [(count lines)]))
@@ -302,18 +334,62 @@
                        file-name (some #(second (re-matches #"(?i):export_file_name:\s*generated/contents(/\S+?)(?:\.md)?\s*" %)) drawer)]
                    (when file-name
                      {:path (str file-name ".html")
+                      :file file
                       :text (str (str/join "\n" (subvec lines start end)) "\n")
-                      :lines [(inc start) end]}))))
-         (group-by :path)
-         (#(update-vals % (fn [[subtree & more]]
-                            (when more
-                              (throw (ex-info (str "Duplicate export_file_name: " (:path subtree)) {:path (:path subtree)})))
-                            subtree))))))
+                      :lines [(inc start) end]})))))))
+
+
+(defn org-subtrees
+  ([]
+   (org-subtrees (keep (fn [file]
+                         (when (.exists (io/file file))
+                           [file (slurp file)]))
+                       org-source-files)))
+  ([files]
+   (->> files
+        (mapcat (fn [[file text]] (org-file-subtrees file text)))
+        (group-by :path)
+        (#(update-vals % (fn [[subtree & more :as subtrees]]
+                           (when more
+                             (throw (ex-info (str "Duplicate export_file_name: " (:path subtree)
+                                                  " (" (str/join ", " (map (fn [{:keys [file lines]}] (str file ":" (first lines))) subtrees)) ")")
+                                             {:path (:path subtree) :files (mapv :file subtrees)})))
+                           subtree))))))
 
 
 (defn source-github-url
-  [revision [start end]]
-  (str repo-url "/blob/" revision "/contents.org?plain=1#L" start "-L" end))
+  [revision file [start end]]
+  (str repo-url "/blob/" revision "/" file "?plain=1#L" start "-L" end))
+
+
+(def article-path-pattern
+  #"^/article/(?:en/)?([a-z0-9][a-z0-9-]*)\.html$")
+
+
+(def reserved-article-slugs
+  #{"index" "en"})
+
+
+(defn article-path?
+  [path]
+  (str/starts-with? path "/article/"))
+
+
+(defn validate-article-path
+  [path]
+  (let [[_ slug] (re-matches article-path-pattern path)]
+    (when-not slug
+      (throw (ex-info (str "Invalid article path: " path
+                           " (expected generated/contents/article/<slug>.md or generated/contents/article/en/<slug>.md with <slug> matching [a-z0-9][a-z0-9-]*)")
+                      {:path path})))
+    (when (reserved-article-slugs slug)
+      (throw (ex-info (str "Reserved article slug: " slug " in " path) {:path path :slug slug})))
+    path))
+
+
+(defn content-entry?
+  [page]
+  (or (:post? page) (:article? page)))
 
 
 (def author
@@ -389,26 +465,40 @@
        (when (seq tags) (str "Tags: " (str/join ", " tags) "\n"))
        "URL: " url "\n"
        "Author: conao3 (Naoya Yamashita)\n\n"
-       (plain-markdown body)
+       (plain-markdown (oss-map/plain-markdown-canvas-maps body lang))
        (when (seq backlinks)
          (str "\n\n## " (if (= lang "en") "Referenced by" "この記事へのリンク") "\n\n"
               (str/join "\n"
-                        (map (fn [{:keys [path title date]}]
-                               (str "- " date " [" title "](" site-url (markdown-path path) ")"))
+                        (map (fn [{:keys [path title date updated]}]
+                               (str "- " (or date updated) " [" title "](" site-url (markdown-path path) ")"))
                              backlinks))))
        "\n"))
 
 
 (defn post-list-markdown
-  [posts]
-  (->> posts
-       (map (fn [[path {:keys [title date]}]]
-              (str "- " date " [" title "](" site-url (markdown-path path) ")")))
-       (str/join "\n")))
+  ([posts]
+   (post-list-markdown posts :date))
+  ([posts date-fn]
+   (->> posts
+        (map (fn [[path page]]
+               (str "- " (date-fn page) " [" (:title page) "](" site-url (markdown-path path) ")")))
+        (str/join "\n"))))
+
+
+(defn article-date
+  [page]
+  (or (:updated page) (:date page)))
+
+
+(defn articles-markdown-section
+  [articles]
+  (when (seq articles)
+    (str "## Articles\n\n"
+         (post-list-markdown articles article-date) "\n\n")))
 
 
 (defn index-markdown
-  [posts]
+  [posts articles]
   (str "# " blog-name "\n\n"
        "conao3 (Naoya Yamashita) の技術ブログです。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript などで作ったものと調べたことを日本語で書いています。\n\n"
        "- Portfolio (English): " site-url (portfolio/urls :en) "\n"
@@ -416,16 +506,18 @@
        "- OSS Contributions (English): " site-url (contributions/urls :en) "\n"
        "- OSS コントリビューション: " site-url (contributions/urls :ja) "\n"
        "- サイト: " site-url sites/url "\n"
+       "- Articles: " site-url "/article/\n"
        "- GitHub: https://github.com/conao3\n"
        "- X: https://x.com/conao_3\n"
        "- Sitemap: " site-url "/sitemap.xml\n\n"
        "各記事は、記事の URL に `Accept: text/markdown` を付けて取るか、末尾に `.md` を付けた URL で Markdown として読めます。\n\n"
+       (articles-markdown-section articles)
        "## Blogs\n\n"
        (post-list-markdown posts) "\n"))
 
 
 (defn llms-txt
-  [posts]
+  [posts articles]
   (str "# " blog-name "\n\n"
        "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure、Rust、Python、TypeScript での開発の記録を日本語で書いている。\n\n"
        "## When to use\n\n"
@@ -434,15 +526,28 @@
        "- conao3 の経歴や活動を確かめるとき (Portfolio のページ)。\n\n"
        "## How to read\n\n"
        "- 記事の URL に `Accept: text/markdown` を付けて GET すると Markdown が返る。末尾に `.md` を付けた URL でも同じ Markdown を取れる。\n"
+       "- 全公開記事の Markdown 本文を 1 ファイルにまとめた完全版は " site-url "/llms-full.txt にある。\n"
        "- 全ページの一覧は " site-url "/sitemap.xml にある。\n\n"
        "## Pages\n\n"
        "- [Portfolio (English)](" site-url (portfolio/urls :en) ")\n"
        "- [ポートフォリオ](" site-url (portfolio/urls :ja) ")\n"
        "- [OSS Contributions (English)](" site-url (contributions/urls :en) ")\n"
        "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
-       "- [サイト](" site-url sites/url ")\n\n"
+       "- [サイト](" site-url sites/url ")\n"
+       "- [Articles](" site-url "/article/)\n\n"
+       (articles-markdown-section articles)
        "## Blogs\n\n"
        (post-list-markdown posts) "\n"))
+
+
+(defn llms-full-txt
+  [posts articles]
+  (let [entries (concat articles posts)]
+    (str "# " blog-name " (Full Markdown Export)\n\n"
+         "> Index: " site-url "/llms.txt\n"
+         "> Sitemap: " site-url "/sitemap.xml\n\n"
+         (str/join "\n---\n\n"
+                   (map (fn [[_ page]] (post-markdown page (:source page))) entries)))))
 
 
 (def not-found-markdown
@@ -474,6 +579,7 @@
   ([posts {:keys [title subtitle id alternate-url self-url lang]}]
    (let [entries (take 30 posts)]
      (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+          "<?xml-stylesheet type=\"text/css\" href=\"/assets/feed.css\"?>\n"
           "<feed xmlns=\"http://www.w3.org/2005/Atom\" xml:lang=\"" (or lang "ja") "\">\n"
           "  <title>" (xml-escape title) "</title>\n"
           "  <subtitle>" (xml-escape subtitle) "</subtitle>\n"
@@ -541,12 +647,16 @@
 (defn sitemap-xml
   [pages]
   (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-       "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+       "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n"
        (->> pages
             (sort-by first)
-            (map (fn [[path {:keys [date updated]}]]
+            (map (fn [[path {:keys [date updated alternates]}]]
                    (str "  <url><loc>" (page-url path) "</loc>"
                         (when-let [lastmod (or updated date)] (str "<lastmod>" lastmod "</lastmod>"))
+                        (apply str
+                               (for [[hreflang href] alternates]
+                                 (str "<xhtml:link rel=\"alternate\" hreflang=\"" (xml-escape hreflang)
+                                      "\" href=\"" (xml-escape (str site-url href)) "\"/>")))
                         "</url>\n")))
             (apply str))
        "</urlset>\n"))
@@ -570,7 +680,7 @@
 
 
 (defn json-ld
-  [path {:keys [title description lang datetime updated-datetime post? og-type tags]}]
+  [path {:keys [title description lang datetime updated-datetime post? article? og-type tags]}]
   (cond
     (= path "/index.html")
     {"@context" "https://schema.org"
@@ -601,6 +711,26 @@
                 "itemListElement" [{"@type" "ListItem" "position" 1 "name" blog-name "item" (str site-url "/")}
                                    {"@type" "ListItem" "position" 2 "name" title "item" (page-url path)}]}]}
 
+    article?
+    {"@context" "https://schema.org"
+     "@graph" [(cond-> {"@type" "Article"
+                           "headline" title
+                           "description" description
+                           "url" (page-url path)
+                           "mainEntityOfPage" (page-url path)
+                           "dateModified" (rfc3339 (or updated-datetime datetime))
+                           "inLanguage" (or lang "ja")
+                           "image" (str site-url (og-image-path path))
+                           "isPartOf" {"@type" "WebSite" "name" blog-name "url" (str site-url "/")}
+                           "author" author
+                           "publisher" author}
+                 datetime (assoc "datePublished" (rfc3339 datetime))
+                 (seq tags) (assoc "keywords" tags))
+               {"@type" "BreadcrumbList"
+                "itemListElement" [{"@type" "ListItem" "position" 1 "name" blog-name "item" (str site-url "/")}
+                                   {"@type" "ListItem" "position" 2 "name" "Articles" "item" (page-url "/article/index.html")}
+                                   {"@type" "ListItem" "position" 3 "name" title "item" (page-url path)}]}]}
+
     (= og-type "profile")
     {"@context" "https://schema.org"
      "@type" "ProfilePage"
@@ -629,7 +759,7 @@
 
 
 (defn render-page
-  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? datetime updated-datetime alternates feeds] :as page}]
+  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? article? datetime updated-datetime alternates feeds] :as page}]
   (open-external-links-in-new-tab
    (hiccup.page/html5 {:lang (or lang "ja")}
                      [:head
@@ -663,10 +793,11 @@
                               [:meta {:property "og:image:alt" :content title}]))
                       [:meta {:property "og:site_name" :content blog-name}]
                       [:meta {:property "og:locale" :content (get og-locales (or lang "ja") "ja_JP")}]
-                      (when (and post? datetime)
-                        (list [:meta {:property "article:published_time" :content (rfc3339 datetime)}]
-                              (when updated-datetime
-                                [:meta {:property "article:modified_time" :content (rfc3339 updated-datetime)}])
+                      (when (or (and post? datetime) article?)
+                        (list (when datetime
+                                [:meta {:property "article:published_time" :content (rfc3339 datetime)}])
+                              (when-let [modified (or updated-datetime (when article? datetime))]
+                                [:meta {:property "article:modified_time" :content (rfc3339 modified)}])
                               [:meta {:property "article:author" :content (str site-url (portfolio/urls :en))}]))
                       (when description
                         [:meta {:property "og:description" :content description}])
@@ -680,7 +811,7 @@
                       [:script {:type "speculationrules"} (hiccup/raw speculation-rules)]
                       (when (str/includes? body "data-tex")
                         [:script {:src "/assets/math.js" :defer true}])
-                      (when (and post? (str/includes? body "<pre"))
+                      (when (and (content-entry? page) (str/includes? body "<pre"))
                         [:script {:src "/assets/code-copy.js" :defer true}])
                       (when (or (str/includes? body "lang-filter")
                                 (str/includes? body "post-search-wrap"))
@@ -693,16 +824,19 @@
                         [:script {:src "/assets/github-card.js" :defer true}])
                       (when (str/includes? body "class=\"youtube-card\"")
                         [:script {:src "/assets/youtube-card.js" :defer true}])
-                      (when (str/includes? body "data-oss-map=\"true\"")
+                      (when (or (:canvas-map page) (str/includes? body "data-oss-map=\"true\""))
                         [:script {:src "/assets/oss-map.js" :defer true}])
                       (when (str/includes? body "data-contributions=\"true\"")
                         [:script {:src "/assets/contributions.js" :defer true}])]
-                     [:body
+                     [:body (when (:canvas-map page) {:class "has-canvas-map"})
+                      [:a {:class "skip-link" :href "#main"}
+                       (if (= lang "en") "Skip to content" "本文へスキップ")]
                       [:header
                        [:a {:class "site-title" :href "/"}
                         [:img {:src "/assets/icon.jpg" :alt "" :width 32 :height 32}]
                         blog-name]
                        [:nav
+                        [:a {:href "/article/"} "Articles"]
                         [:a {:href "/tags/"} "Tags"]
                         [:a {:class "feed-link" :href "/feed/" :aria-label "Feed"}
                          (hiccup/raw feed-icon)
@@ -714,7 +848,7 @@
                           [:a {:href contributions-href} "OSS Contributions"])]]
                       (when draft?
                         [:p {:class "draft-banner"} "下書き: 開発用サーバーでだけ表示し、本番のビルドには出しません。"])
-                      [:main (hiccup/raw body)]
+                      [:main {:id "main"} (hiccup/raw body)]
                       [:footer
                        [:a {:href "/"} blog-name]
                        [:span "© conao3"]]])))
@@ -803,66 +937,99 @@
     [:section {:class section-class :aria-label heading}
      [:h2 heading]
      [:ul
-      (for [{:keys [path title date datetime draft?] src-lang :lang} items
+      (for [{:keys [path title date datetime updated updated-datetime draft?] src-lang :lang} items
             :let [src-lang (or src-lang "ja")]]
         [:li
-         [:time {:datetime datetime} date]
+         [:time {:datetime (or datetime updated-datetime)} (or date updated)]
          [:a (cond-> {:href (page-href path)}
                (not= src-lang page-lang)
                (assoc :hreflang src-lang :lang src-lang))
           title]
-         (when draft? [:span {:class "draft-label"} "下書き"])])]]))
+         (when draft? [:span {:class "draft-label"} (if (= page-lang "en") "Draft" "下書き")])])]]))
 
 
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? tags sources lang translations backlinks related-posts]}]
+  [{:keys [title body date datetime updated updated-datetime url post? article? tags sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
   (let [page-lang (or lang "ja")
         en? (= page-lang "en")
-        headings (when post? (extract-headings body))
-        show-toc? (and post? (>= (count (filter #(= 2 (:level %)) headings)) 3))
-        rendered-body (if post? (add-heading-anchors body en?) body)]
+        entry? (content-entry? page)
+        headings (when entry? (extract-headings body))
+        show-toc? (and entry? (>= (count (filter #(= 2 (:level %)) headings)) 3))
+        rendered-body (if entry? (add-heading-anchors body en?) body)
+        pub-label (if en? "Published" "公開")
+        upd-label (if en? "Updated" "更新")
+        split? (and article? canvas-map)]
     (hiccup/html
-      [:article
+      [:article (when split? {:class "canvas-article"})
        [:header
         (when (seq translations) (lang-switch page-lang translations))
         [:h1 title]
-        (when post?
+        (when entry?
           [:div {:class "post-meta"}
            [:div {:class "post-meta-main"}
-            [:span {:class "post-dates"}
-             [:span {:class "post-date" :title "公開"}
-              (hiccup/raw calendar-icon) [:span {:class "visually-hidden"} "公開"] [:time {:datetime datetime} date]]
-             (when (and updated (not= updated date))
-               [:span {:class "post-date" :title "更新"}
-                (hiccup/raw pencil-icon) [:span {:class "visually-hidden"} "更新"] [:time {:datetime updated-datetime} updated]])]
+            (if article?
+              [:span {:class "post-dates"}
+               [:span {:class "post-date" :title upd-label}
+                (hiccup/raw pencil-icon) [:span {:class "visually-hidden"} upd-label]
+                [:time {:datetime (or updated-datetime datetime)} (or updated date)]]]
+              [:span {:class "post-dates"}
+               [:span {:class "post-date" :title pub-label}
+                (hiccup/raw calendar-icon) [:span {:class "visually-hidden"} pub-label] [:time {:datetime datetime} date]]
+               (when (and updated (not= updated date))
+                 [:span {:class "post-date" :title upd-label}
+                  (hiccup/raw pencil-icon) [:span {:class "visually-hidden"} upd-label] [:time {:datetime updated-datetime} updated]])])
             [:a {:class "share-x" :href (x-share-url title url) :target "_blank" :rel "noopener"}
              (hiccup/raw x-logo)
-             "ポスト"]]
+             (if en? "Post" "ポスト")]]
            (when sources (source-group sources))])
-        (when (seq tags)
+        (when (and post? (seq tags))
           [:ul {:class "post-tags"}
            (for [tag tags]
              [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
-       (when show-toc?
-         (let [toc-label (if en? "Table of contents" "目次")]
-           [:nav {:class "toc" :aria-label toc-label}
-            [:details
-             [:summary toc-label]
-             [:ol
-              (for [{:keys [level id html-label]} headings]
-                [:li (when (= level 3) {:class "toc-sub"})
-                 [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
-       [:div {:class "content"} (hiccup/raw rendered-body)]
-       (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks)
-       (post-ref-section "related-posts" (if en? "Related posts" "関連記事") page-lang related-posts)])))
+       (let [prose (list
+                     (when show-toc?
+                       (let [toc-label (if en? "Table of contents" "目次")]
+                         [:nav {:class "toc" :aria-label toc-label}
+                          [:details
+                           [:summary toc-label]
+                           [:ol
+                            (for [{:keys [level id html-label]} headings]
+                              [:li (when (= level 3) {:class "toc-sub"})
+                               [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
+                     [:div {:class "content"} (hiccup/raw rendered-body)]
+                     (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks))]
+         (if split?
+           [:div {:class "canvas-article-split"}
+            [:aside {:class "canvas-article-pane" :aria-label (if en? "Interactive map" "全体地図")}
+             (hiccup/raw canvas-map)]
+            [:div {:class "canvas-article-resizer" :role "separator" :aria-orientation "vertical"
+                   :aria-label (if en? "Resize map and text panes" "地図と本文の幅を調整") :tabindex 0}]
+            [:div {:class "canvas-article-prose"} prose]]
+           prose))
+       (when post?
+         (post-ref-section "related-posts" (if en? "Related posts" "関連記事") page-lang related-posts))
+       (when (and post? (or prev-post next-post))
+         [:nav {:class "post-nav" :aria-label (if en? "Post navigation" "前後の記事")}
+          (if prev-post
+            [:a {:class "post-nav-link post-nav-prev" :href (page-href (:path prev-post))}
+             [:span {:class "post-nav-label"} (if en? "← Previous" "← 前の記事")]
+             [:span {:class "post-nav-title"} (:title prev-post)]]
+            [:span {:class "post-nav-spacer" :aria-hidden "true"}])
+          (when next-post
+            [:a {:class "post-nav-link post-nav-next" :href (page-href (:path next-post))}
+             [:span {:class "post-nav-label"} (if en? "Next →" "次の記事 →")]
+             [:span {:class "post-nav-title"} (:title next-post)]])])])))
 
 
 (defn source-preview-page
-  [source-path {:keys [title lang draft? sources]} text]
+  [source-path {:keys [title lang draft? sources article?]} text]
   (let [file-name (last (str/split source-path #"/"))
-        article-path (str/replace source-path #"\.(md|org)$" "")]
+        article-path (str/replace source-path #"\.(md|org)$" "")
+        en? (= lang "en")]
     {:title file-name
-     :description (str "「" title "」の " file-name " の中身。")
+     :description (if en?
+                    (str "Source " file-name " for \"" title "\".")
+                    (str "「" title "」の " file-name " の中身。"))
      :lang lang
      :draft? draft?
      :preview? true
@@ -872,17 +1039,20 @@
                [:h1 file-name]
                [:div {:class "post-meta"}
                 [:div {:class "post-meta-main"}
-                 [:a {:class "source-badge" :href article-path} "記事に戻る"]
-                 [:a {:class "source-badge" :href source-path} "そのまま開く"]
+                 [:a {:class "source-badge" :href article-path} (if en? (if article? "Back to article" "Back to post") "記事に戻る")]
+                 [:a {:class "source-badge" :href source-path} (if en? "Open raw" "そのまま開く")]
                  (github-badge (:github-href sources))]]]
               [:div {:class "content"}
-               [:p "「" [:a {:href article-path} title] "」の " file-name " です。"
-                "「そのまま開く」はファイルをそのまま返します。"]
+               (if en?
+                 [:p "This is " file-name " for " [:a {:href article-path} title] ". "
+                  "\"Open raw\" returns the raw file directly."]
+                 [:p "「" [:a {:href article-path} title] "」の " file-name " です。"
+                  "「そのまま開く」はファイルをそのまま返します。"])
                [:div {:class "feed-copy"}
-                [:input {:type "text" :readonly true :value (str "curl " site-url source-path) :aria-label "取得するコマンド"}]
-                [:button {:type "button" :hidden true} "コピー"]]
+                [:input {:type "text" :readonly true :value (str "curl " site-url source-path) :aria-label (if en? "Command to fetch file" "取得するコマンド")}]
+                [:button {:type "button" :hidden true} (if en? "Copy" "コピー")]]
                [:div {:class "source-copy"}
-                [:button {:type "button" :hidden true} "全文をコピー"]]
+                [:button {:type "button" :hidden true} (if en? "Copy all" "全文をコピー")]]
                [:pre {:class "source-text"} [:code text]]]])}))
 
 
@@ -894,6 +1064,13 @@
 
 (def lang-filters
   [["" "All"] ["ja" "Japanese"] ["en" "English"]])
+
+
+(defn lang-filter-group
+  []
+  [:div {:class "lang-switch lang-filter" :role "group" :aria-label "Language" :hidden true}
+   (for [[code label] lang-filters]
+     [:button {:type "button" :data-filter code :aria-pressed (str (= code ""))} label])])
 
 
 (def search-icon
@@ -945,11 +1122,10 @@
               [:label {:class "visually-hidden" :for "post-search"} "タイトルやタグで記事を検索"]
               [:div {:class "post-search-wrap" :hidden true}
                (hiccup/raw search-icon)
-               [:input {:id "post-search" :type "search" :placeholder "タイトルやタグで記事を検索"}]]))
+               [:input {:id "post-search" :type "search" :placeholder "タイトルやタグで記事を検索"}]
+               [:kbd {:class "search-kbd" :aria-hidden "true"} "/"]]))
           (when has-filter
-            [:div {:class "lang-switch lang-filter" :role "group" :aria-label "Language" :hidden true}
-             (for [[code label] lang-filters]
-               [:button {:type "button" :data-filter code :aria-pressed (str (= code ""))} label])])])
+            (lang-filter-group))])
        (when searchable?
          (list
            [:p {:class "post-result-count" :aria-live "polite" :aria-atomic "true" :hidden true}]
@@ -957,6 +1133,52 @@
             [:p "一致する記事がありません。"]
             [:button {:type "button"} "クリア"]]))
        [:ul (map :html rows)]))))
+
+
+(defn article-sort-key
+  [[path page]]
+  [(or (:updated-datetime page) (:datetime page)) path])
+
+
+(defn article-list-items
+  [articles {:keys [filter?]}]
+  (let [rows (->> (listed-posts articles)
+                  (sort-by article-sort-key)
+                  reverse
+                  (map (fn [[k v]]
+                         (let [lang (or (:lang v) "ja")
+                               translations (or (:translations v) {lang k})
+                               versions (or (:versions v) {lang v})
+                               codes (cons lang (sort (keys (dissoc translations lang))))]
+                           {:langs (set codes)
+                            :html [:li {:data-langs (str/join " " codes)}
+                                   (for [code codes
+                                         :let [{:keys [title date datetime updated updated-datetime description draft?]} (versions code)]]
+                                     [:div {:class "post-version" :data-lang code}
+                                      [:time {:datetime (or updated-datetime datetime)} (or updated date)]
+                                      [:a {:href (page-href (translations code)) :hreflang code} title]
+                                      (when draft? [:span {:class "draft-label"} (if (= code "en") "Draft" "下書き")])
+                                      (when description [:p {:class "article-description"} description])])]}))))
+        has-filter (and filter? (< 1 (count (reduce into #{} (map :langs rows)))))]
+    (list
+      (when has-filter
+        [:div {:class "post-list-bar"} (lang-filter-group)])
+      [:ul (map :html rows)])))
+
+
+(defn article-index-page
+  [articles]
+  {:title "Articles"
+   :description "Conao3 Notes で更新しながら育てていく記事の一覧。"
+   :date (some->> (listed-posts articles) (sort-by article-sort-key) last second article-date)
+   :body (hiccup/html
+           [:article
+            [:header [:h1 "Articles"]]
+            (if (seq articles)
+              [:section {:class "post-list article-list"}
+               (article-list-items articles {:filter? true})]
+              [:div {:class "content"}
+               [:p "まだ記事はありません。"]])])})
 
 
 (defn posts-by-tag
@@ -1091,11 +1313,14 @@
 
 (defn check-originals
   [pages]
-  (doseq [[path {:keys [original lang title]}] pages
+  (doseq [[path {:keys [original lang title article?]}] pages
           :when original]
     (let [target (get pages original)]
       (when-not target
         (throw (ex-info (str "Original not found: " original) {:path path :title title})))
+      (when (not= (boolean article?) (boolean (:article? target)))
+        (throw (ex-info (str "Original must be the same kind of page (blog post or article): " path " -> " original)
+                        {:path path :title title})))
       (when (= (or lang "ja") (or (:lang target) "ja"))
         (throw (ex-info (str "Original has the same language: " original) {:path path :title title})))))
   pages)
@@ -1121,36 +1346,39 @@
                      (assoc page
                             :translations translations
                             :versions (into {}
-                                            (map (fn [[code p]] [code (select-keys (get pages p) [:title :date :datetime :description])]))
+                                            (map (fn [[code p]] [code (select-keys (get pages p) [:title :date :datetime :updated :updated-datetime :description :draft?])]))
                                             translations))
                      page)))))
 
 
-(defn normalize-blog-target
+(defn normalize-internal-target
   [href]
   (when href
     (let [path (-> href
                    (str/replace #"^https?://s\.conao3\.com" "")
                    (str/replace #"[#?].*$" ""))]
-      (when-let [[_ base] (re-matches #"^(/blog/\d{4}/[a-z0-9]+)(?:/|\.html)?$" path)]
-        (str base ".html")))))
+      (or (when-let [[_ base] (re-matches #"^(/blog/\d{4}/[a-z0-9]+)(?:/|\.html)?$" path)]
+            (str base ".html"))
+          (when-let [[_ base slug] (re-matches #"^(/article/(?:en/)?([a-z0-9][a-z0-9-]*))(?:/|\.html)?$" path)]
+            (when-not (= slug "index")
+              (str base ".html")))))))
 
 
-(defn internal-blog-targets
+(defn internal-content-targets
   [html]
   (->> (re-seq #"<a\b[^>]*\bhref=(?:\"([^\"]+)\"|'([^']+)')" (or html ""))
-       (keep (fn [[_ dq sq]] (normalize-blog-target (or dq sq))))
+       (keep (fn [[_ dq sq]] (normalize-internal-target (or dq sq))))
        distinct))
 
 
 (defn link-backlinks
   [pages]
   (let [incoming (->> pages
-                      (filter (fn [[_ page]] (and (:post? page) (:markdown? page))))
+                      (filter (fn [[_ page]] (and (content-entry? page) (:markdown? page))))
                       (mapcat (fn [[src-path src]]
-                                (for [target (internal-blog-targets (:body src))
+                                (for [target (internal-content-targets (str (:canvas-map src) (:body src)))
                                       :when (and (not= target src-path)
-                                                 (:post? (get pages target)))]
+                                                 (content-entry? (get pages target)))]
                                   [target src])))
                       (group-by first)
                       (#(update-vals % (partial map second))))]
@@ -1165,9 +1393,9 @@
                                               (or (first (filter #(= (or (:lang %) "ja") target-lang) group))
                                                   (first (filter #(nil? (:original %)) group))
                                                   (first group))))
-                                       (sort-by (fn [src] [(:datetime src) (:path src)]))
+                                       (sort-by (fn [src] [(or (:datetime src) (:updated-datetime src)) (:path src)]))
                                        reverse
-                                       (mapv #(select-keys % [:path :title :date :datetime :lang :draft?])))]
+                                       (mapv #(select-keys % [:path :title :date :datetime :updated :updated-datetime :lang :draft?])))]
                        (assoc page :backlinks chosen))
                      page)))))
 
@@ -1175,10 +1403,10 @@
 (defn check-internal-links
   [drafts? pages]
   (doseq [[src-path src] pages
-          :when (and (:post? src) (:markdown? src))
-          target (internal-blog-targets (:body src))]
+          :when (and (content-entry? src) (:markdown? src))
+          target (internal-content-targets (str (:canvas-map src) (:body src)))]
     (let [dest (get pages target)]
-      (when-not (and dest (:post? dest))
+      (when-not (and dest (content-entry? dest))
         (throw (ex-info (str "Broken internal link: " src-path " -> " target)
                         {:source src-path :target target})))
       (when (and (not drafts?) (not (:draft? src)) (:draft? dest))
@@ -1221,6 +1449,36 @@
                      page)))))
 
 
+(defn link-prev-next
+  [pages]
+  (let [by-lang (->> pages
+                     (filter (fn [[_ page]] (and (:post? page) (:markdown? page))))
+                     (group-by (fn [[_ page]] (or (:lang page) "ja"))))
+        neighbors (reduce
+                    (fn [acc [_ lang-posts]]
+                      (let [ordered (vec (sort-by (fn [[k v]] [(:datetime v) k]) lang-posts))
+                            n (count ordered)]
+                        (reduce
+                          (fn [m i]
+                            (let [[path _] (nth ordered i)
+                                  prev-entry (when (pos? i)
+                                               (select-keys (second (nth ordered (dec i))) [:path :title :date :datetime :draft?]))
+                                  next-entry (when (< (inc i) n)
+                                               (select-keys (second (nth ordered (inc i))) [:path :title :date :datetime :draft?]))]
+                              (assoc m path (cond-> {}
+                                              prev-entry (assoc :prev-post prev-entry)
+                                              next-entry (assoc :next-post next-entry)))))
+                          acc
+                          (range n))))
+                    {}
+                    by-lang)]
+    (update-vals pages
+                 (fn [page]
+                   (if-let [adj (get neighbors (:path page))]
+                     (merge page adj)
+                     page)))))
+
+
 (defn site
   ([] (site {:drafts? true}))
   ([{:keys [drafts?]}]
@@ -1228,16 +1486,19 @@
         portfolio-langs (->> (keys portfolio/paths)
                              (filter #(or drafts? (not (get-in portfolio/pages [% :draft?]))))
                              set)
-        orgs (org-subtrees (slurp "contents.org"))
+        orgs (org-subtrees)
         revision (git-revision)
         contents (->> (stasis/slurp-directory "generated/contents" #"\.md$")
                       (map (fn [[k v]]
                              (let [p (parse-markdown v)
                                    path (str (subs k 0 (- (count k) 3)) ".html")
+                                   article? (article-path? path)
+                                   _ (when article? (validate-article-path path))
                                    obj {:title (:title (:metadata p))
                                         :path path
                                         :url (page-url path)
-                                        :post? (not= path "/index.html")
+                                        :post? (and (not= path "/index.html") (not article?))
+                                        :article? article?
                                         :date (some-> (:date (:metadata p)) (subs 0 10))
                                         :datetime (some-> (:date (:metadata p)) (str/replace " " "T"))
                                         :updated (some-> (:updated (:metadata p)) (subs 0 10))
@@ -1249,11 +1510,16 @@
                                         :description (:description p)
                                         :markdown? true
                                         :source (second (str/split v #"\n\n" 2))
-                                        :sources (when-let [{:keys [lines]} (get orgs path)]
+                                        :sources (when-let [{:keys [file lines]} (get orgs path)]
                                                    {:markdown-href (markdown-path path)
                                                     :org-href (org-path path)
-                                                    :github-href (source-github-url revision lines)})
-                                        :body (:html p)}]
+                                                    :github-href (source-github-url revision file lines)})
+                                        :body (:html p)}
+                                   obj (if article?
+                                         (let [{:keys [canvas-map body]} (oss-map/extract-primary-canvas-map (:html p) (:lang (:metadata p)))]
+                                           (cond-> (assoc obj :body body)
+                                             canvas-map (assoc :canvas-map canvas-map)))
+                                         (assoc obj :body (oss-map/expand-canvas-maps (:html p) (:lang (:metadata p)))))]
                                [path obj])))
                       (into {})
                       (merge (into {}
@@ -1273,6 +1539,7 @@
                       link-translations
                       link-backlinks
                       link-related-posts
+                      link-prev-next
                       (#(update-vals % (fn [page] (cond-> page (:markdown? page) (assoc :body (render-content page)))))))
         portfolio-href (fn [lang]
                          (let [lang (if (= lang "en") :en :ja)]
@@ -1283,15 +1550,25 @@
         blog-inx (hiccup/html
                    [:section {:class "post-list"}
                     [:h2 "Blogs"]
-                    (post-list-items (->> (dissoc contents "/index.html")
-                                          (remove (comp :portfolio? second)))
+                    (post-list-items (filter (comp :post? second) contents)
                                      {:searchable? true})])
         posts (->> contents
                    (filter (comp :post? second))
                    (sort-by (fn [[k v]] [(:datetime v) k]))
                    reverse)
+        articles (->> contents
+                      (filter (comp :article? second))
+                      (sort-by article-sort-key)
+                      reverse)
+        entries (concat posts articles)
+        article-inx (when (seq articles)
+                      (hiccup/html
+                        [:section {:class "post-list article-list"}
+                         [:h2 "Articles"]
+                         (article-list-items articles {:filter? false})]))
         contents (-> contents
-                     (update-in ["/index.html" :body] #(str % blog-inx))
+                     (update-in ["/index.html" :body] #(str % article-inx blog-inx))
+                     (assoc "/article/index.html" (article-index-page articles))
                      (merge (tag-pages posts))
                      (assoc "/404.html" {:title "ページが見つかりません"
                                          :not-found? true
@@ -1334,15 +1611,15 @@
                                contents)
        :markdown (-> (into {}
                            (map (fn [[path page]] [(markdown-path path) (post-markdown page (:source page))]))
-                           posts)
-                     (assoc "/index.md" (index-markdown posts)
+                           entries)
+                     (assoc "/index.md" (index-markdown posts articles)
                             "/404.md" not-found-markdown))
        :org (into {}
                   (map (fn [[path page]]
                          (if-let [{:keys [text]} (get orgs path)]
                            [(org-path path) text]
-                           (throw (ex-info (str "No contents.org subtree for " path) {:path path :title (:title page)})))))
-                  posts)
+                           (throw (ex-info (str "No Org subtree (contents.org or articles.org) for " path) {:path path :title (:title page)})))))
+                  entries)
        :previews (into {}
                        (mapcat (fn [[path page]]
                                  (for [[source-path text-fn] [[(markdown-path path) #(post-markdown page (:source page))]
@@ -1354,17 +1631,21 @@
                                                      (assoc preview
                                                             :portfolio-href (portfolio-href (:lang page))
                                                             :contributions-href (contributions-href (:lang page))))))])))
-                       posts)
+                       entries)
        :agents (merge {"/sitemap.xml" (sitemap-xml (dissoc contents "/404.html"))
                        "/robots.txt" robots-txt
-                       "/llms.txt" (llms-txt posts)}
+                       "/llms.txt" (llms-txt posts articles)
+                       "/llms-full.txt" (llms-full-txt posts articles)}
                       all-site-feeds)
        :tag-feeds (tag-feeds posts)
        :og-images (into {}
                         (keep (fn [[path page]]
                                (when-not (:not-found? page)
                                [(og-image-path path)
-                                (fn [_] (og-image (if (= path "/index.html") {:title blog-name} page)))])))
+                                (fn [_] (og-image (cond
+                                                    (= path "/index.html") {:title blog-name}
+                                                    (:article? page) (assoc page :date (article-date page))
+                                                    :else page)))])))
                         contents)
        :public (slurp-binary-directory "resources/public" #"\.[^.]+$")
        :spectrum (-> (stasis/slurp-directory "generated/spectrum" #"\.[^.]+$")

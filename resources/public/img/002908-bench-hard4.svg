@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="330" viewBox="0 0 1040 330" font-family="'Noto Sans JP', sans-serif">
+  <rect x="0" y="0" width="1040" height="330" rx="16" fill="#fff"/>
+
+  <!-- Title & Legend -->
+  <text x="40" y="42" font-size="20" font-weight="bold" fill="#1a2433">高難度4タスク × 3試行の合計時間内訳 (全アーム --focus 許可)</text>
+  <rect x="40" y="60" width="14" height="14" rx="3" fill="#5b8def"/>
+  <text x="60" y="72" font-size="13" fill="#334">LLM思考と生成時間</text>
+  <rect x="205" y="60" width="14" height="14" rx="3" fill="#136f45"/>
+  <text x="225" y="72" font-size="13" fill="#334">JVMとCLIの実行時間</text>
+
+  <!-- Grid: x=240 is 0s, scale=0.5px/s (1200s -> 600px, max x=840) -->
+  <line x1="240" y1="98" x2="240" y2="282" stroke="#d0d7de" stroke-width="1.5"/>
+  <line x1="440" y1="98" x2="440" y2="282" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="640" y1="98" x2="640" y2="282" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="840" y1="98" x2="840" y2="282" stroke="#eef1f4" stroke-width="1"/>
+
+  <text x="240" y="302" font-size="13" text-anchor="middle" fill="#556070">0 s</text>
+  <text x="440" y="302" font-size="13" text-anchor="middle" fill="#556070">400 s</text>
+  <text x="640" y="302" font-size="13" text-anchor="middle" fill="#556070">800 s</text>
+  <text x="840" y="302" font-size="13" text-anchor="middle" fill="#556070">1,200 s</text>
+
+  <!-- Row 1: clojure-mcp: LLM 1008.1s (504px) + Exec 179.3s (90px) = 1187.4s (594px), med 97.9s, $3.535 -->
+  <text x="224" y="130" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp</text>
+  <rect x="240" y="110" width="504" height="30" rx="4" fill="#5b8def"/>
+  <rect x="744" y="110" width="90" height="30" rx="4" fill="#136f45"/>
+  <text x="846" y="130" font-size="14" font-weight="bold" fill="#234">97.9 s 中央値 ($3.535)</text>
+
+  <!-- Row 2: clojure-mcp-light: LLM 745.4s (373px) + Exec 284.4s (142px) = 1029.8s (515px), med 89.5s, $3.121 -->
+  <text x="224" y="176" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp-light</text>
+  <rect x="240" y="156" width="373" height="30" rx="4" fill="#5b8def"/>
+  <rect x="613" y="156" width="142" height="30" rx="4" fill="#136f45"/>
+  <text x="767" y="176" font-size="14" font-weight="bold" fill="#234">89.5 s 中央値 ($3.121)</text>
+
+  <!-- Row 3: bare (focused): LLM 803.0s (401.5px) + Exec 200.5s (100px) = 1003.5s (502px), med 87.1s, $3.349 -->
+  <text x="224" y="222" font-size="14" font-weight="bold" text-anchor="end" fill="#234">bare (focused)</text>
+  <rect x="240" y="202" width="402" height="30" rx="4" fill="#5b8def"/>
+  <rect x="642" y="202" width="100" height="30" rx="4" fill="#136f45"/>
+  <text x="754" y="222" font-size="14" font-weight="bold" fill="#234">87.1 s 中央値 ($3.349)</text>
+
+  <!-- Row 4: cljember v0.2.0: LLM 791.1s (395.5px) + Exec 197.2s (99px) = 988.2s (494px), med 78.9s, $3.186 -->
+  <text x="224" y="268" font-size="14" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
+  <rect x="240" y="248" width="395" height="30" rx="4" fill="#5b8def"/>
+  <rect x="635" y="248" width="99" height="30" rx="4" fill="#136f45"/>
+  <text x="746" y="268" font-size="14" font-weight="bold" fill="#136f45">78.9 s 中央値 ($3.186)</text>
+</svg>

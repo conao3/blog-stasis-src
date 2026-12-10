@@ -2,8 +2,10 @@ for (const list of document.querySelectorAll(".post-list")) {
   const group = list.querySelector(".lang-filter");
   const searchWrap = list.querySelector(".post-search-wrap");
   const searchInput = list.querySelector("#post-search");
+  const searchLabel = list.querySelector('label[for="post-search"]');
   const countEl = list.querySelector(".post-result-count");
   const emptyEl = list.querySelector(".post-empty");
+  const emptyText = emptyEl ? emptyEl.querySelector("p") : null;
   const clearBtn = emptyEl ? emptyEl.querySelector("button") : null;
   if (!group && !searchWrap) continue;
 
@@ -20,6 +22,7 @@ for (const list of document.querySelectorAll(".post-list")) {
     const params = new URLSearchParams(location.search);
     const rawLang = params.get("lang");
     const filter = filters.includes(rawLang) ? rawLang : "";
+    const enMode = filter === "en";
     const query = searchInput ? (params.get("q") || "").trim() : "";
     const terms = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
 
@@ -28,8 +31,19 @@ for (const list of document.querySelectorAll(".post-list")) {
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
     }
-    if (searchInput && searchInput.value.trim() !== query) {
-      searchInput.value = query;
+    if (searchInput) {
+      const placeholder = enMode ? "Filter posts by title or tag" : "タイトルやタグで記事を検索";
+      searchInput.placeholder = placeholder;
+      if (searchLabel) searchLabel.textContent = placeholder;
+      if (searchInput.value.trim() !== query) {
+        searchInput.value = query;
+      }
+    }
+    if (emptyText) {
+      emptyText.textContent = enMode ? "No matching posts." : "一致する記事がありません。";
+    }
+    if (clearBtn) {
+      clearBtn.textContent = enMode ? "Clear" : "クリア";
     }
     if (feed && feed.dataset.feedTag) {
       const feedParams = new URLSearchParams({ tag: feed.dataset.feedTag });
@@ -49,7 +63,9 @@ for (const list of document.querySelectorAll(".post-list")) {
       }
       if (countEl) {
         if (terms.length > 0) {
-          countEl.textContent = `${visible} / ${langTotal} 件`;
+          countEl.textContent = enMode
+            ? `${visible} / ${langTotal} posts`
+            : `${visible} / ${langTotal} 件`;
           countEl.hidden = false;
         } else {
           countEl.textContent = "";
@@ -82,6 +98,32 @@ for (const list of document.querySelectorAll(".post-list")) {
   }
   if (searchInput) {
     searchInput.addEventListener("input", () => updateUrl(undefined, searchInput.value));
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (searchInput.value) {
+          searchInput.value = "";
+          updateUrl(undefined, "");
+        } else {
+          searchInput.blur();
+        }
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const active = document.activeElement;
+      if (
+        active &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT" ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    });
   }
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {

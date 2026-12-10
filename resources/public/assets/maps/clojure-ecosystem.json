@@ -1,0 +1,408 @@
+{
+ "width": 1555.6,
+ "height": 576,
+ "nodeWidth": 208,
+ "nodeHeight": 72,
+ "groups": [
+  {
+   "ja": "処理系と標準ライブラリ",
+   "en": "Runtime and standard library",
+   "x": 0,
+   "y": 0,
+   "width": 696,
+   "height": 140
+  },
+  {
+   "ja": "実行時境界と静的型検査",
+   "en": "Runtime boundary and static checking",
+   "x": 0,
+   "y": 172,
+   "width": 677.2,
+   "height": 232
+  },
+  {
+   "ja": "検証済みコアを持つライブラリ",
+   "en": "Libraries with verified cores",
+   "x": 0,
+   "y": 436,
+   "width": 310.9,
+   "height": 140
+  },
+  {
+   "ja": "共通の検証と変換の基盤",
+   "en": "Shared verification foundation",
+   "x": 936.4,
+   "y": 290,
+   "width": 619.2,
+   "height": 232
+  }
+ ],
+ "nodes": [
+  {
+   "id": "clojure-upstream",
+   "group": 0,
+   "ja": "Lean 4と差分テストで不具合を報告",
+   "en": "Bugs reported via Lean 4 and diff tests",
+   "url": "/ja/contributions/",
+   "label": {
+    "ja": "Clojure本体への報告",
+    "en": "Clojure core reports"
+   },
+   "post": {
+    "ja": "/blog/2026/8bda7e",
+    "en": "/blog/2026/e4f733"
+   },
+   "section": {
+    "ja": "clojure本体の検証と報告"
+   },
+   "x": 20,
+   "y": 48
+  },
+  {
+   "id": "lean-leanclove",
+   "group": 0,
+   "ja": "clojure.coreの46関数を定理つきでLean 4へ",
+   "en": "46 clojure.core functions in Lean 4",
+   "url": "https://github.com/conao3/lean-leanclove",
+   "section": {
+    "ja": "clojurecoreの数式化とlean-4定義"
+   },
+   "x": 244,
+   "y": 48
+  },
+  {
+   "id": "clojure-cheatsheet",
+   "group": 0,
+   "ja": "clojure.coreの入出力を数式で整理",
+   "en": "clojure.core specs in math notation",
+   "url": "/blog/2026/76293c",
+   "label": {
+    "ja": "clojure.core数式早見表",
+    "en": "clojure.core cheat sheet"
+   },
+   "post": {
+    "ja": "/blog/2026/76293c",
+    "en": "/blog/2026/315a71"
+   },
+   "section": {
+    "ja": "clojurecoreの数式化とlean-4定義"
+   },
+   "x": 468,
+   "y": 48
+  },
+  {
+   "id": "clojure-clantic",
+   "group": 1,
+   "ja": "素のマップ記法で変換と検証を1回で実行",
+   "en": "Validate and coerce Clojure maps in one call",
+   "url": "https://github.com/conao3/clojure-clantic",
+   "post": {
+    "ja": "/blog/2026/dfce8d",
+    "en": "/blog/2026/771955"
+   },
+   "section": {
+    "ja": "clantic"
+   },
+   "x": 20,
+   "y": 220
+  },
+  {
+   "id": "malli",
+   "group": 1,
+   "ja": "実行時と静的検査で共有するデータ定義",
+   "en": "Shared schema layer for runtime and types",
+   "url": "https://github.com/metosin/malli",
+   "label": {
+    "ja": "Malliスキーマ",
+    "en": "Malli schemas"
+   },
+   "section": {
+    "ja": "2-malliを軸にした実行時境界と静的型検査"
+   },
+   "x": 449.2,
+   "y": 232
+  },
+  {
+   "id": "rust-cljsound",
+   "group": 1,
+   "ja": "Lean 4証明済みコアの静的型検査とLSP",
+   "en": "Lean-proved static type checker and LSP",
+   "url": "https://github.com/conao3/rust-cljsound",
+   "post": {
+    "ja": "/blog/2026/dfce8d",
+    "en": "/blog/2026/771955"
+   },
+   "section": {
+    "ja": "cljsound"
+   },
+   "x": 20,
+   "y": 312
+  },
+  {
+   "id": "clojure-grafir",
+   "group": 2,
+   "ja": "EDN実行計画とLean 4コアのGraphQLエンジン",
+   "en": "EDN plan-IR GraphQL engine with Lean 4 core",
+   "url": "https://github.com/conao3/clojure-grafir",
+   "section": {
+    "ja": "3-検証済みコアを持つ実用ライブラリ"
+   },
+   "x": 20,
+   "y": 484
+  },
+  {
+   "id": "lean-leanfran",
+   "group": 3,
+   "ja": "Lean 4とClojureやRustをつなぐ双方向変換",
+   "en": "Bidirectional Lean 4 codegen for Clojure and Rust",
+   "url": "https://github.com/conao3/lean-leanfran",
+   "post": {
+    "ja": "/blog/2026/23d62c",
+    "en": "/blog/2026/21ebbd"
+   },
+   "section": {
+    "ja": "leanfran"
+   },
+   "x": 976.4,
+   "y": 338
+  },
+  {
+   "id": "lean-leanassay",
+   "group": 3,
+   "ja": "変異テストでLean 4定理の強度を検査",
+   "en": "Mutation testing for Lean 4 theorems",
+   "url": "https://github.com/conao3/lean-leanassay",
+   "post": {
+    "ja": "/blog/2026/51d6b7",
+    "en": "/blog/2026/e3d3ca"
+   },
+   "section": {
+    "ja": "leanassay"
+   },
+   "x": 976.4,
+   "y": 430
+  },
+  {
+   "id": "rust-lsp-touchstone",
+   "group": 3,
+   "ja": "LSPクライアントとサーバーの仕様検査",
+   "en": "Strict LSP client and server spec tester",
+   "url": "https://github.com/conao3/rust-lsp-touchstone",
+   "post": {
+    "ja": "/blog/2026/ccc5ed",
+    "en": "/blog/2026/45f8b5"
+   },
+   "section": {
+    "ja": "lsp-touchstone"
+   },
+   "x": 1327.6,
+   "y": 430
+  }
+ ],
+ "edges": [
+  {
+   "from": "clojure-clantic",
+   "to": "malli",
+   "ja": "c/->malliで変換",
+   "en": "converts via c/->malli",
+   "points": [
+    [
+     228,
+     256
+    ],
+    [
+     449.2,
+     256
+    ]
+   ],
+   "label": [
+    343.6,
+    268
+   ]
+  },
+  {
+   "from": "rust-cljsound",
+   "to": "malli",
+   "ja": "スキーマを静的に読む",
+   "en": "reads schemas statically",
+   "points": [
+    [
+     228,
+     330
+    ],
+    [
+     439.2,
+     330
+    ],
+    [
+     439.2,
+     280
+    ],
+    [
+     449.2,
+     280
+    ]
+   ],
+   "label": [
+    343.6,
+    342
+   ]
+  },
+  {
+   "from": "rust-cljsound",
+   "to": "lean-leanfran",
+   "ja": "Rustの生成に利用",
+   "en": "generates Rust with",
+   "points": [
+    [
+     228,
+     348
+    ],
+    [
+     248,
+     348
+    ],
+    [
+     248,
+     362
+    ],
+    [
+     976.4,
+     362
+    ]
+   ],
+   "label": [
+    798.8,
+    348
+   ]
+  },
+  {
+   "from": "rust-cljsound",
+   "to": "lean-leanassay",
+   "ja": "定理を検査",
+   "en": "tests theorems with",
+   "points": [
+    [
+     228,
+     366
+    ],
+    [
+     238,
+     366
+    ],
+    [
+     238,
+     373
+    ],
+    [
+     706.2,
+     373
+    ],
+    [
+     706.2,
+     445
+    ],
+    [
+     891.4,
+     445
+    ],
+    [
+     891.4,
+     454
+    ],
+    [
+     976.4,
+     454
+    ]
+   ],
+   "label": [
+    798.8,
+    459
+   ]
+  },
+  {
+   "from": "clojure-grafir",
+   "to": "lean-leanfran",
+   "ja": "Clojureの生成に利用",
+   "en": "generates Clojure with",
+   "points": [
+    [
+     228,
+     508
+    ],
+    [
+     891.4,
+     508
+    ],
+    [
+     891.4,
+     464
+    ],
+    [
+     966.4,
+     464
+    ],
+    [
+     966.4,
+     386
+    ],
+    [
+     976.4,
+     386
+    ]
+   ],
+   "label": [
+    442.7,
+    494
+   ]
+  },
+  {
+   "from": "clojure-grafir",
+   "to": "lean-leanassay",
+   "ja": "定理を検査",
+   "en": "tests theorems with",
+   "points": [
+    [
+     228,
+     532
+    ],
+    [
+     907.4,
+     532
+    ],
+    [
+     907.4,
+     478
+    ],
+    [
+     976.4,
+     478
+    ]
+   ],
+   "label": [
+    432.5,
+    546
+   ]
+  },
+  {
+   "from": "lean-leanassay",
+   "to": "rust-lsp-touchstone",
+   "ja": "定理を検査",
+   "en": "tests theorems",
+   "points": [
+    [
+     1184.4,
+     466
+    ],
+    [
+     1327.6,
+     466
+    ]
+   ],
+   "label": [
+    1256,
+    478
+   ]
+  }
+ ]
+}

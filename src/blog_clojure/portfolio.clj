@@ -1,8 +1,7 @@
 (ns blog-clojure.portfolio
   (:require
     [blog-clojure.contributions :as contributions]
-    [clojure.data.json :as json]
-    [clojure.java.io :as io]
+    [blog-clojure.oss-map :as oss-map]
     [hiccup2.core :as hiccup]))
 
 
@@ -176,44 +175,14 @@
 (defn oss-map
   [lang]
   (let [ja? (= lang :ja)
-        data (json/read-str (slurp (io/resource "public/assets/oss-map.json")) :key-fn keyword)
-        label (fn [ja en] (if ja? ja en))
-        text (fn [item] (if ja? (:ja item) (:en item)))]
-    [:section {:id "oss-map" :class "oss-map" :data-oss-map "true" :data-lang (name lang)}
-     [:h3 (label "OSS のつながり" "How my projects connect")]
-     [:p (label (str "公開している OSS のうち " (count (:nodes data)) " 件を分野ごとに並べました。")
-                (str (count (:nodes data)) " of my open-source projects, grouped by area."))]
-     [:div {:class "oss-map-frame" :hidden true :aria-label (label "OSS のつながりの図" "Project map")}
-      [:div {:class "oss-map-bar"}
-       [:div {:class "oss-map-areas" :role "group" :aria-label (label "分野へ移動" "Go to area")}
-        (for [[i group] (map-indexed vector (:groups data))]
-          [:button {:type "button" :data-area i} (text group)])]
-       [:div {:class "oss-map-zoom"}
-        [:button {:type "button" :data-action "zoom-out" :aria-label (label "縮小" "Zoom out")} "−"]
-        [:span {:class "oss-map-scale" :aria-live "polite"} "100%"]
-        [:button {:type "button" :data-action "zoom-in" :aria-label (label "拡大" "Zoom in")} "+"]
-        [:button {:type "button" :data-action "fit"} (label "全体" "Fit")]
-        [:button {:type "button" :data-action "expand" :aria-pressed "false"} (label "全画面" "Full view")]]]
-      [:div {:class "oss-map-body"}
-       [:div {:class "oss-map-viewport" :tabindex 0
-              :aria-label (label "OSS のつながりの図" "Project map")}
-        [:div {:class "oss-map-world"}]]
-       [:aside {:class "oss-map-detail" :hidden true :aria-live "polite"}]]]
-     [:details {:class "oss-map-list"}
-      [:summary (label "一覧で見る" "View as a list")]
-      (for [[i group] (map-indexed vector (:groups data))]
-        (list
-          [:h4 (text group)]
-          [:ul
-           (for [node (:nodes data)
-                 :when (= i (:group node))]
-             [:li [:a {:href (:url node)} (:id node)] (label "：" ": ") (text node)
-              (when-let [edges (seq (filter #(= (:id node) (:from %)) (:edges data)))]
-                [:ul
-                 (for [edge edges]
-                   [:li "→ " [:a {:href (str "https://github.com/conao3/" (:to edge))} (:to edge)]
-                    (label (str "（" (:ja edge) "）") (str " (" (:en edge) ")"))])])])]))]
-     [:script {:type "application/json" :class "oss-map-data"} (hiccup/raw (json/write-str data :escape-unicode false))]]))
+        data (oss-map/load-map "public/assets/oss-map.json")
+        label (fn [ja en] (if ja? ja en))]
+    (oss-map/render-map data {:id "oss-map"
+                              :lang lang
+                              :show-header? true
+                              :heading (label "OSS のつながり" "How my projects connect")
+                              :intro (label (str "公開している OSS のうち " (count (:nodes data)) " 件を分野ごとに並べました。")
+                                            (str (count (:nodes data)) " of my open-source projects, grouped by area."))})))
 
 
 (defn body

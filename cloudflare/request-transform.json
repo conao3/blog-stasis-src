@@ -13,8 +13,8 @@
       }
     },
     {
-      "description": "markdown for posts",
-      "expression": "(http.host eq \"s.conao3.com\" and starts_with(http.request.uri.path, \"/blog/\") and http.request.uri.path.extension eq \"\" and not ends_with(http.request.uri.path, \"/\") and any(http.request.headers[\"accept\"][*] contains \"text/markdown\"))",
+      "description": "markdown for posts and articles",
+      "expression": "(http.host eq \"s.conao3.com\" and (starts_with(http.request.uri.path, \"/blog/\") or starts_with(http.request.uri.path, \"/article/\")) and http.request.uri.path.extension eq \"\" and not ends_with(http.request.uri.path, \"/\") and any(http.request.headers[\"accept\"][*] contains \"text/markdown\"))",
       "action": "rewrite",
       "action_parameters": {
         "uri": {

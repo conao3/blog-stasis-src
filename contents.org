@@ -2,229 +2,7 @@
 
 * org
 #+begin_src elisp
-(org-export-define-derived-backend 'stasis-md 'md
-  :options-alist '((:draft "DRAFT" nil nil t) (:lang "LANG" nil nil t) (:original "ORIGINAL" nil nil t) (:tags "TAGS" nil nil split) (:updated "UPDATED" nil nil t))
-  :translate-alist
-  '((template . stasis-md-template)
-    (link . stasis-md-link)
-    (latex-fragment . stasis-md-latex)
-    (latex-environment . stasis-md-latex)
-    (footnote-reference . stasis-md-footnote-reference)
-    (src-block . stasis-md-src-block)
-    (line-break . stasis-md-line-break)
-    (paragraph . stasis-md-paragraph)))
-
-(defconst stasis-md-paragraph-break "\nSTASIS-MD-PARAGRAPH-BREAK\n")
-
-(defun stasis-md-line-break (_line-break _contents _info)
-  stasis-md-paragraph-break)
-
-(defun stasis-md-paragraph (paragraph contents info)
-  (string-replace stasis-md-paragraph-break "\n\n" (org-md-paragraph paragraph contents info)))
-
-(defun stasis-md-template (contents info)
-  (concat
-   (format "Title: %s\n" (car (plist-get info :title)))
-   (format "Date: %s\n" (car (plist-get info :date)))
-   (if (plist-get info :updated) (format "Updated: %s\n" (plist-get info :updated)) "")
-   (if (plist-get info :draft) "Draft: true\n" "")
-   (if (plist-get info :lang) (format "Lang: %s\n" (plist-get info :lang)) "")
-   (if (plist-get info :original) (format "Original: %s\n" (plist-get info :original)) "")
-   (if (plist-get info :tags) (format "Tags: %s\n" (string-join (plist-get info :tags) " ")) "")
-   "\n\n"
-   contents))
-
-(defun stasis-md-latex (element _contents _info)
-  (let* ((value (string-trim (org-element-property :value element)))
-         (environment (eq (org-element-type element) 'latex-environment))
-         (display (or environment (string-prefix-p "$$" value) (string-prefix-p "\\[" value)))
-         (tex (cond
-               (environment value)
-               ((string-prefix-p "$$" value) (substring value 2 -2))
-               ((string-prefix-p "$" value) (substring value 1 -1))
-               ((string-match-p "\\`\\\\[([]" value) (substring value 2 -2))))
-         (data (and tex (base64-encode-string (encode-coding-string tex 'utf-8) t))))
-    (cond
-     ((not tex) value)
-     (environment (format "<div class=\"math display\" data-tex=\"%s\"></div>\n" data))
-     (t (format "<span class=\"math%s\" data-tex=\"%s\"></span>" (if display " display" "") data)))))
-
-(defun stasis-md-src-block (src-block _contents info)
-  (let ((language (or (org-element-property :language src-block) ""))
-        (code (org-export-format-code-default src-block info))
-        (longest 2)
-        (start 0))
-    (while (string-match "`+" code start)
-      (setq longest (max longest (length (match-string 0 code)))
-            start (match-end 0)))
-    (let ((fence (make-string (1+ longest) ?`)))
-      (format "%s%s\n%s%s" fence language code fence))))
-
-(defun stasis-md-footnote-reference (reference contents info)
-  (let* ((definition (org-export-get-footnote-definition reference info))
-         (body (string-trim (org-export-data definition info)))
-         (body (replace-regexp-in-string "\n\\(?:[ \t]*\n\\)+" "<br>" body))
-         (body (replace-regexp-in-string "[ \t]*\n[ \t]*" " " body))
-         (html (org-html-footnote-reference reference contents info)))
-    (string-match "<a id=\"\\([^\"]+\\)\" class=\"footref\" href=\"[^\"]*\" role=\"doc-backlink\">\\([^<]*\\)</a>" html)
-    (let ((id (match-string 1 html))
-          (number (match-string 2 html)))
-      (format "<span class=\"footnote\">%s<span class=\"footnote-body\" id=\"%s-body\" popover>%s</span></span>"
-              (replace-match (format "<button type=\"button\" id=\"%s\" class=\"footref\" popovertarget=\"%s-body\">%s</button>" id id number) t t html)
-              id body))))
-
-(org-link-set-parameters "github")
-
-(defconst stasis-md-github-mark
-  "<svg class=\"github-card-mark\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656\"/></svg>")
-
-(defconst stasis-md-github-star-icon
-  "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z\"/></svg>")
-
-(defconst stasis-md-github-language-colors
-  '(("Clojure" . "#db5855")
-    ("Emacs Lisp" . "#c065db")
-    ("Rust" . "#dea584")
-    ("Shell" . "#89e051")
-    ("TypeScript" . "#3178c6")))
-
-(defun stasis-md-github-card (path desc)
-  (let* ((parts (split-string path "::"))
-         (repo (car parts))
-         (language (cadr parts))
-         (color (cdr (assoc language stasis-md-github-language-colors)))
-         (owner (car (split-string repo "/")))
-         (name (cadr (split-string repo "/"))))
-    (concat
-     (format "<div class=\"github-card\" data-repo=\"%s\"><a href=\"https://github.com/%s\">" repo repo)
-     (format "<span class=\"github-card-name\">%s<span>%s/<strong>%s</strong></span></span>" stasis-md-github-mark owner name)
-     (if desc
-         (format "<span class=\"github-card-description\">%s</span>" (org-html-encode-plain-text (string-trim desc)))
-       "")
-     "<span class=\"github-card-footer\">"
-     (if language
-         (format "<span class=\"github-card-language\"><span class=\"github-card-language-color\"%s></span>%s</span>"
-                 (if color (format " style=\"background-color: %s\"" color) "")
-                 language)
-       "<span></span>")
-     (format "<span class=\"github-card-star\">%s<span>Star</span><span class=\"github-card-star-count\" hidden></span></span>" stasis-md-github-star-icon)
-     "</span></a></div>")))
-
-(org-link-set-parameters "tweet")
-
-(defconst stasis-md-x-logo
-  "<svg class=\"tweet-card-logo\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z\"/></svg>")
-
-(defun stasis-md-tweet-time (id)
-  (let ((ms (+ (ash (string-to-number id) -22) 1288834974657)))
-    (seconds-to-time (/ ms 1000))))
-
-(defun stasis-md-tweet-card (path desc)
-  (let* ((parts (split-string path "::"))
-         (status (car parts))
-         (zone (or (cadr parts) "Asia/Tokyo"))
-         (user (car (split-string status "/")))
-         (id (cadr (split-string status "/")))
-         (name (or (caddr parts) (if (string= user "conao_3") "conao3" user)))
-         (avatar (if (string= user "conao_3")
-                     "/assets/icon.jpg"
-                   (let ((file (format "/img/tweet-avatar-%s.jpg" user)))
-                     (and (file-exists-p (concat "resources/public" file)) file))))
-         (time (stasis-md-tweet-time id))
-         (images (seq-filter
-                  (lambda (file) (file-exists-p (concat "resources/public" file)))
-                  (mapcar (lambda (n) (format "/img/tweet-%s-%d.jpg" id n)) '(1 2 3 4)))))
-    (concat
-     (format "<div class=\"tweet-card\"><a href=\"https://x.com/%s/status/%s\">" user id)
-     "<span class=\"tweet-card-header\">"
-     (if avatar (format "<img class=\"tweet-card-avatar\" src=\"%s\" alt=\"\">" avatar) "")
-     (format "<span class=\"tweet-card-author\"><strong>%s</strong><span>@%s</span></span>"
-             (org-html-encode-plain-text name) user)
-     stasis-md-x-logo
-     "</span>"
-     (if desc
-         (mapconcat (lambda (line) (format "<span class=\"tweet-card-text\">%s</span>" (org-html-encode-plain-text line)))
-                    (split-string (string-trim desc) "\n" t "[ \t]+")
-                    "")
-       "")
-     (if images
-         (concat (format "<span class=\"tweet-card-media\" data-count=\"%d\">" (length images))
-                 (mapconcat (lambda (src) (format "<img src=\"%s\" alt=\"ポストの画像\" loading=\"lazy\">" src)) images "")
-                 "</span>")
-       "")
-     (format "<time class=\"tweet-card-time\" datetime=\"%s\">%s</time>"
-             (format-time-string "%FT%T%z" time zone)
-             (format-time-string "%Y-%m-%d %H:%M" time zone))
-     "</a></div>")))
-
-(org-link-set-parameters "youtube")
-
-(defconst stasis-md-play-icon
-  "<svg class=\"youtube-card-play\" viewBox=\"0 0 68 48\" aria-hidden=\"true\"><path class=\"youtube-card-play-bg\" d=\"M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z\"/><path fill=\"#fff\" d=\"M45 24 27 14v20z\"/></svg>")
-
-(defun stasis-md-youtube-card (id desc)
-  (concat
-   (format "<div class=\"youtube-card\" data-id=\"%s\"><a href=\"https://www.youtube.com/watch?v=%s\">" id id)
-   "<span class=\"youtube-card-thumb\">"
-   (format "<img src=\"/img/youtube-%s.jpg\" alt=\"動画のサムネイル\" loading=\"lazy\">" id)
-   stasis-md-play-icon
-   "</span>"
-   (if desc
-       (format "<span class=\"youtube-card-title\">%s</span>" (org-html-encode-plain-text (string-trim desc)))
-     "")
-   "</a></div>"))
-
-(defun stasis-md-link (link desc info)
-  (let ((type (org-element-property :type link)))
-    (cond
-     ((string= type "github")
-      (stasis-md-github-card (org-element-property :path link) desc))
-     ((string= type "tweet")
-      (stasis-md-tweet-card (org-element-property :path link) desc))
-     ((string= type "youtube")
-      (stasis-md-youtube-card (org-element-property :path link) desc))
-     ((and (string= type "file")
-           (string-prefix-p "/" (org-element-property :path link)))
-      (let ((path (org-element-property :path link)))
-        (format "[%s](%s)" (or desc path) path)))
-     ((string= type "file")
-      (let* ((path (org-element-property :path link))
-             (new-path (file-relative-name (expand-file-name path)
-                                           (file-name-directory (expand-file-name (plist-get info :output-file)))))
-             (new-link (org-element-copy link)))
-        (org-element-put-property new-link :path new-path)
-        (org-md-link new-link desc info)))
-     (t (org-md-link link desc info)))))
-
-(defun my/stasis-export ()
-  "Export each top-level heading of the current Org file to its own file."
-  (interactive)
-  (save-excursion
-    (goto-char (point-min))
-    (while (re-search-forward "^\\* " nil t)
-      (org-narrow-to-subtree)
-      (unless (org-in-commented-heading-p)
-        (let* ((file (org-export-output-file-name ".md" 'subtree))
-               (dir (and file (file-name-directory file))))
-          (when file
-            (message "Exporting %s..." file)
-            (when (and dir (not (file-directory-p dir)))
-              (make-directory dir 'parents))
-            (org-export-to-file 'stasis-md file nil 'subtree))))
-      (widen))))
-
-(defun my/stasis-new (title)
-  "Create a new blog post heading with properties."
-  (interactive "sTitle: ")
-  (let* ((random-id (mapconcat (lambda (_) (format "%x" (random 16))) (make-list 6 nil) ""))
-         (date (format-time-string "%Y-%m-%d %H:%M"))
-         (year (format-time-string "%Y"))
-         (file-name (format "generated/contents/blog/%s/%s" year random-id)))
-    (goto-char (point-max))
-    (when (re-search-backward "^\\* COMMENT Local variables" nil t)
-      (beginning-of-line))
-    (insert (format "* %s\n:properties:\n:export_file_name: %s\n:export_date: %s\n:export_updated: %s\n:end:\n\n"
-                    title file-name date date))))
+(load (expand-file-name "scripts/stasis-export.el" default-directory) nil t)
 #+end_src
 
 #+RESULTS:
@@ -40362,13 +40140,14 @@ If you are preparing a static site for AI agents, start with what Static Assets 
 :export_tags: clojure graphql lean formal-verification postgresql release clojure-grafir lean-leanfran lean-leanassay
 :end:
 ClojureでGraphQLを書くときはLaciniaを使うことが多いと思います。
-ただLaciniaのようにリゾルバ関数を順番に呼ぶ仕組みでは、あるクエリがどのSQLを発行してどこで権限チェックが抜けるかを動かす前に確かめにくいのが難点です。
+ただLaciniaはリゾルバ関数を順に呼ぶ仕組みなので、発行するSQLや権限チェックの抜けを動かす前に見つけにくいのが難点です。
 
-最近はAIエージェントが動的にクエリを組み立てて投げる場面も増えていて、GraphQLで一番怖いのは処理の遅さよりも権限漏れやデータの取りすぎです。
-TypeScriptのGrafastは実行前にデータ取得の計画を作る仕組みを切り拓きましたが、計画がオブジェクトの集まりなのでテキストへ書き出してPRの差分で読む使い方は想定されていません。
+最近はAIエージェントが動的にクエリを組み立てて投げる場面も増えており、GraphQLで一番怖いのは処理の遅さより権限漏れやデータの取りすぎです。
+TypeScriptのGrafastは実行前にデータ取得の計画を作る仕組みを取り入れましたが、計画がオブジェクトの集まりなのでテキストへ書き出してPRの差分で読む使い方は想定されていません。
 
 そこでJVM Clojure向けのGrafirを作りました。
-このGraphQLエンジンはクエリを実行する前に、発行するSQLや権限の条件まで含めた実行計画をEDNのデータとして取り出せるので、DBを動かさずに単体テストやPRの差分で確かめられます。
+このGraphQLエンジンは実行前にSQLや権限条件を含む実行計画をEDNとして取り出せます。
+DBを動かさずに単体テストやPRの差分で検査できます。
 
 権限チェックや結果の組み立てといった間違いやすい処理はLean 4で書いて性質を証明し、私が作った [[/blog/2026/23d62c][leanfran]] でClojureへ変換して [[/blog/2026/51d6b7][leanassay]] で変異テストを通しています。
 RingやReititのハンドラとして使えるほか、PostgreSQL向けのバッチSQL生成も用意しました。
@@ -40379,10 +40158,10 @@ RingやReititのハンドラとして使えるほか、PostgreSQL向けのバッ
 
 ** 実行計画をEDNで確かめる
 
-従来のGraphQLライブラリではN+1クエリや不要なJOINが増えていないか、権限の条件が抜けていないかを調べるにはテスト用のDBやサーバーを立ち上げてログを見る必要がありました。
+従来のGraphQLライブラリでは動かす前にSQLや権限の抜けを調べられませんでした。
+N+1クエリや不要なJOINが増えていないか、権限の条件が抜けていないかを知るにはテスト用のDBやサーバーを立ち上げてログを見る必要がありました。
 
-Grafirではクエリをいきなり実行しません。
-まず =grafir/explain= に渡して実行計画のEDNデータを作ります。
+Grafirではクエリをいきなり実行せず、まず =grafir/explain= に渡して実行計画のEDNを作ります。
 
 #+begin_src clojure
 (grafir/explain compiled-schema
@@ -40411,7 +40190,7 @@ Grafirではクエリをいきなり実行しません。
    :step/field      :aiSummary}]}
 #+end_src
 
-返ってくるのはただのEDNマップなので、DBもHTTPサーバーも立ち上げずに1ミリ秒ほどの単体テストでSQLの本数やコスト上限や権限条件を確かめられます。
+返ってくるのはただのEDNマップなので、DBもHTTPサーバーも立ち上げずに1ミリ秒ほどの単体テストでSQLの本数やコスト上限、権限条件を確認できます。
 
 #+begin_src clojure
 (deftest get-user-plan-test
@@ -40425,18 +40204,18 @@ Grafirではクエリをいきなり実行しません。
     (is (seq (:predicates (:plan/auth p))))))
 #+end_src
 
-事前登録したクエリごとにこの実行計画をファイルへ残しておけば、コードを変えたときにSQLや権限条件がどう変わったかをPRの差分で読めます。
-権限ルールがあるフィールドにチェックが付かない計画や、権限が未設定のMutationはコンパイル時にエラーで止めます。
+事前登録したクエリごとにこの実行計画をファイルへ残しておけば、コードを変えたときのSQLや権限条件の変化をPRの差分で読めます。
+コンパイル時の検査も入れており、権限ルールのあるフィールドにチェックが付かない計画や権限が未設定のMutationはエラーで止めます。
 
 ** スキーマの書き方とRingへの組み込み
 
-Grafirの内部では独自のEDN形式でスキーマを持ち、MalliとGraphQL SDLのいずれからでもその内部形式へ変換して読み込みます。
-どの書き方から始めても実行計画の仕組みは共通です。
+スキーマはMalliとGraphQL SDLのどちらでも書けます。
+内部では共通のEDN形式へ変換して扱うため、どちらから始めても実行計画の仕組みは同じです。
 
 *** Malliの型を使い回しつつ、公開する項目だけを選ぶ
 
-アプリ内のMalliの型定義を丸ごとGraphQLへ公開すると、パスワードハッシュのような内部用の項目を足したときに意図せずAPIへ出てしまう恐れがあります。
-そこで =grafir.schema.malli= では =:malli/ref= で元のMalli定義を参照しながら、APIへ出す項目だけは =:expose= で明示して並べる形にしました。
+アプリ内のMalli定義をそのままGraphQLへ公開すると、パスワードハッシュのような内部用の項目を足したときに意図せずAPIへ出てしまう恐れがあります。
+そこで =grafir.schema.malli= では =:malli/ref= で元のMalli定義を参照しながら、APIへ出す項目だけ =:expose= で明示して並べる形にしました。
 
 #+begin_src clojure
 (def domain-registry
@@ -40468,17 +40247,15 @@ Grafirの内部では独自のEDN形式でスキーマを持ち、MalliとGraphQ
                   :batch-resolve #'fetch-ai-summaries}}}}})
 #+end_src
 
-Malliの型とGraphQLの型の対応は固定しています。
+MalliとGraphQLの型の対応は固定しています。
 =[:maybe T]= はnullを許す型、それ以外は必須の型になり、 =:gql/int32= や =:gql/id= は対応するGraphQLのスカラー型へ変換します。
 
-=:map-of= や名前規則に合わないenumなどGraphQLの型へ対応づけられない定義は、黙ってJSON型にせずコンパイルエラーにします。
+=:map-of= や名前規則に合わないenumなどGraphQLの型へ対応づけられない定義は、自動でJSON型へ落とさずコンパイルエラーにします。
 変換したスキーマは標準のGraphQL SDLへ書き出してクライアント側のコード生成にも渡せます。
 
 *** RingとReititへの組み込み
 
-Pedestalは不要です。
-RingやReititのハンドラとして組み込めます。
-
+Pedestalは不要で、RingやReititのハンドラとして組み込めます。
 静的コスト上限や深さ上限をハンドラへ渡しておけば、予算を超えるクエリはリゾルバを呼ぶ前に止められます。
 
 #+begin_src clojure
@@ -40494,24 +40271,24 @@ RingやReititのハンドラとして組み込めます。
 Grafirはエンジン全体を証明するわけではありません。
 バグが出ると情報漏洩や停止不能につながる判定処理だけを切り出してLean 4で書いています。
 
-JVM Clojure専用に絞ったおかげで、 [[/blog/2026/23d62c][leanfran]] を使ってLean 4からClojureコードを生成する仕組みを制約なく使えます。
+JVM Clojure専用に絞ったおかげで、 [[/blog/2026/23d62c][leanfran]] を使ってLean 4からClojureコードを生成する仕組みも制約なく使えます。
 
 *** ClojureのEDNとLeanの配列をつなぐ
 
-Clojure側ではふだんどおり名前空間付きキーワードのEDNを扱い、Leanから生成した関数を呼ぶ直前で型やフィールドを配列と番号へ並べ替えて渡します。
+Clojure側では名前空間付きキーワードを使ったEDNを扱います。
+Leanから生成した関数を呼ぶ直前で型やフィールドを配列と番号へ並べ替えて渡します。
 
 生成した =grafir/generated/= 配下のファイルはjarやクラスパスへ同梱します。
-本番のJVMで動かすときにLeanコンパイラは必要ありません。
+本番のJVMで動かすときにLeanコンパイラは不要です。
 
-変異テストに使う [[/blog/2026/51d6b7][leanassay]] は入れ子の木構造に対して値どうしの比較関数を自動で生成できません。
-そのため木構造を入れ子の型にせず配列と番号で並べています。
+木構造は入れ子の型にせず配列と番号で並べています。
+変異テストに使う [[/blog/2026/51d6b7][leanassay]] では入れ子の木構造に比較関数を自動生成できないためです。
 
-配列と番号の形にしておくと比較関数が自動で揃います。
-循環参照の検出や処理が必ず終わる証明も素直に書けます。
+この形にしておくと比較関数が自動で揃い、循環参照の検出や処理が必ず終わる証明も素直に書けます。
 
 *** 証明した性質と変異テストの実績
 
-権限のない値を隠しつつ応答JSONを組み立てる結果整形と、循環参照の検出、コスト上限の計算をLean 4で実装して証明しました。
+循環参照の検出、コスト上限の計算、そして権限のない値を隠して応答JSONを組み立てる結果整形の3つをLean 4で実装して証明しました。
 
 | 対象の処理 | Lean 4で証明する性質 |
 |---|---|
@@ -40521,51 +40298,57 @@ Clojure側ではふだんどおり名前空間付きキーワードのEDNを扱�
 | コスト上限の計算 | 各リストの件数がスキーマの上限以下なら、実際に処理するノード数が事前の =:plan/cost-bound= を超えない |
 
 定理の証明が通っても中身が緩すぎる定理では壊れた実装を止められません。
-そこで =lean/= とは別に監査用のパッケージ =audit/= を置き、Clojureから呼ぶ関数ごとに =leanassay= の =#assay= で変異テストを回しています。
+そこで =lean/= とは別に検証用のパッケージ =audit/= を置き、Clojureから呼ぶ関数ごとに =leanassay= の =#assay= で変異テストを回しています。
 
 =#assay= は関数を少しずつ壊した実装を自動で作り、すべての定理を通ったまま結果が変わるものを穴として見つけます。
-=make audit= では3モジュール合計94個の変異体 (Cycle 15個、Cost 19個、Shaper 60個) に対して穴0件、未検証0件を通過し、同じ性質を =test.check= のプロパティテストでも回しています。
+
+=make audit= では3モジュール合計94個の変異体に対し、Cycle 15個とCost 19個とShaper 60個のすべてで穴0件と未検証0件を通過しました。
+同じ性質を =test.check= のプロパティテストでも検証しています。
 
 *** Lean 4で証明する範囲とテストで確かめる範囲
 
-Lean 4で証明する範囲は配列へ並べ替えたあとの判定と結果整形のロジックまでです。
-EDNから配列への変換やSQLの組み立てに加え、PostgreSQL上での実際の挙動と =leanfran= のコード生成器そのものは証明の対象外です。
+Lean 4で証明する範囲は判定と結果整形の処理までです。
+配列へ並べ替える前のEDN変換やSQLの組み立てに加え、PostgreSQL上での実際の挙動と =leanfran= のコード生成器そのものは証明の対象外です。
 
-これらの部分は公式の =graphql-js= (=graphql@17.1.0=、GraphQL 2026年9月版) との52件の差分テストと、通常のバッチ実行および実PostgreSQL 18.7での20テスト (220アサーション) で確かめました。
+証明の対象外とした部分はテストで検証しました。
+GraphQL 2026年9月版の公式 =graphql-js= である =graphql@17.1.0= との52件の差分テストに加え、通常のバッチ実行と実PostgreSQL 18.7での20テスト計220アサーションを通しています。
 
 ** 壊れにくいPostgreSQLアダプタ
 
 GraphQLクエリを丸ごと1本の巨大なSQLへ変える方式は速い反面、権限チェックや部分エラーやUnion型が重なるとSQL生成が急激に複雑になります。
-そこでPostgreSQL向けの機能は別パッケージの =io.github.conao3/grafir-pg= へ切り離しました。
-
-単純さを保つためにルールを3つ決めています。
+そこでPostgreSQL向けの機能は別パッケージの =io.github.conao3/grafir-pg= へ切り離し、単純さを保つルールを3つ決めました。
 
 *** 階層ごとのバッチSQLを基本にする
 
-基本の実行方式は親の階層で集めたIDを使い、 =LATERAL= で親ごとの件数上限を保ちながら子の階層をまとめて引く形に統一しました。
-Superlifterを設定しなくてもクエリ回数は行数に依存せず、リレーションの選択ステップ数に収まります。
+基本は階層ごとのバッチSQLに統一しました。
+親の階層で集めたIDを使い =LATERAL= で親ごとの件数上限を保ちながら子のデータをまとめて取得します。
+
+このためSuperlifterを設定しなくてもクエリ回数は行数に依存せず、リレーションの選択ステップ数に収まります。
 
 同じテーブルの列はそのまま1本のSQLにまとまるため、複雑な単一SQL最適化は持ちません。
-複数階層の読み取りを揃える一貫読み取りスナップショット (=REPEATABLE READ=) や、Clojure側のMutationトランザクション接続を引き継ぐ仕組みも備えています。
-DBのテーブルからGraphQLスキーマや検索条件を自動生成する機能は作りません。
+DBのテーブルからGraphQLスキーマや検索条件を自動生成する機能も作りません。
+
+トランザクション周りでは =REPEATABLE READ= で複数階層の読み取り時点を揃えるスナップショットと、Clojure側のMutationトランザクション接続を引き継ぐ仕組みを備えています。
 
 *** SQLの結果も必ず結果整形を通す
 
-PostgreSQLが返したJSON文字列を加工せずクライアントへ返す経路は作りません。
+PostgreSQLが返したJSON文字列を直接返す経路は作りません。
 すべての出力をLean 4で証明した結果整形に通すことで、権限のない値が漏れる経路をなくし、PostgreSQLとClojureで数値や日時の書式が食い違う問題も防ぎます。
 
 *** 権限チェックは安全な範囲から始める
 
-SQLでは行を絞る =WHERE= 条件と、エラーを出さずに権限がない列を静かにnullへ隠す =:mask= (=CASE WHEN=) に対応しました。
-必須フィールドへの =:mask= 指定やマスク対象の列を使った絞り込みと並び替えは計画の段階でエラーにし、並び順から元の値を推測される問題を防ぎます。
+SQLでは行を絞る =WHERE= 条件と、エラーを出さずに =CASE WHEN= で権限のない列をnullへ置き換える =:mask= に対応しました。
+
+必須フィールドへの =:mask= 指定は計画の段階でエラーにします。
+マスク対象の列を使った絞り込みと並び替えも計画時に弾くことで、並び順から元の値を推測される問題を防ぎます。
 
 SQLの結果に権限エラーの目印を混ぜる方式は元のデータとぶつかる恐れがあります。
-そのためエラーを返す拒否 (=:error=) は結果整形側で扱い、SQL側の列エラー伝播は別の真偽列で返す拡張として分けています。
+そのためエラーを返す =:error= の拒否は結果整形側で扱い、SQL側で列ごとのエラーを伝える機能は別の真偽列で返す拡張として分けています。
 
 ** パッケージ構成と入れない機能
 
-リポジトリは [[https://github.com/conao3/clojure-grafir][conao3/clojure-grafir]] 1つにまとめ、Clojarsへ2つのパッケージ (=0.1.1=) を公開しました。
-単独でも保守できる大きさに収めています。
+リポジトリは [[https://github.com/conao3/clojure-grafir][conao3/clojure-grafir]] 1つにまとめ、単独でも保守できる大きさに収めています。
+Clojarsへはバージョン =0.1.1= として2つのパッケージを公開しました。
 
 | Clojarsパッケージ | 含まれる機能 |
 |---|---|
@@ -40577,7 +40360,7 @@ SQLの結果に権限エラーの目印を混ぜる方式は元のデータと�
         io.github.conao3/grafir-pg {:mvn/version "0.1.1"}}}
 #+end_src
 
-次の機能はスコープ外としています。
+次の機能は入れていません。
 
 - 仕様がまだStage 2 RFCの =@defer= と =@stream= 、およびSubscriptions
 - Apollo Federation v2やComposite Schemasの分散グラフ機能
@@ -40587,11 +40370,11 @@ SQLの結果に権限エラーの目印を混ぜる方式は元のデータと�
 将来JavaScriptやエッジ環境が必要になった場合も、同じLean 4の判定コードを =leanfran= のTypeScript向け機能で出力できます。
 
 GraphQLの強みは欲しいデータを宣言的に書けることです。
-ただ現場では実行前にSQLと権限の安全性を確かめられる点が一番助かります。
+ただ現場では実行前にSQLと権限の安全性を確認できる点が一番助かります。
 
-実行計画をEDNデータとして読めて、コアの判定をLean 4と =leanassay= で確かめたGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
+実行計画をEDNとして読めてコアの判定をLean 4と =leanassay= で検証したGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
 
-まずは =grafir/explain= で手元のクエリの実行計画を確かめてみてください。
+まずは =grafir/explain= で手元のクエリの実行計画を試してみてください。
 フィードバックやIssueをお待ちしています。
 
 * MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った
@@ -41205,6 +40988,528 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
+
+* ClojureのAIエージェント検証を2.7倍速くする常駐nREPL CLIのcljemberを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/002908
+:export_date: 2026-12-09 20:08
+:export_updated: 2026-12-09 20:08
+:export_tags: clojure nrepl ai-agent claude-code rust lean cli testing formal-verification release rust-cljember lean-leanfran lean-leanassay
+:export_draft: t
+:end:
+
+Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、検証のたびにJVMの初回起動と全テストの再実行が走って待ち時間が膨らみます。
+この待ち時間を減らすため、設定不要で常駐nREPLを管理して変更した名前空間と影響テストだけを依存順に実行するRust製CLIの [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
+
+実在するClojureリポジトリの [[https://github.com/metosin/malli][metosin/malli]] で単発の検証時間を測ると、全テストのコールドスタートが29.7秒かかるところ、常駐nREPL上では575 msで終わります。
+
+さらにClaude CodeのSonnetモデルで合計96試行のベンチマークを実行したところ、標準テスト運用48試行で完了時間の中央値が63.2秒から23.4秒へ2.7倍速くなりました。
+=--focus= を全アームに許可した高難度48試行でも素のエージェントを時間とAPIコストの両方で唯一上回りました。
+
+cljemberはApache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.2.1][GitHub Releasesのv0.2.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
+実行には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドで実行します。
+
+[[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
+
+[[./resources/public/img/002908-warm-nrepl-flow.svg]]
+
+** AIエージェントでClojureを書くと何が遅いのか
+
+CLI型のAIエージェントは編集のたびにシェルからテストコマンドを実行します。
+Clojureの =deps.edn= プロジェクトではこのたびに新しいJVMプロセスが立ち上がるため、大規模なリポジトリほど待ち時間が積み上がります。
+
+実際に [[https://github.com/metosin/malli][metosin/malli]] で1ファイルを編集して検証すると、全テストの =kaocha.runner= は29.7秒かかり、対象の名前空間1つだけに絞ってもコールドスタートで8.1秒かかります。
+一方で最新のモデルではAIエージェントの括弧閉じ忘れがほとんど起きず、標準タスク48試行全体で括弧エラーは1回だけでした。
+
+既存のREPL連携ツールとしてBruce Haumanさんの [[https://github.com/bhauman/clojure-mcp][clojure-mcp]] と [[https://github.com/bhauman/clojure-mcp-light][clojure-mcp-light]] があり、VS Code向けの [[https://github.com/BetterThanTomorrow/calva-backseat-driver][calva-backseat-driver]] もあります。
+
+ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるためツールスキーマ分のトークン消費とやり取りのターン数が増えます。
+=clojure-mcp-light= は事前にnREPLを手動起動してポート番号を渡す前提になっています。
+
+実際にnREPLを事前起動しない状態で全36試行を計測したところ、Claude Codeは起動コマンドの例をプロンプトに書いていても33試行で =clj-nrepl-eval= を使わず、コールドスタートの =clojure= へフォールバックしました。
+エージェントが迷わず使うには、nREPLの起動から変更ファイルの検出と影響テスト実行までを1コマンドで完結させる必要がありました。
+
+** 1コマンドで常駐nREPLと影響テストを回すcljember
+
+cljemberは単一のネイティブバイナリなのでRustやLean 4の環境がなくてもすぐ使えます。
+Linux x86-64では次で導入できます。
+
+#+begin_src sh
+curl -fsSL \
+  https://github.com/conao3/rust-cljember/releases/latest/download/cljember-x86_64-unknown-linux-gnu.tar.gz \
+  | tar -xz -C ~/.local/bin
+#+end_src
+
+導入したら、任意の =deps.edn= リポジトリで次の1コマンドを実行するだけです。
+
+#+begin_src sh
+cljember test run-changed --output table | column -t -s $'\t'
+#+end_src
+
+=metosin/malli= で =src/malli/experimental/describe.cljc= を編集して3回目の変更を検証したときの出力は次のとおりです。
+
+#+begin_src text
+STATUS: OK
+Session: managed nREPL :42825 (aliases: :test, warm, 0 cold starts) | Changed: 1 ns | Reloaded: 2 ns | Tests: 1 ns (1 tests, 25 pass, 0 fail, 0 error) | 571 ms
+Check      Status  DurationMs  Summary
+reload     ok      184         malli.experimental.describe, malli.experimental.describe-test
+test       ok      59          1 tests, 25 pass, 0 fail, 0 error
+clj-kondo  ok      103         0 errors, 0 warnings
+#+end_src
+
+コマンド体系はAWS CLIに揃えました。
+=test run-changed= は変更名前空間に対応する直接テストを先に実行して失敗時にすぐ止めるほか、 =--scope direct= で直接テストだけに絞ることもできます。
+
+間接的に影響する複数のテスト名前空間はJVM内の固定スレッドプールで並列実行し、共有状態の干渉で落ちた名前空間だけ自動で直列再実行します。
+
+Claude Codeの =SessionStart= hookに非同期の =repl warm-up --quiet= を登録しておくと3〜12 msで戻ります。
+裏ではエージェントがファイルを読んでいる間にnREPLが立ち上がるため初回の検証からコールドスタート待ちが消えます。
+
+MCPサーバーは立てないのでスキーマ消費は0トークンです。
+既存の =.nrepl-port= が開いていればそちらへ接続して2つ目のJVMを起動しません。
+
+*** 実在するdeps.ednを壊さずにnREPLを起動する仕組み
+
+実在するClojureリポジトリの多くは =deps.edn= に =:nrepl= エイリアスを持っておらず、テスト用エイリアスが =:main-opts= でテストランナーを指定していることがあります。
+たとえば =babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= にそのまま =-m nrepl.cmdline= を渡すと、エイリアス側の =:main-opts= が優先されてnREPLが起動しません。
+
+そこでcljemberは =deps.edn= をEDNとして解析してJVM向けテストエイリアスを選び、末尾に合成エイリアス =:__cljember_nrepl= を =-Sdeps= で差し込みます。
+=tools.deps= は =:main-opts= について後ろに並んだエイリアスを優先する仕様なので、プロジェクト側のテスト用クラスパスを取り込んだままnREPLを確実に起動できます。
+
+起動したバックグラウンドのnREPLサーバーは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理し、リポジトリ直下に =.nrepl-port= を作りません。
+=deps.edn= や =tests.edn= のハッシュが変わったときは自動で再起動し、一定時間使われなければアイドル監視で終了します。
+
+全 =.clj= と =.cljc= のハッシュと =git HEAD= も記録します。
+=git restore= で編集を取り消して作業ツリーがきれいになってもハッシュ差分で元のコードを再読み込みし、 =git commit= だけならハッシュ不変のまま常駐JVMを保ちます。
+
+別ブランチへの =git checkout= で名前空間の削除や =defprotocol= の変更や10ファイル以上に及ぶ大きな変化が起きた場合は、自動でJVMを再起動して古い状態の混入を防ぎます。
+
+*** リーダー条件分岐と削除varを扱う再読み込み
+
+Clojureの =.cljc= ファイルには =#?(:cljs (:require-macros ...))= のようなClojureScript専用分岐が含まれるため、素朴に構文木から依存を抜くとJVM上では存在しない自己循環を作ってしまいます。
+cljemberはTree-sitterで =:clj= と =:default= の分岐だけを展開し、名前空間シンボルに付いた =^:no-doc= や =^:deprecated= のメタデータも除いて依存グラフを組みます。
+
+通常の =require :reload= だけでは削除した関数が古いvarとして残ります。
+そこで前回の構文木スナップショットと差分を取り、消えた定義や変更された =defmulti= を =ns-unmap= してから依存順に再読み込みすることで、常駐JVM特有の古い状態の残りを防いでいます。
+
+** 逆依存と再読み込み順をLean 4で証明する
+
+変更した名前空間から逆依存をたどって再読み込み順と影響テストを決める計画器は、Lean 4で仕様と定理を書いて自作コンパイラの [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ生成しています。
+依存グラフに中間モジュール =A -> B -> B-test= があるとき、 =B= を飛ばして =B-test= だけ再読み込みすると =B= 側のマクロ展開が古いまま残るため、間接的な逆依存もすべてトポロジカル順で含まれることを定理として証明しました。
+
+定理の抜けや仕様の穴を確かめるため、変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器に対して21件の変異を自動注入し、全21件を検出しています。
+
+Lean 4で証明している対象は逆依存の探索と影響テスト抽出とトポロジカルソートの純粋関数に限られます。
+Tree-sitterによるClojure構文解析やTCPのBencode通信やJVM上での =require= と =clojure.test= 実行は証明対象外ですが、実JVMのnREPLを起動する結合テストを含む13件のテストで動作を確認しています。
+
+** 実在するClojureリポジトリ96試行のベンチマーク比較
+
+ツールの効果を一次データで確かめるため、本体とあわせて再現可能なベンチマークハーネスの [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] を作りました。
+2025年から2026年の実在コミットから6リポジトリ合計16タスクを抽出し、 =git archive= で未来履歴を断った単一コミット環境で評価します。
+
+評価時はエージェントが編集したテストファイルを元に戻してから隠しテストパッチを当て、対象テストとリポジトリ全テストの両方が通ったときだけ成功と判定します。
+全アームでClaude Codeへ =--setting-sources ""= と =--disable-slash-commands= と =--strict-mcp-config= を渡して手元の設定や記憶システムやhookを完全に遮断し、PATHラッパーでJVM起動回数と待ち時間を記録しました。
+
+*** コマンド単体と並列実行の計測
+
+まず =metosin/malli= の =src/malli/experimental/describe.cljc= を編集した単体計測です。
+
+| 手法 | 所要時間 | 初回JVM起動 | 検証範囲 |
+|---|---:|---:|---|
+| =kaocha.runner= 全テスト | 29,650 ms | 毎回1回 | 全テストスイート |
+| =kaocha.runner --focus= | 8,110 ms | 毎回1回 | 対象1名前空間 |
+| =cljember repl warm-up= | 3〜12 ms | 非同期1回 | セッション開始時に裏で起動 |
+| =cljember= 2回目編集 | 1,241 ms | 0回 | 再読み込みとテストとclj-kondo |
+| =cljember= 3回目編集 | 575 ms | 0回 | 再読み込み184 msとテスト59 msとclj-kondo 103 ms |
+
+JITが温まった3回目以降は全テストの51.6倍、1名前空間に絞ったコールドスタートの14.1倍の速さになります。
+
+影響範囲が22テスト名前空間に広がる =src/malli/util.cljc= の変更では、並列実行により全22名前空間のテスト時間が直列の22.3秒から13.9秒へ1.6倍速くなり、 =--scope direct= なら7.0秒で終わります。
+
+起動高速化の定番とされるC1 JIT固定の ~-J-XX:TieredStopAtLevel=1~ も実測したところ、 =malli= の22名前空間並列テストは13.9秒から38.7秒へ2.8倍遅くなりました。
+そのため既定はフルJITのままとし環境変数 ~CLJEMBER_FAST_BOOT=1~ のオプトインに留めました。
+
+*** 実験1: 標準テスト運用での4アーム比較
+
+=metosin/malli= の大規模タスクと複数名前空間タスク4件を各3回ずつ、計48試行をアームごとに逐次実行した結果です。
+全アームで12試行とも成功しました。
+
+[[./resources/public/img/002908-bench-k3.svg]]
+
+| アーム | 成功率 | 所要時間中央値 | 四分位範囲 | 前面JVM待ち中央値 | 初回入力トークン | 総JVM起動数 | 括弧エラー | 12試行コスト |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| =bare= | 12/12 | 63.2 s | 10.0 s | 45.8 s | 22,294 | 22 | 0 | $1.010 |
+| =clojure-mcp= | 12/12 | 49.4 s | 30.5 s | 13.8 s | 22,701 | 21 | 0 | $1.168 |
+| =clojure-mcp-light= | 12/12 | 29.9 s | 21.9 s | 14.7 s | 22,567 | 17 | 1 | $0.832 |
+| =cljember= | 12/12 | 23.4 s | 26.7 s | 0.0 s | 22,532 | 15 | 0 | $0.866 |
+
+=cljember= は中央値23.4秒で4アーム中最速となり、 =bare= の2.7倍、 =clojure-mcp= の2.1倍、 =clojure-mcp-light= の1.3倍速く終わりました。
+=malli-1333= と =malli-1344= のように影響範囲が局所的なタスクでは中央値が20.9秒と21.1秒まで縮み、 =bare= の63.6秒や67.2秒と比べて3倍以上速くなっています。
+
+*** 実験2: 高難度タスクと対等なfocus条件での比較
+
+実験1の4タスクはSonnetが3〜4ターンで解ける問題であり、 =bare= には全テストコマンドだけを渡していました。
+そこで複数回の検証ループが走る高難度タスク4件として =malli-validate= と =malli-transform-infer= と =honeysql-618= と =edamame-151= を新たに抽出しました。
+
+これらのタスクでは =bare= を含む全4アームに =--focus= のテストコマンドを許可し、対等条件でさらに48試行を計測しました。
+
+[[./resources/public/img/002908-bench-hard4.svg]]
+
+| アーム | 成功率 | 所要時間中央値 | 合計時間 | 実行時間合計 | LLM時間合計 | 総JVM起動数 | 12試行コスト |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| =bare= (focus許可) | 12/12 | 87.1 s | 1,003.5 s | 200.5 s | 803.0 s | 32 | $3.349 |
+| =clojure-mcp= | 12/12 | 97.9 s | 1,187.4 s | 179.3 s | 1,008.1 s | 27 | $3.535 |
+| =clojure-mcp-light= | 12/12 | 89.5 s | 1,029.8 s | 284.4 s | 745.4 s | 31 | $3.121 |
+| =cljember= v0.2.0 | 12/12 | 78.9 s | 988.2 s | 197.2 s | 791.1 s | 21 | $3.186 |
+
+ここで見えてきたのがアムダールの法則で、高難度タスクでは =bare= の合計時間1,003.5秒のうち80%にあたる803.0秒をLLMの思考と生成が占め、JVMの実行時間は20%しかありません。
+
+そのため =clojure-mcp= のようにMCP経由でやり取りのターン数が6〜9回から10〜15回へ増えると、LLM待ちが1,008.1秒まで膨らんでしまい、素の =bare= より遅く高価な結果になりました。
+一方で =SessionStart= の =repl warm-up= を併用した =cljember= v0.2.0は、対等な =bare= を時間とコストとJVM起動回数の3指標すべてで上回った唯一のREPLツールになりました。
+
+タスク別に見ても、 =malli-validate= で時間21%減とコスト24%減、 =malli-transform-infer= で時間17%減とコスト10%減、 =edamame-151= で時間16%減となり、4タスク中3タスクで最速でした。
+全16タスクの詳細データと実行条件は [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にあります。
+
+** 限界と今後の課題
+
+単体テストのコールドスタート自体が2秒前後で終わるリポジトリでは、単発タスクで常駐nREPLの起動コストが回収しきれません。
+たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒、 =honeysql-618= は2.5秒で終わります。
+
+この記事を書いた時点のv0.2.1は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
+Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りも未実装のため、 =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示除外する必要があります。
+
+さらに =malli.core= のように =defprotocol= とグローバルなinstrumentationを抱えるルート名前空間を書き換えて30テスト名前空間を一気に同一JVMで再実行すると、一部テストで状態干渉によるエラーが出ることも =malli-1328= の検証で分かりました。
+こうした =project.clj= や =tests.edn= 対応とルート名前空間の安全な再読み込み分離は、 [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] として次の開発計画にまとめています。
+
+手元の =deps.edn= リポジトリで =cljember test run-changed --output table= を試してみてください。
+
+* DockerなしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/820c48
+:export_date: 2026-12-10 09:04
+:export_updated: 2026-12-10 09:04
+:export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
+:end:
+
+macOSやWindowsでRustのLinux向けコードをテストしようとすると、Docker DesktopやWSL2や仮想マシンの導入と維持が必要になります。
+この手間をなくすため、Wasmtime上で本物のLinux 7.xカーネルを動かす [[https://github.com/NJannasch/unkernel-rs][unkernel-rs]] を利用したCargoランナー兼ラッパーの [[https://github.com/conao3/cargo-unkernel][cargo-unkernel]] を作りました。
+
+=cargo unkernel test= を実行するか =.cargo/config.toml= に ~runner = "cargo-unkernel"~ と書くだけで、 =aarch64-unknown-linux-musl= と =aarch64-unknown-linux-gnu= のバイナリとテストをLinuxカーネル上で動かせます。
+サンプルの3テストバイナリ合計をLinux x86_64環境で測ると、セッションサーバーでVMを共有する既定設定では毎回カーネルを起動する1.86秒から0.57秒まで約3.3倍速くなります。
+
+cargo-unkernelはMITまたはApache-2.0のデュアルライセンスで公開しており、 [[https://crates.io/crates/cargo-unkernel][crates.ioのcargo-unkernel v0.1.0]] か [[https://github.com/conao3/cargo-unkernel/releases/tag/v0.1.0][GitHub Releasesのv0.1.0]] からLinuxとmacOSとWindows向けの単一バイナリを入手できます。
+実行にはRust 1.95以降と対象ターゲットの標準ライブラリが必要で、カーネル本体の =unkernel.wasm= やAlpineとDebianのイメージは初回実行時に =unkernel-rs= が自動で取得します。
+
+[[github:conao3/cargo-unkernel::Rust][Cargo runner to execute aarch64 Linux binaries and tests inside a real Linux 7.x kernel via unkernel-rs (no Docker, no VM, no KVM)]]
+
+[[./resources/public/img/820c48-cargo-unkernel-flow.svg]]
+
+** DockerなしでLinux向けテストを動かすときの壁
+
+=epoll= や =/proc= の読み取り、Unixのファイル権限やシンボリックリンクのようにLinux固有の挙動を含むRustクレートは、macOSやWindowsのホスト環境では実行できません。
+手元で動かすにはDocker Desktopや [[https://github.com/cross-rs/cross][cross]] 、WSL2、仮想マシンを準備してコンテナイメージを管理する必要があります。
+
+一方で [[https://github.com/pithings/unkernel][pithings/unkernel]] とそのRustクライアントである =unkernel-rs= を使うと、Wasmtime上で本物のLinux 7.xカーネルが通常の1プロセスとして動きます。
+ただ =cargo test= の [[https://doc.rust-lang.org/cargo/reference/config.html#targettriplerunner][target runner]] として実用するにはリンカーの解決や環境変数のパス変換に加え、作業ディレクトリと =CARGO_TARGET_TMPDIR= のマウントや複数テストバイナリの起動時間短縮、Windows上での実行権限処理が必要になります。
+
+cargo-unkernelはこうした周辺処理を1つのバイナリにまとめ、普段の =cargo test= や =cargo run= と同じ操作感でLinux向けバイナリを動かせるようにしています。
+
+** 最小限の導入と動かし方
+
+バイナリの導入とターゲット追加だけで使い始められます。
+ビルド済みバイナリは [[https://github.com/cargo-bins/cargo-binstall][cargo-binstall]] 経由で取得でき、ソースからビルドする場合は =cargo install= を使います。
+
+#+begin_src bash
+cargo binstall cargo-unkernel
+# またはソースからインストールする場合
+# cargo install --locked cargo-unkernel
+
+rustup target add aarch64-unknown-linux-musl
+#+end_src
+
+設定ファイルを書かずに試すときは =cargo unkernel test= と =cargo unkernel run= を使います。
+純粋なRustクレートの =musl= ビルドでは =rustc= 同梱の =rust-lld= を自動で選んでリンクするので、追加のクロスコンパイラは不要です。
+
+#+begin_src bash
+cargo unkernel test
+cargo unkernel run -- --uname
+#+end_src
+
+標準の =cargo test= コマンドから直接呼び出したいときは =cargo unkernel init --write= を実行するか、 =.cargo/config.toml= に次の設定を書きます。
+
+#+begin_src toml
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+runner = "cargo-unkernel"
+#+end_src
+
+リポジトリ内のサンプルクレート =examples/linux-e2e= で =cargo unkernel test= と =cargo unkernel run -q -- --uname= を実行すると、Linux 7.3.4+ aarch64カーネル上で動作します。
+このクレートでは =uname= や =/proc/self/status= と =epoll= やシンボリックリンクの確認に加え、 =CARGO_BIN_EXE_*= の結合テストまで通過します。
+
+#+begin_src text
+$ cargo unkernel test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/b246146a37158d9e/out/linux_e2e-b246146a37158d9e)
+
+running 6 tests
+test tests::cargo_pkg_env_is_forwarded ... ok
+test tests::linux_epoll_pipe_roundtrip_works ... ok
+test tests::linux_filesystem_permissions_and_symlinks ... ok
+test tests::reads_proc_self_status_and_version ... ok
+test tests::runs_on_real_linux_7_aarch64_kernel ... ok
+test tests::workspace_fixture_accessible_via_cwd_and_manifest_dir ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/e4613f518fb2ca80/out/linux_e2e-e4613f518fb2ca80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/ca56a2f289660d7d/out/integration-ca56a2f289660d7d)
+
+running 3 tests
+test integration_pipes_stdin_to_compiled_bin ... ok
+test integration_runs_compiled_bin_via_cargo_bin_exe ... ok
+test integration_writes_to_cargo_target_tmpdir ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests linux_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo unkernel run -q -- --uname
+Linux 7.3.4+ aarch64
+#+end_src
+
+=glibc= に依存するコードを試したいときは =--glibc= を付けて =aarch64-unknown-linux-gnu= 向けに実行できます。
+実行前にバイナリのELFヘッダにある =PT_INTERP= を調べるため、静的リンクや =musl= バイナリはAlpineで、動的リンクの =glibc= バイナリはDebian 13のイメージで自動で動きます。
+
+** 複数テストバイナリを速く回す仕組み
+
+=cargo test= はユニットテストやバイナリテスト、結合テストごとに別々の実行ファイルを作ってランナーを何度も呼び出します。
+呼び出しごとにLinuxカーネルを最初から起動すると、テスト数が増えるほど起動待ちの時間が積み上がります。
+
+cargo-unkernelは =.ukram= スナップショットのキャッシュと一時的なセッションサーバーの2段階でこの待ち時間を減らしています。
+1つ目の仕組みでは起動直後の初期メモリ状態をローカルキャッシュへ保存しておき、2回目以降はカーネルの起動処理を省略してスナップショットから復元します。
+
+2つ目の仕組みでは =cargo unkernel test= や =bench= や =nextest= の実行中だけプロセス内に一時的なセッションサーバーを立て、Cargoの実行開始時に1度だけVMを起動して各テストバイナリをUnixドメインソケットかループバックTCP経由でサーバーへ送り順次実行します。
+テストバイナリ間の分離を優先して =--isolation binary= を指定すると、セッションサーバーがメモリ上に保持したスナップショットからバイナリごとに新しいVMを復元します。
+
+実際に =examples/linux-e2e= の3テストバイナリを事前ビルド済みの状態で3回ずつ計測し、Linux x86_64環境の中央値を比べると次の結果になりました。
+
+| 実行モード | 3バイナリ合計の中央値 | 1バイナリあたりの内訳 |
+|---|---|---|
+| =--no-session --no-snapshot= | 1.86 s | 起動と実行で517〜557 ms |
+| =--no-session= | 1.34 s | スナップショット復元と実行で401〜404 ms |
+| =--isolation binary= | 0.71 s | メモリ復元を含め10〜34 ms |
+| 既定のセッション共有 | 0.57 s | VM共有の実行で9〜22 ms |
+
+既定のセッション共有では毎回起動する1.86秒から0.57秒まで約3.3倍速くなり、スタンドアロンのスナップショット復元1.34秒と比べても約2.4倍速くなります。
+1バイナリ増えるごとの増分が約400 msから9〜22 msに縮まるので、結合テストのバイナリが多いワークスペースほど差が広がります。
+
+** 既存の実行手段との比較と使いどころ
+
+Linux向けテストをローカルで動かす既存の手段を追加インフラや対応アーキテクチャ、起動の軽さと向いている用途で比べると次のようになります。
+
+| 手段 | 追加インフラ | 対応アーキテクチャ | 起動の軽さ | 向いている用途 |
+|---|---|---|---|---|
+| =cargo-unkernel= | なし | aarch64 Linux | 0.6秒前後 | 手元のmacOSやWindowsでの迅速なLinux挙動検証 |
+| =cross= やDocker | DockerやPodman | x86_64とaarch64 | コンテナ常駐が前提 | C依存が多いビルドやx86_64向けの検証 |
+| LimaやWSL2の仮想マシン | VMマネージャ | ホスト依存 | VM常駐が前提 | 常時Linux環境で開発したい場合 |
+| GitHub ActionsなどのLinux CI | クラウドCI | x86_64とaarch64 | 数十秒〜数分 | リリース前の本番環境に近い検証 |
+
+コンテナランタイムを入れられない環境や、macOSやWindowsのエディタからすぐLinuxのシステムコールやファイルシステム挙動を確かめたい場面に向いています。
+
+ネットワークは既定で遮断しており、外部通信が必要なテストだけ =--net= や =--allow-host= で許可できます。
+ワークスペースは既定で読み書き可能ですが、ホスト側の変更を防ぎたいときはインメモリのコピーオンライトを使う =--cow= や読み取り専用の =--ro= を選べます。
+
+** 現在の制約と設計上の割り切り
+
+この記事を書いた時点のv0.1.0では、対象アーキテクチャを =unkernel-rs= の仕様に合わせて =aarch64= Linuxのみに絞っています。
+=glibc= 向けのビルドにはクロスコンパイラか [[https://github.com/rust-cross/cargo-zigbuild][cargo-zigbuild]] と =zig= が必要になり、純粋なRustクレートでもCライブラリをリンクするクレートは =rust-lld= 単体ではリンクできません。
+
+Wasmtime上のエミュレーションで動くため、CPU計算を大量に回すベンチマークや重い並列処理はネイティブのLinuxマシンより遅くなります。
+既定のvCPU数も1に設定しているため、並列テストを速めたいときは =--cpus 4= のように明示します。
+
+Windowsホストではドライブレター付きのパスをLinux側へ同じパスで再現できないため、ワークスペースは =/workspace= へ割り当てます。
+コンパイル時に埋め込まれる ~env!("CARGO_MANIFEST_DIR")~ はWindowsのパスになりますが、実行時の環境変数 =CARGO_MANIFEST_DIR= や =CARGO_BIN_EXE_*= はゲスト側のパスへ書き換わります。
+
+Windows上の9Pマウントはファイルに実行権限ビットが付かないため、Windows実行時だけ対象バイナリと =CARGO_BIN_EXE_*= をゲストの =/tmp= へ一時コピーして =0755= を付け、終了時に削除しています。
+
+ライセンス面ではcargo-unkernel本体をMITまたはApache-2.0として公開し、GPL-2.0の =unkernel.wasm= や各ディストリビューションのイメージはリポジトリにもクレートにも含めていません。
+初回実行時に =unkernel-rs= がSHA-256を検証しながらユーザーのローカルキャッシュへ取得する構成にしています。
+
+手元のRustプロジェクトで =cargo binstall cargo-unkernel= と =cargo unkernel test= を試してみてください。
+
+* cargo-unkernel: run Rust Linux tests on a real Linux 7.x kernel without Docker or VMs
+:properties:
+:export_file_name: generated/contents/blog/2026/d2c999
+:export_date: 2026-12-10 09:04
+:export_updated: 2026-12-10 09:04
+:export_lang: en
+:export_original: /blog/2026/820c48
+:export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
+:end:
+
+Testing Linux-specific Rust code on macOS or Windows forces you to install and maintain Docker Desktop, WSL2, or a virtual machine.
+To drop that setup, I built [[https://github.com/conao3/cargo-unkernel][cargo-unkernel]], a Cargo runner and wrapper backed by [[https://github.com/NJannasch/unkernel-rs][unkernel-rs]] that boots a real Linux 7.x kernel inside Wasmtime.
+
+Run =cargo unkernel test= or add ~runner = "cargo-unkernel"~ to =.cargo/config.toml= to execute =aarch64-unknown-linux-musl= and =aarch64-unknown-linux-gnu= binaries and tests inside Linux.
+Across 3 sample test binaries on Linux x86_64, sharing a warm VM through the built-in session server cuts total wall time from 1.86 s (cold boot per binary) to 0.57 s, about 3.3x faster.
+
+cargo-unkernel ships under a dual MIT or Apache-2.0 license, with prebuilt binaries for Linux, macOS, and Windows on [[https://crates.io/crates/cargo-unkernel][cargo-unkernel v0.1.0 on crates.io]] and [[https://github.com/conao3/cargo-unkernel/releases/tag/v0.1.0][GitHub Releases v0.1.0]].
+You need Rust 1.95 or newer and the target standard library; on first run, =unkernel-rs= downloads and verifies =unkernel.wasm= plus the Alpine and Debian root images into your local cache.
+
+[[github:conao3/cargo-unkernel::Rust][Cargo runner to execute aarch64 Linux binaries and tests inside a real Linux 7.x kernel via unkernel-rs (no Docker, no VM, no KVM)]]
+
+[[./resources/public/img/d2c999-cargo-unkernel-flow.svg]]
+
+** Why running Linux tests without Docker takes extra glue
+
+Rust crates that touch =epoll=, =/proc=, Unix file permissions, or symlinks fail to run on a macOS or Windows host.
+Local testing pushes you toward Docker Desktop, [[https://github.com/cross-rs/cross][cross]], WSL2, or a VM along with container images to keep updated.
+
+[[https://github.com/pithings/unkernel][pithings/unkernel]] and its Rust client =unkernel-rs= run a real Linux 7.x kernel on Wasmtime as a single user-space process.
+Wiring that kernel into Cargo as a [[https://doc.rust-lang.org/cargo/reference/config.html#targettriplerunner][target runner]] still requires linker resolution, workspace and =CARGO_TARGET_TMPDIR= mounts, environment path translation, fast reuse across test binaries, and executable bit handling on Windows.
+
+cargo-unkernel bundles those pieces into one binary so =cargo test= and =cargo run= work the same way for Linux targets as they do for your host.
+
+** Minimal setup and usage
+
+Install the binary and add the musl target.
+If you have [[https://github.com/cargo-bins/cargo-binstall][cargo-binstall]], grab the prebuilt archive; otherwise build from source with =cargo install=.
+
+#+begin_src bash
+cargo binstall cargo-unkernel
+# Or build from source:
+# cargo install --locked cargo-unkernel
+
+rustup target add aarch64-unknown-linux-musl
+#+end_src
+
+To test without touching any config file, run =cargo unkernel test= or =cargo unkernel run=.
+For pure-Rust =musl= builds, cargo-unkernel locates the =rust-lld= shipped with =rustc=, so you need no separate cross-compiler.
+
+#+begin_src bash
+cargo unkernel test
+cargo unkernel run -- --uname
+#+end_src
+
+To keep using plain =cargo test=, run =cargo unkernel init --write= or add this block to =.cargo/config.toml=.
+
+#+begin_src toml
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+runner = "cargo-unkernel"
+#+end_src
+
+In the repository's =examples/linux-e2e= crate, =cargo unkernel test= and =cargo unkernel run -q -- --uname= execute inside Linux 7.3.4+ aarch64.
+The suite exercises =uname=, =/proc/self/status=, =epoll=, symlinks, Unix file modes, and integration tests spawning =CARGO_BIN_EXE_*=.
+
+#+begin_src text
+$ cargo unkernel test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/b246146a37158d9e/out/linux_e2e-b246146a37158d9e)
+
+running 6 tests
+test tests::cargo_pkg_env_is_forwarded ... ok
+test tests::linux_epoll_pipe_roundtrip_works ... ok
+test tests::linux_filesystem_permissions_and_symlinks ... ok
+test tests::reads_proc_self_status_and_version ... ok
+test tests::runs_on_real_linux_7_aarch64_kernel ... ok
+test tests::workspace_fixture_accessible_via_cwd_and_manifest_dir ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/e4613f518fb2ca80/out/linux_e2e-e4613f518fb2ca80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/ca56a2f289660d7d/out/integration-ca56a2f289660d7d)
+
+running 3 tests
+test integration_pipes_stdin_to_compiled_bin ... ok
+test integration_runs_compiled_bin_via_cargo_bin_exe ... ok
+test integration_writes_to_cargo_target_tmpdir ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests linux_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo unkernel run -q -- --uname
+Linux 7.3.4+ aarch64
+#+end_src
+
+Pass =--glibc= to target =aarch64-unknown-linux-gnu= when your crate needs =glibc=.
+Before booting, cargo-unkernel inspects the ELF =PT_INTERP= header and picks Alpine for static or =musl= binaries and Debian 13 for =glibc= binaries.
+
+** How multi-binary test suites stay fast
+
+=cargo test= compiles separate executables for unit, binary, and integration tests, invoking the runner once per binary.
+Booting Linux from scratch for every executable adds up fast as a workspace grows.
+
+cargo-unkernel cuts that overhead in two layers: cached =.ukram= RAM snapshots and an ephemeral session server.
+In the first layer, cargo-unkernel saves a clean post-boot memory snapshot to local cache and restores from it on subsequent runs, skipping kernel boot.
+
+In the second layer, =cargo unkernel test=, =bench=, and =nextest= launch an in-process session server for the lifetime of the Cargo invocation, booting one VM at startup and dispatching each test binary over a Unix socket or loopback TCP.
+Pass =--isolation binary= to isolate each test binary; the session server then restores a fresh VM from an in-memory snapshot for each executable.
+
+Median wall times across 3 runs of the prebuilt 3-binary =examples/linux-e2e= suite on Linux x86_64 show the difference.
+
+| Mode | Median total (3 binaries) | Per-binary breakdown |
+|---|---|---|
+| =--no-session --no-snapshot= | 1.86 s | 517-557 ms boot and exec |
+| =--no-session= | 1.34 s | 401-404 ms snapshot restore and exec |
+| =--isolation binary= | 0.71 s | 10-34 ms in-memory restore and exec |
+| Default shared session | 0.57 s | 9-22 ms exec on shared VM |
+
+The default shared session runs about 3.3x faster than cold boot (1.86 s to 0.57 s) and 2.4x faster than standalone snapshot restore (1.34 s).
+Because each extra test binary costs 9-22 ms instead of ~400 ms, workspaces with many integration test binaries see an even wider gap.
+
+** Comparison with existing options and where it fits
+
+Local Linux testing options differ in required infrastructure, supported architectures, startup cost, and typical use.
+
+| Option | Extra infrastructure | Architectures | Startup cost | Best fit |
+|---|---|---|---|---|
+| =cargo-unkernel= | None | aarch64 Linux | ~0.6 s | Fast local Linux checks on macOS or Windows |
+| =cross= or Docker | Docker or Podman | x86_64 and aarch64 | Running daemon | C-heavy builds or x86_64 targets |
+| Lima or WSL2 VM | VM manager | Host-dependent | Running VM | Full-time Linux development |
+| GitHub Actions Linux CI | Cloud CI | x86_64 and aarch64 | Tens of seconds to minutes | Pre-release production parity |
+
+Pick cargo-unkernel when you can't install a container runtime or want to verify Linux syscalls and filesystem behavior from a macOS or Windows editor without waiting on CI.
+
+Network access stays off by default; opt in with =--net= or =--allow-host= for tests that need outbound connections.
+The workspace mounts read-write by default, and you can switch to in-memory copy-on-write with =--cow= or read-only with =--ro= to protect host files.
+
+** Current limits and trade-offs
+
+As of v0.1.0, cargo-unkernel targets =aarch64= Linux only, matching =unkernel-rs=.
+Building =glibc= binaries requires a cross-compiler or [[https://github.com/rust-cross/cargo-zigbuild][cargo-zigbuild]] with =zig=, and crates that link C libraries can't link with =rust-lld= alone.
+
+Because guest instructions execute under Wasmtime emulation, CPU-bound benchmarks and heavy parallel workloads run slower than on native Linux hardware.
+The default vCPU count is 1; pass =--cpus 4= when you want parallel test execution.
+
+Windows drive paths can't mirror verbatim into Linux, so cargo-unkernel maps the workspace to =/workspace=.
+Compile-time ~env!("CARGO_MANIFEST_DIR")~ bakes the Windows host path, while runtime =CARGO_MANIFEST_DIR= and =CARGO_BIN_EXE_*= rewrite to guest paths.
+
+Windows 9P mounts expose host files without Unix execute bits, so on Windows hosts cargo-unkernel stages the executed binary and =CARGO_BIN_EXE_*= into guest =/tmp= with mode =0755= and deletes the temporary directory on exit.
+
+For licensing, cargo-unkernel itself uses MIT or Apache-2.0 and bundles neither the GPL-2.0 =unkernel.wasm= kernel nor distro images.
+On first run, =unkernel-rs= downloads those upstream artifacts with SHA-256 verification into the user's local cache.
+
+Try =cargo binstall cargo-unkernel= followed by =cargo unkernel test= on a Rust repository.
 
 * COMMENT Local variables
 # Local Variables:

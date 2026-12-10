@@ -7,7 +7,7 @@ for (const box of document.querySelectorAll(".source-copy")) {
   button.addEventListener("click", () => {
     navigator.clipboard.writeText(code.textContent).then(
       () => {
-        button.textContent = "コピーしました";
+        button.textContent = document.documentElement.lang === "en" ? "Copied" : "コピーしました";
         setTimeout(() => {
           button.textContent = label;
         }, 2000);

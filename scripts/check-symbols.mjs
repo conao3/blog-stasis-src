@@ -8,6 +8,7 @@ const targets = [
   "bin",
   "resources/public/assets",
   "resources/oss-map/source.json",
+  "resources/maps",
   "resources/contributions/config.json",
   "resources/contributions/records.json",
   "README.md",
