@@ -1,6 +1,5 @@
 Title: ClojureエコシステムにLean 4とRustで貢献するための全体地図
-Updated: 2026-12-10 13:36
-Draft: true
+Updated: 2026-12-10 13:57
 
 
 このページはClojureエコシステムで解決したい課題、公開OSS、Clojure本体への不具合報告のつながりを整理した地図です。

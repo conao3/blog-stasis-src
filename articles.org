@@ -8,8 +8,7 @@
 * ClojureエコシステムにLean 4とRustで貢献するための全体地図
 :properties:
 :export_file_name: generated/contents/article/clojure-ecosystem
-:export_updated: 2026-12-10 13:36
-:export_draft: t
+:export_updated: 2026-12-10 13:57
 :end:
 
 このページはClojureエコシステムで解決したい課題、公開OSS、Clojure本体への不具合報告のつながりを整理した地図です。
@@ -168,6 +167,172 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 今後はcljsoundで検査できる実コードの範囲を広げ、clanticやGrafirを含む実用ライブラリの検証事例も増やす予定です。
 
 対応範囲の拡大や新しいClojure向けツールの公開にあわせて、このページと [[/ja/portfolio/][ポートフォリオのOSS関係図]] も更新します。
+
+* A Map of My Clojure Ecosystem Work with Lean 4 and Rust
+:properties:
+:export_file_name: generated/contents/article/en/clojure-ecosystem
+:export_updated: 2026-12-10 13:57
+:export_lang: en
+:export_original: /article/clojure-ecosystem
+:end:
+
+This page maps out the problems I want to solve in the Clojure ecosystem, the open-source projects I have published, and my bug reports to Clojure core.
+The goal is to keep Clojure's dynamic feel and existing Malli assets intact while reducing runtime errors using Lean 4 formal verification and fast Rust tools.
+
+Each tool and investigation has its own blog post, but reading them one by one makes them look like isolated experiments.
+This page puts everything from the runtime layer to the application layer in one place and stays updated as new tools and posts appear.
+
+The dependency graph across all my open-source repositories is on the [[/en/portfolio/][portfolio OSS map]], and my upstream reports are listed on the [[/en/contributions/][external OSS contributions page]].
+
+[[canvas-map:clojure-ecosystem]]
+
+** Problem and approach
+
+Clojure lets you work directly with immutable maps and vectors, write concise code, and test ideas quickly in the REPL.
+
+As a codebase grows, or as AI agents generate code and queries dynamically, bugs that syntax checks miss become harder to ignore.
+Problems tend to show up in four areas.
+
+- Typos in closed map keys and explicit =nil= values passed to =:or= destructuring defaults produce no clj-kondo warnings and fail at runtime with a NullPointerException.
+- At HTTP and JSON boundaries, wiring up type coercion, default values, and extra-key stripping over and over becomes repetitive.
+- In GraphQL resolver layers, it is hard to see which SQL queries will run and where authorization checks might be missing before running the query.
+- In =clojure.core= itself, edge-case bugs remain in areas that ordinary unit tests rarely exercise.
+
+I am not building a new statically typed Lisp or forcing heavy type annotations onto existing codebases.
+Instead, I write only the error-prone core logic in Lean 4, prove its properties there, and deliver tools that plug directly into existing Clojure code and Malli schemas.
+
+A custom compiler translates the proved functions into Clojure or Rust.
+Users get the benefits without installing Lean 4.
+
+** 1. Verifying the Clojure runtime and standard library
+
+*** Verifying Clojure core and upstream bug reports
+
+At the runtime layer, I check the behavior of Clojure itself and its standard library =clojure.core=.
+The target is Clojure 1.12.7.
+
+I checked integer and bit operations in the Java implementation and =gvec.clj= with Lean 4's =bv_decide=, and ran differential tests against persistent data structures and Java interop.
+That work surfaced bugs such as these.
+
+- Calling =reduce= on a dropped =vector-of= never terminates when the vector has 65505 or more elements.
+- Calling =dissoc= on a HAMT hash collision node can make another key unreachable.
+
+I reported these two issues on ask.clojure.org, and other bugs from the same investigation covering =vector-of= with =reduce-kv= and functional interface adapters were filed in Clojure's JIRA as =CLJ-2996= and =CLJ-2997=.
+Full reproduction steps and verification details are in [[/blog/2026/e4f733][my post on checking Clojure's core with Lean and differential testing]].
+
+*** Math specs and Lean 4 definitions for clojure.core
+
+To document standard library behavior concisely, I published [[/blog/2026/315a71][a Clojure core cheat sheet in math notation]].
+Every example in the table is executed and verified against Clojure itself.
+
+On the Lean 4 side, I maintain [[https://github.com/conao3/lean-leanclove][conao3/lean-leanclove]].
+It defines 46 functions such as =partition-all= and =frequencies= in Lean 4 along with reusable theorems about their properties.
+
+** 2. Runtime validation and static type checking around Malli
+
+Runtime input validation and static checking inside the codebase share Malli schemas, which are already widely adopted in Clojure.
+
+*** clantic
+
+[[https://github.com/conao3/clojure-clantic][conao3/clojure-clantic]] is a Clojure library for runtime input validation.
+You write plain Clojure maps directly as schemas.
+
+A single =c/validate= call handles type coercion, default values, extra-key removal, and cross-field validation.
+
+Any schema converts back to a standard Malli vector with =c/->malli=, so it works cleanly with existing Malli tools like =malli.json-schema= and Reitit.
+
+*** cljsound
+
+[[https://github.com/conao3/rust-cljsound][conao3/rust-cljsound]] is a static type checker for Clojure codebases.
+Its type-checking core is proved sound in Lean 4.
+
+It ships as a native Rust binary and LSP server that runs in milliseconds without a JVM.
+It reads =:malli/schema= metadata and ~m/=>~ schemas directly across namespaces.
+
+Tested against 124 files from real Clojure OSS repositories, it produced zero false positives.
+
+It also provides SARIF output for GitHub Code Scanning and a GitHub Action.
+Usage examples and benchmark numbers are in [[/blog/2026/771955][the clantic and cljsound post]].
+
+** 3. Practical libraries with verified cores
+
+[[https://github.com/conao3/clojure-grafir][conao3/clojure-grafir]] is a GraphQL engine for JVM Clojure built around a verified core.
+
+Before running a query, =grafir/explain= returns the execution plan as EDN data, so you can inspect the generated SQL and authorization checks in unit tests and PR diffs without starting a database.
+
+The error-prone authorization checks and result assembly logic are written and proved in Lean 4, then compiled to Clojure.
+
+** 4. Shared verification and code generation foundation
+
+*** leanfran
+
+[[https://github.com/conao3/lean-leanfran][conao3/lean-leanfran]] is a bidirectional compiler that translates proved Lean 4 functions into Clojure, Rust, and other languages.
+It also works in the opposite direction, translating host-language functions into Lean 4 so their properties can be proved.
+
+The Clojure-focused setup is covered in [[/blog/2026/311be4][the lean-clj post]], and the multi-language architecture is detailed in [[/blog/2026/21ebbd][the leanfran post]].
+
+*** leanassay
+
+[[https://github.com/conao3/lean-leanassay][conao3/lean-leanassay]] is a mutation testing tool for Lean 4 theorems.
+It runs intentionally broken implementations against your theorems to check whether the theorems actually fail when the behavior breaks.
+
+Details and measurements are in [[/blog/2026/e3d3ca][the leanassay post]].
+
+*** lsp-touchstone
+
+[[https://github.com/conao3/rust-lsp-touchstone][conao3/rust-lsp-touchstone]] strictly checks whether LSP servers and clients follow the Language Server Protocol specification.
+
+Its design and findings are described in [[/blog/2026/45f8b5][the lsp-touchstone post]].
+
+** Design boundaries and limits
+
+*** Do not replace existing tools
+
+Well-established tools already cover these areas.
+
+- Syntax linting with clj-kondo
+- Editor completion and navigation with clojure-lsp
+- Runtime validation with Malli
+
+Rather than replacing them, my tools build on their output and Malli schemas to add static type soundness and inspectable execution plans on top.
+
+*** Expand from a zero-false-positive core
+
+Trying to type-check every Clojure macro and dynamic reflection pattern leads to noisy false positives that developers end up ignoring.
+Instead, I expand from the subset where a warning means a definite bug with zero false positives.
+
+Where a type cannot be determined statically, the checker emits no warning.
+
+*** Cover what formal proofs leave out with tests
+
+Lean 4 proofs only cover properties of the Lean model itself.
+Agreement with the code generator, the JVM runtime, and actual Clojure behavior lies outside the proof, so I verify that gap with tests.
+
+- Checking cljsound against real Clojure 1.12.7 evaluation results
+- Differential testing
+- Mutation testing
+
+** Project overview
+
+Here is how each project and post fits together.
+
+| Layer | Project | Role | Links |
+|---|---|---|---|
+| Runtime and stdlib | Clojure core reports | Bug finding and upstream reporting with Lean 4 and differential testing | [[/blog/2026/e4f733][Post]] / [[/en/contributions/][Reports]] |
+| Runtime and stdlib | conao3/lean-leanclove | 46 clojure.core functions defined in Lean 4 with theorems | [[https://github.com/conao3/lean-leanclove][GitHub]] |
+| Runtime and stdlib | Math cheat sheet | clojure.core input/output specs in math notation, tested on Clojure | [[/blog/2026/315a71][Cheat sheet]] |
+| Runtime boundary | conao3/clojure-clantic | Coerce and validate plain Clojure maps in one call | [[https://github.com/conao3/clojure-clantic][GitHub]] / [[/blog/2026/771955][Post]] |
+| Static typing and LSP | conao3/rust-cljsound | Static Malli schema checking with a Lean 4 verified core | [[https://github.com/conao3/rust-cljsound][GitHub]] / [[/blog/2026/771955][Post]] |
+| Practical library | conao3/clojure-grafir | GraphQL engine with EDN execution plans and a Lean 4 verified core | [[https://github.com/conao3/clojure-grafir][GitHub]] |
+| Shared foundation | conao3/lean-leanfran | Bidirectional compiler between Lean 4 and Clojure, Rust, and more | [[https://github.com/conao3/lean-leanfran][GitHub]] / [[/blog/2026/21ebbd][Post]] |
+| Shared foundation | conao3/lean-leanassay | Mutation testing to measure Lean 4 theorem strength | [[https://github.com/conao3/lean-leanassay][GitHub]] / [[/blog/2026/e3d3ca][Post]] |
+| Shared foundation | conao3/rust-lsp-touchstone | Strict LSP client and server specification testing | [[https://github.com/conao3/rust-lsp-touchstone][GitHub]] / [[/blog/2026/45f8b5][Post]] |
+
+** Ongoing updates
+
+Going forward, I plan to widen cljsound's coverage of real-world Clojure idioms and add more verified-core examples across practical libraries including clantic and Grafir.
+
+As coverage grows and new Clojure projects are released, I will keep this map and the [[/en/portfolio/][portfolio OSS map]] up to date together.
 
 * COMMENT Local variables
 # Local Variables:
