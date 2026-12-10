@@ -6,12 +6,18 @@ if (!id) {
   process.exit(2);
 }
 
-const source = readFileSync(process.argv[3] ?? "contents.org", "utf8");
+const orgFile = process.argv[3] ?? "contents.org";
+const source = readFileSync(orgFile, "utf8");
 const article = source
   .split(/\n(?=\* )/)
-  .find((a) => a.includes(`:export_file_name: generated/contents/blog/`) && a.includes(`/${id}\n`));
+  .find(
+    (a) =>
+      (a.includes(`:export_file_name: generated/contents/blog/`) ||
+        a.includes(`:export_file_name: generated/contents/article/`)) &&
+      a.includes(`/${id}\n`),
+  );
 if (!article) {
-  console.error(`no article with ID ${id} in contents.org`);
+  console.error(`no article with ID ${id} in ${orgFile}`);
   process.exit(2);
 }
 

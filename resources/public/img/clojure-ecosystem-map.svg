@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="584" viewBox="0 0 1040 584" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1040" height="584" rx="16" fill="#fff"/>
+
+  <!-- Layer 1: Runtime & standard library -->
+  <rect x="24" y="20" width="992" height="128" rx="14" fill="#eef4fb" stroke="#0f4c81" stroke-width="2"/>
+  <text x="44" y="46" font-size="15" font-weight="bold" fill="#0f4c81">1. 処理系と標準ライブラリ</text>
+
+  <rect x="44" y="60" width="300" height="74" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="194" y="86" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">Clojure本体への報告</text>
+  <text x="194" y="106" font-size="13" text-anchor="middle" fill="#475569">Lean 4と差分テストで検証</text>
+  <text x="194" y="124" font-size="13" text-anchor="middle" fill="#475569">CLJ-2996やCLJ-2997などを報告</text>
+
+  <rect x="370" y="60" width="300" height="74" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="520" y="86" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">lean-leanclove</text>
+  <text x="520" y="106" font-size="13" text-anchor="middle" fill="#475569">clojure.coreの46関数をLean 4へ</text>
+  <text x="520" y="124" font-size="13" text-anchor="middle" fill="#475569">再利用できる性質の定理つき</text>
+
+  <rect x="696" y="60" width="300" height="74" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="846" y="86" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">数式チートシート</text>
+  <text x="846" y="106" font-size="13" text-anchor="middle" fill="#475569">clojure.coreの関数を数式で整理</text>
+  <text x="846" y="124" font-size="13" text-anchor="middle" fill="#475569">全例をClojure実機で検証</text>
+
+  <!-- Layer 2: Malli boundary & static checking -->
+  <rect x="24" y="164" width="992" height="128" rx="14" fill="#eef7f2" stroke="#136f45" stroke-width="2"/>
+  <text x="44" y="190" font-size="15" font-weight="bold" fill="#136f45">2. 実行時境界と静的型検査</text>
+
+  <rect x="44" y="204" width="252" height="74" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="170" y="230" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">clojure-clantic</text>
+  <text x="170" y="250" font-size="13" text-anchor="middle" fill="#475569">1呼び出しで変換と検証と整形</text>
+  <text x="170" y="268" font-size="13" text-anchor="middle" fill="#475569">素のマップ記法からMalliへ変換</text>
+
+  <line x1="296" y1="241" x2="388" y2="241" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="345" y="230" font-size="13" text-anchor="middle" fill="#334155">c/-&gt;malli</text>
+
+  <rect x="394" y="204" width="252" height="74" rx="10" fill="#f3effb" stroke="#5b3a99" stroke-width="2"/>
+  <text x="520" y="230" font-size="16" font-weight="bold" text-anchor="middle" fill="#5b3a99">Malliスキーマ</text>
+  <text x="520" y="250" font-size="13" text-anchor="middle" fill="#475569">{:malli/schema ...} と m/=&gt;</text>
+  <text x="520" y="268" font-size="13" text-anchor="middle" fill="#475569">既存の契約をそのまま共有</text>
+
+  <line x1="646" y1="241" x2="738" y2="241" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="695" y="230" font-size="13" text-anchor="middle" fill="#334155">静的読み取り</text>
+
+  <rect x="744" y="204" width="252" height="74" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="870" y="230" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">rust-cljsound</text>
+  <text x="870" y="250" font-size="13" text-anchor="middle" fill="#475569">JVM不要の静的型チェッカーとLSP</text>
+  <text x="870" y="268" font-size="13" text-anchor="middle" fill="#475569">SARIF出力とGitHub Action対応</text>
+
+  <!-- Layer 3: Application library with verified core -->
+  <rect x="24" y="308" width="992" height="104" rx="14" fill="#fdf4ea" stroke="#9a4e10" stroke-width="2"/>
+  <text x="44" y="334" font-size="15" font-weight="bold" fill="#9a4e10">3. 検証済みコアを持つライブラリ</text>
+
+  <rect x="44" y="348" width="952" height="50" rx="10" fill="#fff" stroke="#9a4e10" stroke-width="1.5"/>
+  <text x="68" y="378" font-size="16" font-weight="bold" fill="#1e293b">clojure-grafir</text>
+  <text x="218" y="378" font-size="13" fill="#475569">実行前にSQLと権限条件をEDNで確認できるGraphQLエンジン。権限と結果組み立てをLean 4で証明</text>
+
+  <!-- Upward arrow from foundation (explicit polygon arrowhead so every renderer draws it crisply) -->
+  <line x1="520" y1="454" x2="520" y2="424" stroke="#334155" stroke-width="2"/>
+  <polygon points="520,414 514,426 526,426" fill="#334155"/>
+  <text x="538" y="439" font-size="13" fill="#334155">証明済みコアの変換と定理検査とLSP検査</text>
+
+  <!-- Layer 4: Shared foundation -->
+  <rect x="24" y="454" width="992" height="110" rx="14" fill="#f3f5f8" stroke="#475569" stroke-width="2"/>
+  <text x="44" y="480" font-size="15" font-weight="bold" fill="#334155">共通の検証と変換の基盤</text>
+
+  <rect x="44" y="494" width="300" height="56" rx="10" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+  <text x="194" y="518" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">lean-leanfran</text>
+  <text x="194" y="538" font-size="13" text-anchor="middle" fill="#475569">Lean 4とClojureやRustの双方向変換</text>
+
+  <rect x="370" y="494" width="300" height="56" rx="10" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+  <text x="520" y="518" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">lean-leanassay</text>
+  <text x="520" y="538" font-size="13" text-anchor="middle" fill="#475569">変異テストで定理の強度を検査</text>
+
+  <rect x="696" y="494" width="300" height="56" rx="10" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+  <text x="846" y="518" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e293b">rust-lsp-touchstone</text>
+  <text x="846" y="538" font-size="13" text-anchor="middle" fill="#475569">LSPクライアントとサーバーの仕様検査</text>
+</svg>
