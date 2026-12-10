@@ -11,20 +11,20 @@
   <text x="156" y="84" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">AIエージェント</text>
   <text x="156" y="112" font-size="14" text-anchor="middle" fill="#334">Claude Code / Codex CLI</text>
   <rect x="44" y="134" width="224" height="120" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
-  <text x="156" y="164" font-size="14" text-anchor="middle" fill="#234">1コマンドで検証を実行</text>
-  <text x="156" y="190" font-size="13" text-anchor="middle" fill="#445">cljember test run-changed</text>
-  <text x="156" y="214" font-size="13" text-anchor="middle" fill="#445">MCPスキーマ消費 0トークン</text>
-  <text x="156" y="238" font-size="13" text-anchor="middle" fill="#445">手動のnREPL起動は不要</text>
+  <text x="156" y="164" font-size="14" text-anchor="middle" fill="#234">開始時に裏でnREPLを先行起動</text>
+  <text x="156" y="190" font-size="13" text-anchor="middle" fill="#445">SessionStart: repl warm-up (3 ms)</text>
+  <text x="156" y="214" font-size="13" text-anchor="middle" fill="#445">検証: test run-changed</text>
+  <text x="156" y="238" font-size="13" text-anchor="middle" fill="#445">MCPスキーマ消費 0トークン</text>
 
   <!-- Center: cljember -->
   <rect x="384" y="42" width="312" height="236" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
-  <text x="540" y="84" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">cljember v0.1.0</text>
+  <text x="540" y="84" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">cljember v0.2.0</text>
   <text x="540" y="112" font-size="14" text-anchor="middle" fill="#443">Rust単一バイナリ + Lean 4計画器</text>
   <rect x="404" y="134" width="272" height="120" rx="10" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
   <text x="540" y="164" font-size="14" text-anchor="middle" fill="#334">依存解析と再読み込み順を計算</text>
   <text x="540" y="190" font-size="13" text-anchor="middle" fill="#445">deps.ednからテストエイリアスを選択</text>
   <text x="540" y="214" font-size="13" text-anchor="middle" fill="#445">Tree-sitterで変更名前空間を抽出</text>
-  <text x="540" y="238" font-size="13" text-anchor="middle" fill="#445">逆依存と影響テストを依存順で計画</text>
+  <text x="540" y="238" font-size="13" text-anchor="middle" fill="#445">直接テスト優先と並列実行を計画</text>
 
   <!-- Right: Warm JVM + clj-kondo -->
   <rect x="792" y="42" width="264" height="236" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
@@ -33,7 +33,7 @@
   <rect x="812" y="134" width="224" height="120" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
   <text x="924" y="164" font-size="14" text-anchor="middle" fill="#234">常駐JVMで対象のみ実行</text>
   <text x="924" y="190" font-size="13" text-anchor="middle" fill="#345">削除varをns-unmap後に再読み込み</text>
-  <text x="924" y="214" font-size="13" text-anchor="middle" fill="#345">影響deftestとclj-kondoを実行</text>
+  <text x="924" y="214" font-size="13" text-anchor="middle" fill="#345">影響deftestを並列実行とclj-kondo</text>
   <text x="924" y="238" font-size="13" text-anchor="middle" fill="#345">malli 29.7 s → 575 ms</text>
 
   <!-- Arrows (96px gaps) -->
