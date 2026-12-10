@@ -11,31 +11,31 @@
   <text x="158" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">AIエージェント</text>
   <text x="158" y="108" font-size="14" text-anchor="middle" fill="#334">Claude Code / Codex CLI</text>
   <rect x="40" y="128" width="236" height="134" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
-  <text x="158" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f4c81">開始時に地図注入とnREPL起動</text>
+  <text x="158" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f4c81">開始時に地図出力とnREPL起動</text>
   <text x="158" y="182" font-size="12.5" text-anchor="middle" fill="#445">SessionStart: warm-up --context</text>
-  <text x="158" y="206" font-size="12.5" text-anchor="middle" fill="#445">探索: code outline / show-def</text>
+  <text x="158" y="206" font-size="12.5" text-anchor="middle" fill="#445">探索: code search / show-def --depth 1</text>
   <text x="158" y="230" font-size="12.5" text-anchor="middle" fill="#445">検証: test run-changed</text>
   <text x="158" y="252" font-size="12.5" text-anchor="middle" fill="#445">MCPスキーマ消費 0トークン</text>
 
   <!-- Center: cljember -->
   <rect x="380" y="38" width="320" height="244" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
-  <text x="540" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">cljember v0.3.0</text>
+  <text x="540" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">cljember v0.4.0</text>
   <text x="540" y="108" font-size="14" text-anchor="middle" fill="#443">Rust単一バイナリ + Lean 4計画器</text>
   <rect x="396" y="128" width="288" height="134" rx="10" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
-  <text x="540" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#5b3a99">JVM不要の探索と検証計画</text>
-  <text x="540" y="182" font-size="12.5" text-anchor="middle" fill="#445">Tree-sitterで地図・定義・参照を数十ms抽出</text>
+  <text x="540" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#5b3a99">JVM不要の探索・構文検証・計画</text>
+  <text x="540" y="182" font-size="12.5" text-anchor="middle" fill="#445">Tree-sitterで地図・1ホップ定義・検索を数十ms</text>
   <text x="540" y="206" font-size="12.5" text-anchor="middle" fill="#445">deps.edn解析とLean 4証明済み逆依存ソート</text>
   <text x="540" y="230" font-size="12.5" text-anchor="middle" fill="#445">直接テスト優先と失敗deftestの自動添付</text>
-  <text x="540" y="252" font-size="12.5" text-anchor="middle" fill="#445">git変更同期とPreToolUseガード</text>
+  <text x="540" y="252" font-size="12.5" text-anchor="middle" fill="#445">git同期・PreToolUse/PostToolUseガード</text>
 
   <!-- Right: Warm JVM + clj-kondo -->
   <rect x="788" y="38" width="268" height="244" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
   <text x="922" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">常駐nREPL + clj-kondo</text>
   <text x="922" y="108" font-size="14" text-anchor="middle" fill="#234">XDG配下でプロジェクト単位管理</text>
   <rect x="804" y="128" width="236" height="134" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
-  <text x="922" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#136f45">常駐JVMで対象のみ実行</text>
-  <text x="922" y="182" font-size="12.5" text-anchor="middle" fill="#345">削除varをns-unmap後に再読み込み</text>
-  <text x="922" y="206" font-size="12.5" text-anchor="middle" fill="#345">影響deftestを並列実行とclj-kondo</text>
+  <text x="922" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#136f45">ハブ事前ロード済み常駐JVM</text>
+  <text x="922" y="182" font-size="12.5" text-anchor="middle" fill="#345">裏で主要名前空間を事前require</text>
+  <text x="922" y="206" font-size="12.5" text-anchor="middle" fill="#345">削除varをns-unmap後に再読み込み</text>
   <text x="922" y="230" font-size="12.5" text-anchor="middle" fill="#345">前面コールドJVM起動 0回</text>
   <text x="922" y="252" font-size="12.5" text-anchor="middle" fill="#345">malli 29.7 s → 575 ms</text>
 
