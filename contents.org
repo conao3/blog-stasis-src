@@ -42835,6 +42835,184 @@ Because the built-in initramfs centers on BusyBox, bundled CLI and TUI binaries 
 Next, I plan to add a one-command GitHub Actions Pages workflow generator, build-time unkernel snapshots for slow-starting tools, and minimal Alpine layers for tools that require dynamic linking.
 Open the [[https://conao3.github.io/rust-cli2web/][live demo page]] to test a real Linux terminal and TUI running inside a browser tab.
 
+* DB不要で2つのPostgreSQL DDLから安全なマイグレーションを生成するmigraftを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/48a0c3
+:export_date: 2026-12-10 15:29
+:export_updated: 2026-12-10 15:29
+:export_draft: t
+:export_tags: postgresql rust lean formal-verification testing cli release rust-migraft lean-leanfran lean-leanassay
+:end:
+
+PostgreSQLのスキーマ変更では理想のDDLと手書きのマイグレーションSQLが食い違いやすく、 =CREATE INDEX= で書き込みが止まる動作や =SET NOT NULL= の全表走査も本番適用前に見落としがちです。
+この手間と事故を防ぐため、データベースを起動せずに2つのローカルDDLファイルから安全なマイグレーションSQLとロックやデータ破壊の診断結果を生成する [[https://github.com/conao3/rust-migraft][migraft]] をRustとLean 4で作りました。
+
+差分計算とスキーマの遷移モデル、ロックと危険度の判定コアはLean 4で証明し、 [[/blog/2026/23d62c][leanfran]] でRustへ変換して組み込んでいます。
+本体はApache-2.0ライセンスで公開しており、 [[https://crates.io/crates/migraft][crates.io]] から =cargo install migraft= で導入できるほか、Nix環境があれば =nix run github:conao3/rust-migraft= ですぐ試せます。
+
+[[github:conao3/rust-migraft::Rust][Offline DDL-to-migration SQL generator with static lock/hazard checks and a Lean 4 verified diff core]]
+
+[[./resources/public/img/48a0c3-migraft-arch.svg]]
+
+** 2つのDDLからマイグレーションを作るときの課題
+
+2つのPostgreSQL DDLを比べてマイグレーションSQLを自動生成する既存ツールはいくつかありますが、ローカルのCIや開発端末で軽く回そうとするとそれぞれ制約があります。
+以前から親しまれていた [[https://github.com/djrobstep/migra][migra]] は本家リポジトリがアーカイブされており、オフラインで動く [[https://github.com/fordfrog/apgdiff][apgdiff]] も開発が止まって新しいPostgreSQL構文への追従が滞っています。
+
+現役で保守されているツールのうち、Stripe製の [[https://github.com/stripe/pg-schema-diff][pg-schema-diff]] はオンライン移行や危険度の警告に対応していますが、一時的なPostgreSQLの起動が必要です。
+Ariga製の [[https://github.com/ariga/atlas][Atlas]] もローカルのDDL比較にDockerなどの開発用データベースが必要です。
+
+一方で [[https://github.com/sqldef/sqldef][sqldef]] の =psqldef= はDBなしの2ファイル比較に対応していますが、独自パーサのため高度なPostgreSQL構文に対応できないことがあり、ロック強度や危険度の構造化出力は持っていません。
+
+| ツール | DB不要の2ファイル比較 | PostgreSQL公式パーサ | ロックと破壊的変更の静的診断 | コアの形式証明 |
+|---+---+---+---+---|
+| migra | 不可 | DB側で解釈 | 一部のみ | なし |
+| psqldef | 可 | 独自パーサ | 削除抑止のみ | なし |
+| pg-schema-diff | 不可 | DB側で解釈 | あり | なし |
+| Atlas | 不可 | DB側で解釈 | 一部あり | なし |
+| migraft | 可 | あり | あり | あり |
+
+migraftはPostgreSQL本体のCパーサを組み込んだRustクレート =pg_query= を使うことで、DBやDockerを一切立ち上げずにPostgreSQL 18相当のDDL構文を直接読み取ります。
+生成したSQLをDBへ直接適用する処理は既存の移行ツールや =psql= へ任せ、単体バイナリで計画と危険度診断を返す設計に絞りました。
+
+** 最小限の使い方とオンライン移行の比較
+
+導入は =cargo install= で行えます。
+Nix環境なら =nix run= でも試せます。
+
+#+begin_src bash
+cargo install migraft
+# Nix環境なら導入なしで試せます
+nix run github:conao3/rust-migraft -- --version
+#+end_src
+
+変更前の =before.sql= に =user_status= のenum型と =users= テーブルを置きます。
+
+#+begin_src sql
+CREATE TYPE user_status AS ENUM ('active', 'disabled');
+
+CREATE TABLE users (
+  id bigint PRIMARY KEY,
+  email text,
+  status user_status NOT NULL DEFAULT 'active'
+);
+#+end_src
+
+変更後の =after.sql= ではenum型を廃止して =status= を =text= に変え、 =email= へ =NOT NULL= 制約と一意インデックスを追加します。
+
+#+begin_src sql
+CREATE TABLE users (
+  id bigint PRIMARY KEY,
+  email text NOT NULL,
+  status text NOT NULL DEFAULT 'active'
+);
+
+CREATE UNIQUE INDEX users_email_idx ON users (email);
+#+end_src
+
+既定の =--no-online= で実行すると、ロックとデータ破壊の警告コメントが付きます。
+
+#+begin_src bash
+migraft migration compute-diff \
+  --from file://before.sql \
+  --to file://after.sql \
+  --no-online \
+  --output text
+#+end_src
+
+#+begin_src sql
+-- [NotNullRequiresBackfill] public.users.email: SET NOT NULL fails while the column holds NULL values; backfill them first.
+-- [ConstraintValidationLock] public.users.email: Validates every row while holding the lock; use --online to validate separately.
+ALTER TABLE public.users ALTER COLUMN email SET NOT NULL;
+
+ALTER TABLE public.users ALTER COLUMN status DROP DEFAULT;
+
+-- [ColumnTypeRewrite] public.users.status: Changing the column type rewrites the table under ACCESS EXCLUSIVE and fails when a value cannot be cast.
+ALTER TABLE public.users ALTER COLUMN status TYPE text USING status::text;
+
+ALTER TABLE public.users ALTER COLUMN status SET DEFAULT 'active';
+
+-- [BlockingIndexBuild] public.users_email_idx: Builds the index while blocking writes; use --online for CREATE INDEX CONCURRENTLY.
+CREATE UNIQUE INDEX users_email_idx ON public.users USING btree (email);
+
+-- [DropEnum] public.user_status: Drops the enum type.
+DROP TYPE public.user_status;
+#+end_src
+
+次に =--online= を付けて同じ2ファイルを比較すると、一意インデックスの作成は書き込みを止めない =CREATE UNIQUE INDEX CONCURRENTLY= へ切り替わります。
+=SET NOT NULL= も一時的な =CHECK= 制約を =NOT VALID= で付けてから別ステップで検証する形へ展開されます。
+
+#+begin_src bash
+migraft migration compute-diff \
+  --from file://before.sql \
+  --to file://after.sql \
+  --online \
+  --output text
+#+end_src
+
+#+begin_src sql
+-- [NotNullRequiresBackfill] public.users.email: SET NOT NULL fails while the column holds NULL values; backfill them first.
+-- run outside a transaction block
+ALTER TABLE public.users ADD CONSTRAINT users_email_migraft_not_null CHECK (email IS NOT NULL) NOT VALID;
+ALTER TABLE public.users VALIDATE CONSTRAINT users_email_migraft_not_null;
+ALTER TABLE public.users ALTER COLUMN email SET NOT NULL;
+ALTER TABLE public.users DROP CONSTRAINT users_email_migraft_not_null;
+
+ALTER TABLE public.users ALTER COLUMN status DROP DEFAULT;
+
+-- [ColumnTypeRewrite] public.users.status: Changing the column type rewrites the table under ACCESS EXCLUSIVE and fails when a value cannot be cast.
+ALTER TABLE public.users ALTER COLUMN status TYPE text USING status::text;
+
+ALTER TABLE public.users ALTER COLUMN status SET DEFAULT 'active';
+
+-- run outside a transaction block
+CREATE UNIQUE INDEX CONCURRENTLY users_email_idx ON public.users USING btree (email);
+
+-- [DropEnum] public.user_status: Drops the enum type.
+DROP TYPE public.user_status;
+#+end_src
+
+=DROP TYPE public.user_status;= は =status= カラムの型を =text= へ変えたあとに配置されるため、PostgreSQLの依存エラーを起こさずに1回の移行で通ります。
+=--output= を省略した既定のJSON出力では各文の =LockLevel= と =Transactional= と =Hazards= が構造化されて返るため、CIで =jq= を使って破壊的変更やロック強度を自動判定できます。
+
+入力値に =file:///dev/stdin= を指定すれば =pg_dump --schema-only= の標準出力を直接比較元へ渡せるので、稼働中のDBから取り出したスキーマと手元のDDLの差分検査にも使えます。
+
+** Lean 4の検証コアと依存順の解決
+
+migraftは =pg_query= で読んだDDLを型名や既定の制約名まで正規化した中間表現へ変換し、その先の差分計算と診断をすべて [[https://github.com/conao3/rust-migraft/blob/ed7ece1ddb95041eb5cf6c8de828b28fb63aa461/src/model.rs][src/model.rs]] 内のLean 4で実行します。
+Lean側では =diffSchema= と遷移モデルの =applyPlan= 、ロックと危険度を付ける =planMigration= を定義し、次の性質を全称定理として =sorry= なしで証明しています。
+
+- =applyPlan_diffSchema= : 正規化された任意の2つのスキーマに対して生成した差分を適用すると、目標スキーマと一致します
+- =diffSchema_self_empty= : 同じスキーマ同士の差分は必ず空になります
+- =diffSchema_ordered= と =diffSchema_drops_foreign_keys_first= : 外部キー削除、再作成するenumの削除、スキーマ作成、enum作成、テーブルと制約の変更、インデックス作成、不要になったenumの削除、スキーマ削除の8段階で並びます
+- =destructive_op_flagged= と =concurrent_op_nontransactional= : 削除系の操作には必ず危険度診断が付き、 =CONCURRENTLY= を使う操作は必ずトランザクション外実行になります
+
+実行時にも =applyPlan= で計画をリプレイし、目標一致を確認してから返します。
+
+PostgreSQLで依存エラーを起こさないよう、主キーや一意制約が変わるときは参照元の外部キーを一度外して付け直します。
+カラム型が変わるテーブルの =CHECK= 制約や式と部分条件を持つインデックスも再作成し、暗黙キャストによるカタログ差分を防ぎます。
+
+=make audit= では [[/blog/2026/e3d3ca][leanassay]] による変異体監査を回しています。
+
+この記事を書いた時点でRustから呼ぶ7関数すべてに対して219個の変異体を試したところ、119個を定理で検出し、99個はコンパイル失敗または実行エラーになりました。
+残る1個は出力が変わらない等価変異体で、穴は0件でした。
+
+モデルの適用結果が実際のPostgreSQLとも一致するかを確かめるため、統合テストでは一時的なPostgreSQL 17を立ち上げて生成SQLを流し、 =to= 側を新規構築したデータベースと =pg_catalog= を突き合わせています。
+代表的なエッジケースの13件に加えてランダムなスキーマ対を往復移行するテストも毎回実行し、移行後にもう一度差分を取って空になることまで確認しています。
+
+** 現在の制限と今後
+
+Lean 4で証明している範囲は中間表現上の差分と遷移モデル、ロックと危険度の分類であり、 =pg_query= によるパースやSQL文字列への出力、遷移モデルと実PostgreSQLの挙動一致はテストで確かめています。
+カラムの並び順はモデル化していないため、カラム名で突き合わせます。
+
+この記事を書いた時点でenumから値を削除したり並び替えたりする変更では型の再作成SQLを出力するため、既存カラムがそのenumを使い続けている場合はPostgreSQL側で拒否されます。
+また一意インデックスの作成は外部キー追加の後ろに並ぶため、同じマイグレーションで新規作成または置換した一意インデックスへ外部キーを張る構成は通りません。
+
+トリガーや関数、ビュー、RLSポリシー、パーティションなどの未対応DDLは無視せず、対象となる文の種類を示して終了コード254でエラーにします。
+今後はビューやシーケンス、関数などの対応範囲を段階的に広げながら、検証済みの中間表現コアを流用してSQLiteやMySQLのアダプタを追加していく予定です。
+
+手元のDDLファイル2つで試してみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
