@@ -42840,7 +42840,6 @@ Open the [[https://conao3.github.io/rust-cli2web/][live demo page]] to test a re
 :export_file_name: generated/contents/blog/2026/48a0c3
 :export_date: 2026-12-10 15:29
 :export_updated: 2026-12-10 15:29
-:export_draft: t
 :export_tags: postgresql rust lean formal-verification testing cli release rust-migraft lean-leanfran lean-leanassay
 :end:
 
@@ -43012,6 +43011,185 @@ Lean 4で証明している範囲は中間表現上の差分と遷移モデル�
 今後はビューやシーケンス、関数などの対応範囲を段階的に広げながら、検証済みの中間表現コアを流用してSQLiteやMySQLのアダプタを追加していく予定です。
 
 手元のDDLファイル2つで試してみてください。
+
+* migraft: Generate Safe PostgreSQL Migrations from Two Local DDLs with Lean 4 and Rust
+:properties:
+:export_file_name: generated/contents/blog/2026/537ee1
+:export_date: 2026-12-10 15:29
+:export_updated: 2026-12-10 15:29
+:export_lang: en
+:export_original: /blog/2026/48a0c3
+:export_tags: postgresql rust lean formal-verification testing cli release rust-migraft lean-leanfran lean-leanassay
+:end:
+
+Target PostgreSQL DDL and hand-written migration SQL drift apart as schemas evolve.
+You can miss a =CREATE INDEX= that blocks writes or a =SET NOT NULL= that scans the whole table before production deployment.
+I built [[https://github.com/conao3/rust-migraft][migraft]] in Rust and Lean 4 to generate migration SQL, lock levels, and data-loss diagnostics from two local DDL files without starting a database.
+
+I proved the diff engine, the schema transition model, and the lock and hazard classifier in Lean 4, then compiled them to Rust with [[/blog/2026/21ebbd][leanfran]].
+migraft uses the Apache-2.0 license, installs from [[https://crates.io/crates/migraft][crates.io]] with =cargo install migraft=, and runs on Nix via =nix run github:conao3/rust-migraft=.
+
+[[github:conao3/rust-migraft::Rust][Offline DDL-to-migration SQL generator with static lock/hazard checks and a Lean 4 verified diff core]]
+
+[[./resources/public/img/537ee1-online-comparison.svg]]
+
+** Why Diffing Two PostgreSQL DDLs Is Still Painful
+
+Several tools generate migration SQL from two PostgreSQL DDLs, yet each adds friction in local development or CI.
+The original [[https://github.com/djrobstep/migra][migra]] repository sits archived, and the offline [[https://github.com/fordfrog/apgdiff][apgdiff]] stopped keeping up with newer PostgreSQL syntax.
+
+Among maintained tools, Stripe's [[https://github.com/stripe/pg-schema-diff][pg-schema-diff]] supports online migrations and hazard warnings, though it requires a temporary PostgreSQL instance.
+Ariga's [[https://github.com/ariga/atlas][Atlas]] also requires a dev database such as Docker even for local DDL diffs.
+
+[[https://github.com/sqldef/sqldef][sqldef]] includes =psqldef=, which diffs two files offline without a database.
+Because =psqldef= uses a custom parser, newer PostgreSQL syntax can lag behind, and it omits structured lock and hazard diagnostics.
+
+| Tool | Offline 2-file diff | Official PostgreSQL parser | Static lock and hazard checks | Verified diff core |
+|---+---+---+---+---|
+| migra | No | Parsed by live DB | Partial | No |
+| psqldef | Yes | Custom parser | Drop guard only | No |
+| pg-schema-diff | No | Parsed by temp DB | Yes | No |
+| Atlas | No | Parsed by dev DB | Partial | No |
+| migraft | Yes | Yes | Yes | Yes |
+
+migraft embeds PostgreSQL's own C parser through the =pg_query= Rust crate, so it parses PostgreSQL 18 DDL syntax with no database or Docker container.
+migraft leaves SQL execution to =psql= or your existing migration runner and focuses on a single binary that outputs the plan and diagnostics.
+
+** Minimal Usage and Online Migration Comparison
+
+Install with =cargo install=, or run it on Nix with =nix run=.
+
+#+begin_src bash
+cargo install migraft
+# Or run without installing on Nix
+nix run github:conao3/rust-migraft -- --version
+#+end_src
+
+Start with =before.sql=, which defines a =user_status= enum and a =users= table.
+
+#+begin_src sql
+CREATE TYPE user_status AS ENUM ('active', 'disabled');
+
+CREATE TABLE users (
+  id bigint PRIMARY KEY,
+  email text,
+  status user_status NOT NULL DEFAULT 'active'
+);
+#+end_src
+
+In =after.sql=, drop the enum, change =status= to =text=, and add a =NOT NULL= constraint and unique index on =email=.
+
+#+begin_src sql
+CREATE TABLE users (
+  id bigint PRIMARY KEY,
+  email text NOT NULL,
+  status text NOT NULL DEFAULT 'active'
+);
+
+CREATE UNIQUE INDEX users_email_idx ON users (email);
+#+end_src
+
+Running with the default =--no-online= flag emits standard DDL along with lock and data-loss warning comments.
+
+#+begin_src bash
+migraft migration compute-diff \
+  --from file://before.sql \
+  --to file://after.sql \
+  --no-online \
+  --output text
+#+end_src
+
+#+begin_src sql
+-- [NotNullRequiresBackfill] public.users.email: SET NOT NULL fails while the column holds NULL values; backfill them first.
+-- [ConstraintValidationLock] public.users.email: Validates every row while holding the lock; use --online to validate separately.
+ALTER TABLE public.users ALTER COLUMN email SET NOT NULL;
+
+ALTER TABLE public.users ALTER COLUMN status DROP DEFAULT;
+
+-- [ColumnTypeRewrite] public.users.status: Changing the column type rewrites the table under ACCESS EXCLUSIVE and fails when a value cannot be cast.
+ALTER TABLE public.users ALTER COLUMN status TYPE text USING status::text;
+
+ALTER TABLE public.users ALTER COLUMN status SET DEFAULT 'active';
+
+-- [BlockingIndexBuild] public.users_email_idx: Builds the index while blocking writes; use --online for CREATE INDEX CONCURRENTLY.
+CREATE UNIQUE INDEX users_email_idx ON public.users USING btree (email);
+
+-- [DropEnum] public.user_status: Drops the enum type.
+DROP TYPE public.user_status;
+#+end_src
+
+With =--online=, unique index creation switches to =CREATE UNIQUE INDEX CONCURRENTLY= so writes stay open.
+=SET NOT NULL= expands into a 4-step sequence that adds a =CHECK= constraint with =NOT VALID=, validates it in a separate lock window, sets =NOT NULL=, and drops the temporary constraint.
+
+#+begin_src bash
+migraft migration compute-diff \
+  --from file://before.sql \
+  --to file://after.sql \
+  --online \
+  --output text
+#+end_src
+
+#+begin_src sql
+-- [NotNullRequiresBackfill] public.users.email: SET NOT NULL fails while the column holds NULL values; backfill them first.
+-- run outside a transaction block
+ALTER TABLE public.users ADD CONSTRAINT users_email_migraft_not_null CHECK (email IS NOT NULL) NOT VALID;
+ALTER TABLE public.users VALIDATE CONSTRAINT users_email_migraft_not_null;
+ALTER TABLE public.users ALTER COLUMN email SET NOT NULL;
+ALTER TABLE public.users DROP CONSTRAINT users_email_migraft_not_null;
+
+ALTER TABLE public.users ALTER COLUMN status DROP DEFAULT;
+
+-- [ColumnTypeRewrite] public.users.status: Changing the column type rewrites the table under ACCESS EXCLUSIVE and fails when a value cannot be cast.
+ALTER TABLE public.users ALTER COLUMN status TYPE text USING status::text;
+
+ALTER TABLE public.users ALTER COLUMN status SET DEFAULT 'active';
+
+-- run outside a transaction block
+CREATE UNIQUE INDEX CONCURRENTLY users_email_idx ON public.users USING btree (email);
+
+-- [DropEnum] public.user_status: Drops the enum type.
+DROP TYPE public.user_status;
+#+end_src
+
+migraft schedules =DROP TYPE public.user_status;= after altering =status= to =text=, so the migration runs in one pass without PostgreSQL dependency errors.
+Omitting =--output= returns JSON containing =LockLevel=, =Transactional=, and =Hazards= per statement, so CI can check for destructive changes or heavy locks with =jq=.
+
+Passing =file:///dev/stdin= feeds =pg_dump --schema-only= straight into =--from=, so you can diff a live schema dump against a local DDL file.
+
+** Lean 4 Verification Core and Dependency Ordering
+
+migraft normalizes the AST from =pg_query= into a dialect-independent intermediate representation with canonical type names and default constraint names, then runs diffing and diagnostics inside Lean 4 in [[https://github.com/conao3/rust-migraft/blob/ed7ece1ddb95041eb5cf6c8de828b28fb63aa461/src/model.rs][src/model.rs]].
+The Lean core defines =diffSchema=, the transition model =applyPlan=, and =planMigration=, and proves the following universal theorems with no =sorry=:
+
+- =applyPlan_diffSchema=: applying the generated diff to any pair of normalized schemas produces the exact target schema.
+- =diffSchema_self_empty=: diffing identical schemas yields an empty plan.
+- =diffSchema_ordered= and =diffSchema_drops_foreign_keys_first=: operations follow 8 phases in order (dropping foreign keys first, then recreated enum drops, schema creation, enum creation, table and constraint changes, index creation, removed enum drops, and schema drops).
+- =destructive_op_flagged= and =concurrent_op_nontransactional=: drop operations emit hazards, and =CONCURRENTLY= operations set =Transactional= to =false=.
+
+At runtime, migraft replays each generated plan through =applyPlan= to verify it reaches the target schema before printing output.
+
+If a primary key or unique constraint changes, migraft drops referencing foreign keys up front and re-adds them after the key updates.
+On tables with column type changes, it rebuilds =CHECK= constraints and expression or partial indexes so PostgreSQL's implicit casts don't create catalog drift.
+
+=make audit= runs mutation testing with [[/blog/2026/e3d3ca][leanassay]] against the Lean proofs.
+At the time of writing, running 219 mutants across all 7 Lean functions called from Rust killed 119 mutants through the theorems, left 99 that failed to compile or errored at runtime, and found 1 equivalent mutant with 0 holes.
+
+To check that the model matches real PostgreSQL behavior, the integration suite boots a temporary PostgreSQL 17 server, runs each generated plan, and compares =pg_catalog= against a fresh build of the =to= schema.
+Alongside 13 targeted edge cases, a property test migrates randomized schema pairs in both directions and checks that a follow-up diff is empty.
+
+** Current Limitations and Next Steps
+
+The Lean 4 proofs cover diffing, the transition model, and static lock and hazard classification over the intermediate representation.
+Tests cover =pg_query= parsing, SQL rendering, and equivalence between =applyOp= and real PostgreSQL.
+migraft compares columns by name and doesn't model column order.
+
+At the time of writing, removing or reordering enum values emits drop-and-recreate SQL, which PostgreSQL rejects while a column uses that enum.
+Unique indexes build after foreign keys, so a foreign key referencing a unique index created or replaced in the same migration fails.
+
+migraft rejects unsupported DDL such as triggers, functions, views, RLS policies, and partitions with exit code 254 and names the unsupported statement.
+Next, I plan to expand coverage to views, sequences, and functions, and add SQLite and MySQL adapters on top of the verified intermediate representation.
+
+Try it on two of your own DDL files.
 
 * COMMENT Local variables
 # Local Variables:
