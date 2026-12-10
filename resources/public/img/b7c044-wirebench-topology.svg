@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="410" viewBox="0 0 1080 410" font-family="'Inter', 'Noto Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b3a99"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="410" rx="16" fill="#fff"/>
+
+  <!-- Top Row: 3 Linux VMs -->
+  <!-- Client VM -->
+  <rect x="24" y="28" width="256" height="194" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="152" y="62" font-size="19" font-weight="bold" text-anchor="middle" fill="#0f4c81">Client VM (Linux)</text>
+  <text x="152" y="88" font-size="13" text-anchor="middle" fill="#334">eth0: 10.10.0.2/24</text>
+  <rect x="42" y="104" width="220" height="100" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="152" y="132" font-size="14" text-anchor="middle" fill="#234">Unmodified Rust binary</text>
+  <text x="152" y="158" font-size="13" text-anchor="middle" fill="#445">Tokio reconnect client</text>
+  <text x="152" y="184" font-size="13" text-anchor="middle" fill="#445">9P mount and vsock logs</text>
+
+  <!-- Router VM -->
+  <rect x="412" y="28" width="256" height="194" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="540" y="62" font-size="19" font-weight="bold" text-anchor="middle" fill="#136f45">Router VM (Linux)</text>
+  <text x="540" y="88" font-size="13" text-anchor="middle" fill="#234">10.10.0.1 and 10.20.0.1</text>
+  <rect x="430" y="104" width="220" height="100" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="540" y="132" font-size="14" text-anchor="middle" fill="#234">Real kernel L3 forwarding</text>
+  <text x="540" y="158" font-size="13" text-anchor="middle" fill="#345">ip_forward and ARP</text>
+  <text x="540" y="184" font-size="13" text-anchor="middle" fill="#345">Isolated per L2 cable</text>
+
+  <!-- Server VM -->
+  <rect x="800" y="28" width="256" height="194" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="928" y="62" font-size="19" font-weight="bold" text-anchor="middle" fill="#0f4c81">Server VM (Linux)</text>
+  <text x="928" y="88" font-size="13" text-anchor="middle" fill="#334">eth0: 10.20.0.2/24</text>
+  <rect x="818" y="104" width="220" height="100" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="928" y="132" font-size="14" text-anchor="middle" fill="#234">Unmodified Rust binary</text>
+  <text x="928" y="158" font-size="13" text-anchor="middle" fill="#445">Tokio TCP server</text>
+  <text x="928" y="184" font-size="13" text-anchor="middle" fill="#445">Receives SNAT WAN IP</text>
+
+  <!-- L2 Cables between VMs -->
+  <line x1="284" y1="125" x2="408" y2="125" stroke="#333" stroke-width="2.4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="346" y="108" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">Cable: lan</text>
+  <text x="346" y="148" font-size="12" text-anchor="middle" fill="#555">cut / delay / drop</text>
+
+  <line x1="672" y1="125" x2="796" y2="125" stroke="#333" stroke-width="2.4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="734" y="108" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">Cable: wan</text>
+  <text x="734" y="148" font-size="12" text-anchor="middle" fill="#555">SNAT / MTU / filter</text>
+
+  <!-- Bottom Box: wirebench Host Fabric & cargo test -->
+  <rect x="24" y="276" width="1032" height="110" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="540" y="308" font-size="19" font-weight="bold" text-anchor="middle" fill="#5b3a99">wirebench (host process inside cargo test)</text>
+
+  <rect x="44" y="322" width="316" height="48" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="202" y="351" font-size="13" text-anchor="middle" fill="#334">Virtual L2 fabric and PCAPng capture</text>
+
+  <rect x="382" y="322" width="316" height="48" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="540" y="351" font-size="13" text-anchor="middle" fill="#334">Parallel restore from .ukram cache</text>
+
+  <rect x="720" y="322" width="316" height="48" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="878" y="351" font-size="13" text-anchor="middle" fill="#334">Fault injection API and log matching</text>
+
+  <!-- Vertical control arrows -->
+  <line x1="346" y1="274" x2="346" y2="162" stroke="#5b3a99" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-purple)"/>
+  <line x1="734" y1="274" x2="734" y2="162" stroke="#5b3a99" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-purple)"/>
+  <line x1="152" y1="274" x2="152" y2="226" stroke="#5b3a99" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <line x1="540" y1="274" x2="540" y2="226" stroke="#5b3a99" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <line x1="928" y1="274" x2="928" y2="226" stroke="#5b3a99" stroke-width="2" marker-end="url(#arrow-purple)"/>
+</svg>
