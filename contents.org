@@ -41001,7 +41001,7 @@ Claude CodeなどのAIコーディングエージェントでClojureリポジト
 さらにClaude CodeのSonnetモデルで合計96試行のベンチマークを実行したところ、標準テスト運用48試行で完了時間の中央値が63.2秒から23.4秒へ2.7倍速くなりました。
 =--focus= を全アームに許可した高難度48試行でも素のエージェントを時間とAPIコストの両方で唯一上回りました。
 
-cljemberはApache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.2.0][GitHub Releasesのv0.2.0]] からLinuxとmacOS向けの単一バイナリを入手できます。
+cljemberはApache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.2.1][GitHub Releasesのv0.2.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
 実行には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドで実行します。
 
 [[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
@@ -41074,6 +41074,11 @@ MCPサーバーは立てないのでスキーマ消費は0トークンです。
 起動したバックグラウンドのnREPLサーバーは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理し、リポジトリ直下に =.nrepl-port= を作りません。
 =deps.edn= や =tests.edn= のハッシュが変わったときは自動で再起動し、一定時間使われなければアイドル監視で終了します。
 
+全 =.clj= と =.cljc= のハッシュと =git HEAD= も記録します。
+=git restore= で編集を取り消して作業ツリーがきれいになってもハッシュ差分で元のコードを再読み込みし、 =git commit= だけならハッシュ不変のまま常駐JVMを保ちます。
+
+別ブランチへの =git checkout= で名前空間の削除や =defprotocol= の変更や10ファイル以上に及ぶ大きな変化が起きた場合は、自動でJVMを再起動して古い状態の混入を防ぎます。
+
 *** リーダー条件分岐と削除varを扱う再読み込み
 
 Clojureの =.cljc= ファイルには =#?(:cljs (:require-macros ...))= のようなClojureScript専用分岐が含まれるため、素朴に構文木から依存を抜くとJVM上では存在しない自己循環を作ってしまいます。
@@ -41090,7 +41095,7 @@ cljemberはTree-sitterで =:clj= と =:default= の分岐だけを展開し、�
 定理の抜けや仕様の穴を確かめるため、変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器に対して21件の変異を自動注入し、全21件を検出しています。
 
 Lean 4で証明している対象は逆依存の探索と影響テスト抽出とトポロジカルソートの純粋関数に限られます。
-Tree-sitterによるClojure構文解析やTCPのBencode通信やJVM上での =require= と =clojure.test= 実行は証明対象外ですが、実JVMのnREPLを起動する結合テストを含む11件のテストで動作を確認しています。
+Tree-sitterによるClojure構文解析やTCPのBencode通信やJVM上での =require= と =clojure.test= 実行は証明対象外ですが、実JVMのnREPLを起動する結合テストを含む13件のテストで動作を確認しています。
 
 ** 実在するClojureリポジトリ96試行のベンチマーク比較
 
@@ -41165,7 +41170,7 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間に絞�
 単体テストのコールドスタート自体が2秒前後で終わるリポジトリでは、単発タスクで常駐nREPLの起動コストが回収しきれません。
 たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒、 =honeysql-618= は2.5秒で終わります。
 
-この記事を書いた時点のv0.2.0は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
+この記事を書いた時点のv0.2.1は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
 Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りも未実装のため、 =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示除外する必要があります。
 
 さらに =malli.core= のように =defprotocol= とグローバルなinstrumentationを抱えるルート名前空間を書き換えて30テスト名前空間を一気に同一JVMで再実行すると、一部テストで状態干渉によるエラーが出ることも =malli-1328= の検証で分かりました。
