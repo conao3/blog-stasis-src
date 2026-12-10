@@ -41242,21 +41242,24 @@ The Lean 4 proofs and web app code are published at [[https://github.com/conao3/
 * ClojureのAIエージェント検証を2.7倍速くする常駐nREPL CLIのcljemberを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/002908
-:export_date: 2026-12-09 20:08
-:export_updated: 2026-12-09 20:08
+:export_date: 2026-12-10 11:05
+:export_updated: 2026-12-10 11:05
 :export_tags: clojure nrepl ai-agent claude-code rust lean cli testing formal-verification release rust-cljember lean-leanfran lean-leanassay
 :export_draft: t
 :end:
 
-Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、検証のたびにJVMの初回起動と全テストの再実行が走って待ち時間が膨らみます。
-この待ち時間を減らすため、設定不要で常駐nREPLを管理して変更した名前空間と影響テストだけを依存順に実行するRust製CLIの [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
+Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、大きなファイルの探索に何ターンもかかり、検証のたびにJVMの初回起動と全テストが走ります。
+この2つの待ち時間を同時に減らすため、JVM不要のTree-sitter探索と設定不要の常駐nREPL検証を1つのバイナリにまとめたRust製CLIの [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
 
-実在するClojureリポジトリの [[https://github.com/metosin/malli][metosin/malli]] で単発の検証時間を測ると、全テストのコールドスタートが29.7秒かかるところ、常駐nREPL上では575 msで終わります。
+実在するClojureリポジトリの [[https://github.com/metosin/malli][metosin/malli]] で単発の検証時間を測ると、全テストのコールドスタートは29.7秒、常駐nREPL上では575 msで終わります。
+Tree-sitterのコード探索はJVMを使わず、3,154行の =malli.core= のアウトライン抽出が27 ms、プロジェクト地図は初回70 ms、キャッシュ時は9 msで返ります。
 
-さらにClaude CodeのSonnetモデルで合計96試行のベンチマークを実行したところ、標準テスト運用48試行で完了時間の中央値が63.2秒から23.4秒へ2.7倍速くなりました。
-=--focus= を全アームに許可した高難度48試行でも素のエージェントを時間とAPIコストの両方で唯一上回りました。
+Claude CodeのSonnetモデルによる合計96試行のベンチマークでは、標準テスト運用48試行で完了時間の中央値が63.2秒から23.4秒へ2.7倍速くなりました。
+=--focus= を全アームに許可した高難度48試行でも、完了時間の中央値は87.1秒から63.1秒へ1.38倍速くなっています。
 
-cljemberはApache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.2.1][GitHub Releasesのv0.2.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
+そのうえでLLMの思考時間を15.1%減らしつつ前面コールドJVM起動を0回に抑え、12試行のAPIコストも$3.349から$2.774へ17.2%下げています。
+
+cljemberはApache-2.0ライセンスで公開し、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.3.0][GitHub Releasesのv0.3.0]] からLinuxとmacOS向けの単一バイナリを入手できます。
 実行には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドで実行します。
 
 [[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
@@ -41266,17 +41269,22 @@ cljemberはApache-2.0ライセンスで公開しており、 [[https://github.co
 ** AIエージェントでClojureを書くと何が遅いのか
 
 CLI型のAIエージェントは編集のたびにシェルからテストコマンドを実行します。
-Clojureの =deps.edn= プロジェクトではこのたびに新しいJVMプロセスが立ち上がるため、大規模なリポジトリほど待ち時間が積み上がります。
+Clojureの =deps.edn= プロジェクトではテストのたびに新しいJVMプロセスが立ち上がるため、大規模なリポジトリほど待ち時間が積み上がります。
 
-実際に [[https://github.com/metosin/malli][metosin/malli]] で1ファイルを編集して検証すると、全テストの =kaocha.runner= は29.7秒かかり、対象の名前空間1つだけに絞ってもコールドスタートで8.1秒かかります。
+実際に [[https://github.com/metosin/malli][metosin/malli]] で1ファイルを編集して検証すると、全テストの =kaocha.runner= は29.7秒かかります。
+対象の名前空間1つだけに絞ってもコールドスタートで8.1秒かかります。
+
 一方で最新のモデルではAIエージェントの括弧閉じ忘れがほとんど起きず、標準タスク48試行全体で括弧エラーは1回だけでした。
 
-既存のREPL連携ツールとしてBruce Haumanさんの [[https://github.com/bhauman/clojure-mcp][clojure-mcp]] と [[https://github.com/bhauman/clojure-mcp-light][clojure-mcp-light]] があり、VS Code向けの [[https://github.com/BetterThanTomorrow/calva-backseat-driver][calva-backseat-driver]] もあります。
+既存のREPL連携ツールにはBruce Haumanさんの [[https://github.com/bhauman/clojure-mcp][clojure-mcp]] と [[https://github.com/bhauman/clojure-mcp-light][clojure-mcp-light]] があります。
+VS Code向けの [[https://github.com/BetterThanTomorrow/calva-backseat-driver][calva-backseat-driver]] もあります。
 
-ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるためツールスキーマ分のトークン消費とやり取りのターン数が増えます。
+ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるため、ツールスキーマ分のトークン消費とやり取りのターン数が増えます。
 =clojure-mcp-light= は事前にnREPLを手動起動してポート番号を渡す前提になっています。
 
-実際にnREPLを事前起動しない状態で全36試行を計測したところ、Claude Codeは起動コマンドの例をプロンプトに書いていても33試行で =clj-nrepl-eval= を使わず、コールドスタートの =clojure= へフォールバックしました。
+nREPLを事前起動しない全36試行では、起動コマンドの例をプロンプトに書いても、Claude Codeは33試行で =clj-nrepl-eval= を使いませんでした。
+その結果、コールドスタートの =clojure= へフォールバックしました。
+
 エージェントが迷わず使うには、nREPLの起動から変更ファイルの検出と影響テスト実行までを1コマンドで完結させる必要がありました。
 
 ** 1コマンドで常駐nREPLと影響テストを回すcljember
@@ -41312,53 +41320,82 @@ clj-kondo  ok      103         0 errors, 0 warnings
 
 間接的に影響する複数のテスト名前空間はJVM内の固定スレッドプールで並列実行し、共有状態の干渉で落ちた名前空間だけ自動で直列再実行します。
 
-Claude Codeの =SessionStart= hookに非同期の =repl warm-up --quiet= を登録しておくと3〜12 msで戻ります。
-裏ではエージェントがファイルを読んでいる間にnREPLが立ち上がるため初回の検証からコールドスタート待ちが消えます。
+Claude Codeの =SessionStart= hookに =cljember repl warm-up --context= を登録すると、プロジェクト全体の地図を標準出力から初回ターンへ渡します。
+あわせて裏で非同期にnREPLを立ち上げます。
+
+=PreToolUse= hookに =cljember agent hook-pre-bash= を入れると、エージェントがコールドスタートの =clojure -M:test= を叩こうとしたときに常駐nREPL側のコマンドへ誘導できます。
+設定スニペットは =cljember agent init-config --target claude= で1回で出力できます。
 
 MCPサーバーは立てないのでスキーマ消費は0トークンです。
 既存の =.nrepl-port= が開いていればそちらへ接続して2つ目のJVMを起動しません。
 
+*** LLMの探索時間を削るJVM不要のコード探索
+
+高難度タスクでは、JVMの実行時間よりもモデルが巨大ファイルを =cat= や =grep= や =sed= で読み歩く探索時間のほうが大きくなります。
+実際 =malli.core= は3,154行、 =honey.sql= は2,997行あり、全体や断片を何度も読み返すだけで思考時間と出力トークンが膨らみます。
+
+そこでv0.3.0ではRustの =tree-sitter-clojure= だけで動くJVM不要のコード探索コマンド群を追加しました。
+
+- =repl warm-up --context= は全ソースの名前空間と対応するテスト名前空間、プロトコルとマルチメソッドを1つの短い地図にまとめ、キャッシュ時は9 msで返します。
+- =code outline --ns <ns>= は対象名前空間の =:require= と全トップレベル定義の引数と行範囲だけを、 =malli.core= は27 ms、 =malli.util= は11 msで一覧します。
+- =code show-def --symbols <ns/a>,<b>= は複数シンボルの正確なS式定義をプロトコルメソッド含め1回の呼び出しで抜き出し、67 msで返します。
+- =code find-refs --symbol <ns/sym>= は名前空間エイリアスと =:refer= を解決し、定義、 =defmethod= 、プロトコル実装、呼び出し元を53 msでまとめて返します。
+
+テストが失敗したときは、落ちた =deftest= のソースコード本体を検証出力に自動で添付します。
+テストファイルを開き直す往復ターンを減らせます。
+
 *** 実在するdeps.ednを壊さずにnREPLを起動する仕組み
 
-実在するClojureリポジトリの多くは =deps.edn= に =:nrepl= エイリアスを持っておらず、テスト用エイリアスが =:main-opts= でテストランナーを指定していることがあります。
-たとえば =babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= にそのまま =-m nrepl.cmdline= を渡すと、エイリアス側の =:main-opts= が優先されてnREPLが起動しません。
+実在するClojureリポジトリの多くは =deps.edn= に =:nrepl= エイリアスを持っていません。
+テスト用エイリアスが =:main-opts= でテストランナーを指定していることもあります。
+
+たとえば =babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= では、そのまま =-m nrepl.cmdline= を渡してもエイリアス側の =:main-opts= が優先されてnREPLが起動しません。
 
 そこでcljemberは =deps.edn= をEDNとして解析してJVM向けテストエイリアスを選び、末尾に合成エイリアス =:__cljember_nrepl= を =-Sdeps= で差し込みます。
 =tools.deps= は =:main-opts= について後ろに並んだエイリアスを優先する仕様なので、プロジェクト側のテスト用クラスパスを取り込んだままnREPLを確実に起動できます。
 
-起動したバックグラウンドのnREPLサーバーは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理し、リポジトリ直下に =.nrepl-port= を作りません。
+起動したバックグラウンドのnREPLサーバーは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理します。
+リポジトリ直下に =.nrepl-port= は作りません。
+
 =deps.edn= や =tests.edn= のハッシュが変わったときは自動で再起動し、一定時間使われなければアイドル監視で終了します。
 
 全 =.clj= と =.cljc= のハッシュと =git HEAD= も記録します。
 =git restore= で編集を取り消して作業ツリーがきれいになってもハッシュ差分で元のコードを再読み込みし、 =git commit= だけならハッシュ不変のまま常駐JVMを保ちます。
 
-別ブランチへの =git checkout= で名前空間の削除や =defprotocol= の変更や10ファイル以上に及ぶ大きな変化が起きた場合は、自動でJVMを再起動して古い状態の混入を防ぎます。
+別ブランチへの =git checkout= で名前空間の削除、 =defprotocol= の変更、10ファイル以上に及ぶ大きな変化が起きたときは、自動でJVMを再起動して古い状態の混入を防ぎます。
 
 *** リーダー条件分岐と削除varを扱う再読み込み
 
-Clojureの =.cljc= ファイルには =#?(:cljs (:require-macros ...))= のようなClojureScript専用分岐が含まれるため、素朴に構文木から依存を抜くとJVM上では存在しない自己循環を作ってしまいます。
+Clojureの =.cljc= ファイルには =#?(:cljs (:require-macros ...))= のようなClojureScript専用分岐があるため、素朴に構文木から依存を抜くとJVM上では存在しない自己循環を作ってしまいます。
 cljemberはTree-sitterで =:clj= と =:default= の分岐だけを展開し、名前空間シンボルに付いた =^:no-doc= や =^:deprecated= のメタデータも除いて依存グラフを組みます。
 
 通常の =require :reload= だけでは削除した関数が古いvarとして残ります。
-そこで前回の構文木スナップショットと差分を取り、消えた定義や変更された =defmulti= を =ns-unmap= してから依存順に再読み込みすることで、常駐JVM特有の古い状態の残りを防いでいます。
+前回の構文木スナップショットと差分を取り、消えた定義や変更された =defmulti= を =ns-unmap= してから依存順に再読み込みし、常駐JVM特有の古い状態の残りを防いでいます。
 
 ** 逆依存と再読み込み順をLean 4で証明する
 
 変更した名前空間から逆依存をたどって再読み込み順と影響テストを決める計画器は、Lean 4で仕様と定理を書いて自作コンパイラの [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ生成しています。
-依存グラフに中間モジュール =A -> B -> B-test= があるとき、 =B= を飛ばして =B-test= だけ再読み込みすると =B= 側のマクロ展開が古いまま残るため、間接的な逆依存もすべてトポロジカル順で含まれることを定理として証明しました。
+
+依存グラフに中間モジュール =A -> B -> B-test= があるとき、 =B= を飛ばして =B-test= だけ再読み込みすると =B= 側のマクロ展開が古いまま残ります。
+そのため間接的な逆依存もすべてトポロジカル順で含まれることを定理として証明しました。
 
 定理の抜けや仕様の穴を確かめるため、変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器に対して21件の変異を自動注入し、全21件を検出しています。
 
 Lean 4で証明している対象は逆依存の探索と影響テスト抽出とトポロジカルソートの純粋関数に限られます。
-Tree-sitterによるClojure構文解析やTCPのBencode通信やJVM上での =require= と =clojure.test= 実行は証明対象外ですが、実JVMのnREPLを起動する結合テストを含む13件のテストで動作を確認しています。
+Tree-sitterによるClojure構文解析やTCPのBencode通信、JVM上での =require= と =clojure.test= 実行は証明対象外です。
+
+これらは実JVMのnREPLを起動する結合テストを含む20件のテストで動作を確認しています。
 
 ** 実在するClojureリポジトリ96試行のベンチマーク比較
 
 ツールの効果を一次データで確かめるため、本体とあわせて再現可能なベンチマークハーネスの [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] を作りました。
 2025年から2026年の実在コミットから6リポジトリ合計16タスクを抽出し、 =git archive= で未来履歴を断った単一コミット環境で評価します。
 
-評価時はエージェントが編集したテストファイルを元に戻してから隠しテストパッチを当て、対象テストとリポジトリ全テストの両方が通ったときだけ成功と判定します。
-全アームでClaude Codeへ =--setting-sources ""= と =--disable-slash-commands= と =--strict-mcp-config= を渡して手元の設定や記憶システムやhookを完全に遮断し、PATHラッパーでJVM起動回数と待ち時間を記録しました。
+評価時はエージェントが編集したテストファイルを元に戻し、隠しテストパッチを当てます。
+対象テストとリポジトリ全テストの両方が通ったときだけ成功と判定します。
+
+全アームでClaude Codeへ =--setting-sources ""= と =--disable-slash-commands= と =--strict-mcp-config= を渡し、手元の設定、記憶システム、hookを完全に遮断しています。
+計測ではPATHラッパーでJVM起動回数と待ち時間を記録しました。
 
 *** コマンド単体と並列実行の計測
 
@@ -41368,16 +41405,18 @@ Tree-sitterによるClojure構文解析やTCPのBencode通信やJVM上での =re
 |---|---:|---:|---|
 | =kaocha.runner= 全テスト | 29,650 ms | 毎回1回 | 全テストスイート |
 | =kaocha.runner --focus= | 8,110 ms | 毎回1回 | 対象1名前空間 |
-| =cljember repl warm-up= | 3〜12 ms | 非同期1回 | セッション開始時に裏で起動 |
+| =cljember repl warm-up --context= | 70 ms / 9 ms | 非同期1回 | プロジェクト地図出力と裏でのnREPL起動（初回/キャッシュ） |
+| =cljember code outline= | 11〜27 ms | 0回 | JVM不要のTree-sitterアウトライン抽出 |
 | =cljember= 2回目編集 | 1,241 ms | 0回 | 再読み込みとテストとclj-kondo |
 | =cljember= 3回目編集 | 575 ms | 0回 | 再読み込み184 msとテスト59 msとclj-kondo 103 ms |
 
 JITが温まった3回目以降は全テストの51.6倍、1名前空間に絞ったコールドスタートの14.1倍の速さになります。
 
-影響範囲が22テスト名前空間に広がる =src/malli/util.cljc= の変更では、並列実行により全22名前空間のテスト時間が直列の22.3秒から13.9秒へ1.6倍速くなり、 =--scope direct= なら7.0秒で終わります。
+影響範囲が22テスト名前空間に広がる =src/malli/util.cljc= の変更では、並列実行で全22名前空間のテスト時間が直列の22.3秒から13.9秒へ1.6倍速くなります。
+=--scope direct= なら7.0秒で終わります。
 
 起動高速化の定番とされるC1 JIT固定の ~-J-XX:TieredStopAtLevel=1~ も実測したところ、 =malli= の22名前空間並列テストは13.9秒から38.7秒へ2.8倍遅くなりました。
-そのため既定はフルJITのままとし環境変数 ~CLJEMBER_FAST_BOOT=1~ のオプトインに留めました。
+そのため既定はフルJITのままにして、環境変数 ~CLJEMBER_FAST_BOOT=1~ のオプトインに留めました。
 
 *** 実験1: 標準テスト運用での4アーム比較
 
@@ -41394,7 +41433,9 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間に絞�
 | =cljember= | 12/12 | 23.4 s | 26.7 s | 0.0 s | 22,532 | 15 | 0 | $0.866 |
 
 =cljember= は中央値23.4秒で4アーム中最速となり、 =bare= の2.7倍、 =clojure-mcp= の2.1倍、 =clojure-mcp-light= の1.3倍速く終わりました。
-=malli-1333= と =malli-1344= のように影響範囲が局所的なタスクでは中央値が20.9秒と21.1秒まで縮み、 =bare= の63.6秒や67.2秒と比べて3倍以上速くなっています。
+
+=malli-1333= と =malli-1344= のように影響範囲が局所的なタスクでは、中央値が20.9秒と21.1秒まで縮みました。
+=bare= の63.6秒や67.2秒と比べて3倍以上速くなっています。
 
 *** 実験2: 高難度タスクと対等なfocus条件での比較
 
@@ -41405,30 +41446,44 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間に絞�
 
 [[./resources/public/img/002908-bench-hard4.svg]]
 
-| アーム | 成功率 | 所要時間中央値 | 合計時間 | 実行時間合計 | LLM時間合計 | 総JVM起動数 | 12試行コスト |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| =bare= (focus許可) | 12/12 | 87.1 s | 1,003.5 s | 200.5 s | 803.0 s | 32 | $3.349 |
-| =clojure-mcp= | 12/12 | 97.9 s | 1,187.4 s | 179.3 s | 1,008.1 s | 27 | $3.535 |
-| =clojure-mcp-light= | 12/12 | 89.5 s | 1,029.8 s | 284.4 s | 745.4 s | 31 | $3.121 |
-| =cljember= v0.2.0 | 12/12 | 78.9 s | 988.2 s | 197.2 s | 791.1 s | 21 | $3.186 |
+| アーム | 成功率 | 所要時間中央値 | 合計時間 | 実行時間合計 | LLM時間合計 | 総ターン数 | 出力トークン | 前面/総JVM起動 | 12試行コスト |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| =bare= (focus許可) | 12/12 | 87.1 s | 1,003.5 s | 200.5 s | 803.0 s | 89 | 111,575 | 32 / 32 | $3.349 |
+| =clojure-mcp= | 12/12 | 97.9 s | 1,187.4 s | 179.3 s | 1,008.1 s | 149 | 116,671 | 15 / 27 | $3.535 |
+| =clojure-mcp-light= | 12/12 | 89.5 s | 1,029.8 s | 284.4 s | 745.4 s | 96 | 104,988 | 28 / 31 | $3.121 |
+| =cljember= v0.3.0 | 12/12 | 63.1 s | 799.3 s | 117.7 s | 681.7 s | 84 | 94,002 | 0 / 12 | $2.774 |
 
-ここで見えてきたのがアムダールの法則で、高難度タスクでは =bare= の合計時間1,003.5秒のうち80%にあたる803.0秒をLLMの思考と生成が占め、JVMの実行時間は20%しかありません。
+高難度タスクでは、素の =bare= の合計時間1,003.5秒のうち80%にあたる803.0秒をLLMの思考と生成が占め、JVMの実行時間は20%しかありません。
+そのためJVM側だけを速くしてもアムダールの法則で最大1.25倍に頭打ちになります。
 
-そのため =clojure-mcp= のようにMCP経由でやり取りのターン数が6〜9回から10〜15回へ増えると、LLM待ちが1,008.1秒まで膨らんでしまい、素の =bare= より遅く高価な結果になりました。
-一方で =SessionStart= の =repl warm-up= を併用した =cljember= v0.2.0は、対等な =bare= を時間とコストとJVM起動回数の3指標すべてで上回った唯一のREPLツールになりました。
+実際 =clojure-mcp= はMCP経由のターン数が89回から149回へ増え、LLM待ちが1,008.1秒に膨らんで素の =bare= より遅く高価な結果になりました。
 
-タスク別に見ても、 =malli-validate= で時間21%減とコスト24%減、 =malli-transform-infer= で時間17%減とコスト10%減、 =edamame-151= で時間16%減となり、4タスク中3タスクで最速でした。
+一方 =cljember= v0.3.0はTree-sitterによる地図出力と構造探索でLLMの思考時間を803.0秒から681.7秒へ15.1%減らしました。
+あわせて常駐nREPLを使い、実行時間も200.5秒から117.7秒へ41.3%削っています。
+
+その結果、完了時間の中央値は87.1秒から63.1秒へ1.38倍速くなり、前面のコールドJVM起動は32回から0回になりました。
+出力トークンも15.8%減り、12試行のAPIコストは$3.349から$2.774へ17.2%、 =clojure-mcp= 比では21.5%下がっています。
+
+タスク別に見ても中央値ベースで全4タスクすべて最速になりました。
+3,000行近い巨大名前空間があるタスクほど短縮幅が大きく、 =malli-validate= で時間34%減とコスト36%減、 =malli-transform-infer= で時間38%減とコスト18%減です。
+
+また =honeysql-618= で時間22%減とコスト23%減、 =edamame-151= で時間7%減でした。
 全16タスクの詳細データと実行条件は [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にあります。
 
 ** 限界と今後の課題
 
-単体テストのコールドスタート自体が2秒前後で終わるリポジトリでは、単発タスクで常駐nREPLの起動コストが回収しきれません。
-たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒、 =honeysql-618= は2.5秒で終わります。
+ファイル数が少なく単体テストのコールドスタート自体が2秒前後で終わる小規模リポジトリでは、単発タスクでの短縮幅は小さくなります。
 
-この記事を書いた時点のv0.2.1は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
-Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りも未実装のため、 =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示除外する必要があります。
+たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒で終わります。
+4ファイル構成の =edamame-151= でも合計時間は =bare= とほぼ同水準でした。
 
-さらに =malli.core= のように =defprotocol= とグローバルなinstrumentationを抱えるルート名前空間を書き換えて30テスト名前空間を一気に同一JVMで再実行すると、一部テストで状態干渉によるエラーが出ることも =malli-1328= の検証で分かりました。
+この記事を書いた時点のv0.3.0は =deps.edn= プロジェクトを対象としています。
+Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
+
+Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りも未実装です。
+そのため =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示除外する必要があります。
+
+=malli.core= のように =defprotocol= とグローバルなinstrumentationを含むルート名前空間を書き換え、30テスト名前空間を同一JVMで再実行すると、一部テストで状態干渉のエラーが出ることも =malli-1328= の検証で分かりました。
 こうした =project.clj= や =tests.edn= 対応とルート名前空間の安全な再読み込み分離は、 [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] として次の開発計画にまとめています。
 
 手元の =deps.edn= リポジトリで =cljember test run-changed --output table= を試してみてください。
