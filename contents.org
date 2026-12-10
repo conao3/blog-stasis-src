@@ -42615,7 +42615,6 @@ Run =cargo add --dev wirebench= in your Rust project to try cutting a real Linux
 :export_date: 2026-12-10 14:54
 :export_updated: 2026-12-10 14:54
 :export_tags: rust cli linux webassembly github-pages release rust-cli2web lean-leanfran lean-leanassay
-:export_draft: t
 :end:
 
 Rust製などのCLIやTUIツールをREADMEから試せるようにするには、コンテナの常駐サーバーを維持するか、静止画やGIFにとどめるか、WASI向けに書き直す必要がありました。
@@ -42721,6 +42720,120 @@ unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含�
 
 今後は各リポジトリへそのまま入れられるGitHub ActionsのPagesデプロイ雛形を1コマンドで生成する機能や、起動の重いツール向けにunkernelのスナップショットをビルド時に同梱する仕組み、動的リンク前提のツール向けの最小Alpineレイヤー合成を検討しています。
 まずは [[https://conao3.github.io/rust-cli2web/][公開デモページ]] を開いて、ブラウザのタブ内で動く本物のLinux端末とTUIを実際に試してみてください。
+
+* I Built cli2web to Turn CLI and TUI Tools into Zero-Server GitHub Pages Demos
+:properties:
+:export_file_name: generated/contents/blog/2026/e41dd6
+:export_date: 2026-12-10 14:54
+:export_updated: 2026-12-10 14:54
+:export_lang: en
+:export_original: /blog/2026/e2ac11
+:export_tags: rust cli linux webassembly github-pages release rust-cli2web lean-leanfran lean-leanassay
+:end:
+
+Letting readers try a Rust CLI or TUI tool from a README used to force an awkward trade-off: run a persistent container server, settle for static images or GIFs, or rewrite the codebase for WASI.
+I built [[https://github.com/conao3/rust-cli2web][cli2web]] on top of [[https://github.com/pithings/unkernel][pithings/unkernel]] (Linux 7.x on WebAssembly) to turn a CLI or TUI into a static GitHub Pages browser demo and a README preview card in one command.
+
+Run =cli2web bundle build-bundle=, deploy the output directory to GitHub Pages, and paste the generated Markdown line into your README so visitors can click straight into a Linux terminal in their browser.
+While [[/blog/2026/d2c999][cargo-unkernel]] runs unkernel through Wasmtime for local tests, cli2web runs the same kernel in the browser, giving you an interactive demo with =fork/exec=, =Ctrl-C=, and window resizing (=SIGWINCH=) at zero server cost.
+
+The [[https://conao3.github.io/rust-cli2web/][live demo page]] bundles a sample =ratatui= TUI in about 5.7 MiB gzipped, and the Linux kernel boots inside the browser in around 1 second on a cold visit.
+I publish cli2web under the Apache-2.0 license; running the demo requires a browser with WebAssembly JSPI support (Chrome/Edge 137+, Firefox 153+, or Safari 27+ as of this writing).
+
+[[github:conao3/rust-cli2web::Rust][Turn CLI and TUI tools into zero-server browser demos]]
+
+[[./resources/public/img/e41dd6-cli2web-arch.svg]]
+
+** Challenges of Running CLI and TUI Tools in a Browser
+
+Letting visitors try a CLI or TUI tool before they install it lowers the barrier to adoption.
+Spawning a Docker container per session brings hosting bills and sandbox overhead, whereas terminal recordings like GIFs or asciinema prevent visitors from typing commands themselves.
+
+Targeting WASI allows static hosting, yet porting tools that rely on =fork=, subprocesses, or pseudo-terminal (=PTY=) signals takes substantial work.
+pithings/unkernel compiles a Linux 7.x kernel with a real MMU to WebAssembly, so it executes unmodified =aarch64= Linux binaries.
+
+The =unkernel.wasm= binary in the =unkernel= npm package includes a minimal BusyBox initramfs and a PTY server over vsock.
+You can add a single static =aarch64-unknown-linux-musl= binary to boot an interactive terminal, instead of shipping a tens- or hundreds-of-megabytes Alpine or Debian rootfs.
+
+** Minimal Usage and Live Demo
+
+With Nix installed, you can run cli2web via =nix run=.
+
+Pass a Cargo project directory to =--cargo-dir= and cli2web cross-builds it for =aarch64-unknown-linux-musl=, linking pure Rust crates with =rustc='s bundled =rust-lld= without an external cross-compiler.
+You can pass a prebuilt static binary via =--bin= instead.
+
+#+begin_src bash
+nix run github:conao3/rust-cli2web -- bundle build-bundle \
+  --cargo-dir ./examples/demo-tui \
+  --files ./examples/demo-tui/samples/welcome.md \
+          ./examples/demo-tui/samples/server.log \
+          ./examples/demo-tui/samples/config.json \
+  --title "demo-tui" \
+  --url "https://conao3.github.io/rust-cli2web/" \
+  --out ./dist
+#+end_src
+
+Test the generated bundle on your machine with =server start-server=.
+The built-in server handles HTTP Range (=206 Partial Content=) requests.
+
+#+begin_src bash
+nix run github:conao3/rust-cli2web -- server start-server --dir ./dist --port 8080
+#+end_src
+
+The output directory contains the browser UI bundle, a clickable preview card (=preview.svg=), and =README-SNIPPET.md=.
+Paste that Markdown snippet into your README to link readers to the live GitHub Pages terminal.
+
+#+begin_src markdown
+[![Try demo-tui live in your browser](https://conao3.github.io/rust-cli2web/preview.svg)](https://conao3.github.io/rust-cli2web/)
+#+end_src
+
+The screenshot below shows =examples/demo-tui= running on GitHub Pages.
+Press =j= or =k= to switch sample files, press =r= to =fork/exec= =/bin/sh= inside Linux for kernel and memory stats, or press =Ctrl-C= to drop into the interactive shell and keep running commands.
+
+[[./resources/public/img/e2ac11-demo-terminal.png]]
+
+** Fast Cold Starts with HTTP Range and OverlayFS
+
+At build time, cli2web packs your binary and sample files into a journal-free ext4 image (=demo.ext4=).
+At browser startup, unkernel attaches that image as a read-only HTTP disk, mounts it at =/mnt/ro= inside Linux, and exposes an OverlayFS mount at =/demo= backed by a writable =tmpfs= upper layer.
+
+Because the kernel fetches 4 KiB blocks on demand over HTTP Range, the sample demo's 2.00 MiB =demo.ext4= needed three 206 responses (768 KiB total) at boot.
+GitHub Pages edge servers can return mismatched =ETag= values across Range responses, so cli2web sets =ignoreValidator: true= in unkernel's HTTP disk config by default.
+
+All edits stay in guest RAM inside =tmpfs=, leaving the source image and IndexedDB untouched; clicking =Reset VM= in the top-right corner restores a clean state in about 1 second.
+If the host lacks =mkfs.ext4=, cli2web falls back to building =demo.tar= in pure Rust without external tools and unpacks it into =tmpfs= over 9p at boot.
+
+By default, cli2web bundles =coi-serviceworker= to run the kernel in a Web Worker with low-latency =SharedArrayBuffer= transfers on GitHub Pages.
+To avoid the first-visit Service Worker reload, pass =--worker main= or =--worker worker-no-coi=; in local Headless Chrome benchmarks of the sample TUI, the no-COI setup reaches first paint faster.
+
+| Configuration | Bundle size (gzipped) | Kernel boot | PTY ready | First paint |
+|---+---+---+---+---|
+| Worker + COI + ext4 (default) | 16.82 MiB (~5.72 MiB) | 460 ms | 1,116 ms | 2,165 ms |
+| Main + tar (no COI) | 15.42 MiB (~5.71 MiB) | 278 ms | 939 ms | 1,522 ms |
+
+Loading the live [[https://conao3.github.io/rust-cli2web/][GitHub Pages demo]] in Headless Chrome with an empty cache rendered the TUI in 2,676 ms wall-clock time (1,087 ms from kernel boot to PTY ready) with zero errors.
+
+** License Isolation and Lean 4 Core Verification
+
+Because =unkernel.wasm= contains the Linux kernel and BusyBox under GPL-2.0-or-later while I distribute cli2web under Apache-2.0, the cli2web repository and crate ship no GPL assets.
+During =bundle build-bundle=, cli2web fetches pinned npm packages (=unkernel=, =@xterm/xterm=, =@xterm/addon-fit=, =coi-serviceworker=), checks their SHA-256 digests, caches them, and copies them into the output directory.
+
+Each generated bundle includes =THIRD-PARTY.md= and =licenses/GPL-2.0.txt=, and the page footer links to both the license text and upstream repositories.
+
+I defined and proved five pure functions in Lean 4 inside [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] and generated the Rust implementations with [[https://github.com/conao3/lean-leanfran][leanfran]].
+Those five functions cover input source resolution (=locate=), HTTP Range bounds (=resolveRange=), ext4 image sizing (=ext4SizeKib=), Worker/COI execution planning (=resolveWorker=), and AArch64 ELF header validation (=isAarch64Elf=).
+
+Auditing the boundary and 64 KiB alignment theorems with [[https://github.com/conao3/lean-leanassay][leanassay]] (=make audit=) checked 117 mutants across the five functions: theorems killed 69, the other 48 proved equivalent with identical outputs, and 0 holes (=hole=) remained (the transpiler, HTTP and file I/O, and browser JavaScript sit outside the proof scope).
+
+** Current Limitations and Next Steps
+
+As of this writing, unkernel depends on WebAssembly JSPI, which limits browser support to Chrome/Edge 137+, Firefox 153+, and Safari 27+.
+Unsupported browsers display an error banner listing compatible versions.
+
+Because the built-in initramfs centers on BusyBox, bundled CLI and TUI binaries need static linking such as =aarch64-unknown-linux-musl= (cli2web emits a build-time warning if you pass a dynamic binary).
+
+Next, I plan to add a one-command GitHub Actions Pages workflow generator, build-time unkernel snapshots for slow-starting tools, and minimal Alpine layers for tools that require dynamic linking.
+Open the [[https://conao3.github.io/rust-cli2web/][live demo page]] to test a real Linux terminal and TUI running inside a browser tab.
 
 * COMMENT Local variables
 # Local Variables:

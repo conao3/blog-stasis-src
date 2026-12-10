@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="330" viewBox="0 0 1080 330" font-family="'Noto Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="330" rx="16" fill="#fff"/>
+
+  <!-- Left: Build time (cli2web) -->
+  <rect x="24" y="40" width="276" height="250" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="162" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">Build Time (cli2web)</text>
+  <text x="162" y="108" font-size="14" text-anchor="middle" fill="#334">Apache-2.0 CLI</text>
+  <rect x="40" y="130" width="244" height="140" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="162" y="160" font-size="14" text-anchor="middle" fill="#234">Bundle static aarch64 binary</text>
+  <text x="162" y="188" font-size="13" text-anchor="middle" fill="#445">Pack sample files into demo.ext4</text>
+  <text x="162" y="214" font-size="13" text-anchor="middle" fill="#445">Fetch unkernel with SHA-256</text>
+  <text x="162" y="240" font-size="13" text-anchor="middle" fill="#445">Generate preview.svg &amp; licenses</text>
+
+  <!-- Center: Static hosting (GitHub Pages) -->
+  <rect x="394" y="40" width="292" height="250" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="540" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">Static Host (GitHub Pages)</text>
+  <text x="540" y="108" font-size="14" text-anchor="middle" fill="#443">Zero-server static bundle</text>
+  <rect x="410" y="130" width="260" height="140" rx="10" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="540" y="160" font-size="14" text-anchor="middle" fill="#334">~5.7 MiB gzipped total</text>
+  <text x="540" y="188" font-size="13" text-anchor="middle" fill="#445">unkernel.wasm and xterm.js</text>
+  <text x="540" y="214" font-size="13" text-anchor="middle" fill="#445">HTTP Range for demo.ext4</text>
+  <text x="540" y="240" font-size="13" text-anchor="middle" fill="#445">COI headers via Service Worker</text>
+
+  <!-- Right: Browser (unkernel + xterm.js) -->
+  <rect x="780" y="40" width="276" height="250" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="918" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">Browser Runtime</text>
+  <text x="918" y="108" font-size="14" text-anchor="middle" fill="#234">Web Worker + xterm.js</text>
+  <rect x="796" y="130" width="244" height="140" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="918" y="160" font-size="14" text-anchor="middle" fill="#234">Linux kernel boots in ~1s</text>
+  <text x="918" y="188" font-size="13" text-anchor="middle" fill="#345">OverlayFS isolates writes in RAM</text>
+  <text x="918" y="214" font-size="13" text-anchor="middle" fill="#345">Real PTY: fork/exec, Ctrl-C</text>
+  <text x="918" y="240" font-size="13" text-anchor="middle" fill="#345">Reset VM restores clean state</text>
+
+  <!-- Arrows -->
+  <line x1="300" y1="165" x2="389" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="346" y="151" font-size="13" text-anchor="middle" fill="#222">Deploy dist/</text>
+
+  <line x1="686" y1="165" x2="775" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="732" y="151" font-size="13" text-anchor="middle" fill="#222">HTTP 206</text>
+</svg>
