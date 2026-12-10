@@ -188,9 +188,18 @@
      "")
    "</a></div>"))
 
+(org-link-set-parameters "canvas-map")
+
+(defun stasis-md-canvas-map (name)
+  (unless (string-match-p "\\`[a-z0-9-]+\\'" name)
+    (user-error "Invalid canvas map name: %s (use [a-z0-9-]+)" name))
+  (format "<div class=\"canvas-map-embed\" data-map=\"%s\"></div>" name))
+
 (defun stasis-md-link (link desc info)
   (let ((type (org-element-property :type link)))
     (cond
+     ((string= type "canvas-map")
+      (stasis-md-canvas-map (org-element-property :path link)))
      ((string= type "github")
       (stasis-md-github-card (org-element-property :path link) desc))
      ((string= type "tweet")

@@ -4,6 +4,7 @@
     [clojure.java.io :as io]
     [clojure.java.shell :as shell]
     [blog-clojure.contributions :as contributions]
+    [blog-clojure.oss-map :as oss-map]
     [blog-clojure.portfolio :as portfolio]
     [blog-clojure.sites :as sites]
     [clojure.set :as set]
@@ -464,7 +465,7 @@
        (when (seq tags) (str "Tags: " (str/join ", " tags) "\n"))
        "URL: " url "\n"
        "Author: conao3 (Naoya Yamashita)\n\n"
-       (plain-markdown body)
+       (plain-markdown (oss-map/plain-markdown-canvas-maps body lang))
        (when (seq backlinks)
          (str "\n\n## " (if (= lang "en") "Referenced by" "この記事へのリンク") "\n\n"
               (str/join "\n"
@@ -823,11 +824,11 @@
                         [:script {:src "/assets/github-card.js" :defer true}])
                       (when (str/includes? body "class=\"youtube-card\"")
                         [:script {:src "/assets/youtube-card.js" :defer true}])
-                      (when (str/includes? body "data-oss-map=\"true\"")
+                      (when (or (:canvas-map page) (str/includes? body "data-oss-map=\"true\""))
                         [:script {:src "/assets/oss-map.js" :defer true}])
                       (when (str/includes? body "data-contributions=\"true\"")
                         [:script {:src "/assets/contributions.js" :defer true}])]
-                     [:body
+                     [:body (when (:canvas-map page) {:class "has-canvas-map"})
                       [:a {:class "skip-link" :href "#main"}
                        (if (= lang "en") "Skip to content" "本文へスキップ")]
                       [:header
@@ -948,7 +949,7 @@
 
 
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? article? tags sources lang translations backlinks related-posts prev-post next-post] :as page}]
+  [{:keys [title body date datetime updated updated-datetime url post? article? tags sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
   (let [page-lang (or lang "ja")
         en? (= page-lang "en")
         entry? (content-entry? page)
@@ -956,9 +957,10 @@
         show-toc? (and entry? (>= (count (filter #(= 2 (:level %)) headings)) 3))
         rendered-body (if entry? (add-heading-anchors body en?) body)
         pub-label (if en? "Published" "公開")
-        upd-label (if en? "Updated" "更新")]
+        upd-label (if en? "Updated" "更新")
+        split? (and article? canvas-map)]
     (hiccup/html
-      [:article
+      [:article (when split? {:class "canvas-article"})
        [:header
         (when (seq translations) (lang-switch page-lang translations))
         [:h1 title]
@@ -984,17 +986,26 @@
           [:ul {:class "post-tags"}
            (for [tag tags]
              [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
-       (when show-toc?
-         (let [toc-label (if en? "Table of contents" "目次")]
-           [:nav {:class "toc" :aria-label toc-label}
-            [:details
-             [:summary toc-label]
-             [:ol
-              (for [{:keys [level id html-label]} headings]
-                [:li (when (= level 3) {:class "toc-sub"})
-                 [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
-       [:div {:class "content"} (hiccup/raw rendered-body)]
-       (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks)
+       (let [prose (list
+                     (when show-toc?
+                       (let [toc-label (if en? "Table of contents" "目次")]
+                         [:nav {:class "toc" :aria-label toc-label}
+                          [:details
+                           [:summary toc-label]
+                           [:ol
+                            (for [{:keys [level id html-label]} headings]
+                              [:li (when (= level 3) {:class "toc-sub"})
+                               [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
+                     [:div {:class "content"} (hiccup/raw rendered-body)]
+                     (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks))]
+         (if split?
+           [:div {:class "canvas-article-split"}
+            [:aside {:class "canvas-article-pane" :aria-label (if en? "Interactive map" "全体地図")}
+             (hiccup/raw canvas-map)]
+            [:div {:class "canvas-article-resizer" :role "separator" :aria-orientation "vertical"
+                   :aria-label (if en? "Resize map and text panes" "地図と本文の幅を調整") :tabindex 0}]
+            [:div {:class "canvas-article-prose"} prose]]
+           prose))
        (when post?
          (post-ref-section "related-posts" (if en? "Related posts" "関連記事") page-lang related-posts))
        (when (and post? (or prev-post next-post))
@@ -1365,7 +1376,7 @@
   (let [incoming (->> pages
                       (filter (fn [[_ page]] (and (content-entry? page) (:markdown? page))))
                       (mapcat (fn [[src-path src]]
-                                (for [target (internal-content-targets (:body src))
+                                (for [target (internal-content-targets (str (:canvas-map src) (:body src)))
                                       :when (and (not= target src-path)
                                                  (content-entry? (get pages target)))]
                                   [target src])))
@@ -1393,7 +1404,7 @@
   [drafts? pages]
   (doseq [[src-path src] pages
           :when (and (content-entry? src) (:markdown? src))
-          target (internal-content-targets (:body src))]
+          target (internal-content-targets (str (:canvas-map src) (:body src)))]
     (let [dest (get pages target)]
       (when-not (and dest (content-entry? dest))
         (throw (ex-info (str "Broken internal link: " src-path " -> " target)
@@ -1503,7 +1514,12 @@
                                                    {:markdown-href (markdown-path path)
                                                     :org-href (org-path path)
                                                     :github-href (source-github-url revision file lines)})
-                                        :body (:html p)}]
+                                        :body (:html p)}
+                                   obj (if article?
+                                         (let [{:keys [canvas-map body]} (oss-map/extract-primary-canvas-map (:html p) (:lang (:metadata p)))]
+                                           (cond-> (assoc obj :body body)
+                                             canvas-map (assoc :canvas-map canvas-map)))
+                                         (assoc obj :body (oss-map/expand-canvas-maps (:html p) (:lang (:metadata p)))))]
                                [path obj])))
                       (into {})
                       (merge (into {}

@@ -1,0 +1,82 @@
+{
+ "groups": [
+  {"ja": "処理系と標準ライブラリ", "en": "Runtime and standard library", "nodes": ["clojure-upstream", "lean-leanclove", "clojure-cheatsheet"]},
+  {"ja": "実行時境界と静的型検査", "en": "Runtime boundary and static checking", "nodes": ["clojure-clantic", "malli", "rust-cljsound"]},
+  {"ja": "検証済みコアを持つライブラリ", "en": "Libraries with verified cores", "nodes": ["clojure-grafir"]},
+  {"ja": "共通の検証と変換の基盤", "en": "Shared verification foundation", "nodes": ["lean-leanfran", "lean-leanassay", "rust-lsp-touchstone"]}
+ ],
+ "nodes": {
+  "clojure-upstream": {
+   "label": {"ja": "Clojure本体への報告", "en": "Clojure core reports"},
+   "ja": "Lean 4と差分テストで不具合を報告",
+   "en": "Bugs reported via Lean 4 and diff tests",
+   "url": "/ja/contributions/",
+   "post": {"ja": "/blog/2026/8bda7e", "en": "/blog/2026/e4f733"},
+   "section": {"ja": "clojure本体の検証と報告"}
+  },
+  "lean-leanclove": {
+   "ja": "clojure.coreの46関数を定理つきでLean 4へ",
+   "en": "46 clojure.core functions in Lean 4",
+   "section": {"ja": "clojurecoreの数式化とlean-4定義"}
+  },
+  "clojure-cheatsheet": {
+   "label": {"ja": "clojure.core数式早見表", "en": "clojure.core cheat sheet"},
+   "ja": "clojure.coreの入出力を数式で整理",
+   "en": "clojure.core specs in math notation",
+   "url": "/blog/2026/76293c",
+   "post": {"ja": "/blog/2026/76293c", "en": "/blog/2026/315a71"},
+   "section": {"ja": "clojurecoreの数式化とlean-4定義"}
+  },
+  "clojure-clantic": {
+   "ja": "素のマップ記法で変換と検証を1回で実行",
+   "en": "Validate and coerce Clojure maps in one call",
+   "post": {"ja": "/blog/2026/dfce8d", "en": "/blog/2026/771955"},
+   "section": {"ja": "clantic"}
+  },
+  "malli": {
+   "label": {"ja": "Malliスキーマ", "en": "Malli schemas"},
+   "ja": "実行時と静的検査で共有するデータ定義",
+   "en": "Shared schema layer for runtime and types",
+   "url": "https://github.com/metosin/malli",
+   "section": {"ja": "2-malliを軸にした実行時境界と静的型検査"}
+  },
+  "rust-cljsound": {
+   "ja": "Lean 4証明済みコアの静的型検査とLSP",
+   "en": "Lean-proved static type checker and LSP",
+   "post": {"ja": "/blog/2026/dfce8d", "en": "/blog/2026/771955"},
+   "section": {"ja": "cljsound"}
+  },
+  "clojure-grafir": {
+   "ja": "EDN実行計画とLean 4コアのGraphQLエンジン",
+   "en": "EDN plan-IR GraphQL engine with Lean 4 core",
+   "section": {"ja": "3-検証済みコアを持つ実用ライブラリ"}
+  },
+  "lean-leanfran": {
+   "ja": "Lean 4とClojureやRustをつなぐ双方向変換",
+   "en": "Bidirectional Lean 4 codegen for Clojure and Rust",
+   "post": {"ja": "/blog/2026/23d62c", "en": "/blog/2026/21ebbd"},
+   "section": {"ja": "leanfran"}
+  },
+  "lean-leanassay": {
+   "ja": "変異テストでLean 4定理の強度を検査",
+   "en": "Mutation testing for Lean 4 theorems",
+   "post": {"ja": "/blog/2026/51d6b7", "en": "/blog/2026/e3d3ca"},
+   "section": {"ja": "leanassay"}
+  },
+  "rust-lsp-touchstone": {
+   "ja": "LSPクライアントとサーバーの仕様検査",
+   "en": "Strict LSP client and server spec tester",
+   "post": {"ja": "/blog/2026/ccc5ed", "en": "/blog/2026/45f8b5"},
+   "section": {"ja": "lsp-touchstone"}
+  }
+ },
+ "edges": [
+  ["clojure-clantic", "malli", "c/->malliで変換", "converts via c/->malli"],
+  ["rust-cljsound", "malli", "スキーマを静的に読む", "reads schemas statically"],
+  ["rust-cljsound", "lean-leanfran", "Rustの生成に利用", "generates Rust with"],
+  ["rust-cljsound", "lean-leanassay", "定理を検査", "tests theorems with"],
+  ["clojure-grafir", "lean-leanfran", "Clojureの生成に利用", "generates Clojure with"],
+  ["clojure-grafir", "lean-leanassay", "定理を検査", "tests theorems with"],
+  ["lean-leanassay", "rust-lsp-touchstone", "定理を検査", "tests theorems"]
+ ]
+}

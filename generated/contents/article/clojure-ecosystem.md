@@ -12,7 +12,7 @@ Draft: true
 公開OSS全体の依存関係は [ポートフォリオのOSS関係図](/ja/portfolio/) にあります。
 外部リポジトリへの報告履歴は [外部OSSコントリビューション一覧](/ja/contributions/) に並べています。
 
-![img](../../../resources/public/img/clojure-ecosystem-map.svg)
+<div class="canvas-map-embed" data-map="clojure-ecosystem"></div>
 
 
 # 問題意識とアプローチ
