@@ -3,7 +3,26 @@
     {
       "ja": "Lean と形式検証",
       "en": "Lean and formal verification",
-      "nodes": ["lean-leanfran", "lean-ritsuryo", "rust-ritsuryo", "rust-leansail", "rust-elsmith", "rust-lsp-touchstone", "lean-leanassay", "rust-leanwisp", "lean-todo-app", "rust-ritsulint", "rust-leanwake", "rust-leankeel", "lean-leangage", "lean-leanclove", "lean-leansplice", "lean-abcbound", "rust-cljsound"]
+      "nodes": [
+        "lean-leanfran",
+        "lean-ritsuryo",
+        "rust-ritsuryo",
+        "rust-leansail",
+        "rust-elsmith",
+        "rust-lsp-touchstone",
+        "lean-leanassay",
+        "rust-leanwisp",
+        "lean-todo-app",
+        "rust-ritsulint",
+        "rust-leanwake",
+        "rust-leankeel",
+        "lean-leangage",
+        "lean-leanclove",
+        "lean-leansplice",
+        "lean-abcbound",
+        "rust-cljsound",
+        "clojure-grafir"
+      ]
     },
     {
       "ja": "Emacs",
@@ -75,182 +94,822 @@
     {
       "ja": "翻訳と文書",
       "en": "Translation and documents",
-      "nodes": ["rust-plamo-tr", "rust-plamo-tr-po", "emacs-doc", "rust-plamo-tr-local", "rust-overhear", "orglyth.el", "ox-zenn.el", "ox-deck.el", "rust-gettextpo", "python-gettextpo"]
+      "nodes": [
+        "rust-plamo-tr",
+        "rust-plamo-tr-po",
+        "emacs-doc",
+        "rust-plamo-tr-local",
+        "rust-overhear",
+        "orglyth.el",
+        "ox-zenn.el",
+        "ox-deck.el",
+        "rust-gettextpo",
+        "python-gettextpo"
+      ]
     },
     {
       "ja": "AWS とサーバー",
       "en": "AWS and servers",
-      "nodes": ["wasm-wasmo", "bun-bunsai", "rust-awscli", "rust-sqs-poller", "ts-apollo-server-integration-hono", "lambda-helper.ts", "rust-rusuna", "python-yacedar", "python-graphql-core-rs"]
+      "nodes": [
+        "wasm-wasmo",
+        "bun-bunsai",
+        "rust-awscli",
+        "rust-sqs-poller",
+        "ts-apollo-server-integration-hono",
+        "lambda-helper.ts",
+        "rust-rusuna",
+        "python-yacedar",
+        "python-graphql-core-rs"
+      ]
     },
     {
       "ja": "エージェントと開発環境",
       "en": "Agents and development environments",
-      "nodes": ["nix-sel4", "nix-sel4-example", "nix-agents", "rust-relaykit", "rust-inspect-jsonl", "rust-outbound-manifest", "rust-document-packet", "rust-devo", "rust-sellaite", "rust-vug", "gh-lookout", "ts-bb-events", "ts-payproof", "rust-chrome-devtools", "rust-tuiw", "rust-t3code-gpui", "rust-llm-quota", "rust-cagent", "rust-sa", "rust-gitq", "rust-comp", "nix-msb", "clojure-ccboard", "clojure-clantic", "minsky-git", "cpython-pep638"]
+      "nodes": [
+        "nix-sel4",
+        "nix-sel4-example",
+        "nix-agents",
+        "rust-relaykit",
+        "rust-inspect-jsonl",
+        "rust-outbound-manifest",
+        "rust-document-packet",
+        "rust-devo",
+        "rust-sellaite",
+        "rust-vug",
+        "gh-lookout",
+        "ts-bb-events",
+        "ts-payproof",
+        "rust-chrome-devtools",
+        "rust-tuiw",
+        "rust-t3code-gpui",
+        "rust-llm-quota",
+        "rust-cagent",
+        "rust-sa",
+        "rust-gitq",
+        "rust-comp",
+        "nix-msb",
+        "clojure-ccboard",
+        "clojure-clantic",
+        "minsky-git",
+        "cpython-pep638",
+        "rust-cloaksh"
+      ]
     }
   ],
   "nodes": {
-    "lean-leanfran": ["Lean で証明した関数を 4 言語のコードに変換", "Prove functions in Lean, run them in four languages"],
-    "lean-ritsuryo": ["法令の期間と税の計算を Lean で定義して証明", "Statutory period and tax computations, proved in Lean"],
-    "rust-ritsuryo": ["法令の期間と税の計算を Rust とブラウザで使う", "Statutory periods and taxes for Rust and the browser"],
-    "rust-leansail": ["Rust と Lean で作る Lean の言語サーバー", "Lean language server with a Rust host"],
-    "rust-lsp-touchstone": ["LSP を試験するクライアント、サーバー、プロキシ", "Strict LSP client, server and proxy for testing"],
-    "lean-leanassay": ["壊した実装を流し、定理が実装を縛れているか調べる", "Run broken implementations to test theorem strength"],
-    "rust-leanwisp": ["Lean 4 のコード整形ツール", "Lean 4 source formatter"],
-    "lean-todo-app": ["状態遷移を Lean で検証した Todo アプリ", "Todo app with a Lean-verified state core"],
-    "leaf.el": ["Emacs の宣言的な init.el 設定", "Declarative init.el configuration for Emacs"],
-    "leaf-keywords.el": ["外部パッケージ向けの leaf のキーワード", "Extra leaf keywords for external packages"],
-    "leaf-tree.el": ["leaf の設定をサイドバーに木で表示", "Side bar tree of a leaf-based init.el"],
-    "leaf-convert.el": ["既存の Elisp の設定を leaf に変換", "Convert Elisp configuration to leaf"],
-    "leaf-defaults.el": ["leaf.el 向けの共有デフォルト設定集", "Shared default package configs for leaf.el"],
-    "leaf-manager.el": ["init.el の leaf 設定を対話的に編集", "Interactive editor for leaf blocks in init.el"],
-    "leaf-browser.el": ["Custom と leaf の設定をブラウザで閲覧", "Web UI to browse Custom and leaf configs"],
-    "feather.el": ["並列に非同期でインストールするパッケージマネージャ", "Parallel Emacs package manager with async installs"],
-    "seml-mode.el": ["S 式で HTML を書く SEML のメジャーモード", "Major mode and HTML converter for SEML"],
-    "keg.el": ["Elisp パッケージの開発ツール", "Elisp package development tooling"],
-    "leaner-ts-mode.el": ["tree-sitter で動く Lean 4 のメジャーモード", "Lean 4 major mode with tree-sitter"],
-    "cort.el": ["Emacs の単体テストフレームワーク", "Emacs unit test framework"],
-    "ppp.el": ["Emacs Lisp の値を整形して表示", "Pretty printer for Emacs Lisp"],
-    "ts-elispore": ["GitHub にある Emacs パッケージを探す", "Find Emacs packages hosted on GitHub"],
-    "eglot-lsp-settings.el": ["言語サーバーを自動でインストール", "Install language servers automatically"],
-    "vow.el": ["Emacs Lisp の Promise と async/await", "Promises/A+ and async/await for Emacs Lisp"],
-    "vowls.el": ["複数サーバー対応の非同期 LSP クライアント", "Non-blocking multi-server LSP client"],
-    "gog.el": ["gog CLI 経由で Gmail と予定を操作", "Gmail and Google Calendar via the gog CLI"],
-    "bb-agent.el": ["bb のエージェントを操作する Emacs UI", "Emacs frontend for bb coding agent threads"],
-    "dired-git.el": ["Dired に Git の状態表示と一括操作を追加", "Git status and batch actions inside Dired"],
-    "dired-lsi.el": ["Dired にディレクトリの説明メモを表示", "Show inline directory notes inside Dired"],
-    "dired-posframe.el": ["Dired の項目を posframe でプレビュー", "Preview Dired files in a floating posframe"],
-    "transient-dwim.el": ["文脈に応じた Transient メニューを表示", "Context-aware preset Transient menus"],
-    "lsp-org-mode": ["Emacs 駆動の Org mode 用 LSP サーバー", "Emacs-powered LSP server for Org files"],
-    "lsp-server.el": ["Elisp で LSP サーバーを構築する基盤", "Framework for building LSP servers in Elisp"],
-    "google-api.el": ["Discovery JSON から Google API を生成", "Generate Google REST API clients in Elisp"],
-    "oauth2-request.el": ["OAuth2 認証付きの HTTP リクエスト実行", "OAuth2 authenticated HTTP requests in Elisp"],
-    "bimove.el": ["二分探索で画面内の行へカーソルを移動", "Move the cursor across rows by binary search"],
-    "bv.el": ["bool-vector のビット演算と進数変換", "Bitwise and base utilities for bool-vectors"],
-    "casync.el": ["core.async 風のチャネルとコルーチン", "core.async style channels and coroutines"],
-    "ddskk-posframe.el": ["DDSKK の変換候補を posframe で表示", "Show DDSKK conversion candidates in posframe"],
-    "denops.el": ["denops.vim のプラグインを Emacs で実行", "Run denops.vim plugins from Emacs via Deno"],
-    "dprint.el": ["dprint でバッファを整形する Emacs 連携", "Format Emacs buffers with dprint"],
-    "flylint.el": ["外部リンターを非同期実行する構文検査", "Lightweight async external linter framework"],
-    "fzf-posframe.el": ["fzf の検索画面を posframe で表示", "Display fzf fuzzy search inside a posframe"],
-    "hi-lock-global.el": ["hi-lock の強調表示を全バッファで共有", "Share hi-lock highlights across all buffers"],
-    "iceberg-theme.el": ["iceberg.vim 移植のダークブルー配色テーマ", "Dark blue Emacs theme ported from iceberg.vim"],
-    "indent-lint.el": ["非同期のインデント検査と Flycheck 連携", "Async indentation linter with Flycheck support"],
-    "lazy.el": ["SRFI 45 準拠の遅延評価と遅延列", "SRFI 45 lazy evaluation and sequences"],
-    "liskk.el": ["DDSKK 着想の軽量な Emacs 日本語入力", "Lightweight SKK Japanese input for Emacs"],
-    "markuplint.el": ["Markuplint の診断を Emacs で表示", "Markuplint diagnostics for Flymake/Flycheck"],
-    "oj.el": ["競技プログラミング用 oj のクライアント", "Emacs client for online-judge-tools (oj)"],
-    "org-ffap.el": ["Org へ貼ったコードの参照元リンクを記録", "Track and open source links in Org blocks"],
-    "org-generate.el": ["1 つの Org 文書から雛形ファイル群を生成", "Generate project templates from one Org file"],
-    "other-window-or-split.el": ["他ウィンドウが無ければ自動分割して移動", "Switch windows or split automatically"],
-    "peek.el": ["grep とコンパイル結果のライブプレビュー", "Live preview for grep and compile results"],
-    "pile.el": ["非同期コマンド出力を折り畳み表示", "Show async command output in Magit sections"],
-    "print-debug.el": ["識別子付きのデバッグ出力文を素早く挿入", "Insert labeled printf debug statements"],
-    "promise-magit-section.el": ["Promise で非同期に埋める Magit セクション", "Async Magit sections filled by promises"],
-    "reforge.el": ["Magit から自分の GitHub リポジトリを閲覧", "Browse your GitHub repos from Magit"],
-    "reviewgen.el": ["定型文と diff 引用でレビュー文を下書き", "Draft Markdown code reviews with templates"],
-    "richmd-mode.el": ["Markdown バッファを GitHub 風に装飾表示", "Render Markdown buffers in GitHub style"],
-    "satysfi-mode.el": ["組版システム SATySFi 用のメジャーモード", "Emacs major mode for SATySFi documents"],
-    "scratch-comment.el": ["Elisp の評価結果をコメントとして挿入", "Insert Elisp evaluation results as comments"],
-    "skkls.el": ["LSP 経由で動かす SKK 日本語入力クライアント", "LSP client for Japanese SKK input in Emacs"],
-    "smear-cursor.el": ["カーソル移動に残像エフェクトを描く", "Draw an animated trail behind the cursor"],
-    "smie-base.el": ["SMIE ベースの RNC と Ada 用メジャーモード", "Major modes built on SMIE for RNC and Ada"],
-    "tuiw.el": ["Emacs から tuiw 端末セッションを操作", "Control tuiw terminal sessions from Emacs"],
-    "worktrunk.el": ["Emacs から wt で git worktree を管理", "Manage git worktrees with wt in Emacs"],
-    "rust-plamo-tr": ["PLaMo 翻訳をコマンドラインで使う", "PLaMo Translate on the command line"],
-    "rust-plamo-tr-po": ["gettext の PO ファイルを PLaMo 翻訳で訳す", "Translate gettext PO files with PLaMo"],
-    "emacs-doc": ["GNU Emacs のマニュアルの日本語訳", "Japanese translation of the GNU Emacs manuals"],
-    "rust-plamo-tr-local": ["手元で動かす PLaMo 3 で翻訳する", "Translate with PLaMo 3 on your machine"],
-    "rust-overhear": ["音声の文字起こし、二言語字幕、単語学習", "Transcripts, dual subtitles and vocabulary study"],
-    "orglyth.el": ["Org mode から静的サイトを作る", "Publish a static site from Org files"],
-    "ox-zenn.el": ["Org の文書を Zenn 向けに書き出す", "Export Org documents for Zenn"],
-    "ox-deck.el": ["Org の文書をスライドに書き出す", "Export Org documents as slide decks"],
-    "wasm-wasmo": ["WebAssembly で動くプロセス内の AWS モック", "In-process AWS mock in one WebAssembly module"],
-    "bun-bunsai": ["Bun で作るローカルの AWS エミュレーター", "Local AWS API emulator built with Bun"],
-    "rust-awscli": ["出力互換の AWS CLI v2 を Rust で再実装", "Output-compatible AWS CLI v2 in Rust"],
-    "rust-sqs-poller": ["キューが空のときは間隔を延ばす SQS のポーラー", "SQS poller that backs off while the queue is empty"],
-    "ts-apollo-server-integration-hono": ["Apollo Server を Hono で動かす", "Apollo Server on Hono"],
-    "lambda-helper.ts": ["AWS Lambda で使うヘルパー", "Helpers for AWS Lambda"],
-    "nix-sel4": ["seL4 Microkit のシステムを Nix でビルド", "Build seL4 Microkit systems with Nix"],
-    "nix-sel4-example": ["nix-sel4 で作る起動できる seL4 のシステム", "Bootable seL4 system built with nix-sel4"],
-    "nix-agents": ["AI エージェントを複数動かす home-manager モジュール", "home-manager module for multiple coding agents"],
-    "rust-relaykit": ["AI エージェント間の通信ゲートウェイ", "Communication gateway between AI agents"],
-    "rust-inspect-jsonl": ["Claude と Codex のセッションログを調べる", "Inspect Claude and Codex session logs"],
-    "rust-outbound-manifest": ["送信前のメッセージと添付を承認と照らして検査", "Check outbound messages against sealed approvals"],
-    "rust-document-packet": ["PDF の検査、重ね書き、生成を JSON で再現", "Reproducible PDF checks, overlays and rendering"],
-    "rust-devo": ["小さな DSL から tmux の開発環境を起動", "Run tmux development workflows from a small DSL"],
-    "rust-ritsulint": ["日本の法令の文面の食い違いを見つける linter", "Linter for Japanese statutes from e-Gov law XML"],
-    "rust-leanwake": ["Lean の遅い証明と時間を使う tactic を探す", "Find slow Lean proofs and the tactics behind them"],
-    "rust-leankeel": ["Lean が出す修正案を適用して確かめる linter", "Lean linter that applies Lean's suggested fixes"],
-    "lean-leangage": ["Lean で証明した関数を中核に Web サービスを作る", "Web services built on a kernel proved in Lean"],
-    "lean-leanclove": ["clojure.core 相当の関数を証明付きで Lean 4 に", "clojure.core functions for Lean 4, with proofs"],
-    "lean-leansplice": ["unified diff を解析して適用する Lean ライブラリ", "Parse, apply and generate unified diffs in Lean"],
-    "lean-abcbound": ["abc 予想を Mathlib の上で Lean 4 に記述", "The abc conjecture stated in Lean 4 with Mathlib"],
-    "rust-rusuna": ["GraphQL を 1 本の SQL にする Rust のライブラリ", "Hasura-style GraphQL engine as a Rust library"],
-    "rust-sellaite": ["AI エージェントに専用のデスクトップとカーソルを渡す", "Own desktop and cursor for computer-use agents"],
-    "rust-vug": ["TOML の宣言で組むパッケージマネージャー", "Declarative package manager and system builder"],
-    "gh-lookout": ["GitHub の webhook で CI を待つエージェントを起こす", "Wake agents waiting for CI with GitHub webhooks"],
-    "ts-bb-events": ["bb サーバーの変更通知を NDJSON で配信", "Stream bb server changes as NDJSON"],
-    "ts-payproof": ["監査できる建設業向けの請求書処理エージェント", "Auditable invoice agent for construction businesses"],
-    "rust-elsmith": ["Lean で規則を証明した高速な Elisp 言語サーバー", "Fast Rust Elisp language server with Lean proofs"],
-    "rust-cljsound": ["Lean 4 で健全性を証明した Clojure 型チェッカー", "Lean-proved clojure.core type checker and LSP"],
-    "setup-keg": ["GitHub Actions で Keg を導入するアクション", "GitHub Action to install Keg for Elisp CI"],
-    "docker-emacs": ["複数バージョンの Emacs Docker イメージ群", "Ready-to-use Docker images for GNU Emacs"],
-    "rust-gettextpo": ["GNU libgettextpo の Rust FFI バインディング", "Rust FFI bindings for GNU libgettextpo"],
-    "python-gettextpo": ["Rust と PyO3 で組んだ libgettextpo Python 連携", "Python bindings for GNU libgettextpo via PyO3"],
-    "python-yacedar": ["AWS Cedar 認可を評価する PyO3 Python 拡張", "Python bindings for AWS Cedar via Rust/PyO3"],
-    "python-graphql-core-rs": ["Rust の graphql-parser を使う Python 拡張", "Rust-backed GraphQL parser bindings for Python"],
-    "rust-chrome-devtools": ["複数エージェントで CDP セッションを共有する CLI", "Share Chrome DevTools sessions across agents"],
-    "rust-tuiw": ["tmux 経由で TUI を自動操作する Rust CLI", "Headless TUI automation CLI over tmux"],
-    "rust-t3code-gpui": ["T3 Code 用のネイティブ GPUI デスクトップ UI", "Native Rust/GPUI desktop frontend for T3 Code"],
-    "rust-llm-quota": ["主要 AI サービスの利用枠を並列取得する CLI", "Check AI subscription quotas across CLIs"],
-    "rust-cagent": ["Claude と Codex を CLI や Telegram から管理", "Manage Claude and Codex via CLI, API, Telegram"],
-    "rust-sa": ["ローカルの git diff とリポジトリのレビューアプリ", "Local git diff and repository reviewer app"],
-    "rust-gitq": ["ローカル Git リポジトリを閲覧するデスクトップ UI", "Local Git repository browser desktop app"],
-    "rust-comp": ["git diff やパッチを表示するローカル diff ビューア", "Local git diff viewer built with Tauri"],
-    "nix-msb": ["OCI イメージを microsandbox で動かす Nix 基盤", "Run OCI images in microsandbox VMs with Nix"],
-    "clojure-ccboard": ["Claude Code のセッション履歴を分析する画面", "Web dashboard for exploring Claude Code logs"],
-    "clojure-clantic": ["Malli ベースの Pydantic 風 Clojure 検証ライブラリ", "Pydantic-style validation for Clojure on Malli"],
-    "minsky-git": ["git fetch の refspec で動かす Minsky 機械", "Two-counter Minsky machine on git refspecs"],
-    "cpython-pep638": ["PEP 638 構文マクロを実装した CPython フォーク", "CPython 3.15 fork with PEP 638 syntax macros"]
+    "lean-leanfran": [
+      "Lean で証明した関数を 4 言語のコードに変換",
+      "Prove functions in Lean, run them in four languages"
+    ],
+    "lean-ritsuryo": [
+      "法令の期間と税の計算を Lean で定義して証明",
+      "Statutory period and tax computations, proved in Lean"
+    ],
+    "rust-ritsuryo": [
+      "法令の期間と税の計算を Rust とブラウザで使う",
+      "Statutory periods and taxes for Rust and the browser"
+    ],
+    "rust-leansail": [
+      "Rust と Lean で作る Lean の言語サーバー",
+      "Lean language server with a Rust host"
+    ],
+    "rust-lsp-touchstone": [
+      "LSP を試験するクライアント、サーバー、プロキシ",
+      "Strict LSP client, server and proxy for testing"
+    ],
+    "lean-leanassay": [
+      "壊した実装を流し、定理が実装を縛れているか調べる",
+      "Run broken implementations to test theorem strength"
+    ],
+    "rust-leanwisp": [
+      "Lean 4 のコード整形ツール",
+      "Lean 4 source formatter"
+    ],
+    "lean-todo-app": [
+      "状態遷移を Lean で検証した Todo アプリ",
+      "Todo app with a Lean-verified state core"
+    ],
+    "leaf.el": [
+      "Emacs の宣言的な init.el 設定",
+      "Declarative init.el configuration for Emacs"
+    ],
+    "leaf-keywords.el": [
+      "外部パッケージ向けの leaf のキーワード",
+      "Extra leaf keywords for external packages"
+    ],
+    "leaf-tree.el": [
+      "leaf の設定をサイドバーに木で表示",
+      "Side bar tree of a leaf-based init.el"
+    ],
+    "leaf-convert.el": [
+      "既存の Elisp の設定を leaf に変換",
+      "Convert Elisp configuration to leaf"
+    ],
+    "leaf-defaults.el": [
+      "leaf.el 向けの共有デフォルト設定集",
+      "Shared default package configs for leaf.el"
+    ],
+    "leaf-manager.el": [
+      "init.el の leaf 設定を対話的に編集",
+      "Interactive editor for leaf blocks in init.el"
+    ],
+    "leaf-browser.el": [
+      "Custom と leaf の設定をブラウザで閲覧",
+      "Web UI to browse Custom and leaf configs"
+    ],
+    "feather.el": [
+      "並列に非同期でインストールするパッケージマネージャ",
+      "Parallel Emacs package manager with async installs"
+    ],
+    "seml-mode.el": [
+      "S 式で HTML を書く SEML のメジャーモード",
+      "Major mode and HTML converter for SEML"
+    ],
+    "keg.el": [
+      "Elisp パッケージの開発ツール",
+      "Elisp package development tooling"
+    ],
+    "leaner-ts-mode.el": [
+      "tree-sitter で動く Lean 4 のメジャーモード",
+      "Lean 4 major mode with tree-sitter"
+    ],
+    "cort.el": [
+      "Emacs の単体テストフレームワーク",
+      "Emacs unit test framework"
+    ],
+    "ppp.el": [
+      "Emacs Lisp の値を整形して表示",
+      "Pretty printer for Emacs Lisp"
+    ],
+    "ts-elispore": [
+      "GitHub にある Emacs パッケージを探す",
+      "Find Emacs packages hosted on GitHub"
+    ],
+    "eglot-lsp-settings.el": [
+      "言語サーバーを自動でインストール",
+      "Install language servers automatically"
+    ],
+    "vow.el": [
+      "Emacs Lisp の Promise と async/await",
+      "Promises/A+ and async/await for Emacs Lisp"
+    ],
+    "vowls.el": [
+      "複数サーバー対応の非同期 LSP クライアント",
+      "Non-blocking multi-server LSP client"
+    ],
+    "gog.el": [
+      "gog CLI 経由で Gmail と予定を操作",
+      "Gmail and Google Calendar via the gog CLI"
+    ],
+    "bb-agent.el": [
+      "bb のエージェントを操作する Emacs UI",
+      "Emacs frontend for bb coding agent threads"
+    ],
+    "dired-git.el": [
+      "Dired に Git の状態表示と一括操作を追加",
+      "Git status and batch actions inside Dired"
+    ],
+    "dired-lsi.el": [
+      "Dired にディレクトリの説明メモを表示",
+      "Show inline directory notes inside Dired"
+    ],
+    "dired-posframe.el": [
+      "Dired の項目を posframe でプレビュー",
+      "Preview Dired files in a floating posframe"
+    ],
+    "transient-dwim.el": [
+      "文脈に応じた Transient メニューを表示",
+      "Context-aware preset Transient menus"
+    ],
+    "lsp-org-mode": [
+      "Emacs 駆動の Org mode 用 LSP サーバー",
+      "Emacs-powered LSP server for Org files"
+    ],
+    "lsp-server.el": [
+      "Elisp で LSP サーバーを構築する基盤",
+      "Framework for building LSP servers in Elisp"
+    ],
+    "google-api.el": [
+      "Discovery JSON から Google API を生成",
+      "Generate Google REST API clients in Elisp"
+    ],
+    "oauth2-request.el": [
+      "OAuth2 認証付きの HTTP リクエスト実行",
+      "OAuth2 authenticated HTTP requests in Elisp"
+    ],
+    "bimove.el": [
+      "二分探索で画面内の行へカーソルを移動",
+      "Move the cursor across rows by binary search"
+    ],
+    "bv.el": [
+      "bool-vector のビット演算と進数変換",
+      "Bitwise and base utilities for bool-vectors"
+    ],
+    "casync.el": [
+      "core.async 風のチャネルとコルーチン",
+      "core.async style channels and coroutines"
+    ],
+    "ddskk-posframe.el": [
+      "DDSKK の変換候補を posframe で表示",
+      "Show DDSKK conversion candidates in posframe"
+    ],
+    "denops.el": [
+      "denops.vim のプラグインを Emacs で実行",
+      "Run denops.vim plugins from Emacs via Deno"
+    ],
+    "dprint.el": [
+      "dprint でバッファを整形する Emacs 連携",
+      "Format Emacs buffers with dprint"
+    ],
+    "flylint.el": [
+      "外部リンターを非同期実行する構文検査",
+      "Lightweight async external linter framework"
+    ],
+    "fzf-posframe.el": [
+      "fzf の検索画面を posframe で表示",
+      "Display fzf fuzzy search inside a posframe"
+    ],
+    "hi-lock-global.el": [
+      "hi-lock の強調表示を全バッファで共有",
+      "Share hi-lock highlights across all buffers"
+    ],
+    "iceberg-theme.el": [
+      "iceberg.vim 移植のダークブルー配色テーマ",
+      "Dark blue Emacs theme ported from iceberg.vim"
+    ],
+    "indent-lint.el": [
+      "非同期のインデント検査と Flycheck 連携",
+      "Async indentation linter with Flycheck support"
+    ],
+    "lazy.el": [
+      "SRFI 45 準拠の遅延評価と遅延列",
+      "SRFI 45 lazy evaluation and sequences"
+    ],
+    "liskk.el": [
+      "DDSKK 着想の軽量な Emacs 日本語入力",
+      "Lightweight SKK Japanese input for Emacs"
+    ],
+    "markuplint.el": [
+      "Markuplint の診断を Emacs で表示",
+      "Markuplint diagnostics for Flymake/Flycheck"
+    ],
+    "oj.el": [
+      "競技プログラミング用 oj のクライアント",
+      "Emacs client for online-judge-tools (oj)"
+    ],
+    "org-ffap.el": [
+      "Org へ貼ったコードの参照元リンクを記録",
+      "Track and open source links in Org blocks"
+    ],
+    "org-generate.el": [
+      "1 つの Org 文書から雛形ファイル群を生成",
+      "Generate project templates from one Org file"
+    ],
+    "other-window-or-split.el": [
+      "他ウィンドウが無ければ自動分割して移動",
+      "Switch windows or split automatically"
+    ],
+    "peek.el": [
+      "grep とコンパイル結果のライブプレビュー",
+      "Live preview for grep and compile results"
+    ],
+    "pile.el": [
+      "非同期コマンド出力を折り畳み表示",
+      "Show async command output in Magit sections"
+    ],
+    "print-debug.el": [
+      "識別子付きのデバッグ出力文を素早く挿入",
+      "Insert labeled printf debug statements"
+    ],
+    "promise-magit-section.el": [
+      "Promise で非同期に埋める Magit セクション",
+      "Async Magit sections filled by promises"
+    ],
+    "reforge.el": [
+      "Magit から自分の GitHub リポジトリを閲覧",
+      "Browse your GitHub repos from Magit"
+    ],
+    "reviewgen.el": [
+      "定型文と diff 引用でレビュー文を下書き",
+      "Draft Markdown code reviews with templates"
+    ],
+    "richmd-mode.el": [
+      "Markdown バッファを GitHub 風に装飾表示",
+      "Render Markdown buffers in GitHub style"
+    ],
+    "satysfi-mode.el": [
+      "組版システム SATySFi 用のメジャーモード",
+      "Emacs major mode for SATySFi documents"
+    ],
+    "scratch-comment.el": [
+      "Elisp の評価結果をコメントとして挿入",
+      "Insert Elisp evaluation results as comments"
+    ],
+    "skkls.el": [
+      "LSP 経由で動かす SKK 日本語入力クライアント",
+      "LSP client for Japanese SKK input in Emacs"
+    ],
+    "smear-cursor.el": [
+      "カーソル移動に残像エフェクトを描く",
+      "Draw an animated trail behind the cursor"
+    ],
+    "smie-base.el": [
+      "SMIE ベースの RNC と Ada 用メジャーモード",
+      "Major modes built on SMIE for RNC and Ada"
+    ],
+    "tuiw.el": [
+      "Emacs から tuiw 端末セッションを操作",
+      "Control tuiw terminal sessions from Emacs"
+    ],
+    "worktrunk.el": [
+      "Emacs から wt で git worktree を管理",
+      "Manage git worktrees with wt in Emacs"
+    ],
+    "rust-plamo-tr": [
+      "PLaMo 翻訳をコマンドラインで使う",
+      "PLaMo Translate on the command line"
+    ],
+    "rust-plamo-tr-po": [
+      "gettext の PO ファイルを PLaMo 翻訳で訳す",
+      "Translate gettext PO files with PLaMo"
+    ],
+    "emacs-doc": [
+      "GNU Emacs のマニュアルの日本語訳",
+      "Japanese translation of the GNU Emacs manuals"
+    ],
+    "rust-plamo-tr-local": [
+      "手元で動かす PLaMo 3 で翻訳する",
+      "Translate with PLaMo 3 on your machine"
+    ],
+    "rust-overhear": [
+      "音声の文字起こし、二言語字幕、単語学習",
+      "Transcripts, dual subtitles and vocabulary study"
+    ],
+    "orglyth.el": [
+      "Org mode から静的サイトを作る",
+      "Publish a static site from Org files"
+    ],
+    "ox-zenn.el": [
+      "Org の文書を Zenn 向けに書き出す",
+      "Export Org documents for Zenn"
+    ],
+    "ox-deck.el": [
+      "Org の文書をスライドに書き出す",
+      "Export Org documents as slide decks"
+    ],
+    "wasm-wasmo": [
+      "WebAssembly で動くプロセス内の AWS モック",
+      "In-process AWS mock in one WebAssembly module"
+    ],
+    "bun-bunsai": [
+      "Bun で作るローカルの AWS エミュレーター",
+      "Local AWS API emulator built with Bun"
+    ],
+    "rust-awscli": [
+      "出力互換の AWS CLI v2 を Rust で再実装",
+      "Output-compatible AWS CLI v2 in Rust"
+    ],
+    "rust-sqs-poller": [
+      "キューが空のときは間隔を延ばす SQS のポーラー",
+      "SQS poller that backs off while the queue is empty"
+    ],
+    "ts-apollo-server-integration-hono": [
+      "Apollo Server を Hono で動かす",
+      "Apollo Server on Hono"
+    ],
+    "lambda-helper.ts": [
+      "AWS Lambda で使うヘルパー",
+      "Helpers for AWS Lambda"
+    ],
+    "nix-sel4": [
+      "seL4 Microkit のシステムを Nix でビルド",
+      "Build seL4 Microkit systems with Nix"
+    ],
+    "nix-sel4-example": [
+      "nix-sel4 で作る起動できる seL4 のシステム",
+      "Bootable seL4 system built with nix-sel4"
+    ],
+    "nix-agents": [
+      "AI エージェントを複数動かす home-manager モジュール",
+      "home-manager module for multiple coding agents"
+    ],
+    "rust-relaykit": [
+      "AI エージェント間の通信ゲートウェイ",
+      "Communication gateway between AI agents"
+    ],
+    "rust-inspect-jsonl": [
+      "Claude と Codex のセッションログを調べる",
+      "Inspect Claude and Codex session logs"
+    ],
+    "rust-outbound-manifest": [
+      "送信前のメッセージと添付を承認と照らして検査",
+      "Check outbound messages against sealed approvals"
+    ],
+    "rust-document-packet": [
+      "PDF の検査、重ね書き、生成を JSON で再現",
+      "Reproducible PDF checks, overlays and rendering"
+    ],
+    "rust-devo": [
+      "小さな DSL から tmux の開発環境を起動",
+      "Run tmux development workflows from a small DSL"
+    ],
+    "rust-ritsulint": [
+      "日本の法令の文面の食い違いを見つける linter",
+      "Linter for Japanese statutes from e-Gov law XML"
+    ],
+    "rust-leanwake": [
+      "Lean の遅い証明と時間を使う tactic を探す",
+      "Find slow Lean proofs and the tactics behind them"
+    ],
+    "rust-leankeel": [
+      "Lean が出す修正案を適用して確かめる linter",
+      "Lean linter that applies Lean's suggested fixes"
+    ],
+    "lean-leangage": [
+      "Lean で証明した関数を中核に Web サービスを作る",
+      "Web services built on a kernel proved in Lean"
+    ],
+    "lean-leanclove": [
+      "clojure.core 相当の関数を証明付きで Lean 4 に",
+      "clojure.core functions for Lean 4, with proofs"
+    ],
+    "lean-leansplice": [
+      "unified diff を解析して適用する Lean ライブラリ",
+      "Parse, apply and generate unified diffs in Lean"
+    ],
+    "lean-abcbound": [
+      "abc 予想を Mathlib の上で Lean 4 に記述",
+      "The abc conjecture stated in Lean 4 with Mathlib"
+    ],
+    "rust-rusuna": [
+      "GraphQL を 1 本の SQL にする Rust のライブラリ",
+      "Hasura-style GraphQL engine as a Rust library"
+    ],
+    "rust-sellaite": [
+      "AI エージェントに専用のデスクトップとカーソルを渡す",
+      "Own desktop and cursor for computer-use agents"
+    ],
+    "rust-vug": [
+      "TOML の宣言で組むパッケージマネージャー",
+      "Declarative package manager and system builder"
+    ],
+    "gh-lookout": [
+      "GitHub の webhook で CI を待つエージェントを起こす",
+      "Wake agents waiting for CI with GitHub webhooks"
+    ],
+    "ts-bb-events": [
+      "bb サーバーの変更通知を NDJSON で配信",
+      "Stream bb server changes as NDJSON"
+    ],
+    "ts-payproof": [
+      "監査できる建設業向けの請求書処理エージェント",
+      "Auditable invoice agent for construction businesses"
+    ],
+    "rust-elsmith": [
+      "Lean で規則を証明した高速な Elisp 言語サーバー",
+      "Fast Rust Elisp language server with Lean proofs"
+    ],
+    "rust-cljsound": [
+      "Lean 4 で健全性を証明した Clojure 型チェッカー",
+      "Lean-proved clojure.core type checker and LSP"
+    ],
+    "clojure-grafir": [
+      "EDN 計画と Lean 4 コアの GraphQL エンジン",
+      "EDN plan-IR GraphQL engine with Lean 4 core"
+    ],
+    "setup-keg": [
+      "GitHub Actions で Keg を導入するアクション",
+      "GitHub Action to install Keg for Elisp CI"
+    ],
+    "docker-emacs": [
+      "複数バージョンの Emacs Docker イメージ群",
+      "Ready-to-use Docker images for GNU Emacs"
+    ],
+    "rust-gettextpo": [
+      "GNU libgettextpo の Rust FFI バインディング",
+      "Rust FFI bindings for GNU libgettextpo"
+    ],
+    "python-gettextpo": [
+      "Rust と PyO3 で組んだ libgettextpo Python 連携",
+      "Python bindings for GNU libgettextpo via PyO3"
+    ],
+    "python-yacedar": [
+      "AWS Cedar 認可を評価する PyO3 Python 拡張",
+      "Python bindings for AWS Cedar via Rust/PyO3"
+    ],
+    "python-graphql-core-rs": [
+      "Rust の graphql-parser を使う Python 拡張",
+      "Rust-backed GraphQL parser bindings for Python"
+    ],
+    "rust-chrome-devtools": [
+      "複数エージェントで CDP セッションを共有する CLI",
+      "Share Chrome DevTools sessions across agents"
+    ],
+    "rust-tuiw": [
+      "tmux 経由で TUI を自動操作する Rust CLI",
+      "Headless TUI automation CLI over tmux"
+    ],
+    "rust-t3code-gpui": [
+      "T3 Code 用のネイティブ GPUI デスクトップ UI",
+      "Native Rust/GPUI desktop frontend for T3 Code"
+    ],
+    "rust-llm-quota": [
+      "主要 AI サービスの利用枠を並列取得する CLI",
+      "Check AI subscription quotas across CLIs"
+    ],
+    "rust-cagent": [
+      "Claude と Codex を CLI や Telegram から管理",
+      "Manage Claude and Codex via CLI, API, Telegram"
+    ],
+    "rust-sa": [
+      "ローカルの git diff とリポジトリのレビューアプリ",
+      "Local git diff and repository reviewer app"
+    ],
+    "rust-gitq": [
+      "ローカル Git リポジトリを閲覧するデスクトップ UI",
+      "Local Git repository browser desktop app"
+    ],
+    "rust-comp": [
+      "git diff やパッチを表示するローカル diff ビューア",
+      "Local git diff viewer built with Tauri"
+    ],
+    "nix-msb": [
+      "OCI イメージを microsandbox で動かす Nix 基盤",
+      "Run OCI images in microsandbox VMs with Nix"
+    ],
+    "clojure-ccboard": [
+      "Claude Code のセッション履歴を分析する画面",
+      "Web dashboard for exploring Claude Code logs"
+    ],
+    "clojure-clantic": [
+      "Malli ベースの Pydantic 風 Clojure 検証ライブラリ",
+      "Pydantic-style validation for Clojure on Malli"
+    ],
+    "minsky-git": [
+      "git fetch の refspec で動かす Minsky 機械",
+      "Two-counter Minsky machine on git refspecs"
+    ],
+    "cpython-pep638": [
+      "PEP 638 構文マクロを実装した CPython フォーク",
+      "CPython 3.15 fork with PEP 638 syntax macros"
+    ],
+    "rust-cloaksh": [
+      "秘密鍵隔離と undo 付きエージェント向けシェル",
+      "Hybrid Linux shell for agents with host secrets"
+    ]
   },
   "edges": [
-    ["rust-ritsuryo", "lean-leanfran", "Rust の生成に利用", "generates Rust with"],
-    ["rust-ritsuryo", "lean-ritsuryo", "証明した計算を利用", "uses the proved logic"],
-    ["rust-leansail", "lean-leanfran", "規則の生成に利用", "generates rules with"],
-    ["rust-lsp-touchstone", "lean-leanfran", "規則の生成に利用", "generates rules with"],
-    ["rust-leansail", "rust-lsp-touchstone", "通信の検査に利用", "tests sessions with"],
-    ["rust-elsmith", "lean-leanfran", "規則の生成に利用", "generates rules with"],
-    ["rust-elsmith", "rust-lsp-touchstone", "通信の検査に利用", "tests sessions with"],
-    ["lean-leanassay", "rust-lsp-touchstone", "定理を検査", "tests theorems"],
-    ["leaf-keywords.el", "leaf.el", "キーワードを追加", "adds keywords"],
-    ["leaf-tree.el", "leaf.el", "設定を木で表示", "shows config as a tree"],
-    ["leaf-convert.el", "leaf.el", "設定を leaf に変換", "converts config to leaf"],
-    ["leaf-convert.el", "leaf-keywords.el", "利用", "uses"],
-    ["leaf-convert.el", "ppp.el", "整形に利用", "formats with"],
-    ["leaf-defaults.el", "leaf.el", "既定設定を追加", "adds defaults to"],
-    ["leaf-defaults.el", "leaf-keywords.el", "利用", "uses"],
-    ["leaf-manager.el", "leaf.el", "設定を管理", "manages config for"],
-    ["leaf-manager.el", "leaf-convert.el", "変換に利用", "converts with"],
-    ["leaf-manager.el", "ppp.el", "整形に利用", "formats with"],
-    ["leaf-browser.el", "leaf.el", "設定を閲覧", "browses config for"],
-    ["leaf-browser.el", "seml-mode.el", "HTML 生成に利用", "generates HTML with"],
-    ["leaf-keywords.el", "feather.el", "feather に対応", "adds feather support"],
-    ["dired-git.el", "ppp.el", "整形に利用", "formats with"],
-    ["dired-lsi.el", "dired-git.el", "連携に対応", "integrates with"],
-    ["transient-dwim.el", "dired-git.el", "メニューに対応", "adds menu for"],
-    ["vowls.el", "vow.el", "非同期処理に利用", "runs async calls with"],
-    ["eglot-lsp-settings.el", "vow.el", "非同期導入に利用", "runs installs with"],
-    ["gog.el", "vow.el", "非同期処理に利用", "runs async calls with"],
-    ["bb-agent.el", "vow.el", "非同期処理に利用", "runs async calls with"],
-    ["leaner-ts-mode.el", "keg.el", "開発に利用", "develops with"],
-    ["vow.el", "keg.el", "開発に利用", "develops with"],
-    ["lsp-org-mode", "lsp-server.el", "基盤に利用", "builds server with"],
-    ["google-api.el", "oauth2-request.el", "認証通信に利用", "authenticates with"],
-    ["rust-plamo-tr-po", "rust-plamo-tr", "翻訳に利用", "translates with"],
-    ["emacs-doc", "rust-plamo-tr-po", "マニュアルの翻訳に利用", "translates the manuals with"],
-    ["nix-sel4-example", "nix-sel4", "ビルドに利用", "builds with"],
-    ["rust-ritsulint", "lean-leanfran", "Rust の生成に利用", "generates Rust with"],
-    ["rust-leankeel", "lean-leanfran", "規則の生成に利用", "generates rules with"],
-    ["lean-leangage", "lean-leanfran", "コードの生成に利用", "generates code with"]
+    [
+      "rust-ritsuryo",
+      "lean-leanfran",
+      "Rust の生成に利用",
+      "generates Rust with"
+    ],
+    [
+      "rust-ritsuryo",
+      "lean-ritsuryo",
+      "証明した計算を利用",
+      "uses the proved logic"
+    ],
+    [
+      "rust-leansail",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "rust-lsp-touchstone",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "rust-leansail",
+      "rust-lsp-touchstone",
+      "通信の検査に利用",
+      "tests sessions with"
+    ],
+    [
+      "rust-elsmith",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "rust-elsmith",
+      "rust-lsp-touchstone",
+      "通信の検査に利用",
+      "tests sessions with"
+    ],
+    [
+      "lean-leanassay",
+      "rust-lsp-touchstone",
+      "定理を検査",
+      "tests theorems"
+    ],
+    [
+      "leaf-keywords.el",
+      "leaf.el",
+      "キーワードを追加",
+      "adds keywords"
+    ],
+    [
+      "leaf-tree.el",
+      "leaf.el",
+      "設定を木で表示",
+      "shows config as a tree"
+    ],
+    [
+      "leaf-convert.el",
+      "leaf.el",
+      "設定を leaf に変換",
+      "converts config to leaf"
+    ],
+    [
+      "leaf-convert.el",
+      "leaf-keywords.el",
+      "利用",
+      "uses"
+    ],
+    [
+      "leaf-convert.el",
+      "ppp.el",
+      "整形に利用",
+      "formats with"
+    ],
+    [
+      "leaf-defaults.el",
+      "leaf.el",
+      "既定設定を追加",
+      "adds defaults to"
+    ],
+    [
+      "leaf-defaults.el",
+      "leaf-keywords.el",
+      "利用",
+      "uses"
+    ],
+    [
+      "leaf-manager.el",
+      "leaf.el",
+      "設定を管理",
+      "manages config for"
+    ],
+    [
+      "leaf-manager.el",
+      "leaf-convert.el",
+      "変換に利用",
+      "converts with"
+    ],
+    [
+      "leaf-manager.el",
+      "ppp.el",
+      "整形に利用",
+      "formats with"
+    ],
+    [
+      "leaf-browser.el",
+      "leaf.el",
+      "設定を閲覧",
+      "browses config for"
+    ],
+    [
+      "leaf-browser.el",
+      "seml-mode.el",
+      "HTML 生成に利用",
+      "generates HTML with"
+    ],
+    [
+      "leaf-keywords.el",
+      "feather.el",
+      "feather に対応",
+      "adds feather support"
+    ],
+    [
+      "dired-git.el",
+      "ppp.el",
+      "整形に利用",
+      "formats with"
+    ],
+    [
+      "dired-lsi.el",
+      "dired-git.el",
+      "連携に対応",
+      "integrates with"
+    ],
+    [
+      "transient-dwim.el",
+      "dired-git.el",
+      "メニューに対応",
+      "adds menu for"
+    ],
+    [
+      "vowls.el",
+      "vow.el",
+      "非同期処理に利用",
+      "runs async calls with"
+    ],
+    [
+      "eglot-lsp-settings.el",
+      "vow.el",
+      "非同期導入に利用",
+      "runs installs with"
+    ],
+    [
+      "gog.el",
+      "vow.el",
+      "非同期処理に利用",
+      "runs async calls with"
+    ],
+    [
+      "bb-agent.el",
+      "vow.el",
+      "非同期処理に利用",
+      "runs async calls with"
+    ],
+    [
+      "leaner-ts-mode.el",
+      "keg.el",
+      "開発に利用",
+      "develops with"
+    ],
+    [
+      "vow.el",
+      "keg.el",
+      "開発に利用",
+      "develops with"
+    ],
+    [
+      "lsp-org-mode",
+      "lsp-server.el",
+      "基盤に利用",
+      "builds server with"
+    ],
+    [
+      "google-api.el",
+      "oauth2-request.el",
+      "認証通信に利用",
+      "authenticates with"
+    ],
+    [
+      "rust-plamo-tr-po",
+      "rust-plamo-tr",
+      "翻訳に利用",
+      "translates with"
+    ],
+    [
+      "emacs-doc",
+      "rust-plamo-tr-po",
+      "マニュアルの翻訳に利用",
+      "translates the manuals with"
+    ],
+    [
+      "nix-sel4-example",
+      "nix-sel4",
+      "ビルドに利用",
+      "builds with"
+    ],
+    [
+      "rust-ritsulint",
+      "lean-leanfran",
+      "Rust の生成に利用",
+      "generates Rust with"
+    ],
+    [
+      "rust-leankeel",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "lean-leangage",
+      "lean-leanfran",
+      "コードの生成に利用",
+      "generates code with"
+    ],
+    [
+      "rust-cljsound",
+      "lean-leanfran",
+      "Rust の生成に利用",
+      "generates Rust with"
+    ],
+    [
+      "rust-cljsound",
+      "lean-leanassay",
+      "定理の検査に利用",
+      "tests theorems with"
+    ],
+    [
+      "clojure-grafir",
+      "lean-leanfran",
+      "Clojure の生成に利用",
+      "generates Clojure with"
+    ],
+    [
+      "clojure-grafir",
+      "lean-leanassay",
+      "定理の検査に利用",
+      "tests theorems with"
+    ]
   ]
 }
