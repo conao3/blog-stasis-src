@@ -393,6 +393,25 @@ article > header .post-meta {
     width: 1px;
 }
 
+.skip-link {
+    background-color: var(--background-elevated-color);
+    border: 1px solid var(--gray-400);
+    border-radius: var(--corner-radius-medium-default);
+    color: var(--gray-900);
+    font-size: var(--body-size-s);
+    font-weight: 600;
+    left: -9999px;
+    padding: var(--spacing-100) var(--spacing-200);
+    position: absolute;
+    text-decoration: none;
+    top: var(--spacing-200);
+    z-index: 100;
+}
+
+.skip-link:focus-visible {
+    left: var(--spacing-200);
+}
+
 .share-x {
     align-items: center;
     background-color: var(--gray-800);
@@ -2054,5 +2073,74 @@ pre code {
     .github-card-star svg,
     .youtube-card-play-bg {
         transition: fill 130ms ease-out, fill-opacity 130ms ease-out;
+    }
+}
+
+@media print {
+    html,
+    body {
+        background: #ffffff;
+        color: #111111;
+        margin: 0;
+        max-width: none;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    .site-title,
+    .github-card-name,
+    .tweet-card-author strong,
+    .youtube-card-title {
+        color: #000000;
+    }
+
+    a {
+        color: #0b57d0;
+        text-decoration-color: currentColor;
+    }
+
+    .post-tags a,
+    .github-card-star {
+        background: #eeeeee;
+        border-color: #cccccc;
+        color: #111111;
+    }
+
+    .skip-link,
+    body > header nav,
+    .lang-switch,
+    .share-x,
+    .source-group,
+    .toc,
+    .heading-anchor,
+    .code-copy-btn,
+    .post-list-bar,
+    .post-nav,
+    .feed-copy,
+    .source-copy,
+    .draft-banner {
+        display: none;
+    }
+
+    pre,
+    :not(pre) > code,
+    .content blockquote,
+    .github-card a,
+    .tweet-card a,
+    .youtube-card a {
+        background: #f6f6f6;
+        border-color: #cccccc;
+        box-shadow: none;
+        color: #111111;
+    }
+
+    pre {
+        overflow-x: visible;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    pre code,
+    pre.shiki span {
+        color: #111111 !important;
     }
 }

@@ -169,33 +169,60 @@
     (str/replace css declaration #(if (used (nth % 1)) (first %) ""))))
 
 
+(defn minify-css
+  [css]
+  (-> css
+      (str/replace #"/\*[\s\S]*?\*/" "")
+      (str/replace #"\s+" " ")
+      (str/replace #"\s*([{};,])\s*" "$1")
+      (str/replace #":\s+" ":")
+      (str/replace #";\}" "}")
+      str/trim))
+
+
 (defn inline-style
   []
   (->> (map slurp stylesheets)
        (str/join "\n")
        prune-custom-properties
-       (#(str/replace % #"\n{2,}" "\n"))))
+       minify-css))
 
 
 (def speculation-rules
   "{\"prerender\":[{\"where\":{\"href_matches\":\"/*\"},\"eagerness\":\"moderate\"}]}")
 
 
+(defn paragraph-text
+  [paragraph]
+  (->> (tree-seq some? #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %))) paragraph)
+       (keep #(cond
+                (instance? org.commonmark.node.Text %) (.getLiteral %)
+                (instance? org.commonmark.node.Code %) (.getLiteral %)
+                (instance? org.commonmark.node.SoftLineBreak %) " "))
+       (apply str)
+       str/trim))
+
+
 (defn markdown-description
   [document]
-  (let [paragraph (->> (tree-seq some?
-                                 #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
-                                 document)
-                       (filter #(instance? org.commonmark.node.Paragraph %))
-                       first)
-        text (some->> paragraph
-                      (tree-seq some? #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %))))
-                      (keep #(cond
-                               (instance? org.commonmark.node.Text %) (.getLiteral %)
-                               (instance? org.commonmark.node.Code %) (.getLiteral %)
-                               (instance? org.commonmark.node.SoftLineBreak %) " "))
-                      (apply str)
-                      str/trim)]
+  (let [paragraphs (->> (tree-seq some?
+                                  #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
+                                  document)
+                        (filter #(instance? org.commonmark.node.Paragraph %))
+                        (map paragraph-text)
+                        (remove str/blank?))
+        text (loop [acc ""
+                    [p & more] paragraphs]
+               (cond
+                 (nil? p) acc
+                 (str/blank? acc) (if (and (seq more) (< (count p) 80))
+                                    (recur p more)
+                                    p)
+                 :else (let [sep (if (re-find #"[。！？]$" acc) "" " ")
+                             combined (str acc sep p)]
+                         (if (and (seq more) (< (count combined) 80))
+                           (recur combined more)
+                           combined))))]
     (cond
       (str/blank? text) nil
       (< 120 (count text)) (str (subs text 0 119) "…")
@@ -551,6 +578,7 @@
   ([posts {:keys [title subtitle id alternate-url self-url lang]}]
    (let [entries (take 30 posts)]
      (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+          "<?xml-stylesheet type=\"text/css\" href=\"/assets/feed.css\"?>\n"
           "<feed xmlns=\"http://www.w3.org/2005/Atom\" xml:lang=\"" (or lang "ja") "\">\n"
           "  <title>" (xml-escape title) "</title>\n"
           "  <subtitle>" (xml-escape subtitle) "</subtitle>\n"
@@ -800,6 +828,8 @@
                       (when (str/includes? body "data-contributions=\"true\"")
                         [:script {:src "/assets/contributions.js" :defer true}])]
                      [:body
+                      [:a {:class "skip-link" :href "#main"}
+                       (if (= lang "en") "Skip to content" "本文へスキップ")]
                       [:header
                        [:a {:class "site-title" :href "/"}
                         [:img {:src "/assets/icon.jpg" :alt "" :width 32 :height 32}]
@@ -817,7 +847,7 @@
                           [:a {:href contributions-href} "OSS Contributions"])]]
                       (when draft?
                         [:p {:class "draft-banner"} "下書き: 開発用サーバーでだけ表示し、本番のビルドには出しません。"])
-                      [:main (hiccup/raw body)]
+                      [:main {:id "main"} (hiccup/raw body)]
                       [:footer
                        [:a {:href "/"} blog-name]
                        [:span "© conao3"]]])))
