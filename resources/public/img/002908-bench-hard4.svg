@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="355" viewBox="0 0 1040 355" font-family="'Noto Sans JP', sans-serif">
-  <rect x="0" y="0" width="1040" height="355" rx="16" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="335" viewBox="0 0 1040 335" font-family="'Noto Sans JP', sans-serif">
+  <rect x="0" y="0" width="1040" height="335" rx="16" fill="#fff"/>
 
   <!-- Title & Legend -->
   <text x="40" y="40" font-size="20" font-weight="bold" fill="#1a2433">高難度4タスクの1試行あたり平均時間内訳 (各12試行・全アーム --focus 許可)</text>
@@ -7,47 +7,41 @@
   <text x="60" y="68" font-size="13" fill="#334">LLM思考と生成時間</text>
   <rect x="205" y="56" width="14" height="14" rx="3" fill="#136f45"/>
   <text x="225" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
-  <line x1="382" y1="63" x2="404" y2="63" stroke="#c92a2a" stroke-width="2" stroke-dasharray="5,3"/>
-  <text x="412" y="68" font-size="13" font-weight="bold" fill="#c92a2a">実行0sの理論下限 (~57.0 s / 試行・139 tok/s)</text>
 
   <!-- Grid: x=240 is 0s, scale=5.5px/s (100s -> 550px, max x=790) -->
-  <line x1="240" y1="112" x2="240" y2="306" stroke="#d0d7de" stroke-width="1.5"/>
-  <line x1="378" y1="112" x2="378" y2="306" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="515" y1="112" x2="515" y2="306" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="653" y1="112" x2="653" y2="306" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="790" y1="112" x2="790" y2="306" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="240" y1="92" x2="240" y2="286" stroke="#d0d7de" stroke-width="1.5"/>
+  <line x1="378" y1="92" x2="378" y2="286" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="515" y1="92" x2="515" y2="286" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="653" y1="92" x2="653" y2="286" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="790" y1="92" x2="790" y2="286" stroke="#eef1f4" stroke-width="1"/>
 
-  <text x="240" y="328" font-size="13" text-anchor="middle" fill="#556070">0 s</text>
-  <text x="378" y="328" font-size="13" text-anchor="middle" fill="#556070">25 s</text>
-  <text x="515" y="328" font-size="13" text-anchor="middle" fill="#556070">50 s</text>
-  <text x="653" y="328" font-size="13" text-anchor="middle" fill="#556070">75 s</text>
-  <text x="790" y="328" font-size="13" text-anchor="middle" fill="#556070">100 s</text>
+  <text x="240" y="308" font-size="13" text-anchor="middle" fill="#556070">0 s</text>
+  <text x="378" y="308" font-size="13" text-anchor="middle" fill="#556070">25 s</text>
+  <text x="515" y="308" font-size="13" text-anchor="middle" fill="#556070">50 s</text>
+  <text x="653" y="308" font-size="13" text-anchor="middle" fill="#556070">75 s</text>
+  <text x="790" y="308" font-size="13" text-anchor="middle" fill="#556070">100 s</text>
 
   <!-- Row 1: bare (focused): LLM 66.9s (368px) + Exec 16.7s (92px) = 83.6s (460px), med 87.1s -->
-  <text x="224" y="148" font-size="14" font-weight="bold" text-anchor="end" fill="#234">bare (focused)</text>
-  <rect x="240" y="128" width="368" height="30" rx="4" fill="#5b8def"/>
-  <rect x="608" y="128" width="92" height="30" rx="4" fill="#136f45"/>
-  <text x="712" y="148" font-size="14" font-weight="bold" fill="#234">83.6 s 平均 (中央値 87.1 s)</text>
+  <text x="224" y="128" font-size="14" font-weight="bold" text-anchor="end" fill="#234">bare (focused)</text>
+  <rect x="240" y="108" width="368" height="30" rx="4" fill="#5b8def"/>
+  <rect x="608" y="108" width="92" height="30" rx="4" fill="#136f45"/>
+  <text x="712" y="128" font-size="14" font-weight="bold" fill="#234">83.6 s 平均 (中央値 87.1 s)</text>
 
   <!-- Row 2: clojure-mcp: LLM 84.0s (462px) + Exec 14.9s (82px) = 99.0s (544px), med 97.9s -->
-  <text x="224" y="194" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp</text>
-  <rect x="240" y="174" width="462" height="30" rx="4" fill="#5b8def"/>
-  <rect x="702" y="174" width="82" height="30" rx="4" fill="#136f45"/>
-  <text x="796" y="194" font-size="14" font-weight="bold" fill="#234">99.0 s 平均 (中央値 97.9 s)</text>
+  <text x="224" y="174" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp</text>
+  <rect x="240" y="154" width="462" height="30" rx="4" fill="#5b8def"/>
+  <rect x="702" y="154" width="82" height="30" rx="4" fill="#136f45"/>
+  <text x="796" y="174" font-size="14" font-weight="bold" fill="#234">99.0 s 平均 (中央値 97.9 s)</text>
 
   <!-- Row 3: clojure-mcp-light: LLM 62.1s (342px) + Exec 23.7s (130px) = 85.8s (472px), med 89.5s -->
-  <text x="224" y="240" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp-light</text>
-  <rect x="240" y="220" width="342" height="30" rx="4" fill="#5b8def"/>
-  <rect x="582" y="220" width="130" height="30" rx="4" fill="#136f45"/>
-  <text x="724" y="240" font-size="14" font-weight="bold" fill="#234">85.8 s 平均 (中央値 89.5 s)</text>
+  <text x="224" y="220" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp-light</text>
+  <rect x="240" y="200" width="342" height="30" rx="4" fill="#5b8def"/>
+  <rect x="582" y="200" width="130" height="30" rx="4" fill="#136f45"/>
+  <text x="724" y="220" font-size="14" font-weight="bold" fill="#234">85.8 s 平均 (中央値 89.5 s)</text>
 
-  <!-- Row 4: cljember v0.4.0: LLM 57.0s (313px) + Exec 8.6s (47px) = 65.6s (360px), med 67.9s -->
-  <text x="224" y="286" font-size="14" font-weight="bold" text-anchor="end" fill="#136f45">cljember v0.4.0</text>
-  <rect x="240" y="266" width="313" height="30" rx="4" fill="#5b8def"/>
-  <rect x="553" y="266" width="47" height="30" rx="4" fill="#136f45"/>
-  <text x="612" y="286" font-size="14" font-weight="bold" fill="#136f45">65.6 s 平均 (削減可能分の68%削減)</text>
-
-  <!-- Vertical dashed line: Theoretical LLM decode floor ~57.0s/trial (x = 240 + 313 = 553) -->
-  <line x1="553" y1="108" x2="553" y2="308" stroke="#c92a2a" stroke-width="2" stroke-dasharray="6,4"/>
-  <text x="553" y="100" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#c92a2a">理論下限 ~57.0 s / 試行 (実行 0 s)</text>
+  <!-- Row 4: cljember: LLM 57.0s (313px) + Exec 8.6s (47px) = 65.6s (360px), med 67.9s -->
+  <text x="224" y="266" font-size="14" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
+  <rect x="240" y="246" width="313" height="30" rx="4" fill="#5b8def"/>
+  <rect x="553" y="246" width="47" height="30" rx="4" fill="#136f45"/>
+  <text x="612" y="266" font-size="14" font-weight="bold" fill="#136f45">65.6 s 平均 (中央値 67.9 s / -21.6%)</text>
 </svg>

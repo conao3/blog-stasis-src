@@ -713,6 +713,7 @@ pre.source-text {
 .content img {
     border-radius: var(--corner-radius-200);
     color: transparent;
+    height: auto;
     margin: var(--spacing-300) 0;
 }
 
@@ -950,6 +951,10 @@ pre code {
     display: flex;
     gap: var(--spacing-200);
     padding: 8px 10px;
+}
+
+.tag-list li[hidden] {
+    display: none;
 }
 
 .post-list li[hidden] {
@@ -1895,7 +1900,8 @@ pre code {
 }
 
 #contributions-search,
-#post-search {
+#post-search,
+#tag-search {
     background: transparent;
     border: 0;
     color: var(--gray-900);
@@ -1908,7 +1914,8 @@ pre code {
 }
 
 #contributions-search::placeholder,
-#post-search::placeholder {
+#post-search::placeholder,
+#tag-search::placeholder {
     color: var(--gray-700);
 }
 

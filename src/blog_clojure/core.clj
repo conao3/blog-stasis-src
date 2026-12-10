@@ -35,13 +35,65 @@
   (-> (org.commonmark.parser.Parser/builder) (.extensions markdown-extensions) .build))
 
 
+(defn svg-dimensions
+  [file]
+  (let [head (let [text (slurp file)]
+               (second (re-find #"(?s)<svg\b([^>]*)>" text)))
+        parse-num (fn [s]
+                    (when-let [[_ n] (and s (re-matches #"^\s*(\d+(?:\.\d+)?)(?:px)?\s*$" s))]
+                      (let [v (Math/round (Double/parseDouble n))]
+                        (when (pos? v) v))))
+        w (some->> head (re-find #"\bwidth\s*=\s*\"([^\"]+)\"") second parse-num)
+        h (some->> head (re-find #"\bheight\s*=\s*\"([^\"]+)\"") second parse-num)]
+    (if (and w h)
+      [w h]
+      (when-let [[_ vb] (and head (re-find #"\bviewBox\s*=\s*\"([^\"]+)\"" head))]
+        (let [parts (str/split (str/trim vb) #"[\s,]+")]
+          (when (= 4 (count parts))
+            (let [vw (parse-num (nth parts 2))
+                  vh (parse-num (nth parts 3))]
+              (when (and vw vh) [vw vh]))))))))
+
+
+(defn raster-dimensions
+  [file]
+  (try
+    (with-open [iis (javax.imageio.ImageIO/createImageInputStream file)]
+      (when iis
+        (let [readers (javax.imageio.ImageIO/getImageReaders iis)]
+          (when (.hasNext readers)
+            (let [reader (.next readers)]
+              (try
+                (.setInput reader iis true true)
+                [(.getWidth reader 0) (.getHeight reader 0)]
+                (finally
+                  (.dispose reader))))))))
+    (catch Exception _ nil)))
+
+
+(def image-dimensions
+  (memoize
+    (fn [dest]
+      (when (and dest (str/starts-with? dest "/img/"))
+        (let [clean (str/replace dest #"[#?].*$" "")
+              file (io/file (str "resources/public" clean))]
+          (when (.isFile file)
+            (if (str/ends-with? (str/lower-case clean) ".svg")
+              (svg-dimensions file)
+              (raster-dimensions file))))))))
+
+
 (def lazy-image-attributes
   (reify org.commonmark.renderer.html.AttributeProviderFactory
     (create [_ _]
       (reify org.commonmark.renderer.html.AttributeProvider
         (setAttributes [_ node _ attributes]
           (when (instance? org.commonmark.node.Image node)
-            (.put attributes "loading" "lazy")))))))
+            (.put attributes "loading" "lazy")
+            (.put attributes "decoding" "async")
+            (when-let [[w h] (image-dimensions (.getDestination node))]
+              (.put attributes "width" (str w))
+              (.put attributes "height" (str h)))))))))
 
 
 (defn link-images
@@ -1244,10 +1296,23 @@
               :body (hiccup/html
                       [:article
                        [:header [:h1 "タグ"]]
-                       [:ul {:class "tag-list"}
-                        (for [[tag tagged] (sort-by (fn [[tag tagged]] [(- (count (listed-posts tagged))) tag]) by-tag)
-                              :let [n (count (listed-posts tagged))]]
-                          [:li [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single")) (str "#" tag) [:span {:class "tag-count"} n]]])]])}}
+                       [:section {:class "tag-index"}
+                        [:div {:class "post-list-bar"}
+                         [:label {:class "visually-hidden" :for "tag-search"} "タグを検索"]
+                         [:div {:class "post-search-wrap" :hidden true}
+                          (hiccup/raw search-icon)
+                          [:input {:id "tag-search" :type "search" :placeholder "タグを検索"}]
+                          [:kbd {:class "search-kbd" :aria-hidden "true"} "/"]]]
+                        [:p {:class "post-result-count" :aria-live "polite" :aria-atomic "true" :hidden true}]
+                        [:div {:class "post-empty" :hidden true}
+                         [:p "一致するタグがありません。"]
+                         [:button {:type "button"} "クリア"]]
+                        [:ul {:class "tag-list"}
+                         (for [[tag tagged] (sort-by (fn [[tag tagged]] [(- (count (listed-posts tagged))) tag]) by-tag)
+                               :let [n (count (listed-posts tagged))]]
+                           [:li {:data-search (str/lower-case tag)}
+                            [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single"))
+                             (str "#" tag) [:span {:class "tag-count"} n]]])]]])}}
             (map (fn [[tag tagged]]
                    (let [feeds (tag-feed-entries tag tagged)]
                      [(tag-path tag)
