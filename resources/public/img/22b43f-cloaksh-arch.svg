@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" viewBox="0 0 1080 360" font-family="'Inter', 'Noto Sans', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="360" rx="16" fill="#fff"/>
+
+  <!-- Left: Guest Linux -->
+  <rect x="20" y="36" width="296" height="288" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="168" y="76" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">Guest Linux</text>
+  <text x="168" y="104" font-size="14" text-anchor="middle" fill="#234">unkernel-rs (Wasmtime / air-gapped)</text>
+  <rect x="40" y="126" width="256" height="176" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="168" y="156" font-size="14" font-weight="bold" text-anchor="middle" fill="#136f45">Standard Shell &amp; Pipes</text>
+  <text x="168" y="186" font-size="13" text-anchor="middle" fill="#234">gh pr list | rg bug &gt; /work/out.txt</text>
+  <text x="168" y="216" font-size="13" text-anchor="middle" fill="#345">/usr/bin/gh, rg, mcp-*</text>
+  <text x="168" y="244" font-size="13" text-anchor="middle" fill="#345">cloak-bridge streams stdio &amp; signals</text>
+  <text x="168" y="274" font-size="13" text-anchor="middle" fill="#555">No secrets in env or /proc</text>
+
+  <!-- Center: vsock & 9P -->
+  <rect x="386" y="64" width="248" height="232" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="510" y="104" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">Host Boundary</text>
+  <rect x="404" y="126" width="212" height="72" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="510" y="154" font-size="14" font-weight="bold" text-anchor="middle" fill="#334">AF_VSOCK</text>
+  <text x="510" y="180" font-size="13" text-anchor="middle" fill="#445">args / stdio / signals</text>
+  <rect x="404" y="210" width="212" height="72" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="510" y="238" font-size="14" font-weight="bold" text-anchor="middle" fill="#334">9P2000.L (:cow)</text>
+  <text x="510" y="264" font-size="13" text-anchor="middle" fill="#445">staged diff, commit on review</text>
+
+  <!-- Right: Host cloaksh -->
+  <rect x="704" y="36" width="356" height="288" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="882" y="76" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">Host cloaksh (Rust)</text>
+  <text x="882" y="104" font-size="14" text-anchor="middle" fill="#334">Native execution &amp; secret isolation</text>
+  <rect x="724" y="126" width="316" height="176" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="882" y="156" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f4c81">Policy Check &amp; Host Execution</text>
+  <text x="882" y="186" font-size="13" text-anchor="middle" fill="#234">Subcommand allow/deny &amp; secret env</text>
+  <text x="882" y="216" font-size="13" text-anchor="middle" fill="#345">Rust closures / host CLIs / stdio MCP</text>
+  <text x="882" y="244" font-size="13" text-anchor="middle" fill="#345">:cow-aware native rg search</text>
+  <text x="882" y="274" font-size="13" text-anchor="middle" fill="#345">undo / fork rollback and branching</text>
+
+  <!-- Arrows -->
+  <line x1="320" y1="162" x2="381" y2="162" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="320" y1="246" x2="381" y2="246" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="638" y1="162" x2="699" y2="162" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="638" y1="246" x2="699" y2="246" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</svg>
