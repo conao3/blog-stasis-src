@@ -138,3 +138,92 @@ for (const list of document.querySelectorAll(".post-list")) {
   if (searchWrap) searchWrap.hidden = false;
   apply();
 }
+
+for (const section of document.querySelectorAll(".tag-index")) {
+  const searchWrap = section.querySelector(".post-search-wrap");
+  const searchInput = section.querySelector("#tag-search");
+  const countEl = section.querySelector(".post-result-count");
+  const emptyEl = section.querySelector(".post-empty");
+  const clearBtn = emptyEl ? emptyEl.querySelector("button") : null;
+  if (!searchWrap || !searchInput) continue;
+
+  const items = [...section.querySelectorAll(".tag-list > li")].map((element) => ({
+    element,
+    search: (element.dataset.search || element.textContent || "").toLowerCase(),
+  }));
+
+  const apply = () => {
+    const params = new URLSearchParams(location.search);
+    const query = (params.get("q") || "").trim();
+    const terms = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    if (searchInput.value.trim() !== query) {
+      searchInput.value = query;
+    }
+    let visible = 0;
+    for (const item of items) {
+      const match = terms.length === 0 || terms.every((t) => item.search.includes(t));
+      item.element.hidden = !match;
+      if (match) visible += 1;
+    }
+    if (countEl) {
+      if (terms.length > 0) {
+        countEl.textContent = `${visible} / ${items.length} 件`;
+        countEl.hidden = false;
+      } else {
+        countEl.textContent = "";
+        countEl.hidden = true;
+      }
+    }
+    if (emptyEl) {
+      emptyEl.hidden = visible !== 0;
+    }
+  };
+
+  const updateUrl = (query) => {
+    const url = new URL(location.href);
+    const trimmed = query.trim();
+    if (trimmed) url.searchParams.set("q", trimmed);
+    else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+    apply();
+  };
+
+  searchInput.addEventListener("input", () => updateUrl(searchInput.value));
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (searchInput.value) {
+        searchInput.value = "";
+        updateUrl("");
+      } else {
+        searchInput.blur();
+      }
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.tagName === "SELECT" ||
+        active.isContentEditable)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+  });
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      updateUrl("");
+      searchInput.focus();
+    });
+  }
+
+  addEventListener("popstate", apply);
+  searchWrap.hidden = false;
+  apply();
+}
