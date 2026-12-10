@@ -8,7 +8,7 @@ for (const box of document.querySelectorAll(".feed-copy")) {
   button.addEventListener("click", () => {
     navigator.clipboard.writeText(input.value).then(
       () => {
-        button.textContent = "コピーしました";
+        button.textContent = document.documentElement.lang === "en" ? "Copied" : "コピーしました";
         setTimeout(() => {
           button.textContent = label;
         }, 2000);

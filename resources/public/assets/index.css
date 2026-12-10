@@ -177,7 +177,9 @@ body > header nav .feed-link svg {
 }
 
 .draft-label {
+    flex-shrink: 0;
     margin-left: var(--spacing-100);
+    white-space: nowrap;
 }
 
 :is(.portfolio-lang, .lang-switch, .lang-filter, .feed-lang, .contributions-kind, .contributions-state) {
@@ -964,6 +966,30 @@ pre code {
     display: none;
 }
 
+.article-list li {
+    display: block;
+}
+
+.article-list .post-version {
+    align-items: baseline;
+    column-gap: var(--spacing-200);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.article-list .post-version .draft-label {
+    grid-column: 2;
+    justify-self: start;
+    margin: var(--spacing-75) 0 0;
+}
+
+.article-description {
+    color: var(--gray-700);
+    font-size: var(--body-size-s);
+    grid-column: 2;
+    margin: var(--spacing-75) 0 0;
+}
+
 .post-list time,
 .backlinks time,
 .related-posts time {
@@ -980,6 +1006,48 @@ pre code {
     margin-top: var(--spacing-600);
 }
 
+.post-nav {
+    display: grid;
+    gap: var(--spacing-200);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--spacing-700);
+}
+
+.post-nav-link {
+    background-color: var(--background-layer-1-color);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--corner-radius-large-default);
+    color: var(--gray-900);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-75);
+    min-width: 0;
+    padding: var(--spacing-200) var(--spacing-300);
+    text-decoration: none;
+}
+
+.post-nav-link:is(:hover, :focus-visible) {
+    background-color: var(--background-elevated-color);
+    border-color: var(--gray-300);
+    color: var(--blue-1200);
+}
+
+.post-nav-next {
+    text-align: right;
+}
+
+.post-nav-label {
+    color: var(--gray-600);
+    font-size: var(--body-size-xs);
+    font-weight: 500;
+}
+
+.post-nav-title {
+    font-size: var(--body-size-s);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
 .content a {
     overflow-wrap: anywhere;
 }
@@ -994,6 +1062,18 @@ pre code {
     .backlinks h2,
     .related-posts h2 {
         font-size: var(--heading-cjk-size-m);
+    }
+
+    .post-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .post-nav-spacer {
+        display: none;
+    }
+
+    .post-nav-next {
+        text-align: left;
     }
 
     .site-title {
@@ -1680,6 +1760,28 @@ pre code {
     color: var(--gray-700);
 }
 
+.search-kbd {
+    border: 1px solid var(--gray-300);
+    border-radius: var(--corner-radius-300);
+    color: var(--gray-600);
+    flex: none;
+    font-family: var(--code-font-family), ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: var(--body-size-xs);
+    line-height: 1.2;
+    padding: 2px 6px;
+    pointer-events: none;
+}
+
+.post-search-wrap:focus-within .search-kbd {
+    display: none;
+}
+
+@media (hover: none) {
+    .search-kbd {
+        display: none;
+    }
+}
+
 .contributions-empty button,
 .post-empty button {
     background-color: var(--gray-800);
@@ -1931,6 +2033,7 @@ pre code {
     .post-list li,
     .backlinks li,
     .related-posts li,
+    .post-nav-link,
     .contribution-item,
     .github-card-star {
         transition: background-color 130ms ease-out, border-color 130ms ease-out, color 130ms ease-out;
