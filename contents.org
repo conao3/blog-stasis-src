@@ -41188,7 +41188,6 @@ Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取り�
 :export_file_name: generated/contents/blog/2026/820c48
 :export_date: 2026-12-10 09:04
 :export_updated: 2026-12-10 09:04
-:export_draft: t
 :export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
 :end:
 
@@ -41346,6 +41345,171 @@ Windows上の9Pマウントはファイルに実行権限ビットが付かな�
 初回実行時に =unkernel-rs= がSHA-256を検証しながらユーザーのローカルキャッシュへ取得する構成にしています。
 
 手元のRustプロジェクトで =cargo binstall cargo-unkernel= と =cargo unkernel test= を試してみてください。
+
+* cargo-unkernel: run Rust Linux tests on a real Linux 7.x kernel without Docker or VMs
+:properties:
+:export_file_name: generated/contents/blog/2026/d2c999
+:export_date: 2026-12-10 09:04
+:export_updated: 2026-12-10 09:04
+:export_lang: en
+:export_original: /blog/2026/820c48
+:export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
+:end:
+
+Testing Linux-specific Rust code on macOS or Windows forces you to install and maintain Docker Desktop, WSL2, or a virtual machine.
+To drop that setup, I built [[https://github.com/conao3/cargo-unkernel][cargo-unkernel]], a Cargo runner and wrapper backed by [[https://github.com/NJannasch/unkernel-rs][unkernel-rs]] that boots a real Linux 7.x kernel inside Wasmtime.
+
+Run =cargo unkernel test= or add ~runner = "cargo-unkernel"~ to =.cargo/config.toml= to execute =aarch64-unknown-linux-musl= and =aarch64-unknown-linux-gnu= binaries and tests inside Linux.
+Across 3 sample test binaries on Linux x86_64, sharing a warm VM through the built-in session server cuts total wall time from 1.86 s (cold boot per binary) to 0.57 s, about 3.3x faster.
+
+cargo-unkernel ships under a dual MIT or Apache-2.0 license, with prebuilt binaries for Linux, macOS, and Windows on [[https://crates.io/crates/cargo-unkernel][cargo-unkernel v0.1.0 on crates.io]] and [[https://github.com/conao3/cargo-unkernel/releases/tag/v0.1.0][GitHub Releases v0.1.0]].
+You need Rust 1.95 or newer and the target standard library; on first run, =unkernel-rs= downloads and verifies =unkernel.wasm= plus the Alpine and Debian root images into your local cache.
+
+[[github:conao3/cargo-unkernel::Rust][Cargo runner to execute aarch64 Linux binaries and tests inside a real Linux 7.x kernel via unkernel-rs (no Docker, no VM, no KVM)]]
+
+[[./resources/public/img/d2c999-cargo-unkernel-flow.svg]]
+
+** Why running Linux tests without Docker takes extra glue
+
+Rust crates that touch =epoll=, =/proc=, Unix file permissions, or symlinks fail to run on a macOS or Windows host.
+Local testing pushes you toward Docker Desktop, [[https://github.com/cross-rs/cross][cross]], WSL2, or a VM along with container images to keep updated.
+
+[[https://github.com/pithings/unkernel][pithings/unkernel]] and its Rust client =unkernel-rs= run a real Linux 7.x kernel on Wasmtime as a single user-space process.
+Wiring that kernel into Cargo as a [[https://doc.rust-lang.org/cargo/reference/config.html#targettriplerunner][target runner]] still requires linker resolution, workspace and =CARGO_TARGET_TMPDIR= mounts, environment path translation, fast reuse across test binaries, and executable bit handling on Windows.
+
+cargo-unkernel bundles those pieces into one binary so =cargo test= and =cargo run= work the same way for Linux targets as they do for your host.
+
+** Minimal setup and usage
+
+Install the binary and add the musl target.
+If you have [[https://github.com/cargo-bins/cargo-binstall][cargo-binstall]], grab the prebuilt archive; otherwise build from source with =cargo install=.
+
+#+begin_src bash
+cargo binstall cargo-unkernel
+# Or build from source:
+# cargo install --locked cargo-unkernel
+
+rustup target add aarch64-unknown-linux-musl
+#+end_src
+
+To test without touching any config file, run =cargo unkernel test= or =cargo unkernel run=.
+For pure-Rust =musl= builds, cargo-unkernel locates the =rust-lld= shipped with =rustc=, so you need no separate cross-compiler.
+
+#+begin_src bash
+cargo unkernel test
+cargo unkernel run -- --uname
+#+end_src
+
+To keep using plain =cargo test=, run =cargo unkernel init --write= or add this block to =.cargo/config.toml=.
+
+#+begin_src toml
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+runner = "cargo-unkernel"
+#+end_src
+
+In the repository's =examples/linux-e2e= crate, =cargo unkernel test= and =cargo unkernel run -q -- --uname= execute inside Linux 7.3.4+ aarch64.
+The suite exercises =uname=, =/proc/self/status=, =epoll=, symlinks, Unix file modes, and integration tests spawning =CARGO_BIN_EXE_*=.
+
+#+begin_src text
+$ cargo unkernel test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/b246146a37158d9e/out/linux_e2e-b246146a37158d9e)
+
+running 6 tests
+test tests::cargo_pkg_env_is_forwarded ... ok
+test tests::linux_epoll_pipe_roundtrip_works ... ok
+test tests::linux_filesystem_permissions_and_symlinks ... ok
+test tests::reads_proc_self_status_and_version ... ok
+test tests::runs_on_real_linux_7_aarch64_kernel ... ok
+test tests::workspace_fixture_accessible_via_cwd_and_manifest_dir ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/e4613f518fb2ca80/out/linux_e2e-e4613f518fb2ca80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/aarch64-unknown-linux-musl/debug/build/linux-e2e/ca56a2f289660d7d/out/integration-ca56a2f289660d7d)
+
+running 3 tests
+test integration_pipes_stdin_to_compiled_bin ... ok
+test integration_runs_compiled_bin_via_cargo_bin_exe ... ok
+test integration_writes_to_cargo_target_tmpdir ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests linux_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo unkernel run -q -- --uname
+Linux 7.3.4+ aarch64
+#+end_src
+
+Pass =--glibc= to target =aarch64-unknown-linux-gnu= when your crate needs =glibc=.
+Before booting, cargo-unkernel inspects the ELF =PT_INTERP= header and picks Alpine for static or =musl= binaries and Debian 13 for =glibc= binaries.
+
+** How multi-binary test suites stay fast
+
+=cargo test= compiles separate executables for unit, binary, and integration tests, invoking the runner once per binary.
+Booting Linux from scratch for every executable adds up fast as a workspace grows.
+
+cargo-unkernel cuts that overhead in two layers: cached =.ukram= RAM snapshots and an ephemeral session server.
+In the first layer, cargo-unkernel saves a clean post-boot memory snapshot to local cache and restores from it on subsequent runs, skipping kernel boot.
+
+In the second layer, =cargo unkernel test=, =bench=, and =nextest= launch an in-process session server for the lifetime of the Cargo invocation, booting one VM at startup and dispatching each test binary over a Unix socket or loopback TCP.
+Pass =--isolation binary= to isolate each test binary; the session server then restores a fresh VM from an in-memory snapshot for each executable.
+
+Median wall times across 3 runs of the prebuilt 3-binary =examples/linux-e2e= suite on Linux x86_64 show the difference.
+
+| Mode | Median total (3 binaries) | Per-binary breakdown |
+|---|---|---|
+| =--no-session --no-snapshot= | 1.86 s | 517-557 ms boot and exec |
+| =--no-session= | 1.34 s | 401-404 ms snapshot restore and exec |
+| =--isolation binary= | 0.71 s | 10-34 ms in-memory restore and exec |
+| Default shared session | 0.57 s | 9-22 ms exec on shared VM |
+
+The default shared session runs about 3.3x faster than cold boot (1.86 s to 0.57 s) and 2.4x faster than standalone snapshot restore (1.34 s).
+Because each extra test binary costs 9-22 ms instead of ~400 ms, workspaces with many integration test binaries see an even wider gap.
+
+** Comparison with existing options and where it fits
+
+Local Linux testing options differ in required infrastructure, supported architectures, startup cost, and typical use.
+
+| Option | Extra infrastructure | Architectures | Startup cost | Best fit |
+|---|---|---|---|---|
+| =cargo-unkernel= | None | aarch64 Linux | ~0.6 s | Fast local Linux checks on macOS or Windows |
+| =cross= or Docker | Docker or Podman | x86_64 and aarch64 | Running daemon | C-heavy builds or x86_64 targets |
+| Lima or WSL2 VM | VM manager | Host-dependent | Running VM | Full-time Linux development |
+| GitHub Actions Linux CI | Cloud CI | x86_64 and aarch64 | Tens of seconds to minutes | Pre-release production parity |
+
+Pick cargo-unkernel when you can't install a container runtime or want to verify Linux syscalls and filesystem behavior from a macOS or Windows editor without waiting on CI.
+
+Network access stays off by default; opt in with =--net= or =--allow-host= for tests that need outbound connections.
+The workspace mounts read-write by default, and you can switch to in-memory copy-on-write with =--cow= or read-only with =--ro= to protect host files.
+
+** Current limits and trade-offs
+
+As of v0.1.0, cargo-unkernel targets =aarch64= Linux only, matching =unkernel-rs=.
+Building =glibc= binaries requires a cross-compiler or [[https://github.com/rust-cross/cargo-zigbuild][cargo-zigbuild]] with =zig=, and crates that link C libraries can't link with =rust-lld= alone.
+
+Because guest instructions execute under Wasmtime emulation, CPU-bound benchmarks and heavy parallel workloads run slower than on native Linux hardware.
+The default vCPU count is 1; pass =--cpus 4= when you want parallel test execution.
+
+Windows drive paths can't mirror verbatim into Linux, so cargo-unkernel maps the workspace to =/workspace=.
+Compile-time ~env!("CARGO_MANIFEST_DIR")~ bakes the Windows host path, while runtime =CARGO_MANIFEST_DIR= and =CARGO_BIN_EXE_*= rewrite to guest paths.
+
+Windows 9P mounts expose host files without Unix execute bits, so on Windows hosts cargo-unkernel stages the executed binary and =CARGO_BIN_EXE_*= into guest =/tmp= with mode =0755= and deletes the temporary directory on exit.
+
+For licensing, cargo-unkernel itself uses MIT or Apache-2.0 and bundles neither the GPL-2.0 =unkernel.wasm= kernel nor distro images.
+On first run, =unkernel-rs= downloads those upstream artifacts with SHA-256 verification into the user's local cache.
+
+Try =cargo binstall cargo-unkernel= followed by =cargo unkernel test= on a Rust repository.
 
 * COMMENT Local variables
 # Local Variables:
