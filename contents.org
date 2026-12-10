@@ -40135,9 +40135,8 @@ If you are preparing a static site for AI agents, start with what Static Assets 
 * 実行計画をEDNで確かめられ、コアをLean 4で証明したClojureのGraphQLエンジンGrafirを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/0e2216
-:export_date: 2026-12-08 15:08
-:export_updated: 2026-12-08 15:08
-:export_draft: t
+:export_date: 2026-12-10 10:02
+:export_updated: 2026-12-10 10:02
 :export_tags: clojure graphql lean formal-verification postgresql release clojure-grafir lean-leanfran lean-leanassay
 :end:
 ClojureでGraphQLを書くときはLaciniaを使うことが多いと思います。
@@ -40379,6 +40378,254 @@ GraphQLの強みは欲しいデータを宣言的に書けることです。
 
 まずは =grafir/explain= で手元のクエリの実行計画を試してみてください。
 フィードバックやIssueをお待ちしています。
+
+* Grafir: a Clojure GraphQL engine with EDN execution plans and a Lean 4 verified kernel
+:properties:
+:export_file_name: generated/contents/blog/2026/05b32a
+:export_date: 2026-12-10 10:02
+:export_updated: 2026-12-10 10:02
+:export_lang: en
+:export_original: /blog/2026/0e2216
+:export_tags: clojure graphql lean formal-verification postgresql release clojure-grafir lean-leanfran lean-leanassay
+:end:
+Most Clojure developers reach for Lacinia to serve GraphQL APIs.
+Because Lacinia calls resolver functions one by one at runtime, you have a hard time spotting emitted SQL queries or missing authorization checks before the code runs.
+
+AI agents now construct and send GraphQL queries on the fly, making permission leaks and excessive data reads a bigger danger than slow responses.
+Grafast in TypeScript builds a data-fetching plan before execution, though its plan lives as an object graph rather than plain text you can diff in a pull request.
+
+I built Grafir, a GraphQL engine for JVM Clojure that returns an EDN execution plan containing generated SQL and authorization predicates before touching a database.
+You can inspect those plans in unit tests and pull request diffs with zero database setup.
+
+I wrote the high-risk decision and result-shaping code in Lean 4, proved its invariants, compiled it to Clojure with [[/blog/2026/21ebbd][leanfran]], and audited the theorems against mutations with [[/blog/2026/e3d3ca][leanassay]].
+Grafir mounts as a Ring or Reitit handler and ships a separate PostgreSQL batch SQL adapter.
+
+[[github:conao3/clojure-grafir::Clojure][Inspectable Plan-IR GraphQL engine for JVM Clojure with a Lean 4 verified kernel]]
+
+[[./resources/public/img/05b32a-architecture.svg]]
+
+** Inspecting execution plans as EDN
+
+Older GraphQL libraries hide query plans until runtime.
+To check whether a change introduced N+1 queries, extra JOINs, or a dropped authorization predicate, you had to boot a test database and HTTP server and read SQL logs.
+
+Grafir lets you pass a query to =grafir/explain= first to produce an EDN execution plan without running I/O.
+
+#+begin_src clojure
+(grafir/explain compiled-schema
+  "query GetUser($id: ID!) { user(id: $id) { email posts(limit: 5) { title } aiSummary } }"
+  {:variables {:id "u1"}
+   :ctx {:roles #{:member} :user-id "u1" :tenant-id "t1"}})
+
+;; => Returns an EDN execution plan with SQL, auth predicates, and cost bound without running I/O
+{:plan/cost-bound 14
+ :plan/depth      3
+ :plan/auth       {:status :allowed :predicates [...]}
+ :plan/steps
+ [{:step/id      0
+   :step/kind    :pg/root-select
+   :step/adapter :pg
+   :pg/table     :users
+   :pg/sql       ["SELECT \"_t\".\"id\" AS \"id\", CASE WHEN \"_t\".\"id\" = ? THEN \"_t\".\"email\" ELSE NULL END AS \"email\" FROM \"users\" AS \"_t\" WHERE \"_t\".\"tenant_id\" = ? ..." "u1" "t1"]}
+  {:step/id         1
+   :step/kind       :pg/batch-select
+   :step/depends-on [0]
+   :pg/table        :posts
+   :pg/sql          ["SELECT ... CROSS JOIN LATERAL (SELECT ... FROM \"posts\" ... LIMIT ?) ..." 5]}
+  {:step/id         2
+   :step/kind       :batch-resolve
+   :step/depends-on [0]
+   :step/field      :aiSummary}]}
+#+end_src
+
+Because the return value is a plain EDN map, a millisecond unit test can assert the SQL query count, static cost bound, and authorization predicates without starting a database or HTTP server.
+
+#+begin_src clojure
+(deftest get-user-plan-test
+  (let [p (grafir/explain compiled-schema get-user-query {:ctx {:roles #{:member}}})
+        pg-steps (filter #(= :pg (:step/adapter %)) (:plan/steps p))]
+    ;; Stays within per-level batch SQL
+    (is (= 2 (count pg-steps)))
+    ;; Static cost bound stays within budget
+    (is (<= (:plan/cost-bound p) 50))
+    ;; Authorization predicates appear in the plan
+    (is (seq (:predicates (:plan/auth p))))))
+#+end_src
+
+Save those plans as snapshot files for registered queries, and pull request diffs show any shift in SQL or authorization rules right away.
+Schema compilation also rejects protected fields without checks and mutations that omit an authorization rule.
+
+** Writing schemas and mounting in Ring
+
+You can write schemas in Malli or GraphQL SDL.
+Grafir converts both frontends into one EDN schema format, so both paths share the exact same planner.
+
+*** Reusing Malli types with explicit visibility rules
+
+Exposing application Malli definitions to GraphQL raises a clear question: how do you keep internal fields like password hashes out of the API?
+In =grafir.schema.malli=, you reference the domain schema with =:malli/ref= and control exposure through ={:grafir/exclude true}= on the Malli definition, or through =:expose= and =:exclude= on the GraphQL type.
+
+#+begin_src clojure
+(def domain-registry
+  {:domain/email [:and :string [:re #"^[^@]+@[^@]+\.[^@]+$"]]
+   :domain/User  [:map
+                  [:id :uuid]
+                  [:email [:maybe :domain/email]]
+                  [:password-hash {:grafir/exclude true} :string]]})
+
+(def user-overlay
+  {:malli/registry domain-registry
+   :type-mappers   {:uuid :ID}
+   :types
+   {:User
+    {:malli/ref    :domain/User
+     :adapter      :pg
+     :pg/table     :users
+     :pg/row-authz [:= :tenant_id :ctx/tenant-id]
+     :fields
+     {:email     {:auth [:or [:role :admin] [:self :id]]
+                  :on-deny :mask}
+      :posts     {:type [:list :Post]
+                  :max 50
+                  :args {:limit {:type :Int :default 20 :max 50}}
+                  :pg/fk :author_id}
+      :aiSummary {:type :String
+                  :requires [:id :email]
+                  :batch-resolve #'fetch-ai-summaries}}}}})
+#+end_src
+
+Omit both =:expose= and =:exclude=, and Grafir exposes all Malli fields lacking ={:grafir/exclude true}=.
+Pass =:expose= when you want an allowlist; any Malli field already configured under =:fields= enters the schema without repeating its name in =:expose=.
+
+Grafir uses a fixed mapping from Malli types to GraphQL types.
+=[:maybe T]= becomes a nullable field, non-maybe types become required fields, and =:gql/int32= and =:gql/id= map to GraphQL =Int= and =ID=.
+
+Unmappable definitions like =:map-of= or enums with invalid GraphQL names fail at compile time instead of turning into an untyped JSON scalar.
+You can print any compiled schema back to standard GraphQL SDL for client code generation.
+
+*** Mounting in Ring and Reitit
+
+Grafir works without Pedestal and mounts as a Ring or Reitit handler.
+Pass static cost and depth budgets to the handler to reject over-budget queries before any resolver runs.
+
+#+begin_src clojure
+(def handler
+  (grafir/ring-handler
+    {:schema   (grafir/compile-schema schema-ir)
+     :max-cost 1000
+     :limits   {:max-depth 8}}))
+#+end_src
+
+** Proving core decisions with Lean 4 and leanassay
+
+Grafir does not prove the entire engine.
+I isolated the decision code where a bug causes data leaks or unbounded execution and wrote those pieces in Lean 4.
+
+Targeting JVM Clojure alone lets Grafir use [[/blog/2026/21ebbd][leanfran]] to compile Lean 4 straight into Clojure source with no cross-runtime restrictions.
+
+*** Bridging Clojure EDN and Lean arrays
+
+Clojure code works with standard EDN maps and namespaced keywords.
+Right before invoking a generated Lean function, Grafir lowers types and fields into flat arrays and integer indices.
+
+The JAR bundles the generated Clojure namespaces under =grafir/generated/=.
+Production JVMs need no Lean compiler.
+
+Grafir flattens tree structures into arrays and index tables instead of nested inductive types.
+Mutation testing with [[/blog/2026/e3d3ca][leanassay]] needs auto-derived equality functions, and Lean cannot derive those on nested recursive trees.
+
+Flat arrays give derived equality for free and make cycle detection and termination proofs clean to write.
+
+*** Proved properties and mutation audit results
+
+I implemented and proved three modules in Lean 4: cycle detection, static cost bounds, and the result shaper that hides unauthorized fields while assembling response data.
+
+| Component | Property proved in Lean 4 |
+|---|---|
+| Unauthorized value concealment | Changing the raw value of any unauthorized field leaves output unchanged, and internal =:requires= columns disappear from response data |
+| Non-Null bubbling and errors | Required fields never hold null, errors bubble to the nearest nullable parent, and each denial emits one error with the exact =path= |
+| Cycle rejection and termination | Cyclic fragments or input objects always raise an error, and accepted graphs finish traversal within a bounded step count |
+| Static cost bound | If every list respects its schema limit, visited node count stays at or below =:plan/cost-bound= |
+
+A passing proof proves little if the theorem statement is too weak to reject a broken function.
+Alongside =lean/=, the repo includes an =audit/= package that runs =#assay= from =leanassay= on each function called from Clojure.
+
+=#assay= mutates a function one small edit at a time and flags any mutant that still passes all theorems while changing output as a hole.
+
+=make audit= tested 94 mutants across 3 modules (15 in Cycle, 19 in Cost, 60 in Shaper) with 0 holes and 0 untested functions.
+A matching =test.check= property suite checks the same invariants from the Clojure side.
+
+*** Proof boundary vs. test coverage
+
+Lean 4 proofs cover the decision logic and result shaper after array lowering.
+EDN lowering, SQL generation, live PostgreSQL behavior, and the =leanfran= compiler itself sit outside the proof boundary.
+
+Tests cover everything outside the proof.
+A differential suite runs 52 cases against =graphql@17.1.0=, the official =graphql-js= release for GraphQL September 2026, alongside batch executor tests and 20 live PostgreSQL 18.7 tests with 220 assertions.
+
+** A PostgreSQL adapter built to stay simple
+
+Compiling an entire GraphQL operation into one giant SQL statement runs fast, yet SQL generation grows brittle once row authorization, partial errors, and Union types combine.
+I split PostgreSQL support into a separate package, =io.github.conao3/grafir-pg=, built around three rules.
+
+*** Per-level batch SQL as the default
+
+Grafir standardizes on per-level batch SQL.
+Each child step takes the parent IDs collected at the previous level and fetches child rows in one =LATERAL= batch while enforcing per-parent limits.
+
+Without configuring Superlifter, SQL query count depends on distinct relation steps rather than row count.
+
+Columns from one table already land in one SQL query, so Grafir skips fragile single-SQL folding.
+It also omits automatic GraphQL schema or filter generation from database tables.
+
+For transactions, =grafir-pg= offers a =REPEATABLE READ= consistent snapshot across read levels and accepts an existing JDBC connection opened inside a Clojure mutation.
+
+*** Routing all SQL output through the result shaper
+
+Grafir does not forward raw JSON strings returned by PostgreSQL to clients.
+Passing all rows through the Lean 4 proved shaper closes leak paths and prevents number or timestamp formatting mismatches between PostgreSQL and Clojure.
+
+*** Keeping SQL authorization inside a safe subset
+
+SQL compilation handles row-level =WHERE= filters and silent =:mask= columns compiled to =CASE WHEN ... ELSE NULL END= without raising errors.
+
+Setting =:mask= on a Non-Null field fails at schema compile time.
+Filtering or sorting on a masked column fails at plan time, stopping clients from inferring hidden values through sort order.
+
+Mixing error sentinel values into SQL result columns risks colliding with real data.
+Grafir handles erroring =:error= denials in the result shaper and reserves SQL column-error propagation for a separate boolean flag column extension.
+
+** Package layout and non-goals
+
+The codebase lives in one repository, [[https://github.com/conao3/clojure-grafir][conao3/clojure-grafir]], sized for solo maintenance.
+I published both packages to Clojars at version =0.1.2=.
+
+| Clojars package | Included features |
+|---|---|
+| [[https://clojars.org/io.github.conao3/grafir][=io.github.conao3/grafir=]] | EDN schema IR, Malli and SDL frontends, Lean 4 proved decision and shaping kernel, batch executor, =grafir/explain=, Trusted Documents, Ring handler |
+| [[https://clojars.org/io.github.conao3/grafir-pg][=io.github.conao3/grafir-pg=]] | Per-level batch SQL, per-parent Top-N via =LATERAL=, row authorization and column masking, =next.jdbc= adapter |
+
+#+begin_src clojure
+{:deps {io.github.conao3/grafir    {:mvn/version "0.1.2"}
+        io.github.conao3/grafir-pg {:mvn/version "0.1.2"}}}
+#+end_src
+
+Grafir leaves out the following features:
+
+- =@defer= and =@stream= (still Stage 2 RFC), plus Subscriptions
+- Distributed graph features such as Apollo Federation v2 or Composite Schemas
+- Dedicated adapters for Datomic or Pathom 3
+- Single-query folding across multiple tables for Interfaces and Unions
+
+If you need JavaScript or edge runtimes later, =leanfran= can emit TypeScript from the same Lean 4 kernel.
+
+GraphQL shines when clients describe the exact shape of data they want.
+In production, inspecting SQL and authorization safety before execution helps even more.
+
+I hope Grafir, with readable EDN plans and a core verified by Lean 4 and =leanassay=, offers a useful option for GraphQL in Clojure.
+
+Try =grafir/explain= on one of your own queries first.
+Feedback and issues are welcome.
 
 * MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った
 :properties:

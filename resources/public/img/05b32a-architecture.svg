@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="540" viewBox="0 0 1100 540">
+  <rect width="1100" height="540" rx="16" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-green" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="none" stroke="#276749" stroke-width="1.8"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="none" stroke="#285ea8" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <style>
+    .heading { font-size: 26px; font-weight: 700; }
+    .node { font-size: 22px; font-weight: 700; }
+    .description { font-size: 18px; }
+  </style>
+  <g font-family="sans-serif" fill="#172b4d">
+    <text x="40" y="52" class="heading">Inspect EDN execution plans before running (grafir/explain)</text>
+
+    <rect x="40" y="82" width="296" height="145" rx="12" fill="#eef1f5"/>
+    <rect x="402" y="82" width="296" height="145" rx="12" fill="#fff4e5"/>
+    <rect x="764" y="82" width="296" height="145" rx="12" fill="#e7f0ff"/>
+
+    <g text-anchor="middle">
+      <text x="188" y="128" class="node">Schema + Query</text>
+      <text x="188" y="166" class="description">Malli / SDL / EDN</text>
+      <text x="188" y="196" class="description">Types and auth rules</text>
+
+      <text x="550" y="128" class="node">Plan IR (EDN)</text>
+      <text x="550" y="166" class="description">SQL and auth predicates</text>
+      <text x="550" y="196" class="description">Static cost bound (Lean 4)</text>
+
+      <text x="912" y="128" class="node">Unit Tests / PR Diffs</text>
+      <text x="912" y="166" class="description">Zero DB startup needed</text>
+      <text x="912" y="196" class="description">Catch N+1 and auth leaks</text>
+    </g>
+
+    <text x="40" y="302" class="heading">Execute and shape results with the Lean 4 kernel (grafir/execute)</text>
+
+    <rect x="40" y="332" width="296" height="165" rx="12" fill="#e1f5ed"/>
+    <rect x="402" y="332" width="296" height="165" rx="12" fill="#eef1f5"/>
+    <rect x="764" y="332" width="296" height="165" rx="12" fill="#e1f5ed"/>
+
+    <g text-anchor="middle">
+      <text x="188" y="380" class="node">Plan IR + Lean 4 Kernel</text>
+      <text x="188" y="418" class="description">Cycle / Cost / Shaper</text>
+      <text x="188" y="448" class="description">Clojure via leanfran</text>
+      <text x="188" y="478" class="description">leanassay: 94 mutants, 0 holes</text>
+
+      <text x="550" y="380" class="node">Per-Level Batching</text>
+      <text x="550" y="418" class="description">Clojure batch resolvers</text>
+      <text x="550" y="448" class="description">grafir-pg (LATERAL Top-N)</text>
+      <text x="550" y="478" class="description">Row WHERE and column mask</text>
+
+      <text x="912" y="380" class="node">Result Shaper</text>
+      <text x="912" y="418" class="description">Hide unauthorized values</text>
+      <text x="912" y="448" class="description">Prune :requires columns</text>
+      <text x="912" y="478" class="description">Non-Null bubbling and paths</text>
+    </g>
+  </g>
+
+  <g fill="none" stroke-width="3">
+    <path d="M342 154H394" stroke="#285ea8" marker-end="url(#arrow-blue)"/>
+    <path d="M704 154H756" stroke="#285ea8" marker-end="url(#arrow-blue)"/>
+    <path d="M342 414H394" stroke="#276749" marker-end="url(#arrow-green)"/>
+    <path d="M704 414H756" stroke="#276749" marker-end="url(#arrow-green)"/>
+  </g>
+</svg>
