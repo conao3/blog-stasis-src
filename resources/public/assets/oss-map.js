@@ -342,8 +342,8 @@
   function initResizer(split) {
     const handle = split.querySelector(':scope > .canvas-article-resizer');
     if (!handle) return;
-    const KEY = 'canvas-prose-width', STEP = 40, MIN = 420;
-    const max = () => Math.max(MIN, Math.min(820, split.getBoundingClientRect().width - 440));
+    const KEY = 'canvas-prose-width', STEP = 40, MIN = 420, MAX = 1100;
+    const max = () => Math.max(MIN, Math.min(MAX, split.getBoundingClientRect().width - 440));
     const current = () => split.querySelector(':scope > .canvas-article-prose').getBoundingClientRect().width;
     function apply(width, save = true) {
       const value = Math.round(Math.max(MIN, Math.min(max(), width)));
@@ -352,7 +352,7 @@
       if (save) try { sessionStorage.setItem(KEY, String(value)); } catch {}
     }
     handle.setAttribute('aria-valuemin', String(MIN));
-    handle.setAttribute('aria-valuemax', '820');
+    handle.setAttribute('aria-valuemax', String(MAX));
     try {
       const saved = Number(sessionStorage.getItem(KEY));
       if (saved) apply(saved, false);
