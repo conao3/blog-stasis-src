@@ -981,7 +981,7 @@
 
 
 (defn source-preview-page
-  [source-path {:keys [title lang draft? sources]} text]
+  [source-path {:keys [title lang draft? sources article?]} text]
   (let [file-name (last (str/split source-path #"/"))
         article-path (str/replace source-path #"\.(md|org)$" "")
         en? (= lang "en")]
@@ -998,7 +998,7 @@
                [:h1 file-name]
                [:div {:class "post-meta"}
                 [:div {:class "post-meta-main"}
-                 [:a {:class "source-badge" :href article-path} (if en? "Back to post" "記事に戻る")]
+                 [:a {:class "source-badge" :href article-path} (if en? (if article? "Back to article" "Back to post") "記事に戻る")]
                  [:a {:class "source-badge" :href source-path} (if en? "Open raw" "そのまま開く")]
                  (github-badge (:github-href sources))]]]
               [:div {:class "content"}
@@ -1116,7 +1116,7 @@
                                      [:div {:class "post-version" :data-lang code}
                                       [:time {:datetime (or updated-datetime datetime)} (or updated date)]
                                       [:a {:href (page-href (translations code)) :hreflang code} title]
-                                      (when draft? [:span {:class "draft-label"} "下書き"])
+                                      (when draft? [:span {:class "draft-label"} (if (= code "en") "Draft" "下書き")])
                                       (when description [:p {:class "article-description"} description])])]}))))
         has-filter (and filter? (< 1 (count (reduce into #{} (map :langs rows)))))]
     (list
