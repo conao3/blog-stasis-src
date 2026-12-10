@@ -1158,7 +1158,7 @@ make test
 
 ** はじめに
 この記事は [[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018 - Qiita]] の14日目の記事です。
-前日はtakuchalleさんの「[[https://blog.takuchalle.me/post/2018/12/13/emacs_dart_setup/][EmacsでDart開発環境をセットアップ]]」でした。
+前日はtakuchalleさんの「EmacsでDart開発環境をセットアップ」(リンク切れ)でした。
 
 ** モチベーション
 私はOrg-Modeで日常のほとんどすべての文書作成を行っており、そもそも私は「Org-Modeを使うためにEmacs入門した」ほど大きな存在です。
@@ -1189,7 +1189,7 @@ Org文書で作成しさえすれば豊富なターゲットフォーマット�
 — Conao (@conao_3) [[https://twitter.com/conao_3/status/1073019805936971776?ref_src=twsrc%5Etfw][2018年12月13日]]
 #+end_quote
 
-さて、あるOrg文書を変換するのはとても簡単で、例えばこの [[https://raw.githubusercontent.com/conao3/shogi-detect/master/Readme.org][Org文書]] からこの [[https://github.com/conao3/shogi-detect/blob/master/report.pdf][PDFファイル]] をコマンド1発で変換できます。（内容はやっつけなので(ry...）
+さて、あるOrg文書を変換するのはとても簡単で、例えばこの [[https://raw.githubusercontent.com/conao3/shogi-detect.py/master/README.org][Org文書]] からこの [[https://github.com/conao3/shogi-detect/blob/master/report.pdf][PDFファイル]] をコマンド1発で変換できます。（内容はやっつけなので(ry...）
 
 上の文書には数式や表が含まれていませんが、私は電気系の学生として毎期の実験レポートをOrg文書から生成したLaTeXから変換したPDFですべてのレポートを提出しましたし、卒論を [[http://d.hatena.ne.jp/r_takaishi/20100209/1265680490][書いた人]] や [[http://akisute3.hatenablog.com/entry/2013/12/28/144918][作成入門を書かれている方]] もいます。
 
@@ -1458,7 +1458,7 @@ org-publishの思想から言うと =local= で変換結果を確認してその
 
 私はもともと =org2blog= を使ってWordpressに投稿していたのですが、過去記事が編集しづらかったり、そもそもWordpressが嫌いになってしまったりと使うのを諦めてしまいました。
 
-最近Org-Mode界隈では =ox-hugo= を用いてブログを書くのがブームになっている([[https://pxaka.tokyo/blog/categories/hugo/][takaxp]] さんなど)ようですが、あまり日の目を見ない =org-publish= でも同様のことができることを知ってもらえればと。
+最近Org-Mode界隈では =ox-hugo= を用いてブログを書くのがブームになっている([[https://pxaka.tokyo/blog/tags/hugo/][takaxp]] さんなど)ようですが、あまり日の目を見ない =org-publish= でも同様のことができることを知ってもらえればと。
 
 Org文書変換前や変換後に任意のElisp関数を登録できたりと、とても自由度高そうなので =org-publish= でブログを書いてみるのも面白いかもしれません。
 
@@ -1925,7 +1925,7 @@ Elispの場合、C言語で実装されている関数はすべてスペシャ�
 [fn:2] Paren-holic - [[https://booth.pm/ja/items/1317263][3つのLisp 3つの世界]]
 [fn:3] STUART C. SHAPIRO - [[https://cse.buffalo.edu/~shapiro/Commonlisp/commonLisp.pdf][Common lisp - An Interactive approach]]
 [fn:4] Harold Abelson他著、和田 栄一訳 - [[https://sicp.iijlab.net/fulltext/xcont.html][計算機プログラムの構造と解釈]]
-[fn:5] Richard Stallman他著、Ayatakesi訳 - [[https://ayatakesi.github.io/lispref/24.5/elisp.html#Evaluation][GNU Emacs Lisp Reference Manual]]
+[fn:5] Richard Stallman他著、Ayatakesi訳 - [[https://ayatakesi.github.io/lispref/29.1/html/Evaluation.html][GNU Emacs Lisp Reference Manual]]
 
 * COMMENT 続・leaf.elを使おう
 :properties:
@@ -4025,7 +4025,7 @@ PythonとCaskのバージョンを明示的に指定していません。
 ** まとめ
 MSの資金力によってどんどんGitHubの機能が増えていきますね。パブリックレポジトリに限定されますが、並列数20でLinux, macOS, Windowsが無料で使えるのは驚異的です。
 
-なお、「GitHub Actions」は発表当初、バッジが用意されていないとしてショックなニュースになっていましたが、現在では [[https://help.github.com/en/actions/automating-your-workflow-with-github-actions/configuring-a-workflow#adding-a-workflow-status-badge-to-your-repository][用意されています]]。
+なお、「GitHub Actions」は発表当初、バッジが用意されていないとしてショックなニュースになっていましたが、現在では [[https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge][用意されています]]。
 
 さらにShields.ioでも先週 [[https://github.com/badges/shields/pull/3898][バッジリクエストがマージ]] され、使えるようになりました。
 
@@ -6608,7 +6608,7 @@ NetlifyはDNSも提供しているようなので、「さくらのドメイン�
 *** Hugoのインストール
 [[https://gohugo.io/getting-started/installing/][Install Hugo]] を参考にHugoをインストールします。
 
-記載がありませんが、Archの場合はpacmanで簡単に入ります。([[https://www.archlinux.jp/packages/community/x86_64/hugo/][Archlinux - Package]])
+記載がありませんが、Archの場合はpacmanで簡単に入ります。([[https://archlinux.org/packages/extra/x86_64/hugo/][Archlinux - Package]])
 
 #+begin_src shell
   # pacman -S hugo
@@ -6679,7 +6679,7 @@ Netlifyで公開するならローカルでビルドする必要はないので�
 *** ox-hugoのインストールと設定
 [[https://github.com/kaushalmodi/ox-hugo][ox-hugo]] をインストールし、適宜設定を行ないます。
 
-「[[https://pxaka.tokyo/blog/categories/hugo/][hugo | IMADENALE]]」を参考に無難な構成を考えましたが、もっといい方法がある気がします。
+「[[https://pxaka.tokyo/blog/tags/hugo/][hugo | IMADENALE]]」を参考に無難な構成を考えましたが、もっといい方法がある気がします。
 とりあえず私は下記の設定と方針でしばらくやってみます。
 
 #+begin_src emacs-lisp
@@ -8808,7 +8808,7 @@ GitHub Actions便利ですね。
 着々とMSの資金力に囲われている気がしますが、便利なものには乗っかってしまった方がいいのが事実。
 
 困っていたのはmatrixで複数バージョンのテストを走らせたときに、ひとつ失敗するとまだ終わってないジョブが強制的にキャンセルされてしまうこと。
-([[https://github.com/conao3/cort.el/actions/runs/202646423][実際のActions]])
+(当時のActionsログは保持期限切れ)
 
 [[./resources/public/img/0fb03f-01a4e886-21ae-40dd-a99a-442515843255.png]]
 
@@ -8819,7 +8819,7 @@ GitHub Actions便利ですね。
 ** 方法
 ドキュメントの該当箇所は 「[[https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions#jobsjob_idstrategyfail-fast][Workflow syntax for GitHub Actions - jobs.<job_id>.strategy.fail-fast]]」です。
 
-~strategy.fail-fast-~ に ~false~ を指定するだけです。全体はこんな感じ。([[https://github.com/conao3/cort.el/actions/runs/202649689/workflow][実際のActions]])
+~strategy.fail-fast-~ に ~false~ を指定するだけです。全体はこんな感じ。([[https://github.com/conao3/cort.el/blob/master/.github/workflows/test.yml][実際のワークフロー]])
 
 #+begin_src yaml
 name: Main workflow
@@ -12374,7 +12374,7 @@ GraphQLクライアントのApollo Clientを使ってみたので、そのメモ
 ** 環境構築
 以下の記事を参考に進めます。
 
-- Nextまわり: [[https://eh-career.com/engineerhub/entry/2023/04/18/093000]]
+- Nextまわり: =https://eh-career.com/engineerhub/entry/2023/04/18/093000= (リンク切れ)
 - Apollo Client: [[https://www.apollographql.com/docs/react/get-started][Get started with Apollo Client]]
 
 *** Create Next app
@@ -13736,7 +13736,7 @@ tests/test_maturin_cedar.py ...                                          [100%]
 =maturin= を使うとRustをPythonに簡単にバインディングすることができます。
 =maturin= コミュニティの尽力によりリリースも簡単ですし、ドキュメントも豊富です。世界が広がると思うので、ぜひ試してみてください。
 
-最後に [[https://www.cedarpolicy.com/en/tutorial][cedarのサンプルコード]] を比較しようと思います。
+最後に [[https://docs.cedarpolicy.com/][cedarのサンプルコード]] を比較しようと思います。
 
 #+begin_src rust
 use cedar_policy::{Query, PolicySet, Authorizer, Entities, Context, EntityUid};
@@ -13792,7 +13792,7 @@ assert authorizer.is_authorized(request, policy_set) == True
        初回リリースは単にPyPIで場所を作ってトークンを発行するだけが目的なのでこれで問題ないです。
        (manylinuxにならないといけないっぽいが、なぜlinux_x86_64になってしまうのだろう)
 
-[fn:2] cedar-policyを入れると [[https://github.com/conao3-playground/python-maturin-cedar/actions/runs/7433672158][s390xでのビルドが失敗する]] ようになります。
+[fn:2] cedar-policyを入れるとs390xでのビルドが失敗するようになります (当時のActionsログは保持期限切れ)。
        そのためGitHub Actionsのマトリクスから除外します。
 
 * 2025年からを生きるためのEmacs入門
