@@ -41863,7 +41863,6 @@ Try =cargo binstall cargo-unkernel= followed by =cargo unkernel test= on a Rust 
 :export_date: 2026-12-10 12:02
 :export_updated: 2026-12-10 12:02
 :export_tags: rust linux webassembly ai-agent mcp security cli release rust-cloaksh
-:export_draft: t
 :end:
 
 AIエージェントがホストで直接コマンドを動かすと誤削除や認証情報の漏えいを防ぎにくくなるのですが、コンテナや仮想マシンへ隔離するとAPIトークンをゲストの環境変数へ渡すことになり、エミュレーションではファイル検索に時間もかかります。
@@ -42033,6 +42032,187 @@ v0.1.0のゲストOSは =unkernel-rs= の仕様に合わせ =aarch64= Linuxの�
 外部MCPサーバーの自動ブリッジと実CLIラッパーはすでに動作しています。
 手元のエージェント環境で =cloaksh mcp= やRustライブラリから試せます。
 
+
+* cloaksh: a hybrid Linux shell for AI agents with host-side secrets and up to 330x faster tool pipelines
+:properties:
+:export_file_name: generated/contents/blog/2026/22b43f
+:export_date: 2026-12-10 12:02
+:export_updated: 2026-12-10 12:02
+:export_lang: en
+:export_original: /blog/2026/f8e42f
+:export_tags: rust linux webassembly ai-agent mcp security cli release rust-cloaksh
+:end:
+
+Running AI agent shell commands on your host leaves real files open to accidental deletion and exposes local credentials.
+Moving the agent into a container or VM forces you to inject API tokens into guest environment variables, and CPU emulation slows down large file searches.
+
+To solve both constraints together, I built [[https://github.com/conao3/rust-cloaksh][cloaksh]], a hybrid Linux shell for AI agents.
+It builds on [[https://github.com/NJannasch/unkernel-rs][unkernel-rs]] (a real Linux 7.x kernel inside Wasmtime) and routes registered commands to host-side Rust closures, host CLIs, and external MCP servers.
+
+Inside the guest, agents use a standard POSIX shell with pipes, redirects, and Copy-on-Write =:cow= workspaces.
+Invoking registered paths such as =/usr/bin/gh= , =/usr/bin/rg= , or =/usr/bin/mcp-*= sends execution to the host.
+On a 5.2 MiB (100,000-line) log search on Linux x86_64, guest =grep= takes 3.1 to 4.2 s while =cloaksh= calling host =rg= finishes in 9.7 to 34 ms, up to 330x faster.
+
+Rolling back destructive changes in a =:cow= workspace takes 5.4 to 6.2 ms.
+Full restoration including guest RAM finishes in 74 to 194 ms.
+
+=cloaksh= ships under the Apache-2.0 license as a Rust crate, a CLI, and an MCP server, and requires Rust 1.95 or newer.
+On first run, =unkernel-rs= fetches =unkernel.wasm= and the Alpine root image into your cache (I covered a Rust test runner built on the same =unkernel-rs= stack in [[/blog/2026/d2c999][the cargo-unkernel post]]).
+
+[[github:conao3/rust-cloaksh::Rust][Hybrid Linux shell for AI agents on unkernel-rs: real Linux pipes, :cow workspaces, snapshot undo/fork, and host-bridged commands with zero guest secrets]]
+
+[[./resources/public/img/22b43f-cloaksh-arch.svg]]
+
+** Two barriers in AI agent shells
+
+Coding and research agents benefit from a real Linux shell where =grep= , =awk= , and redirects narrow down output in one pipeline.
+Handing over your host shell leaves credentials in environment variables and your home directory exposed, and an errant =rm -rf= hits live files.
+Shifting the shell into a container or VM leaves two problems unresolved.
+
+The first barrier is the secret and permission boundary.
+Passing a token into guest environment variables to run =gh= or call an API lets any guest command read that secret through =env= or =/proc/self/environ=.
+
+The second barrier is execution speed.
+A Wasmtime Linux kernel like =unkernel-rs= boots without Docker or KVM, yet guest CPU emulation drags down large searches and heavy CLI tools.
+
+To address both barriers at once, I drew on the host program bridge in [[https://github.com/goccy/go-linux][goccy/go-linux]].
+Give the guest a real Linux shell and a =:cow= workspace while running slow or credentialed commands on the host, and you combine native host speed with Linux pipe composition without placing any token inside the VM.
+
+** Capabilities and basic usage
+
+=cloaksh= runs in three modes: a Rust library, a CLI (=exec= and =repl=), and a stdio JSON-RPC 2.0 MCP server (=mcp=).
+With the CLI, attach =:cow= to =--mount= to isolate a host directory, then connect registered host commands with standard Linux redirects.
+
+#+begin_src bash
+# Mount a host directory with :cow and pipe host gh into host rg
+cloaksh -m ./repo:/work:cow exec --show-diff -- 'gh pr list | rg "bug" > /work/bugs.txt'
+
+# Interactive REPL (built-in :undo, :diff, :commit, :discard, :history, :programs)
+cloaksh -m ./repo:/work:cow repl
+
+# MCP server for AI agents (exposes cloak_exec, cloak_undo, cloak_diff, etc.)
+cloaksh -m ./repo:/work:cow mcp
+#+end_src
+
+In Rust, register custom closures through =register_program=.
+Wrap real host binaries with subcommand rules and host-side secret environment variables via =HostCommandSpec= , or expose an external stdio MCP server as guest commands through =register_mcp_server=.
+
+#+begin_src rust
+use cloaksh::{
+    CloakConfig, CloakShell, HostCommandSpec, McpBridgeConfig, SnapshotMode, SubcommandPolicy,
+    host_command_program, native_rg_program,
+};
+
+let gh_spec = HostCommandSpec::new("gh")
+    .with_policy(
+        SubcommandPolicy::new()
+            .allow(["pr", "list"])
+            .allow(["issue", "list"])
+            .deny(["repo", "delete"]),
+    )
+    .with_secret_env("GH_TOKEN", "ghp_host_only_secret");
+
+let cfg = CloakConfig::default()
+    .with_cow_mount("./repo", "/work")
+    .with_snapshot_mode(SnapshotMode::FullRam)
+    .with_program(host_command_program("gh", gh_spec)?)
+    .with_program(native_rg_program()?);
+
+let mut shell = CloakShell::boot(cfg)?;
+
+// Expose external MCP server tools as /usr/bin/mcp-<tool>
+let mcp_cfg = McpBridgeConfig::new("npx", ["-y", "@modelcontextprotocol/server-everything"])
+    .with_prefix("mcp-")
+    .deny_tool("dangerous_tool");
+shell.register_mcp_server(&mcp_cfg)?;
+
+// Pipe composition, :cow diff inspection, and undo after a destructive command
+let out = shell.exec(r#"gh pr list | rg "bug" > /work/bugs.txt"#)?;
+let diff = shell.workspace_diff("/work")?;
+
+shell.exec("rm -rf /work/*")?;
+let report = shell.undo()?;
+#+end_src
+
+Running the bundled example (=cargo run --release --example hybrid_agent=) chains host =gh= , native =rg= , and a custom =upper= handler inside a guest pipe.
+It then tests a blocked subcommand and recovers from a destructive delete with =undo=.
+
+#+begin_src text
+=== Pipeline output (exit Some(0), 27.2 ms) ===
+#101	FIX MEMORY LEAK IN PARSER	BUG	OPEN
+#103	FIX CRASH BUG ON EMPTY STDIN	BUG	OPEN
+
+=== Policy check (exit Some(126)) ===
+cloaksh policy denied `gh`: subcommand "repo delete" is explicitly denied by host policy
+=== Undo restored snapshot #3 in 74.30 ms ===
+/work/important.txt => production config v1
+=== Staged :cow diff ===
+WorkspaceDiff { guest_path: "/work", created: ["bugs.txt"], modified: [], deleted: [] }
+Host directory untouched before commit: true
+#+end_src
+
+The real host directory stays untouched until you call =commit_workspace=.
+Inspect agent edits through =workspace_diff= before committing, or drop them with =discard_workspace=.
+
+** Host bridge and snapshot rollback architecture
+
+On VM boot, =cloaksh= installs a static =aarch64-linux-musl= binary (=cloak-bridge= , about 66 KiB) at =/usr/lib/cloaksh/cloak-bridge=.
+Each registered command sits at =/usr/bin/<name>= as a tiny executable containing a shebang line and a program identifier, so pipes, =xargs= , and subprocesses invoke it like any ordinary binary without kernel =binfmt_misc= support.
+
+Upon invocation, =cloak-bridge= connects to the host listener over =AF_VSOCK= , transmits the command name, arguments, working directory, and guest environment, then uses =poll()= to stream stdin, stdout, and stderr in full duplex.
+
+The host spawns one thread per connection, so chaining multiple bridged commands such as =gh pr list | rg "bug" | upper= runs in parallel without deadlocking.
+Receiving =SIGINT= or =SIGTERM= in the guest sends a signal frame to the host =CancellationToken= , and the CLI wrapper kills the host child process group started with =process_group(0)= right away.
+
+The host =rg= bridge stays in sync with uncommitted edits in =:cow= workspaces.
+For a clean workspace, host =rg= scans the real host directory on disk; after guest creates, edits, or deletes, it excludes changed and removed paths with =--glob !/= , stages modified files into a temporary directory, and rewrites output paths back to the guest mount.
+
+Two snapshot modes back per-command =undo(n)= and branching (=fork()=).
+=WorkspaceFast= records =:cow= changes in memory before each command, then resets via =discard_workspace= and replays staged files in a single USTAR tar stream without rebooting the VM.
+
+=FullRam= also snapshots full guest RAM through =unkernel-rs= =ram_snapshot=.
+On restore, it resumes memory with =kw_resume= to skip kernel boot, performs a lazy unmount of the stale 9P mount, reconnects =:cow= , and replays staged changes.
+
+** Measured cost and comparison with alternatives
+
+Running the E2E suite on Linux x86_64 (offline cache warm, =--release= build) gives these timings:
+
+| Metric | Measured | Notes |
+|---+---+---|
+| Plain guest command (=echo ping=) | 6.2 to 17.5 ms | =kwtty= round-trip baseline |
+| Host function call (=gh auth status=) | 6.6 to 20.1 ms | A few ms added by vsock bridge |
+| Bridged pipeline (=gh= piped into =rg= and redirected to disk) | 16.3 to 48.1 ms | Two concurrent vsock streams and 9P write |
+| 5.2 MiB (100k lines) search: host =rg= vs guest =grep= | 9.7 to 34.1 ms vs 3.1 to 4.2 s | About 93x to 330x faster |
+| =WorkspaceFast= snapshot capture / restore | 0.01 to 0.03 ms / 5.4 to 45.0 ms | 5 to 6 ms on clean reset, 14 to 45 ms with staged replay |
+| =FullRam= snapshot capture / restore / =fork()= | 14.2 to 49.0 ms / 74.3 to 194.2 ms / 170.4 to 223.6 ms | Restores both guest RAM (=/tmp= , etc.) and =:cow= |
+| Signal cancel (=timeout 1 mycli slow=) | 1,063 ms | Stops host =sleep 30= on =SIGTERM= |
+
+Comparing =cloaksh= with common AI agent sandboxes highlights where it fits:
+
+| Approach | Extra infrastructure | Secret isolation from guest | Rollback and branching | Native speed for heavy tools |
+|---|---|---|---|---|
+| =cloaksh= | None (single binary) | Kept on host | Per-command =undo= / =fork= | Registered host commands |
+| Docker / containers | Container runtime | Separate proxy needed | Image layer level | Native inside container |
+| Firecracker / KVM VM | =/dev/kvm= and root | Separate proxy needed | VM snapshot | Native inside VM |
+| Host shell + Landlock | None (Linux) | Custom env isolation | None (writes live FS) | Full native execution |
+
+=cloaksh= fits developer machines and CI runners where Docker or KVM adds friction.
+It gives AI agents standard Linux pipe freedom alongside isolated credentials and safe rollback.
+
+** Current limits and planned extensions
+
+In v0.1.0, the guest OS targets =aarch64= Linux to match =unkernel-rs=.
+
+Unbridged guest commands run under Wasmtime emulation.
+Heavy CPU builds inside the guest such as =cargo build= or large frontend bundles don't fit this model.
+
+=unkernel-rs= doesn't include the 9P =:cow= layer inside =RamSnapshot= yet.
+Restoring =FullRam= spends 74 to 194 ms on 9P remounting and diff replay, though future in-place =CowLayer= swapping and 9P state preservation in =unkernel-rs= could bring full restore down to single-digit milliseconds.
+
+Host closures read arguments, stdio, signals, and mounted =:cow= workspaces, while reverse file access such as opening a guest =/tmp= path from a host closure remains unimplemented.
+
+External stdio MCP auto-bridging and host CLI wrapping work out of the box.
+Try =cloaksh mcp= or the Rust library in your own agent setup.
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
