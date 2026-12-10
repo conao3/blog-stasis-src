@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="390" viewBox="0 0 1040 390" font-family="'Noto Sans JP', sans-serif">
+  <rect x="0" y="0" width="1040" height="390" rx="16" fill="#fff"/>
+
+  <!-- Title & Legend -->
+  <text x="36" y="40" font-size="20" font-weight="bold" fill="#1a2433">大規模複数ファイル課題の1試行平均時間 (sci / clj-kondo・各3試行)</text>
+  <rect x="36" y="56" width="14" height="14" rx="3" fill="#5b8def"/>
+  <text x="56" y="68" font-size="13" fill="#334">LLM思考と生成時間</text>
+  <rect x="201" y="56" width="14" height="14" rx="3" fill="#136f45"/>
+  <text x="221" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
+  <text x="386" y="68" font-size="13" fill="#556070">各課題上段: bare (focused) / 下段: cljember v0.4.0</text>
+
+  <!-- Grid: x=256 is 0s, scale=1.10px/s (480s -> 528px, x=784) -->
+  <line x1="256" y1="92" x2="256" y2="300" stroke="#d0d7de" stroke-width="1.5"/>
+  <line x1="388" y1="92" x2="388" y2="300" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="520" y1="92" x2="520" y2="300" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="652" y1="92" x2="652" y2="300" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="784" y1="92" x2="784" y2="300" stroke="#e05252" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+  <text x="256" y="320" font-size="12.5" text-anchor="middle" fill="#556070">0 s</text>
+  <text x="388" y="320" font-size="12.5" text-anchor="middle" fill="#556070">120 s</text>
+  <text x="520" y="320" font-size="12.5" text-anchor="middle" fill="#556070">240 s</text>
+  <text x="652" y="320" font-size="12.5" text-anchor="middle" fill="#556070">360 s</text>
+  <text x="784" y="320" font-size="12.5" text-anchor="middle" fill="#c0392b">480 s (上限)</text>
+
+  <!-- sci-1146 -->
+  <text x="36" y="122" font-size="13.5" font-weight="bold" fill="#1a2433">sci-1146</text>
+  <text x="36" y="140" font-size="11.5" fill="#556070">babashka/sci (5ファイル)</text>
+  <text x="244" y="117" font-size="12.5" text-anchor="end" fill="#334">bare</text>
+  <rect x="256" y="102" width="262" height="20" rx="3" fill="#5b8def"/>
+  <rect x="518" y="102" width="48" height="20" rx="3" fill="#136f45"/>
+  <text x="574" y="117" font-size="11.5" fill="#234">281.9 s (中央値 184.8 s・1TO・19.7回)</text>
+  <text x="244" y="143" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
+  <rect x="256" y="128" width="112" height="20" rx="3" fill="#5b8def"/>
+  <rect x="368" y="128" width="54" height="20" rx="3" fill="#136f45"/>
+  <text x="430" y="143" font-size="11.5" font-weight="bold" fill="#136f45">150.9 s (中央値 125.1 s・0TO・15.0回 / 1.87×)</text>
+
+  <!-- kondo-3080 -->
+  <line x1="36" y1="162" x2="1004" y2="162" stroke="#f0f2f5" stroke-width="1"/>
+  <text x="36" y="192" font-size="13.5" font-weight="bold" fill="#1a2433">kondo-3080</text>
+  <text x="36" y="210" font-size="11.5" fill="#556070">clj-kondo (92 ns・型推論)</text>
+  <text x="244" y="187" font-size="12.5" text-anchor="end" fill="#334">bare</text>
+  <rect x="256" y="172" width="136" height="20" rx="3" fill="#5b8def"/>
+  <rect x="392" y="172" width="70" height="20" rx="3" fill="#136f45"/>
+  <text x="470" y="187" font-size="11.5" fill="#234">187.2 s (中央値 182.1 s・実行 63.8 s・JVM 12回)</text>
+  <text x="244" y="213" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
+  <rect x="256" y="198" width="124" height="20" rx="3" fill="#5b8def"/>
+  <rect x="380" y="198" width="19" height="20" rx="3" fill="#136f45"/>
+  <text x="407" y="213" font-size="11.5" font-weight="bold" fill="#136f45">130.1 s (中央値 133.2 s・実行 17.1 s・JVM 0回 / 1.44×)</text>
+
+  <!-- kondo-3070 -->
+  <line x1="36" y1="232" x2="1004" y2="232" stroke="#f0f2f5" stroke-width="1"/>
+  <text x="36" y="262" font-size="13.5" font-weight="bold" fill="#1a2433">kondo-3070</text>
+  <text x="36" y="280" font-size="11.5" fill="#556070">clj-kondo (6ファイル)</text>
+  <text x="244" y="257" font-size="12.5" text-anchor="end" fill="#334">bare</text>
+  <rect x="256" y="242" width="316" height="20" rx="3" fill="#5b8def"/>
+  <rect x="572" y="242" width="192" height="20" rx="3" fill="#136f45"/>
+  <text x="794" y="257" font-size="11.5" fill="#234">461.7 s (2TO・JVM 50回)</text>
+  <text x="244" y="283" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
+  <rect x="256" y="268" width="281" height="20" rx="3" fill="#5b8def"/>
+  <rect x="537" y="268" width="241" height="20" rx="3" fill="#136f45"/>
+  <text x="794" y="283" font-size="11.5" font-weight="bold" fill="#136f45">474.3 s (2TO・前面JVM 3回*)</text>
+
+  <!-- Footer Summary -->
+  <text x="36" y="352" font-size="13" font-weight="bold" fill="#136f45">全9試行: 中央値 bare 236.1 s → cljember 138.2 s (-41.5% / 1.71×) | LLM平均 216.3 s → 156.7 s (-27.5%) | 前面JVM 81回 → 7回</text>
+  <text x="36" y="373" font-size="11.5" fill="#556070">*kondo-3070では単体テストが3〜11×高速化したが、112 ns全影響実行でv0.4.0のエラー名省略バグが露呈し再実行が増えた</text>
+</svg>
