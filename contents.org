@@ -56,7 +56,7 @@ my/stasis-new
 これはEmacs-22でも動く =use-package= もどきを作るしかないじゃないかということで [[https://github.com/conao3/leaf.el][leaf.el]] なるパッケージを作り始めました。
 標準添付テスターのertもEmacs-24からですし、パッケージマネージャのpackage.elもEmacs-23からの対応なので、それぞれEmacs-22から動作する [[https://github.com/conao3/cort.el][cort.el]]、[[https://github.com/conao3/feather.el][feather.el]] を作成することになります。
 手元でレガシーEmacsの挙動を確かめるためには複数バージョンのEmacsを飼うのが一番手っ取り早いわけで、その特殊な状況の.emacs.dの構成であることを了承いただければと思います。
-[[https://github.com/conao3/dotfiles/commit/fd06cea5dd040ec1fb34225a3f3202200e00801e][8月]] から試行錯誤を繰り返してようやく完成が見え始めましたので書き記す次第です。
+8月から試行錯誤を繰り返してようやく完成が見え始めましたので書き記す次第です。
 
 ** 他の人のディレクトリ構造の調査
 *** [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Init-File.html][Emacs manual]]
@@ -1484,7 +1484,7 @@ AMP対応してGoogleのサーバーにホスティングしてもらうのも�
 [[github:conao3/leaf.el::Emacs Lisp][Flexible, declarative, and modern init.el package configuration]]
 
 ** モチベーション
-私は [[https://github.com/conao3/dotfiles/commit/fd06cea5dd040ec1fb34225a3f3202200e00801e][8月]] から.emacs.d/init.elの大改革を行っており、その副産物としての成果物をEmacs Advent Calendarで共有させていただいていました。
+私は8月から.emacs.d/init.elの大改革を行っており、その副産物としての成果物をEmacs Advent Calendarで共有させていただいていました。
 
 まず「[[/blog/2018/07b41c][.emacs.dの理想的なディレクトリ構造]]」(7日目)について考え、一番カオスになっていた「[Org-Modeのエクスポート関連の設定] ([[/blog/2018/611299]]) - ([[https://github.com/conao3/orglyth.el][orglyth.el]])」(14日目)を見直し、「[[https://github.com/jwiegley/use-package][use-package]] の細かなストレスを解消するために作り直し - ([[https://github.com/conao3/leaf.el][leaf.el]])」(この記事(21日目))、そのサポートのために「並列パッケージダウンロードを実現するパッケージ - ([[https://github.com/conao3/feather.el][feather.el]])」と「[[/blog/2018/48bb55][新しいElispテストフレームワーク]] - ([[https://github.com/conao3/cort.el][cort.el]])」(8日目)を開発しています。
 
@@ -2060,7 +2060,7 @@ Emacs初心者の方でもleafを使うことで、「パッケージの設定�
 :export_tags: emacs use-package package-management release leaf-el leaf-keywords-el
 :end:
 
-私は去年の [[https://github.com/conao3/dotfiles/commit/fd06cea5dd040ec1fb34225a3f3202200e00801e][8月]] から.emacs.d/init.elの大改革を行っており、その副産物としての成果物を [[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018]] や [[https://tokyo-emacs.connpass.com/event/128038/][東京Emacs勉強会 端午の節句]] などで共有させて頂いていました。
+私は去年の8月から.emacs.d/init.elの大改革を行っており、その副産物としての成果物を [[https://qiita.com/advent-calendar/2018/emacs][Emacs Advent Calendar 2018]] や [[https://tokyo-emacs.connpass.com/event/128038/][東京Emacs勉強会 端午の節句]] などで共有させて頂いていました。
 
 私の関わっているパッケージは多数ありますが、一番力を入れている =leaf.el= がやっとMELPAに仲間入りすることができたので、ダイレクトマーケティング記事を書く次第です。
 
@@ -3609,11 +3609,6 @@ with values for these keywords."
 #+end_src
 
 ** こまごまとしたこと
-*** 実践例
-私のinit.elはGitHubで公開しており、全てのパッケージの設定をleafで行なっているinit.elです。キーワードの使い方は具体例と一緒に紹介しましたが、実践的な設定方法は私のinit.elを見るのが一番早いかもしれません。
-
-- [[https://github.com/conao3/dotfiles/blob/master/.dotfiles/.emacs.d/init.el][dotfiles/.dotfiles/.emacs.d/init.el - conao3/dotfiles]]
-
 *** パッケージへの貢献について
 leafはEmacs標準添付を目指しているので、PRを採用する際にはFSFへのサインが必要になりますが、外部パッケージにごりごりに依存しているleaf-keywords.elならその心配はありません。
 
@@ -5240,7 +5235,7 @@ leaf.elを使っているinit.elをバイトコンパイルする方法を紹介
       └── site-lisp/ -> ../../site-lisp/
 #+end_example
 
-なお自動生成前はこのようなディレクトリ構造です。つまりこの構造が [[https://github.com/conao3/dotfiles/tree/master/.dotfiles/.emacs.d][GitHubで見えて]] います。
+なお自動生成前はこのようなディレクトリ構造です。
 
 #+begin_example
 .
@@ -5372,7 +5367,7 @@ $(SYMS):
 
 ということでディレクトリ構成もそうなっていて、 =.emacs.d/init.el= は全バージョン共通(バイトコンパイルしない)、 =conf.el= は =.emacs.d/local/{{ver}}/conf.el= からシンボリックリンクを張り、それぞれのバージョンで =conf.elc= にバイトコンパイルすることになっています。
 
-よって、[[https://github.com/conao3/dotfiles/blob/master/.dotfiles/.emacs.d/init.el][init.el]] は以下のように、 =user-emacs-directory= を変更して、 =conf.elc= を読み込むだけです。
+よって、 =init.el= は以下のように、 =user-emacs-directory= を変更して、 =conf.elc= を読み込むだけです。
 
 #+begin_src emacs-lisp
 ;;; init.el
@@ -5400,7 +5395,7 @@ $(SYMS):
    (error "You need `make' before running Emacs! Raw err: %s" err)))
 #+end_src
 
-[[https://github.com/conao3/dotfiles/blob/master/.dotfiles/.emacs.d/conf.el][conf.el]] の先頭ではleafの初期化を行って、あとは気のむくままにパッケージの設定を書いていきます。
+=conf.el= の先頭ではleafの初期化を行って、あとは気のむくままにパッケージの設定を書いていきます。
 
 注意点として、私はleafの開発版をsite-lispに持っているので、少しインストールコードが異なっています。
 
@@ -6568,7 +6563,7 @@ use-packageが作られた当時はきちんとautoloadをパッケージ開発�
 
 支援を頂くことで、これまでよりも気軽にオライリーの本をポチることができ、バイトの時間を減らしコーディングの時間を増やすことができます。
 
-また、去年から先週までpatreonになることのメリットが全くなかった;;のですが、さすがに申し訳なくなってしまったので、これまでGitHubの [[https://github.com/conao3/dotfiles][conao3/dotfiles]] で公開していたdotfilesをプライベートに設定し、patreon限定でダウンロードできるようにしました。
+また、去年から先週までpatreonになることのメリットが全くなかった;;のですが、さすがに申し訳なくなってしまったので、これまでGitHubの =conao3/dotfiles= で公開していたdotfilesをプライベートに設定し、patreon限定でダウンロードできるようにしました。
 
 ぜひ下記URLからご支援いただければと思います。よろしくお願いします!
 
@@ -6734,7 +6729,7 @@ filesのlinkは「[[https://pxaka.tokyo/blog/2018/a-test-of-images/][画像の�
 
 スクリーンショットやPDFは =netlify-src/static/files= 以下に持つことにします。
 
-=netlify-src/static= はレポジトリ肥大化を避けて [[https://github.com/conao3/netlify-src][conao3/netlify-src]] から [[https://github.com/conao3/netlify-src-blob][conao3/netlify-src-blob]] に切り出し、submoduleで持つことにします。
+=netlify-src/static= はレポジトリ肥大化を避けて =conao3/netlify-src= から [[https://github.com/conao3/netlify-src-blob][conao3/netlify-src-blob]] に切り出し、submoduleで持つことにします。
 
 参考記事ではfilesのリンクをURLで設定していましたが、「[[https://qiita.com/takaxp/items/96629bbcc4a9403f0213][Org Modeのリンク機能で情報集約 | Qiita]]」を参考に =file+sys:= 指定を使うとorgの画像インライン表示もできますし、きちんとox-hugoによってリンクが修正され、正しいマークダウンが出力されました。
 
@@ -6769,7 +6764,7 @@ Netlify + Hugo + ox-hugoで快適なブログ執筆環境を整えることが�
 
 まずは見やすいleaf.elのドキュメントを書きます!
 
-また、執筆現在は [[https://github.com/conao3/netlify-src][conao3/netlify-src]] と [[https://github.com/conao3/netlify-src-blob][conao3/netlify-src-blob]] をパブリックレポジトリとしていますが、後でプライベートレポジトリに変更し、[[https://www.patreon.com/conao3][Patreon]] の特典にします。
+また、執筆現在は =conao3/netlify-src= と [[https://github.com/conao3/netlify-src-blob][conao3/netlify-src-blob]] をパブリックレポジトリとしていますが、後でプライベートレポジトリに変更し、[[https://www.patreon.com/conao3][Patreon]] の特典にします。
 
 本来公開するものを非公開にすることでしか価値を付けられないことをお許しください。
 
@@ -7479,7 +7474,7 @@ yellow orange red magenta violet blue cyan green
 
 
 ** Intro
-[[http://celpa.conao3.com/][celpa.conao3.com]] は私が契約している100GBの「さくらのレンタルサーバー」を向いているのだけど、その公開ディレクトリにGitHub Actionsからrsyncでデプロイしたい。
+celpa.conao3.com は私が契約している100GBの「さくらのレンタルサーバー」を向いているのだけど、その公開ディレクトリにGitHub Actionsからrsyncでデプロイしたい。
 
 もちろん、GitHubのワーカーに秘密鍵をアップロードすることになるので、その秘密鍵は上手い具合に制限を設ける必要があります。
 
@@ -7834,7 +7829,7 @@ MELPAのメンテナの方には感謝してもしきれないが、実際のと
 
 init.elを自分で全てコントロールしていたとしても、おまじないの部分が増えるし、[[https://github.com/conao3/leaf-manager.el][leaf-manager]] で自動管理している場合は原理的に不可能でした。
 
-そのためMELPAっぽく、さらにレシピの追加を自分でコントロールできるアーカイブが必要となり、今回、[[https://celpa.conao3.com/][celpa.conao3.com]] をデプロイしました。
+そのためMELPAっぽく、さらにレシピの追加を自分でコントロールできるアーカイブが必要となり、今回、celpa.conao3.com をデプロイしました。
 
 [[./resources/public/img/7b1dc7-3975a5a8-95a2-4364-b37c-c2ee7d87032e.png]]
 
@@ -9495,7 +9490,7 @@ ox-zennの作り方については別の記事にするとして、この記事�
 [[https://github.com/conao3/leaf.el][leaf]] を使ってインストールします。
 また、orgはEmacsに標準添付されているのですが、upstreamがとても活発に改善されているので、この手順に従い、最新版を入れることをおすすめします。
 
-現状、ox-zennがまだ [[http://celpa.conao3.com/][celpa]] にしか入っていないので、celpaのURLを ~package-archives~ に追加する必要があることに注意する必要があります。
+現状、ox-zennがまだcelpaにしか入っていないので、celpaのURLを ~package-archives~ に追加する必要があることに注意する必要があります。
 
 #+begin_src elisp
 (eval-and-compile

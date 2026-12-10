@@ -4,7 +4,7 @@ Updated: 2019-06-15
 Tags: emacs use-package package-management release leaf-el leaf-keywords-el
 
 
-私は去年の [8月](https://github.com/conao3/dotfiles/commit/fd06cea5dd040ec1fb34225a3f3202200e00801e) から.emacs.d/init.elの大改革を行っており、その副産物としての成果物を [Emacs Advent Calendar 2018](https://qiita.com/advent-calendar/2018/emacs) や [東京Emacs勉強会 端午の節句](https://tokyo-emacs.connpass.com/event/128038/) などで共有させて頂いていました。
+私は去年の8月から.emacs.d/init.elの大改革を行っており、その副産物としての成果物を [Emacs Advent Calendar 2018](https://qiita.com/advent-calendar/2018/emacs) や [東京Emacs勉強会 端午の節句](https://tokyo-emacs.connpass.com/event/128038/) などで共有させて頂いていました。
 
 私の関わっているパッケージは多数ありますが、一番力を入れている `leaf.el` がやっとMELPAに仲間入りすることができたので、ダイレクトマーケティング記事を書く次第です。
 
@@ -1622,13 +1622,6 @@ with values for these keywords."
 
 
 # こまごまとしたこと
-
-
-## 実践例
-
-私のinit.elはGitHubで公開しており、全てのパッケージの設定をleafで行なっているinit.elです。キーワードの使い方は具体例と一緒に紹介しましたが、実践的な設定方法は私のinit.elを見るのが一番早いかもしれません。
-
--   [dotfiles/.dotfiles/.emacs.d/init.el - conao3/dotfiles](https://github.com/conao3/dotfiles/blob/master/.dotfiles/.emacs.d/init.el)
 
 
 ## パッケージへの貢献について

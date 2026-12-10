@@ -66,7 +66,7 @@ ox-zennの作り方については別の記事にするとして、この記事�
 [leaf](https://github.com/conao3/leaf.el) を使ってインストールします。
 また、orgはEmacsに標準添付されているのですが、upstreamがとても活発に改善されているので、この手順に従い、最新版を入れることをおすすめします。
 
-現状、ox-zennがまだ [celpa](http://celpa.conao3.com/) にしか入っていないので、celpaのURLを `package-archives` に追加する必要があることに注意する必要があります。
+現状、ox-zennがまだcelpaにしか入っていないので、celpaのURLを `package-archives` に追加する必要があることに注意する必要があります。
 
 ```elisp
 (eval-and-compile
