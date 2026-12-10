@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="330" viewBox="0 0 1080 330" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1080" height="330" rx="16" fill="#fff"/>
+
+  <!-- Left: Host Cargo -->
+  <rect x="24" y="40" width="264" height="250" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="156" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">ホスト側のCargo</text>
+  <text x="156" y="108" font-size="14" text-anchor="middle" fill="#334">macOS / Windows / Linux</text>
+  <rect x="44" y="130" width="224" height="140" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="156" y="160" font-size="14" text-anchor="middle" fill="#234">aarch64向けにクロスビルド</text>
+  <text x="156" y="188" font-size="13" text-anchor="middle" fill="#445">cargo unkernel testを実行</text>
+  <text x="156" y="214" font-size="13" text-anchor="middle" fill="#445">muslはrust-lldでリンク</text>
+  <text x="156" y="240" font-size="13" text-anchor="middle" fill="#445">glibcはcargo-zigbuildを使用</text>
+
+  <!-- Center: cargo-unkernel -->
+  <rect x="384" y="40" width="312" height="250" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="540" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">cargo-unkernel v0.1.0</text>
+  <text x="540" y="108" font-size="14" text-anchor="middle" fill="#443">Cargoランナーとセッションサーバー</text>
+  <rect x="404" y="130" width="272" height="140" rx="10" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="540" y="160" font-size="14" text-anchor="middle" fill="#334">環境変換とVMの再利用を管理</text>
+  <text x="540" y="188" font-size="13" text-anchor="middle" fill="#445">PT_INTERPでAlpine/Debianを選択</text>
+  <text x="540" y="214" font-size="13" text-anchor="middle" fill="#445">ワークスペースと環境変数のパスを変換</text>
+  <text x="540" y="240" font-size="13" text-anchor="middle" fill="#445">.ukramスナップショットで高速に復元</text>
+
+  <!-- Right: Linux 7.x on Wasmtime -->
+  <rect x="792" y="40" width="264" height="250" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="924" y="80" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">Linux 7.x (Wasmtime)</text>
+  <text x="924" y="108" font-size="14" text-anchor="middle" fill="#234">unkernel-rs 0.11.3</text>
+  <rect x="812" y="130" width="224" height="140" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="924" y="160" font-size="14" text-anchor="middle" fill="#234">起動済みカーネルで順次実行</text>
+  <text x="924" y="188" font-size="13" text-anchor="middle" fill="#345">9Pで作業ディレクトリを共有</text>
+  <text x="924" y="214" font-size="13" text-anchor="middle" fill="#345">ネットワークは既定で遮断</text>
+  <text x="924" y="240" font-size="13" text-anchor="middle" fill="#345">3バイナリ 1.86 s → 0.57 s</text>
+
+  <!-- Arrows (96px gaps) -->
+  <line x1="288" y1="165" x2="379" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="336" y="151" font-size="13" text-anchor="middle" fill="#222">runner実行</text>
+
+  <line x1="696" y1="165" x2="787" y2="165" stroke="#333" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="744" y="151" font-size="13" text-anchor="middle" fill="#222">vsockと9P</text>
+</svg>
