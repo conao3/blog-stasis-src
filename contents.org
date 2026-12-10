@@ -40600,7 +40600,6 @@ GraphQLの強みは欲しいデータを宣言的に書けることです。
 :export_date: 2026-12-08 23:00
 :export_updated: 2026-12-08 23:00
 :export_tags: clojure malli pydantic lean rust lsp formal-verification release clojure-clantic rust-cljsound lean-leanfran
-:export_draft: t
 :end:
 
 ClojureでWebアプリやCLIを書いていると、外部入力を変換する決まりきった記述と関数内部で起きるNullPointerExceptionの両方が負担になります。
@@ -40733,6 +40732,147 @@ Tree-sitterによる構文解析とRust側でのファイル探索やLSP通信�
 
 HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljsoundで早めに止める構成は、既存のMalli中心のClojureプロジェクトへ段階的に導入できます。
 まずは手元で試してみてください。
+
+* Connecting Runtime Validation and Static Type Checking in Clojure with Malli: clantic and cljsound
+:properties:
+:export_file_name: generated/contents/blog/2026/771955
+:export_date: 2026-12-09 19:40
+:export_updated: 2026-12-09 19:40
+:export_lang: en
+:export_original: /blog/2026/dfce8d
+:export_tags: clojure malli pydantic lean rust lsp formal-verification release clojure-clantic rust-cljsound lean-leanfran
+:end:
+
+Building web apps or CLIs in Clojure brings two recurring headaches: repetitive coercion code at input boundaries, and runtime NullPointerException crashes inside business logic.
+I built two open-source tools that connect runtime validation and static type checking through shared Malli schemas, and published them on [[https://clojars.org/io.github.conao3/clantic][Clojars]] and [[https://github.com/conao3/rust-cljsound/releases/tag/v0.2.0][GitHub Releases]].
+
+The Clojure library [[https://github.com/conao3/clojure-clantic][clantic]] handles runtime boundaries, while the native Rust binary [[https://github.com/conao3/rust-cljsound][cljsound]] runs static type checks.
+Both ship under Apache-2.0: clantic runs on Clojure 1.12 with Malli 0.20, and cljsound runs as a standalone binary with no JVM.
+
+[[github:conao3/clojure-clantic::Clojure][Validate, coerce, and clean Clojure maps in one call]]
+
+[[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server for diagnostics and hover.]]
+
+[[./resources/public/img/771955-malli-architecture.svg]]
+
+** Two gaps across runtime boundaries and static checks
+
+Receiving HTTP requests or JSON in Clojure demands four steps at once: coercing strings, filling defaults, stripping unknown keys, and formatting field errors.
+Raw Malli forces you to assemble =string-transformer= , =strip-extra-keys-transformer= , and custom =java.time= decoders at each boundary.
+
+Inside the codebase, clj-kondo checks syntax and arities, yet it misses misspelled keys on closed maps and =:or= destructuring defaults shadowed by explicit =nil= values.
+I wanted a setup that keeps Clojure's dynamic style while cutting boundary boilerplate and catching those type bugs before execution.
+
+** One-call coercion and validation with clantic
+
+Named after Clojure and Pydantic, clantic lets you write schemas as plain Clojure maps.
+Add one line to =deps.edn= to install it.
+
+#+begin_src clojure
+{:deps {io.github.conao3/clantic {:mvn/version "0.2.0"}}}
+#+end_src
+
+Version 0.2.0 adds numeric and string range constraints and regex schemas alongside primitive and =java.time= coercion.
+You can also attach custom cross-field validators.
+
+One =c/validate= call coerces strings into numbers and dates, fills missing defaults, drops unknown keys, and runs cross-field checks.
+
+#+begin_src clojure
+(require '[conao3.clantic :as c])
+
+(def UserRange
+  [:validate
+   {:name [:string {:min 1 :max 100}]
+    :min [:int {:min 0}]
+    :max [:default :int 10]
+    :joined-on :local-date}
+   #(<= (:min %) (:max %))
+   "min must be <= max"])
+
+(c/validate UserRange
+  {:name "Alice"
+   :min "5"
+   :joined-on "2026-01-15"
+   :extra "ignored"})
+;;=> {:name "Alice"
+;;    :min 5
+;;    :max 10
+;;    :joined-on #object[java.time.LocalDate "2026-01-15"]}
+#+end_src
+
+Here clantic parses =:min= into an integer, fills the missing =:max= with 10, removes =:extra= , and then checks that =:min= does not exceed =:max= .
+If a field fails its type check, clantic skips the cross-field predicate.
+
+*** Staying compatible with Malli libraries
+
+A closed DSL would cut you off from existing Malli tooling, so =c/->malli= converts any clantic schema back to a standard Malli vector.
+
+#+begin_src clojure
+(c/->malli {:user {:name :string}} {:closed true})
+;;=> [:map {:closed true}
+;;    [:user [:map {:closed true}
+;;            [:name :string]]]]
+#+end_src
+
+You can pass the resulting schema straight into =malli.json-schema= , =malli.generator= , or Reitit.
+=malli.experimental.lite= also shortens schema syntax, though clantic saves extra setup when you want transformers and =java.time= parsing bundled into one call.
+
+** Static Malli contract checks with no JVM in cljsound
+
+Named after Clojure and soundness, cljsound is a static type checker and LSP server.
+I wrote the core type checker and soundness proofs in Lean 4, then compiled them to native Rust with [[https://github.com/conao3/lean-leanfran][leanfran]].
+
+These two functions pass clj-kondo with zero warnings, yet both throw NullPointerException at runtime.
+
+#+begin_src clojure
+(ns app.core)
+
+(defn position->row-col
+  {:malli/schema [:=> [:cat [:map {:closed true} [:line :int] [:character :int]]] [:vector :int]]}
+  [{:keys [lin character]}]
+  [(inc lin) (inc character)])
+
+(defn next-port []
+  (let [{:keys [port] :or {port 8080}} {:port nil}]
+    (inc port)))
+#+end_src
+
+The first function looks up =:lin= on a closed map that lacks that key, and the second passes an explicit =nil= for =:port= , which bypasses the =:or= default of 8080.
+Running =cljsound check src= flags both errors on the spot.
+
+#+begin_src text
+$ nix run github:conao3/rust-cljsound -- check src
+src/app/core.clj:6:4: error [definite-type-error]: `inc` expects Int64, got Nil (under the Malli input contract)
+src/app/core.clj:10:5: error [definite-type-error]: `inc` expects Int64, got Nil
+# exit status: 1
+#+end_src
+
+Version 0.2.0 resolves =:malli/schema= and =m/=>= contracts on public functions both within a file and across namespaces linked by =:require= .
+Built-in SARIF output and a composite GitHub Action let you wire it into GitHub Code Scanning CI.
+
+*** Benchmarks on real Clojure OSS repositories
+
+False positives kill adoption of static checkers, so I measured diagnostics and wall-clock time across 124 unmodified files from three Clojure OSS repositories on Linux x86-64, taking the median of 5 runs after 1 warm-up.
+
+| Repository | Scope | Files | False positives | Median |
+|---|---|---|---|---|
+| clojure-lsp | =lib/src= | 68 | 0 | 131.9 ms |
+| clojure | =src/clj= | 49 | 0 | 129.4 ms |
+| leanfran | =langs/Clojure/src/leanfran= | 7 | 0 | 29.6 ms |
+
+All three repositories reported zero false positives.
+Even the 68-file =clojure-lsp= tree finished in about 132 ms, and cljsound also runs as an add-on LSP alongside =clojure-lsp= for hover types and live diagnostics in your editor.
+
+** Limitations and proof scope
+
+clantic targets JVM Clojure today, with ClojureScript support, field aliases, and recursive schemas still unimplemented.
+Drop down to Malli with =c/->malli= if you need those features.
+
+The Lean 4 soundness proof in cljsound covers the modeled pure subset of =clojure.core= .
+Tree-sitter parsing, Rust file discovery and LSP transport, and exact equivalence with JVM Clojure 1.12.7 sit outside the formal proof; 83 differential oracle tests check agreement against the JVM.
+
+Validating HTTP and JSON boundaries with clantic while catching internal contract bugs with cljsound fits into existing Malli-based Clojure projects one namespace at a time.
+Try them on a local codebase to see what they catch.
 
 * Lean 4で仮定法なし可解を証明し、TypeScriptへ変換して動かすロジックパズル「ぺこらを探せ」を作った
 :properties:
