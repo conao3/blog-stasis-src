@@ -43353,6 +43353,168 @@ MELPAへの登録準備は規約を暗記するより、必須項目を揃えた
 
 各規約の原文出典と既存パッケージの検査結果は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://elispore.conao3.com/][パッケージ検索画面]] で確認できます。
 
+* Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package
+:properties:
+:export_file_name: generated/contents/blog/2026/972250
+:export_date: 2026-12-10 22:30
+:export_updated: 2026-12-10 22:30
+:export_draft: t
+:export_lang: en
+:export_original: /blog/2026/28f423
+:export_tags: emacs emacs-lisp melpa package-management tutorial ts-elispore
+:end:
+
+Submitting a new Emacs package to MELPA triggers review round-trips because the required rules span separate documents covering file headers, license lines, symbol prefixes, and function quoting.
+I checked 7,481 packages across MELPA, GNU ELPA, NonGNU ELPA, and GitHub through my package directory [[https://elispore.conao3.com/][Elispore]], and 33.1% of MELPA packages and 15.8% of GitHub-only packages pass their applicable required rules.
+
+This guide covers the top failure points from those 7,481 packages, a minimal =.el= template that passes Emacs batch checks, and a two-step verification workflow combining Elispore with [[https://github.com/riscy/melpazoid][melpazoid]].
+The quoted sources for each rule live on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]], and the checker source code lives in [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]].
+
+[[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
+
+** Where 7,481 real packages fail MELPA rules
+
+Elispore runs =elispore-check=, which evaluates 22 required rules and 84 advice patterns drawn from [[https://github.com/melpa/melpa/blob/8d525bf492f8ae18a3855775eb2e3c65e957ad10/CONTRIBUTING.org][MELPA's CONTRIBUTING.org]], the Emacs Lisp Reference Manual, and =melpazoid=.
+The 2026-11-30 snapshot covers 7,481 packages without fetch errors: 6,357 on MELPA, 514 on GNU ELPA, 294 on NonGNU ELPA, and 316 hosted on GitHub outside those archives.
+
+[[./resources/public/img/972250-melpa-failure-rates.svg]]
+
+Comparing GitHub-only repositories with MELPA packages splits the rules into two groups.
+Header and file-structure checks such as =license-notice=, =author=, =footer=, =code-section=, =packaging-header=, and =provide= fail on 20.3% to 42.1% of GitHub-only packages, dropping to 1.7% to 10.1% on MELPA.
+
+Code-body checks such as =sharp-quote=, =lexical-binding=, and =symbol-prefix= remain at 23.1% to 36.4% even on MELPA.
+Older MELPA packages predating the requirement push =lexical-binding= failures to 36.4% on MELPA, above the 30.1% rate on GitHub-only repositories.
+
+Two required rules run on GitHub repositories alone: missing =version= headers reach 33.9%, and missing top-level =LICENSE= or =COPYING= files reach 30.7%.
+MELPA injects =Package-Version= and strips =LICENSE= files while building tarballs, so authors must add both to the repository before opening a pull request.
+
+Among the 84 =melpazoid= advice patterns across all 7,481 packages, six findings lead the count.
+
+| Finding | Packages | Suggested fix |
+|---|---|---|
+| =ignore-errors= in package code | 1,374 | Handle expected errors with =condition-case= |
+| =Author:= header format | 1,281 | Write =Name <email>= so =lm-authors= parses it |
+| Adding hooks on package load | 747 | Register hooks inside a minor mode or command |
+| =;;; Commentary= wider than 80 columns | 601 | Wrap commentary lines within 80 characters |
+| Buffer-local variable pattern | 534 | Combine =defvar= and =make-variable-buffer-local= into =defvar-local= |
+| Quoted =lambda= forms | 462 | Remove =#'= or ='= before =(lambda ...)= |
+
+** Minimal package skeleton that passes MELPA rules
+
+Starting a new Emacs package from a minimal =.el= file that already satisfies the required rules prevents review churn.
+The =my-hello.el= example below produces zero findings under strict byte-compilation, =checkdoc=, and =elispore-check=.
+
+#+begin_src emacs-lisp
+;;; my-hello.el --- Greet the user in the echo area -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Naoya Yamashita
+
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "29.1"))
+;; Keywords: convenience
+;; URL: https://github.com/conao3/my-hello.el
+
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; Display a greeting message in the echo area.
+
+;;; Code:
+
+(defgroup my-hello nil
+  "Greet the user in the echo area."
+  :group 'convenience
+  :prefix "my-hello-")
+
+(defcustom my-hello-name "Emacs"
+  "Name used by `my-hello-greet'."
+  :type 'string)
+
+;;;###autoload
+(defun my-hello-greet ()
+  "Display a greeting for `my-hello-name'."
+  (interactive)
+  (message "Hello, %s!" my-hello-name))
+
+(defun my-hello-greet-all (names)
+  "Return greeting strings for each entry in NAMES."
+  (mapcar #'upcase names))
+
+(provide 'my-hello)
+
+;;; my-hello.el ends here
+#+end_src
+
+Check five areas before opening your MELPA pull request.
+
+- Header and sections: put =---= and ~-*- lexical-binding: t; -*-~ on line 1, then include =;;; Commentary:=, =;;; Code:=, =(provide 'my-hello)=, and =;;; my-hello.el ends here= in each Lisp file.
+- Metadata and license: add =Author:=, =Version:=, unquoted =Package-Requires:=, and unquoted =URL:= to the main file, place =SPDX-License-Identifier:= before =;;; Commentary:=, and commit a top-level =LICENSE= file.
+- File and symbol prefixes: start additional filenames with the package name plus a hyphen, and give each top-level function and variable the package or file name prefix.
+- Common code issues: sharp-quote function arguments such as =#'upcase=, require =cl-lib= in place of deprecated =cl=, and avoid combining =:inherit= with extra attributes inside one =defface= spec.
+- Clean repository and recipe: keep =.elc= files, backup files such as =foo.el~=, and =.DS_Store= out of Git, and omit =README= and =LICENSE= from your MELPA recipe files.
+
+** Two-step check with Elispore and melpazoid
+
+Splitting pre-submission checks into static scanning without Emacs and runtime checks inside Emacs keeps feedback fast and thorough.
+
+| Step | Tools | Checks covered | Outside scope |
+|---|---|---|---|
+| Step 1 | =elispore-check= / Elispore | 22 required rules, 84 =melpazoid= advice rules, package name collision search | Byte-compile warnings, =checkdoc=, =package-lint=, file loading, URL reachability |
+| Step 2 | Emacs / =package-lint= / =melpazoid= | Byte-compile warnings, =checkdoc=, =check-declare=, =package-lint=, file loading, URL reachability | Cross-repository catalog comparison |
+
+Step 1 works in a browser or from the command line.
+Add the GitHub topic =emacs-package= to a public repository so the daily catalog refresh indexes it on [[https://elispore.conao3.com/][Elispore]], where you can search for existing package names and inspect rule results in one view.
+
+Run =elispore-check= against a text file listing =owner/repo= lines to verify changes right after pushing.
+
+#+begin_src sh
+echo conao3/eglot-lsp-settings.el > /tmp/repos.txt
+nix run github:conao3/ts-elispore#checker -- \
+  --source github --github-list /tmp/repos.txt \
+  --output /tmp/checks.json --force
+#+end_src
+
+This scanner parses files without starting Emacs or evaluating Lisp code.
+Testing across 44 MELPA packages and 301 files confirmed agreement on all 464 regex findings produced by =melpazoid=.
+
+Step 2 runs the Emacs-side checks that =elispore-check= leaves out.
+Running the two batch commands below on =my-hello.el= confirmed zero byte-compilation warnings and zero =checkdoc= issues.
+
+#+begin_src sh
+emacs --batch -Q \
+  --eval '(setq byte-compile-error-on-warn t)' \
+  -f batch-byte-compile my-hello.el
+
+emacs --batch -Q \
+  --eval '(require (quote checkdoc))' \
+  --eval '(with-current-buffer (find-file-noselect "my-hello.el")
+            (checkdoc-current-buffer t)
+            (when (get-buffer "*Warnings*")
+              (with-current-buffer "*Warnings*"
+                (princ (buffer-string))
+                (when (> (buffer-size) 0) (kill-emacs 1)))))'
+#+end_src
+
+Finish Step 2 by running [[https://github.com/purcell/package-lint][package-lint]] and upstream [[https://github.com/riscy/melpazoid][melpazoid]] to verify package loading and recipe metadata before opening your MELPA pull request.
+
+** Four lessons from checking 20 packages
+
+Running 20 of my own Emacs packages through Elispore surfaced four practical habits for reading check output.
+
+- Separate required rules from advice. Fix the 22 required rules, and treat the 84 =melpazoid= advice checks as prompts to review the code. Skip regex workarounds that obscure intent; leave intentional code intact once you verify it.
+- Keep false-positive advice intact. GNU ELPA packages with FSF copyright headers trigger =Have you done the paperwork= even on assigned packages such as =leaf=. Leave findings that conflict with repository facts untouched.
+- Pick your symbol prefix before the first release. Fixing =symbol-prefix= after users adopt a package renames public functions and =defcustom= variables, breaking user configs. Align the namespace before publishing.
+- Account for custom =:files= entries in MELPA recipes. Elispore scans GitHub repositories using MELPA's default file set of top-level and =lisp/= =*.el= files. Compare against your actual recipe if you ship a custom =:files= list.
+
+** Closing
+
+Starting from a compliant minimal template, scanning with =elispore-check=, and running Emacs batch checks removes the routine formatting blockers from MELPA review.
+Clearing license headers, prefixes, sharp-quotes, and line-1 headers upfront lets reviewers focus on design and usability.
+
+Browse the full rule citations on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://elispore.conao3.com/][Elispore directory]].
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
