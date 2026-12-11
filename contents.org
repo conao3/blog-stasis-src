@@ -44707,6 +44707,742 @@ In pure-C++ SpiderMonkey, arithmetic guards held across =Int96=, all 9 rounding 
 The 3 remaining bugs sat in =NonISOMonthDayToISOReferenceDate='s post-constrain field handling and year-limit check, plus =DurationFormat='s zero-sub-unit fast path bypassing exact decimal string formatting.
 Even when an engine's arithmetic core is well guarded, placing spec branches and fast-path early returns side by side in Lean 4 turns up spec violations that slip past existing tests.
 
+* Rust製Emacs実装Romacsを一次再測定し、GNU Emacsへ高速化パッチを提出した
+:properties:
+:export_file_name: generated/contents/blog/2026/3f1dca
+:export_date: 2026-12-11 11:59
+:export_updated: 2026-12-11 11:59
+:export_tags: emacs emacs-lisp rust tree-sitter performance
+:export_draft: t
+:end:
+
+RustでEmacs Lispランタイムを実装した [[https://github.com/romacs-org/romacs][Romacs]] の [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md][公式ベンチマーク]] では、構文解析で最大181倍、巨大なCヘッダを開く処理で147倍という数字が並んでいます。
+この差が実環境でどの程度再現するのかを確かめるため、 [[https://github.com/romacs-org/romacs/releases/tag/v0.1.2][Romacs v0.1.2]] とGNU Emacs 31.1を同一マシン上のバッチ33項目で一次再測定しました。
+
+計測してみると日常操作22項目の中央値は1.7倍にとどまり、バッチで40〜139倍の大差が付いたのは3要因に集中していました。
+さらに公式147倍の要因であるCの2重パーサを加えた4件をGNU Emacs側で調べると、 =keep-lines= と =c-ts-mode= の初回fontifyはElispの数十行で桁単位の高速化ができると分かったので、GNU Emacs master向けの上流パッチ2本を提出しました。
+
+[[./resources/public/img/3f1dca-overview.svg]]
+
+** 計測環境と前提
+
+計測はNixOS上のIntel Core Ultra 5 225Uマシンで行いました。
+OSはLinux 6.18.65で、メモリは61 GiBです。
+
+別セッションが並行稼働していたため、実行時のロードアベレージは4〜12でした。
+後半のマーカー配置実験では35〜81まで上がっています。
+
+比較対象にはRomacs v0.1.2のリリースバイナリと、ネイティブコンパイルを無効にしたGNU Emacs 31.1および有効にしたGNU Emacs 31.1の3環境を揃えました。
+
+RomacsのリリースバイナリはNixOSの =stub-ld= 環境ではそのまま動かないため、含まれる7つのELFバイナリへ =patchelf= で =glibc= と =fontconfig= 、 =freetype= 、 =gcc.lib= のパスを設定しました。
+そのうえで =--compile-lisp-tree= で978ファイルをコンパイルし、 =--world-build= を通してから ~ROMACS_COMPILED_LISP=on~ で計測しています。
+
+ベンチマークにはRomacsリポジトリの [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/crates/romacs-vm-gui/harness/perfbench/perfbench.el][perfbench.el]] と =perfbench-headline.el= を使い、各項目3回の中央値を取りました。
+C言語のTree-sitter文法は公式と同じ =tree-sitter-c= の =3aa2995549d5= です。
+
+23,408,917バイトのテスト用コーパスは [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/crates/romacs-vm-gui/harness/perfbench/headline.py][headline.py]] と同じ手順で再構築し、全3環境で検査値の一致を確認しました。
+
+なお本記事の計測範囲はバッチ33項目に限られ、Waylandコンポジタの =labwc= 上で測るGUIのUIフリーズ時間や初回描画時間は計測していません。
+そのためGUIの描画スケジューリング差に関わる項目は、バッチで近似できる範囲だけを切り出して確認しています。
+
+** バッチ33項目の再測定で見えた差の内訳
+
+31項目の全体比をネイティブコンパイルなしのGNU Emacsと比べると、算術平均は25.1倍、幾何平均は4.8倍、中央値は3.7倍になりました。
+一方で40倍を超える特殊条件と未確定行を除いた日常操作22項目に絞ると、算術平均は2.2倍、幾何平均と中央値はいずれも1.7倍まで縮み、ネイティブコンパイル有効のGNU Emacsでも中央値は1.6倍、幾何平均は1.7倍でした。
+
+[[./resources/public/img/3f1dca-bench-compare.svg]]
+
+大きな倍率が出た項目と、反対にGNU Emacsが速かった項目を並べると偏りがはっきりします。
+倍率はGNU Emacs 2構成のうち速いほうをRomacsで割った値です。
+
+| 項目 | GNU バイトコード | GNU ネイティブ | Romacs | 倍率 |
+|-----+------------------+----------------+--------+------|
+| =syntax-ppss= =xdisp.c= 10編集 | 107 ms | 118 ms | 0.8 ms | 139倍 |
+| =keep-lines= 23.4 MB 2万マーカー | 34.6 s | 28.2 s | 347 ms | 81倍 |
+| =undo keep-lines= 23.4 MB 2万マーカー | 9.76 s | 8.13 s | 103 ms | 79倍 |
+| =undo flush-lines= 23.4 MB 2万マーカー | 8.07 s | 8.63 s | 114 ms | 71倍 |
+| =flush-lines= 23.4 MB 2万マーカー | 17.9 s | 14.7 s | 216 ms | 68倍 |
+| =keep-lines= 23.4 MB マーカーなし | 8.42 s | 7.23 s | 125 ms | 58倍 |
+| =syntax-ppss= =fileio.c= 10編集 | 19.2 ms | 19.1 ms | 0.4 ms | 47倍 |
+| =key x20= =fileio.c= | 471 ms | 489 ms | 126 ms | 3.7倍 |
+| =font-lock-ensure= =xdisp.c= | 899 ms | 1.05 s | 356 ms | 2.5倍 |
+| =flush-lines= 23.4 MB マーカーなし | 182 ms | 144 ms | 106 ms | 1.4倍 |
+| =startup -Q --batch= | 57 ms | 57 ms | 71 ms | 0.80倍 |
+| =shell-command= 20回 | 68 ms | 68 ms | 95 ms | 0.72倍 |
+| =ORG-NEWS= =font-lock-ensure= | - | 121 ms | 189 ms | 0.64倍 |
+| =visit/edit/save= 100 MB | - | 370 ms | 619 ms | 0.60倍 |
+| =undo keep-lines= マーカーなし | - | 41 ms | 134 ms | 0.31倍 |
+
+33項目のうち7項目ではGNU EmacsがRomacsを上回りました。
+表に挙げた5項目に加え、マーカーなしの =undo flush-lines= は41 ms対84 ms、 =fileio.c= での =scan-lists= は10.2 ms対14.8 msでGNU Emacsが速く終わっています。
+
+また高負荷時に測った6.5 MBのマーカーなし =keep-lines= はGNU Emacs 5.14秒に対してRomacs 55 msの93倍、 =subr.el= での =syntax-ppss= は132 ms対17.5 msの7.6倍でした。
+=xdisp.c= での =forward-comment= は今回GNU 859 ms対Romacs 7.2 msと逆転しましたが、公式表ではGNU Emacs 32.0.50が15.6 msでRomacs 36.1 msに勝っているため、未確定扱いとして集計から外しました。
+
+** 未コンパイル32倍の内訳と15 MBヘッダの実測
+
+公式ベンチマークで目を引くもう2つの項目が、未コンパイルElispの32倍と15 MB Cヘッダを開く処理の147倍です。
+まずElispの実行速度を100万回ループのマイクロベンチで比べたところ、1反復あたりの所要時間には次の差が出ました。
+
+| マイクロベンチ | GNU インタプリタ | GNU =.elc= | GNU =.eln= | Romacs |
+|-----+------------------+----------------+--------+------|
+| 空ループ | 154 ns | 7.6 ns | 4.8 ns | 8.7 ns |
+| 名前付き関数呼び出し | 399 ns | 15.2 ns | 15.1 ns | 18.2 ns |
+| クロージャ呼び出し | 539 ns | 20.6 ns | 4.5 ns | 23.9 ns |
+| =dolist= と =funcall= 10回 | 7,635 ns | 224 ns | 18.6 ns | 215 ns |
+| =gethash= | 203 ns | 30.2 ns | 22.7 ns | 28.8 ns |
+| =insert= と =delete-char= | 1,045 ns | 929 ns | 848 ns | 1,399 ns |
+
+公式の32倍は読み込み時にコンパイルを済ませるRomacsとGNU Emacsのインタプリタを並べた数字です。
+バイトコンパイル済みの =.elc= と比べればRomacsはほぼ同等か1.5倍ほど遅く、ネイティブコンパイル済みの =.eln= と比べるとGNU Emacsが最大12倍速く動きました。
+
+15 MBのCヘッダをバッチ実行で開くと、GNU Emacsの既定設定ではフルパース込みで合計1.95〜2.22秒かかり、初回パースが0.91〜1.15秒、初回画面のfontifyが0.94〜0.99秒でした。
+後述する =c-ts-mode-emacs-sources-support= を =nil= にすると初回画面のfontifyは0.03秒まで落ち、合計は1.03〜1.45秒になりました。
+
+同じファイルをRomacsのバッチ実行で開くと高負荷時で3.4〜5.5秒かかり、初回パースだけで3.2〜5.3秒を要しました。
+公式表の12.9 msという数字はGUI側で初回描画をフルパース完了まで待たないスケジューリングの違いによるものと見られますが、GUI環境での直接検証は行っていません。
+
+互換性も手元で一通り確認したところ、 =cl-lib= やEIEIO、 =pcase= 、JSON、SQLite、Tree-sitterに加え、 =dash= 、 =s= 、 =markdown-mode= 、 =gptel= 、OrgのASCII書き出しは動作しました。
+一方で =make-thread= と =thread-join= 、 =calc= は実装されておらず、 =load= 中の同一トップレベルフォーム内で =require= とマクロ展開を並べると失敗する制約が残っています。
+
+** GNU Emacs側の4ボトルネックを解析して速くする
+
+大きな倍率が付いたバッチ項目と15 MBヘッダ開きの原因を見直すと、ボトルネックは4つの箇所に絞られます。
+4件それぞれの原因をGNU Emacsの実装で確認し、どこまで速くできるかを試作しました。
+
+[[./resources/public/img/3f1dca-emacs-patches.svg]]
+
+*** keep-lines の1行単位スキップ
+
+1つ目は [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/replace.el#L1266][lisp/replace.el]] の =keep-lines= です。
+現行のループは一致箇所の末尾から次の正規表現検索を再開するため、 =[a-z]= のようなパターンを619,744行の23.4 MBテキストへかけると14,276,023回も検索が回ります。
+
+しかし改行を含まない正規表現であれば、同じ行の中で2回目以降に一致しても残る行は増えません。
+そこで改行を含み得る構文と検索開始位置に依存する ~\=~ を保守的に弾く判定関数 =replace--keep-lines-can-skip-p= を追加し、安全と判定できたときだけ次の行頭へ飛ばすパッチを作りました。
+
+Emacsの正規表現エンジンは =[[:lower:]]= と =[[:upper:]]= で =case-fold-search= が =nil= でも現在のcase tableを参照するため、非標準のcase tableは無条件に除外します。
+また =parse-sexp-lookup-properties= が有効なバッファでは改行文字に =syntax-table= テキストプロパティで単語構文が付いていると =\w= が改行に一致するので、 =\w= を含む場合も =syntax-table= テキストプロパティの有無を検査します。
+
+このパッチで23.4 MBの =(keep-lines "[a-z]")= は9.7〜10.4秒から0.54〜0.63秒へ約17倍速くなり、検索回数も14,276,023回から530,149回へ減りました。
+
+検証では =byte-compile-error-on-warn= を有効にしたコンパイルで警告0、既存の =replace-tests.el= 37件がすべて通っています。
+加えて非標準case tableや =syntax-table= テキストプロパティを含む7設定の合計10,502ケースで旧実装との独立差分テストを回し、本文とマーカー、オーバーレイ、undoリスト、変更フックのすべてで不一致0件を確認しました。
+
+*** c-ts-mode の第2パーサをEmacsソース限定にする
+
+2つ目は [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L209][lisp/progmodes/c-ts-mode.el]] の =c-ts-mode-emacs-sources-support= です。
+このオプションは既定値が =t= になっているため、Emacs本体以外のCバッファでも =FOR_EACH_*= マクロ用の第2 Cパーサが走り、 [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359][c-ts-mode--emacs-set-ranges]] を中心とした処理が初回画面fontifyの約97%を占めます。
+
+履歴を辿ると、当初の [[https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c][b3603b84bd9c]] でYuan Fuさんが既定 =nil= として追加した軽量な =DEFUN= 検出を、 [[https://github.com/emacs-mirror/emacs/commit/200dbf7d302e][200dbf7d302e]] でEli Zaretskiiさんが既定 =t= へ改名しました。
+その後の [[https://github.com/emacs-mirror/emacs/commit/31b58161bb5e][31b58161bb5e]] と [[https://github.com/emacs-mirror/emacs/commit/21361d056352][21361d056352]] で重い第2パーサが同じオプションに載っていました。
+
+Debbugsのbug#82146でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
+ただしEmacs開発者向けの標準サポートを落とさない方針があり、 =.dir-locals.el= はメジャーモード本体より後に読まれるため効きません。
+
+そこで既定値を =auto= へ変え、 =c-ts-base-mode= の初期化時に親ディレクトリから =src/lisp.h= が見つかったバッファだけバッファローカルで =t= にするパッチを作りました。
+このパッチを当てるとEmacsソース外の14.7 MBヘッダは2.14〜2.99秒から1.09〜1.23秒へ短縮され、初回画面のfontifyは0.96〜1.50秒から0.032〜0.033秒へ下がります。
+
+外部へコピーした =xdisp.c= も0.46〜0.62秒から0.25〜0.26秒へ縮み、Emacsツリー内の =src/xdisp.c= では従来どおり2パーサが維持されます。
+なおオプションを =nil= にしたときの20キー入力も =fileio.c= が471 msから254 msへ、 =xdisp.c= が355 msから178 msへほぼ半減しました。
+
+こちらも =byte-compile-error-on-warn= で警告0、 =c-ts-mode-tests.el= 4件すべてが通り、ツリー内外および明示的な =t= と =nil= の挙動を確認しました。
+Emacs 31でのTree-sitter全体の導入設定は [[/blog/2026/64079b][Emacs 31のTree-sitter設定記事]] に、組み込みモードの仕様は [[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][emacs-docのTree-sitter Major Modes]] にまとめています。
+
+*** syntax-ppss のキャッシュ再同期を試作する
+
+3つ目は [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/emacs-lisp/syntax.el#L544][lisp/emacs-lisp/syntax.el]] の =syntax-ppss-flush-cache= です。
+現行実装は編集位置より後ろのキャッシュをすべて破棄するため、大きなCファイルの先頭付近を編集するたびにファイル全体を再走査します。
+
+2万文字間隔のチェックポイントへ位置シフトと世代タグを持たせ、編集直後から解析状態が一致した地点で再同期を打ち切るElisp試作を書いたところ、 =xdisp.c= の10編集は124〜171 msから1.9〜5.1 msへ約60倍速くなりました。
+=fileio.c= でも約8倍の短縮になり、ランダム72,000件と実ファイル750件の検査で不一致は0件でした。
+
+ただし =syntax-propertize-function= が非 =nil= になる =emacs-lisp-mode= などでは構文プロパティの再計算も絡むため対象外としており、今回の2本の上流パッチには含めていません。
+
+*** 2万マーカー保持時の削除とCデータ構造
+
+4つ目は2万個のOccurマーカーを抱えたバッファでの =keep-lines= と =flush-lines= 、およびそのundoです。
+GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになっており、 =delete-region= を1回呼ぶたびに [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/src/insdel.c#L256][src/insdel.c]] のマーカー位置調整と [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/src/undo.c#L131][src/undo.c]] のundo記録で全マーカーを2回走査します。
+
+23.4 MBのコーパスで発生する80,301回の削除は連続する非一致行をまとめて消す最小回数に達しているため、Elisp側の工夫では走査回数を減らせません。
+50,000回削除する実験ではマーカー0個なら0.084秒のところ、2万個のマーカーを連続確保すると2.72秒に伸びました。
+
+さらにOccurのようにマーカー同士のあいだへ他オブジェクトが挟まる散在配置を再現すると、3.8秒だった処理が間4個で30.0秒、間32個では85.7秒まで悪化しました。
+単方向リストのポインタ追跡によるキャッシュミスだけで連続確保時の約11〜32倍、散在実験の基準値からも約8〜23倍の差が開きます。
+
+このボトルネックを解消するには、C側でインターバル木 =itree.c= へ統合して計算量を =O(log M + k)= に落とすか、マーカーを連続配列化してキャッシュ効率を上げるか、複数範囲を一括削除するCプリミティブを設ける必要があります。
+
+** 提出した2パッチと残る課題
+
+変更範囲が小さく安全性を機械検証できた =keep-lines= と =c-ts-mode-emacs-sources-support= の2件は、GNU Emacs masterの =ded982d4836c= 基準でパッチを作成して =bug-gnu-emacs@gnu.org= へ提出し、Debbugsの =bug#82440= と =bug#82441= として受け付けられました。
+Rustによる全面書き換えが効くのは2万マーカーのCデータ構造やGUIの別スレッド描画といった実行基盤ですが、ベンチマークで目立つ4要因のうち =keep-lines= は約17倍、 =c-ts-mode= の初回画面fontifyは約30倍と、GNU Emacs側のElispと既定値の見直しだけで大きく縮められます。
+
+* Safari (JavaScriptCore) のTemporal実装をLean 4で形式化して仕様違反を見つけ、3大エンジンを比較した
+:properties:
+:export_file_name: generated/contents/blog/2026/253ef6
+:export_date: 2026-12-11 12:45
+:export_updated: 2026-12-11 12:45
+:export_tags: lean formal-verification cpp webkit javascriptcore safari javascript temporal
+:end:
+
+SafariのJavaScriptエンジンであるJavaScriptCoreのTemporal実装と =Intl= 連携をLean 4で形式化したところ、最新HEADに残る複数の仕様違反を反例付きで見つけました。
+再現性と影響が明確な主要3件をWebKit Bugzillaへ報告し、 [[/blog/2026/82365f][V8の記事]] と [[/blog/2026/fd8f47][SpiderMonkeyの記事]] に続いて3大エンジンの傾向が出そろいました。
+
+WebKitのJavaScriptCoreはV8のように外部Rustクレートへ委譲せず、 =Int128= を軸にした純C++のTemporal実装とICU4Cによる暦や整形の組み合わせで構成されています。
+
+同じTC39仕様をLean 4へ写して3大エンジンを並べてみると、バグの出る層がはっきり分かれました。
+V8はC++とRustのFFI境界、SpiderMonkeyは非ISO暦の分岐と早期リターン、JavaScriptCoreはC++の固定幅変換と実装済みヘルパの呼び漏れにバグが出ています。
+
+[[./resources/public/img/253ef6-overview.svg]]
+
+** JavaScriptCoreのTemporal構成とLean 4での検証方針
+
+JavaScriptCoreのTemporalは =Source/JavaScriptCore/runtime/= 配下に純C++で書かれており、時刻や期間の中核に符号付き128ビット整数 =Int128= を用いています。
+非ISOカレンダーの変換、タイムゾーン遷移、ロケール整形はICU4Cへ渡す構成です。
+
+JavaScriptCoreはV8の =temporal_rs= や =Int96= とICU4Xを併用するSpiderMonkeyとは異なる設計です。
+
+検証対象としたコミットはWebKit HEADの =0db4385b= で、実機での再現確認にはローカルのWebKitGTK 2.54.3に同梱された =jsc= とBun 1.4.4を使いました。
+Lean 4.36.0ではC++の固定幅演算、符号付きシフト、除算をモデル化し、 [[https://tc39.es/proposal-temporal/][TC39 Temporal仕様]] および [[https://tc39.es/ecma402/][ECMA-402]] の数学的な定義と並べて比較しています。
+
+既存チケットとの重複を除いた確認結果から、再現性と仕様上の根拠が明確な3件をWebKit Bugzillaへ報告しました。
+
+| 番号 | 箇所 | 原因 | 実測と期待の差 | Issue |
+|---:|---|---|---|---|
+| 1 | =ISO8601.cpp= | =double= から =Int128= への変換で指数上限を =128= にして折り返す | 正の ~2**128 - 2**75~ nsが負のDurationになり =-2**127= でUB | [[https://bugs.webkit.org/show_bug.cgi?id=335642][Bug 335642]] |
+| 2 | =ISO8601.h= ほか3箇所 | =floorEpochMilliseconds= があるのに0方向切り捨ての =epochMilliseconds= を呼ぶ | =-1n= が =01/01/1970, 00:00:00.000= になる | [[https://bugs.webkit.org/show_bug.cgi?id=335643][Bug 335643]] |
+| 3 | =TemporalCalendar.cpp= | ISO =PlainMonthDay= の年を =int32_t= へクランプしてから閏年を判定する | 閏年 =2**31= の2月29日が =RangeError= になり平年 =-(2**31)-1= を受理 | [[https://bugs.webkit.org/show_bug.cgi?id=335644][Bug 335644]] |
+
+** Durationのnanosecondsが2^128付近で負の値へ折り返す問題
+
+1件目は巨大な =nanoseconds= を渡して =Temporal.Duration= を生成するときに起きます。
+WebKitの [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.cpp#L1740-L1752][ISO8601.cpp:1740-1752]] にある =checkedCastDoubleToInt128= は、IEEE 754の指数部を検査する条件に ~exponent >= 128~ を書いています。
+
+#+begin_src cpp
+// If the value is too large for the integer type, overflow.
+if (exponent >= 128)
+    return { WTF::ResultOverflowed };
+
+// If 0 <= exponent < significandBits, right shift to get the result.
+// Otherwise, shift left.
+Int128 result { significand };
+if (exponent < significandBits)
+    result >>= significandBits - exponent;
+else
+    result <<= exponent - significandBits;
+result *= sign;
+return { result };
+#+end_src
+
+符号付き =Int128= が表せる絶対値の上限は =2^127 - 1= なので、指数部127の入力は ~exponent >= 128~ の検査をすり抜けます。
+その結果 ~result <<= 75~ が符号付き128ビット整数の最上位ビットへあふれて負の値へ折り返します。
+
+後段の =isValidDuration= はその値を上限 ~2^53 * 10^9~ ナノ秒未満の有効な負のDurationとして受理してしまいます。
+
+さらに =-2^127= では左シフトの結果が最小値 =INT128_MIN= になり、直後の ~result *= -1~ で符号付き整数オーバーフローの未定義動作が起きます。
+該当関数を取り出してClangのUBSanで実行したところ、UBSanがsigned integer overflowを報告しました。
+
+仕様の [[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDuration]] では正規化した時間成分が =2^53= 秒以上の入力をすべて =RangeError= で拒否する規定です。
+Lean 4では指数部127の入力が受理される正確な条件を全称定理 =cpp_accepts_ns_iff= で導き、仮数部上位238個の正負の値で符号反転が起きることと =-2^127= の未定義動作を証明しました。
+
+#+begin_src lean
+theorem cpp_accepts_ns_iff (neg : Bool) (s : Int) (hs : isSignificand s) :
+    validNsOnly (cppCast127 neg s) ↔ 2 ^ 53 - s ≤ 238 := by
+  have := cppShift127_eq s hs
+  unfold validNsOnly cppCast127 durLimit; unfold isSignificand at hs
+  cases neg <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
+
+theorem counterexample_duration_sign_flip :
+    isSignificand (2 ^ 53 - 1) ∧
+    specValue127 false (2 ^ 53 - 1) = 2 ^ 128 - 2 ^ 75 ∧
+    cppCast127 false (2 ^ 53 - 1) = -37778931862957161709568 ∧
+    validNsOnly (cppCast127 false (2 ^ 53 - 1)) ∧
+    ¬ validNsOnly (specValue127 false (2 ^ 53 - 1)) := by
+  refine ⟨by unfold isSignificand; decide, by unfold specValue127; decide,
+    by unfold cppCast127 cppShift127 wrap128; decide, ?_, ?_⟩
+  · unfold validNsOnly cppCast127 cppShift127 wrap128 durLimit; decide
+  · unfold validNsOnly specValue127 durLimit; decide
+#+end_src
+
+WebKitGTK 2.54.3の =jsc= で実行すると、正の巨大な =nanoseconds= から負のDurationが作られ、0との比較でも =-1= が返ります。
+
+#+begin_src javascript
+const v = 2 ** 128 - 2 ** 75;
+new Temporal.Duration(0, 0, 0, 0, 0, 0, 0, 0, 0, v).toString();
+// 実測: "-PT37778931862957.161709568S"
+// 期待: RangeError
+
+Temporal.Duration.compare({ nanoseconds: v }, { nanoseconds: 0 });
+// 実測: -1
+// 期待: RangeError
+#+end_src
+
+=Duration.from= や =with= や =total= でも同じ負の値になり、Bun 1.4.4でも再現します。
+この問題は [[https://bugs.webkit.org/show_bug.cgi?id=335642][WebKit Bug 335642]] として報告しました。
+
+** 1970年以前のサブミリ秒ロケール整形が0方向へ切り捨てられる問題
+
+2件目は1970年1月1日より前の時刻を =Intl.DateTimeFormat= や =toLocaleString= で整形する経路です。
+WebKitの [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.h#L198-L209][ISO8601.h:198-209]] には0方向へ切り捨てる =epochMilliseconds= と、負の無限大方向へ切り下げる =floorEpochMilliseconds= の両方が隣り合って実装されています。
+
+#+begin_src cpp
+int64_t epochMilliseconds() const
+{
+    return static_cast<int64_t>(m_epochNanoseconds / ExactTime::nsPerMillisecond);
+}
+int64_t floorEpochMilliseconds() const
+{
+    auto div = m_epochNanoseconds / ExactTime::nsPerMillisecond;
+    auto rem = m_epochNanoseconds % ExactTime::nsPerMillisecond;
+    if (rem && m_epochNanoseconds < 0)
+        div -= 1;
+    return static_cast<int64_t>(div);
+}
+#+end_src
+
+正しい床除算のヘルパが用意されているのに、 [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDateTimeFormatPrototype.cpp#L221-L227][IntlDateTimeFormatPrototype.cpp:221, 227]] と [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalZonedDateTimePrototype.cpp#L1045][TemporalZonedDateTimePrototype.cpp:1045]] は切り捨て版の =epochMilliseconds= を呼んでいます。
+そのため =Instant= と =PlainDateTime= と =ZonedDateTime= のすべてで、1970年以前のサブミリ秒を持つ時刻が1ミリ秒先へずれます。
+
+ECMA-402の [[https://tc39.es/ecma402/#table-datetimeformat-tolocaltime-record][ToLocalTime]] では各フィールドの基準ミリ秒を ~floor(tz / 10^6)~ で計算する規定です。
+
+Lean 4では全称定理 =floorEpochMs_correct= を使い、 =floorEpochMilliseconds= が全入力について仕様と一致すると示しました。
+=bugC_universal= では =epochMilliseconds= が負かつミリ秒境界以外の全域で常に仕様より1大きくなる点を証明しています。
+
+#+begin_src lean
+theorem bugC_universal (ns : Int) (hneg : ns < 0) (hfrac : ¬ (nsPerMs ∣ ns)) :
+    jscEpochMs ns = specEpochMs ns + 1 := by
+  unfold jscEpochMs specEpochMs
+  rw [Int.tdiv_eq_ediv]
+  have : ¬ (0 ≤ ns ∨ nsPerMs ∣ ns) := by
+    intro h; rcases h with h | h
+    · omega
+    · exact hfrac h
+  simp only [this, ite_false]
+  have hs : (nsPerMs).sign = 1 := by decide
+  rw [hs]
+
+theorem bugC_repro_minus1ns :
+    dayOfMs (specEpochMs (-1)) = -1 ∧ dayOfMs (jscEpochMs (-1)) = 0 := by decide
+#+end_src
+
+=jsc= で実行すると1970年の1ナノ秒前が1970年1月1日として出力され、年をまたぐ =formatRange= も1日にまとまります。
+
+#+begin_src javascript
+const opts = {
+  timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit",
+  fractionalSecondDigits: 3, hourCycle: "h23",
+};
+Temporal.Instant.fromEpochNanoseconds(-1n).toLocaleString("en-US", opts);
+// 実測: "01/01/1970, 00:00:00.000"
+// 期待: "12/31/1969, 23:59:59.999"
+
+new Intl.DateTimeFormat("en-US", opts).formatRange(
+  Temporal.PlainDateTime.from("1969-12-31T23:59:59.9999"),
+  Temporal.PlainDateTime.from("1970-01-01T00:00:00.0005")
+);
+// 実測: "01/01/1970, 00:00:00.000"
+// 期待: "12/31/1969, 23:59:59.999 – 01/01/1970, 00:00:00.000"
+#+end_src
+
+V8の =temporal_capi= で見つかったバグと原因の式は同じですが、JSCでは =PlainDateTime= だけでなく =Instant= と =ZonedDateTime= まで影響します。
+この問題は [[https://bugs.webkit.org/show_bug.cgi?id=335643][WebKit Bug 335643]] として報告しました。
+
+** PlainMonthDayがISO年をint32_tへクランプしてから閏年判定する問題
+
+3件目はISO 8601カレンダーの =Temporal.PlainMonthDay.from= や =with= へ =int32_t= を超える年を渡したときに起きます。
+WebKitの [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalCalendar.cpp#L228-L236][TemporalCalendar.cpp:228-236]] では、オブジェクトから読み取った =year= を =clampTo<int32_t>(y)= で丸めて格納しています。
+
+#+begin_src cpp
+if (!yearProp.isUndefined()) {
+    double y = yearProp.toIntegerWithTruncation(globalObject);
+    RETURN_IF_EXCEPTION(scope, fields);
+    if (!std::isfinite(y)) [[unlikely]] {
+        throwRangeError(globalObject, scope, "year must be finite"_s);
+        return fields;
+    }
+    fields.year = clampTo<int32_t>(y);
+}
+#+end_src
+
+=PlainDate= や非ISO暦では後段で有効な年範囲の検査が走るため問題になりませんが、ISOの =PlainMonthDay= では2月29日が存在するかの閏年判定だけに年が使われます。
+
+=2^31= 以上はすべて =INT32_MAX= へ、 =-2^31= 未満はすべて =INT32_MIN= へ丸められます。
+=INT32_MAX= は奇数で平年、 =INT32_MIN= は4で割れて100で割れない閏年であるため、閏年判定が逆転します。
+
+仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-calendarmonthdaytoisoreferencedate][CalendarMonthDayToISOReferenceDate]] では、カレンダーが =iso8601= のとき年範囲の制限を適用せず、切り捨てた非有界の整数年を丸めずに =RegulateISODate= へ渡す規定です。
+
+Lean 4では全称定理 =md_bug_all_large_leap= により、 =2^31= 以上の全閏年で2月29日が誤って拒否や28日丸めになる挙動を示しました。
+=md_bug_all_small_nonleap= では =-2^31= 未満の全平年で逆に2月29日が受理されることも証明しています。
+
+#+begin_src lean
+theorem md_bug_pow31_reject :
+    monthDaySpec (some 2147483648) 2 29 true = some (1972, 2, 29) ∧
+    monthDayCpp  (some 2147483648) 2 29 true = none := by decide
+
+theorem md_bug_all_large_leap (y : Int) (hy : y ≥ 2147483648) (hl : isLeapSpec y = true) :
+    monthDaySpec (some y) 2 29 true = some (1972, 2, 29) ∧
+    monthDayCpp  (some y) 2 29 true = none ∧
+    monthDayCpp  (some y) 2 29 false = some (1972, 2, 28) := by
+  have hc : clampI32 y = 2147483647 := by
+    unfold clampI32 INT32_MIN INT32_MAX; split <;> (try split) <;> omega
+  refine ⟨?_, ?_, ?_⟩
+  · simp [monthDaySpec, regulateSpec, hl, dimL]
+  · simp [monthDayCpp, hc]; decide
+  · simp [monthDayCpp, hc]; decide
+#+end_src
+
+=jsc= で実行すると、閏年 =2**31= の2月29日は拒否され、平年 =-(2**31)-1= の2月29日は受理されます。
+
+#+begin_src javascript
+Temporal.PlainMonthDay.from(
+  { year: 2 ** 31, month: 2, day: 29 },
+  { overflow: "reject" }
+).toString();
+// 実測: RangeError: day is out of range
+// 期待: "02-29"
+
+Temporal.PlainMonthDay.from(
+  { year: -(2 ** 31) - 1, month: 2, day: 29 },
+  { overflow: "reject" }
+).toString();
+// 実測: "02-29"
+// 期待: RangeError
+#+end_src
+
+FirefoxのSpiderMonkeyでは =fmod(year, 400)= で400年周期へ畳み込んでから =int32_t= へ変換しているためこの問題は起きません。
+この問題は [[https://bugs.webkit.org/show_bug.cgi?id=335644][WebKit Bug 335644]] として報告しました。
+
+** そのほかに確認した仕様違反と全称定理で確かめた処理
+
+WebKit Bugzillaへ報告した3件のほかに、HEADのコードと =jsc= で次の仕様違反や未定義動作も確認しました。
+いずれも既存の重複チケットがあるか影響範囲が限定的なため今回は新規起票を見送っています。
+
+| 箇所 | 内容と確認結果 |
+|---|---|
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDurationFormat.cpp#L535-L537][IntlDurationFormat.cpp:535-537]] | =minutes: "numeric"= と =minutesDisplay: "auto"= で =0:= が出力されて実測 ="1 hr, 0:05"= となり、Temporal無効でも再現する |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDurationFormat.cpp#L424][IntlDurationFormat.cpp:424, 490]] | =2^53= 以上のサブ秒を =unumf_formatDouble= へ渡すため =2**60= nsが ="1,152,921,504,606,847,000 ns"= に丸められる |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalInstant.cpp#L215][TemporalInstant.cpp:215]] | =Instant.fromEpochMilliseconds(1e300)= が範囲検査前に暗黙の =int64_t= 変換を行い、UBSanが検出するUBと例外文の符号反転が起きる |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.cpp#L2032-L2035][ISO8601.cpp:2032-2035]] | =Temporal.Now.instant()= が範囲外のシステム時刻をクランプせず、返った =Instant= の =add= が =RangeError= になる |
+| 既存チケット重複2件 | =Intl.DurationFormat= でミリ秒以下の表示に ="always"= を指定しても =RangeError= にならない問題は [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]] 、中国暦と檀紀暦のTemporal範囲上限付近におけるICU側の制限は [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] で追跡中 |
+
+今回の検証では3つのLeanファイルに定理と補題を合計126件書き、公開117件と補助9件を =sorry= や =admit= や =native_decide= なしで通しました。
+=bv_decide= の反射公理も使っておらず、すべてLean 4の標準公理だけで完結しています。
+
+V8で問題になった =Intl.DurationFormat= における =1e13= ミリ秒の桁崩れや丸め処理も含め、JSCの主要な演算が有効な入力全域で仕様と一致することを次のとおり全称定理で確認しました。
+
+| 対象 | 全称定理で確認した性質 |
+|---|---|
+| =Int128= の丸め処理 | 全9丸めモードと全符号で仕様と一致し、増分上限内でオーバーフローしない |
+| =ExactTime= の床除算と小数部 | =floorEpochMilliseconds= と秒未満の小数部補正が負時刻を含めてユークリッド除算と一致 |
+| =Intl.DurationFormat= の加算と飽和 | 飽和64ビット変換と128ビット合算が範囲内でオーバーフローせず、符号反転UBも起きない |
+| =IsLeapYear= と =DayFromYear= | C++の剰余判定と暦変換が対象範囲の全域で仕様と一致し、年月バランスと加算も安全 |
+| タイムゾーン遷移探索と曜日計算 | 前後ミリ秒の厳密不等式、ミリ秒から日数への床除算、曜日計算が全 =int32_t= で一致 |
+| オプション変換と =ToIntegerWithTruncation= | =fractionalSecondDigits= や =roundingIncrement= の事前ガードが全入力でUBを防ぐ |
+
+なおこれらの証明では有限かつ整数確認済みの =double= を数学的な整数や有理数としてモデル化しており、ICU4C内部の暦やタイムゾーンデータと非ISO暦の個別アルゴリズムは証明対象外としています。
+
+** V8とSpiderMonkeyとJavaScriptCoreを並べて見えた3大エンジンの傾向
+
+これで3大ブラウザエンジンのTemporal実装を同じLean 4の手法でひと通り形式化できました。
+3エンジンの構成と見つかったバグの分布を1枚に並べると、設計の違いがバグの偏りに表れています。
+
+[[./resources/public/img/253ef6-three-engines.svg]]
+
+C++とRustの2層で組まれたV8では、暗黙の =double= から =int64_t= 変換やRustの0方向切り捨て除算、2の補数と符号絶対値の取り違えといった言語間FFIと型変換にバグが集まりました。
+純C++で =Int96= とICU4Xを使うSpiderMonkeyでは算術コアが無傷で、非ISO暦の =PlainMonthDay= の条件分岐と =DurationFormat= の早期リターンにバグが残っていました。
+
+同じく純C++で =Int128= とICU4Cを使うJavaScriptCoreでは9モード丸めや =DurationFormat= の飽和加算が堅牢です。
+~exponent >= 128~ や =clampTo<int32_t>= のようなC++境界の固定幅変換と、実装済みの =floorEpochMilliseconds= を呼び忘れた箇所にバグが集まっています。
+
+3エンジンを通して見ると1970年以前のサブミリ秒に対する0方向切り捨てはV8とJSCの双方に現れました。
+=2^53= を超えるサブ秒を =double= 経由で丸める =Intl.DurationFormat= の挙動は3エンジン共通の盲点でした。
+
+いずれのエンジンでもコアの算術は高い精度で作り込まれていましたが、仕様の数学的な定義と固定幅の実装をLean 4へ並べて検証することで、既存のテストで検出されていない境界バグを3大エンジンすべてから反例付きで拾い上げられました。
+
+* Formalizing Safari (JavaScriptCore) Temporal in Lean 4 Found Spec Violations and Completed a 3-Engine Comparison
+:properties:
+:export_file_name: generated/contents/blog/2026/e0a60d
+:export_date: 2026-12-11 12:45
+:export_updated: 2026-12-11 12:45
+:export_lang: en
+:export_original: /blog/2026/253ef6
+:export_tags: lean formal-verification cpp webkit javascriptcore safari javascript temporal
+:end:
+
+Formalizing JavaScriptCore's Temporal implementation and =Intl= integration in Lean 4 turned up multiple spec violations at WebKit HEAD, each backed by a concrete counterexample.
+I filed the 3 clearest and highest-impact bugs on WebKit Bugzilla, rounding out the 3-engine picture after [[/blog/2026/09b9a4][the V8 post]] and [[/blog/2026/41d947][the SpiderMonkey post]].
+
+Unlike V8, WebKit's JavaScriptCore keeps Temporal in pure C++ around a signed 128-bit integer type ( =Int128= ) and calls into ICU4C for non-ISO calendars and locale formatting.
+
+Comparing all 3 engines against the same TC39 spec in Lean 4 separated the bugs along each architecture's boundaries.
+V8 bugs clustered at the C++ and Rust FFI layer, SpiderMonkey bugs sat in non-ISO calendar branches and an early return, and JavaScriptCore bugs landed in C++ fixed-width conversions and missed calls to an existing helper.
+
+[[./resources/public/img/e0a60d-overview.svg]]
+
+** JavaScriptCore Temporal Architecture and Lean 4 Audit Setup
+
+JavaScriptCore implements Temporal in pure C++ under =Source/JavaScriptCore/runtime/= , using =Int128= for timestamps and duration math.
+Non-ISO calendar conversions, time-zone transitions, and locale formatting go through ICU4C.
+
+That design differs from V8's Rust =temporal_rs= crate and SpiderMonkey's combination of custom =Int96= math with ICU4X.
+
+I audited WebKit HEAD =0db4385b= and reproduced live behavior in WebKitGTK 2.54.3's =jsc= binary alongside Bun 1.4.4.
+In Lean 4.36.0, I modeled C++ fixed-width arithmetic, signed shifts, and integer division, then checked them against the [[https://tc39.es/proposal-temporal/][TC39 Temporal specification]] and [[https://tc39.es/ecma402/][ECMA-402]].
+
+Excluding duplicates of open issues, I filed the 3 bugs with the clearest spec basis and reproduction on WebKit Bugzilla.
+
+| # | Location | Root Cause | Actual vs Expected | Issue |
+|---:|---|---|---|---|
+| 1 | =ISO8601.cpp= | =double= to =Int128= checks ~exponent >= 128~ and wraps values >= =2^127= | Positive ~2**128 - 2**75~ ns becomes a negative Duration; =-2**127= triggers UB | [[https://bugs.webkit.org/show_bug.cgi?id=335642][Bug 335642]] |
+| 2 | =ISO8601.h= and 3 callers | Calls truncating =epochMilliseconds= instead of =floorEpochMilliseconds= | =-1n= formats as =01/01/1970, 00:00:00.000= | [[https://bugs.webkit.org/show_bug.cgi?id=335643][Bug 335643]] |
+| 3 | =TemporalCalendar.cpp= | Clamps ISO =PlainMonthDay= year to =int32_t= before leap-year check | Leap year =2**31= Feb 29 throws =RangeError= ; non-leap =-(2**31)-1= passes | [[https://bugs.webkit.org/show_bug.cgi?id=335644][Bug 335644]] |
+
+** Duration Nanoseconds Near 2^128 Wrap Into a Negative Duration
+
+The first bug hits when you construct a =Temporal.Duration= with huge =nanoseconds= .
+In WebKit's [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.cpp#L1740-L1752][ISO8601.cpp:1740-1752]], =checkedCastDoubleToInt128= guards the IEEE 754 exponent with ~exponent >= 128~ .
+
+#+begin_src cpp
+// If the value is too large for the integer type, overflow.
+if (exponent >= 128)
+    return { WTF::ResultOverflowed };
+
+// If 0 <= exponent < significandBits, right shift to get the result.
+// Otherwise, shift left.
+Int128 result { significand };
+if (exponent < significandBits)
+    result >>= significandBits - exponent;
+else
+    result <<= exponent - significandBits;
+result *= sign;
+return { result };
+#+end_src
+
+A signed =Int128= holds magnitudes up to =2^127 - 1= , so any input with exponent 127 bypasses ~exponent >= 128~ .
+The shift ~result <<= 75~ overflows into the sign bit and wraps the positive number negative.
+
+=isValidDuration= then sees a wrapped negative magnitude below ~2^53 * 10^9~ nanoseconds and accepts it as a valid negative Duration.
+
+At =-2^127= , the left shift produces =INT128_MIN= and ~result *= -1~ overflows a signed integer.
+Running an extracted copy of the function under Clang's UBSan reports signed integer overflow.
+
+[[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDuration]] requires a =RangeError= whenever normalized time duration reaches =2^53= seconds or more.
+In Lean 4, the universal theorem =cpp_accepts_ns_iff= pinpoints the exact accepted set at exponent 127: the top 238 significands of either sign flip sign and pass validation, while =-2^127= triggers UB.
+
+#+begin_src lean
+theorem cpp_accepts_ns_iff (neg : Bool) (s : Int) (hs : isSignificand s) :
+    validNsOnly (cppCast127 neg s) ↔ 2 ^ 53 - s ≤ 238 := by
+  have := cppShift127_eq s hs
+  unfold validNsOnly cppCast127 durLimit; unfold isSignificand at hs
+  cases neg <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
+
+theorem counterexample_duration_sign_flip :
+    isSignificand (2 ^ 53 - 1) ∧
+    specValue127 false (2 ^ 53 - 1) = 2 ^ 128 - 2 ^ 75 ∧
+    cppCast127 false (2 ^ 53 - 1) = -37778931862957161709568 ∧
+    validNsOnly (cppCast127 false (2 ^ 53 - 1)) ∧
+    ¬ validNsOnly (specValue127 false (2 ^ 53 - 1)) := by
+  refine ⟨by unfold isSignificand; decide, by unfold specValue127; decide,
+    by unfold cppCast127 cppShift127 wrap128; decide, ?_, ?_⟩
+  · unfold validNsOnly cppCast127 cppShift127 wrap128 durLimit; decide
+  · unfold validNsOnly specValue127 durLimit; decide
+#+end_src
+
+In WebKitGTK 2.54.3 =jsc= , passing a huge positive =nanoseconds= value returns a negative Duration and makes =Duration.compare= against zero return =-1= .
+
+#+begin_src javascript
+const v = 2 ** 128 - 2 ** 75;
+new Temporal.Duration(0, 0, 0, 0, 0, 0, 0, 0, 0, v).toString();
+// Actual:   "-PT37778931862957.161709568S"
+// Expected: RangeError
+
+Temporal.Duration.compare({ nanoseconds: v }, { nanoseconds: 0 });
+// Actual:   -1
+// Expected: RangeError
+#+end_src
+
+=Duration.from= , =with= , and =total= produce the same wrapped negative value, and Bun 1.4.4 reproduces it too.
+I filed this as [[https://bugs.webkit.org/show_bug.cgi?id=335642][WebKit Bug 335642]].
+
+** Pre-1970 Sub-Millisecond Locale Formatting Truncates Toward Zero
+
+The second bug affects formatting timestamps before 1970-01-01 through =Intl.DateTimeFormat= and =toLocaleString= .
+In WebKit's [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.h#L198-L209][ISO8601.h:198-209]], truncating =epochMilliseconds= sits right next to the floor-dividing helper =floorEpochMilliseconds= .
+
+#+begin_src cpp
+int64_t epochMilliseconds() const
+{
+    return static_cast<int64_t>(m_epochNanoseconds / ExactTime::nsPerMillisecond);
+}
+int64_t floorEpochMilliseconds() const
+{
+    auto div = m_epochNanoseconds / ExactTime::nsPerMillisecond;
+    auto rem = m_epochNanoseconds % ExactTime::nsPerMillisecond;
+    if (rem && m_epochNanoseconds < 0)
+        div -= 1;
+    return static_cast<int64_t>(div);
+}
+#+end_src
+
+Even though the floor helper already exists, [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDateTimeFormatPrototype.cpp#L221-L227][IntlDateTimeFormatPrototype.cpp:221, 227]] and [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalZonedDateTimePrototype.cpp#L1045][TemporalZonedDateTimePrototype.cpp:1045]] call =epochMilliseconds= .
+Pre-1970 =Instant= , =PlainDateTime= , and =ZonedDateTime= values with sub-millisecond digits shift 1 ms forward.
+
+ECMA-402 [[https://tc39.es/ecma402/#table-datetimeformat-tolocaltime-record][ToLocalTime]] computes all fields from ~floor(tz / 10^6)~ .
+
+In Lean 4, =floorEpochMs_correct= proves that =floorEpochMilliseconds= matches the spec on all inputs.
+=bugC_universal= proves that =epochMilliseconds= exceeds the spec by 1 on all negative non-millisecond timestamps.
+
+#+begin_src lean
+theorem bugC_universal (ns : Int) (hneg : ns < 0) (hfrac : ¬ (nsPerMs ∣ ns)) :
+    jscEpochMs ns = specEpochMs ns + 1 := by
+  unfold jscEpochMs specEpochMs
+  rw [Int.tdiv_eq_ediv]
+  have : ¬ (0 ≤ ns ∨ nsPerMs ∣ ns) := by
+    intro h; rcases h with h | h
+    · omega
+    · exact hfrac h
+  simp only [this, ite_false]
+  have hs : (nsPerMs).sign = 1 := by decide
+  rw [hs]
+
+theorem bugC_repro_minus1ns :
+    dayOfMs (specEpochMs (-1)) = -1 ∧ dayOfMs (jscEpochMs (-1)) = 0 := by decide
+#+end_src
+
+In =jsc= , 1 nanosecond before 1970 prints as 1970-01-01, and a =formatRange= crossing midnight collapses into a single date.
+
+#+begin_src javascript
+const opts = {
+  timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit",
+  fractionalSecondDigits: 3, hourCycle: "h23",
+};
+Temporal.Instant.fromEpochNanoseconds(-1n).toLocaleString("en-US", opts);
+// Actual:   "01/01/1970, 00:00:00.000"
+// Expected: "12/31/1969, 23:59:59.999"
+
+new Intl.DateTimeFormat("en-US", opts).formatRange(
+  Temporal.PlainDateTime.from("1969-12-31T23:59:59.9999"),
+  Temporal.PlainDateTime.from("1970-01-01T00:00:00.0005")
+);
+// Actual:   "01/01/1970, 00:00:00.000"
+// Expected: "12/31/1969, 23:59:59.999 – 01/01/1970, 00:00:00.000"
+#+end_src
+
+The arithmetic mistake matches the one I found in V8's =temporal_capi= , except JSC triggers it across =Instant= , =PlainDateTime= , and =ZonedDateTime= .
+I filed this as [[https://bugs.webkit.org/show_bug.cgi?id=335643][WebKit Bug 335643]].
+
+** PlainMonthDay Clamps ISO Years to int32_t Before Checking Leap Years
+
+The third bug occurs when you pass an ISO 8601 year outside =int32_t= to =Temporal.PlainMonthDay.from= or =with= .
+In WebKit's [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalCalendar.cpp#L228-L236][TemporalCalendar.cpp:228-236]], reading the =year= property stores =clampTo<int32_t>(y)= .
+
+#+begin_src cpp
+if (!yearProp.isUndefined()) {
+    double y = yearProp.toIntegerWithTruncation(globalObject);
+    RETURN_IF_EXCEPTION(scope, fields);
+    if (!std::isfinite(y)) [[unlikely]] {
+        throwRangeError(globalObject, scope, "year must be finite"_s);
+        return fields;
+    }
+    fields.year = clampTo<int32_t>(y);
+}
+#+end_src
+
+=PlainDate= and non-ISO calendars run a valid-year range check afterward, so the clamp does not affect them.
+ISO =PlainMonthDay= uses the year only to check whether February 29 exists.
+
+Any year at or above =2^31= clamps to =INT32_MAX= , and any year below =-2^31= clamps to =INT32_MIN= .
+Because =INT32_MAX= is odd (non-leap) and =INT32_MIN= divides by 4 without dividing by 100 (leap), leap-year detection flips in both directions.
+
+[[https://tc39.es/proposal-temporal/#sec-temporal-calendarmonthdaytoisoreferencedate][CalendarMonthDayToISOReferenceDate]] skips the year-range check for =iso8601= and passes the unbounded truncated integer year to =RegulateISODate= .
+
+In Lean 4, =md_bug_all_large_leap= proves that all leap years at or above =2^31= reject February 29 under =reject= and clamp it to February 28 under =constrain= .
+=md_bug_all_small_nonleap= proves the mirror bug: all non-leap years below =-2^31= accept February 29.
+
+#+begin_src lean
+theorem md_bug_pow31_reject :
+    monthDaySpec (some 2147483648) 2 29 true = some (1972, 2, 29) ∧
+    monthDayCpp  (some 2147483648) 2 29 true = none := by decide
+
+theorem md_bug_all_large_leap (y : Int) (hy : y ≥ 2147483648) (hl : isLeapSpec y = true) :
+    monthDaySpec (some y) 2 29 true = some (1972, 2, 29) ∧
+    monthDayCpp  (some y) 2 29 true = none ∧
+    monthDayCpp  (some y) 2 29 false = some (1972, 2, 28) := by
+  have hc : clampI32 y = 2147483647 := by
+    unfold clampI32 INT32_MIN INT32_MAX; split <;> (try split) <;> omega
+  refine ⟨?_, ?_, ?_⟩
+  · simp [monthDaySpec, regulateSpec, hl, dimL]
+  · simp [monthDayCpp, hc]; decide
+  · simp [monthDayCpp, hc]; decide
+#+end_src
+
+In =jsc= , leap year =2**31= rejects February 29, while non-leap =-(2**31)-1= accepts it.
+
+#+begin_src javascript
+Temporal.PlainMonthDay.from(
+  { year: 2 ** 31, month: 2, day: 29 },
+  { overflow: "reject" }
+).toString();
+// Actual:   RangeError: day is out of range
+// Expected: "02-29"
+
+Temporal.PlainMonthDay.from(
+  { year: -(2 ** 31) - 1, month: 2, day: 29 },
+  { overflow: "reject" }
+).toString();
+// Actual:   "02-29"
+// Expected: RangeError
+#+end_src
+
+SpiderMonkey avoids this by reducing out-of-range years modulo 400 with =fmod(year, 400)= before converting to =int32_t= .
+I filed this as [[https://bugs.webkit.org/show_bug.cgi?id=335644][WebKit Bug 335644]].
+
+** Additional Findings and Core Paths Verified in Lean 4
+
+Beyond the 3 filed bugs, I confirmed several smaller violations and UB cases at HEAD and in =jsc= .
+I held back from filing new tickets for these because they either duplicate open bugs or have narrow impact.
+
+| Location | Finding |
+|---|---|
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDurationFormat.cpp#L535-L537][IntlDurationFormat.cpp:535-537]] | =minutes: "numeric"= with =minutesDisplay: "auto"= prints ="1 hr, 0:05"= even with Temporal disabled |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/IntlDurationFormat.cpp#L424][IntlDurationFormat.cpp:424, 490]] | Sub-second values >= =2^53= go through =unumf_formatDouble= , rounding =2**60= ns to ="1,152,921,504,606,847,000 ns"= |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/TemporalInstant.cpp#L215][TemporalInstant.cpp:215]] | =Instant.fromEpochMilliseconds(1e300)= casts to =int64_t= before range checking, triggering UBSan and a negative error message |
+| [[https://github.com/WebKit/WebKit/blob/0db4385bc48d421023f1a8005a9c58b3d134db49/Source/JavaScriptCore/runtime/ISO8601.cpp#L2032-L2035][ISO8601.cpp:2032-2035]] | =Temporal.Now.instant()= returns out-of-range instants without clamping the host clock, causing =add= to throw =RangeError= |
+| 2 existing tickets | Sub-second display ="always"= missing =RangeError= in [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]]; Chinese and Dangi ICU limits near the Temporal edge in [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] |
+
+Across 3 Lean files, I proved 126 theorems and lemmas (117 public and 9 helper lemmas) with zero =sorry= , =admit= , or =native_decide= .
+None rely on =bv_decide= reflection either; all 126 proofs use Lean 4's standard axioms alone.
+
+Universal theorems confirm that JSC's core math, including the =Intl.DurationFormat= =1e13= ms path that hit UB in V8, matches the spec across valid inputs.
+
+| Area | Property Proved by Universal Theorems |
+|---|---|
+| =Int128= rounding | Matches the spec across all 9 rounding modes and signs with no overflow under the increment bound |
+| =ExactTime= floor and sub-second split | =floorEpochMilliseconds= and sub-second adjustment match Euclidean division, including negative instants |
+| =Intl.DurationFormat= saturation and sums | Saturating 64-bit casts and 128-bit totals avoid overflow and negation UB |
+| =IsLeapYear= and =DayFromYear= | C++ modulo leap check and epoch-day math match the spec over the supported range; year-month balance and addition stay safe |
+| Time-zone transition search and weekday | Strict millisecond boundary inequalities, floor days conversion, and weekday math match for all =int32_t= |
+| Option coercion and =ToIntegerWithTruncation= | Guards on =fractionalSecondDigits= and =roundingIncrement= prevent UB for all numeric inputs |
+
+These models treat finite integral =double= values as mathematical integers or rationals and leave ICU4C's internal calendar and time-zone data outside the proof boundary.
+
+** Comparing V8, SpiderMonkey, and JavaScriptCore
+
+With JavaScriptCore done, I have audited all 3 major browser Temporal implementations using the same Lean 4 workflow.
+Placing their architectures and bugs side by side shows where bugs survive under each design.
+
+[[./resources/public/img/e0a60d-three-engines.svg]]
+
+In V8's 2-layer C++ and Rust stack, bugs clustered at language and library boundaries: an implicit =double= to =int64_t= cast, Rust's truncating division, and a two's-complement versus sign-magnitude mismatch.
+In SpiderMonkey's pure-C++ =Int96= plus ICU4X design, the arithmetic core held up while bugs remained in non-ISO =PlainMonthDay= branches and a =DurationFormat= fast path.
+
+In JavaScriptCore's pure-C++ =Int128= plus ICU4C stack, 9-mode rounding and saturating =DurationFormat= totals held up.
+Bugs instead gathered in C++ boundary conversions like ~exponent >= 128~ and =clampTo<int32_t>= , plus 3 call sites that missed the existing =floorEpochMilliseconds= helper.
+
+Across all 3 engines, pre-1970 sub-millisecond truncation appeared in both V8 and JSC, and rounding sub-second =Intl.DurationFormat= values above =2^53= through =double= showed up as a shared blind spot across all 3.
+Each engine had solid core arithmetic, yet checking the spec's mathematical formulas against fixed-width code in Lean 4 surfaced concrete boundary counterexamples in all 3 engines that existing tests had missed.
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

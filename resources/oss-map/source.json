@@ -23,7 +23,8 @@
         "rust-cljsound",
         "clojure-grafir",
         "rust-cli2web",
-        "rust-migraft"
+        "rust-migraft",
+        "rust-cljember"
       ]
     },
     {
@@ -666,6 +667,10 @@
     "rust-migraft": [
       "2 つの DDL から PostgreSQL 移行 SQL を検証生成",
       "Offline PostgreSQL DDL diff with Lean 4 proofs"
+    ],
+    "rust-cljember": [
+      "常駐 nREPL と Tree-sitter の Clojure 検証 CLI",
+      "Warm nREPL and Tree-sitter CLI for Clojure agents"
     ]
   },
   "edges": [
@@ -941,6 +946,18 @@
     ],
     [
       "rust-migraft",
+      "lean-leanassay",
+      "定理の検査に利用",
+      "tests theorems with"
+    ],
+    [
+      "rust-cljember",
+      "lean-leanfran",
+      "Rust の生成に利用",
+      "generates Rust with"
+    ],
+    [
+      "rust-cljember",
       "lean-leanassay",
       "定理の検査に利用",
       "tests theorems with"

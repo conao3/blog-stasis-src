@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="492" viewBox="0 0 1080 492" font-family="'Inter', 'Noto Sans', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 19px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #475569; }
+      .col-title { font-size: 14.5px; font-weight: 700; }
+      .col-sub { font-size: 11.5px; fill: #475569; }
+      .sec-label { font-size: 11.5px; font-weight: 700; fill: #334155; }
+      .item-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .item-desc { font-size: 11px; fill: #475569; }
+      .code { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 10.5px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="492" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="26" y="38" class="title">Temporal Architecture and Bug Distribution Across the 3 Major JS Engines</text>
+  <text x="26" y="60" class="subtitle">Formalizing the same TC39 spec in Lean 4 separated bugs along each engine's architectural boundaries</text>
+
+  <!-- Column 1: V8 -->
+  <rect x="24" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="78" width="332" height="52" rx="12" fill="#eef2ff"/>
+  <rect x="24" y="114" width="332" height="16" fill="#eef2ff"/>
+  <line x1="24" y1="130" x2="356" y2="130" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="38" y="101" class="col-title" fill="#312e81">V8 (Chrome): C++ + Rust</text>
+  <text x="38" y="120" class="col-sub">V8 C++ + Diplomat FFI + temporal_rs</text>
+
+  <text x="38" y="150" class="sec-label">Confirmed Violations (3 Boundary / 1 Core)</text>
+
+  <rect x="36" y="160" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="46" y="178" class="item-title">1. DurationFormat double-&gt;int64 UB</text>
+  <text x="46" y="196" class="code">js-duration-format.cc:981 (crbug 479908876)</text>
+
+  <rect x="36" y="214" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="46" y="232" class="item-title">2. Pre-1970 PlainDateTime truncation</text>
+  <text x="46" y="250" class="code">plain_date_time.rs:362 (temporal#784)</text>
+
+  <rect x="36" y="268" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="46" y="286" class="item-title">3. Temporal.Now two's comp vs sign-mag</text>
+  <text x="46" y="304" class="code">js-temporal-objects.cc:2223 (crbug 595873311)</text>
+
+  <rect x="36" y="322" width="308" height="48" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="46" y="340" class="item-title">4. Islamic week rounding adds to ISO year</text>
+  <text x="46" y="358" class="code">duration/normalized.rs:589 (temporal#785)</text>
+
+  <rect x="36" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="46" y="401" class="item-title" fill="#166534">Cluster: Cross-language FFI &amp; casts</text>
+  <text x="46" y="420" class="item-desc">Rust calendar math &amp; rounding proved safe</text>
+  <text x="46" y="438" class="item-desc">Lean 4 audit: 142 theorems &amp; lemmas</text>
+
+  <!-- Column 2: SpiderMonkey -->
+  <rect x="374" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="374" y="78" width="332" height="52" rx="12" fill="#fff7ed"/>
+  <rect x="374" y="114" width="332" height="16" fill="#fff7ed"/>
+  <line x1="374" y1="130" x2="706" y2="130" stroke="#fed7aa" stroke-width="1"/>
+  <text x="388" y="101" class="col-title" fill="#9a3412">SpiderMonkey (Firefox): Pure C++</text>
+  <text x="388" y="120" class="col-sub">Custom Int96 + ICU4X / ICU4C</text>
+
+  <text x="388" y="150" class="sec-label">Confirmed Violations (2 Non-ISO / 1 Intl)</text>
+
+  <rect x="386" y="160" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="396" y="179" class="item-title">1. Non-ISO PlainMonthDay leap constrain</text>
+  <text x="396" y="197" class="code">Calendar.cpp:2160-2171 (Bug 2104485)</text>
+  <text x="396" y="213" class="item-desc">Skips reading back constrained monthCode/day</text>
+
+  <rect x="386" y="232" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="396" y="251" class="item-title">2. Non-ISO PlainMonthDay year limit</text>
+  <text x="396" y="269" class="code">Calendar.cpp:2154 (Bug 2104486)</text>
+  <text x="396" y="285" class="item-desc">Checks full ISODateWithinLimits, not ISO year</text>
+
+  <rect x="386" y="304" width="308" height="64" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="396" y="323" class="item-title">3. DurationFormat &gt;= 2^53 double path</text>
+  <text x="396" y="341" class="code">DurationFormat.cpp:939, 1107 (Bug 2104488)</text>
+  <text x="396" y="357" class="item-desc">Zero lower-unit fast path bypasses exact string</text>
+
+  <rect x="386" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="396" y="401" class="item-title" fill="#166534">Cluster: Calendar branches &amp; fast paths</text>
+  <text x="396" y="420" class="item-desc">Int96 core &amp; pre-1970 floor all proved safe</text>
+  <text x="396" y="438" class="item-desc">Lean 4 audit: 146 theorems &amp; lemmas</text>
+
+  <!-- Column 3: JavaScriptCore -->
+  <rect x="724" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="724" y="78" width="332" height="52" rx="12" fill="#ecfeff"/>
+  <rect x="724" y="114" width="332" height="16" fill="#ecfeff"/>
+  <line x1="724" y1="130" x2="1056" y2="130" stroke="#a5f3fc" stroke-width="1"/>
+  <text x="738" y="101" class="col-title" fill="#155e75">JavaScriptCore (Safari): Pure C++</text>
+  <text x="738" y="120" class="col-sub">Int128 core + ICU4C calendars &amp; Intl</text>
+
+  <text x="738" y="150" class="sec-label">3 Filed Bugs (+4 Additional Confirmed)</text>
+
+  <rect x="736" y="160" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="746" y="179" class="item-title">1. Duration ns Int128 wrap + UB</text>
+  <text x="746" y="197" class="code">ISO8601.cpp:1741 (Bug 335642)</text>
+  <text x="746" y="213" class="item-desc">exponent &gt;= 128 wraps values &gt;= 2^127 negative</text>
+
+  <rect x="736" y="232" width="308" height="64" rx="7" fill="#ffedd5" stroke="#fed7aa" stroke-width="1"/>
+  <text x="746" y="251" class="item-title">2. Pre-1970 sub-ms truncation</text>
+  <text x="746" y="269" class="code">ISO8601.h:198-209 (Bug 335643)</text>
+  <text x="746" y="285" class="item-desc">Calls epochMilliseconds instead of floor helper</text>
+
+  <rect x="736" y="304" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="746" y="323" class="item-title">3. PlainMonthDay ISO year int32 clamp</text>
+  <text x="746" y="341" class="code">TemporalCalendar.cpp:235 (Bug 335644)</text>
+  <text x="746" y="357" class="item-desc">Clamps &gt;= 2^31 to INT32_MAX, inverting leap</text>
+
+  <rect x="736" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="746" y="401" class="item-title" fill="#166534">Cluster: C++ fixed-width casts &amp; helpers</text>
+  <text x="746" y="420" class="item-desc">Int128 rounding &amp; saturating adds proved safe</text>
+  <text x="746" y="438" class="item-desc">Lean 4 audit: 126 theorems &amp; lemmas</text>
+</svg>
