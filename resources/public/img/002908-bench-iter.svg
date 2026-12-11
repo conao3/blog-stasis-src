@@ -2,12 +2,12 @@
   <rect x="0" y="0" width="1040" height="440" rx="16" fill="#fff"/>
 
   <!-- Title & Legend -->
-  <text x="40" y="40" font-size="20" font-weight="bold" fill="#1a2433">人間レビュー付き4段階反復セッションのターン別平均時間 (malli・各3セッション)</text>
+  <text x="40" y="40" font-size="20" font-weight="bold" fill="#1a2433">人間レビュー付き4段階反復セッションのターン別平均時間 (malli、各3セッション)</text>
   <rect x="40" y="56" width="14" height="14" rx="3" fill="#5b8def"/>
-  <text x="60" y="68" font-size="13" fill="#334">LLM思考と生成時間</text>
-  <rect x="205" y="56" width="14" height="14" rx="3" fill="#136f45"/>
-  <text x="225" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
-  <text x="390" y="68" font-size="13" fill="#556070">各ターン上段: bare (focused) / 下段: cljember</text>
+  <text x="60" y="68" font-size="13" fill="#334">LLM応答 (思考と生成)</text>
+  <rect x="220" y="56" width="14" height="14" rx="3" fill="#136f45"/>
+  <text x="240" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
+  <text x="405" y="68" font-size="13" fill="#556070">各ターン上段: bare (focused) / 下段: cljember</text>
 
   <!-- Grid: x=220 is 0s, scale=4.2px/s (140s -> 588px, max x=808) -->
   <line x1="220" y1="92" x2="220" y2="366" stroke="#d0d7de" stroke-width="1.5"/>
@@ -43,7 +43,7 @@
   <text x="208" y="213" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
   <rect x="220" y="198" width="90" height="20" rx="3" fill="#5b8def"/>
   <rect x="310" y="198" width="3" height="20" rx="1" fill="#136f45"/>
-  <text x="323" y="213" font-size="12.5" font-weight="bold" fill="#136f45">22.1 s (実行 0.5 s / 17.4×・全体1.44×)</text>
+  <text x="323" y="213" font-size="12.5" font-weight="bold" fill="#136f45">22.1 s (実行 0.5 s / 17.4×、全体 1.44×)</text>
 
   <!-- Turn 3 -->
   <line x1="40" y1="232" x2="1000" y2="232" stroke="#f0f2f5" stroke-width="1"/>
@@ -70,5 +70,5 @@
   <text x="690" y="353" font-size="12.5" font-weight="bold" fill="#136f45">109.4 s (実行 29.0 s / 前面JVM 0回)</text>
 
   <!-- Footer Summary -->
-  <text x="40" y="420" font-size="13" font-weight="bold" fill="#136f45">4ターン合計平均: bare 314.0 s (実行 82.8 s・前面JVM 9.7回) → cljember 256.5 s (実行 36.6 s・前面JVM 0回 / -57.5 s)</text>
+  <text x="40" y="420" font-size="13" font-weight="bold" fill="#136f45">4ターン合計平均: bare 314.0 s (実行 82.8 s、前面JVM 9.7回/セッション) → cljember 256.5 s (実行 36.6 s、前面JVM 0回 / -57.5 s)</text>
 </svg>

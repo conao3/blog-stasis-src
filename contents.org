@@ -41234,35 +41234,29 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
-* ClojureのAIエージェント検証を2.7倍速くする常駐nREPL CLIのcljemberを作った
+* ClojureのAIエージェント実行待ちを3倍削るTree-sitter探索と常駐nREPL CLIのcljemberを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/002908
 :export_date: 2026-12-10 13:05
-:export_updated: 2026-12-10 16:45
+:export_updated: 2026-12-10 21:25
 :export_tags: clojure nrepl ai-agent claude-code rust lean cli testing formal-verification release rust-cljember lean-leanfran lean-leanassay
 :export_draft: t
 :end:
 
-Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、大きなファイルの探索と検証ごとのJVM起動で待ち時間が膨らみます。
-この探索と実行の遅延をまとめて減らすRust製CLIの [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
+Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、巨大ファイルの探索と検証ごとのJVM起動で待ち時間が積み上がります。
+探索と実行の遅延をまとめて削るRust製の単一バイナリCLI [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
 
-JVMを使わないTree-sitterのコード探索と設定不要の常駐nREPL、Lean 4で証明した再読み込み計画器を1つのバイナリにまとめています。
+JVMを使わないTree-sitterのコード探索と設定不要の常駐nREPL、Lean 4で証明した再読み込み計画器を1バイナリへ収めています。
 
-実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] で単発の検証を測ると、全テストのコールドスタートは29.7秒かかります。
-常駐nREPL上では575 msで終わります。
+実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] では、コールドスタートで29.7秒かかるテスト検証が常駐nREPL上で575 msになります。
+92名前空間ある =clj-kondo= の横断探索も約110 msで返ります。
 
-Tree-sitter探索も高速で、プロジェクト全体の地図はキャッシュ時に6〜8 msで返ります。
-3,154行ある =malli.core= のアウトラインは27 ms、1ホップ先の呼び出しを含む定義は62 msで取れます。
+Claude CodeのSonnetモデルで実在OSS課題138実行を計測した結果、4つの利用パターンすべてで素のCLI (=bare=) と既存MCPツールを上回りました。
 
-実在する8リポジトリの19タスクと4段階の反復レビュー課題で、Claude CodeのSonnetモデルを使い計138試行を計測しています。
-4つの利用パターンすべてで、素のCLIである =bare= を上回ります。
+大規模な複数ファイル課題ではテスト実行を3.00倍速くしてタイムアウトを3件から0件へ抑えました。
+標準のテスト運用では完了時間の中央値を2.7倍に縮めています。
 
-- 標準タスク48試行では、完了時間の中央値が =bare= の63.2秒から23.4秒へ2.7倍速くなります。
-- =--focus= ありの高難度48試行では、1試行平均が83.6秒から65.6秒へ21.6%短くなり、実行時間は16.7秒から8.6秒へ48.4%、LLM思考時間も66.9秒から57.0秒へ14.8%減ります。
-- 3回の人間レビューを含む4段階の反復セッション計24指示では、平均が314.0秒から256.5秒へ57.5秒縮み、前面JVM起動は29回から0回になります。
-- =babashka/sci= と =clj-kondo= の複数ファイル課題18試行では480秒上限のタイムアウトが3件から0件になり、平均時間も310.3秒から216.5秒へ30.2%縮みます。
-
-cljemberはApache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.4.1][GitHub Releasesのv0.4.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
+Apache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.6.0][GitHub Releasesのv0.6.0]] からLinuxとmacOS向けの単一バイナリを入手できます。
 動作には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドへ組み込みます。
 
 [[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
@@ -41271,31 +41265,31 @@ cljemberはApache-2.0ライセンスで公開しており、 [[https://github.co
 
 ** AIエージェントのClojure開発でボトルネックになる2点
 
-CLI型のAIエージェントがClojureの =deps.edn= リポジトリを編集すると、2種類の待ち時間が積み上がります。
+CLI型のAIエージェントがClojureの =deps.edn= リポジトリを編集すると、毎回2種類の待ち時間が発生します。
+1つ目はテストのたびに新しいJVMが立ち上がるコールドスタートです。
 
-1つ目はJVMのコールドスタートです。
-テストを実行するたびに新しいJVMが立ち上がります。
-
-たとえば =metosin/malli= では全テストの =kaocha.runner= が29.7秒、1名前空間に絞った =--focus= でも8.1秒です。
+たとえば =metosin/malli= では全テストの =kaocha.runner= が29.7秒、1名前空間に絞った =--focus= でも8.1秒かかります。
 
 2つ目は巨大ファイルの探索コストです。
-=malli.core= は3,154行、 =honey.sql= は2,997行あります。
+=malli.core= は3,154行、 =honey.sql= は2,997行あり、 =cat= や =grep= 、 =sed= で断片を読み歩くだけで探索ターン数と出力トークンが増えます。
 
-=cat= や =grep= や =sed= で断片を読み歩くだけで思考時間と出力トークンが膨らみます。
-なお最新モデルでは括弧の閉じ忘れはまれで、標準タスク48試行での括弧エラーは1回にとどまります。
+さらに規模の大きい編集では括弧の構文エラーも増えます。
+小規模な修正 (標準タスク48試行) での括弧エラーは計1回にとどまりますが、100〜200行規模の高難度課題48試行では計25回起きており、コンパイル前の構文検査も欠かせません。
 
 既存のREPL連携ツールには [[https://github.com/bhauman/clojure-mcp][clojure-mcp]] 、 [[https://github.com/bhauman/clojure-mcp-light][clojure-mcp-light]] 、VS Code向けの [[https://github.com/BetterThanTomorrow/calva-backseat-driver][calva-backseat-driver]] があります。
-ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるためツールスキーマとやり取りのターン数が増え、高難度課題では素のCLIより遅くなります。
+
+ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるため、ツールスキーマとやり取りのターン数が増えます。
+その結果、高難度課題では素のCLIより遅くなります。
 
 一方 =clojure-mcp-light= は事前にnREPLを手動起動してポート番号を渡す設計です。
-nREPLを事前起動しない36試行では、起動手順を示してもClaude Codeは33試行で =clj-nrepl-eval= を使わずコールドスタートの =clojure= を選びます。
+事前起動しない36試行では手順を示しても33試行で =clj-nrepl-eval= が使われず、コールドスタートの =clojure= へ戻りました。
 
-AIエージェントに迷わず使わせるには、コード探索と常駐nREPLの管理、変更検出、影響テストの実行までを1つのCLIへまとめる必要があります。
+AIエージェントに迷わず使わせるには、コード探索、常駐nREPLの管理、変更検出、影響テストの実行までをゼロ設定の1CLIへまとめる必要があります。
 
-** cljemberの設計と機能
+** cljemberの設計と単発レイテンシ
 
-cljemberはRustで書いた単一のネイティブバイナリで、利用時にRustやLean 4の環境は不要です。
-Linux x86-64では次で導入できます。
+cljemberはRust製の単一ネイティブバイナリです。
+利用時にRustやLean 4の環境は要らず、Linux x86-64では次で導入できます。
 
 #+begin_src sh
 curl -fsSL \
@@ -41303,14 +41297,15 @@ curl -fsSL \
   | tar -xz -C ~/.local/bin
 #+end_src
 
-任意の =deps.edn= リポジトリで次のコマンドを実行します。
-常駐nREPLの起動や再利用から変更ファイルの再読み込み、影響テスト、 =clj-kondo= の静的解析までが1回で走ります。
+導入後は任意の =deps.edn= リポジトリで次のコマンドを叩くだけです。
+常駐nREPLの起動や再利用、変更ファイルの再読み込み、影響テスト、 =clj-kondo= の静的解析が1回で走ります。
 
 #+begin_src sh
 cljember test run-changed --output table | column -t -s $'\t'
 #+end_src
 
 =metosin/malli= の =src/malli/experimental/describe.cljc= を編集し、JIT定着後に実行した出力は次のとおりです。
+表の合計346 msにハッシュ差分計算と通信時間を含めた内部計測が571 ms、CLIプロセス全体の実時間が575 msになります。
 
 #+begin_src text
 STATUS: OK
@@ -41321,106 +41316,121 @@ test       ok      59          1 tests, 25 pass, 0 fail, 0 error
 clj-kondo  ok      103         0 errors, 0 warnings
 #+end_src
 
-コマンド体系はAWS CLIに揃えています。
-MCPサーバーは立てないため、スキーマ消費は0トークンです。
-
-既存の =.nrepl-port= が開いていればそちらへ接続し、2つ目のJVMを起動しません。
-
-*** JVM不要のTree-sitterコード探索とClaude Code連携
-
-JVMを起動せずに数十ミリ秒でコードを読んで編集を確かめられるよう、 =tree-sitter-clojure= を使った探索コマンドを備えています。
-
-- =repl warm-up --context= は全名前空間と対応テスト、プロトコルとマルチメソッドを短い地図にまとめ、キャッシュ時は6〜8 msで返します。
-- =code search --query <pat>= は定義名やdocstring、本体を重要度順に検索し、 =malli= 全体で64 msで終わります。
-- =code outline --ns <ns>= は =:require= とトップレベル定義の引数や行範囲を一覧で返し、 =malli.core= は27 ms、 =malli.util= は11 msです。
-- =code show-def --symbols <ns/a>,<b> --depth 1= は対象定義と同一リポジトリ内の1ホップ先の呼び出し先をまとめて抜き出し、62 msで返します。
-- =code find-refs --symbol <ns/sym>= はエイリアスと =:refer= を解決し、定義や =defmethod= 、プロトコル実装、呼び出し元を53 msで返します。
-- =code replace-def --symbol <ns/fn> --code file:///path= は書き戻し前にTree-sitterで括弧と構文全体を検証し、アトミックに差し替えます。
-
-Claude Code向けには =cljember agent init-config --target claude= で3種類のhook設定をまとめて出力できます。
-=SessionStart= の =repl warm-up --context= は地図の出力と並列に裏でnREPLを立ち上げ、主要な名前空間を事前に =require= します。
-
-=PreToolUse= の =agent hook-pre-bash= はコールドスタートの =clojure -M:test= を常駐nREPL側へ切り替えます。
-=PostToolUse= の =agent hook-post-edit= は編集直後の括弧崩れを構文木で検査し、正常時は出力0トークンです。
-
-*** 設定不要の常駐nREPL管理と安全な再読み込み
-
-=deps.edn= の多くは =:nrepl= エイリアスを持たず、テスト用エイリアスが =:main-opts= を持っています。
-=babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= へ =-m nrepl.cmdline= を足しても、既存のランナーが優先されます。
-
-cljemberは =deps.edn= を解析してJVM向けテストエイリアスを選び、末尾へ =:__cljember_nrepl= を =-Sdeps= で差し込みます。
-=tools.deps= は後ろの =:main-opts= を優先する仕様なので、クラスパスを保ったままnREPLを起動できます。
-
-裏で動くnREPLは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理するため、作業ディレクトリに =.nrepl-port= を作りません。
-=deps.edn= や =tests.edn= のハッシュが変わると自動で再起動し、一定時間使われなければ自動で終了します。
-
-作業ツリー内の全 =.clj= と =.cljc= のハッシュと =git HEAD= も記録しています。
-=git restore= で編集を戻せば差分から元のコードを再読み込みし、 =git commit= だけでファイルが変わらなければ常駐JVMを保ちます。
-
-別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたときは、JVMを再起動して古い状態を防ぎます。
-
-再読み込みでは =.cljc= のリーダー条件分岐から =:clj= と =:default= だけを展開し、 =^:no-doc= などのメタデータも除いて依存グラフを組みます。
-前回の構文木との差分から削除された関数や変更された =defmulti= を =ns-unmap= し、依存順に読み直すため古いvarが残りません。
-
-テスト実行の既定は直接テスト優先の =--scope smart= です。
-直接テストがない内部名前空間だけ自動で逆依存へ広げます。
-
-複数の間接テストはJVM内の固定スレッドプールで並列実行します。
-共有状態の干渉で落ちた名前空間だけ直列に再実行します。
-
-テストが落ちたときは該当する =deftest= の定義本体を結果へ自動で添付します。
-単一の =deftest= だけなら =test run-namespaces --vars <ns/test>= で約1秒で回せます。
-
-*** 逆依存と再読み込み順のLean 4検証
-
-変更した名前空間から逆依存をたどり、再読み込み順と影響テストを決める計画器はLean 4で仕様と定理を書き、自作の [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ変換しています。
-
-依存グラフに =A -> B -> B-test= があるとき、中間の =B= を飛ばして =B-test= だけ読み直すと =B= 側のマクロ展開が古いまま残ります。
-間接的な逆依存もすべてトポロジカル順で含まれることを定理として証明しています。
-
-仕様の穴を確かめるため、変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器へ21件の変異を注入し、全21件を検出しています。
-
-Lean 4の証明対象は逆依存の探索と影響テストの抽出、トポロジカルソートの純粋関数に限られます。
-Tree-sitterの解析やBencode通信、JVM上の =require= と =clojure.test= 実行は証明対象外です。
-
-実JVMのnREPLを起動する結合テストを含む28件のテストで動作を確認しています。
-
-** 138試行のベンチマーク検証
-
-ベンチマークは再現可能な [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] で計測しています。
-2025年から2026年の実在コミットから選んだ8リポジトリ19タスクと4段階の反復課題に対し、 =git archive= で未来履歴を断った単一コミット環境を使います。
-
-比較対象すべてでClaude Codeへ =--setting-sources ""= と =--disable-slash-commands= と =--strict-mcp-config= を渡します。
-手元の設定や記憶システム、hookの影響はすべて遮断しています。
-
-判定時はエージェントが変更したテストファイルを戻してから隠しテストパッチを当て、対象テストと全テストの両方が通った試行だけを成功とします。
-
-*** 単発コマンドのレイテンシ
-
-=metosin/malli= の =src/malli/experimental/describe.cljc= を編集したときの単体計測です。
+同じ =metosin/malli= の編集で単発レイテンシを比べると次のようになります。
 
 | 手法 | 所要時間 | 初回JVM起動 | 検証範囲 |
 |---|---:|---:|---|
 | =kaocha.runner= 全テスト | 29,650 ms | 毎回1回 | 全テストスイート |
 | =kaocha.runner --focus= | 8,110 ms | 毎回1回 | 対象1名前空間 |
-| =cljember repl warm-up --context= | 68〜87 ms / 6〜8 ms | 非同期1回 | 地図出力と裏でのnREPL起動とハブ事前ロード |
-| =cljember code search= / =show-def --depth 1= | 64 ms / 62 ms | 0回 | JVM不要のTree-sitter検索と1ホップ定義抽出 |
-| =cljember= 2回目編集 | 1,241 ms | 0回 | 再読み込みとテストとclj-kondo |
-| =cljember= 3回目編集 | 575 ms | 0回 | 再読み込み184 msとテスト59 msとclj-kondo 103 ms |
+| =cljember repl warm-up --context= | 68〜87 ms / 6〜8 ms | 非同期1回 | 地図出力、裏でのnREPL起動、中核名前空間の事前ロード |
+| =cljember code slice --query ...= | 約110 ms (clj-kondo 92 ns) | 0回 | JVM不要の横断コールグラフ、行番号ウィンドウ、:kw流 |
+| =cljember= 1回目 (自動起動込み) | 14,596 ms | 1回のみ | nREPL自動起動、再読み込み、影響テスト、clj-kondo |
+| =cljember= 2回目編集 (温存) | 1,241 ms | 0回 | 再読み込み (499 ms)、テスト (101 ms)、clj-kondo (276 ms) |
+| =cljember= 3回目編集 (JIT定着) | 575 ms | 0回 | 再読み込み (184 ms)、テスト (59 ms)、clj-kondo (103 ms) |
 
-JITが温まった3回目以降は全テストの51.6倍、1名前空間だけのコールドスタートと比べても14.1倍の速さです。
+常駐JVMがない初回呼び出しは自動起動を含めて14.6秒かかります。
+ただ後述の =SessionStart= hookでセッション開始時に裏起動しておけば、エージェントの初回テスト待ちには表れません。
 
-影響が22テスト名前空間へ広がる =src/malli/util.cljc= の編集では、並列実行で直列22.3秒から13.9秒へ1.6倍速くなります。
-直接テストに絞る =--scope direct= なら7.0秒で終わります。
+JITが定着した3回目以降は全テストの51.6倍、1名前空間だけのコールドスタートと比べても14.1倍の速さです。
 
-起動を速める ~-J-XX:TieredStopAtLevel=1~ でC1 JITに固定すると、22名前空間の並列テストは13.9秒から38.7秒へ2.8倍遅くなります。
-そのため既定ではフルJITを使い、 ~CLJEMBER_FAST_BOOT=1~ を指定したときだけ有効にします。
+影響が22テスト名前空間へ広がる =src/malli/util.cljc= の編集では並列実行が効きます。
+直列22.3秒から13.9秒へ1.6倍速くなり、直接テストに絞る =--scope direct= なら7.0秒で終わります。
 
-*** 標準タスクでの4アーム比較
+なお起動を速める ~-J-XX:TieredStopAtLevel=1~ でC1 JITに固定すると、22名前空間の並列テストは13.9秒から38.7秒へ2.8倍遅くなります。
+そのため既定はフルJITとし、 ~CLJEMBER_FAST_BOOT=1~ 指定時のみC1を有効にします。
 
-=metosin/malli= の =malli-1325= と =malli-1328= 、 =malli-1333= 、 =malli-1344= を対象としました。
-4タスクを各3回ずつ、計48試行計測しています。
+*** 最小3コマンドの探索とClaude Code用hook
 
+多くのサブコマンドを見せるとモデルの選択コストが増えて素のシェル探索へ戻ります。
+そこでAIエージェント向けの操作は3コマンドへ絞っています。
+
+コマンド体系も =cljember <領域> <操作>= の2階層に揃えました。
+MCPサーバーを立てないためツールスキーマの消費は0トークンです。
+
+- =code slice --query "<語句>"= はJVMなしで複数ファイルを横断し、1ホップのコールグラフ、巨大関数でも一致箇所の前後だけを行番号付きで切り出した抜粋、関連 =deftest= を1回で返します。 =:callstack= のようなキーワードを指定すると ~{:keys [...]}~ の分配束縛、 =assoc= 、 =get= 、マルチメソッド分岐までたどって読み書き箇所の一覧も出力し、 =--symbols ns/fn= で単一定義の全文取得にも対応します。
+- =repl eval-code --code '<式>'= は常駐nREPL上で任意のClojure式を評価し、出力サイズを制限して返します。
+- =test run-changed= と =test run-namespaces= は変更ファイルの再読み込み、並列テスト、 =clj-kondo= の静的解析を1コマンドで実行します。
+
+Claude Code向けには =cljember agent init-config --target claude= で3種類のhook設定をまとめて出力できます。
+
+=SessionStart= の =repl warm-up --context= は3コマンドの案内と主要名前空間の代表関数名を先頭に載せた地図を出力します。
+同時に裏でnREPLを非同期に立ち上げ、依存グラフ上で被依存数の多い名前空間 ( =malli.core= など) を自動で事前 =require= します。
+
+=PreToolUse= の =agent hook-pre-bash= は =clojure= や =lein= 、 =bb= によるテストのコールド起動を遮断します。
+=timeout= や =env= で包んだ実行も展開して検査対象にします。
+
+=PostToolUse= の =agent hook-post-edit= は =Write= 、 =Edit= 、 =Bash= 経由の編集後に変更済みのClojureファイルをTree-sitterで検査します。
+括弧崩れがあれば行番号と前後5行を即座に返し、正常時は0トークンで抜けます。
+
+*** 設定不要の常駐nREPL管理と影響テストの並列実行
+
+=deps.edn= の多くは =:nrepl= エイリアスを持たず、テスト用エイリアスに =:main-opts= が書かれています。
+=babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= へ =-m nrepl.cmdline= を足しても既存のランナーが優先されます。
+
+そこでcljemberはJVM向けテストエイリアスの末尾へ =:__cljember_nrepl= を =-Sdeps= で差し込みます。
+=tools.deps= は後ろの =:main-opts= を優先する仕様なので、クラスパスを保ったままどのプロジェクトでもnREPLを起動できます。
+
+エディタなどが開いた既存の =.nrepl-port= が生きていればそこへ接続し、2つ目のJVMは起動しません。
+cljember自身が裏でnREPLを立ち上げるときは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理するため、作業ディレクトリを汚しません。
+
+=deps.edn= や =tests.edn= のハッシュが変わると自動で再起動し、一定時間使われなければ終了します。
+
+作業ツリー内の全 =.clj= と =.cljc= のハッシュに加え、 =git HEAD= も追跡しています。
+=git restore= で編集を戻せば差分から元のコードを再読み込みし、 =git commit= だけでファイルが変わらなければ常駐JVMを保ちます。
+
+別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたときはJVMを自動で再起動して古い状態を防ぎます。
+
+テスト実行の既定は直接テスト優先の =--scope smart= です。
+直接テストがない内部名前空間だけ自動で逆依存へ広げます。
+
+複数のテスト名前空間や =--all= による全テストでは変更のないテスト名前空間を強制的に読み直さず、JVM内のスレッドプール (2〜8スレッド) で並列実行します。
+スレッド間の競合 ( =with-redefs= や共有atomの同時書き換え) で落ちたテスト名前空間だけを自動で直列に再実行します。
+
+直列再実行でも落ちたままのテストには該当する =deftest= の定義本体を結果へ自動添付します。
+単一の =deftest= だけなら =test run-namespaces --vars <ns/test>= で約1秒で回せます。
+
+*** マクロ展開漏れを防ぐ再読み込み計画器のLean 4検証
+
+常駐JVMで差分テストを安全に回すには、削除された定義やマクロ依存の取りこぼしを防ぐ必要があります。
+再読み込みでは =.cljc= のリーダー条件分岐から =:clj= と =:default= だけを展開し、 =^:no-doc= などのメタデータも除いて依存グラフを組みます。
+
+前回の構文木と比べ、削除された関数や変更された =defmulti= は =ns-unmap= してから読み直します。
+
+依存グラフに =A -> B -> B-test= があるとき、中間の =B= を飛ばして =B-test= だけ読み直すと =B= 側のマクロ展開が古いまま残ります。
+間接的な逆依存もすべてトポロジカル順で含まれることを保証するため、計画器はLean 4で仕様と定理を書き、自作の [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ変換しました。
+
+仕様の穴は変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で確かめました。
+計画器へ21件の変異を注入し、全21件を検出しています。
+
+Lean 4の証明対象は逆依存の探索、影響テストの抽出、トポロジカルソートの純粋関数に限られます。
+Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む37件のテストで検証しています。
+
+** 実在OSS課題138実行でのベンチマーク検証
+
+再現可能なベンチマーク基盤 [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] には、2025年から2026年の実在コミットから選んだ8リポジトリ19タスクを収録しています。
+本稿の計138実行ではこのうち5リポジトリ11タスクと反復セッション課題を計測しました。
+
+内訳は単発48試行、高難度48試行、4段階反復6セッション計24回、大規模複数ファイル18試行です。
+対象タスクは =malli= 6件、 =honeysql= 1件、 =edamame= 1件、 =sci= 1件、 =clj-kondo= 2件です。
+
+計測時点のcljemberは標準タスクがv0.1.0、高難度タスクと4段階反復セッションがv0.4.0です。
+探索を =code slice= の1コマンドへ統合した大規模複数ファイル課題はv0.6.0を使っています。
+
+比較対象すべてで =git archive= による単一コミット環境を使い、Claude Codeへ =--setting-sources ""= 、 =--disable-slash-commands= 、 =--strict-mcp-config= を渡して手元の設定や記憶システム、hookの影響を遮断しました。
+判定時はエージェントが編集したテストファイルを戻してから隠しテストパッチを当て、対象テストと全テストの両方が通った試行だけを成功とします。
+
+以降では同期的に待つコールドJVM起動を「前面JVM起動」、セッション開始時に裏で1度だけ立ち上げて再利用する常駐nREPLを「裏JVM」と呼びます。
+
+| 実験 | 対象と実行数 | 比較条件 | =bare= | =cljember= | 主な改善 |
+|---|---|---|---|---|---|
+| 標準タスク (v0.1.0) | =malli= 4課題 × 4アーム × 3回 (48試行) | 通常テスト運用 | 中央値 63.2 s | 中央値 23.4 s | 完了時間 2.7倍、前面JVM待ち 0.0 s |
+| 高難度単発 (v0.4.0) | 3リポジトリ4課題 × 4アーム × 3回 (48試行) | 全アーム =--focus= 許可 | 平均 83.6 s | 平均 65.6 s | 全体 -21.6%、実行 -48.4%、前面JVM 32→0 |
+| 4段階反復 (v0.4.0) | =malli= 4ターン × 2アーム × 3回 (24ターン) | =--resume= 継続、 =--focus= 許可 | 平均 314.0 s | 平均 256.5 s | -57.5 s、Turn 2実行 17.4倍、前面JVM 29→0 |
+| 複数ファイル (v0.6.0) | =sci= / =clj-kondo= 3課題 × 2アーム × 3回 (18試行) | 480 s上限、 =--focus= 許可 | 中央値 236.1 s (3 TO) | 中央値 117.0 s (0 TO) | 中央値 2.02倍、実行 3.00倍、前面JVM 81→0 |
+
+*** 4アーム比較で見えたMCPと手動nREPLの弱点
+
+まず =metosin/malli= の4タスク ( =malli-1325= 、 =malli-1328= 、 =malli-1333= 、 =malli-1344= ) を各3回ずつ、計48試行で4アーム比較を行いました。
 全アームで12試行とも成功しています。
 
 [[./resources/public/img/002908-bench-k3.svg]]
@@ -41433,19 +41443,16 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間だけ�
 | =cljember= | 12/12 | 23.4 s | 26.7 s | 0.0 s | 22,532 | 15 | 0 | $0.866 |
 
 =cljember= は中央値23.4秒で4アーム中最速です。
-=bare= の2.7倍、 =clojure-mcp= の2.1倍、 =clojure-mcp-light= の1.3倍の速さです。
+=bare= の2.7倍、 =clojure-mcp= の2.1倍、 =clojure-mcp-light= の1.3倍の速さになりました。
 
-影響が局所的な =malli-1333= と =malli-1344= では、 =bare= の63.6秒と67.2秒に対して =cljember= は20.9秒と21.1秒です。
-どちらも3倍以上の差になります。
+影響が局所的な =malli-1333= と =malli-1344= では、 =bare= の63.6秒と67.2秒に対して =cljember= は20.9秒と21.1秒と3倍以上の差になります。
 
-*** =--focus= 許可の高難度単発タスクでの4アーム比較
-
-全4アームに =--focus= テストコマンドを許可し、複数回の検証ループが走る4タスクを各3回ずつ比べました。
-対象は =malli-validate= と =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= の計48試行です。
+次に全4アームへ =--focus= テストコマンドを許可し、高難度4タスクを各3回ずつ計48試行計測しました。
+対象は複数回の検証ループが走る =malli-validate= 、 =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= です。
 
 [[./resources/public/img/002908-bench-hard4.svg]]
 
-| アーム | 成功率 | 中央値 | 1試行平均 | 実行平均 | LLM平均 | 平均ターン | 平均出力トークン | 前面/総JVM起動 | 12試行コスト |
+| アーム | 成功率 | 中央値 | 1試行平均 | 実行平均 | LLM応答平均 | 平均ターン | 平均出力トークン | 前面/総JVM起動 | 12試行コスト |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | =bare= (focus許可) | 12/12 | 87.1 s | 83.6 s | 16.7 s | 66.9 s | 7.4 | 9,298 | 32 / 32 | $3.349 |
 | =clojure-mcp= | 12/12 | 97.9 s | 99.0 s | 14.9 s | 84.0 s | 12.4 | 9,723 | 15 / 27 | $3.535 |
@@ -41453,28 +41460,35 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間だけ�
 | =cljember= | 12/12 | 67.9 s | 65.6 s | 8.6 s | 57.0 s | 7.1 | 7,932 | 0 / 12 | $3.067 |
 
 高難度タスクでは =bare= の1試行平均83.6秒のうち80%にあたる66.9秒をLLMの思考と生成が占めます。
-全12試行でSonnetの出力速度は131〜147トークン/秒に収まるため、所要時間の大部分は推論とコード生成そのものの時間です。
+全12試行でSonnetの出力速度は131〜147トークン/秒に収まりました。
 
-=cljember= はTree-sitter探索で思考時間を66.9秒から57.0秒へ14.8%減らし、常駐nREPLで実行時間も16.7秒から8.6秒へ48.4%削ります。
+=cljember= はTree-sitter探索によって出力トークンを9,298から7,932へ14.7%減らしました。
+これに伴ってLLM応答時間 (思考と生成) が66.9秒から57.0秒へ14.8%短縮され、実行時間も16.7秒から8.6秒へ48.4%削れました。
 
-前面のコールドJVM起動は32回から0回へ減り、全4タスクとも中央値と平均時間の両方で最速です。
-とくに =malli-validate= では実行時間が1試行平均18.7秒から0.9秒へ95.4%減り、21.6倍の速さになります。
+前面JVM起動は32回から0回へ減り、全4タスクとも中央値と平均の両方で最速です。
+=malli-validate= では実行時間が18.7秒から0.9秒へ21.6倍速くなりました。
 
-=clojure-mcp= は平均ターン数が7.4回から12.4回へ増えるため、LLMの思考時間が84.0秒へ延びて =bare= より遅くなり、コストも上回ります。
+一方 =clojure-mcp= は平均ターン数が7.4回から12.4回へ増えます。
+そのためLLM応答時間が84.0秒へ延び、 =bare= より遅くコストも最高になります。
 
-*** 人間レビュー付き4段階反復セッションでの比較
+=clojure-mcp-light= も前面JVMを28回起動しました。
+ゼロ設定で裏起動されないと実戦では常駐REPLへ乗り換えにくい弱点がはっきり出ています。
 
-同一のセッションと作業ツリーを =claude -p --resume= で引き継ぎ、人間が3回の仕様変更を重ねる反復課題で比較しました。
-対象は =metosin/malli= の =malli.experimental.validate= で、各3セッション計24指示です。
+*** 4段階レビュー反復と大規模複数ファイル課題での効果
+
+単発課題では常駐JVMの起動コストを1〜2回の検証でしか回収できません。
+そこで =claude -p --resume= でセッションと作業ツリーを引き継ぎ、人間が3回の仕様変更を重ねる反復課題も計測しました。
+
+対象は =metosin/malli= の =malli.experimental.validate= で、各3セッション計24回 (各4段階) の実行です。
 
 - Turn 1は =:validate= スキーマの初回実装です。
-- Turn 2は単一エラーマップやboolean返却の許容と、省略キーの既定値補完を行うレビュー修正です。
-- Turn 3は =:when= 事前ガードと =:severity :warning= の分離、 =warnings= ヘルパーを追加する仕様変更です。
-- Turn 4は =:max-errors= 上限と、スキーマ直付けの =:error/message= と =:error/fn= を追加する最終調整です。
+- Turn 2は単一エラーマップやboolean返却の許容と省略キーの既定値補完を行うレビュー修正です。
+- Turn 3は =:when= 事前ガード、 =:severity :warning= の分離、 =warnings= ヘルパーを追加する仕様変更です。
+- Turn 4は =:max-errors= 上限とスキーマ直付けの =:error/message= 、 =:error/fn= を追加する最終調整です。
 
 [[./resources/public/img/002908-bench-iter.svg]]
 
-| 段階 (各3セッション平均) | =bare= 平均時間 | =bare= 実行平均 | =bare= 前面JVM | =cljember= 平均時間 | =cljember= 実行平均 | =cljember= 前面/裏JVM | 実行速度比 |
+| 段階 (各3セッション平均) | =bare= 平均時間 | =bare= 実行平均 | =bare= 前面JVM (3セッション計) | =cljember= 平均時間 | =cljember= 実行平均 | =cljember= 前面/裏JVM (3セッション計) | 実行速度比 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Turn 1: 初回実装 | 58.7 s | 13.3 s | 4 | 45.7 s | 1.1 s | 0 / 3 | 12.1× |
 | Turn 2: レビュー1 | 31.9 s | 8.7 s | 3 | 22.1 s | 0.5 s | 0 / 0 | 17.4× |
@@ -41482,16 +41496,14 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間だけ�
 | Turn 4: レビュー3 | 126.1 s | 45.3 s | 16 | 109.4 s | 29.0 s | 0 / 1 | 1.6× |
 | 4ターン合計平均 (中央値) | 314.0 s (308.1 s) | 82.8 s (88.7 s) | 29 | 256.5 s (243.4 s) | 36.6 s (34.0 s) | 0 / 4 | 2.26× |
 
-軽い修正のTurn 2では、 =bare= が8.7秒のコールド起動を含め31.9秒かかるのに対し =cljember= は22.1秒で終わります。
-温まった常駐nREPLを0.5秒で再利用できるため、テスト実行は17.4倍速くなっています。
+軽い修正のTurn 2では温まった常駐nREPLを0.5秒で再利用できます。
+そのためテスト実行が17.4倍速くなり、全体も31.9秒から22.1秒へ縮みました。
 
-4段階通算の1セッション平均は314.0秒から256.5秒へ57.5秒短くなり、実行時間は82.8秒から36.6秒へ55.8%減ります。
-前面でのコールドJVM起動は29回から0回、総起動も29回から4回へ86.2%減り、コストも1セッションあたり$1.800から$1.738へ下がります。
+4段階通算では1セッション平均が314.0秒から256.5秒へ57.5秒短くなりました。
+前面JVM起動は29回から0回、総起動も29回から4回へ86.2%減ってコストも$1.800から$1.738へ下がっています。
 
-*** sciとclj-kondoの複数ファイル課題での比較
-
-43名前空間の =babashka/sci= と92名前空間の =clj-kondo= から、2〜6ファイルにまたがる実在コミット3件を選びました。
-タイムアウト480秒で =--focus= を許可した条件で、各3試行の計18試行を計測しています。
+さらに大規模リポジトリでの効果を見るため、2〜6ファイルにまたがる実在コミット3件を各3試行 (計18試行) で計測しました。
+対象は43名前空間の =babashka/sci= と92名前空間の =clj-kondo= で、上限480秒かつ =--focus= 許可の条件です。
 
 - =sci-1146= は =babashka/sci= の5ファイルで =reify= 、 =deftype= 、 =defrecord= 内の =recur= を修正する課題です。
 - =kondo-3080= は =clj-kondo= の型推論で40段の菱形依存と循環参照が指数時間になる不具合の修正です。
@@ -41499,50 +41511,68 @@ JITが温まった3回目以降は全テストの51.6倍、1名前空間だけ�
 
 [[./resources/public/img/002908-bench-deep3.svg]]
 
-| 課題 | アーム | 完了 (TO) | 中央値 | 1試行平均 | 実行平均 | LLM平均 | 平均ターン | 平均ツール | 前面JVM (3試行) | 平均コスト |
+| 課題 | アーム | テスト通過 (完走/TO) | 中央値 | 1試行平均 | 実行平均 | LLM応答と待機平均 | 平均ターン | 平均ツール | 前面JVM (3試行計) | 平均コスト |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| =sci-1146= | =bare= (focus許可) | 3/3 (1 TO) | 184.8 s | 281.9 s | 44.1 s | 237.8 s | 12.7 | 19.7 | 19 | $0.555 |
-| | =cljember= | 3/3 (0 TO) | 165.0 s | 158.1 s | 46.4 s | 111.7 s | 17.3 | 22.0 | 5 | $0.591 |
-| =kondo-3080= | =bare= (focus許可) | 3/3 (0 TO) | 182.1 s | 187.2 s | 63.8 s | 123.5 s | 8.3 | 9.3 | 12 | $0.462 |
-| | =cljember= | 3/3 (0 TO) | 125.5 s | 123.7 s | 15.0 s | 108.7 s | 8.3 | 10.3 | 1 | $0.429 |
-| =kondo-3070= | =bare= (focus許可) | 3/3 (2 TO) | 480.0 s | 461.7 s | 174.2 s | 287.6 s | 22.3 | 32.0 | 50 | $1.194 |
-| | =cljember= | 3/3 (0 TO) | 370.2 s | 367.8 s | 114.2 s | 253.6 s | 20.0 | 27.7 | 0 | $1.025 |
-| 全9試行合計 | =bare= (focus許可) | 9/9 (3 TO) | 236.1 s | 310.3 s | 94.0 s | 216.3 s | 14.4 | 20.3 | 81 | $0.737 |
-| | =cljember= | 9/9 (0 TO) | 165.0 s | 216.5 s | 58.5 s | 158.0 s | 15.2 | 20.0 | 6 | $0.681 |
+| =sci-1146= | =bare= (focus許可) | 3/3 (2/1) | 184.8 s | 281.9 s† | 44.1 s | 237.8 s† | 12.7 | 19.7 | 19 | $0.555 |
+| | =cljember= | 3/3 (3/0) | 113.7 s | 111.4 s | 9.5 s | 101.9 s | 11.0 | 14.7 | 0 | $0.472 |
+| =kondo-3080= | =bare= (focus許可) | 3/3 (3/0) | 182.1 s | 187.2 s | 63.8 s | 123.5 s | 8.3 | 9.3 | 12 | $0.462 |
+| | =cljember= | 3/3 (3/0) | 117.0 s | 116.2 s | 11.3 s | 104.9 s | 8.3 | 12.0 | 0 | $0.416 |
+| =kondo-3070= | =bare= (focus許可) | 3/3 (1/2) | 480.0 s | 461.7 s | 174.2 s | 287.6 s | 22.3 | 32.0 | 50 | $1.194 |
+| | =cljember= | 3/3 (3/0) | 335.6 s | 337.3 s | 73.1 s | 264.2 s | 26.0 | 35.7 | 0 | $1.274 |
+| 3課題全体 (各9試行) | =bare= (focus許可) | 9/9 (6/3) | 236.1 s | 310.3 s† | 94.0 s | 216.3 s† | 14.4 | 20.3 | 81 | $0.737 |
+| | =cljember= | 9/9 (9/0) | 117.0 s | 188.3 s | 31.3 s | 157.0 s | 15.1 | 20.8 | 0 | $0.721 |
 
-=bare= は9試行中3試行で480秒の上限に達しますが、 =cljember= は全9試行をタイムアウトなしで完了します。
-全9試行の平均時間は310.3秒から216.5秒へ30.2%の93.8秒縮み、中央値も236.1秒から165.0秒へ30.1%短くなります。
+† =sci-1146= の =bare= 第2試行は =clojure -i= の無限再帰プローブが480秒上限まで約365秒ハングした時間を含みます。
+完走した2試行の =bare= 平均は総時間182.9秒、LLM応答124.3秒です。
 
-LLMの思考時間は平均216.3秒から158.0秒へ27.0%減り、実行時間も94.0秒から58.5秒へ37.8%縮みます。
-前面でのコールドJVM起動は81回から6回へ92.6%減り、9試行のコスト合計も$6.633から$6.133へ7.5%下がります。
+=bare= でタイムアウトした3試行も打ち切り時点の編集内容で隠しテスト自体は通過しています。
+ただ検証ループから抜け出せず480秒上限に達しました。
 
-6ファイルを編集する =kondo-3070= では、 =bare= が3試行中2試行でタイムアウトし前面JVMを50回起動します。
-=cljember= は前面JVM 0回のまま全3試行を314.2〜419.0秒で終えます。
+=cljember= はタイムアウト0件かつ前面JVM起動0回のまま全9試行を完走しました。
+中央値は236.1秒から117.0秒へ2.02倍、実行時間は平均94.0秒から31.3秒へ3.00倍速くなりました。
 
-平均ターン数は22.3回から20.0回、ツール呼び出しは32.0回から27.7回へ減ります。
-コストも$1.194から$1.025へ14.2%下がります。
+9試行の中で =code slice= が45回使われ、素の =sed= や =cat= によるファイル読み込みは83回から8回へ90.4%減っています。
+6ファイルを編集する =kondo-3070= でも =bare= が前面JVMを50回起動して2試行タイムアウトしたのに対し、 =cljember= は全3試行を317.5〜358.7秒で終えました。
 
-92名前空間の =kondo-3080= でも、 =bare= の143.4〜236.1秒に対して =cljember= は全3試行とも114.4〜131.0秒です。
-実行時間は63.8秒から15.0秒へ4.25倍速くなります。
+*** トレース監査で見えた到達点と不変なLLM思考量
+
+大規模複数ファイル課題の9試行 ( =cljember= v0.6.0、合計1,687秒) について生のエージェントストリームを監査しました。
+監査結果から残った所要時間の内訳がはっきり見えます。
+
+- モデルの思考時間 (thinking): 848秒 (約50%、出力トークンの52%)
+- パッチとテキストの生成時間: 約460秒 (約27%)
+- ツールとテストの実行時間: 約317秒 (約19%)
+
+両アームの暗号化thinking署名サイズを比べると、範囲が大きく重なります。
+=sci-1146= は =bare= の33.0〜36.5 KBに対して =cljember= が24.2〜36.5 KBです。
+
+同様に =kondo-3080= は37.3〜38.3 KBに対して25.7〜37.4 KB、 =kondo-3070= は72.7〜98.4 KBに対して73.0〜89.2 KBでした。
+
+表の上で =bare= のLLM応答と待機平均が216.3秒と大きく見える主因は =sci-1146= 第2試行のハング算入です。
+既定の =effort: high= 設定では外部ツールやコンテキスト圧縮によってモデル自身の思考量を大幅に削ることはできませんでした。
+
+言い換えると、cljemberはモデルの推論量を減らすのではありません。
+探索I/Oの往復、毎回のコールドJVM起動、検証ループでのハングを取り除き、所要時間をモデル本来の思考とコード生成の速度まで押し下げます。
 
 全19タスクおよび反復ベンチマークの詳細データは [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にまとめています。
 
 ** 適用範囲と今後の課題
 
-単体テストのコールドスタートが2秒前後で終わる小規模リポジトリでは、単発タスクでの短縮幅は小さくなります。
+単体テストのコールドスタートが2秒前後で終わる小規模リポジトリでは、単発タスクでの短縮幅が小さくなります。
 たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒です。
 
 現在は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
+Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りもまだ実装していません。
 
-Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りも未実装です。
-=babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示的に除外します。
+そのため =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示的に除外します。
 
-=defprotocol= やグローバルなinstrumentationを持つ =malli.core= のようなルート名前空間では注意が必要です。
-書き換え後に30テスト名前空間を同一JVMで再実行すると、状態の干渉で一部テストが落ちることがあります。
+また =defprotocol= やグローバルなinstrumentationを持つ =malli.core= のようなルート名前空間を書き換えると、古い拡張状態が同一JVM内に残ります。
+並列実行時のスレッド競合は直列再実行で吸収できますが、ルート名前空間変更時は直列でも30テスト名前空間の連続実行で一部テストが落ちることがあります。
+
+標準タスクの =malli-1328= ではこのフォールバックによる再起動が起き、総JVM起動数が12回から15回へ増えました。
 
 =project.clj= や =tests.edn= の対応とルート名前空間を安全に読み直す方式は [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] にまとめています。
-
-手元の =deps.edn= リポジトリで =cljember test run-changed --output table= を試してみてください。
+手元の =deps.edn= リポジトリでまずは =cljember test run-changed --output table= を試してみてください。
 
 * DockerなしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを作った
 :properties:
@@ -43162,6 +43192,326 @@ migraft rejects unsupported DDL such as triggers, functions, views, RLS policies
 Next, I plan to expand coverage to views, sequences, and functions, and add SQLite and MySQL adapters on top of the verified intermediate representation.
 
 Try it on two of your own DDL files.
+
+* 自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト
+:properties:
+:export_file_name: generated/contents/blog/2026/28f423
+:export_date: 2026-12-10 22:33
+:export_updated: 2026-12-10 22:33
+:export_tags: emacs emacs-lisp melpa package-management tutorial ts-elispore
+:end:
+
+自作のEmacsパッケージをMELPAへ登録するとき、ファイル先頭の書式やライセンス表示、シンボル接頭辞、関数のクォート記法まで規約が複数の文書に分かれて書かれているため、初回レビューで差し戻されがちです。
+自作のパッケージ検索サイト [[https://elispore.conao3.com/][Elispore]] でMELPA、GNU ELPA、NonGNU ELPA、GitHubの7,481パッケージを検査したところ、すべての必須規約を満たしていたのはMELPA登録済みで33.1%、GitHub未登録パッケージでは15.8%にとどまりました。
+
+この記事では7,481パッケージの実測データから特に違反が多い規約を整理し、Emacs本体の検査に通る最小の =.el= テンプレート、Elisporeの静的検査と [[https://github.com/riscy/melpazoid][melpazoid]] を組み合わせた2段階の確認手順をまとめます。
+各規約の原文引用と出典は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeの検査ルール一覧]] に、検査器の実装は [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]] に置いています。
+
+[[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
+
+** 7,481パッケージの実測で見えたつまずきやすい規約
+
+Elisporeの検査器 =elispore-check= は [[https://github.com/melpa/melpa/blob/8d525bf492f8ae18a3855775eb2e3c65e957ad10/CONTRIBUTING.org][MELPAのCONTRIBUTING.org]] とEmacs Lispリファレンスマニュアルの規約、 =melpazoid= から抽出した22の必須規約と84の助言パターンを自動判定しています。
+2026-11-30時点の検査データではエラーを除いた7,481件の内訳がMELPA 6,357件、GNU ELPA 514件、NonGNU ELPA 294件、GitHub未登録 316件でした。
+
+[[./resources/public/img/28f423-melpa-failure-rates.svg]]
+
+GitHub未登録パッケージとMELPA登録済みパッケージの違反率を比べると、違反の傾向が2つに分かれます。
+1つ目は =license-notice= や =author= 、 =footer= 、 =code-section= 、 =packaging-header= 、 =provide= のようなファイル構造とヘッダに関する規約で、GitHub未登録では20.3%から42.1%が違反しているのに対しMELPA登録済みでは1.7%から10.1%まで下がっています。
+
+2つ目は =sharp-quote= や =lexical-binding= 、 =symbol-prefix= のようなコード本体に関わる規約で、MELPA登録済みパッケージでも23.1%から36.4%が違反したまま残っています。
+必須化より前に登録された古いパッケージが多いため、 =lexical-binding= はMELPA側の違反率が36.4%とGitHub未登録の30.1%を上回っています。
+
+GitHubのみを対象とする必須規約では =version= ヘッダの欠落が33.9%、リポジトリ直下の =LICENSE= または =COPYING= ファイルの欠落が30.7%でした。
+MELPAは配布アーカイブ生成時に =Package-Version= を補い、 =LICENSE= などの文書ファイルを除外するため、この2項目はGitHub公開時点で自分で揃えておく必要があります。
+
+必須規約とは別に、 =melpazoid= 由来の84の助言パターンで全7,481パッケージの上位に入った指摘は次のとおりです。
+
+| 指摘内容 | 該当件数 | 対処の目安 |
+|---|---|---|
+| =ignore-errors= の使用 | 1,374件 | 想定するエラー条件だけ =condition-case= で扱う |
+| =Author:= 欄の形式不備 | 1,281件 | =Name <email>= の形式で書き =lm-authors= から読めるようにする |
+| ロード時のhook追加 | 747件 | ファイルを読み込んだだけで =add-hook= せずマイナーモードやコマンド側で登録する |
+| =;;; Commentary= の80桁超過 | 601件 | 1行80文字以内へ折り返す |
+| =defvar-local= 推奨 | 534件 | =defvar= と =make-variable-buffer-local= の組を =defvar-local= へまとめる |
+| =lambda= への不要なクォート | 462件 | =#'(lambda ...)= や ='(lambda ...)= のクォートを外す |
+
+** MELPA規約を満たす最小のパッケージ構成
+
+新規にEmacsパッケージを作るときは、最初から必須規約をすべて満たした最小の =.el= ファイルから書き始めると手戻りを減らせます。
+次の =my-hello.el= は警告をエラーとして扱うバイトコンパイル、 =checkdoc= 、 =elispore-check= のいずれでも指摘が0件になる最小構成です。
+
+#+begin_src emacs-lisp
+;;; my-hello.el --- Greet the user in the echo area -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Naoya Yamashita
+
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "29.1"))
+;; Keywords: convenience
+;; URL: https://github.com/conao3/my-hello.el
+
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; Display a greeting message in the echo area.
+
+;;; Code:
+
+(defgroup my-hello nil
+  "Greet the user in the echo area."
+  :group 'convenience
+  :prefix "my-hello-")
+
+(defcustom my-hello-name "Emacs"
+  "Name used by `my-hello-greet'."
+  :type 'string)
+
+;;;###autoload
+(defun my-hello-greet ()
+  "Display a greeting for `my-hello-name'."
+  (interactive)
+  (message "Hello, %s!" my-hello-name))
+
+(defun my-hello-greet-all (names)
+  "Return greeting strings for each entry in NAMES."
+  (mapcar #'upcase names))
+
+(provide 'my-hello)
+
+;;; my-hello.el ends here
+#+end_src
+
+MELPAへPRを出す前に確認すべき項目は5つに整理できます。
+
+- 先頭行と区切り: 1行目に =---= の要約と ~-*- lexical-binding: t; -*-~ を置き、 =;;; Commentary:= 、 =;;; Code:= 、 =(provide 'my-hello)= 、 =;;; my-hello.el ends here= を全ファイルへ揃えます。
+- ヘッダとライセンス: メインファイルに =Author:= 、 =Version:= 、クォートなしの =Package-Requires:= と =URL:= を書き、 =;;; Commentary:= より前に =SPDX-License-Identifier:= を置いてリポジトリ直下へ =LICENSE= ファイルも配置します。
+- ファイル名とシンボル接頭辞: 複数ファイル構成では全ファイル名をパッケージ名とハイフンで始め、トップレベルの関数と変数はすべてパッケージ名かファイル名にハイフンを付けた接頭辞で統一します。
+- コード本体の頻出違反: 既存関数を引数へ渡すときは =#'upcase= のようにシャープクォートを付け、廃止された =cl= ではなく =cl-lib= を使い、 =defface= で =:inherit= と他の属性を同じspecへ混ぜないようにします。
+- リポジトリと配布物: =.elc= や =foo.el~= のようなバックアップファイル、 =.DS_Store= をリポジトリへ入れず、MELPAレシピで =README= や =LICENSE= を配布対象から外します。
+
+** Elisporeとmelpazoidを組み合わせた2段階の確認手順
+
+MELPAへ提出する前の自動検査は、Emacsを起動せずに規約を網羅する静的検査と、Emacs本体でコンパイルとドキュメント規約を調べる実行検査の2段階に分けると効率的です。
+
+| 段階 | 使うツール | 確認できる内容 | 確認できない内容 |
+|---|---|---|---|
+| 1段目 | =elispore-check= / Elispore | 22の必須規約と84の =melpazoid= 助言、既存パッケージ名の重複確認 | バイトコンパイル警告、 =checkdoc= 、 =package-lint= 、読み込み実行、URL疎通 |
+| 2段目 | Emacs本体 / =package-lint= / =melpazoid= | バイトコンパイル警告、 =checkdoc= 、 =check-declare= 、 =package-lint= 、ファイル読み込み、URL疎通 | リポジトリ横断の一括比較やカタログ掲載確認 |
+
+1段目の確認はブラウザとCLIのどちらでも行えます。
+公開リポジトリへGitHubトピックの =emacs-package= を付けておくと日次更新で [[https://elispore.conao3.com/][Elispore]] のカタログへ掲載され、検索欄でパッケージ名の重複を確かめながら検査結果を一覧できます。
+
+push直後に手元からすぐ結果を見たいときは、 =owner/repo= を書いたテキストファイルを渡して =elispore-check= を実行します。
+
+#+begin_src sh
+echo conao3/eglot-lsp-settings.el > /tmp/repos.txt
+nix run github:conao3/ts-elispore#checker -- \
+  --source github --github-list /tmp/repos.txt \
+  --output /tmp/checks.json --force
+#+end_src
+
+この検査器はEmacsを起動せず、コードも評価しないままファイルを解析します。
+44のMELPAパッケージと301ファイルで検証したところ、 =melpazoid= の正規表現検査と全464件の指摘が一致しました。
+
+2段目では =elispore-check= が扱わないEmacs本体の検査をバッチ実行で通します。
+手元で最小テンプレートの =my-hello.el= へ次のコマンドを実行し、バイトコンパイル警告と =checkdoc= 指摘がともに0件であることを確かめました。
+
+#+begin_src sh
+emacs --batch -Q \
+  --eval '(setq byte-compile-error-on-warn t)' \
+  -f batch-byte-compile my-hello.el
+
+emacs --batch -Q \
+  --eval '(require (quote checkdoc))' \
+  --eval '(with-current-buffer (find-file-noselect "my-hello.el")
+            (checkdoc-current-buffer t)
+            (when (get-buffer "*Warnings*")
+              (with-current-buffer "*Warnings*"
+                (princ (buffer-string))
+                (when (> (buffer-size) 0) (kill-emacs 1)))))'
+#+end_src
+
+最後に [[https://github.com/purcell/package-lint][package-lint]] と本家の [[https://github.com/riscy/melpazoid][melpazoid]] で読み込みとレシピ全体の検査を通せば、MELPAへのPR提出前に大半の指摘を解消できます。
+
+** 検査を通すときに気を付ける4つの点
+
+自分のEmacsパッケージ20件をまとめてElisporeの検査へ通した経験から、検査結果を読むときに意識しておきたい点を4つ挙げます。
+
+- 必須規約と助言は分けて判断し、22の必須規約は原則すべて解消しますが、84の =melpazoid= 助言は確認のきっかけとして扱います。正規表現をすり抜けるだけの書き換えはコードを読みにくくするだけなので行わず、文脈上問題なければ理由を把握して残します。
+- 事実に合わない助言が出る場合があり、たとえばGNU ELPAのFSF著作権表示では手続き済みの =leaf= にも =Have you done the paperwork= の助言が出ます。パッケージの事情と合わない助言は無理に消さずに残して問題ありません。
+- シンボル接頭辞は公開後に変更しにくく、 =symbol-prefix= 違反を直すために関数名や =defcustom= 名を改めると既存利用者の設定が動かなくなります。初回公開前に名前空間を揃えておくと移行の手間を避けられます。
+- MELPAレシピの =:files= 指定にも注意が必要で、ElisporeのGitHub検査はMELPA既定のファイル集合である直下と =lisp/= の =*.el= を対象にします。独自の =:files= を指定するパッケージでは、レシピが実際に含めるファイル構成と照らし合わせて確認します。
+
+** おわりに
+
+MELPAへの登録準備は規約を暗記するより、必須項目を揃えた最小テンプレートから書き始めて1段目の =elispore-check= と2段目のEmacs本体検査を回すほうが確実です。
+特にGitHub公開時点で違反が多いライセンス表示、接頭辞、シャープクォート、1行目の書式を先に解消しておけば、レビューでは設計や使い勝手の議論へ集中できます。
+
+各規約の原文出典と既存パッケージの検査結果は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://elispore.conao3.com/][パッケージ検索画面]] で確認できます。
+
+* Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package
+:properties:
+:export_file_name: generated/contents/blog/2026/972250
+:export_date: 2026-12-10 22:33
+:export_updated: 2026-12-10 22:33
+:export_lang: en
+:export_original: /blog/2026/28f423
+:export_tags: emacs emacs-lisp melpa package-management tutorial ts-elispore
+:end:
+
+Submitting a new Emacs package to MELPA triggers review round-trips because the required rules span separate documents covering file headers, license lines, symbol prefixes, and function quoting.
+I checked 7,481 packages across MELPA, GNU ELPA, NonGNU ELPA, and GitHub through my package directory [[https://elispore.conao3.com/][Elispore]], and 33.1% of MELPA packages and 15.8% of GitHub-only packages pass their applicable required rules.
+
+This guide covers the top failure points from those 7,481 packages, a minimal =.el= template that passes Emacs batch checks, and a two-step verification workflow combining Elispore with [[https://github.com/riscy/melpazoid][melpazoid]].
+The quoted sources for each rule live on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]], and the checker source code lives in [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]].
+
+[[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
+
+** Where 7,481 real packages fail MELPA rules
+
+Elispore runs =elispore-check=, which evaluates 22 required rules and 84 advice patterns drawn from [[https://github.com/melpa/melpa/blob/8d525bf492f8ae18a3855775eb2e3c65e957ad10/CONTRIBUTING.org][MELPA's CONTRIBUTING.org]], the Emacs Lisp Reference Manual, and =melpazoid=.
+The 2026-11-30 snapshot covers 7,481 packages without fetch errors: 6,357 on MELPA, 514 on GNU ELPA, 294 on NonGNU ELPA, and 316 hosted on GitHub outside those archives.
+
+[[./resources/public/img/972250-melpa-failure-rates.svg]]
+
+Comparing GitHub-only repositories with MELPA packages splits the rules into two groups.
+Header and file-structure checks such as =license-notice=, =author=, =footer=, =code-section=, =packaging-header=, and =provide= fail on 20.3% to 42.1% of GitHub-only packages, dropping to 1.7% to 10.1% on MELPA.
+
+Code-body checks such as =sharp-quote=, =lexical-binding=, and =symbol-prefix= remain at 23.1% to 36.4% even on MELPA.
+Older MELPA packages predating the requirement push =lexical-binding= failures to 36.4% on MELPA, above the 30.1% rate on GitHub-only repositories.
+
+Two required rules run on GitHub repositories alone: missing =version= headers reach 33.9%, and missing top-level =LICENSE= or =COPYING= files reach 30.7%.
+MELPA injects =Package-Version= and strips =LICENSE= files while building tarballs, so authors must add both to the repository before opening a pull request.
+
+Among the 84 =melpazoid= advice patterns across all 7,481 packages, six findings lead the count.
+
+| Finding | Packages | Suggested fix |
+|---|---|---|
+| =ignore-errors= in package code | 1,374 | Handle expected errors with =condition-case= |
+| =Author:= header format | 1,281 | Write =Name <email>= so =lm-authors= parses it |
+| Adding hooks on package load | 747 | Register hooks inside a minor mode or command |
+| =;;; Commentary= wider than 80 columns | 601 | Wrap commentary lines within 80 characters |
+| Buffer-local variable pattern | 534 | Combine =defvar= and =make-variable-buffer-local= into =defvar-local= |
+| Quoted =lambda= forms | 462 | Remove =#'= or ='= before =(lambda ...)= |
+
+** Minimal package skeleton that passes MELPA rules
+
+Starting a new Emacs package from a minimal =.el= file that already satisfies the required rules prevents review churn.
+The =my-hello.el= example below produces zero findings under strict byte-compilation, =checkdoc=, and =elispore-check=.
+
+#+begin_src emacs-lisp
+;;; my-hello.el --- Greet the user in the echo area -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Naoya Yamashita
+
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "29.1"))
+;; Keywords: convenience
+;; URL: https://github.com/conao3/my-hello.el
+
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; Display a greeting message in the echo area.
+
+;;; Code:
+
+(defgroup my-hello nil
+  "Greet the user in the echo area."
+  :group 'convenience
+  :prefix "my-hello-")
+
+(defcustom my-hello-name "Emacs"
+  "Name used by `my-hello-greet'."
+  :type 'string)
+
+;;;###autoload
+(defun my-hello-greet ()
+  "Display a greeting for `my-hello-name'."
+  (interactive)
+  (message "Hello, %s!" my-hello-name))
+
+(defun my-hello-greet-all (names)
+  "Return greeting strings for each entry in NAMES."
+  (mapcar #'upcase names))
+
+(provide 'my-hello)
+
+;;; my-hello.el ends here
+#+end_src
+
+Check five areas before opening your MELPA pull request.
+
+- Header and sections: put =---= and ~-*- lexical-binding: t; -*-~ on line 1, then include =;;; Commentary:=, =;;; Code:=, =(provide 'my-hello)=, and =;;; my-hello.el ends here= in each Lisp file.
+- Metadata and license: add =Author:=, =Version:=, unquoted =Package-Requires:=, and unquoted =URL:= to the main file, place =SPDX-License-Identifier:= before =;;; Commentary:=, and commit a top-level =LICENSE= file.
+- File and symbol prefixes: start additional filenames with the package name plus a hyphen, and give each top-level function and variable the package or file name prefix.
+- Common code issues: sharp-quote function arguments such as =#'upcase=, require =cl-lib= in place of deprecated =cl=, and avoid combining =:inherit= with extra attributes inside one =defface= spec.
+- Clean repository and recipe: keep =.elc= files, backup files such as =foo.el~=, and =.DS_Store= out of Git, and omit =README= and =LICENSE= from your MELPA recipe files.
+
+** Two-step check with Elispore and melpazoid
+
+Splitting pre-submission checks into static scanning without Emacs and runtime checks inside Emacs keeps feedback fast and thorough.
+
+| Step | Tools | Checks covered | Outside scope |
+|---|---|---|---|
+| Step 1 | =elispore-check= / Elispore | 22 required rules, 84 =melpazoid= advice rules, package name collision search | Byte-compile warnings, =checkdoc=, =package-lint=, file loading, URL reachability |
+| Step 2 | Emacs / =package-lint= / =melpazoid= | Byte-compile warnings, =checkdoc=, =check-declare=, =package-lint=, file loading, URL reachability | Cross-repository catalog comparison |
+
+Step 1 works in a browser or from the command line.
+Add the GitHub topic =emacs-package= to a public repository so the daily catalog refresh indexes it on [[https://elispore.conao3.com/][Elispore]], where you can search for existing package names and inspect rule results in one view.
+
+Run =elispore-check= against a text file listing =owner/repo= lines to verify changes right after pushing.
+
+#+begin_src sh
+echo conao3/eglot-lsp-settings.el > /tmp/repos.txt
+nix run github:conao3/ts-elispore#checker -- \
+  --source github --github-list /tmp/repos.txt \
+  --output /tmp/checks.json --force
+#+end_src
+
+This scanner parses files without starting Emacs or evaluating Lisp code.
+Testing across 44 MELPA packages and 301 files confirmed agreement on all 464 regex findings produced by =melpazoid=.
+
+Step 2 runs the Emacs-side checks that =elispore-check= leaves out.
+Running the two batch commands below on =my-hello.el= confirmed zero byte-compilation warnings and zero =checkdoc= issues.
+
+#+begin_src sh
+emacs --batch -Q \
+  --eval '(setq byte-compile-error-on-warn t)' \
+  -f batch-byte-compile my-hello.el
+
+emacs --batch -Q \
+  --eval '(require (quote checkdoc))' \
+  --eval '(with-current-buffer (find-file-noselect "my-hello.el")
+            (checkdoc-current-buffer t)
+            (when (get-buffer "*Warnings*")
+              (with-current-buffer "*Warnings*"
+                (princ (buffer-string))
+                (when (> (buffer-size) 0) (kill-emacs 1)))))'
+#+end_src
+
+Finish Step 2 by running [[https://github.com/purcell/package-lint][package-lint]] and upstream [[https://github.com/riscy/melpazoid][melpazoid]] to verify package loading and recipe metadata before opening your MELPA pull request.
+
+** Four lessons from checking 20 packages
+
+Running 20 of my own Emacs packages through Elispore surfaced four practical habits for reading check output.
+
+- Separate required rules from advice. Fix the 22 required rules, and treat the 84 =melpazoid= advice checks as prompts to review the code. Skip regex workarounds that obscure intent; leave intentional code intact once you verify it.
+- Keep false-positive advice intact. GNU ELPA packages with FSF copyright headers trigger =Have you done the paperwork= even on assigned packages such as =leaf=. Leave findings that conflict with repository facts untouched.
+- Pick your symbol prefix before the first release. Fixing =symbol-prefix= after users adopt a package renames public functions and =defcustom= variables, breaking user configs. Align the namespace before publishing.
+- Account for custom =:files= entries in MELPA recipes. Elispore scans GitHub repositories using MELPA's default file set of top-level and =lisp/= =*.el= files. Compare against your actual recipe if you ship a custom =:files= list.
+
+** Closing
+
+Starting from a compliant minimal template, scanning with =elispore-check=, and running Emacs batch checks removes the routine formatting blockers from MELPA review.
+Clearing license headers, prefixes, sharp-quotes, and line-1 headers upfront lets reviewers focus on design and usability.
+
+Browse the full rule citations on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://elispore.conao3.com/][Elispore directory]].
 
 * COMMENT Local variables
 # Local Variables:
