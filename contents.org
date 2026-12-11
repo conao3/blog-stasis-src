@@ -43415,7 +43415,6 @@ Browse the full rule citations on the [[https://elispore.conao3.com/about/#packa
 :export_date: 2026-12-10 23:20
 :export_updated: 2026-12-10 23:20
 :export_tags: lean formal-verification rust v8 javascript temporal
-:export_draft: t
 :end:
 
 V8のTemporal実装と組み込みRustライブラリ =temporal_rs= を対象に数値変換や丸め処理をLean 4で形式化したところ、最新HEADに残る4件の仕様違反を反例付きで見つけました。
@@ -43684,6 +43683,285 @@ C++の =double= から =int64_t= への暗黙変換、Rustの0方向切り捨て
 
 既存の単体テストやTest262は各層の内側を手厚く守っていますが、1970年以前や =2^63= 付近のような極端な入力を境界越しに通すと抜けが残ります。
 仕様の式と固定幅の実装をLean 4へ並べて検証すると、目視で見落としやすい境界バグを反例付きで見つけ出せました。
+
+* Formalizing V8 Temporal in Lean 4 Found 4 Spec Violations
+:properties:
+:export_file_name: generated/contents/blog/2026/09b9a4
+:export_date: 2026-12-10 23:20
+:export_updated: 2026-12-10 23:20
+:export_lang: en
+:export_original: /blog/2026/82365f
+:export_tags: lean formal-verification rust v8 javascript temporal
+:end:
+
+Formalizing numeric conversions and rounding in V8's Temporal implementation and its embedded Rust crate =temporal_rs= with Lean 4 turned up 4 spec violations at HEAD, each with a concrete counterexample.
+Three of those 4 bugs sit at the boundary between V8's C++ bindings, the Rust FFI layer, and ICU, while universal theorems confirmed that the core calendar math and rounding logic match the spec.
+
+This audit grew out of a post by V8 contributor riya_amemiya on a [[https://github.com/tc39/test262/pull/5216][Test262 PR]].
+That bug truncated a Duration string field of =2^64 - 1= into a signed 64-bit integer and wrapped it to =-1=, which =temporal_rs= fixed in [[https://github.com/boa-dev/temporal/pull/782][PR #782]].
+
+[[tweet:riya_amemiya/2131202509519921188::Asia/Tokyo::Amemiya Riya][V8のTemporalにバグを見つけたのですが、その修正の過程で思いがけずTest262へ初めてのPRを出すことになり、無事マージされました🎉
+https://github.com/tc39/test262/pull/5216]]
+
+Writing a spec formula next to its fixed-width implementation in Lean 4 lets the prover hunt for counterexamples in integer casts and signed division.
+Starting from the HEAD commit that includes PR #782, I split V8's Temporal stack into 3 areas and checked them in Lean 4.
+
+[[./resources/public/img/09b9a4-overview.svg]]
+
+** V8 Temporal Architecture and Lean 4 Audit Setup
+
+V8 implements Temporal in 2 layers.
+
+The C++ bindings handle JavaScript objects and option coercion, then hand calendar and duration math to the Rust crates =temporal_rs= and =temporal_capi=.
+Diplomat generates the FFI glue between C++ and Rust.
+
+At the time of writing, the audited commits are V8 =4eb53e0d= and =temporal_rs= =612adbea=.
+I reproduced the bugs in Chrome 158, where Temporal ships on by default, and checked differences from HEAD against the source tree and a local build of =temporal_rs=.
+
+In Lean 4.36.0, I modeled C++ and Rust fixed-width arithmetic with =BitVec= and range predicates, then compared them against the [[https://tc39.es/proposal-temporal/][TC39 Temporal specification]] and [[https://tc39.es/ecma402/][ECMA-402]].
+Using =bv_decide=, =omega=, and =decide=, I turned each of the 4 reproducible counterexamples into a minimal JavaScript snippet and ran it in Chrome 158.
+
+The table below lists the 4 violations by location and cause.
+
+| # | Location | Root Cause | Actual vs Expected |
+|---|---|---|---|
+| 1 | V8 =js-duration-format.cc= | Out-of-range =double= to =int64_t= conversion (UB) | =1e13= ms prints =0:00:9223372036.854775808= |
+| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= truncates toward 0 | =1969-12-31T23:59:59.9999= formats as =01/01/1970= |
+| 3 | V8 =js-temporal-objects.cc= | Two's complement pack vs sign-magnitude decode | Pre-1970 clock makes =Temporal.Now= time methods throw =RangeError= |
+| 4 | =temporal_rs= =duration/normalized.rs= | Calendar years and months added to ISO date | =islamic-civil= week rounding throws spurious =RangeError= |
+
+** Undefined Behavior in Intl.DurationFormat Double-to-int64_t Casts
+
+The first bug shows up where =Intl.DurationFormat= formats a Temporal Duration.
+In V8's [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-duration-format.cc#L981-L984][src/objects/js-duration-format.cc:981-984]], the code assigns a =double= sum of milliseconds, microseconds, and nanoseconds straight into an =int64_t= with no range check.
+
+#+begin_src cpp
+int64_t nanoseconds = record.time_duration.nanoseconds +
+                      record.time_duration.microseconds * 1000LL +
+                      record.time_duration.milliseconds * 1000000LL;
+int64_t seconds = record.time_duration.seconds + nanoseconds / 1000000000LL;
+#+end_src
+
+Lines 1000 and 1019 of the same file repeat this conversion.
+Temporal's [[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDuration]] accepts any duration whose total seconds stay below =2^53=, so sub-second fields can reach around =9e24= nanoseconds.
+
+That magnitude exceeds =INT64_MAX= (around =9.22e18=), making the conversion undefined behavior in C++.
+[[https://tc39.es/ecma402/#sec-computefractionaldigits][ECMA-402 ComputeFractionalDigits]] and [[https://tc39.es/ecma402/#sec-formatnumericunits][FormatNumericUnits]] require exact summation with no rounding or saturation.
+
+In Lean 4, I modeled the narrowing cast with range guard =castInt= and proved a universal theorem that any sum of at least =2^63= nanoseconds hits undefined behavior.
+I also wrote a counterexample certificate modeling x86-64 =cvttsd2si= returning =INT64_MIN=, which matches Chrome's printed digits.
+
+#+begin_src lean
+def dfSpecScaledNs (ms us ns : Int) : Int :=
+  ms * 1000000 + us * 1000 + ns
+
+theorem durationFormat_overflow_ub (ms us ns : Int)
+    (hge : 2^63 ≤ dfSpecScaledNs ms us ns) :
+    castInt true 64 (dfSpecScaledNs ms us ns) = none := by
+  simp only [castInt, inRange, ite_true, Nat.reduceSub, Int.reducePow, Int.reduceNeg]
+  simp only [Int.reducePow] at hge
+  rw [if_neg (by omega)]
+#+end_src
+
+Running =Intl.DurationFormat= in Chrome 158 corrupts digits on spec-valid =Temporal.Duration= values and plain objects, and flips the sign on larger microsecond inputs.
+
+#+begin_src javascript
+const df = new Intl.DurationFormat("en", { style: "digital" });
+df.format(Temporal.Duration.from({ milliseconds: 1e13 }));
+// Actual:   "0:00:9223372036.854775808"
+// Expected: "0:00:10000000000"
+
+const df2 = new Intl.DurationFormat("en", {
+  milliseconds: "long",
+  microseconds: "numeric",
+});
+df2.format({ microseconds: 1e17 });
+// Actual:   "-9,223,372,036,854.775808 milliseconds"
+// Expected: "100,000,000,000,000 milliseconds"
+#+end_src
+
+Even below =2^63=, adding through =double= loses low bits, so ~{ milliseconds: 9000000000001, nanoseconds: 1 }~ formats as =0:00:9000000000.001000448= instead of =0:00:9000000000.001000001=.
+
+** Pre-1970 PlainDateTime Locale Formatting Off by 1 Millisecond
+
+The second bug triggers in =PlainDateTime= formatting via =toLocaleString= or =Intl.DateTimeFormat=.
+Inside =temporal_capi=, =epoch_ms_for_utc= at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/plain_date_time.rs#L358-L368][crates/temporal_capi/src/plain_date_time.rs:358-368]] converts nanoseconds to milliseconds with Rust's =/= operator.
+
+#+begin_src rust
+pub fn epoch_ms_for_utc(&self) -> Result<i64, TemporalError> {
+    let ns = self.0.epoch_ns_for_utc();
+    let ns_i128 = ns.as_i128();
+    let ms = ns_i128 / 1_000_000;
+    if let Ok(ms) = i64::try_from(ms) {
+        Ok(ms)
+    } else {
+        Err(TemporalError::assert("Found an out-of-range DateTime"))
+    }
+}
+#+end_src
+
+Signed integer division in Rust truncates toward 0, so any negative epoch timestamp with sub-millisecond digits comes out 1 millisecond late.
+[[https://tc39.es/ecma402/#table-datetimeformat-tolocaltime-record][ECMA-402's ToLocalTime table]] requires =floor=, which maps to =div_euclid= in Rust.
+
+In Lean 4, universal theorem =trunc_off_by_one= establishes the exact +1 millisecond gap between truncating and Euclidean division.
+Two companion universal theorems show =PlainDate= and =PlainTime= stay unaffected because they use noon and 1970-01-01, narrowing the failure to pre-1970 =PlainDateTime= values.
+
+#+begin_src lean
+theorem trunc_off_by_one (ns : Int) (hneg : ns < 0)
+    (hfrac : ns % 1000000 ≠ 0) :
+    implEpochMs ns = specEpochMs ns + 1 := by
+  unfold implEpochMs specEpochMs
+  rw [Int.tdiv_eq_ediv]
+  have hnd : ¬ (1000000 : Int) ∣ ns :=
+    fun hd => hfrac (Int.emod_eq_zero_of_dvd hd)
+  have hs : (1000000 : Int).sign = 1 := by decide
+  simp [hnd, hs]; omega
+#+end_src
+
+Formatting a =PlainDateTime= on New Year's Eve 1969 with trailing microseconds in Chrome 158 pushes the output 1 millisecond forward into 1970-01-01.
+
+#+begin_src javascript
+const opts = {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  fractionalSecondDigits: 3,
+  hourCycle: "h23",
+};
+
+Temporal.PlainDateTime.from("1969-12-31T23:59:59.9999")
+  .toLocaleString("en-US", opts);
+// Actual:   "01/01/1970, 00:00:00.000"
+// Expected: "12/31/1969, 23:59:59.999"
+
+Temporal.Instant.from("1969-12-31T23:59:59.9999Z")
+  .toLocaleString("en-US", opts);
+// Actual:   "12/31/1969, 23:59:59.999"
+#+end_src
+
+=Temporal.Instant= at the same timestamp prints December 31, 1969, confirming the bug sits in the =PlainDateTime= FFI wrapper.
+A year-1500 timestamp such as =1500-06-15T12:00:00.0000005= shifts to =12:00:00.001= in the same way.
+
+** Pre-1970 System Clocks Break Temporal.Now Time Methods
+
+The third bug comes from a 128-bit sign-encoding mismatch between V8 and =temporal_capi=.
+V8's =SystemUTCEpochNanoseconds= at [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-temporal-objects.cc#L2223-L2248][src/objects/js-temporal-objects.cc:2223-2248]] splits an =absl::int128= into upper and lower 64-bit limbs in two's complement and packs them into =temporal_rs::I128Nanoseconds=.
+
+#+begin_src cpp
+absl::int128 ns = absl::int128(static_cast<int64_t>(intPart)) * 1'000'000;
+ns += static_cast<int64_t>(std::round(fracPart * 1'000'000));
+
+return temporal_rs::I128Nanoseconds{.high = absl::Uint128High64(ns),
+                                    .low = absl::Uint128Low64(ns)};
+#+end_src
+
+On the Rust side, [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/instant.rs#L185-L198][crates/temporal_capi/src/instant.rs:185-198]] decodes =I128Nanoseconds= as sign-magnitude, reading the top bit of =high= as the sign and the lower 127 bits as the magnitude.
+V8's =GetI128FromBigInt= encodes sign-magnitude as expected, whereas =SystemUTCEpochNanoseconds= passes raw two's complement bits.
+
+Composing two's complement =tcEncode= with sign-magnitude =decode= in Lean 4 yields universal theorem =tcEncode_neg_decodes_wrong=: every negative =ns= decodes to =-ns - 2^127=.
+Universal theorem =systemUTC_pre1970_rejected= follows from it, showing every valid pre-1970 timestamp between =-8.64e21= and =-1= decodes outside the legal epoch range and makes =Instant::try_new= fail.
+
+#+begin_src lean
+theorem tcEncode_neg_decodes_wrong (ns : Int)
+    (h0 : ns < 0) (h1 : -(2:Int)^127 ≤ ns) :
+    decode (tcEncode ns) = -ns - 2^127 := by
+  unfold decode tcEncode; simp only; split <;> omega
+
+theorem systemUTC_pre1970_rejected (ns : Int)
+    (hv : IsValidEpochNs ns) (hneg : ns < 0) :
+    ¬ IsValidEpochNs (decode (tcEncode ns)) := by
+  unfold IsValidEpochNs nsMinInstant nsMaxInstant at *
+  rw [tcEncode_neg_decodes_wrong ns hneg (by omega)]
+  omega
+#+end_src
+
+[[https://tc39.es/proposal-temporal/#sec-hostsystemutcepochnanoseconds][HostSystemUTCEpochNanoseconds]] and [[https://tc39.es/proposal-temporal/#sec-temporal-systemutcepochnanoseconds][SystemUTCEpochNanoseconds]] clamp system time into the legal epoch range, so pre-1970 clocks are valid and =Temporal.Now= time methods must not throw =RangeError=.
+Launching Chrome 158 on Linux under =libfaketime= set to 1969-12-31 23:00 UTC with the monotonic clock left untouched reproduced the error.
+
+#+begin_src bash
+LD_PRELOAD=/path/to/libfaketimeMT.so.1 \
+  FAKETIME="@1969-12-31 23:00:00" \
+  FAKETIME_DONT_FAKE_MONOTONIC=1 TZ=UTC \
+  google-chrome --headless --no-sandbox --disable-gpu --dump-dom ...
+#+end_src
+
+In that page, =Date.now()= returns =-3599165= and =Temporal.Instant.fromEpochMilliseconds(Date.now())= returns =1969-12-31T23:00:00.835Z=.
+Both =Temporal.Now.instant()= and =Temporal.Now.plainDateISO("UTC")= throw =RangeError: Temporal error: Instant nanoseconds are not within a valid epoch range.=
+
+** Spurious RangeError When Rounding Islamic Calendar Durations to Weeks
+
+The fourth bug lives in =temporal_rs= core calendar rounding.
+In the week branch of =compute_nudge_window= at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal/src/builtins/core/duration/normalized.rs#L589-L601][crates/temporal/src/builtins/core/duration/normalized.rs:589-601]], the code adds calendar-specific =years= and =months= straight onto the ISO year and month.
+
+#+begin_src rust
+let iso_one = IsoDate::try_balance(
+    dt.iso_year() + self.date().years as i32,
+    i32::from(dt.iso_month()) + self.date().months as i32,
+    i64::from(dt.iso_day()),
+)?;
+#+end_src
+
+Step 3.b of [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] requires adding years and months with =CalendarDateAdd= in the target calendar.
+An Islamic year lasts around 354 days, roughly 3% shorter than an ISO year, so a span measured in Islamic years produces a larger year count that overshoots the =+275760-09-13= ISO limit when added to an ISO year.
+
+Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample certificate =week_nudge_window_bug=.
+It shows the implementation lands on epoch day 100041716, past the 100000001 cap, while the spec's =weeksStart= stays in range and yields 1 week.
+
+Both Chrome 158 and =temporal_rs= at HEAD throw =RangeError= on the snippet below, where the spec expects =P5874Y11M1W=.
+
+#+begin_src javascript
+const rel = Temporal.PlainDate.from("+270000-01-01[u-ca=islamic-civil]");
+const tgt = Temporal.PlainDate.from("+275700-01-01[u-ca=islamic-civil]");
+
+rel.until(tgt, { largestUnit: "years" }).toString();
+// Actual:   "P5874Y11M8D"
+
+rel.until(tgt, { largestUnit: "years", smallestUnit: "weeks" });
+// Actual:   RangeError: Temporal error: epoch days exceed maximum range.
+// Expected: "P5874Y11M1W"
+#+end_src
+
+Out of the 16 calendars supported in Chrome 158, 3 trigger this error: =islamic-civil=, =islamic-tbla=, and =islamic-umalqura=.
+=Duration.prototype.round= and =PlainDateTime.prototype.until= hit the same failure.
+
+** A Latent Bug and the Verified Core
+
+The audit also turned up 1 latent bug that does not trigger in current browser builds.
+In the time-zone provider at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/provider/src/zoneinfo64.rs#L130-L141][crates/provider/src/zoneinfo64.rs:130-141]], the code tries to floor negative nanoseconds to seconds with ~if seconds < 0 && epoch_nanoseconds % NS_IN_S != 0~, yet for nanoseconds in =-999_999_999= through =-1= the truncated quotient =seconds= equals =0= and skips the adjustment.
+
+Universal theorem =zi64Seconds_not_floor= in Lean 4 proves that for every value above =-10^9= and below =0=, the code returns =0= instead of =-1=.
+None of the 359 ICU time-zone tables bundled in Chrome 158 have a transition at epoch second 0, so JavaScript does not observe it today, though switching to =div_euclid= like =get_time_zone_transition= below it closes the gap.
+
+Across 3 Lean 4 files, I proved 142 theorems and lemmas with no =sorry=, =admit=, or =native_decide=.
+For the core routines where no bugs turned up, universal theorems establish safety across all spec-valid inputs.
+
+| Component | Universal Property Proved |
+|---|---|
+| =GetI128FromBigInt= and =I128Nanoseconds= | Sign-magnitude roundtrip and injectivity justify 64-bit limb comparison in =Instant.equals= |
+| =PlainDate= and =PlainTime= constructors | Precondition guards keep narrowing =static_cast= conversions lossless |
+| =ReduceIsoYearForMonthDay= | Modulo-400 reduction preserves leap years for all integers |
+| =IncrementRounder<i128>= | Matches spec rounding across all 9 modes and signs with no saturation |
+| =is_valid_duration= and post-#782 parser | No =i128= sum overflow and no =i64= wraparound |
+| =Neri-Schneider= forward and inverse math | Matches ECMA-262 =DayFromYear= for all integers and roundtrips all 146097 days of a 400-year cycle |
+| =IsoTime::balance= and =UtcOffset= rounding | Fixed-width casts stay lossless and 24-hour boundary rounding stays within spec limits |
+
+These proofs carry explicit boundaries.
+I modeled finite, integral =double= values as mathematical integers and trusted V8's =base::IsValueInRangeForNumericType= outside Lean.
+Bit-vector proofs with =bv_decide= rely on its standard LRAT reflection axiom, and the floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
+
+** Where the Bugs Clustered
+
+Modeling V8's Temporal stack across layers in Lean 4 showed a clear split: the calendar and rounding math held up, whereas 3 of the 4 live bugs sat in numeric conversions between C++, Rust FFI, and ICU.
+Implicit =double= to =int64_t= truncation in C++, Rust truncating division vs spec =floor=, and two's complement vs sign-magnitude packing all pass single-language type checks without a warning.
+
+[[./resources/public/img/09b9a4-v8-temporal-bugs.svg]]
+
+Unit tests and Test262 guard the interior of each layer well, yet extreme values such as pre-1970 timestamps or durations above =2^63= nanoseconds still slip across FFI boundaries.
+Putting the spec equations next to fixed-width models in Lean 4 makes those boundary mismatches surface with concrete counterexamples.
 
 * COMMENT Local variables
 # Local Variables:
