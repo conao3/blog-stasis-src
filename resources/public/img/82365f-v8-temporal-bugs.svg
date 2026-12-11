@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .col-title { font-size: 14px; font-weight: 700; fill: #1e293b; }
+      .col-sub { font-size: 11.5px; font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; fill: #475569; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #334155; }
+      .mono-bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 11.5px; font-weight: 600; fill: #991b1b; }
+      .desc { font-size: 12px; fill: #334155; }
+      .badge { font-size: 11px; font-weight: 600; }
+      .safe-title { font-size: 12px; font-weight: 700; fill: #166534; }
+      .safe-item { font-size: 11.5px; fill: #166534; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="530" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header and Legend -->
+  <text x="24" y="40" class="title">V8のTemporal構成とLean 4形式化で見つかった仕様違反の位置</text>
+
+  <rect x="614" y="22" width="144" height="24" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="686" y="38" text-anchor="middle" class="badge" fill="#991b1b">仕様違反 再現済 4件</text>
+
+  <rect x="768" y="22" width="114" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+  <text x="825" y="38" text-anchor="middle" class="badge" fill="#92400e">潜在バグ 1件</text>
+
+  <rect x="892" y="22" width="164" height="24" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="974" y="38" text-anchor="middle" class="badge" fill="#166534">全称定理で安全確認</text>
+
+  <!-- Column 1: V8 C++ -->
+  <rect x="20" y="62" width="328" height="448" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="62" width="328" height="52" rx="12" fill="#eef2ff"/>
+  <rect x="20" y="102" width="328" height="12" fill="#eef2ff"/>
+  <line x1="20" y1="114" x2="348" y2="114" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="34" y="84" class="col-title">V8 C++ バインディングとIntl</text>
+  <text x="34" y="103" class="col-sub">v8/src/objects/js-*.cc</text>
+
+  <!-- Bug 1 -->
+  <rect x="32" y="128" width="304" height="124" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <rect x="42" y="138" width="76" height="20" rx="5" fill="#fee2e2"/>
+  <text x="80" y="152" text-anchor="middle" class="badge" fill="#991b1b">バグ 1 (UB)</text>
+  <text x="126" y="153" class="card-title">Intl.DurationFormat</text>
+  <text x="42" y="176" class="mono">js-duration-format.cc:981</text>
+  <text x="42" y="196" class="desc">doubleからint64_tへの変換が範囲外でUB</text>
+  <text x="42" y="216" class="mono">{milliseconds: 1e13}</text>
+  <text x="42" y="234" class="mono-bad">→ 0:00:9223372036.854775808</text>
+
+  <!-- Bug 3 -->
+  <rect x="32" y="264" width="304" height="124" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <rect x="42" y="274" width="60" height="20" rx="5" fill="#fee2e2"/>
+  <text x="72" y="288" text-anchor="middle" class="badge" fill="#991b1b">バグ 3</text>
+  <text x="110" y="289" class="card-title">時刻を返す Temporal.Now</text>
+  <text x="42" y="312" class="mono">js-temporal-objects.cc:2223</text>
+  <text x="42" y="332" class="desc">2の補数で詰めた負値を符号絶対値で解釈</text>
+  <text x="42" y="352" class="mono">時刻 1969-12-31 23:00 UTC</text>
+  <text x="42" y="370" class="mono-bad">→ RangeError (常に失敗)</text>
+
+  <!-- Safe 1 -->
+  <rect x="32" y="400" width="304" height="96" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="44" y="422" class="safe-title">安全を全称証明した主な処理</text>
+  <text x="44" y="444" class="safe-item">GetI128FromBigIntの往復と単射性</text>
+  <text x="44" y="464" class="safe-item">各コンストラクタのnarrowing castガード</text>
+  <text x="44" y="484" class="safe-item">ReduceIsoYearForMonthDayの閏年保存</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="348" y1="220" x2="374" y2="220" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="374" y1="326" x2="348" y2="326" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: temporal_capi -->
+  <rect x="376" y="62" width="328" height="448" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="376" y="62" width="328" height="52" rx="12" fill="#f1f5f9"/>
+  <rect x="376" y="102" width="328" height="12" fill="#f1f5f9"/>
+  <line x1="376" y1="114" x2="704" y2="114" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="390" y="84" class="col-title">temporal_capi (Diplomat FFI境界)</text>
+  <text x="390" y="103" class="col-sub">crates/temporal_capi/src/*.rs</text>
+
+  <!-- Bug 2 -->
+  <rect x="388" y="128" width="304" height="148" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <rect x="398" y="138" width="60" height="20" rx="5" fill="#fee2e2"/>
+  <text x="428" y="152" text-anchor="middle" class="badge" fill="#991b1b">バグ 2</text>
+  <text x="466" y="153" class="card-title">PlainDateTimeロケール整形</text>
+  <text x="398" y="176" class="mono">plain_date_time.rs:362</text>
+  <text x="398" y="196" class="desc">ns_i128 / 1_000_000が0方向へ切り捨て</text>
+  <text x="398" y="214" class="desc">1970年以前は仕様のfloorより1ms進む</text>
+  <text x="398" y="236" class="mono">1969-12-31T23:59:59.9999</text>
+  <text x="398" y="256" class="mono-bad">→ 01/01/1970, 00:00:00.000</text>
+
+  <!-- Boundary Note Box -->
+  <rect x="388" y="288" width="304" height="100" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="400" y="312" class="card-title">境界に集中した仕様違反</text>
+  <text x="400" y="334" class="desc">再現した4件のうち3件はC++側とFFI側、</text>
+  <text x="400" y="352" class="desc">ICUへ渡す数値変換の境界に存在しました</text>
+  <text x="400" y="372" class="mono">I128Nanoseconds / double / epoch_ms</text>
+
+  <!-- Safe 2 -->
+  <rect x="388" y="400" width="304" height="96" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="400" y="422" class="safe-title">安全を全称証明した主な処理</text>
+  <text x="400" y="444" class="safe-item">I128Nanoseconds符号絶対値エンコード</text>
+  <text x="400" y="464" class="safe-item">PlainDateとPlainTimeのepoch_ms変換</text>
+  <text x="400" y="484" class="safe-item">Durationミリ秒以上のi64境界検査</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="704" y1="220" x2="730" y2="220" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="730" y1="326" x2="704" y2="326" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: temporal_rs core & provider -->
+  <rect x="732" y="62" width="328" height="448" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="732" y="62" width="328" height="52" rx="12" fill="#fff7ed"/>
+  <rect x="732" y="102" width="328" height="12" fill="#fff7ed"/>
+  <line x1="732" y1="114" x2="1060" y2="114" stroke="#fed7aa" stroke-width="1"/>
+  <text x="746" y="84" class="col-title">temporal_rs コアとプロバイダ</text>
+  <text x="746" y="103" class="col-sub">crates/temporal/, crates/provider/</text>
+
+  <!-- Bug 4 -->
+  <rect x="744" y="128" width="304" height="124" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <rect x="754" y="138" width="60" height="20" rx="5" fill="#fee2e2"/>
+  <text x="784" y="152" text-anchor="middle" class="badge" fill="#991b1b">バグ 4</text>
+  <text x="822" y="153" class="card-title">イスラム暦の週丸め</text>
+  <text x="754" y="176" class="mono">duration/normalized.rs:589</text>
+  <text x="754" y="196" class="desc">暦年月をISO年月へ直接加算して上限超過</text>
+  <text x="754" y="216" class="mono">islamic-civil +270000..+275700</text>
+  <text x="754" y="234" class="mono-bad">→ RangeError (期待: P5874Y11M1W)</text>
+
+  <!-- Latent Bug -->
+  <rect x="744" y="264" width="304" height="124" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <rect x="754" y="274" width="70" height="20" rx="5" fill="#fef3c7"/>
+  <text x="789" y="288" text-anchor="middle" class="badge" fill="#92400e">潜在バグ</text>
+  <text x="832" y="289" class="card-title">zoneinfo64の秒切り下げ</text>
+  <text x="754" y="312" class="mono">provider/src/zoneinfo64.rs:139</text>
+  <text x="754" y="332" class="desc">(-10^9, 0)nsでseconds=0になり-1未補正</text>
+  <text x="754" y="352" class="mono">ns = -1 → seconds = 0 (期待 -1)</text>
+  <text x="754" y="370" class="desc">現行TZDBに0秒遷移がなく未顕在化</text>
+
+  <!-- Safe 3 -->
+  <rect x="744" y="400" width="304" height="96" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="756" y="422" class="safe-title">安全を全称証明した主な処理</text>
+  <text x="756" y="444" class="safe-item">Neri-Schneider 400年周期完全往復</text>
+  <text x="756" y="464" class="safe-item">IncrementRounder全9モード仕様一致</text>
+  <text x="756" y="484" class="safe-item">is_valid_durationとIsoTime::balance</text>
+</svg>
