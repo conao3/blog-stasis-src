@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" font-family="sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">vow-defunの本体がvow-awaitで止まって再開する流れ</title>
   <desc id="desc">呼び出し側がmy-versionsを呼ぶと、本体は最初のvow-awaitまで動いてvowを返します。git --versionとemacs --versionのプロセスが終わるたびに、ジョブキューのタイマーが本体を次のvow-awaitまで進め、本体が終わると返したvowが満たされて呼び出し側のハンドラが動きます。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
   </defs>
-  <rect width="1000" height="380" rx="16" fill="#fff"/>
-  <g font-size="20" font-weight="bold" fill="#333">
-    <text x="30" y="85">呼び出し側</text>
-    <text x="30" y="195">本体</text>
-    <text x="30" y="305">ジョブキュー</text>
+  <rect width="1100" height="420" rx="16" fill="#fff"/>
+  <g font-size="22" font-weight="bold" fill="#333">
+    <text x="30" y="98">呼び出し側</text>
+    <text x="30" y="218">本体</text>
+    <text x="30" y="338">ジョブキュー</text>
   </g>
   <g stroke="#c5ccd6" stroke-width="2" stroke-dasharray="6 6">
-    <line x1="170" y1="78" x2="970" y2="78"/>
-    <line x1="170" y1="188" x2="970" y2="188"/>
-    <line x1="170" y1="298" x2="970" y2="298"/>
+    <line x1="195" y1="90" x2="1075" y2="90"/>
+    <line x1="195" y1="210" x2="1075" y2="210"/>
+    <line x1="195" y1="330" x2="1075" y2="330"/>
   </g>
-  <rect x="170" y="62" width="40" height="32" rx="6" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
-  <rect x="420" y="62" width="380" height="32" rx="6" fill="#f2f4f7" stroke="#687585" stroke-width="2"/>
-  <rect x="870" y="62" width="100" height="32" rx="6" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
-  <rect x="200" y="172" width="200" height="32" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
-  <rect x="480" y="172" width="200" height="32" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
-  <rect x="740" y="172" width="110" height="32" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
-  <rect x="440" y="282" width="40" height="32" rx="6" fill="#fdf1e3" stroke="#b5651d" stroke-width="2"/>
-  <rect x="700" y="282" width="40" height="32" rx="6" fill="#fdf1e3" stroke="#b5651d" stroke-width="2"/>
+  <rect x="200" y="70" width="40" height="40" rx="6" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <rect x="480" y="70" width="430" height="40" rx="6" fill="#f2f4f7" stroke="#687585" stroke-width="2"/>
+  <rect x="960" y="70" width="110" height="40" rx="6" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <rect x="225" y="190" width="240" height="40" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
+  <rect x="510" y="190" width="240" height="40" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
+  <rect x="790" y="190" width="140" height="40" rx="6" fill="#e3f4f8" stroke="#007d9c" stroke-width="2"/>
+  <rect x="485" y="310" width="40" height="40" rx="6" fill="#fdf1e3" stroke="#b5651d" stroke-width="2"/>
+  <rect x="765" y="310" width="40" height="40" rx="6" fill="#fdf1e3" stroke="#b5651d" stroke-width="2"/>
   <g stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
-    <line x1="195" y1="94" x2="215" y2="170"/>
-    <line x1="400" y1="172" x2="425" y2="96"/>
-    <line x1="470" y1="282" x2="495" y2="206"/>
-    <line x1="730" y1="282" x2="755" y2="206"/>
-    <line x1="850" y1="172" x2="880" y2="96"/>
+    <line x1="220" y1="110" x2="240" y2="188"/>
+    <line x1="465" y1="190" x2="488" y2="112"/>
+    <line x1="505" y1="310" x2="528" y2="232"/>
+    <line x1="785" y1="310" x2="808" y2="232"/>
+    <line x1="930" y1="190" x2="968" y2="112"/>
   </g>
-  <g font-size="17" fill="#222">
-    <text x="610" y="84" text-anchor="middle">ほかのコマンドと入力が動く</text>
-    <text x="920" y="84" text-anchor="middle">ハンドラ</text>
-    <text x="300" y="194" text-anchor="middle">1つ目のvow-awaitまで</text>
-    <text x="580" y="194" text-anchor="middle">2つ目のvow-awaitまで</text>
-    <text x="795" y="194" text-anchor="middle">最後まで</text>
-    <text x="215" y="136">呼ぶ</text>
-    <text x="420" y="136">vowを返す</text>
-    <text x="850" y="136" text-anchor="end">vowが満たされる</text>
-    <text x="460" y="340" text-anchor="middle">git --versionが終わる</text>
-    <text x="720" y="340" text-anchor="middle">emacs --versionが終わる</text>
+  <g font-size="20" fill="#222">
+    <text x="695" y="97" text-anchor="middle">ほかのコマンドと入力が動く</text>
+    <text x="1015" y="97" text-anchor="middle">ハンドラ</text>
+    <text x="345" y="217" text-anchor="middle">1つ目のvow-awaitまで</text>
+    <text x="630" y="217" text-anchor="middle">2つ目のvow-awaitまで</text>
+    <text x="860" y="217" text-anchor="middle">最後まで</text>
+    <text x="248" y="158">呼ぶ</text>
+    <text x="496" y="158">vowを返す</text>
+    <text x="922" y="158" text-anchor="end">vowが満たされる</text>
+    <text x="505" y="384" text-anchor="middle">git --versionが終わる</text>
+    <text x="785" y="384" text-anchor="middle">emacs --versionが終わる</text>
   </g>
 </svg>

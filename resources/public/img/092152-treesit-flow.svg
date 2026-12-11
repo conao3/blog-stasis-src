@@ -1,63 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" font-family="'Noto Sans', sans-serif">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
-    </marker>
-  </defs>
-  <rect x="0" y="0" width="1000" height="440" rx="16" fill="#ffffff"/>
-
-  <text x="36" y="42" font-size="21" font-weight="bold" fill="#0f172a">How Emacs 31 activates Tree-sitter and installs grammars</text>
-
-  <!-- Step 1: init.el -->
-  <rect x="36" y="70" width="286" height="122" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-  <text x="52" y="98" font-size="15" font-weight="bold" fill="#1e40af">1. Enable in init.el</text>
-  <text x="52" y="126" font-size="13.5" font-family="monospace" fill="#0f172a">(setopt treesit-enabled-modes t)</text>
-  <text x="52" y="150" font-size="12.5" fill="#475569">:set populates 26 built-in remaps</text>
-  <text x="52" y="170" font-size="12.5" fill="#475569">into major-mode-remap-alist</text>
-
-  <line x1="322" y1="131" x2="362" y2="131" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-  <!-- Step 2: open file -->
-  <rect x="370" y="70" width="265" height="122" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
-  <text x="386" y="98" font-size="15" font-weight="bold" fill="#0f172a">2. Visit a source file</text>
-  <text x="386" y="126" font-size="13.5" fill="#334155">Remaps classic major modes</text>
-  <text x="386" y="148" font-size="12.5" fill="#475569">e.g. python-mode → python-ts-mode</text>
-  <text x="386" y="168" font-size="12.5" fill="#475569">or dispatches via *-ts-mode-maybe</text>
-
-  <line x1="635" y1="131" x2="675" y2="131" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-  <!-- Step 3: load ts-mode -->
-  <rect x="683" y="70" width="281" height="122" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-  <text x="699" y="98" font-size="15" font-weight="bold" fill="#166534">3. Load *-ts-mode</text>
-  <text x="699" y="126" font-size="13.5" fill="#334155">Appends pinned grammar recipe to</text>
-  <text x="699" y="148" font-size="12.5" fill="#475569">treesit-language-source-alist</text>
-  <text x="699" y="168" font-size="12.5" fill="#475569">and calls treesit-ensure-installed</text>
-
-  <!-- Vertical arrow from Step 3 down to Decision -->
-  <line x1="823" y1="192" x2="823" y2="238" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-
-  <!-- Step 4: Grammar check -->
-  <rect x="650" y="246" width="314" height="66" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
-  <text x="807" y="274" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#854d0e">Grammar library available?</text>
-  <text x="807" y="296" font-size="12.5" text-anchor="middle" fill="#713f12">treesit-language-available-p</text>
-
-  <!-- Branch A: Available (down) -->
-  <line x1="807" y1="312" x2="807" y2="352" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrow)"/>
-  <text x="822" y="338" font-size="13" font-weight="bold" fill="#166534">Installed</text>
-
-  <rect x="650" y="360" width="314" height="54" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
-  <text x="807" y="392" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#166534">Start Tree-sitter parsing</text>
-
-  <!-- Branch B: Missing (left) -->
-  <line x1="650" y1="279" x2="578" y2="279" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrow)"/>
-  <text x="614" y="268" font-size="13" font-weight="bold" text-anchor="middle" fill="#991b1b">Missing</text>
-
-  <!-- Auto-install box -->
-  <rect x="36" y="232" width="534" height="182" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-  <text x="54" y="262" font-size="15.5" font-weight="bold" fill="#9a3412">4. Branch on treesit-auto-install-grammar</text>
-  <text x="54" y="290" font-size="13.5" fill="#0f172a">- ask (default): prompt in minibuffer, build on y</text>
-  <text x="54" y="314" font-size="13.5" fill="#0f172a">- always: clone with Git and compile with no prompt</text>
-  <text x="54" y="338" font-size="13.5" fill="#0f172a">- ask-dir: prompt for confirmation and target directory</text>
-  <text x="54" y="362" font-size="13.5" fill="#0f172a">- never: skip auto-install (for NixOS / prebuilt grammars)</text>
-  <text x="54" y="394" font-size="12.5" fill="#7c2d12">Target: first writable dir in treesit-extra-load-path, or ~/.emacs.d/tree-sitter/</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="896" viewBox="0 0 1100 896" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+  <rect x="0" y="0" width="1100" height="896" rx="16" fill="#ffffff"/>
+  <text x="36" y="48" font-size="24" font-weight="700" fill="#0f172a">How Emacs 31 activates Tree-sitter and installs grammars</text>
+  <rect x="36" y="80" width="500" height="156" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="56" y="120" font-size="22" font-weight="700" fill="#1e40af">1. Enable in init.el</text>
+  <text x="56" y="158" font-size="20" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" fill="#0f172a">(setopt treesit-enabled-modes t)</text>
+  <text x="56" y="188" font-size="20" fill="#475569">:set populates 26 built-in remaps</text>
+  <text x="56" y="218" font-size="20" fill="#475569">into major-mode-remap-alist</text>
+  <line x1="540" y1="158" x2="596" y2="158" stroke="#334155" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="600" y="80" width="464" height="156" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="620" y="120" font-size="22" font-weight="700" fill="#0f172a">2. Visit a source file</text>
+  <text x="620" y="158" font-size="20" fill="#475569">Remaps classic major modes</text>
+  <text x="620" y="188" font-size="20" fill="#475569">e.g. python-mode → python-ts-mode</text>
+  <text x="620" y="218" font-size="20" fill="#475569">or dispatches via *-ts-mode-maybe</text>
+  <line x1="832" y1="236" x2="832" y2="290" stroke="#334155" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="600" y="294" width="464" height="156" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="620" y="334" font-size="22" font-weight="700" fill="#166534">3. Load *-ts-mode</text>
+  <text x="620" y="372" font-size="20" fill="#475569">Appends pinned grammar recipe to</text>
+  <text x="620" y="402" font-size="20" fill="#475569">treesit-language-source-alist</text>
+  <text x="620" y="432" font-size="20" fill="#475569">and calls treesit-ensure-installed</text>
+  <line x1="596" y1="372" x2="540" y2="372" stroke="#334155" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="36" y="316" width="500" height="112" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="286" y="358" font-size="22" font-weight="700" text-anchor="middle" fill="#854d0e">Grammar library available?</text>
+  <text x="286" y="396" font-size="20" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" fill="#713f12">treesit-language-available-p</text>
+  <polyline points="440,428 440,541 596,541" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrowg)"/>
+  <text x="454" y="486" font-size="20" font-weight="700" fill="#166534">Installed</text>
+  <rect x="600" y="506" width="464" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="832" y="548" font-size="20" font-weight="700" text-anchor="middle" fill="#166534">Start Tree-sitter parsing</text>
+  <line x1="150" y1="428" x2="150" y2="618" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arrowr)"/>
+  <text x="164" y="530" font-size="20" font-weight="700" fill="#991b1b">Missing</text>
+  <rect x="36" y="622" width="1028" height="246" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="60" y="662" font-size="22" font-weight="700" fill="#9a3412">4. Branch on treesit-auto-install-grammar</text>
+  <text x="60" y="702" font-size="20" fill="#0f172a">- ask (default): prompt in minibuffer, build on y</text>
+  <text x="60" y="734" font-size="20" fill="#0f172a">- always: clone with Git and compile with no prompt</text>
+  <text x="60" y="766" font-size="20" fill="#0f172a">- ask-dir: prompt for confirmation and target directory</text>
+  <text x="60" y="798" font-size="20" fill="#0f172a">- never: skip auto-install (for NixOS / prebuilt grammars)</text>
+  <text x="60" y="842" font-size="20" fill="#7c2d12">Target: first writable dir in treesit-extra-load-path, or ~/.emacs.d/tree-sitter/</text>
 </svg>

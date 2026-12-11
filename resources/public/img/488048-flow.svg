@@ -1,28 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480" font-family="'Noto Sans CJK JP', 'Hiragino Sans', sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
-<rect width="1100" height="480" rx="16" fill="#ffffff"/>
-<rect x="30" y="40" width="300" height="120" rx="8" fill="#f4f4f4" stroke="#888"/>
-<text x="180.0" y="86" font-size="19" font-weight="bold" fill="#222" text-anchor="middle">elaborateする</text>
-<text x="180.0" y="118" font-size="15" fill="#444" text-anchor="middle">メッセージから修正の候補を読む</text>
-<rect x="400" y="40" width="300" height="120" rx="8" fill="#e8f0fb" stroke="#5b7fb8"/>
-<text x="550.0" y="86" font-size="19" font-weight="bold" fill="#222" text-anchor="middle">修正をまとめて当てる</text>
-<text x="550.0" y="118" font-size="15" fill="#444" text-anchor="middle">重ならないものをソースの順に</text>
-<rect x="770" y="40" width="300" height="120" rx="8" fill="#e8f0fb" stroke="#5b7fb8"/>
-<text x="920.0" y="86" font-size="19" font-weight="bold" fill="#222" text-anchor="middle">elaborateし直す</text>
-<text x="920.0" y="118" font-size="15" fill="#444" text-anchor="middle">警告が減って新しい警告が無いか</text>
-<rect x="400" y="260" width="300" height="120" rx="8" fill="#fbeee6" stroke="#c07a4f"/>
-<text x="550.0" y="306" font-size="19" font-weight="bold" fill="#222" text-anchor="middle">修正を1つずつ試す</text>
-<text x="550.0" y="338" font-size="15" fill="#444" text-anchor="middle">通らない修正はRejectedに入れる</text>
-<rect x="770" y="260" width="300" height="120" rx="8" fill="#eaf6ea" stroke="#5c9a5c"/>
-<text x="920.0" y="306" font-size="19" font-weight="bold" fill="#222" text-anchor="middle">変更を残す</text>
-<text x="920.0" y="338" font-size="15" fill="#444" text-anchor="middle">次の周は残したファイルから</text>
-<path d="M330,90 H398" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
-<path d="M700,90 H768" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
-<path d="M1000,160 V258" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
-<path d="M840,160 V210 H550 V258" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="1012" y="215" font-size="15" fill="#2f6f2f">通る</text>
-<text x="700" y="200" font-size="15" fill="#9a4f22" text-anchor="middle">通らない</text>
-<path d="M920,380 V420 H365 V130 H398" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#a)"/>
-<path d="M550,380 V420" fill="none" stroke="#555" stroke-width="1.6"/>
-<text x="640" y="446" font-size="15" fill="#444" text-anchor="middle">当てる修正が無くなるまで繰り返す</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <style>
+    .node { font-size: 22px; font-weight: 700; fill: #222; }
+    .d { font-size: 20px; fill: #444; }
+  </style>
+  <rect x="0" y="0" width="1100" height="500" rx="16" fill="#ffffff"/>
+  <rect x="20" y="40" width="320" height="124" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="1.5"/>
+  <text x="180" y="90" text-anchor="middle" class="node">elaborateする</text>
+  <text x="180" y="130" text-anchor="middle" class="d">メッセージから修正候補を読む</text>
+  <rect x="390" y="40" width="320" height="124" rx="8" fill="#e8f0fb" stroke="#5b7fb8" stroke-width="1.5"/>
+  <text x="550" y="90" text-anchor="middle" class="node">修正をまとめて当てる</text>
+  <text x="550" y="130" text-anchor="middle" class="d">重ならないものをソースの順に</text>
+  <rect x="760" y="40" width="320" height="124" rx="8" fill="#e8f0fb" stroke="#5b7fb8" stroke-width="1.5"/>
+  <text x="920" y="90" text-anchor="middle" class="node">elaborateし直す</text>
+  <text x="920" y="130" text-anchor="middle" class="d">警告が減り新しい警告が無いか</text>
+  <rect x="390" y="270" width="320" height="124" rx="8" fill="#fbeee6" stroke="#c07a4f" stroke-width="1.5"/>
+  <text x="550" y="320" text-anchor="middle" class="node">修正を1つずつ試す</text>
+  <text x="550" y="360" text-anchor="middle" class="d">通らない修正はRejectedに入れる</text>
+  <rect x="760" y="270" width="320" height="124" rx="8" fill="#eaf6ea" stroke="#5c9a5c" stroke-width="1.5"/>
+  <text x="920" y="320" text-anchor="middle" class="node">変更を残す</text>
+  <text x="920" y="360" text-anchor="middle" class="d">次の周は残したファイルから</text>
+  <path d="M340,100 H386" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M710,100 H756" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M1000,164 V266" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M840,164 V216 H550 V266" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1012" y="226" class="d" fill="#2f6f2f">通る</text>
+  <text x="695" y="204" text-anchor="middle" class="d" fill="#9a4f22">通らない</text>
+  <path d="M920,394 V440 H365 V130 H386" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M550,394 V440" fill="none" stroke="#555" stroke-width="2"/>
+  <text x="640" y="478" text-anchor="middle" class="d">当てる修正が無くなるまで繰り返す</text>
 </svg>

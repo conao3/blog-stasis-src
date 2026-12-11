@@ -1,103 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="476" viewBox="0 0 1080 476" font-family="'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1076" viewBox="0 0 1100 1076" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
-      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .subtitle { font-size: 13px; fill: #475569; }
-      .panel-title { font-size: 15px; font-weight: 700; }
-      .row-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
-      .badge { font-size: 11px; font-weight: 700; }
-      .label { font-size: 11px; font-weight: 600; fill: #64748b; }
-      .mono-ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12px; font-weight: 600; fill: #166534; }
-      .mono-bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12px; font-weight: 700; fill: #991b1b; }
-      .big-num { font-size: 36px; font-weight: 700; fill: #166534; }
-      .big-unit { font-size: 14px; font-weight: 700; fill: #166534; }
-      .safe-head { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
-      .safe-desc { font-size: 12px; fill: #475569; }
-      .takeaway { font-size: 13px; font-weight: 700; fill: #1e293b; }
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; }
+      .b { font-size: 20px; font-weight: 700; }
+      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .txt { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; fill: #334155; }
+      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
+      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .big { font-size: 64px; font-weight: 700; fill: #166534; }
+      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
     </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
   </defs>
-
-  <rect x="0" y="0" width="1080" height="476" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-
-  <!-- Header -->
-  <text x="26" y="40" class="title">V8のTemporalをLean 4で形式化: コアは堅牢、バグ4件中3件は言語境界に集中</text>
-  <text x="26" y="62" class="subtitle">TC39仕様と実装をLean 4で比較し、見つけた反例をChrome 158で再現した結果の全体像</text>
-
-  <!-- Left Panel: 4 Bugs (Spec vs Actual) -->
-  <rect x="24" y="80" width="684" height="372" rx="12" fill="#f8fafc" stroke="#fca5a5" stroke-width="1.5"/>
-  <rect x="24" y="80" width="684" height="40" rx="12" fill="#fef2f2"/>
-  <rect x="24" y="108" width="684" height="12" fill="#fef2f2"/>
-  <line x1="24" y1="120" x2="708" y2="120" stroke="#fecaca" stroke-width="1"/>
-  <text x="40" y="106" class="panel-title" fill="#991b1b">再現した4件の仕様違反 (仕様と実測の差)</text>
-  <rect x="524" y="89" width="168" height="22" rx="6" fill="#fee2e2"/>
-  <text x="608" y="104" text-anchor="middle" class="badge" fill="#991b1b">境界 3件 / コア 1件</text>
-
-  <!-- Bug Row 1 -->
-  <rect x="36" y="132" width="660" height="70" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="48" y="143" width="88" height="20" rx="5" fill="#fee2e2"/>
-  <text x="92" y="157" text-anchor="middle" class="badge" fill="#991b1b">境界 C++</text>
-  <text x="146" y="158" class="row-title">1. Intl.DurationFormat の巨大なミリ秒で桁崩れと符号反転</text>
-  <text x="48" y="185" class="label">仕様</text>
-  <text x="80" y="185" class="mono-ok">0:00:10000000000</text>
-  <text x="276" y="185" class="label">実測</text>
-  <text x="308" y="185" class="mono-bad">0:00:9223372036.854775808</text>
-
-  <!-- Bug Row 2 -->
-  <rect x="36" y="210" width="660" height="70" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="48" y="221" width="88" height="20" rx="5" fill="#fee2e2"/>
-  <text x="92" y="235" text-anchor="middle" class="badge" fill="#991b1b">境界 FFI</text>
-  <text x="146" y="236" class="row-title">2. 1970年以前の PlainDateTime 整形が +1 ms ずれて年越し</text>
-  <text x="48" y="263" class="label">仕様</text>
-  <text x="80" y="263" class="mono-ok">12/31/1969, 23:59:59.999</text>
-  <text x="276" y="263" class="label">実測</text>
-  <text x="308" y="263" class="mono-bad">01/01/1970, 00:00:00.000</text>
-
-  <!-- Bug Row 3 -->
-  <rect x="36" y="288" width="660" height="70" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="48" y="299" width="88" height="20" rx="5" fill="#fee2e2"/>
-  <text x="92" y="313" text-anchor="middle" class="badge" fill="#991b1b">境界 C++/FFI</text>
-  <text x="146" y="314" class="row-title">3. 1970年以前の時刻で Temporal.Now.instant 等が常に失敗</text>
-  <text x="48" y="341" class="label">仕様</text>
-  <text x="80" y="341" class="mono-ok">1969-12-31T23:00:00Z</text>
-  <text x="276" y="341" class="label">実測</text>
-  <text x="308" y="341" class="mono-bad">RangeError (符号表現の不一致)</text>
-
-  <!-- Bug Row 4 -->
-  <rect x="36" y="366" width="660" height="70" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="48" y="377" width="88" height="20" rx="5" fill="#ffedd5"/>
-  <text x="92" y="391" text-anchor="middle" class="badge" fill="#9a3412">コア Rust</text>
-  <text x="146" y="392" class="row-title">4. イスラム暦の週丸めが上限付近で誤った RangeError</text>
-  <text x="48" y="419" class="label">仕様</text>
-  <text x="80" y="419" class="mono-ok">P5874Y11M1W</text>
-  <text x="276" y="419" class="label">実測</text>
-  <text x="308" y="419" class="mono-bad">RangeError (ISO年へ直接加算)</text>
-
-  <!-- Right Panel: Verified Safe Core -->
-  <rect x="726" y="80" width="330" height="372" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <rect x="726" y="80" width="330" height="40" rx="12" fill="#dcfce7"/>
-  <rect x="726" y="108" width="330" height="12" fill="#dcfce7"/>
-  <line x1="726" y1="120" x2="1056" y2="120" stroke="#86efac" stroke-width="1"/>
-  <text x="742" y="106" class="panel-title" fill="#166534">Lean 4 で安全性を確認したコア</text>
-
-  <!-- Big Metric Card -->
-  <rect x="740" y="132" width="302" height="74" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="756" y="180" class="big-num">142</text>
-  <text x="832" y="166" class="big-unit">定理と反例証明書</text>
-  <text x="832" y="187" class="safe-desc">sorry なしで全件通過</text>
-
-  <!-- Pillar 1 -->
-  <rect x="740" y="216" width="302" height="62" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="754" y="240" class="safe-head">暦の日付変換</text>
-  <text x="754" y="262" class="safe-desc">400年周期の完全往復と全整数年一致</text>
-
-  <!-- Pillar 2 -->
-  <rect x="740" y="286" width="302" height="62" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="754" y="310" class="safe-head">丸めと期間の検証</text>
-  <text x="754" y="332" class="safe-desc">全9丸めモード一致とオーバーフローなし</text>
-
-  <!-- Pillar 3 -->
-  <rect x="740" y="356" width="302" height="80" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="754" y="380" class="safe-head">キャストと128ビット往復</text>
-  <text x="754" y="402" class="safe-desc">各コンストラクタの境界ガードと</text>
-  <text x="754" y="420" class="safe-desc">BigInt変換の往復と単射性を全称証明</text>
+  <rect x="0" y="0" width="1100" height="1076" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="50" class="title">V8のTemporalをLean 4で形式化</text>
+  <text x="28" y="88" class="sub">コアは堅牢、バグ4件中3件は言語境界に集中 (Chrome 158で再現)</text>
+  <rect x="24" y="112" width="1052" height="528" rx="10" fill="#f8fafc" stroke="#fecaca" stroke-width="1.5"/>
+  <rect x="24" y="112" width="1052" height="60" rx="10" fill="#fee2e2"/>
+  <line x1="24" y1="172" x2="1076" y2="172" stroke="#fecaca" stroke-width="1"/>
+  <rect x="828" y="124" width="232" height="36" rx="7" fill="#ffffff"/>
+  <text x="944.0" y="149" class="b" fill="#991b1b" text-anchor="middle">境界 3件 / コア 1件</text>
+  <text x="44" y="150" class="h" fill="#991b1b">Chrome 158で再現した4件の仕様違反</text>
+  <rect x="40" y="188" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="202" width="163" height="36" rx="7" fill="#fee2e2"/>
+  <text x="137.5" y="227" class="b" fill="#991b1b" text-anchor="middle">境界 C++</text>
+  <text x="235" y="227" class="row">1. Intl.DurationFormatの巨大なミリ秒で桁崩れと符号反転</text>
+  <text x="56" y="268" class="lbl">仕様</text>
+  <text x="110" y="268" class="ok">0:00:10000000000</text>
+  <text x="500" y="268" class="lbl">実測</text>
+  <text x="554" y="268" class="bad">0:00:9223372036.854775808</text>
+  <rect x="40" y="300" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="314" width="163" height="36" rx="7" fill="#fee2e2"/>
+  <text x="137.5" y="339" class="b" fill="#991b1b" text-anchor="middle">境界 FFI</text>
+  <text x="235" y="339" class="row">2. 1970年以前のPlainDateTime整形が+1 msずれて年越し</text>
+  <text x="56" y="380" class="lbl">仕様</text>
+  <text x="110" y="380" class="ok">12/31/1969, 23:59:59.999</text>
+  <text x="500" y="380" class="lbl">実測</text>
+  <text x="554" y="380" class="bad">01/01/1970, 00:00:00.000</text>
+  <rect x="40" y="412" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="426" width="163" height="36" rx="7" fill="#fee2e2"/>
+  <text x="137.5" y="451" class="b" fill="#991b1b" text-anchor="middle">境界 C++/FFI</text>
+  <text x="235" y="451" class="row">3. 1970年以前の時刻でTemporal.Now.instant等が常に失敗</text>
+  <text x="56" y="492" class="lbl">仕様</text>
+  <text x="110" y="492" class="ok">1969-12-31T23:00:00Z</text>
+  <text x="500" y="492" class="lbl">実測</text>
+  <text x="554" y="492" class="bad">RangeError (符号表現の不一致)</text>
+  <rect x="40" y="524" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="538" width="163" height="36" rx="7" fill="#ffedd5"/>
+  <text x="137.5" y="563" class="b" fill="#9a3412" text-anchor="middle">コア Rust</text>
+  <text x="235" y="563" class="row">4. イスラム暦の週丸めが上限付近で誤ったRangeError</text>
+  <text x="56" y="604" class="lbl">仕様</text>
+  <text x="110" y="604" class="ok">P5874Y11M1W</text>
+  <text x="500" y="604" class="lbl">実測</text>
+  <text x="554" y="604" class="bad">RangeError (ISO年へ直接加算)</text>
+  <rect x="24" y="660" width="1052" height="392" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <rect x="24" y="660" width="1052" height="60" rx="10" fill="#dcfce7"/>
+  <line x1="24" y1="720" x2="1076" y2="720" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="44" y="698" class="h" fill="#166534">Lean 4で安全性を確認したコア</text>
+  <rect x="40" y="736" width="340" height="300" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="210" y="836" class="big" text-anchor="middle">142</text>
+  <text x="210" y="886" class="unit" text-anchor="middle">定理と反例証明書</text>
+  <text x="210" y="936" class="txt" text-anchor="middle">sorryなしで</text>
+  <text x="210" y="970" class="txt" text-anchor="middle">全件通過</text>
+  <rect x="396" y="736" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="416" y="772" class="row">暦の日付変換</text>
+  <text x="416" y="808" class="txt">400年周期の完全往復と全整数年一致</text>
+  <rect x="396" y="840" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="416" y="876" class="row">丸めと期間の検証</text>
+  <text x="416" y="912" class="txt">全9丸めモード一致とオーバーフローなし</text>
+  <rect x="396" y="944" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="416" y="980" class="row">キャストと128ビット往復</text>
+  <text x="416" y="1016" class="txt">境界ガードとBigInt変換の往復、単射性を全称証明</text>
 </svg>

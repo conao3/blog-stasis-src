@@ -1,44 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="390" viewBox="0 0 1080 390" font-family="'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
-    </marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
   </defs>
-  <rect x="0" y="0" width="1080" height="390" rx="16" fill="#fff"/>
-  <rect x="6" y="12" width="1068" height="196" rx="12" fill="#f4f6f8" stroke="#8a96a3" stroke-dasharray="6 4"/>
-  <text x="22" y="44" font-size="21" font-weight="bold" fill="#333">emacs-doc</text>
-  <rect x="16" y="78" width="180" height="100" rx="10" fill="#fdf5e8" stroke="#c48a2c"/>
-  <text x="106.0" y="122.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">Emacsのmaster</text>
-  <text x="106.0" y="152.0" font-size="17" fill="#333" text-anchor="middle">Texinfo</text>
-  <rect x="233" y="78" width="180" height="100" rx="10" fill="#fff" stroke="#8a96a3"/>
-  <text x="323.0" y="122.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">makeinfo</text>
-  <text x="323.0" y="152.0" font-size="17" fill="#333" text-anchor="middle">HTML</text>
-  <rect x="450" y="78" width="180" height="100" rx="10" fill="#eef3fb" stroke="#5b7fb8"/>
-  <text x="540.0" y="122.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">po4a</text>
-  <text x="540.0" y="152.0" font-size="17" fill="#333" text-anchor="middle">po/*.ja.po</text>
-  <rect x="667" y="78" width="180" height="100" rx="10" fill="#fff" stroke="#8a96a3"/>
-  <text x="757.0" y="122.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">po4a --keep 0</text>
-  <text x="757.0" y="152.0" font-size="17" fill="#333" text-anchor="middle">訳文のHTML</text>
-  <rect x="884" y="78" width="180" height="100" rx="10" fill="#eef8f1" stroke="#4f9a68"/>
-  <text x="974.0" y="122.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">サイト</text>
-  <text x="974.0" y="152.0" font-size="17" fill="#333" text-anchor="middle">Workers</text>
-  <line x1="196" y1="128" x2="229" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="413" y1="128" x2="446" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="630" y1="128" x2="663" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="847" y1="128" x2="880" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="450" y="270" width="180" height="100" rx="10" fill="#eef3fb" stroke="#5b7fb8"/>
-  <text x="540.0" y="314.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">plamo-tr-po</text>
-  <text x="540.0" y="344.0" font-size="17" fill="#333" text-anchor="middle">POの項目を訳す</text>
-  <rect x="667" y="270" width="180" height="100" rx="10" fill="#eef3fb" stroke="#5b7fb8"/>
-  <text x="757.0" y="314.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">plamo-tr</text>
-  <text x="757.0" y="344.0" font-size="17" fill="#333" text-anchor="middle">ライブラリ</text>
-  <rect x="884" y="270" width="180" height="100" rx="10" fill="#fdf5e8" stroke="#c48a2c"/>
-  <text x="974.0" y="314.0" font-size="19" font-weight="bold" fill="#333" text-anchor="middle">PLaMo翻訳</text>
-  <text x="974.0" y="344.0" font-size="17" fill="#333" text-anchor="middle">API</text>
-  <line x1="634" y1="320" x2="663" y2="320" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="851" y1="320" x2="880" y2="320" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="500.0" y1="178" x2="500.0" y2="266" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="580.0" y1="270" x2="580.0" y2="182" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="490.0" y="244.0" font-size="17" fill="#333" text-anchor="end">未訳とfuzzyの項目</text>
-  <text x="590.0" y="244.0" font-size="17" fill="#333">訳文</text>
+  <style>
+    .title { font-size: 24px; font-weight: 700; fill: #333; }
+    .node { font-size: 22px; font-weight: 700; fill: #333; }
+    .desc { font-size: 20px; fill: #333; }
+  </style>
+  <rect x="0" y="0" width="1100" height="470" rx="16" fill="#ffffff"/>
+  <rect x="14" y="14" width="1072" height="214" rx="12" fill="#f4f6f8" stroke="#8a96a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="50" class="title">emacs-doc</text>
+  <rect x="30" y="78" width="184" height="124" rx="10" fill="#fdf5e8" stroke="#c48a2c" stroke-width="1.5"/>
+  <text x="122" y="128" text-anchor="middle" class="node">Emacsのmaster</text>
+  <text x="122" y="166" text-anchor="middle" class="desc">Texinfo</text>
+  <line x1="216" y1="140" x2="240" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="244" y="78" width="184" height="124" rx="10" fill="#fff" stroke="#8a96a3" stroke-width="1.5"/>
+  <text x="336" y="128" text-anchor="middle" class="node">makeinfo</text>
+  <text x="336" y="166" text-anchor="middle" class="desc">HTML</text>
+  <line x1="430" y1="140" x2="454" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="458" y="78" width="184" height="124" rx="10" fill="#eef3fb" stroke="#5b7fb8" stroke-width="1.5"/>
+  <text x="550" y="128" text-anchor="middle" class="node">po4a</text>
+  <text x="550" y="166" text-anchor="middle" class="desc">po/*.ja.po</text>
+  <line x1="644" y1="140" x2="668" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="672" y="78" width="184" height="124" rx="10" fill="#fff" stroke="#8a96a3" stroke-width="1.5"/>
+  <text x="764" y="128" text-anchor="middle" class="node">po4a --keep 0</text>
+  <text x="764" y="166" text-anchor="middle" class="desc">訳文のHTML</text>
+  <line x1="858" y1="140" x2="882" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="886" y="78" width="184" height="124" rx="10" fill="#eef8f1" stroke="#4f9a68" stroke-width="1.5"/>
+  <text x="978" y="128" text-anchor="middle" class="node">サイト</text>
+  <text x="978" y="166" text-anchor="middle" class="desc">Workers</text>
+  <rect x="458" y="316" width="184" height="124" rx="10" fill="#eef3fb" stroke="#5b7fb8" stroke-width="1.5"/>
+  <text x="550" y="366" text-anchor="middle" class="node">plamo-tr-po</text>
+  <text x="550" y="404" text-anchor="middle" class="desc">POの項目を訳す</text>
+  <line x1="644" y1="378" x2="668" y2="378" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="672" y="316" width="184" height="124" rx="10" fill="#eef3fb" stroke="#5b7fb8" stroke-width="1.5"/>
+  <text x="764" y="366" text-anchor="middle" class="node">plamo-tr</text>
+  <text x="764" y="404" text-anchor="middle" class="desc">ライブラリ</text>
+  <line x1="858" y1="378" x2="882" y2="378" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="886" y="316" width="184" height="124" rx="10" fill="#fdf5e8" stroke="#c48a2c" stroke-width="1.5"/>
+  <text x="978" y="366" text-anchor="middle" class="node">PLaMo翻訳</text>
+  <text x="978" y="404" text-anchor="middle" class="desc">API</text>
+  <line x1="510" y1="202" x2="510" y2="312" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="590" y1="316" x2="590" y2="206" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="498" y="266" text-anchor="end" class="desc">未訳とfuzzyの項目</text>
+  <text x="602" y="266" class="desc">訳文</text>
 </svg>

@@ -1,42 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="250" viewBox="0 40 1100 250" font-family="sans-serif">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
-  </defs>
-  <rect y="40" width="1100" height="250" fill="#ffffff"/>
-  <g font-size="15" font-weight="bold" fill="#222" text-anchor="middle">
-    <rect x="14" y="60" width="164" height="70" rx="8" fill="#f4f4f4" stroke="#888"/>
-    <text x="96" y="100">Lean source</text>
-    <rect x="241" y="60" width="164" height="70" rx="8" fill="#e8f0fb" stroke="#5b7fb8"/>
-    <text x="323" y="90">Lean adapter</text>
-    <rect x="468" y="60" width="164" height="70" rx="8" fill="#e8f0fb" stroke="#5b7fb8"/>
-    <text x="550" y="90">Rust renderer</text>
-    <rect x="695" y="60" width="164" height="70" rx="8" fill="#e8f0fb" stroke="#5b7fb8"/>
-    <text x="777" y="90">Re-parse and check</text>
-    <rect x="922" y="60" width="164" height="70" rx="8" fill="#eaf6ea" stroke="#5c9a5c"/>
-    <text x="1004" y="100">Formatted result</text>
-    <rect x="597" y="205" width="360" height="70" rx="8" fill="#fbf0e6" stroke="#c08850"/>
-    <text x="777" y="235">Leave that command as it was</text>
-  </g>
-  <g font-size="12" fill="#444" text-anchor="middle">
-    <text x="323" y="112">Lean's own parser</text>
-    <text x="323" y="126">and formatter</text>
-    <text x="550" y="112">layout by style rules</text>
-    <text x="550" y="126">and line width</text>
-    <text x="777" y="112">syntax tree, comments,</text>
-    <text x="777" y="126">and a second pass</text>
-    <text x="777" y="258">keep the original line breaks → leave it as it was</text>
-  </g>
-  <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)">
-    <line x1="178" y1="95" x2="239" y2="95"/>
-    <line x1="405" y1="95" x2="466" y2="95"/>
-    <line x1="632" y1="95" x2="693" y2="95"/>
-    <line x1="859" y1="95" x2="920" y2="95"/>
-    <line x1="777" y1="130" x2="777" y2="203" stroke-dasharray="5 4"/>
-    <path d="M957,240 L1030,240 L1030,132" stroke-dasharray="5 4"/>
-  </g>
-  <g font-size="12" fill="#444" text-anchor="middle">
-    <text x="436" y="86">document</text>
-    <text x="890" y="86">match</text>
-    <text x="807" y="172" text-anchor="start">mismatch</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="748" viewBox="0 0 1100 748" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs><marker id="q18-ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect x="0" y="0" width="1100" height="748" rx="16" fill="#fff"/>
+  <rect x="60" y="24" width="440" height="92" rx="10" fill="#f4f4f4" stroke="#888" stroke-width="1.8"/>
+  <text x="280" y="78" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Lean source</text>
+  <rect x="60" y="176" width="440" height="92" rx="10" fill="#e8f0fb" stroke="#5b7fb8" stroke-width="1.8"/>
+  <text x="280" y="214" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Lean adapter</text>
+  <text x="280" y="248" font-size="20" text-anchor="middle" fill="#444">Lean's own parser and formatter</text>
+  <rect x="60" y="328" width="440" height="92" rx="10" fill="#e8f0fb" stroke="#5b7fb8" stroke-width="1.8"/>
+  <text x="280" y="366" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Rust renderer</text>
+  <text x="280" y="400" font-size="20" text-anchor="middle" fill="#444">layout by style rules and line width</text>
+  <rect x="60" y="480" width="440" height="92" rx="10" fill="#e8f0fb" stroke="#5b7fb8" stroke-width="1.8"/>
+  <text x="280" y="518" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Re-parse and check</text>
+  <text x="280" y="552" font-size="20" text-anchor="middle" fill="#444">syntax tree, comments, and a second pass</text>
+  <rect x="60" y="632" width="440" height="92" rx="10" fill="#eaf6ea" stroke="#5c9a5c" stroke-width="1.8"/>
+  <text x="280" y="686" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Formatted result</text>
+  <path d="M280.0,116 L280.0,173" fill="none" stroke="#555" stroke-width="2" marker-end="url(#q18-ah0)"/>
+  <path d="M280.0,268 L280.0,325" fill="none" stroke="#555" stroke-width="2" marker-end="url(#q18-ah0)"/>
+  <text x="298" y="305" font-size="20" fill="#444">document</text>
+  <path d="M280.0,420 L280.0,477" fill="none" stroke="#555" stroke-width="2" marker-end="url(#q18-ah0)"/>
+  <path d="M280.0,572 L280.0,629" fill="none" stroke="#555" stroke-width="2" marker-end="url(#q18-ah0)"/>
+  <text x="298" y="609" font-size="20" fill="#444">match</text>
+  <rect x="640" y="466" width="420" height="120" rx="10" fill="#fbf0e6" stroke="#c08850" stroke-width="1.8"/>
+  <text x="850" y="504" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2328">Leave that command as it was</text>
+  <text x="850" y="538" font-size="20" text-anchor="middle" fill="#444">keep the original line breaks</text>
+  <text x="850" y="570" font-size="20" text-anchor="middle" fill="#444">→ leave it as it was</text>
+  <path d="M500,526.0 L637,526.0" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#q18-ah0)"/>
+  <text x="570" y="512" font-size="20" text-anchor="middle" fill="#444">mismatch</text>
+  <path d="M850.0,586 L850.0,678.0 L503,678.0" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#q18-ah0)"/>
 </svg>

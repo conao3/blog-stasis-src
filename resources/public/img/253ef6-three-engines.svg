@@ -1,110 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="492" viewBox="0 0 1080 492" font-family="'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1700" viewBox="0 0 1100 1700" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
-      .title { font-size: 19px; font-weight: 700; fill: #0f172a; }
-      .subtitle { font-size: 13px; fill: #475569; }
-      .col-title { font-size: 14.5px; font-weight: 700; }
-      .col-sub { font-size: 11.5px; fill: #475569; }
-      .sec-label { font-size: 11.5px; font-weight: 700; fill: #334155; }
-      .item-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
-      .item-desc { font-size: 11.5px; fill: #475569; }
-      .code { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 10.5px; fill: #334155; }
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; }
+      .b { font-size: 20px; font-weight: 700; }
+      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .txt { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; fill: #334155; }
+      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
+      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .big { font-size: 64px; font-weight: 700; fill: #166534; }
+      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
     </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
   </defs>
-
-  <rect x="0" y="0" width="1080" height="492" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-
-  <text x="26" y="38" class="title">3大JSエンジンのTemporal実装構成とバグ分布の比較</text>
-  <text x="26" y="60" class="subtitle">同じTC39仕様をLean 4で形式化すると、各エンジンの設計境界に応じてバグの出る層がはっきり分かれた</text>
-
-  <!-- Column 1: V8 -->
-  <rect x="24" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="78" width="332" height="52" rx="12" fill="#eef2ff"/>
-  <rect x="24" y="114" width="332" height="16" fill="#eef2ff"/>
-  <line x1="24" y1="130" x2="356" y2="130" stroke="#c7d2fe" stroke-width="1"/>
-  <text x="38" y="101" class="col-title" fill="#312e81">V8 (Chrome): C++ + Rust</text>
-  <text x="38" y="120" class="col-sub">V8 C++ + Diplomat FFI + temporal_rs</text>
-
-  <text x="38" y="150" class="sec-label">主な仕様違反 (境界 3件 / コア 1件)</text>
-
-  <rect x="36" y="160" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="46" y="178" class="item-title">1. DurationFormat double→int64 UB</text>
-  <text x="46" y="196" class="code">js-duration-format.cc:981 (crbug 479908876)</text>
-
-  <rect x="36" y="214" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="46" y="232" class="item-title">2. 1970年以前PlainDateTime切り捨て</text>
-  <text x="46" y="250" class="code">plain_date_time.rs:362 (temporal#784)</text>
-
-  <rect x="36" y="268" width="308" height="48" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="46" y="286" class="item-title">3. Temporal.Now 2の補数と符号絶対値</text>
-  <text x="46" y="304" class="code">js-temporal-objects.cc:2223 (crbug 595873311)</text>
-
-  <rect x="36" y="322" width="308" height="48" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="46" y="340" class="item-title">4. イスラム暦週丸めでISO年へ直接加算</text>
-  <text x="46" y="358" class="code">duration/normalized.rs:589 (temporal#785)</text>
-
-  <rect x="36" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="46" y="401" class="item-title" fill="#166534">偏り: 言語間FFIと型変換に集中</text>
-  <text x="46" y="420" class="item-desc">Rustコアの暦変換と丸めは堅牢</text>
-  <text x="46" y="438" class="item-desc">Lean 4検証: 142定理と補題</text>
-
-  <!-- Column 2: SpiderMonkey -->
-  <rect x="374" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="374" y="78" width="332" height="52" rx="12" fill="#fff7ed"/>
-  <rect x="374" y="114" width="332" height="16" fill="#fff7ed"/>
-  <line x1="374" y1="130" x2="706" y2="130" stroke="#fed7aa" stroke-width="1"/>
-  <text x="388" y="101" class="col-title" fill="#9a3412">SpiderMonkey (Firefox): 純C++</text>
-  <text x="388" y="120" class="col-sub">自前Int96 + ICU4X暦 / ICU4C整形</text>
-
-  <text x="388" y="150" class="sec-label">主な仕様違反 (非ISO暦 2件 / Intl 1件)</text>
-
-  <rect x="386" y="160" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="396" y="179" class="item-title">1. 非ISO PlainMonthDay閏月丸め漏れ</text>
-  <text x="396" y="197" class="code">Calendar.cpp:2160-2171 (Bug 2104485)</text>
-  <text x="396" y="213" class="item-desc">monthCode指定時にconstrain後を読み戻さず</text>
-
-  <rect x="386" y="232" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="396" y="251" class="item-title">2. 非ISO PlainMonthDay年上限判定</text>
-  <text x="396" y="269" class="code">Calendar.cpp:2154 (Bug 2104486)</text>
-  <text x="396" y="285" class="item-desc">ISO年ではなく日付全体の範囲で拒否</text>
-
-  <rect x="386" y="304" width="308" height="64" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="396" y="323" class="item-title">3. DurationFormat 2^53超double経路</text>
-  <text x="396" y="341" class="code">DurationFormat.cpp:939, 1107 (Bug 2104488)</text>
-  <text x="396" y="357" class="item-desc">下位0の早期リターンが厳密文字列化を迂回</text>
-
-  <rect x="386" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="396" y="401" class="item-title" fill="#166534">偏り: 暦分岐と最適化の早期リターン</text>
-  <text x="396" y="420" class="item-desc">算術コアと1970年以前floorは全件一致</text>
-  <text x="396" y="438" class="item-desc">Lean 4検証: 146定理と補題</text>
-
-  <!-- Column 3: JavaScriptCore -->
-  <rect x="724" y="78" width="332" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="724" y="78" width="332" height="52" rx="12" fill="#ecfeff"/>
-  <rect x="724" y="114" width="332" height="16" fill="#ecfeff"/>
-  <line x1="724" y1="130" x2="1056" y2="130" stroke="#a5f3fc" stroke-width="1"/>
-  <text x="738" y="101" class="col-title" fill="#155e75">JavaScriptCore (Safari): 純C++</text>
-  <text x="738" y="120" class="col-sub">Int128コア + ICU4C暦と整形</text>
-
-  <text x="738" y="150" class="sec-label">報告した主要3件 (+追加確認4件)</text>
-
-  <rect x="736" y="160" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="746" y="179" class="item-title">1. Duration nsのInt128折り返し + UB</text>
-  <text x="746" y="197" class="code">ISO8601.cpp:1741 (Bug 335642)</text>
-  <text x="746" y="213" class="item-desc">exponent &gt;= 128判定で2^127以上が負へラップ</text>
-
-  <rect x="736" y="232" width="308" height="64" rx="7" fill="#ffedd5" stroke="#fed7aa" stroke-width="1"/>
-  <text x="746" y="251" class="item-title">2. 1970年以前サブミリ秒の切り捨て</text>
-  <text x="746" y="269" class="code">ISO8601.h:198-209 (Bug 335643)</text>
-  <text x="746" y="285" class="item-desc">実装済みのfloorEpochMilliseconds呼び忘れ</text>
-
-  <rect x="736" y="304" width="308" height="64" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="746" y="323" class="item-title">3. PlainMonthDay ISO年int32クランプ</text>
-  <text x="746" y="341" class="code">TemporalCalendar.cpp:235 (Bug 335644)</text>
-  <text x="746" y="357" class="item-desc">2^31以上をINT32_MAXへ丸めて閏年誤判定</text>
-
-  <rect x="736" y="382" width="308" height="72" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="746" y="401" class="item-title" fill="#166534">偏り: C++固定幅変換とヘルパ呼び漏れ</text>
-  <text x="746" y="420" class="item-desc">Int128 9モード丸めと飽和加算は堅牢</text>
-  <text x="746" y="438" class="item-desc">Lean 4検証: 126定理と補題</text>
+  <rect x="0" y="0" width="1100" height="1700" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="50" class="title">3大JSエンジンのTemporal実装構成とバグ分布の比較</text>
+  <text x="28" y="88" class="sub">同じTC39仕様をLean 4で形式化すると、設計境界ごとにバグの出る層が分かれた</text>
+  <rect x="24" y="112" width="1052" height="568" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="112" width="1052" height="96" rx="10" fill="#eef2ff"/>
+  <line x1="24" y1="208" x2="1076" y2="208" stroke="#c7d2fe" stroke-width="1"/>
+  <rect x="828" y="126" width="232" height="36" rx="7" fill="#fee2e2"/>
+  <text x="944.0" y="151" class="b" fill="#991b1b" text-anchor="middle">境界 3件 / コア 1件</text>
+  <text x="44" y="152" class="h" fill="#312e81">V8 (Chrome): C++ + Rust</text>
+  <text x="44" y="190" class="sub">V8 C++ + Diplomat FFI + temporal_rs</text>
+  <rect x="40" y="224" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="256" class="row">1. DurationFormat double→int64 UB</text>
+  <text x="58" y="288" class="mono">js-duration-format.cc:981 (crbug 479908876)</text>
+  <rect x="40" y="314" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="346" class="row">2. 1970年以前PlainDateTime切り捨て</text>
+  <text x="58" y="378" class="mono">plain_date_time.rs:362 (temporal#784)</text>
+  <rect x="40" y="404" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="436" class="row">3. Temporal.Now 2の補数と符号絶対値</text>
+  <text x="58" y="468" class="mono">js-temporal-objects.cc:2223 (crbug 595873311)</text>
+  <rect x="40" y="494" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="58" y="526" class="row">4. イスラム暦週丸めでISO年へ直接加算</text>
+  <text x="58" y="558" class="mono">duration/normalized.rs:589 (temporal#785)</text>
+  <rect x="40" y="584" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="58" y="616" class="row" fill="#166534">偏り: 言語間FFIと型変換に集中</text>
+  <text x="58" y="648" class="txt">Rustコアの暦変換と丸めは堅牢、Lean 4検証: 142定理と補題</text>
+  <rect x="24" y="700" width="1052" height="478" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="700" width="1052" height="96" rx="10" fill="#fff7ed"/>
+  <line x1="24" y1="796" x2="1076" y2="796" stroke="#fed7aa" stroke-width="1"/>
+  <rect x="785" y="714" width="275" height="36" rx="7" fill="#fee2e2"/>
+  <text x="922.5" y="739" class="b" fill="#991b1b" text-anchor="middle">非ISO暦 2件 / Intl 1件</text>
+  <text x="44" y="740" class="h" fill="#9a3412">SpiderMonkey (Firefox): 純C++</text>
+  <text x="44" y="778" class="sub">自前Int96 + ICU4X暦 / ICU4C整形</text>
+  <rect x="40" y="812" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="844" class="row">1. 非ISO PlainMonthDay閏月丸め漏れ</text>
+  <text x="58" y="876" class="mono">Calendar.cpp:2160-2171 (Bug 2104485)</text>
+  <rect x="40" y="902" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="934" class="row">2. 非ISO PlainMonthDay年上限判定</text>
+  <text x="58" y="966" class="mono">Calendar.cpp:2154 (Bug 2104486)</text>
+  <rect x="40" y="992" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="58" y="1024" class="row">3. DurationFormat 2^53超double経路</text>
+  <text x="58" y="1056" class="mono">DurationFormat.cpp:939, 1107 (Bug 2104488)</text>
+  <rect x="40" y="1082" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="58" y="1114" class="row" fill="#166534">偏り: 暦分岐と最適化の早期リターン</text>
+  <text x="58" y="1146" class="txt">算術コアと1970年以前floorは全件一致、Lean 4検証: 146定理と補題</text>
+  <rect x="24" y="1198" width="1052" height="478" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="1198" width="1052" height="96" rx="10" fill="#ecfeff"/>
+  <line x1="24" y1="1294" x2="1076" y2="1294" stroke="#a5f3fc" stroke-width="1"/>
+  <rect x="776" y="1212" width="284" height="36" rx="7" fill="#fee2e2"/>
+  <text x="918.0" y="1237" class="b" fill="#991b1b" text-anchor="middle">報告 3件 (+追加確認 4件)</text>
+  <text x="44" y="1238" class="h" fill="#155e75">JavaScriptCore (Safari): 純C++</text>
+  <text x="44" y="1276" class="sub">Int128コア + ICU4C暦と整形</text>
+  <rect x="40" y="1310" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="1342" class="row">1. Duration nsのInt128折り返し + UB</text>
+  <text x="58" y="1374" class="mono">ISO8601.cpp:1741 (Bug 335642)</text>
+  <rect x="40" y="1400" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="58" y="1432" class="row">2. 1970年以前サブミリ秒の切り捨て</text>
+  <text x="58" y="1464" class="mono">ISO8601.h:198-209 (Bug 335643)</text>
+  <rect x="40" y="1490" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="58" y="1522" class="row">3. PlainMonthDay ISO年int32クランプ</text>
+  <text x="58" y="1554" class="mono">TemporalCalendar.cpp:235 (Bug 335644)</text>
+  <rect x="40" y="1580" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="58" y="1612" class="row" fill="#166534">偏り: C++固定幅変換とヘルパ呼び漏れ</text>
+  <text x="58" y="1644" class="txt">Int128 9モード丸めと飽和加算は堅牢、Lean 4検証: 126定理と補題</text>
 </svg>

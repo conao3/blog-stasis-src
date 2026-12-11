@@ -1,46 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" viewBox="0 0 1080 360" font-family="'Noto Sans JP', sans-serif">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
-    </marker>
-  </defs>
-  <rect x="0" y="0" width="1080" height="360" rx="16" fill="#fff"/>
-
-  <!-- Left: Guest Linux -->
-  <rect x="20" y="36" width="290" height="288" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
-  <text x="165" y="76" font-size="20" font-weight="bold" text-anchor="middle" fill="#136f45">ゲスト Linux</text>
-  <text x="165" y="104" font-size="14" text-anchor="middle" fill="#234">unkernel-rs (Wasmtime / 通信遮断)</text>
-  <rect x="40" y="126" width="250" height="176" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
-  <text x="165" y="156" font-size="14" font-weight="bold" text-anchor="middle" fill="#136f45">通常のシェルとパイプ実行</text>
-  <text x="165" y="186" font-size="13" text-anchor="middle" fill="#234">gh pr list | rg bug &gt; /work/out.txt</text>
-  <text x="165" y="216" font-size="13" text-anchor="middle" fill="#345">/usr/bin/gh, rg, mcp-*</text>
-  <text x="165" y="244" font-size="13" text-anchor="middle" fill="#345">cloak-bridge が入出力とシグナル転送</text>
-  <text x="165" y="274" font-size="13" text-anchor="middle" fill="#555">秘密鍵は env にも /proc にも不在</text>
-
-  <!-- Center: vsock & 9P -->
-  <rect x="386" y="64" width="248" height="232" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
-  <text x="510" y="104" font-size="20" font-weight="bold" text-anchor="middle" fill="#5b3a99">ホスト接続の境界</text>
-  <rect x="404" y="126" width="212" height="72" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
-  <text x="510" y="154" font-size="14" font-weight="bold" text-anchor="middle" fill="#334">AF_VSOCK</text>
-  <text x="510" y="180" font-size="13" text-anchor="middle" fill="#445">引数 / 標準入出力 / シグナル</text>
-  <rect x="404" y="210" width="212" height="72" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
-  <text x="510" y="238" font-size="14" font-weight="bold" text-anchor="middle" fill="#334">9P2000.L (:cow)</text>
-  <text x="510" y="264" font-size="13" text-anchor="middle" fill="#445">差分保持と確認後反映</text>
-
-  <!-- Right: Host cloaksh -->
-  <rect x="710" y="36" width="350" height="288" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
-  <text x="885" y="76" font-size="20" font-weight="bold" text-anchor="middle" fill="#0f4c81">ホスト側 cloaksh (Rust)</text>
-  <text x="885" y="104" font-size="14" text-anchor="middle" fill="#334">ネイティブ実行と秘密情報の管理</text>
-  <rect x="730" y="126" width="310" height="176" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
-  <text x="885" y="156" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f4c81">ポリシー検査とホスト実行</text>
-  <text x="885" y="186" font-size="13" text-anchor="middle" fill="#234">サブコマンド許可 / 拒否と秘密鍵注入</text>
-  <text x="885" y="216" font-size="13" text-anchor="middle" fill="#345">Rustクロージャ / 実CLI / 外部MCP</text>
-  <text x="885" y="244" font-size="13" text-anchor="middle" fill="#345">:cow 差分対応のネイティブ rg</text>
-  <text x="885" y="274" font-size="13" text-anchor="middle" fill="#345">undo / fork による状態復元と分岐</text>
-
-  <!-- Arrows -->
-  <line x1="314" y1="162" x2="381" y2="162" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <line x1="314" y1="246" x2="381" y2="246" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <line x1="638" y1="162" x2="705" y2="162" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <line x1="638" y1="246" x2="705" y2="246" stroke="#333" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="822" viewBox="0 0 1100 822" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs><marker id="kf8-ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+  <rect x="0" y="0" width="1100" height="822" rx="16" fill="#fff"/>
+  <rect x="24" y="24" width="1052" height="224" rx="14" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="48" y="110" font-size="24" font-weight="700" fill="#136f45">ゲスト Linux</text>
+  <text x="48" y="144" font-size="20" fill="#3d4752">unkernel-rs</text>
+  <text x="48" y="178" font-size="20" fill="#3d4752">(Wasmtime / 通信遮断)</text>
+  <rect x="464" y="40" width="596" height="192" rx="10" fill="#fff" stroke="#136f45" stroke-width="1.5"/>
+  <text x="488" y="78" font-size="20" font-weight="700" fill="#136f45">通常のシェルとパイプ実行</text>
+  <text x="488" y="110" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" fill="#1f2328">gh pr list | rg bug &gt; /work/out.txt</text>
+  <text x="488" y="142" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" fill="#1f2328">/usr/bin/gh, rg, mcp-*</text>
+  <text x="488" y="174" font-size="20" fill="#1f2328">cloak-bridge が入出力とシグナル転送</text>
+  <text x="488" y="206" font-size="20" fill="#1f2328">秘密鍵は env にも /proc にも不在</text>
+  <rect x="24" y="324" width="1052" height="174" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="48" y="362" font-size="24" font-weight="700" fill="#5b3a99">ホスト接続の境界</text>
+  <rect x="48" y="380" width="490" height="96" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="293" y="418" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">AF_VSOCK</text>
+  <text x="293" y="454" font-size="20" text-anchor="middle" fill="#3d4752">引数 / 標準入出力 / シグナル</text>
+  <rect x="562" y="380" width="490" height="96" rx="8" fill="#fff" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="807" y="418" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">9P2000.L (:cow)</text>
+  <text x="807" y="454" font-size="20" text-anchor="middle" fill="#3d4752">差分保持と確認後反映</text>
+  <path d="M293,251 L293,377" fill="none" stroke="#444" stroke-width="2.2" marker-start="url(#kf8-ah0)" marker-end="url(#kf8-ah0)"/>
+  <path d="M807,251 L807,377" fill="none" stroke="#444" stroke-width="2.2" marker-start="url(#kf8-ah0)" marker-end="url(#kf8-ah0)"/>
+  <path d="M293,479 L293,571" fill="none" stroke="#444" stroke-width="2.2" marker-start="url(#kf8-ah0)" marker-end="url(#kf8-ah0)"/>
+  <path d="M807,479 L807,571" fill="none" stroke="#444" stroke-width="2.2" marker-start="url(#kf8-ah0)" marker-end="url(#kf8-ah0)"/>
+  <rect x="24" y="574" width="1052" height="224" rx="14" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="48" y="660" font-size="24" font-weight="700" fill="#0f4c81">ホスト側 cloaksh (Rust)</text>
+  <text x="48" y="694" font-size="20" fill="#3d4752">ネイティブ実行と</text>
+  <text x="48" y="728" font-size="20" fill="#3d4752">秘密情報の管理</text>
+  <rect x="464" y="590" width="596" height="192" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="488" y="628" font-size="20" font-weight="700" fill="#0f4c81">ポリシー検査とホスト実行</text>
+  <text x="488" y="660" font-size="20" fill="#1f2328">サブコマンド許可 / 拒否と秘密鍵注入</text>
+  <text x="488" y="692" font-size="20" fill="#1f2328">Rustクロージャ / 実CLI / 外部MCP</text>
+  <text x="488" y="724" font-size="20" fill="#1f2328">:cow 差分対応のネイティブ rg</text>
+  <text x="488" y="756" font-size="20" fill="#1f2328">undo / fork による状態復元と分岐</text>
 </svg>
