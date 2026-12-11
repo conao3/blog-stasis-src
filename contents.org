@@ -44707,7 +44707,7 @@ In pure-C++ SpiderMonkey, arithmetic guards held across =Int96=, all 9 rounding 
 The 3 remaining bugs sat in =NonISOMonthDayToISOReferenceDate='s post-constrain field handling and year-limit check, plus =DurationFormat='s zero-sub-unit fast path bypassing exact decimal string formatting.
 Even when an engine's arithmetic core is well guarded, placing spec branches and fast-path early returns side by side in Lean 4 turns up spec violations that slip past existing tests.
 
-* Rust製Emacs実装Romacsを実測し、GNU Emacsへ高速化パッチを提出した
+* 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 :properties:
 :export_file_name: generated/contents/blog/2026/3f1dca
 :export_date: 2026-12-11 11:59

@@ -1,4 +1,4 @@
-Title: Rust製Emacs実装Romacsを実測し、GNU Emacsへ高速化パッチを提出した
+Title: 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 Date: 2026-12-11 11:59
 Updated: 2026-12-11 11:59
 Draft: true
