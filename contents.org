@@ -43193,6 +43193,166 @@ Next, I plan to expand coverage to views, sequences, and functions, and add SQLi
 
 Try it on two of your own DDL files.
 
+* 自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト
+:properties:
+:export_file_name: generated/contents/blog/2026/28f423
+:export_date: 2026-12-10 21:31
+:export_updated: 2026-12-10 21:31
+:export_draft: t
+:export_tags: emacs emacs-lisp melpa package-management tutorial ts-elispore
+:end:
+
+自作のEmacsパッケージをMELPAへ登録するとき、ファイル先頭の書式やライセンス表示、シンボル接頭辞、関数のクォート記法まで規約が複数の文書に分かれて書かれているため、初回レビューで差し戻されがちです。
+自作のパッケージ検索サイト [[https://elispore.conao3.com/][Elispore]] でMELPA、GNU ELPA、NonGNU ELPA、GitHubの7,481パッケージを検査したところ、すべての必須規約を満たしていたのはMELPA登録済みで33.1%、GitHub未登録パッケージでは15.8%にとどまりました。
+
+この記事では7,481パッケージの実測データから特に違反が多い規約を整理し、Emacs本体の検査に通る最小の =.el= テンプレート、Elisporeの静的検査と [[https://github.com/riscy/melpazoid][melpazoid]] を組み合わせた2段階の確認手順をまとめます。
+各規約の原文引用と出典は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeの検査ルール一覧]] に、検査器の実装は [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]] に置いています。
+
+[[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
+
+** 7,481パッケージの実測で見えたつまずきやすい規約
+
+Elisporeの検査器 =elispore-check= は [[https://github.com/melpa/melpa/blob/8d525bf492f8ae18a3855775eb2e3c65e957ad10/CONTRIBUTING.org][MELPAのCONTRIBUTING.org]] とEmacs Lispリファレンスマニュアルの規約、 =melpazoid= から抽出した22の必須規約と84の助言パターンを自動判定しています。
+2026-11-30時点の検査データではエラーを除いた7,481件の内訳がMELPA 6,357件、GNU ELPA 514件、NonGNU ELPA 294件、GitHub未登録 316件でした。
+
+[[./resources/public/img/28f423-melpa-failure-rates.svg]]
+
+GitHub未登録パッケージとMELPA登録済みパッケージの違反率を比べると、違反の傾向が2つに分かれます。
+1つ目は =license-notice= や =author= 、 =footer= 、 =code-section= 、 =packaging-header= 、 =provide= のようなファイル構造とヘッダに関する規約で、GitHub未登録では20.3%から42.1%が違反しているのに対しMELPA登録済みでは1.7%から10.1%まで下がっています。
+
+2つ目は =sharp-quote= や =lexical-binding= 、 =symbol-prefix= のようなコード本体に関わる規約で、MELPA登録済みパッケージでも23.1%から36.4%が違反したまま残っています。
+必須化より前に登録された古いパッケージが多いため、 =lexical-binding= はMELPA側の違反率が36.4%とGitHub未登録の30.1%を上回っています。
+
+GitHubのみを対象とする必須規約では =version= ヘッダの欠落が33.9%、リポジトリ直下の =LICENSE= または =COPYING= ファイルの欠落が30.7%でした。
+MELPAは配布アーカイブ生成時に =Package-Version= を補い、 =LICENSE= などの文書ファイルを除外するため、この2項目はGitHub公開時点で自分で揃えておく必要があります。
+
+必須規約とは別に、 =melpazoid= 由来の84の助言パターンで全7,481パッケージの上位に入った指摘は次のとおりです。
+
+| 指摘内容 | 該当件数 | 対処の目安 |
+|---|---|---|
+| =ignore-errors= の使用 | 1,374件 | 想定するエラー条件だけ =condition-case= で扱う |
+| =Author:= 欄の形式不備 | 1,281件 | =Name <email>= の形式で書き =lm-authors= から読めるようにする |
+| ロード時のhook追加 | 747件 | ファイルを読み込んだだけで =add-hook= せずマイナーモードやコマンド側で登録する |
+| =;;; Commentary= の80桁超過 | 601件 | 1行80文字以内へ折り返す |
+| =defvar-local= 推奨 | 534件 | =defvar= と =make-variable-buffer-local= の組を =defvar-local= へまとめる |
+| =lambda= への不要なクォート | 462件 | =#'(lambda ...)= や ='(lambda ...)= のクォートを外す |
+
+** MELPA規約を満たす最小のパッケージ構成
+
+新規にEmacsパッケージを作るときは、最初から必須規約をすべて満たした最小の =.el= ファイルから書き始めると手戻りを減らせます。
+次の =my-hello.el= は警告をエラーとして扱うバイトコンパイル、 =checkdoc= 、 =elispore-check= のいずれでも指摘が0件になる最小構成です。
+
+#+begin_src emacs-lisp
+;;; my-hello.el --- Greet the user in the echo area -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Naoya Yamashita
+
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "29.1"))
+;; Keywords: convenience
+;; URL: https://github.com/conao3/my-hello.el
+
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; Display a greeting message in the echo area.
+
+;;; Code:
+
+(defgroup my-hello nil
+  "Greet the user in the echo area."
+  :group 'convenience
+  :prefix "my-hello-")
+
+(defcustom my-hello-name "Emacs"
+  "Name used by `my-hello-greet'."
+  :type 'string)
+
+;;;###autoload
+(defun my-hello-greet ()
+  "Display a greeting for `my-hello-name'."
+  (interactive)
+  (message "Hello, %s!" my-hello-name))
+
+(defun my-hello-greet-all (names)
+  "Return greeting strings for each entry in NAMES."
+  (mapcar #'upcase names))
+
+(provide 'my-hello)
+
+;;; my-hello.el ends here
+#+end_src
+
+MELPAへPRを出す前に確認すべき項目は5つに整理できます。
+
+- 先頭行と区切り: 1行目に =---= の要約と ~-*- lexical-binding: t; -*-~ を置き、 =;;; Commentary:= 、 =;;; Code:= 、 =(provide 'my-hello)= 、 =;;; my-hello.el ends here= を全ファイルへ揃えます。
+- ヘッダとライセンス: メインファイルに =Author:= 、 =Version:= 、クォートなしの =Package-Requires:= と =URL:= を書き、 =;;; Commentary:= より前に =SPDX-License-Identifier:= を置いてリポジトリ直下へ =LICENSE= ファイルも配置します。
+- ファイル名とシンボル接頭辞: 複数ファイル構成では全ファイル名をパッケージ名とハイフンで始め、トップレベルの関数と変数はすべてパッケージ名かファイル名にハイフンを付けた接頭辞で統一します。
+- コード本体の頻出違反: 既存関数を引数へ渡すときは =#'upcase= のようにシャープクォートを付け、廃止された =cl= ではなく =cl-lib= を使い、 =defface= で =:inherit= と他の属性を同じspecへ混ぜないようにします。
+- リポジトリと配布物: =.elc= や =foo.el~= のようなバックアップファイル、 =.DS_Store= をリポジトリへ入れず、MELPAレシピで =README= や =LICENSE= を配布対象から外します。
+
+** Elisporeとmelpazoidを組み合わせた2段階の確認手順
+
+MELPAへ提出する前の自動検査は、Emacsを起動せずに規約を網羅する静的検査と、Emacs本体でコンパイルとドキュメント規約を調べる実行検査の2段階に分けると効率的です。
+
+| 段階 | 使うツール | 確認できる内容 | 確認できない内容 |
+|---|---|---|---|
+| 1段目 | =elispore-check= / Elispore | 22の必須規約と84の =melpazoid= 助言、既存パッケージ名の重複確認 | バイトコンパイル警告、 =checkdoc= 、 =package-lint= 、読み込み実行、URL疎通 |
+| 2段目 | Emacs本体 / =package-lint= / =melpazoid= | バイトコンパイル警告、 =checkdoc= 、 =check-declare= 、 =package-lint= 、ファイル読み込み、URL疎通 | リポジトリ横断の一括比較やカタログ掲載確認 |
+
+1段目の確認はブラウザとCLIのどちらでも行えます。
+公開リポジトリへGitHubトピックの =emacs-package= を付けておくと日次更新で [[https://elispore.conao3.com/][Elispore]] のカタログへ掲載され、検索欄でパッケージ名の重複を確かめながら検査結果を一覧できます。
+
+push直後に手元からすぐ結果を見たいときは、 =owner/repo= を書いたテキストファイルを渡して =elispore-check= を実行します。
+
+#+begin_src sh
+echo conao3/eglot-lsp-settings.el > /tmp/repos.txt
+nix run github:conao3/ts-elispore#checker -- \
+  --source github --github-list /tmp/repos.txt \
+  --output /tmp/checks.json --force
+#+end_src
+
+この検査器はEmacsを起動せず、コードも評価しないままファイルを解析します。
+44のMELPAパッケージと301ファイルで検証したところ、 =melpazoid= の正規表現検査と全464件の指摘が一致しました。
+
+2段目では =elispore-check= が扱わないEmacs本体の検査をバッチ実行で通します。
+手元で最小テンプレートの =my-hello.el= へ次のコマンドを実行し、バイトコンパイル警告と =checkdoc= 指摘がともに0件であることを確かめました。
+
+#+begin_src sh
+emacs --batch -Q \
+  --eval '(setq byte-compile-error-on-warn t)' \
+  -f batch-byte-compile my-hello.el
+
+emacs --batch -Q \
+  --eval '(require (quote checkdoc))' \
+  --eval '(with-current-buffer (find-file-noselect "my-hello.el")
+            (checkdoc-current-buffer t)
+            (when (get-buffer "*Warnings*")
+              (with-current-buffer "*Warnings*"
+                (princ (buffer-string))
+                (when (> (buffer-size) 0) (kill-emacs 1)))))'
+#+end_src
+
+最後に [[https://github.com/purcell/package-lint][package-lint]] と本家の [[https://github.com/riscy/melpazoid][melpazoid]] で読み込みとレシピ全体の検査を通せば、MELPAへのPR提出前に大半の指摘を解消できます。
+
+** 検査を通すときに気を付ける4つの点
+
+自分のEmacsパッケージ20件をまとめてElisporeの検査へ通した経験から、検査結果を読むときに意識しておきたい点を4つ挙げます。
+
+- 必須規約と助言は分けて判断し、22の必須規約は原則すべて解消しますが、84の =melpazoid= 助言は確認のきっかけとして扱います。正規表現をすり抜けるだけの書き換えはコードを読みにくくするだけなので行わず、文脈上問題なければ理由を把握して残します。
+- 事実に合わない助言が出る場合があり、たとえばGNU ELPAのFSF著作権表示では手続き済みの =leaf= にも =Have you done the paperwork= の助言が出ます。パッケージの事情と合わない助言は無理に消さずに残して問題ありません。
+- シンボル接頭辞は公開後に変更しにくく、 =symbol-prefix= 違反を直すために関数名や =defcustom= 名を改めると既存利用者の設定が動かなくなります。初回公開前に名前空間を揃えておくと移行の手間を避けられます。
+- MELPAレシピの =:files= 指定にも注意が必要で、ElisporeのGitHub検査はMELPA既定のファイル集合である直下と =lisp/= の =*.el= を対象にします。独自の =:files= を指定するパッケージでは、レシピが実際に含めるファイル構成と照らし合わせて確認します。
+
+** おわりに
+
+MELPAへの登録準備は規約を暗記するより、必須項目を揃えた最小テンプレートから書き始めて1段目の =elispore-check= と2段目のEmacs本体検査を回すほうが確実です。
+特にGitHub公開時点で違反が多いライセンス表示、接頭辞、シャープクォート、1行目の書式を先に解消しておけば、レビューでは設計や使い勝手の議論へ集中できます。
+
+各規約の原文出典と既存パッケージの検査結果は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://elispore.conao3.com/][パッケージ検索画面]] で確認できます。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
