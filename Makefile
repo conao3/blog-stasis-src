@@ -61,6 +61,10 @@ check-images:
 check-symbols:
 	node scripts/check-symbols.mjs
 
+.PHONY: check-svg-fonts
+check-svg-fonts:
+	node scripts/check-svg-fonts.mjs $(ID)
+
 .PHONY: contributions
 contributions:
 	node scripts/update-contributions.mjs
