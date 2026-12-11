@@ -7,7 +7,7 @@
   <text x="56" y="68" font-size="13" fill="#334">LLM応答 (思考と生成)</text>
   <rect x="216" y="56" width="14" height="14" rx="3" fill="#136f45"/>
   <text x="236" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
-  <text x="400" y="68" font-size="13" fill="#556070">各課題上段: bare (focused) / 下段: cljember</text>
+  <text x="400" y="68" font-size="13" fill="#556070">各課題上段: bare (focused) / 下段: cljember v0.6.1</text>
 
   <!-- Grid: x=240 is 0s, scale=1.14px/s (480s -> 547.2px, x=787) -->
   <line x1="240" y1="92" x2="240" y2="300" stroke="#d0d7de" stroke-width="1.5"/>
@@ -22,7 +22,7 @@
   <text x="650" y="320" font-size="12.5" text-anchor="middle" fill="#556070">360 s</text>
   <text x="787" y="320" font-size="12.5" text-anchor="middle" fill="#c0392b">480 s (上限)</text>
 
-  <!-- sci-1146 median: bare t1 184.8s (126.3+58.5), cljember t1 113.7s (98.3+15.5) -->
+  <!-- sci-1146 median: bare t1 184.8s (126.3+58.5), cljember v0.6.1 t2 99.7s (92.6+7.1) -->
   <text x="36" y="122" font-size="13.5" font-weight="bold" fill="#1a2433">sci-1146</text>
   <text x="36" y="140" font-size="11.5" fill="#556070">babashka/sci (5ファイル)</text>
   <text x="228" y="117" font-size="12.5" text-anchor="end" fill="#334">bare</text>
@@ -30,11 +30,11 @@
   <rect x="384" y="102" width="67" height="20" rx="3" fill="#136f45"/>
   <text x="460" y="117" font-size="11.5" fill="#234">184.8 s (実行 58.5 s、1/3 TO、3試行計JVM 19回)</text>
   <text x="228" y="143" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
-  <rect x="240" y="128" width="112" height="20" rx="3" fill="#5b8def"/>
-  <rect x="352" y="128" width="18" height="20" rx="3" fill="#136f45"/>
-  <text x="378" y="143" font-size="11.5" font-weight="bold" fill="#136f45">113.7 s (実行 15.5 s、0/3 TO、JVM 0回 / 1.6×)</text>
+  <rect x="240" y="128" width="106" height="20" rx="3" fill="#5b8def"/>
+  <rect x="346" y="128" width="8" height="20" rx="2" fill="#136f45"/>
+  <text x="362" y="143" font-size="11.5" font-weight="bold" fill="#136f45">99.7 s (実行 7.1 s、0/3 TO、JVM 0回 / 1.9×)</text>
 
-  <!-- kondo-3080 median: bare t1 182.1s (121.0+61.2), cljember t2 117.0s (107.5+9.5) -->
+  <!-- kondo-3080 median: bare t1 182.1s (121.0+61.2), cljember v0.6.1 t3 117.5s (106.7+10.8) -->
   <line x1="36" y1="162" x2="1004" y2="162" stroke="#f0f2f5" stroke-width="1"/>
   <text x="36" y="192" font-size="13.5" font-weight="bold" fill="#1a2433">kondo-3080</text>
   <text x="36" y="210" font-size="11.5" fill="#556070">clj-kondo (92 ns、型推論)</text>
@@ -43,11 +43,11 @@
   <rect x="378" y="172" width="70" height="20" rx="3" fill="#136f45"/>
   <text x="456" y="187" font-size="11.5" fill="#234">182.1 s (実行 61.2 s、0/3 TO、3試行計JVM 12回)</text>
   <text x="228" y="213" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
-  <rect x="240" y="198" width="123" height="20" rx="3" fill="#5b8def"/>
-  <rect x="363" y="198" width="11" height="20" rx="3" fill="#136f45"/>
-  <text x="382" y="213" font-size="11.5" font-weight="bold" fill="#136f45">117.0 s (実行 9.5 s、0/3 TO、JVM 0回 / 1.6×)</text>
+  <rect x="240" y="198" width="122" height="20" rx="3" fill="#5b8def"/>
+  <rect x="362" y="198" width="12" height="20" rx="3" fill="#136f45"/>
+  <text x="382" y="213" font-size="11.5" font-weight="bold" fill="#136f45">117.5 s (実行 10.8 s、0/3 TO、JVM 0回 / 1.5×)</text>
 
-  <!-- kondo-3070 median: bare t1 480.0s (291.7+188.3 TO), cljember t3 335.6s (263.0+72.6) -->
+  <!-- kondo-3070 median: bare t1 480.0s (291.7+188.3 TO), cljember v0.6.1 t1 358.2s (252.6+105.6) -->
   <line x1="36" y1="232" x2="1004" y2="232" stroke="#f0f2f5" stroke-width="1"/>
   <text x="36" y="262" font-size="13.5" font-weight="bold" fill="#1a2433">kondo-3070</text>
   <text x="36" y="280" font-size="11.5" fill="#556070">clj-kondo (6ファイル)</text>
@@ -56,12 +56,12 @@
   <rect x="572" y="242" width="215" height="20" rx="3" fill="#136f45"/>
   <text x="795" y="257" font-size="11.5" fill="#c0392b" font-weight="bold">480.0 s 上限 (2/3 TO、3試行計JVM 50回)</text>
   <text x="228" y="283" font-size="12.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
-  <rect x="240" y="268" width="300" height="20" rx="3" fill="#5b8def"/>
-  <rect x="540" y="268" width="83" height="20" rx="3" fill="#136f45"/>
-  <rect x="627" y="269" width="230" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
-  <text x="631" y="283" font-size="11.5" font-weight="bold" fill="#136f45">335.6 s (実行 72.6 s、0/3 TO、JVM 0回)</text>
+  <rect x="240" y="268" width="288" height="20" rx="3" fill="#5b8def"/>
+  <rect x="528" y="268" width="120" height="20" rx="3" fill="#136f45"/>
+  <rect x="652" y="269" width="236" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="656" y="283" font-size="11.5" font-weight="bold" fill="#136f45">358.2 s (実行 105.6 s、0/3 TO、JVM 0回)</text>
 
   <!-- Footer Summary -->
-  <text x="36" y="352" font-size="13" font-weight="bold" fill="#136f45">全9試行: 中央値 bare 236.1 s → cljember 117.0 s (2.0×) | 実行平均 94.0 s → 31.3 s (3.0×) | 前面JVM 81回 → 0回</text>
-  <text x="36" y="373" font-size="11.5" fill="#556070">タイムアウト 3件 → 0件 | code slice 45回で sed/cat 読込 -90.4% (83回 → 8回) | thinking署名量は両アーム実質不変</text>
+  <text x="36" y="352" font-size="13" font-weight="bold" fill="#136f45">全9試行: 中央値 bare 236.1 s → cljember 121.8 s (1.9×) | 実行平均 94.0 s → 36.9 s (2.5×) | 前面JVM 81回 → 0回</text>
+  <text x="36" y="373" font-size="11.5" fill="#556070">タイムアウト 3件 → 0件 | code slice 55回 | 括弧エラー 0回 | thinking署名量は両アーム実質不変</text>
 </svg>
