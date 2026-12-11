@@ -287,7 +287,7 @@ Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fo
 さらに `parse-sexp-lookup-properties` が有効なバッファで改行に単語構文の `syntax-table` テキストプロパティが付いていると `\w` が改行に一致するので、 `\w` を含むときもテキストプロパティの有無を調べています。
 
 このパッチで23.4 MBの `(keep-lines "[a-z]")` はネイティブ版で11.97秒から0.72秒へ16.6倍、バイトコード版でも13.33秒から0.76秒へ17.5倍速くなりました。
-検索回数も14,276,023回から530,149回へ減り、既存の `replace-tests.el` 37件と10,502件の差分テストを通して `bug#82440` として提出しました。
+検索回数も14,276,023回から530,149回へ減り、既存の `replace-tests.el` 37件と10,502件の差分テストを通して [bug#82440](https://debbugs.gnu.org/82440) として提出しました。
 
 
 ## c-ts-mode の第2パーサをEmacsソース限定にする
@@ -296,7 +296,7 @@ Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fo
 既定値が `t` になっているため、Emacs本体以外の普通のCファイルでも `FOR_EACH_*` マクロ用の第2 Cパーサが動き、 [c-ts-mode&ndash;emacs-set-ranges](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359) を含むパース処理がファイルオープン時間を2倍に膨らませています。
 
 この設定は当初 [b3603b84bd9c](https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c) でYuan Fuさんが既定 `nil` の軽量な `DEFUN` 検出として入れたもので、 [200dbf7d302e](https://github.com/emacs-mirror/emacs/commit/200dbf7d302e) でEli Zaretskiiさんが改名して既定を `t` に変えました。
-その後の [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載っており、Debbugsのbug#82146でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
+その後の [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載っており、Debbugsの [bug#82146](https://debbugs.gnu.org/82146) でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
 
 ただEmacs本体のソースは既定でサポートしたい方針があり、 `.dir-locals.el` はメジャーモード本体より後に読まれるため効きません。
 そこで既定値を `auto` へ変え、親ディレクトリに `src/lisp.h` があるバッファだけ自動で `t` にするパッチを作りました。
@@ -304,7 +304,7 @@ Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fo
 このパッチでEmacsソース外の15 MBヘッダは4.51秒から2.53秒へ短縮され、外部の `xdisp.c` も339 msから209 msへ縮みました。
 中盤での20キー編集も `fileio.c` が463 msから238 msへ、 `xdisp.c` が330 msから167 msへほぼ半減しました。
 
-Emacsツリー内の `src/xdisp.c` は391 ms対394 msと変わらず2パーサ構成を維持し、 `c-ts-mode-tests.el` 4件も通ったため `bug#82441` として提出しています。
+Emacsツリー内の `src/xdisp.c` は391 ms対394 msと変わらず2パーサ構成を維持し、 `c-ts-mode-tests.el` 4件も通ったため [bug#82441](https://debbugs.gnu.org/82441) として提出しています。
 Emacs 31でのTree-sitter全体の導入設定は [Emacs 31のTree-sitter設定記事](/blog/2026/64079b) に、組み込みモードの仕様は [emacs-docのTree-sitter Major Modes](https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes) にまとめています。
 
 
@@ -332,5 +332,5 @@ GNU Emacsのマーカー管理 `BUF_MARKERS` は単方向リストになって�
 一方で `make-thread` や `calc` は未実装で、 `load` 中の同一トップレベルフォーム内で `require` とマクロ展開を並べると失敗する制約が残っています。
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
-提出した `bug#82440` と `bug#82441` の反応を見ながら、GNU Emacs側で効く改善を引き続き進めていきます。
+提出した [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) の反応を見ながら、GNU Emacs側で効く改善を引き続き進めていきます。
 
