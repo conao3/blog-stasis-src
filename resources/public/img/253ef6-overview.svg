@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="416" viewBox="0 0 1080 416" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #475569; }
+      .panel-title { font-size: 15px; font-weight: 700; }
+      .row-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .label { font-size: 11px; font-weight: 600; fill: #64748b; }
+      .mono-ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12px; font-weight: 600; fill: #166534; }
+      .mono-bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12px; font-weight: 700; fill: #991b1b; }
+      .big-num { font-size: 36px; font-weight: 700; fill: #166534; }
+      .big-unit { font-size: 14px; font-weight: 700; fill: #166534; }
+      .safe-head { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .safe-desc { font-size: 12px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="416" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="26" y="40" class="title">Safari (JavaScriptCore) のTemporalをLean 4で形式化: 主要3件を報告し3大エンジンを比較</text>
+  <text x="26" y="62" class="subtitle">TC39仕様とWebKitの純C++実装をLean 4で突き合わせ、再現した主要3件の仕様違反と安全性検証の全体像</text>
+
+  <!-- Left Panel: 3 Reported Bugs -->
+  <rect x="24" y="80" width="684" height="312" rx="12" fill="#f8fafc" stroke="#fca5a5" stroke-width="1.5"/>
+  <rect x="24" y="80" width="684" height="40" rx="12" fill="#fef2f2"/>
+  <rect x="24" y="108" width="684" height="12" fill="#fef2f2"/>
+  <line x1="24" y1="120" x2="708" y2="120" stroke="#fecaca" stroke-width="1"/>
+  <text x="40" y="106" class="panel-title" fill="#991b1b">WebKit Bugzillaへ報告した3件の仕様違反 (仕様と実測の差)</text>
+  <rect x="498" y="89" width="194" height="22" rx="6" fill="#fee2e2"/>
+  <text x="595" y="104" text-anchor="middle" class="badge" fill="#991b1b">固定幅変換 2件 / Intl 1件</text>
+
+  <!-- Bug Row 1 -->
+  <rect x="36" y="132" width="660" height="76" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="48" y="144" width="88" height="20" rx="5" fill="#fee2e2"/>
+  <text x="92" y="158" text-anchor="middle" class="badge" fill="#991b1b">Int128 + UB</text>
+  <text x="146" y="159" class="row-title">1. Durationの巨大nanosecondsが負のDurationへ折り返す</text>
+  <text x="48" y="188" class="label">仕様</text>
+  <text x="80" y="188" class="mono-ok">RangeError</text>
+  <text x="292" y="188" class="label">実測</text>
+  <text x="324" y="188" class="mono-bad">"-PT37778931862957.161709568S"</text>
+
+  <!-- Bug Row 2 -->
+  <rect x="36" y="218" width="660" height="76" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="48" y="230" width="88" height="20" rx="5" fill="#ffedd5"/>
+  <text x="92" y="244" text-anchor="middle" class="badge" fill="#9a3412">Intl 境界</text>
+  <text x="146" y="245" class="row-title">2. 1970年以前のサブミリ秒ロケール整形が0方向へ切り捨て</text>
+  <text x="48" y="274" class="label">仕様</text>
+  <text x="80" y="274" class="mono-ok">12/31/1969, 23:59:59.999</text>
+  <text x="292" y="274" class="label">実測</text>
+  <text x="324" y="274" class="mono-bad">01/01/1970, 00:00:00.000 (+1ms)</text>
+
+  <!-- Bug Row 3 -->
+  <rect x="36" y="304" width="660" height="76" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="48" y="316" width="88" height="20" rx="5" fill="#fee2e2"/>
+  <text x="92" y="330" text-anchor="middle" class="badge" fill="#991b1b">int32 クランプ</text>
+  <text x="146" y="331" class="row-title">3. PlainMonthDayがISO年をint32へ丸めて閏年を誤判定</text>
+  <text x="48" y="360" class="label">仕様</text>
+  <text x="80" y="360" class="mono-ok">2^31年2/29 → "02-29"</text>
+  <text x="292" y="360" class="label">実測</text>
+  <text x="324" y="360" class="mono-bad">RangeError (-2^31-1年は逆転受理)</text>
+
+  <!-- Right Panel: Verified Safe Core -->
+  <rect x="726" y="80" width="330" height="312" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <rect x="726" y="80" width="330" height="40" rx="12" fill="#dcfce7"/>
+  <rect x="726" y="108" width="330" height="12" fill="#dcfce7"/>
+  <line x1="726" y1="120" x2="1056" y2="120" stroke="#86efac" stroke-width="1"/>
+  <text x="742" y="106" class="panel-title" fill="#166534">Lean 4で安全性を確認した純C++コア</text>
+
+  <!-- Big Metric Card -->
+  <rect x="740" y="132" width="302" height="66" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="756" y="176" class="big-num">126</text>
+  <text x="832" y="162" class="big-unit">定理と補題</text>
+  <text x="832" y="182" class="safe-desc">sorryなし、標準公理のみで通過</text>
+
+  <!-- Pillar 1 -->
+  <rect x="740" y="206" width="302" height="54" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="754" y="228" class="safe-head">Int128の9丸めモードと丸め上限</text>
+  <text x="754" y="248" class="safe-desc">全モードと全符号で一致しオーバーフローなし</text>
+
+  <!-- Pillar 2 -->
+  <rect x="740" y="268" width="302" height="54" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="754" y="290" class="safe-head">暦計算とタイムゾーン境界検索</text>
+  <text x="754" y="310" class="safe-desc">閏年、年月バランス、床除算と遷移探索が一致</text>
+
+  <!-- Pillar 3 -->
+  <rect x="740" y="330" width="302" height="54" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="754" y="352" class="safe-head">オプション変換とDurationFormat加算</text>
+  <text x="754" y="372" class="safe-desc">小数桁数、丸め増分、飽和キャストでUBなし</text>
+</svg>
