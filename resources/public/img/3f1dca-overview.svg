@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="430" viewBox="0 0 1080 430" font-family="'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #475569; }
+      .panel-title { font-size: 15px; font-weight: 700; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .card-desc { font-size: 12px; fill: #475569; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .metric { font-size: 28px; font-weight: 700; }
+      .metric-unit { font-size: 13px; font-weight: 700; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="430" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="26" y="38" class="title">Romacs再測定で見えた差の内訳と、GNU Emacs側の改善結果</text>
+  <text x="26" y="60" class="subtitle">バッチ33項目の一次再測定と15 MBヘッダ調査から4ボトルネックを特定し、うち2件をGNU Emacs上流向けパッチに仕上げた</text>
+
+  <!-- Left Panel: Romacs re-measurement -->
+  <rect x="24" y="78" width="508" height="328" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="78" width="508" height="40" rx="12" fill="#eff6ff"/>
+  <rect x="24" y="106" width="508" height="12" fill="#eff6ff"/>
+  <line x1="24" y1="118" x2="532" y2="118" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="40" y="104" class="panel-title" fill="#1e3a8a">1. Romacs 一次再測定 (バッチ33項目)</text>
+  <rect x="386" y="87" width="132" height="22" rx="6" fill="#dbeafe"/>
+  <text x="452" y="102" text-anchor="middle" class="badge" fill="#1e40af">GUI描画は未計測</text>
+
+  <!-- Left Metric Row -->
+  <rect x="38" y="130" width="232" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="50" y="162" class="metric" fill="#1e40af">1.7倍</text>
+  <text x="128" y="152" class="metric-unit" fill="#0f172a">日常22項目の中央値</text>
+  <text x="128" y="170" class="card-desc">31項目全体は3.7倍</text>
+  <text x="50" y="191" class="card-desc">33項目中7項目はGNU側が速い</text>
+
+  <rect x="284" y="130" width="234" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="296" y="162" class="metric" fill="#0f766e">最大12倍</text>
+  <text x="416" y="152" class="metric-unit" fill="#0f172a">ネイティブ版</text>
+  <text x="416" y="170" class="card-desc">GNU側が優位</text>
+  <text x="296" y="191" class="card-desc">バイトコードは同等〜1.5倍差</text>
+
+  <!-- Left Breakdown Cards -->
+  <rect x="38" y="214" width="480" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="236" class="card-title">バッチ40〜139倍の大差は3つの処理に集中</text>
+  <text x="52" y="256" class="card-desc">2万マーカー削除、keep-lines、syntax-ppssが平均を押し上げる</text>
+
+  <rect x="38" y="276" width="480" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="298" class="card-title">GNU Emacsが速い項目も7件ある</text>
+  <text x="52" y="318" class="card-desc">100 MB保存、バッチ起動、ORG-NEWS装飾、shell実行、マーカーなしundoなど</text>
+
+  <rect x="38" y="338" width="480" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="360" class="card-title">15 MBヘッダはバッチではGNU側が速い</text>
+  <text x="52" y="380" class="card-desc">フルパース込みでGNU 1.95〜2.22 s、Romacs 3.4〜5.5 s (GUI待機差は未計測)</text>
+
+  <!-- Right Panel: GNU Emacs 4 Bottlenecks -->
+  <rect x="548" y="78" width="508" height="328" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <rect x="548" y="78" width="508" height="40" rx="12" fill="#dcfce7"/>
+  <rect x="548" y="106" width="508" height="12" fill="#dcfce7"/>
+  <line x1="548" y1="118" x2="1056" y2="118" stroke="#86efac" stroke-width="1"/>
+  <text x="564" y="104" class="panel-title" fill="#166534">2. GNU Emacs側4ボトルネックの解析と改善</text>
+
+  <!-- Bottleneck 1 -->
+  <rect x="562" y="130" width="480" height="58" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <rect x="574" y="141" width="78" height="20" rx="5" fill="#dcfce7"/>
+  <text x="613" y="155" text-anchor="middle" class="badge" fill="#166534">上流パッチ</text>
+  <text x="662" y="156" class="card-title">keep-lines の1行単位スキップ</text>
+  <text x="574" y="178" class="mono" fill="#166534">9.7〜10.4 s → 0.54〜0.63 s (約17倍)</text>
+  <text x="862" y="178" class="card-desc">1,428万回 → 53万回検索</text>
+
+  <!-- Bottleneck 2 -->
+  <rect x="562" y="196" width="480" height="58" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <rect x="574" y="207" width="78" height="20" rx="5" fill="#dcfce7"/>
+  <text x="613" y="221" text-anchor="middle" class="badge" fill="#166534">上流パッチ</text>
+  <text x="662" y="222" class="card-title">C言語モードの第2パーサをEmacsソース限定へ</text>
+  <text x="574" y="244" class="mono" fill="#166534">2.14〜2.99 s → 1.09〜1.23 s</text>
+  <text x="808" y="244" class="card-desc">fontify 0.96〜1.50 s → 0.03 s</text>
+
+  <!-- Bottleneck 3 -->
+  <rect x="562" y="262" width="480" height="58" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <rect x="574" y="273" width="78" height="20" rx="5" fill="#fef3c7"/>
+  <text x="613" y="287" text-anchor="middle" class="badge" fill="#92400e">Elisp試作</text>
+  <text x="662" y="288" class="card-title">syntax-ppss のキャッシュ再同期</text>
+  <text x="574" y="310" class="mono" fill="#92400e">124〜171 ms → 1.9〜5.1 ms (約60倍)</text>
+  <text x="862" y="310" class="card-desc">72,750検査で不一致0</text>
+
+  <!-- Bottleneck 4 -->
+  <rect x="562" y="328" width="480" height="64" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <rect x="574" y="340" width="78" height="20" rx="5" fill="#fee2e2"/>
+  <text x="613" y="354" text-anchor="middle" class="badge" fill="#991b1b">C構造課題</text>
+  <text x="662" y="355" class="card-title">2万マーカー保持時の削除走査</text>
+  <text x="574" y="378" class="card-desc">削除ごとに単方向リストを2回全走査し、散在配置でさらに悪化</text>
+</svg>
