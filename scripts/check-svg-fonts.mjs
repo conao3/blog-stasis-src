@@ -7,21 +7,23 @@ const MIN_EFFECTIVE_PX = BODY_FONT_PX * MIN_RATIO // 19.2px
 const CONTENT_MAX_WIDTH = 1100
 
 const args = process.argv.slice(2).filter(Boolean)
-if (args.length === 0) {
-  console.error("Usage: node scripts/check-svg-fonts.mjs <article-id | svg-path...>")
-  process.exit(2)
-}
 
 const files = []
 const imgDir = resolve("resources/public/img")
-for (const arg of args) {
-  if (arg.endsWith(".svg") && existsSync(arg)) {
-    files.push(resolve(arg))
-  } else {
-    const prefix = `${arg}-`
-    for (const name of readdirSync(imgDir).sort()) {
-      if (name.endsWith(".svg") && (name === `${arg}.svg` || name.startsWith(prefix))) {
-        files.push(join(imgDir, name))
+if (args.length === 0) {
+  for (const name of readdirSync(imgDir).sort()) {
+    if (name.endsWith(".svg")) files.push(join(imgDir, name))
+  }
+} else {
+  for (const arg of args) {
+    if (arg.endsWith(".svg") && existsSync(arg)) {
+      files.push(resolve(arg))
+    } else {
+      const prefix = `${arg}-`
+      for (const name of readdirSync(imgDir).sort()) {
+        if (name.endsWith(".svg") && (name === `${arg}.svg` || name.startsWith(prefix))) {
+          files.push(join(imgDir, name))
+        }
       }
     }
   }
