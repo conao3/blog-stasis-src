@@ -44216,7 +44216,6 @@ Putting the spec equations next to fixed-width models in Lean 4 makes those boun
 :export_file_name: generated/contents/blog/2026/fd8f47
 :export_date: 2026-12-11 10:20
 :export_updated: 2026-12-11 10:20
-:export_draft: t
 :export_tags: lean formal-verification cpp firefox spidermonkey javascript temporal
 :end:
 
@@ -44458,6 +44457,255 @@ C++とRustの2層で組まれたV8では、暗黙の =double= から =int64_t= �
 
 バグが残っていたのは非ISOカレンダーの仕様改訂が入った =NonISOMonthDayToISOReferenceDate= のフィールド引き継ぎ漏れや年上限チェックの取り違えと、下位単位0の高速経路が厳密文字列化をバイパスする =DurationFormat= の早期リターンです。
 算術コアの境界処理が徹底したエンジンであっても、仕様の条件分岐と最適化のための早期リターンをLean 4で並べて突き合わせると、既存テストをすり抜ける仕様違反を反例付きで拾い上げられました。
+
+* Formalizing Firefox (SpiderMonkey) Temporal in Lean 4 Found 3 Spec Violations
+:properties:
+:export_file_name: generated/contents/blog/2026/41d947
+:export_date: 2026-12-11 10:20
+:export_updated: 2026-12-11 10:20
+:export_lang: en
+:export_original: /blog/2026/fd8f47
+:export_tags: lean formal-verification cpp firefox spidermonkey javascript temporal
+:end:
+
+Formalizing SpiderMonkey's Temporal implementation and =Intl= integration in Lean 4 turned up 3 spec violations at HEAD, each with a concrete counterexample.
+
+In [[/blog/2026/09b9a4][the earlier post formalizing V8's Temporal implementation in Lean 4]], bugs clustered at the C++ and Rust FFI boundary.
+In pure-C++ SpiderMonkey, universal theorems confirm that the custom 96-bit integer math and rounding match the spec, while the 3 bugs sit in non-ISO =PlainMonthDay= logic and an =Intl.DurationFormat= early return.
+
+SpiderMonkey shipped Temporal on by default in Firefox 139 (May 2025), ahead of other major browsers, with a native C++ implementation in =js/src/builtin/temporal= rather than an external Rust crate.
+Applying the same Lean 4 approach to SpiderMonkey HEAD, I split the pure-C++ numeric core, calendar math, and =Intl= boundary into 3 areas and checked each against the spec.
+
+[[./resources/public/img/41d947-overview.svg]]
+
+** SpiderMonkey Temporal Architecture and Lean 4 Audit Setup
+
+SpiderMonkey builds Temporal on a C++ core with a custom signed 96-bit integer type (=Int96=), calling into =ICU4X= for non-ISO calendars and =ICU4C= for locale formatting and time-zone transitions.
+
+The audited commit is =mozilla-firefox/firefox= HEAD =bf2ea700=, with live reproduction in Firefox 161.0.
+In Lean 4.36.0, I modeled C++ fixed-width arithmetic and signed division, then compared them against the [[https://tc39.es/proposal-temporal/][TC39 Temporal specification]] and [[https://tc39.es/ecma402/][ECMA-402]].
+I turned each of the 3 counterexamples into a minimal JavaScript snippet, confirmed it in Firefox 161.0, and filed all 3 bugs on Mozilla Bugzilla.
+
+The table below lists the 3 violations by location and cause.
+
+| # | Location | Root Cause | Actual vs Expected | Issue |
+|---|---|---|---|---|
+| 1 | =Calendar.cpp= | Non-ISO =PlainMonthDay= skips reading constrained leap month code and day | Hebrew year 5785 =M05L= day 30 stays =M05L= day 30 (expected =M06= day 29) | [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104485][Bug 2104485]] |
+| 2 | =Calendar.cpp= | Non-ISO =PlainMonthDay= year-limit check tests the full date | =gregory= year 275760 Dec 31 throws =RangeError= | [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104486][Bug 2104486]] |
+| 3 | =DurationFormat.cpp= | Sub-second values above =2^53= pass through =double= to ICU shortest round-trip | =2^60= ms prints =...,847,000= ms; adding 1 us drops the integer part by 24 ms | [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104488][Bug 2104488]] |
+
+** Non-ISO PlainMonthDay Keeps Unconstrained Leap Month Codes and Days
+
+The first bug triggers in =Temporal.PlainMonthDay.from= and =with= on non-ISO calendars when you pass both a year and a leap month code.
+In SpiderMonkey's =NonISOMonthDayToISOReferenceDate= at [[https://github.com/mozilla-firefox/firefox/blob/bf2ea7000c1c2e28e75b0c9935a78f24705d3150/js/src/builtin/temporal/Calendar.cpp#L2160-L2171][js/src/builtin/temporal/Calendar.cpp:2160-2171]], =CreateDateFrom= constrains the date, yet the code skips reading back the constrained month code whenever the input included =MonthCode=.
+
+#+begin_src cpp
+if (!fields.has(CalendarField::MonthCode)) {
+  monthCode = CalendarDateMonthCode(calendar, date.get());
+}
+MOZ_ASSERT(monthCode != MonthCode{});
+
+if (overflow == TemporalOverflow::Constrain) {
+  // Call into ICU4X if `day` exceeds the minimum number of days.
+  int32_t minDaysInMonth = CalendarDaysInMonth(calendar, monthCode).first;
+  if (day > minDaysInMonth) {
+    day = DayOfMonth(date.get());
+  }
+}
+#+end_src
+
+Hebrew non-leap year 5785 has no =M05L= leap month, so =CreateDateFrom= constrains the date to =M06= (29 days).
+The next branch keeps the requested =M05L=, and =minDaysInMonth= looks up =M05L= (30 days) instead of =M06= (29 days), so day 30 stays unclamped as well.
+
+Under [[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]], =overflow: "constrain"= must clamp month and day values nonexistent in the given year as in =CalendarDateToISO=.
+
+In Lean 4, universal theorem =smMonthDay_code_iff= over the Hebrew calendar model proves that the implementation matches the spec month code if and only if =MonthCode= was absent or no leap-month clamping happened.
+Axiom-free theorem =bug_hebrew_M05L_day30= pins down the concrete counterexample.
+
+#+begin_src lean
+theorem bug_hebrew_M05L_day30 :
+    specMonthDay 5785 ⟨5, true⟩ 30 = (⟨6, false⟩, 29) ∧
+    smMonthDay true 5785 ⟨5, true⟩ 30 = (⟨5, true⟩, 30) := by decide
+
+theorem smMonthDay_code_iff (has : Bool) (y : Int) (mc : MonthCode) (day : Int) :
+    (smMonthDay has y mc day).1 = (specMonthDay y mc day).1 ↔
+      (has = false ∨ hebrewConstrainMC y mc = mc) := by
+  unfold smMonthDay specMonthDay
+  cases has <;> simp [eq_comm]
+#+end_src
+
+In Firefox 161.0, =PlainDate.from= with those fields returns =M06= day 29, whereas =PlainMonthDay.from= returns =M05L= day 30.
+
+#+begin_src javascript
+const m = Temporal.PlainMonthDay.from({
+  calendar: "hebrew",
+  year: 5785,
+  monthCode: "M05L",
+  day: 30,
+});
+[m.monthCode, m.day, m.toString()];
+// Actual:   ["M05L", 30, "1970-03-08[u-ca=hebrew]"]
+// Expected: ["M06",  29, "1972-03-15[u-ca=hebrew]"]
+
+const c = Temporal.PlainMonthDay.from({
+  calendar: "chinese",
+  year: 2025,
+  monthCode: "M03L",
+  day: 1,
+});
+[c.monthCode, c.toString()];
+// Actual:   ["M03L", "1966-04-21[u-ca=chinese]"]
+// Expected: ["M03",  "1972-04-14[u-ca=chinese]"]
+#+end_src
+
+Chinese year 2025 and =PlainMonthDay.prototype.with({ year: 5785 })= hit the same mismatch, while Chrome 158 returns =M06= and =M03= per spec.
+I reported this bug in [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104485][Bugzilla 2104485]].
+
+** Non-ISO PlainMonthDay Rejects Valid Dates in Boundary ISO Years
+
+The second bug sits right above the first inside =NonISOMonthDayToISOReferenceDate=.
+At [[https://github.com/mozilla-firefox/firefox/blob/bf2ea7000c1c2e28e75b0c9935a78f24705d3150/js/src/builtin/temporal/Calendar.cpp#L2151-L2158][js/src/builtin/temporal/Calendar.cpp:2151-2158]], the comment notes that the operation throws when the corresponding ISO 8601 year is out of range, yet the next line calls =ISODateWithinLimits(isoDate)= on the full date.
+
+#+begin_src cpp
+// This operation throws a RangeError if the ISO 8601 year corresponding to
+// `fields.[[Year]]` is outside the valid limits.
+auto isoDate = ToISODate(date.get());
+if (!ISODateWithinLimits(isoDate)) {
+  JS_ReportErrorNumberASCII(cx, GetErrorMessage, nullptr,
+                            JSMSG_TEMPORAL_PLAIN_DATE_INVALID);
+  return false;
+}
+#+end_src
+
+[[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]] restricts the ISO year to the inclusive range =-271821= through =275760=.
+Because =ISODateWithinLimits= checks the full date window =-271821-04-19= through =+275760-09-13=, it rejects valid month-day pairs in both boundary years.
+
+Universal theorem =monthDay_check_discrepancy= in Lean 4 proves that SpiderMonkey is no looser than the spec and differs on year =-271821= before April 19 and year =275760= after September 13.
+
+#+begin_src lean
+theorem monthDay_check_discrepancy (y m d : Int)
+    (hm : 1 ≤ m ∧ m ≤ 12) (hd : 1 ≤ d ∧ d ≤ 31) :
+    (cppMonthDayYearOk (y, m, d) → specMonthDayYearOk y) ∧
+    ((specMonthDayYearOk y ∧ ¬ cppMonthDayYearOk (y, m, d)) ↔
+      ((y = -271821 ∧ (m < 4 ∨ (m = 4 ∧ d < 19))) ∨
+       (y = 275760 ∧ (m > 9 ∨ (m = 9 ∧ d > 13))))) := by
+  unfold cppMonthDayYearOk cppISODateWithinLimits dateLe specMonthDayYearOk
+  simp only
+  omega
+#+end_src
+
+In Firefox 161.0, passing either boundary year in =gregory=, =buddhist=, or =japanese= throws =RangeError=, whereas Chrome 158 returns a reference-year 1972 =PlainMonthDay=.
+
+#+begin_src javascript
+Temporal.PlainMonthDay.from({
+  calendar: "gregory",
+  year: 275760,
+  monthCode: "M12",
+  day: 31,
+}).toString();
+// Actual:   RangeError: year-month-day must be valid ISO date values
+// Expected: "1972-12-31[u-ca=gregory]"
+
+Temporal.PlainMonthDay.from({
+  calendar: "gregory",
+  year: -271821,
+  monthCode: "M01",
+  day: 1,
+}).toString();
+// Actual:   RangeError: year-month-day must be valid ISO date values
+// Expected: "1972-01-01[u-ca=gregory]"
+#+end_src
+
+Passing =era= and =eraYear= or calling =with({ year })= fails the same way.
+I reported this bug in [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104486][Bugzilla 2104486]].
+
+** Intl.DurationFormat Rounds Unsafe-Integer Sub-Seconds Through Double
+
+The third bug occurs in =Intl.DurationFormat= when formatting millisecond, microsecond, or nanosecond values above =2^53=.
+In =ComputeFractionalDigits= at [[https://github.com/mozilla-firefox/firefox/blob/bf2ea7000c1c2e28e75b0c9935a78f24705d3150/js/src/builtin/intl/DurationFormat.cpp#L1105-L1127][js/src/builtin/intl/DurationFormat.cpp:1105-1127]], SpiderMonkey skips exact decimal string assembly whenever lower sub-second fields are zero and returns =DurationValue{double}=.
+
+#+begin_src cpp
+case TemporalUnit::Millisecond: {
+  if (duration.microseconds == 0 && duration.nanoseconds == 0) {
+    return DurationValue{duration.milliseconds};
+  }
+  timeDuration = temporal::TimeDurationFromComponents({ ... });
+#+end_src
+
+=ToDurationValue= (line 939) also stores the value as a =double=, so both paths reach ICU4C's =unumf_formatDouble= and print shortest round-trip IEEE 754 digits.
+Temporal's amended [[https://tc39.es/proposal-temporal/#sec-partitiondurationformatpattern][PartitionDurationFormatPattern]] passes each Duration field as an exact mathematical integer to =PartitionNumberPattern=, so =2^60= must print as =1,152,921,504,606,846,976=.
+
+In Lean 4, =coarse_units_are_safe= proves that days, hours, minutes, and seconds stay below =2^53= in any valid Duration, while =fine_units_can_be_unsafe= shows milliseconds and smaller units can exceed =2^53=.
+Theorems =durationFormat_unsafe_integer_bug= and =durationFormat_inconsistency_with_decimal_path= verify that shortest round-trip output for =2^60= is off by 24 and disagrees with SpiderMonkey's decimal-string path.
+
+#+begin_src lean
+theorem durationFormat_unsafe_integer_bug :
+    specDigits60 = "1152921504606846976" ∧
+    smDigits60 = "1152921504606847000" ∧
+    specDigits60 ≠ smDigits60 ∧
+    smOutput60 - v60 = 24 := by
+  unfold specDigits60 smDigits60 v60 smOutput60
+  decide
+#+end_src
+
+In Firefox 161.0, adding 1 microsecond to =2^60= milliseconds switches onto the exact decimal string path and drops the printed integer part by 24 milliseconds.
+
+#+begin_src javascript
+const df = new Intl.DurationFormat("en", {
+  style: "long",
+  microseconds: "numeric",
+});
+
+df.format({ milliseconds: 2 ** 60, microseconds: 0 });
+// Actual:   "1,152,921,504,606,847,000 milliseconds"
+// Expected: "1,152,921,504,606,846,976 milliseconds"
+
+df.format({ milliseconds: 2 ** 60, microseconds: 1 });
+// Actual:   "1,152,921,504,606,846,976.001 milliseconds"
+#+end_src
+
+=formatToParts= and =Temporal.Duration.prototype.toLocaleString= produce the same rounded digits.
+
+Chrome 158 also rounds standalone =2 ** 60= fields under default options, yet the 24-millisecond jump between =microseconds: 0= and =1= is specific to Firefox's early return.
+I reported this bug in [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104488][Bugzilla 2104488]].
+
+** The Verified Pure-C++ Core and Unreachable Near-Misses
+
+Across 3 Lean 4 files, I proved 146 theorems and lemmas (145 public, 1 private helper) with no =sorry=, =admit=, or =native_decide=.
+None of the proofs rely on =bv_decide='s reflection axiom; every theorem uses standard Lean 4 axioms (=propext=, =Classical.choice=, and =Quot.sound=) alone.
+
+SpiderMonkey's numeric core avoids the =Intl.DurationFormat= =1e13=-ms corruption and pre-1970 =PlainDateTime= 1-ms drift seen in V8, and universal theorems confirm spec agreement across valid inputs.
+
+| Component | Universal Property Proved |
+|---|---|
+| Custom 96-bit integer =Int96= | Floor quotient and remainder match spec; comparison (no negative zero) and =double= conversion stay exact |
+| =Divide= and =RoundNumberToIncrement= | Matches spec across all 9 rounding modes and signs with no =int64_t= overflow under caller bounds |
+| =TimeDuration= and limit checks | Add/subtract, millisecond flooring, =double= threshold checks, parser and =ToString= math stay exact |
+| =IsISOLeapYear= and =fmod(year, 400)= | Bitmask leap-year check matches spec for all =int32_t=; modulo-400 reduction preserves leap years |
+| =FloorDiv=, =DayFromYear=, and =MakeDay= | Truncate-then-adjust equals floor division with no overflow up to 5.5 million years |
+| =floorToMilliseconds= and ICU time-zone lookup | Equals floor division for pre-1970 sub-milliseconds; offset minute rounding and transition lookups stay exact |
+| =ComputeFractionalDigits= decimal strings | 9-digit splitting stays exact; output fits within 27 chars inside the 32-byte fixed buffer |
+| =Temporal.cpp= option coercion | Precondition guards keep rounding increment and fractional-second narrowing casts in range |
+
+Two representative unreachable near-misses turned up during the audit.
+=Int96::operator/= hits undefined behavior when negating a quotient of =-2^63=, though all callers stay inside safe bounds (=div96_overflow_counterexample=).
+
+In =Temporal.Now=, an OS clock beyond =TimeClip='s ±8.64e15 ms range produces =NaN= and passes it to an =int64_t= cast rather than clamping per spec, though real OS clocks stay inside that window (=now_clip_counterexample=).
+
+These proofs model finite, integral =double= values as mathematical integers and leave ICU4C/ICU4X internals and float conversions (=FractionToDoubleSlow=, =Uint128::toDouble=) outside Lean.
+Randomized checks in Firefox 161.0 confirmed spec agreement on the float conversion and BigInt round-trip paths.
+
+** V8 vs SpiderMonkey: Where the Bugs Landed
+
+Formalizing the same Temporal specification in Lean 4 exposed a contrast in where bugs appear across the two engines.
+
+[[./resources/public/img/41d947-v8-vs-spidermonkey.svg]]
+
+In V8's two-layer C++ and Rust stack, 3 of the 4 live bugs sat in numeric conversions across language boundaries: implicit =double= to =int64_t= truncation, Rust truncating division vs spec =floor=, and two's complement vs sign-magnitude packing.
+In pure-C++ SpiderMonkey, arithmetic guards held across =Int96=, all 9 rounding modes, pre-1970 =floorToMilliseconds=, and =DurationFormat='s =digital= path, leaving zero undefined behavior or digit corruption in the arithmetic core.
+
+The 3 remaining bugs sat in =NonISOMonthDayToISOReferenceDate='s post-constrain field handling and year-limit check, plus =DurationFormat='s zero-sub-unit fast path bypassing exact decimal string formatting.
+Even when an engine's arithmetic core is well guarded, placing spec branches and fast-path early returns side by side in Lean 4 turns up spec violations that slip past existing tests.
 
 * COMMENT Local variables
 # Local Variables:
