@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="390" viewBox="0 0 1080 390" font-family="'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="430" viewBox="0 0 1080 430" font-family="'Noto Sans JP', sans-serif">
   <defs>
     <style>
       .title { font-size: 19px; font-weight: 700; fill: #0f172a; }
@@ -11,70 +11,82 @@
     </style>
   </defs>
 
-  <rect x="0" y="0" width="1080" height="390" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1080" height="430" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
 
-  <text x="26" y="36" class="title">GNU Emacs側 3つの改善における変更前後の実測 (桁群別、実数軸)</text>
+  <text x="26" y="36" class="title">提出したGNU Emacsパッチ2本の変更前後比較 (3回中央値、桁群別実数軸)</text>
 
   <rect x="26" y="50" width="14" height="12" rx="3" fill="#64748b"/>
-  <text x="46" y="60" class="legend">変更前 (GNU Emacs 既定)</text>
-  <rect x="220" y="50" width="14" height="12" rx="3" fill="#16a34a"/>
-  <text x="240" y="60" class="legend">変更後 (上流パッチまたはElisp試作、棒はレンジ上限を表示)</text>
+  <text x="46" y="60" class="legend">変更前 (GNU Emacs 31.1 既定)</text>
+  <rect x="242" y="50" width="14" height="12" rx="3" fill="#16a34a"/>
+  <text x="262" y="60" class="legend">変更後 (bug#82440 / bug#82441 パッチ適用)</text>
 
-  <!-- Panel 1: keep-lines (0..12 s, x=230..850 => 620px, 51.667 px/s) -->
+  <!-- Panel 1: keep-lines (0..14 s, x=230..850 => 620px, 44.2857 px/s) -->
   <rect x="24" y="76" width="1032" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="40" y="98" class="panel-title">1. keep-lines 23.4 MB (実数軸 0〜12 s、上流パッチ)</text>
+  <text x="40" y="98" class="panel-title">1. bug#82440: keep-lines [a-z] 23.4 MB (実数軸 0〜14 s)</text>
   <line x1="230" y1="106" x2="230" y2="148" stroke="#94a3b8" stroke-width="1.2"/>
-  <line x1="436.7" y1="106" x2="436.7" y2="148" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="643.3" y1="106" x2="643.3" y2="148" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="407.1" y1="106" x2="407.1" y2="148" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="584.3" y1="106" x2="584.3" y2="148" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="761.4" y1="106" x2="761.4" y2="148" stroke="#e2e8f0" stroke-width="1"/>
   <line x1="850" y1="106" x2="850" y2="148" stroke="#e2e8f0" stroke-width="1"/>
   <text x="230" y="160" text-anchor="middle" class="axis">0 s</text>
-  <text x="436.7" y="160" text-anchor="middle" class="axis">4 s</text>
-  <text x="643.3" y="160" text-anchor="middle" class="axis">8 s</text>
-  <text x="850" y="160" text-anchor="middle" class="axis">12 s</text>
+  <text x="407.1" y="160" text-anchor="middle" class="axis">4 s</text>
+  <text x="584.3" y="160" text-anchor="middle" class="axis">8 s</text>
+  <text x="761.4" y="160" text-anchor="middle" class="axis">12 s</text>
+  <text x="850" y="160" text-anchor="middle" class="axis">14 s</text>
   <text x="218" y="121" text-anchor="end" class="row-label">変更前</text>
-  <rect x="230" y="110" width="537.3" height="14" rx="3" fill="#64748b"/>
-  <text x="775" y="121" class="val">9.7〜10.4 s</text>
+  <rect x="230" y="110" width="530.1" height="14" rx="3" fill="#64748b"/>
+  <text x="768" y="121" class="val">11.97 s</text>
   <text x="218" y="142" text-anchor="end" class="row-label">変更後</text>
-  <rect x="230" y="131" width="32.6" height="14" rx="3" fill="#16a34a"/>
-  <text x="270" y="142" class="val-after">0.54〜0.63 s (約17倍)</text>
+  <rect x="230" y="131" width="31.9" height="14" rx="3" fill="#16a34a"/>
+  <text x="270" y="142" class="val-after">0.72 s (16.6倍)</text>
 
-  <!-- Panel 2: 14.7 MB header open + fontify (0..3.2 s, x=230..850 => 620px, 193.75 px/s) -->
-  <rect x="24" y="176" width="1032" height="100" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="40" y="198" class="panel-title">2. 外部14.7 MB Cヘッダのopenと初回画面fontify (実数軸 0〜3.2 s、上流パッチ)</text>
-  <line x1="230" y1="206" x2="230" y2="256" stroke="#94a3b8" stroke-width="1.2"/>
-  <line x1="385" y1="206" x2="385" y2="256" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="540" y1="206" x2="540" y2="256" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="695" y1="206" x2="695" y2="256" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="850" y1="206" x2="850" y2="256" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="230" y="268" text-anchor="middle" class="axis">0 s</text>
-  <text x="385" y="268" text-anchor="middle" class="axis">0.8 s</text>
-  <text x="540" y="268" text-anchor="middle" class="axis">1.6 s</text>
-  <text x="695" y="268" text-anchor="middle" class="axis">2.4 s</text>
-  <text x="850" y="268" text-anchor="middle" class="axis">3.2 s</text>
-  <text x="218" y="220" text-anchor="end" class="row-label">変更前 (全体 / fontify)</text>
-  <rect x="230" y="209" width="579.3" height="14" rx="3" fill="#64748b"/>
-  <text x="816" y="220" class="val">2.14〜2.99 s (fontify 0.96〜1.50 s)</text>
-  <text x="218" y="242" text-anchor="end" class="row-label">変更後 (全体 / fontify)</text>
-  <rect x="230" y="231" width="238.3" height="14" rx="3" fill="#16a34a"/>
-  <text x="475" y="242" class="val-after">1.09〜1.23 s (fontify 0.032〜0.033 s)</text>
+  <!-- Panel 2: 15 MB header open + fontify (0..5 s, x=230..850 => 620px, 124 px/s) -->
+  <rect x="24" y="176" width="1032" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="40" y="198" class="panel-title">2. bug#82441: 外部15 MB Cヘッダのopenと初回画面fontify (実数軸 0〜5 s)</text>
+  <line x1="230" y1="206" x2="230" y2="248" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="354" y1="206" x2="354" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="478" y1="206" x2="478" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="602" y1="206" x2="602" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="726" y1="206" x2="726" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="850" y1="206" x2="850" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="230" y="260" text-anchor="middle" class="axis">0 s</text>
+  <text x="354" y="260" text-anchor="middle" class="axis">1 s</text>
+  <text x="478" y="260" text-anchor="middle" class="axis">2 s</text>
+  <text x="602" y="260" text-anchor="middle" class="axis">3 s</text>
+  <text x="726" y="260" text-anchor="middle" class="axis">4 s</text>
+  <text x="850" y="260" text-anchor="middle" class="axis">5 s</text>
+  <text x="218" y="221" text-anchor="end" class="row-label">変更前 (2パーサ)</text>
+  <rect x="230" y="210" width="559.2" height="14" rx="3" fill="#64748b"/>
+  <text x="796" y="221" class="val">4.51 s (parse 4.04 s)</text>
+  <text x="218" y="242" text-anchor="end" class="row-label">変更後 (1パーサ)</text>
+  <rect x="230" y="231" width="313.7" height="14" rx="3" fill="#16a34a"/>
+  <text x="551" y="242" class="val-after">2.53 s (parse 2.03 s、1.8倍)</text>
 
-  <!-- Panel 3: syntax-ppss xdisp.c (0..200 ms, x=230..850 => 620px, 3.1 px/ms) -->
-  <rect x="24" y="286" width="1032" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="40" y="308" class="panel-title">3. syntax-ppss xdisp.c 10編集 (実数軸 0〜200 ms、Elisp試作)</text>
-  <line x1="230" y1="316" x2="230" y2="358" stroke="#94a3b8" stroke-width="1.2"/>
-  <line x1="385" y1="316" x2="385" y2="358" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="540" y1="316" x2="540" y2="358" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="695" y1="316" x2="695" y2="358" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="850" y1="316" x2="850" y2="358" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="230" y="370" text-anchor="middle" class="axis">0 ms</text>
-  <text x="385" y="370" text-anchor="middle" class="axis">50 ms</text>
-  <text x="540" y="370" text-anchor="middle" class="axis">100 ms</text>
-  <text x="695" y="370" text-anchor="middle" class="axis">150 ms</text>
-  <text x="850" y="370" text-anchor="middle" class="axis">200 ms</text>
-  <text x="218" y="331" text-anchor="end" class="row-label">変更前</text>
-  <rect x="230" y="320" width="530.1" height="14" rx="3" fill="#64748b"/>
-  <text x="768" y="331" class="val">124〜171 ms</text>
-  <text x="218" y="352" text-anchor="end" class="row-label">試作後</text>
-  <rect x="230" y="341" width="15.8" height="14" rx="3" fill="#16a34a"/>
-  <text x="254" y="352" class="val-after">1.9〜5.1 ms (約60倍)</text>
+  <!-- Panel 3: 20-key edit in middle (0..500 ms, x=230..850 => 620px, 1.24 px/ms) -->
+  <rect x="24" y="276" width="1032" height="134" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="40" y="298" class="panel-title">3. bug#82441: 外部Cファイルでの20キー編集 (c-ts-mode、実数軸 0〜500 ms)</text>
+  <line x1="230" y1="306" x2="230" y2="390" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="385" y1="306" x2="385" y2="390" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="540" y1="306" x2="540" y2="390" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="695" y1="306" x2="695" y2="390" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="850" y1="306" x2="850" y2="390" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="230" y="402" text-anchor="middle" class="axis">0 ms</text>
+  <text x="385" y="402" text-anchor="middle" class="axis">125 ms</text>
+  <text x="540" y="402" text-anchor="middle" class="axis">250 ms</text>
+  <text x="695" y="402" text-anchor="middle" class="axis">375 ms</text>
+  <text x="850" y="402" text-anchor="middle" class="axis">500 ms</text>
+
+  <text x="218" y="321" text-anchor="end" class="row-label">fileio.c 変更前</text>
+  <rect x="230" y="310" width="574.1" height="12" rx="3" fill="#64748b"/>
+  <text x="811" y="320" class="val">463 ms</text>
+  <text x="218" y="338" text-anchor="end" class="row-label">fileio.c 変更後</text>
+  <rect x="230" y="327" width="295.1" height="12" rx="3" fill="#16a34a"/>
+  <text x="532" y="337" class="val-after">238 ms (1.9倍)</text>
+
+  <text x="218" y="365" text-anchor="end" class="row-label">xdisp.c 変更前</text>
+  <rect x="230" y="354" width="409.2" height="12" rx="3" fill="#64748b"/>
+  <text x="646" y="364" class="val">330 ms</text>
+  <text x="218" y="382" text-anchor="end" class="row-label">xdisp.c 変更後</text>
+  <rect x="230" y="371" width="207.1" height="12" rx="3" fill="#16a34a"/>
+  <text x="444" y="381" class="val-after">167 ms (2.0倍)</text>
 </svg>

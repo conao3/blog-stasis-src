@@ -14,22 +14,20 @@
 
   <rect x="0" y="0" width="1080" height="620" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
 
-  <!-- Header -->
-  <text x="26" y="36" class="title">Romacs と GNU Emacs のバッチ実測比較 (桁群別、3回中央値、短いほど高速)</text>
+  <text x="26" y="36" class="title">Romacs と GNU Emacs 31.1 のバッチ実測比較 (桁群別、3回中央値、短いほど高速)</text>
 
   <!-- Legend -->
   <rect x="26" y="50" width="14" height="12" rx="3" fill="#64748b"/>
-  <text x="46" y="60" class="legend">GNU Emacs (ネイティブコンパイルなし)</text>
-  <rect x="282" y="50" width="14" height="12" rx="3" fill="#2563eb"/>
-  <text x="302" y="60" class="legend">GNU Emacs (ネイティブコンパイルあり)</text>
-  <rect x="556" y="50" width="14" height="12" rx="3" fill="#0f766e"/>
-  <text x="576" y="60" class="legend">Romacs (compiled Lisp有効)</text>
+  <text x="46" y="60" class="legend">GNU Emacs (バイトコード)</text>
+  <rect x="220" y="50" width="14" height="12" rx="3" fill="#2563eb"/>
+  <text x="240" y="60" class="legend">GNU Emacs (ネイティブコンパイル)</text>
+  <rect x="468" y="50" width="14" height="12" rx="3" fill="#0f766e"/>
+  <text x="488" y="60" class="legend">Romacs v0.1.2 (compiled Lisp)</text>
 
   <!-- Panel A: Seconds scale (0 to 36 s, x=260..900 => 640px, 17.7778 px/s) -->
   <rect x="24" y="76" width="1032" height="224" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
   <text x="40" y="100" class="panel-title">秒単位の巨大バッファ操作 (23.4 MB、実数軸 0〜36 s)</text>
 
-  <!-- Grid Panel A -->
   <line x1="260" y1="112" x2="260" y2="274" stroke="#94a3b8" stroke-width="1.2"/>
   <line x1="420" y1="112" x2="420" y2="274" stroke="#e2e8f0" stroke-width="1"/>
   <line x1="580" y1="112" x2="580" y2="274" stroke="#e2e8f0" stroke-width="1"/>
@@ -41,47 +39,46 @@
   <text x="740" y="290" text-anchor="middle" class="axis">27 s</text>
   <text x="900" y="290" text-anchor="middle" class="axis">36 s</text>
 
-  <!-- Row A1: keep-lines 20K markers (34.6s, 28.2s, 0.347s) -->
+  <!-- Row A1: keep-lines 20K markers (33.98s, 33.19s, 0.85s) -->
   <text x="248" y="135" text-anchor="end" class="row-label">keep-lines (2万マーカー)</text>
-  <rect x="260" y="116" width="615.1" height="9" rx="2" fill="#64748b"/>
-  <text x="881" y="124" class="val">34.6 s</text>
-  <rect x="260" y="127" width="501.3" height="9" rx="2" fill="#2563eb"/>
-  <text x="767" y="135" class="val">28.2 s</text>
-  <rect x="260" y="138" width="6.2" height="9" rx="2" fill="#0f766e"/>
-  <text x="272" y="146" class="val-win">0.35 s (81倍)</text>
+  <rect x="260" y="116" width="604.0" height="9" rx="2" fill="#64748b"/>
+  <text x="870" y="124" class="val">33.98 s</text>
+  <rect x="260" y="127" width="590.0" height="9" rx="2" fill="#2563eb"/>
+  <text x="856" y="135" class="val">33.19 s</text>
+  <rect x="260" y="138" width="15.1" height="9" rx="2" fill="#0f766e"/>
+  <text x="281" y="146" class="val-win">0.85 s (39倍)</text>
 
-  <!-- Row A2: flush-lines 20K markers (17.9s, 14.7s, 0.216s) -->
+  <!-- Row A2: flush-lines 20K markers (21.75s, 21.85s, 0.47s) -->
   <text x="248" y="175" text-anchor="end" class="row-label">flush-lines (2万マーカー)</text>
-  <rect x="260" y="156" width="318.2" height="9" rx="2" fill="#64748b"/>
-  <text x="584" y="164" class="val">17.9 s</text>
-  <rect x="260" y="167" width="261.3" height="9" rx="2" fill="#2563eb"/>
-  <text x="527" y="175" class="val">14.7 s</text>
-  <rect x="260" y="178" width="3.8" height="9" rx="2" fill="#0f766e"/>
-  <text x="270" y="186" class="val-win">0.22 s (68倍)</text>
+  <rect x="260" y="156" width="386.6" height="9" rx="2" fill="#64748b"/>
+  <text x="653" y="164" class="val">21.75 s</text>
+  <rect x="260" y="167" width="388.5" height="9" rx="2" fill="#2563eb"/>
+  <text x="655" y="175" class="val">21.85 s</text>
+  <rect x="260" y="178" width="8.3" height="9" rx="2" fill="#0f766e"/>
+  <text x="275" y="186" class="val-win">0.47 s (47倍)</text>
 
-  <!-- Row A3: undo keep-lines 20K markers (9.76s, 8.13s, 0.103s) -->
+  <!-- Row A3: undo keep-lines 20K markers (12.01s, 12.04s, 0.14s) -->
   <text x="248" y="215" text-anchor="end" class="row-label">undo keep-lines (2万マーカー)</text>
-  <rect x="260" y="196" width="173.5" height="9" rx="2" fill="#64748b"/>
-  <text x="440" y="204" class="val">9.76 s</text>
-  <rect x="260" y="207" width="144.5" height="9" rx="2" fill="#2563eb"/>
-  <text x="411" y="215" class="val">8.13 s</text>
-  <rect x="260" y="218" width="2.0" height="9" rx="1" fill="#0f766e"/>
-  <text x="268" y="226" class="val-win">0.10 s (79倍)</text>
+  <rect x="260" y="196" width="213.5" height="9" rx="2" fill="#64748b"/>
+  <text x="480" y="204" class="val">12.01 s</text>
+  <rect x="260" y="207" width="214.0" height="9" rx="2" fill="#2563eb"/>
+  <text x="480" y="215" class="val">12.04 s</text>
+  <rect x="260" y="218" width="2.4" height="9" rx="1" fill="#0f766e"/>
+  <text x="269" y="226" class="val-win">0.14 s (88倍)</text>
 
-  <!-- Row A4: keep-lines plain (8.42s, 7.23s, 0.125s) -->
+  <!-- Row A4: keep-lines plain (9.24s, 8.51s, 0.16s) -->
   <text x="248" y="255" text-anchor="end" class="row-label">keep-lines (マーカーなし)</text>
-  <rect x="260" y="236" width="149.7" height="9" rx="2" fill="#64748b"/>
-  <text x="416" y="244" class="val">8.42 s</text>
-  <rect x="260" y="247" width="128.5" height="9" rx="2" fill="#2563eb"/>
-  <text x="395" y="255" class="val">7.23 s</text>
-  <rect x="260" y="258" width="2.2" height="9" rx="1" fill="#0f766e"/>
-  <text x="268" y="266" class="val-win">0.13 s (58倍)</text>
+  <rect x="260" y="236" width="164.2" height="9" rx="2" fill="#64748b"/>
+  <text x="430" y="244" class="val">9.24 s</text>
+  <rect x="260" y="247" width="151.4" height="9" rx="2" fill="#2563eb"/>
+  <text x="418" y="255" class="val">8.51 s</text>
+  <rect x="260" y="258" width="2.9" height="9" rx="1" fill="#0f766e"/>
+  <text x="269" y="266" class="val-win">0.16 s (53倍)</text>
 
   <!-- Panel B: Milliseconds scale (0 to 1000 ms, x=260..900 => 640px, 0.64 px/ms) -->
   <rect x="24" y="314" width="1032" height="284" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="40" y="338" class="panel-title">ミリ秒単位の日常操作 (GNU Emacs最速構成 vs Romacs、実数軸 0〜1,000 ms)</text>
+  <text x="40" y="338" class="panel-title">ミリ秒単位の日常操作と構文処理 (GNUネイティブ vs Romacs、実数軸 0〜1,000 ms)</text>
 
-  <!-- Grid Panel B -->
   <line x1="260" y1="350" x2="260" y2="572" stroke="#94a3b8" stroke-width="1.2"/>
   <line x1="420" y1="350" x2="420" y2="572" stroke="#e2e8f0" stroke-width="1"/>
   <line x1="580" y1="350" x2="580" y2="572" stroke="#e2e8f0" stroke-width="1"/>
@@ -93,55 +90,55 @@
   <text x="740" y="588" text-anchor="middle" class="axis">750 ms</text>
   <text x="900" y="588" text-anchor="middle" class="axis">1,000 ms</text>
 
-  <!-- Row B1: font-lock-ensure xdisp.c (899 ms no-NC vs 356 ms) -->
-  <text x="248" y="370" text-anchor="end" class="row-label">font-lock-ensure (xdisp.c)</text>
-  <rect x="260" y="355" width="575.4" height="10" rx="2" fill="#64748b"/>
-  <text x="842" y="364" class="val">899 ms</text>
-  <rect x="260" y="367" width="227.8" height="10" rx="2" fill="#0f766e"/>
-  <text x="494" y="376" class="val-win">356 ms (2.5倍)</text>
+  <!-- Row B1: font-lock-ensure xdisp.c c-ts (909 ms vs 379 ms) -->
+  <text x="248" y="370" text-anchor="end" class="row-label">font-lock-ensure (xdisp.c, c-ts)</text>
+  <rect x="260" y="355" width="581.8" height="10" rx="2" fill="#2563eb"/>
+  <text x="848" y="364" class="val">909 ms</text>
+  <rect x="260" y="367" width="242.6" height="10" rx="2" fill="#0f766e"/>
+  <text x="509" y="376" class="val-win">379 ms (2.4倍)</text>
 
-  <!-- Row B2: key x20 fileio.c (471 ms no-NC vs 126 ms) -->
-  <text x="248" y="401" text-anchor="end" class="row-label">key ×20 (fileio.c)</text>
-  <rect x="260" y="386" width="301.4" height="10" rx="2" fill="#64748b"/>
-  <text x="568" y="395" class="val">471 ms</text>
-  <rect x="260" y="398" width="80.6" height="10" rx="2" fill="#0f766e"/>
-  <text x="347" y="407" class="val-win">126 ms (3.7倍)</text>
+  <!-- Row B2: key x20 fileio.c c-ts (455 ms vs 167 ms) -->
+  <text x="248" y="401" text-anchor="end" class="row-label">key ×20 (fileio.c, c-ts)</text>
+  <rect x="260" y="386" width="291.2" height="10" rx="2" fill="#2563eb"/>
+  <text x="558" y="395" class="val">455 ms</text>
+  <rect x="260" y="398" width="106.9" height="10" rx="2" fill="#0f766e"/>
+  <text x="373" y="407" class="val-win">167 ms (2.7倍)</text>
 
-  <!-- Row B3: syntax-ppss xdisp.c (107 ms no-NC vs 0.8 ms) -->
-  <text x="248" y="432" text-anchor="end" class="row-label">syntax-ppss (xdisp.c, 10編集)</text>
-  <rect x="260" y="417" width="68.5" height="10" rx="2" fill="#64748b"/>
-  <text x="335" y="426" class="val">107 ms</text>
+  <!-- Row B3: syntax-ppss xdisp.c c-ts (146 ms vs 0.8 ms) -->
+  <text x="248" y="432" text-anchor="end" class="row-label">syntax-ppss (xdisp.c, c-ts)</text>
+  <rect x="260" y="417" width="93.4" height="10" rx="2" fill="#2563eb"/>
+  <text x="360" y="426" class="val">146 ms</text>
   <rect x="260" y="429" width="2.0" height="10" rx="1" fill="#0f766e"/>
-  <text x="268" y="438" class="val-win">0.8 ms (139倍)</text>
+  <text x="268" y="438" class="val-win">0.8 ms (184倍)</text>
 
-  <!-- Divider between Romacs wins and GNU wins -->
+  <!-- Divider -->
   <line x1="40" y1="445" x2="1038" y2="445" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1"/>
 
-  <!-- Row B4: visit/edit/save 100 MB (GNU 370 ms vs Romacs 619 ms) -->
-  <text x="248" y="465" text-anchor="end" class="row-label">visit/edit/save (100 MB)</text>
-  <rect x="260" y="450" width="236.8" height="10" rx="2" fill="#2563eb"/>
-  <text x="503" y="459" class="val-gnu">370 ms (GNUが1.7倍速い)</text>
-  <rect x="260" y="462" width="396.2" height="10" rx="2" fill="#0f766e"/>
-  <text x="662" y="471" class="val">619 ms</text>
+  <!-- Row B4: ORG-NEWS font-lock-ensure (152 ms vs 224 ms) -->
+  <text x="248" y="465" text-anchor="end" class="row-label">ORG-NEWS font-lock-ensure</text>
+  <rect x="260" y="450" width="97.3" height="10" rx="2" fill="#2563eb"/>
+  <text x="364" y="459" class="val-gnu">152 ms (GNUが1.5倍速い)</text>
+  <rect x="260" y="462" width="143.4" height="10" rx="2" fill="#0f766e"/>
+  <text x="410" y="471" class="val">224 ms</text>
 
-  <!-- Row B5: ORG-NEWS font-lock-ensure (GNU 121 ms vs Romacs 189 ms) -->
-  <text x="248" y="496" text-anchor="end" class="row-label">ORG-NEWS font-lock-ensure</text>
-  <rect x="260" y="481" width="77.4" height="10" rx="2" fill="#2563eb"/>
-  <text x="344" y="490" class="val-gnu">121 ms (GNUが1.6倍速い)</text>
-  <rect x="260" y="493" width="121.0" height="10" rx="2" fill="#0f766e"/>
-  <text x="387" y="502" class="val">189 ms</text>
+  <!-- Row B5: dired 5000 files (108 ms vs 174 ms) -->
+  <text x="248" y="496" text-anchor="end" class="row-label">dired (5,000ファイル)</text>
+  <rect x="260" y="481" width="69.1" height="10" rx="2" fill="#2563eb"/>
+  <text x="336" y="490" class="val-gnu">108 ms (GNUが1.6倍速い)</text>
+  <rect x="260" y="493" width="111.4" height="10" rx="2" fill="#0f766e"/>
+  <text x="378" y="502" class="val">174 ms</text>
 
-  <!-- Row B6: undo keep-lines plain (GNU 41 ms vs Romacs 134 ms) -->
+  <!-- Row B6: undo keep-lines plain (67 ms vs 95 ms) -->
   <text x="248" y="527" text-anchor="end" class="row-label">undo keep-lines (マーカーなし)</text>
-  <rect x="260" y="512" width="26.2" height="10" rx="2" fill="#2563eb"/>
-  <text x="293" y="521" class="val-gnu">41 ms (GNUが3.3倍速い)</text>
-  <rect x="260" y="524" width="85.8" height="10" rx="2" fill="#0f766e"/>
-  <text x="352" y="533" class="val">134 ms</text>
+  <rect x="260" y="512" width="42.9" height="10" rx="2" fill="#2563eb"/>
+  <text x="309" y="521" class="val-gnu">67 ms (GNUが1.4倍速い)</text>
+  <rect x="260" y="524" width="60.8" height="10" rx="2" fill="#0f766e"/>
+  <text x="327" y="533" class="val">95 ms</text>
 
-  <!-- Row B7: startup batch (GNU 57 ms vs Romacs 71 ms) -->
-  <text x="248" y="558" text-anchor="end" class="row-label">startup -Q --batch</text>
-  <rect x="260" y="543" width="36.5" height="10" rx="2" fill="#2563eb"/>
-  <text x="303" y="552" class="val-gnu">57 ms (GNUが1.2倍速い)</text>
-  <rect x="260" y="555" width="45.4" height="10" rx="2" fill="#0f766e"/>
-  <text x="312" y="564" class="val">71 ms</text>
+  <!-- Row B7: key x20 fileio.c c-mode (32 ms vs 150 ms) -->
+  <text x="248" y="558" text-anchor="end" class="row-label">key ×20 (fileio.c, c-mode)</text>
+  <rect x="260" y="543" width="20.5" height="10" rx="2" fill="#2563eb"/>
+  <text x="287" y="552" class="val-gnu">32 ms (GNUが4.7倍速い)</text>
+  <rect x="260" y="555" width="96.0" height="10" rx="2" fill="#0f766e"/>
+  <text x="362" y="564" class="val">150 ms</text>
 </svg>
