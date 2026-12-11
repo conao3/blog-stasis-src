@@ -41234,29 +41234,22 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
-* ClojureのAIエージェント実行待ちを3倍削るTree-sitter探索と常駐nREPL CLIのcljemberを作った
+* ClojureのAIエージェント向けTree-sitter探索と常駐nREPL CLIのcljemberを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/002908
 :export_date: 2026-12-10 13:05
-:export_updated: 2026-12-10 21:25
+:export_updated: 2026-12-11 06:35
 :export_tags: clojure nrepl ai-agent claude-code rust lean cli testing formal-verification release rust-cljember lean-leanfran lean-leanassay
 :export_draft: t
 :end:
 
 Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、巨大ファイルの探索と検証ごとのJVM起動で待ち時間が積み上がります。
-探索と実行の遅延をまとめて削るRust製の単一バイナリCLI [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
+この探索と実行の遅延をまとめて削るRust製の単一バイナリCLI [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
 
-JVMを使わないTree-sitterのコード探索と設定不要の常駐nREPL、Lean 4で証明した再読み込み計画器を1バイナリへ収めています。
+JVMを使わないTree-sitterのコード探索と設定不要の常駐nREPL、Lean 4で検証した再読み込み計画器を1バイナリへ収めています。
+実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] ではコールドスタートで29.7秒かかる検証が常駐nREPL上で575 msになり、 =babashka/sci= と =clj-kondo= の大規模課題では実行時間を2.5倍速くしてタイムアウトを0件、中央値を1.9倍に縮めています。
 
-実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] では、コールドスタートで29.7秒かかるテスト検証が常駐nREPL上で575 msになります。
-92名前空間ある =clj-kondo= の横断探索も約110 msで返ります。
-
-Claude CodeのSonnetモデルで実在OSS課題138実行を計測した結果、4つの利用パターンすべてで素のCLI (=bare=) と既存MCPツールを上回りました。
-
-大規模な複数ファイル課題ではテスト実行を3.00倍速くしてタイムアウトを3件から0件へ抑えました。
-標準のテスト運用では完了時間の中央値を2.7倍に縮めています。
-
-Apache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.6.0][GitHub Releasesのv0.6.0]] からLinuxとmacOS向けの単一バイナリを入手できます。
+Apache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.6.1][GitHub Releasesのv0.6.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
 動作には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドへ組み込みます。
 
 [[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
@@ -41271,22 +41264,19 @@ CLI型のAIエージェントがClojureの =deps.edn= リポジトリを編集�
 たとえば =metosin/malli= では全テストの =kaocha.runner= が29.7秒、1名前空間に絞った =--focus= でも8.1秒かかります。
 
 2つ目は巨大ファイルの探索コストです。
-=malli.core= は3,154行、 =honey.sql= は2,997行あり、 =cat= や =grep= 、 =sed= で断片を読み歩くだけで探索ターン数と出力トークンが増えます。
+=malli.core= は3,154行、 =honey.sql= は2,997行あり、 =cat= や =grep= 、 =sed= で断片を読み歩くだけでターン数と出力トークンが増えます。
 
-さらに規模の大きい編集では括弧の構文エラーも増えます。
-小規模な修正 (標準タスク48試行) での括弧エラーは計1回にとどまりますが、100〜200行規模の高難度課題48試行では計25回起きており、コンパイル前の構文検査も欠かせません。
+さらに100〜200行規模の編集では括弧の構文エラーも無視できず、高難度48試行で計27回起きました。
 
 既存のREPL連携ツールには [[https://github.com/bhauman/clojure-mcp][clojure-mcp]] 、 [[https://github.com/bhauman/clojure-mcp-light][clojure-mcp-light]] 、VS Code向けの [[https://github.com/BetterThanTomorrow/calva-backseat-driver][calva-backseat-driver]] があります。
-
-ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるため、ツールスキーマとやり取りのターン数が増えます。
-その結果、高難度課題では素のCLIより遅くなります。
+ただ =clojure-mcp= はMCPサーバーとして別JVMを立てるためやり取りのターン数が増え、高難度課題では素のCLIより遅くなります。
 
 一方 =clojure-mcp-light= は事前にnREPLを手動起動してポート番号を渡す設計です。
 事前起動しない36試行では手順を示しても33試行で =clj-nrepl-eval= が使われず、コールドスタートの =clojure= へ戻りました。
 
 AIエージェントに迷わず使わせるには、コード探索、常駐nREPLの管理、変更検出、影響テストの実行までをゼロ設定の1CLIへまとめる必要があります。
 
-** cljemberの設計と単発レイテンシ
+** 最小限の導入と単発レイテンシ
 
 cljemberはRust製の単一ネイティブバイナリです。
 利用時にRustやLean 4の環境は要らず、Linux x86-64では次で導入できます。
@@ -41305,7 +41295,6 @@ cljember test run-changed --output table | column -t -s $'\t'
 #+end_src
 
 =metosin/malli= の =src/malli/experimental/describe.cljc= を編集し、JIT定着後に実行した出力は次のとおりです。
-表の合計346 msにハッシュ差分計算と通信時間を含めた内部計測が571 ms、CLIプロセス全体の実時間が575 msになります。
 
 #+begin_src text
 STATUS: OK
@@ -41316,170 +41305,106 @@ test       ok      59          1 tests, 25 pass, 0 fail, 0 error
 clj-kondo  ok      103         0 errors, 0 warnings
 #+end_src
 
-同じ =metosin/malli= の編集で単発レイテンシを比べると次のようになります。
+同じ =metosin/malli= の編集で単発レイテンシを比べると次の結果になります。
 
 | 手法 | 所要時間 | 初回JVM起動 | 検証範囲 |
 |---|---:|---:|---|
 | =kaocha.runner= 全テスト | 29,650 ms | 毎回1回 | 全テストスイート |
 | =kaocha.runner --focus= | 8,110 ms | 毎回1回 | 対象1名前空間 |
-| =cljember repl warm-up --context= | 68〜87 ms / 6〜8 ms | 非同期1回 | 地図出力、裏でのnREPL起動、中核名前空間の事前ロード |
+| =cljember repl warm-up --context= | 68〜87 ms / 6〜8 ms | 非同期1回 | 地図出力、裏でのnREPL起動、ハブ名前空間の事前ロード |
 | =cljember code slice --query ...= | 約110 ms (clj-kondo 92 ns) | 0回 | JVM不要の横断コールグラフ、行番号ウィンドウ、:kw流 |
 | =cljember= 1回目 (自動起動込み) | 14,596 ms | 1回のみ | nREPL自動起動、再読み込み、影響テスト、clj-kondo |
 | =cljember= 2回目編集 (温存) | 1,241 ms | 0回 | 再読み込み (499 ms)、テスト (101 ms)、clj-kondo (276 ms) |
 | =cljember= 3回目編集 (JIT定着) | 575 ms | 0回 | 再読み込み (184 ms)、テスト (59 ms)、clj-kondo (103 ms) |
 
-常駐JVMがない初回呼び出しは自動起動を含めて14.6秒かかります。
-ただ後述の =SessionStart= hookでセッション開始時に裏起動しておけば、エージェントの初回テスト待ちには表れません。
+JIT定着後の575 msは全テストの51.6倍、1名前空間だけのコールドスタートと比べても14.1倍の速さです。
+後述の =SessionStart= hookでセッション開始時に裏起動しておけば、初回の14.6秒もエージェントのテスト待ちには表れません。
 
-JITが定着した3回目以降は全テストの51.6倍、1名前空間だけのコールドスタートと比べても14.1倍の速さです。
+影響が22テスト名前空間へ広がる =src/malli/util.cljc= の編集では、並列実行で直列22.3秒から13.9秒へ1.6倍速くなります。
+直接テストに絞る =--scope direct= なら7.0秒です。
 
-影響が22テスト名前空間へ広がる =src/malli/util.cljc= の編集では並列実行が効きます。
-直列22.3秒から13.9秒へ1.6倍速くなり、直接テストに絞る =--scope direct= なら7.0秒で終わります。
+起動を速める ~-J-XX:TieredStopAtLevel=1~ でC1 JITに固定すると、22名前空間の並列テストは38.7秒へ2.8倍遅くなりました。
+そのため既定はフルJITとし、 ~CLJEMBER_FAST_BOOT=1~ を指定したときだけC1を有効にします。
 
-なお起動を速める ~-J-XX:TieredStopAtLevel=1~ でC1 JITに固定すると、22名前空間の並列テストは13.9秒から38.7秒へ2.8倍遅くなります。
-そのため既定はフルJITとし、 ~CLJEMBER_FAST_BOOT=1~ 指定時のみC1を有効にします。
+*** 最小3コマンドとClaude Code用hook
 
-*** 最小3コマンドの探索とClaude Code用hook
+多くのサブコマンドを見せるとモデルの選択コストが増えるため、AIエージェント向けの操作は3コマンドへ絞りました。
+コマンド体系は =cljember <領域> <操作>= の2階層に統一し、MCPサーバーを立てないことでツールスキーマの消費を0トークンに抑えています。
 
-多くのサブコマンドを見せるとモデルの選択コストが増えて素のシェル探索へ戻ります。
-そこでAIエージェント向けの操作は3コマンドへ絞っています。
-
-コマンド体系も =cljember <領域> <操作>= の2階層に揃えました。
-MCPサーバーを立てないためツールスキーマの消費は0トークンです。
-
-- =code slice --query "<語句>"= はJVMなしで複数ファイルを横断し、1ホップのコールグラフ、巨大関数でも一致箇所の前後だけを行番号付きで切り出した抜粋、関連 =deftest= を1回で返します。 =:callstack= のようなキーワードを指定すると ~{:keys [...]}~ の分配束縛、 =assoc= 、 =get= 、マルチメソッド分岐までたどって読み書き箇所の一覧も出力し、 =--symbols ns/fn= で単一定義の全文取得にも対応します。
+- =code slice --query "<語句>"= はJVMなしで複数ファイルを横断し、1ホップのコールグラフ、一致箇所の前後だけを行番号付きで切り出した抜粋、関連 =deftest= を1回で返します。 =:callstack= のようなキーワード指定では ~{:keys [...]}~ の分配束縛、 =assoc= 、 =get= 、マルチメソッド分岐までたどって読み書き箇所を一覧化し、 =--symbols ns/fn= で単一定義の全文取得もできます。
 - =repl eval-code --code '<式>'= は常駐nREPL上で任意のClojure式を評価し、出力サイズを制限して返します。
 - =test run-changed= と =test run-namespaces= は変更ファイルの再読み込み、並列テスト、 =clj-kondo= の静的解析を1コマンドで実行します。
 
 Claude Code向けには =cljember agent init-config --target claude= で3種類のhook設定をまとめて出力できます。
+=SessionStart= の =repl warm-up --context= は3コマンドの案内と主要名前空間の代表関数名を載せた地図を出しつつ、裏でnREPLを非同期起動して被依存数の多い名前空間 ( =malli.core= など) を自動で事前 =require= します。
 
-=SessionStart= の =repl warm-up --context= は3コマンドの案内と主要名前空間の代表関数名を先頭に載せた地図を出力します。
-同時に裏でnREPLを非同期に立ち上げ、依存グラフ上で被依存数の多い名前空間 ( =malli.core= など) を自動で事前 =require= します。
+=PreToolUse= の =agent hook-pre-bash= は =clojure= や =lein= 、 =bb= によるテストのコールド起動を遮断し、 =timeout= や =env= で包んだ実行も展開して検査します。
+=PostToolUse= の =agent hook-post-edit= は =Write= 、 =Edit= 、 =Bash= 経由の編集後にClojureファイルをTree-sitterで検査し、括弧崩れがあれば行番号と前後5行を返します。
 
-=PreToolUse= の =agent hook-pre-bash= は =clojure= や =lein= 、 =bb= によるテストのコールド起動を遮断します。
-=timeout= や =env= で包んだ実行も展開して検査対象にします。
-
-=PostToolUse= の =agent hook-post-edit= は =Write= 、 =Edit= 、 =Bash= 経由の編集後に変更済みのClojureファイルをTree-sitterで検査します。
-括弧崩れがあれば行番号と前後5行を即座に返し、正常時は0トークンで抜けます。
-
-*** 設定不要の常駐nREPL管理と影響テストの並列実行
+*** 設定不要の常駐nREPL管理と並列テスト
 
 =deps.edn= の多くは =:nrepl= エイリアスを持たず、テスト用エイリアスに =:main-opts= が書かれています。
-=babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= へ =-m nrepl.cmdline= を足しても既存のランナーが優先されます。
+=babashka/fs= の =:test-runner= や =clojure/tools.cli= の =:runner= へ =-m nrepl.cmdline= を足しても既存ランナーが優先されるため、cljemberはJVM向けテストエイリアスの末尾へ =:__cljember_nrepl= を =-Sdeps= で差し込みます。
 
-そこでcljemberはJVM向けテストエイリアスの末尾へ =:__cljember_nrepl= を =-Sdeps= で差し込みます。
 =tools.deps= は後ろの =:main-opts= を優先する仕様なので、クラスパスを保ったままどのプロジェクトでもnREPLを起動できます。
 
-エディタなどが開いた既存の =.nrepl-port= が生きていればそこへ接続し、2つ目のJVMは起動しません。
-cljember自身が裏でnREPLを立ち上げるときは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理するため、作業ディレクトリを汚しません。
-
+エディタなどが開いた既存の =.nrepl-port= が生きていればそのまま相乗りし、自前で裏起動するときは =$XDG_RUNTIME_DIR/cljember/= 配下のロックと状態ファイルで管理して作業ディレクトリを汚しません。
 =deps.edn= や =tests.edn= のハッシュが変わると自動で再起動し、一定時間使われなければ終了します。
 
-作業ツリー内の全 =.clj= と =.cljc= のハッシュに加え、 =git HEAD= も追跡しています。
+作業ツリー内の全 =.clj= と =.cljc= のハッシュと =git HEAD= も追跡しています。
 =git restore= で編集を戻せば差分から元のコードを再読み込みし、 =git commit= だけでファイルが変わらなければ常駐JVMを保ちます。
 
-別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたときはJVMを自動で再起動して古い状態を防ぎます。
+別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたときは自動でJVMを再起動して古い状態を防ぎます。
 
-テスト実行の既定は直接テスト優先の =--scope smart= です。
-直接テストがない内部名前空間だけ自動で逆依存へ広げます。
+テスト実行の既定は直接テスト優先の =--scope smart= で、直接テストがない内部名前空間だけ自動で逆依存へ広げます。
+複数名前空間や =--all= の全テストでは変更のないテスト名前空間を強制的に読み直さず、2〜8スレッドで並列実行します。
 
-複数のテスト名前空間や =--all= による全テストでは変更のないテスト名前空間を強制的に読み直さず、JVM内のスレッドプール (2〜8スレッド) で並列実行します。
-スレッド間の競合 ( =with-redefs= や共有atomの同時書き換え) で落ちたテスト名前空間だけを自動で直列に再実行します。
-
-直列再実行でも落ちたままのテストには該当する =deftest= の定義本体を結果へ自動添付します。
+スレッド間の競合 ( =with-redefs= や共有atomの同時書き換え) で落ちたテスト名前空間だけを直列で再実行し、失敗が残ったテストには該当する =deftest= の定義本体を結果へ自動添付します。
 単一の =deftest= だけなら =test run-namespaces --vars <ns/test>= で約1秒で回せます。
 
-*** マクロ展開漏れを防ぐ再読み込み計画器のLean 4検証
+*** Lean 4による再読み込み計画器の検証
 
 常駐JVMで差分テストを安全に回すには、削除された定義やマクロ依存の取りこぼしを防ぐ必要があります。
-再読み込みでは =.cljc= のリーダー条件分岐から =:clj= と =:default= だけを展開し、 =^:no-doc= などのメタデータも除いて依存グラフを組みます。
-
-前回の構文木と比べ、削除された関数や変更された =defmulti= は =ns-unmap= してから読み直します。
+再読み込みでは =.cljc= のリーダー条件分岐から =:clj= と =:default= だけを展開して依存グラフを組み、前回の構文木との差分から削除関数や変更された =defmulti= を =ns-unmap= してから読み直します。
 
 依存グラフに =A -> B -> B-test= があるとき、中間の =B= を飛ばして =B-test= だけ読み直すと =B= 側のマクロ展開が古いまま残ります。
 間接的な逆依存もすべてトポロジカル順で含まれることを保証するため、計画器はLean 4で仕様と定理を書き、自作の [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ変換しました。
 
-仕様の穴は変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で確かめました。
-計画器へ21件の変異を注入し、全21件を検出しています。
+さらに変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器へ21件の変異を注入し、全21件を検出しています。
+Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む38件のテストで検証しています。
 
-Lean 4の証明対象は逆依存の探索、影響テストの抽出、トポロジカルソートの純粋関数に限られます。
-Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む37件のテストで検証しています。
+** 実在OSSリポジトリでのベンチマーク
 
-** 実在OSS課題138実行でのベンチマーク検証
+再現可能なベンチマーク基盤 [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] を使い、Claude CodeのSonnetモデルで実在するClojureリポジトリの課題を計測しました。
+各課題は =git archive= で未来履歴を断った単一コミット環境とし、全アームで =--setting-sources ""= と =--strict-mcp-config= を渡して手元設定の影響を遮断したうえで、公平に =--focus= テストを許可しています。
 
-再現可能なベンチマーク基盤 [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] には、2025年から2026年の実在コミットから選んだ8リポジトリ19タスクを収録しています。
-本稿の計138実行ではこのうち5リポジトリ11タスクと反復セッション課題を計測しました。
+=cljember= はすべて最新版v0.6.1と =--warmup-hook= で計測しています。
+エージェントが同期的に待つコールドJVM起動を「前面JVM起動」、裏で1度だけ立ち上げて再利用する常駐nREPLを「裏JVM」と呼びます。
 
-内訳は単発48試行、高難度48試行、4段階反復6セッション計24回、大規模複数ファイル18試行です。
-対象タスクは =malli= 6件、 =honeysql= 1件、 =edamame= 1件、 =sci= 1件、 =clj-kondo= 2件です。
+*** 高難度4課題での4アーム比較
 
-計測時点のcljemberは標準タスクがv0.1.0、高難度タスクと4段階反復セッションがv0.4.0です。
-探索を =code slice= の1コマンドへ統合した大規模複数ファイル課題はv0.6.0を使っています。
-
-比較対象すべてで =git archive= による単一コミット環境を使い、Claude Codeへ =--setting-sources ""= 、 =--disable-slash-commands= 、 =--strict-mcp-config= を渡して手元の設定や記憶システム、hookの影響を遮断しました。
-判定時はエージェントが編集したテストファイルを戻してから隠しテストパッチを当て、対象テストと全テストの両方が通った試行だけを成功とします。
-
-以降では同期的に待つコールドJVM起動を「前面JVM起動」、セッション開始時に裏で1度だけ立ち上げて再利用する常駐nREPLを「裏JVM」と呼びます。
-
-| 実験 | 対象と実行数 | 比較条件 | =bare= | =cljember= | 主な改善 |
-|---|---|---|---|---|---|
-| 標準タスク (v0.1.0) | =malli= 4課題 × 4アーム × 3回 (48試行) | 通常テスト運用 | 中央値 63.2 s | 中央値 23.4 s | 完了時間 2.7倍、前面JVM待ち 0.0 s |
-| 高難度単発 (v0.4.0) | 3リポジトリ4課題 × 4アーム × 3回 (48試行) | 全アーム =--focus= 許可 | 平均 83.6 s | 平均 65.6 s | 全体 -21.6%、実行 -48.4%、前面JVM 32→0 |
-| 4段階反復 (v0.4.0) | =malli= 4ターン × 2アーム × 3回 (24ターン) | =--resume= 継続、 =--focus= 許可 | 平均 314.0 s | 平均 256.5 s | -57.5 s、Turn 2実行 17.4倍、前面JVM 29→0 |
-| 複数ファイル (v0.6.0) | =sci= / =clj-kondo= 3課題 × 2アーム × 3回 (18試行) | 480 s上限、 =--focus= 許可 | 中央値 236.1 s (3 TO) | 中央値 117.0 s (0 TO) | 中央値 2.02倍、実行 3.00倍、前面JVM 81→0 |
-
-*** 4アーム比較で見えたMCPと手動nREPLの弱点
-
-まず =metosin/malli= の4タスク ( =malli-1325= 、 =malli-1328= 、 =malli-1333= 、 =malli-1344= ) を各3回ずつ、計48試行で4アーム比較を行いました。
-全アームで12試行とも成功しています。
-
-[[./resources/public/img/002908-bench-k3.svg]]
-
-| アーム | 成功率 | 所要時間中央値 | 四分位範囲 | 前面JVM待ち中央値 | 初回入力トークン | 総JVM起動数 | 括弧エラー | 12試行コスト |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| =bare= | 12/12 | 63.2 s | 10.0 s | 45.8 s | 22,294 | 22 | 0 | $1.010 |
-| =clojure-mcp= | 12/12 | 49.4 s | 30.5 s | 13.8 s | 22,701 | 21 | 0 | $1.168 |
-| =clojure-mcp-light= | 12/12 | 29.9 s | 21.9 s | 14.7 s | 22,567 | 17 | 1 | $0.832 |
-| =cljember= | 12/12 | 23.4 s | 26.7 s | 0.0 s | 22,532 | 15 | 0 | $0.866 |
-
-=cljember= は中央値23.4秒で4アーム中最速です。
-=bare= の2.7倍、 =clojure-mcp= の2.1倍、 =clojure-mcp-light= の1.3倍の速さになりました。
-
-影響が局所的な =malli-1333= と =malli-1344= では、 =bare= の63.6秒と67.2秒に対して =cljember= は20.9秒と21.1秒と3倍以上の差になります。
-
-次に全4アームへ =--focus= テストコマンドを許可し、高難度4タスクを各3回ずつ計48試行計測しました。
-対象は複数回の検証ループが走る =malli-validate= 、 =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= です。
+複数回の検証ループが走る高難度4タスク ( =malli-validate= 、 =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= ) を各3回ずつ、計48試行で既存ツールと比較しました。
 
 [[./resources/public/img/002908-bench-hard4.svg]]
 
 | アーム | 成功率 | 中央値 | 1試行平均 | 実行平均 | LLM応答平均 | 平均ターン | 平均出力トークン | 前面/総JVM起動 | 12試行コスト |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| =bare= (focus許可) | 12/12 | 87.1 s | 83.6 s | 16.7 s | 66.9 s | 7.4 | 9,298 | 32 / 32 | $3.349 |
-| =clojure-mcp= | 12/12 | 97.9 s | 99.0 s | 14.9 s | 84.0 s | 12.4 | 9,723 | 15 / 27 | $3.535 |
-| =clojure-mcp-light= | 12/12 | 89.5 s | 85.8 s | 23.7 s | 62.1 s | 8.0 | 8,749 | 28 / 31 | $3.121 |
-| =cljember= | 12/12 | 67.9 s | 65.6 s | 8.6 s | 57.0 s | 7.1 | 7,932 | 0 / 12 | $3.067 |
+| =bare= (focus許可) | 12/12 | 87.1 s | 83.6 s | 16.7 s | 66.9 s | 7.4 | 9,298 | 32 / 32 | $3.3 |
+| =clojure-mcp= | 12/12 | 97.9 s | 99.0 s | 14.9 s | 84.0 s | 12.4 | 9,723 | 15 / 27 | $3.5 |
+| =clojure-mcp-light= | 12/12 | 89.5 s | 85.8 s | 23.7 s | 62.1 s | 8.0 | 8,749 | 28 / 31 | $3.1 |
+| =cljember= v0.6.1 | 12/12 | 73.6 s | 75.7 s | 13.7 s | 62.0 s | 10.5 | 8,599 | 0 / 13 | $3.2 |
 
-高難度タスクでは =bare= の1試行平均83.6秒のうち80%にあたる66.9秒をLLMの思考と生成が占めます。
-全12試行でSonnetの出力速度は131〜147トークン/秒に収まりました。
+=cljember= は中央値73.6秒、平均75.7秒で4アーム中最速となり、4タスクすべての中央値で =bare= を上回りました。
+前面JVM起動は32回から0回へ減り、出力トークンも9,298から8,599へ下がっています。
 
-=cljember= はTree-sitter探索によって出力トークンを9,298から7,932へ14.7%減らしました。
-これに伴ってLLM応答時間 (思考と生成) が66.9秒から57.0秒へ14.8%短縮され、実行時間も16.7秒から8.6秒へ48.4%削れました。
+とくに =malli-validate= では実行平均が18.7秒から1.7秒へ11.0倍速くなり、中央値も70.1秒から47.7秒へ縮みました。
 
-前面JVM起動は32回から0回へ減り、全4タスクとも中央値と平均の両方で最速です。
-=malli-validate= では実行時間が18.7秒から0.9秒へ21.6倍速くなりました。
+一方 =clojure-mcp= は平均ターン数が7.4回から12.4回へ増えて =bare= より遅く、コストも最高です。
+=clojure-mcp-light= も前面JVMを28回起動しており、ゼロ設定で裏起動されないと実戦では常駐REPLへ切り替わりにくい差が出ました。
 
-一方 =clojure-mcp= は平均ターン数が7.4回から12.4回へ増えます。
-そのためLLM応答時間が84.0秒へ延び、 =bare= より遅くコストも最高になります。
+*** 4段階の人間レビュー反復での効果
 
-=clojure-mcp-light= も前面JVMを28回起動しました。
-ゼロ設定で裏起動されないと実戦では常駐REPLへ乗り換えにくい弱点がはっきり出ています。
-
-*** 4段階レビュー反復と大規模複数ファイル課題での効果
-
-単発課題では常駐JVMの起動コストを1〜2回の検証でしか回収できません。
-そこで =claude -p --resume= でセッションと作業ツリーを引き継ぎ、人間が3回の仕様変更を重ねる反復課題も計測しました。
-
-対象は =metosin/malli= の =malli.experimental.validate= で、各3セッション計24回 (各4段階) の実行です。
+次に =claude -p --resume= でセッションを引き継ぎ、 =metosin/malli= の =malli.experimental.validate= に対して人間が3回の仕様変更を重ねる反復課題 (各3セッション、計24回) を計測しました。
 
 - Turn 1は =:validate= スキーマの初回実装です。
 - Turn 2は単一エラーマップやboolean返却の許容と省略キーの既定値補完を行うレビュー修正です。
@@ -41490,20 +41415,21 @@ Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= �
 
 | 段階 (各3セッション平均) | =bare= 平均時間 | =bare= 実行平均 | =bare= 前面JVM (3セッション計) | =cljember= 平均時間 | =cljember= 実行平均 | =cljember= 前面/裏JVM (3セッション計) | 実行速度比 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Turn 1: 初回実装 | 58.7 s | 13.3 s | 4 | 45.7 s | 1.1 s | 0 / 3 | 12.1× |
-| Turn 2: レビュー1 | 31.9 s | 8.7 s | 3 | 22.1 s | 0.5 s | 0 / 0 | 17.4× |
-| Turn 3: レビュー2 | 97.4 s | 15.4 s | 6 | 79.3 s | 6.0 s | 0 / 0 | 2.6× |
-| Turn 4: レビュー3 | 126.1 s | 45.3 s | 16 | 109.4 s | 29.0 s | 0 / 1 | 1.6× |
-| 4ターン合計平均 (中央値) | 314.0 s (308.1 s) | 82.8 s (88.7 s) | 29 | 256.5 s (243.4 s) | 36.6 s (34.0 s) | 0 / 4 | 2.26× |
+| Turn 1: 初回実装 | 58.7 s | 13.3 s | 4 | 39.9 s | 1.5 s | 0 / 3 | 8.9× |
+| Turn 2: レビュー1 | 31.9 s | 8.7 s | 3 | 21.1 s | 0.5 s | 0 / 0 | 17.4× |
+| Turn 3: レビュー2 | 97.4 s | 15.4 s | 6 | 55.1 s | 1.0 s | 0 / 0 | 15.4× |
+| Turn 4: レビュー3 | 126.1 s | 45.3 s | 16 | 121.2 s | 45.7 s | 0 / 0 | 1.0× |
+| 4段階合計平均 (中央値) | 314.0 s (308.1 s) | 82.8 s (88.7 s) | 29 | 237.3 s (241.2 s) | 48.7 s (48.6 s) | 0 / 3 | 1.7× |
 
-軽い修正のTurn 2では温まった常駐nREPLを0.5秒で再利用できます。
-そのためテスト実行が17.4倍速くなり、全体も31.9秒から22.1秒へ縮みました。
+セッション間で温まった常駐nREPLがそのまま残るため、Turn 1〜3の実行合計は37.4秒から3.0秒へ12.5倍速くなりました。
+軽い修正のTurn 2は0.5秒 (17.4倍)、仕様追加のTurn 3も1.0秒 (15.4倍) で検証が終わり、全体でもそれぞれ1.5倍と1.8倍の速さです。
 
-4段階通算では1セッション平均が314.0秒から256.5秒へ57.5秒短くなりました。
-前面JVM起動は29回から0回、総起動も29回から4回へ86.2%減ってコストも$1.800から$1.738へ下がっています。
+4段階通算では1セッション平均が314.0秒から237.3秒へ76.7秒短くなりました。
+前面JVM起動は29回から0回、総起動も各セッション1回ずつの計3回 (89.7%減) に収まり、コストも$1.8から$1.7へ下がっています。
 
-さらに大規模リポジトリでの効果を見るため、2〜6ファイルにまたがる実在コミット3件を各3試行 (計18試行) で計測しました。
-対象は43名前空間の =babashka/sci= と92名前空間の =clj-kondo= で、上限480秒かつ =--focus= 許可の条件です。
+*** 大規模複数ファイル課題での効果
+
+43名前空間の =babashka/sci= と92名前空間の =clj-kondo= から2〜6ファイルにまたがる実在コミット3件を選び、上限480秒で各3試行 (計18試行) を計測しました。
 
 - =sci-1146= は =babashka/sci= の5ファイルで =reify= 、 =deftype= 、 =defrecord= 内の =recur= を修正する課題です。
 - =kondo-3080= は =clj-kondo= の型推論で40段の菱形依存と循環参照が指数時間になる不具合の修正です。
@@ -41511,67 +41437,37 @@ Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= �
 
 [[./resources/public/img/002908-bench-deep3.svg]]
 
-| 課題 | アーム | テスト通過 (完走/TO) | 中央値 | 1試行平均 | 実行平均 | LLM応答と待機平均 | 平均ターン | 平均ツール | 前面JVM (3試行計) | 平均コスト |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| =sci-1146= | =bare= (focus許可) | 3/3 (2/1) | 184.8 s | 281.9 s† | 44.1 s | 237.8 s† | 12.7 | 19.7 | 19 | $0.555 |
-| | =cljember= | 3/3 (3/0) | 113.7 s | 111.4 s | 9.5 s | 101.9 s | 11.0 | 14.7 | 0 | $0.472 |
-| =kondo-3080= | =bare= (focus許可) | 3/3 (3/0) | 182.1 s | 187.2 s | 63.8 s | 123.5 s | 8.3 | 9.3 | 12 | $0.462 |
-| | =cljember= | 3/3 (3/0) | 117.0 s | 116.2 s | 11.3 s | 104.9 s | 8.3 | 12.0 | 0 | $0.416 |
-| =kondo-3070= | =bare= (focus許可) | 3/3 (1/2) | 480.0 s | 461.7 s | 174.2 s | 287.6 s | 22.3 | 32.0 | 50 | $1.194 |
-| | =cljember= | 3/3 (3/0) | 335.6 s | 337.3 s | 73.1 s | 264.2 s | 26.0 | 35.7 | 0 | $1.274 |
-| 3課題全体 (各9試行) | =bare= (focus許可) | 9/9 (6/3) | 236.1 s | 310.3 s† | 94.0 s | 216.3 s† | 14.4 | 20.3 | 81 | $0.737 |
-| | =cljember= | 9/9 (9/0) | 117.0 s | 188.3 s | 31.3 s | 157.0 s | 15.1 | 20.8 | 0 | $0.721 |
+| 課題 | アーム | 完走 (TO) | 中央値 | 実行平均 | 前面JVM (3試行計) | 平均コスト |
+|---|---|---:|---:|---:|---:|---:|
+| =sci-1146= | =bare= (focus許可) | 2/3 (1 TO) | 184.8 s | 44.1 s | 19 | $0.6 |
+| | =cljember= v0.6.1 | 3/3 (0 TO) | 99.7 s | 10.5 s | 0 | $0.5 |
+| =kondo-3080= | =bare= (focus許可) | 3/3 (0 TO) | 182.1 s | 63.8 s | 12 | $0.5 |
+| | =cljember= v0.6.1 | 3/3 (0 TO) | 117.5 s | 10.5 s | 0 | $0.4 |
+| =kondo-3070= | =bare= (focus許可) | 1/3 (2 TO) | 480.0 s | 174.2 s | 50 | $1.2 |
+| | =cljember= v0.6.1 | 3/3 (0 TO) | 358.2 s | 89.8 s | 0 | $1.3 |
+| 3課題全体 (各9試行) | =bare= (focus許可) | 6/9 (3 TO) | 236.1 s | 94.0 s | 81 | $0.7 |
+| | =cljember= v0.6.1 | 9/9 (0 TO) | 121.8 s | 36.9 s | 0 | $0.7 |
 
-† =sci-1146= の =bare= 第2試行は =clojure -i= の無限再帰プローブが480秒上限まで約365秒ハングした時間を含みます。
-完走した2試行の =bare= 平均は総時間182.9秒、LLM応答124.3秒です。
+=cljember= はタイムアウト0件、括弧エラー0回、前面JVM起動0回のまま全9試行を完走しました。
+中央値は236.1秒から121.8秒へ1.9倍、実行時間は平均94.0秒から36.9秒へ2.5倍速くなっています。
 
-=bare= でタイムアウトした3試行も打ち切り時点の編集内容で隠しテスト自体は通過しています。
-ただ検証ループから抜け出せず480秒上限に達しました。
+9試行の中で =code slice= が55回使われ、素の =sed= や =cat= によるファイル読み込みは187回から144回へ23.0%減りました。
+=sci-1146= は中央値184.8秒から99.7秒 (実行4.2倍)、 =kondo-3080= は実行63.8秒から10.5秒 (6.1倍) へ縮み、 =kondo-3070= も全3試行を355.9〜366.5秒で終えています。
 
-=cljember= はタイムアウト0件かつ前面JVM起動0回のまま全9試行を完走しました。
-中央値は236.1秒から117.0秒へ2.02倍、実行時間は平均94.0秒から31.3秒へ3.00倍速くなりました。
+9試行合計 (1,758.6秒) の内訳はLLMの思考とコード生成が81.1% (1,426.3秒)、ツールとテストの実行が18.9% (332.4秒) です。
+実行待ちとタイムアウトを取り切ったことで、全体の所要時間はモデル自身の推論と生成速度で決まる水準まで縮まりました。
 
-9試行の中で =code slice= が45回使われ、素の =sed= や =cat= によるファイル読み込みは83回から8回へ90.4%減っています。
-6ファイルを編集する =kondo-3070= でも =bare= が前面JVMを50回起動して2試行タイムアウトしたのに対し、 =cljember= は全3試行を317.5〜358.7秒で終えました。
+標準テスト運用 (=--prompt-hint full=) を含む全19タスクの計測データは [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にまとめています。
 
-*** トレース監査で見えた到達点と不変なLLM思考量
+** 現在の制約と今後の予定
 
-大規模複数ファイル課題の9試行 ( =cljember= v0.6.0、合計1,687秒) について生のエージェントストリームを監査しました。
-監査結果から残った所要時間の内訳がはっきり見えます。
+現在は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= 、Kaochaの =tests.edn= の除外設定読み取りにはこれから対応します。
+カレントディレクトリを書き換えるテスト名前空間 ( =babashka/fs= など) は =--exclude-namespaces= で明示的に除外できます。
 
-- モデルの思考時間 (thinking): 848秒 (約50%、出力トークンの52%)
-- パッチとテキストの生成時間: 約460秒 (約27%)
-- ツールとテストの実行時間: 約317秒 (約19%)
+単体テストのコールドスタートが2秒前後で終わる小規模リポジトリ ( =weavejester/integrant= 1.7秒、 =clojure/tools.cli= 2.1秒) では短縮幅が小さくなります。
+また =defprotocol= やグローバルなinstrumentationを持つ =malli.core= のようなルート名前空間を書き換えたあと30テスト名前空間を同一JVMで連続実行すると、古い拡張状態の干渉で一部テストが落ちることがあります。
 
-両アームの暗号化thinking署名サイズを比べると、範囲が大きく重なります。
-=sci-1146= は =bare= の33.0〜36.5 KBに対して =cljember= が24.2〜36.5 KBです。
-
-同様に =kondo-3080= は37.3〜38.3 KBに対して25.7〜37.4 KB、 =kondo-3070= は72.7〜98.4 KBに対して73.0〜89.2 KBでした。
-
-表の上で =bare= のLLM応答と待機平均が216.3秒と大きく見える主因は =sci-1146= 第2試行のハング算入です。
-既定の =effort: high= 設定では外部ツールやコンテキスト圧縮によってモデル自身の思考量を大幅に削ることはできませんでした。
-
-言い換えると、cljemberはモデルの推論量を減らすのではありません。
-探索I/Oの往復、毎回のコールドJVM起動、検証ループでのハングを取り除き、所要時間をモデル本来の思考とコード生成の速度まで押し下げます。
-
-全19タスクおよび反復ベンチマークの詳細データは [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にまとめています。
-
-** 適用範囲と今後の課題
-
-単体テストのコールドスタートが2秒前後で終わる小規模リポジトリでは、単発タスクでの短縮幅が小さくなります。
-たとえば =weavejester/integrant= は1.7秒、 =clojure/tools.cli= は2.1秒です。
-
-現在は =deps.edn= プロジェクトを対象としており、Leiningenの =project.clj= やBabashkaの =bb.edn= には未対応です。
-Kaochaの =tests.edn= に書かれたテスト除外条件の自動読み取りもまだ実装していません。
-
-そのため =babashka/fs= のようにカレントディレクトリを書き換えるテスト名前空間は =--exclude-namespaces= で明示的に除外します。
-
-また =defprotocol= やグローバルなinstrumentationを持つ =malli.core= のようなルート名前空間を書き換えると、古い拡張状態が同一JVM内に残ります。
-並列実行時のスレッド競合は直列再実行で吸収できますが、ルート名前空間変更時は直列でも30テスト名前空間の連続実行で一部テストが落ちることがあります。
-
-標準タスクの =malli-1328= ではこのフォールバックによる再起動が起き、総JVM起動数が12回から15回へ増えました。
-
-=project.clj= や =tests.edn= の対応とルート名前空間を安全に読み直す方式は [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] にまとめています。
+=project.clj= や =tests.edn= の対応とルート名前空間の安全な再読み込み方式は [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] にまとめています。
 手元の =deps.edn= リポジトリでまずは =cljember test run-changed --output table= を試してみてください。
 
 * DockerなしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを作った
@@ -43512,6 +43408,560 @@ Starting from a compliant minimal template, scanning with =elispore-check=, and 
 Clearing license headers, prefixes, sharp-quotes, and line-1 headers upfront lets reviewers focus on design and usability.
 
 Browse the full rule citations on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://elispore.conao3.com/][Elispore directory]].
+
+* V8のTemporal実装をLean 4で形式化して4件の仕様違反を見つけた
+:properties:
+:export_file_name: generated/contents/blog/2026/82365f
+:export_date: 2026-12-10 23:20
+:export_updated: 2026-12-10 23:20
+:export_tags: lean formal-verification rust v8 javascript temporal
+:end:
+
+V8のTemporal実装と組み込みRustライブラリ =temporal_rs= を対象に数値変換や丸め処理をLean 4で形式化したところ、最新HEADに残る4件の仕様違反を反例付きで見つけました。
+再現した4件のうち3件はC++バインディングとRust製FFI、ICUのあいだの境界に集中しており、一方でコアの暦計算や丸め処理は全称定理で仕様との一致を確認できました。
+
+きっかけはV8コントリビュータのriya_amemiyaさんによる [[https://github.com/tc39/test262/pull/5216][Test262へのPR]] の投稿でした。
+Duration文字列のフィールドに =2^64 - 1= を与えると符号付き64ビット整数へ切り詰められて =-1= にラップするバグで、 =temporal_rs= 側では [[https://github.com/boa-dev/temporal/pull/782][PR #782]] で修正されています。
+
+[[tweet:riya_amemiya/2131202509519921188::Asia/Tokyo::Amemiya Riya][V8のTemporalにバグを見つけたのですが、その修正の過程で思いがけずTest262へ初めてのPRを出すことになり、無事マージされました🎉
+https://github.com/tc39/test262/pull/5216]]
+
+整数幅の変換や符号付き除算のような処理は、Lean 4で仕様と実装を並べて書くと反例を機械的に探せます。
+そこでPR #782を取り込んだHEADを対象に、V8のTemporal実装全体を3つの領域へ分けてLean 4で検証してみました。
+
+[[./resources/public/img/82365f-overview.svg]]
+
+** V8のTemporalの構成とLean 4での検証方針
+
+現行のV8でTemporalは2層構成になっています。
+
+JSのオブジェクトとオプション変換をV8のC++バインディングが受け持ち、実際の暦や期間計算をRustクレート =temporal_rs= と =temporal_capi= へ渡す作りです。
+両言語の境界にはFFIバインディングを生成するDiplomatを使っています。
+
+この記事を書いた時点で検証対象としたコミットはV8の =4eb53e0d= と =temporal_rs= の =612adbea= です。
+実機での再現確認にはTemporalが既定で有効なChrome 158を使い、HEADとの差分がある箇所はソースコードと =temporal_rs= のローカルビルドで突き合わせました。
+
+Lean 4.36.0ではC++やRustの固定幅演算を =BitVec= や明示的な範囲関数でモデル化し、 [[https://tc39.es/proposal-temporal/][TC39 Temporal仕様]] および [[https://tc39.es/ecma402/][ECMA-402]] の数学的な定義と比較しています。
+反例探索と証明には =bv_decide= と =omega= と =decide= を使い、再現可能な4件の仕様違反の反例はJSの最小入力へ戻してChrome 158で挙動を確かめました。
+
+見つけた4件の仕様違反を箇所と原因ごとに整理しました。
+
+| 番号 | 箇所 | 原因 | 実測と期待の差 |
+|---|---|---|---|
+| 1 | V8 =js-duration-format.cc= | =double= から =int64_t= への変換が範囲外でUB | =1e13= msが =0:00:9223372036.854775808= に化ける |
+| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= が0方向へ切り捨てられる | =1969-12-31T23:59:59.9999= が =01/01/1970= になる |
+| 3 | V8 =js-temporal-objects.cc= | 2の補数パックと符号絶対値デコードの不一致 | 1970年以前の時刻で時刻を返す =Temporal.Now= の各メソッドが =RangeError= になる |
+| 4 | =temporal_rs= =duration/normalized.rs= | 暦年月をISO年月へ直接加算して上限を超える | =islamic-civil= の週丸めが誤って =RangeError= を投げる |
+
+** Intl.DurationFormatのdoubleからint64_tへの変換によるUB
+
+1件目は =Intl.DurationFormat= がTemporalのDurationを整形する経路で見つかりました。
+V8の [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-duration-format.cc#L981-L984][src/objects/js-duration-format.cc:981-984]] ではミリ秒とマイクロ秒とナノ秒を合算した =double= の式を、範囲を確かめずに =int64_t= へ代入しています。
+
+#+begin_src cpp
+int64_t nanoseconds = record.time_duration.nanoseconds +
+                      record.time_duration.microseconds * 1000LL +
+                      record.time_duration.milliseconds * 1000000LL;
+int64_t seconds = record.time_duration.seconds + nanoseconds / 1000000000LL;
+#+end_src
+
+同様の変換は同ファイルの1000行目と1019行目にも並んでいます。
+Temporalの [[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDuration]] は合計秒数が =2^53= 未満なら正当な期間として受理するため、サブ秒単位の合計は最大で約 =9e24= ナノ秒に達します。
+
+この値は =INT64_MAX= の約 =9.22e18= をはるかに超えるため、C++の仕様上は未定義動作になります。
+仕様の [[https://tc39.es/ecma402/#sec-computefractionaldigits][ECMA-402のComputeFractionalDigits]] と [[https://tc39.es/ecma402/#sec-formatnumericunits][FormatNumericUnits]] は丸めや飽和なしに厳密値で合算する規定です。
+
+Lean 4では範囲検査付きの変換モデル =castInt= を使い、合計ナノ秒が =2^63= 以上なら常に未定義動作になる全称定理を記述しました。
+x86-64の =cvttsd2si= が =INT64_MIN= を返す挙動でChromeの出力桁を再現する反例証明書も書きました。
+
+#+begin_src lean
+def dfSpecScaledNs (ms us ns : Int) : Int :=
+  ms * 1000000 + us * 1000 + ns
+
+theorem durationFormat_overflow_ub (ms us ns : Int)
+    (hge : 2^63 ≤ dfSpecScaledNs ms us ns) :
+    castInt true 64 (dfSpecScaledNs ms us ns) = none := by
+  simp only [castInt, inRange, ite_true, Nat.reduceSub, Int.reducePow, Int.reduceNeg]
+  simp only [Int.reducePow] at hge
+  rw [if_neg (by omega)]
+#+end_src
+
+Chrome 158で =Intl.DurationFormat= を実行すると、仕様上有効な =Temporal.Duration= やオブジェクトで桁が崩れ、条件によっては符号まで反転します。
+
+#+begin_src javascript
+const df = new Intl.DurationFormat("en", { style: "digital" });
+df.format(Temporal.Duration.from({ milliseconds: 1e13 }));
+// 実測: "0:00:9223372036.854775808"
+// 期待: "0:00:10000000000"
+
+const df2 = new Intl.DurationFormat("en", {
+  milliseconds: "long",
+  microseconds: "numeric",
+});
+df2.format({ microseconds: 1e17 });
+// 実測: "-9,223,372,036,854.775808 milliseconds"
+// 期待: "100,000,000,000,000 milliseconds"
+#+end_src
+
+範囲内に収まる場合でも =double= 経由の加算で精度が落ちるため、 ~{ milliseconds: 9000000000001, nanoseconds: 1 }~ は =0:00:9000000000.001000001= ではなく =0:00:9000000000.001000448= と出力されます。
+
+** 1970年以前のPlainDateTimeのロケール整形が1ミリ秒ずれる問題
+
+2件目は =PlainDateTime= を =toLocaleString= や =Intl.DateTimeFormat= で整形するときに起きます。
+=temporal_capi= の [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/plain_date_time.rs#L358-L368][crates/temporal_capi/src/plain_date_time.rs:358-368]] にある =epoch_ms_for_utc= が、ナノ秒からミリ秒への変換にRustの =/= を使っています。
+
+#+begin_src rust
+pub fn epoch_ms_for_utc(&self) -> Result<i64, TemporalError> {
+    let ns = self.0.epoch_ns_for_utc();
+    let ns_i128 = ns.as_i128();
+    let ms = ns_i128 / 1_000_000;
+    if let Ok(ms) = i64::try_from(ms) {
+        Ok(ms)
+    } else {
+        Err(TemporalError::assert("Found an out-of-range DateTime"))
+    }
+}
+#+end_src
+
+Rustの符号付き整数除算は0方向へ切り捨てるため、負のエポック時刻にサブミリ秒成分があると仕様より1ミリ秒大きい値になります。
+仕様の [[https://tc39.es/ecma402/#table-datetimeformat-tolocaltime-record][ECMA-402のToLocalTime表]] では負の方向へ切り下げる =floor= が必要なので、Rustでは =div_euclid= を使うべき箇所です。
+
+Lean 4では0方向切り捨てとユークリッド除算の差を全称定理 =trunc_off_by_one= として証明しました。
+さらに =PlainDate= や =PlainTime= では正午や1970-01-01固定のため問題が起きないことも別途全称定理で確かめ、影響が1970年以前の =PlainDateTime= に限られることを切り分けています。
+
+#+begin_src lean
+theorem trunc_off_by_one (ns : Int) (hneg : ns < 0)
+    (hfrac : ns % 1000000 ≠ 0) :
+    implEpochMs ns = specEpochMs ns + 1 := by
+  unfold implEpochMs specEpochMs
+  rw [Int.tdiv_eq_ediv]
+  have hnd : ¬ (1000000 : Int) ∣ ns :=
+    fun hd => hfrac (Int.emod_eq_zero_of_dvd hd)
+  have hs : (1000000 : Int).sign = 1 := by decide
+  simp [hnd, hs]; omega
+#+end_src
+
+Chrome 158で1969年大晦日の末尾にマイクロ秒を足した =PlainDateTime= を整形すると、1ミリ秒繰り上がって1970年1月1日に変わってしまいます。
+
+#+begin_src javascript
+const opts = {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  fractionalSecondDigits: 3,
+  hourCycle: "h23",
+};
+
+Temporal.PlainDateTime.from("1969-12-31T23:59:59.9999")
+  .toLocaleString("en-US", opts);
+// 実測: "01/01/1970, 00:00:00.000"
+// 期待: "12/31/1969, 23:59:59.999"
+
+Temporal.Instant.from("1969-12-31T23:59:59.9999Z")
+  .toLocaleString("en-US", opts);
+// 実測: "12/31/1969, 23:59:59.999"
+#+end_src
+
+同じ時刻の =Temporal.Instant= は正しく1969年12月31日を返すため、 =PlainDateTime= 側のFFI変換だけにずれがあることが実機でも確認できました。
+1500年の時刻 =1500-06-15T12:00:00.0000005= でも同様に =12:00:00.001= へ進みます。
+
+** 1970年以前のシステム時刻でTemporal.Nowが必ずRangeErrorになる問題
+
+3件目はV8と =temporal_capi= のあいだで128ビット整数の符号表現が食い違っていたバグです。
+V8の [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-temporal-objects.cc#L2223-L2248][src/objects/js-temporal-objects.cc:2223-2248]] にある =SystemUTCEpochNanoseconds= は、 =absl::int128= の上位と下位64ビットを2の補数のまま =temporal_rs::I128Nanoseconds= へ詰めています。
+
+#+begin_src cpp
+absl::int128 ns = absl::int128(static_cast<int64_t>(intPart)) * 1'000'000;
+ns += static_cast<int64_t>(std::round(fracPart * 1'000'000));
+
+return temporal_rs::I128Nanoseconds{.high = absl::Uint128High64(ns),
+                                    .low = absl::Uint128Low64(ns)};
+#+end_src
+
+ところが受け取る側の [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/instant.rs#L185-L198][crates/temporal_capi/src/instant.rs:185-198]] は、 =high= の最上位ビットを符号ビットとし残りの127ビットを絶対値とみなす符号絶対値表現でデコードします。
+V8内の別関数 =GetI128FromBigInt= は符号絶対値に合わせて変換していますが、 =SystemUTCEpochNanoseconds= だけ2の補数のまま渡していました。
+
+Lean 4で2の補数エンコード =tcEncode= と符号絶対値デコード =decode= を合成すると、負の入力 =ns= は常に =-ns - 2^127= へ化けることが全称定理 =tcEncode_neg_decodes_wrong= で導けます。
+この結果、有効範囲 =-8.64e21= 以上 =-1= 以下のどの時刻でもデコード後の値が有効範囲を外れ、 =Instant::try_new= が必ず失敗する全称定理 =systemUTC_pre1970_rejected= が成り立ちます。
+
+#+begin_src lean
+theorem tcEncode_neg_decodes_wrong (ns : Int)
+    (h0 : ns < 0) (h1 : -(2:Int)^127 ≤ ns) :
+    decode (tcEncode ns) = -ns - 2^127 := by
+  unfold decode tcEncode; simp only; split <;> omega
+
+theorem systemUTC_pre1970_rejected (ns : Int)
+    (hv : IsValidEpochNs ns) (hneg : ns < 0) :
+    ¬ IsValidEpochNs (decode (tcEncode ns)) := by
+  unfold IsValidEpochNs nsMinInstant nsMaxInstant at *
+  rw [tcEncode_neg_decodes_wrong ns hneg (by omega)]
+  omega
+#+end_src
+
+Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-hostsystemutcepochnanoseconds][HostSystemUTCEpochNanoseconds]] と [[https://tc39.es/proposal-temporal/#sec-temporal-systemutcepochnanoseconds][SystemUTCEpochNanoseconds]] では1970年以前のシステム時刻も有効な範囲へ収める規定であり、時刻を返す =Temporal.Now= の各メソッドは =RangeError= を投げません。
+Linux環境で =libfaketime= を使いモノトニック時計は偽装せずシステム時刻だけを1969年12月31日23時UTCへ設定してChrome 158を起動したところ、予想どおり失敗しました。
+
+#+begin_src bash
+LD_PRELOAD=/path/to/libfaketimeMT.so.1 \
+  FAKETIME="@1969-12-31 23:00:00" \
+  FAKETIME_DONT_FAKE_MONOTONIC=1 TZ=UTC \
+  google-chrome --headless --no-sandbox --disable-gpu --dump-dom ...
+#+end_src
+
+同じページ内で =Date.now()= は =-3599165= を返し、 =Temporal.Instant.fromEpochMilliseconds(Date.now())= も =1969-12-31T23:00:00.835Z= を返します。
+それに対して =Temporal.Now.instant()= や =Temporal.Now.plainDateISO("UTC")= は =RangeError: Temporal error: Instant nanoseconds are not within a valid epoch range.= を投げました。
+
+** イスラム暦の週丸めで上限付近に誤ったRangeErrorが出る問題
+
+4件目は =temporal_rs= コア側のカレンダー丸め処理です。
+=temporal_rs= の [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal/src/builtins/core/duration/normalized.rs#L589-L601][crates/temporal/src/builtins/core/duration/normalized.rs:589-601]] にある =compute_nudge_window= の週丸め分岐は、暦ごとの年月差をISO年月に変換せず直接足しています。
+
+#+begin_src rust
+let iso_one = IsoDate::try_balance(
+    dt.iso_year() + self.date().years as i32,
+    i32::from(dt.iso_month()) + self.date().months as i32,
+    i64::from(dt.iso_day()),
+)?;
+#+end_src
+
+Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] のstep 3.bでは、対象カレンダーの =CalendarDateAdd= で年月を加算する手順になっています。
+ところがイスラム暦の1年は約354日でISO暦より約3%短いため、同じ期間をイスラム暦の年数で表すと数値が大きくなり、ISO年に直接足すと上限の =+275760-09-13= を超えてしまいます。
+
+Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、公理依存ゼロの反例証明書 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超えることを確かめました。
+仕様の =weeksStart= は範囲内に収まり、結果が1週になることも同じ証明書で確認しました。
+
+Chrome 158とHEADの =temporal_rs= の双方で、次のコードは仕様上 =P5874Y11M1W= を返すべきところ =RangeError= を投げます。
+
+#+begin_src javascript
+const rel = Temporal.PlainDate.from("+270000-01-01[u-ca=islamic-civil]");
+const tgt = Temporal.PlainDate.from("+275700-01-01[u-ca=islamic-civil]");
+
+rel.until(tgt, { largestUnit: "years" }).toString();
+// 実測: "P5874Y11M8D"
+
+rel.until(tgt, { largestUnit: "years", smallestUnit: "weeks" });
+// 実測: RangeError: Temporal error: epoch days exceed maximum range.
+// 期待: "P5874Y11M1W"
+#+end_src
+
+Chrome 158で使える16種類のカレンダーのうち、 =islamic-civil= と =islamic-tbla= と =islamic-umalqura= の3つで再現し、 =Duration.prototype.round= や =PlainDateTime.prototype.until= でも同じエラーが出ます。
+
+** 潜在バグと全称定理で安全性を確かめた処理
+
+実機から顕在化しない潜在バグも1件見つかりました。
+プロバイダ側の [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/provider/src/zoneinfo64.rs#L130-L141][crates/provider/src/zoneinfo64.rs:130-141]] では負のナノ秒を秒へ切り下げるため ~if seconds < 0 && epoch_nanoseconds % NS_IN_S != 0~ と書いていますが、 =-999_999_999= から =-1= の区間では商 =seconds= が =0= になり補正が走りません。
+
+Lean 4の全称定理 =zi64Seconds_not_floor= で =-10^9= より大きく =0= 未満の全域において仕様 =-1= に対し実装が =0= になることを確認しました。
+Chrome 158に同梱のICUタイムゾーンデータ359ゾーンにはエポック0秒ちょうどの遷移がないためJSの実行結果には現れませんが、すぐ下の =get_time_zone_transition= と同様に =div_euclid= へ揃えるのが安全です。
+
+一方で今回の検証では3つのLeanファイルに合計142件の定理と補題を書き、 =sorry= や =admit= や =native_decide= なしで通しました。
+バグが見つからなかったコアの処理については、次のように仕様上有効な入力全域での安全性を全称定理で確かめています。
+
+| 対象 | 全称定理で確認した性質 |
+|---|---|
+| =GetI128FromBigInt= と =I128Nanoseconds= | 符号絶対値の往復と単射性により =Instant.equals= の上位と下位の64ビット比較が妥当 |
+| =PlainDate= や =PlainTime= のコンストラクタ | 事前ガードにより =static_cast= で値欠損が起きない |
+| =ReduceIsoYearForMonthDay= | 400年剰余が全整数年で閏年判定を保存する |
+| =IncrementRounder<i128>= | 全9丸めモードと全符号で仕様の丸め結果と一致し飽和が起きない |
+| =is_valid_duration= とPR #782修正後パーサ | =i128= 加算のオーバーフローと =i64= ラップが起きない |
+| 高速な暦変換 =Neri-Schneider= の順変換と逆変換 | ECMA-262の =DayFromYear= と全整数年で一致し400年周期146097日で完全往復する |
+| =IsoTime::balance= と =UtcOffset= 丸め | 固定幅キャストが無損失で、24時間境界の丸めも仕様範囲内に収まる |
+
+なおこれらの証明では有限かつ整数確認済みの =double= を数学的な整数としてモデル化しており、V8の =base::IsValueInRangeForNumericType= の正当性は証明外で信頼しています。
+=bv_decide= を用いたビット幅定理は標準のLRAT反射公理に依存し、浮動小数点経路の =Fraction::to_finite_f64= は今回の証明対象に含めていません。
+
+** 形式化で見えたバグの偏り
+
+V8のTemporal実装をLean 4で横断的にモデル化してみると、暦計算や丸めアルゴリズムそのものよりも、言語やライブラリの境界にある数値変換にバグが偏っていました。
+C++の =double= から =int64_t= への暗黙変換、Rustの0方向切り捨て除算と仕様の =floor= のずれ、2の補数と符号絶対値の取り違えはいずれも単体の型チェックだけでは見抜けません。
+
+[[./resources/public/img/82365f-v8-temporal-bugs.svg]]
+
+既存の単体テストやTest262は各層の内側を手厚く守っていますが、1970年以前や =2^63= 付近のような極端な入力を境界越しに通すと抜けが残ります。
+仕様の式と固定幅の実装をLean 4へ並べて検証すると、目視で見落としやすい境界バグを反例付きで見つけ出せました。
+
+* Formalizing V8 Temporal in Lean 4 Found 4 Spec Violations
+:properties:
+:export_file_name: generated/contents/blog/2026/09b9a4
+:export_date: 2026-12-10 23:20
+:export_updated: 2026-12-10 23:20
+:export_lang: en
+:export_original: /blog/2026/82365f
+:export_tags: lean formal-verification rust v8 javascript temporal
+:end:
+
+Formalizing numeric conversions and rounding in V8's Temporal implementation and its embedded Rust crate =temporal_rs= with Lean 4 turned up 4 spec violations at HEAD, each with a concrete counterexample.
+Three of those 4 bugs sit at the boundary between V8's C++ bindings, the Rust FFI layer, and ICU, while universal theorems confirmed that the core calendar math and rounding logic match the spec.
+
+This audit grew out of a post by V8 contributor riya_amemiya on a [[https://github.com/tc39/test262/pull/5216][Test262 PR]].
+That bug truncated a Duration string field of =2^64 - 1= into a signed 64-bit integer and wrapped it to =-1=, which =temporal_rs= fixed in [[https://github.com/boa-dev/temporal/pull/782][PR #782]].
+
+[[tweet:riya_amemiya/2131202509519921188::Asia/Tokyo::Amemiya Riya][V8のTemporalにバグを見つけたのですが、その修正の過程で思いがけずTest262へ初めてのPRを出すことになり、無事マージされました🎉
+https://github.com/tc39/test262/pull/5216]]
+
+Writing a spec formula next to its fixed-width implementation in Lean 4 lets the prover hunt for counterexamples in integer casts and signed division.
+Starting from the HEAD commit that includes PR #782, I split V8's Temporal stack into 3 areas and checked them in Lean 4.
+
+[[./resources/public/img/09b9a4-overview.svg]]
+
+** V8 Temporal Architecture and Lean 4 Audit Setup
+
+V8 implements Temporal in 2 layers.
+
+The C++ bindings handle JavaScript objects and option coercion, then hand calendar and duration math to the Rust crates =temporal_rs= and =temporal_capi=.
+Diplomat generates the FFI glue between C++ and Rust.
+
+At the time of writing, the audited commits are V8 =4eb53e0d= and =temporal_rs= =612adbea=.
+I reproduced the bugs in Chrome 158, where Temporal ships on by default, and checked differences from HEAD against the source tree and a local build of =temporal_rs=.
+
+In Lean 4.36.0, I modeled C++ and Rust fixed-width arithmetic with =BitVec= and range predicates, then compared them against the [[https://tc39.es/proposal-temporal/][TC39 Temporal specification]] and [[https://tc39.es/ecma402/][ECMA-402]].
+Using =bv_decide=, =omega=, and =decide=, I turned each of the 4 reproducible counterexamples into a minimal JavaScript snippet and ran it in Chrome 158.
+
+The table below lists the 4 violations by location and cause.
+
+| # | Location | Root Cause | Actual vs Expected |
+|---|---|---|---|
+| 1 | V8 =js-duration-format.cc= | Out-of-range =double= to =int64_t= conversion (UB) | =1e13= ms prints =0:00:9223372036.854775808= |
+| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= truncates toward 0 | =1969-12-31T23:59:59.9999= formats as =01/01/1970= |
+| 3 | V8 =js-temporal-objects.cc= | Two's complement pack vs sign-magnitude decode | Pre-1970 clock makes =Temporal.Now= time methods throw =RangeError= |
+| 4 | =temporal_rs= =duration/normalized.rs= | Calendar years and months added to ISO date | =islamic-civil= week rounding throws spurious =RangeError= |
+
+** Undefined Behavior in Intl.DurationFormat Double-to-int64_t Casts
+
+The first bug shows up where =Intl.DurationFormat= formats a Temporal Duration.
+In V8's [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-duration-format.cc#L981-L984][src/objects/js-duration-format.cc:981-984]], the code assigns a =double= sum of milliseconds, microseconds, and nanoseconds straight into an =int64_t= with no range check.
+
+#+begin_src cpp
+int64_t nanoseconds = record.time_duration.nanoseconds +
+                      record.time_duration.microseconds * 1000LL +
+                      record.time_duration.milliseconds * 1000000LL;
+int64_t seconds = record.time_duration.seconds + nanoseconds / 1000000000LL;
+#+end_src
+
+Lines 1000 and 1019 of the same file repeat this conversion.
+Temporal's [[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDuration]] accepts any duration whose total seconds stay below =2^53=, so sub-second fields can reach around =9e24= nanoseconds.
+
+That magnitude exceeds =INT64_MAX= (around =9.22e18=), making the conversion undefined behavior in C++.
+[[https://tc39.es/ecma402/#sec-computefractionaldigits][ECMA-402 ComputeFractionalDigits]] and [[https://tc39.es/ecma402/#sec-formatnumericunits][FormatNumericUnits]] require exact summation with no rounding or saturation.
+
+In Lean 4, I modeled the narrowing cast with range guard =castInt= and proved a universal theorem that any sum of at least =2^63= nanoseconds hits undefined behavior.
+I also wrote a counterexample certificate modeling x86-64 =cvttsd2si= returning =INT64_MIN=, which matches Chrome's printed digits.
+
+#+begin_src lean
+def dfSpecScaledNs (ms us ns : Int) : Int :=
+  ms * 1000000 + us * 1000 + ns
+
+theorem durationFormat_overflow_ub (ms us ns : Int)
+    (hge : 2^63 ≤ dfSpecScaledNs ms us ns) :
+    castInt true 64 (dfSpecScaledNs ms us ns) = none := by
+  simp only [castInt, inRange, ite_true, Nat.reduceSub, Int.reducePow, Int.reduceNeg]
+  simp only [Int.reducePow] at hge
+  rw [if_neg (by omega)]
+#+end_src
+
+Running =Intl.DurationFormat= in Chrome 158 corrupts digits on spec-valid =Temporal.Duration= values and plain objects, and flips the sign on larger microsecond inputs.
+
+#+begin_src javascript
+const df = new Intl.DurationFormat("en", { style: "digital" });
+df.format(Temporal.Duration.from({ milliseconds: 1e13 }));
+// Actual:   "0:00:9223372036.854775808"
+// Expected: "0:00:10000000000"
+
+const df2 = new Intl.DurationFormat("en", {
+  milliseconds: "long",
+  microseconds: "numeric",
+});
+df2.format({ microseconds: 1e17 });
+// Actual:   "-9,223,372,036,854.775808 milliseconds"
+// Expected: "100,000,000,000,000 milliseconds"
+#+end_src
+
+Even below =2^63=, adding through =double= loses low bits, so ~{ milliseconds: 9000000000001, nanoseconds: 1 }~ formats as =0:00:9000000000.001000448= instead of =0:00:9000000000.001000001=.
+
+** Pre-1970 PlainDateTime Locale Formatting Off by 1 Millisecond
+
+The second bug triggers in =PlainDateTime= formatting via =toLocaleString= or =Intl.DateTimeFormat=.
+Inside =temporal_capi=, =epoch_ms_for_utc= at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/plain_date_time.rs#L358-L368][crates/temporal_capi/src/plain_date_time.rs:358-368]] converts nanoseconds to milliseconds with Rust's =/= operator.
+
+#+begin_src rust
+pub fn epoch_ms_for_utc(&self) -> Result<i64, TemporalError> {
+    let ns = self.0.epoch_ns_for_utc();
+    let ns_i128 = ns.as_i128();
+    let ms = ns_i128 / 1_000_000;
+    if let Ok(ms) = i64::try_from(ms) {
+        Ok(ms)
+    } else {
+        Err(TemporalError::assert("Found an out-of-range DateTime"))
+    }
+}
+#+end_src
+
+Signed integer division in Rust truncates toward 0, so any negative epoch timestamp with sub-millisecond digits comes out 1 millisecond late.
+[[https://tc39.es/ecma402/#table-datetimeformat-tolocaltime-record][ECMA-402's ToLocalTime table]] requires =floor=, which maps to =div_euclid= in Rust.
+
+In Lean 4, universal theorem =trunc_off_by_one= establishes the exact +1 millisecond gap between truncating and Euclidean division.
+Two companion universal theorems show =PlainDate= and =PlainTime= stay unaffected because they use noon and 1970-01-01, narrowing the failure to pre-1970 =PlainDateTime= values.
+
+#+begin_src lean
+theorem trunc_off_by_one (ns : Int) (hneg : ns < 0)
+    (hfrac : ns % 1000000 ≠ 0) :
+    implEpochMs ns = specEpochMs ns + 1 := by
+  unfold implEpochMs specEpochMs
+  rw [Int.tdiv_eq_ediv]
+  have hnd : ¬ (1000000 : Int) ∣ ns :=
+    fun hd => hfrac (Int.emod_eq_zero_of_dvd hd)
+  have hs : (1000000 : Int).sign = 1 := by decide
+  simp [hnd, hs]; omega
+#+end_src
+
+Formatting a =PlainDateTime= on New Year's Eve 1969 with trailing microseconds in Chrome 158 pushes the output 1 millisecond forward into 1970-01-01.
+
+#+begin_src javascript
+const opts = {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  fractionalSecondDigits: 3,
+  hourCycle: "h23",
+};
+
+Temporal.PlainDateTime.from("1969-12-31T23:59:59.9999")
+  .toLocaleString("en-US", opts);
+// Actual:   "01/01/1970, 00:00:00.000"
+// Expected: "12/31/1969, 23:59:59.999"
+
+Temporal.Instant.from("1969-12-31T23:59:59.9999Z")
+  .toLocaleString("en-US", opts);
+// Actual:   "12/31/1969, 23:59:59.999"
+#+end_src
+
+=Temporal.Instant= at the same timestamp prints December 31, 1969, confirming the bug sits in the =PlainDateTime= FFI wrapper.
+A year-1500 timestamp such as =1500-06-15T12:00:00.0000005= shifts to =12:00:00.001= in the same way.
+
+** Pre-1970 System Clocks Break Temporal.Now Time Methods
+
+The third bug comes from a 128-bit sign-encoding mismatch between V8 and =temporal_capi=.
+V8's =SystemUTCEpochNanoseconds= at [[https://github.com/v8/v8/blob/4eb53e0d48850d0eecaaf891bb6d3b7f74bea167/src/objects/js-temporal-objects.cc#L2223-L2248][src/objects/js-temporal-objects.cc:2223-2248]] splits an =absl::int128= into upper and lower 64-bit limbs in two's complement and packs them into =temporal_rs::I128Nanoseconds=.
+
+#+begin_src cpp
+absl::int128 ns = absl::int128(static_cast<int64_t>(intPart)) * 1'000'000;
+ns += static_cast<int64_t>(std::round(fracPart * 1'000'000));
+
+return temporal_rs::I128Nanoseconds{.high = absl::Uint128High64(ns),
+                                    .low = absl::Uint128Low64(ns)};
+#+end_src
+
+On the Rust side, [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal_capi/src/instant.rs#L185-L198][crates/temporal_capi/src/instant.rs:185-198]] decodes =I128Nanoseconds= as sign-magnitude, reading the top bit of =high= as the sign and the lower 127 bits as the magnitude.
+V8's =GetI128FromBigInt= encodes sign-magnitude as expected, whereas =SystemUTCEpochNanoseconds= passes raw two's complement bits.
+
+Composing two's complement =tcEncode= with sign-magnitude =decode= in Lean 4 yields universal theorem =tcEncode_neg_decodes_wrong=: every negative =ns= decodes to =-ns - 2^127=.
+Universal theorem =systemUTC_pre1970_rejected= follows from it, showing every valid pre-1970 timestamp between =-8.64e21= and =-1= decodes outside the legal epoch range and makes =Instant::try_new= fail.
+
+#+begin_src lean
+theorem tcEncode_neg_decodes_wrong (ns : Int)
+    (h0 : ns < 0) (h1 : -(2:Int)^127 ≤ ns) :
+    decode (tcEncode ns) = -ns - 2^127 := by
+  unfold decode tcEncode; simp only; split <;> omega
+
+theorem systemUTC_pre1970_rejected (ns : Int)
+    (hv : IsValidEpochNs ns) (hneg : ns < 0) :
+    ¬ IsValidEpochNs (decode (tcEncode ns)) := by
+  unfold IsValidEpochNs nsMinInstant nsMaxInstant at *
+  rw [tcEncode_neg_decodes_wrong ns hneg (by omega)]
+  omega
+#+end_src
+
+[[https://tc39.es/proposal-temporal/#sec-hostsystemutcepochnanoseconds][HostSystemUTCEpochNanoseconds]] and [[https://tc39.es/proposal-temporal/#sec-temporal-systemutcepochnanoseconds][SystemUTCEpochNanoseconds]] clamp system time into the legal epoch range, so pre-1970 clocks are valid and =Temporal.Now= time methods must not throw =RangeError=.
+Launching Chrome 158 on Linux under =libfaketime= set to 1969-12-31 23:00 UTC with the monotonic clock left untouched reproduced the error.
+
+#+begin_src bash
+LD_PRELOAD=/path/to/libfaketimeMT.so.1 \
+  FAKETIME="@1969-12-31 23:00:00" \
+  FAKETIME_DONT_FAKE_MONOTONIC=1 TZ=UTC \
+  google-chrome --headless --no-sandbox --disable-gpu --dump-dom ...
+#+end_src
+
+In that page, =Date.now()= returns =-3599165= and =Temporal.Instant.fromEpochMilliseconds(Date.now())= returns =1969-12-31T23:00:00.835Z=.
+Both =Temporal.Now.instant()= and =Temporal.Now.plainDateISO("UTC")= throw =RangeError: Temporal error: Instant nanoseconds are not within a valid epoch range.=
+
+** Spurious RangeError When Rounding Islamic Calendar Durations to Weeks
+
+The fourth bug lives in =temporal_rs= core calendar rounding.
+In the week branch of =compute_nudge_window= at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/temporal/src/builtins/core/duration/normalized.rs#L589-L601][crates/temporal/src/builtins/core/duration/normalized.rs:589-601]], the code adds calendar-specific =years= and =months= straight onto the ISO year and month.
+
+#+begin_src rust
+let iso_one = IsoDate::try_balance(
+    dt.iso_year() + self.date().years as i32,
+    i32::from(dt.iso_month()) + self.date().months as i32,
+    i64::from(dt.iso_day()),
+)?;
+#+end_src
+
+Step 3.b of [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] requires adding years and months with =CalendarDateAdd= in the target calendar.
+An Islamic year lasts around 354 days, roughly 3% shorter than an ISO year, so a span measured in Islamic years produces a larger year count that overshoots the =+275760-09-13= ISO limit when added to an ISO year.
+
+Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample certificate =week_nudge_window_bug=.
+It shows the implementation lands on epoch day 100041716, past the 100000001 cap, while the spec's =weeksStart= stays in range and yields 1 week.
+
+Both Chrome 158 and =temporal_rs= at HEAD throw =RangeError= on the snippet below, where the spec expects =P5874Y11M1W=.
+
+#+begin_src javascript
+const rel = Temporal.PlainDate.from("+270000-01-01[u-ca=islamic-civil]");
+const tgt = Temporal.PlainDate.from("+275700-01-01[u-ca=islamic-civil]");
+
+rel.until(tgt, { largestUnit: "years" }).toString();
+// Actual:   "P5874Y11M8D"
+
+rel.until(tgt, { largestUnit: "years", smallestUnit: "weeks" });
+// Actual:   RangeError: Temporal error: epoch days exceed maximum range.
+// Expected: "P5874Y11M1W"
+#+end_src
+
+Out of the 16 calendars supported in Chrome 158, 3 trigger this error: =islamic-civil=, =islamic-tbla=, and =islamic-umalqura=.
+=Duration.prototype.round= and =PlainDateTime.prototype.until= hit the same failure.
+
+** A Latent Bug and the Verified Core
+
+The audit also turned up 1 latent bug that does not trigger in current browser builds.
+In the time-zone provider at [[https://github.com/boa-dev/temporal/blob/612adbeabd7bb9bb44a5abcec252c6014f5689df/crates/provider/src/zoneinfo64.rs#L130-L141][crates/provider/src/zoneinfo64.rs:130-141]], the code tries to floor negative nanoseconds to seconds with ~if seconds < 0 && epoch_nanoseconds % NS_IN_S != 0~, yet for nanoseconds in =-999_999_999= through =-1= the truncated quotient =seconds= equals =0= and skips the adjustment.
+
+Universal theorem =zi64Seconds_not_floor= in Lean 4 proves that for every value above =-10^9= and below =0=, the code returns =0= instead of =-1=.
+None of the 359 ICU time-zone tables bundled in Chrome 158 have a transition at epoch second 0, so JavaScript does not observe it today, though switching to =div_euclid= like =get_time_zone_transition= below it closes the gap.
+
+Across 3 Lean 4 files, I proved 142 theorems and lemmas with no =sorry=, =admit=, or =native_decide=.
+For the core routines where no bugs turned up, universal theorems establish safety across all spec-valid inputs.
+
+| Component | Universal Property Proved |
+|---|---|
+| =GetI128FromBigInt= and =I128Nanoseconds= | Sign-magnitude roundtrip and injectivity justify 64-bit limb comparison in =Instant.equals= |
+| =PlainDate= and =PlainTime= constructors | Precondition guards keep narrowing =static_cast= conversions lossless |
+| =ReduceIsoYearForMonthDay= | Modulo-400 reduction preserves leap years for all integers |
+| =IncrementRounder<i128>= | Matches spec rounding across all 9 modes and signs with no saturation |
+| =is_valid_duration= and post-#782 parser | No =i128= sum overflow and no =i64= wraparound |
+| =Neri-Schneider= forward and inverse math | Matches ECMA-262 =DayFromYear= for all integers and roundtrips all 146097 days of a 400-year cycle |
+| =IsoTime::balance= and =UtcOffset= rounding | Fixed-width casts stay lossless and 24-hour boundary rounding stays within spec limits |
+
+These proofs carry explicit boundaries.
+I modeled finite, integral =double= values as mathematical integers and trusted V8's =base::IsValueInRangeForNumericType= outside Lean.
+Bit-vector proofs with =bv_decide= rely on its standard LRAT reflection axiom, and the floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
+
+** Where the Bugs Clustered
+
+Modeling V8's Temporal stack across layers in Lean 4 showed a clear split: the calendar and rounding math held up, whereas 3 of the 4 live bugs sat in numeric conversions between C++, Rust FFI, and ICU.
+Implicit =double= to =int64_t= truncation in C++, Rust truncating division vs spec =floor=, and two's complement vs sign-magnitude packing all pass single-language type checks without a warning.
+
+[[./resources/public/img/09b9a4-v8-temporal-bugs.svg]]
+
+Unit tests and Test262 guard the interior of each layer well, yet extreme values such as pre-1970 timestamps or durations above =2^63= nanoseconds still slip across FFI boundaries.
+Putting the spec equations next to fixed-width models in Lean 4 makes those boundary mismatches surface with concrete counterexamples.
 
 * COMMENT Local variables
 # Local Variables:

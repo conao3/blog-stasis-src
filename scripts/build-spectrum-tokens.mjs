@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const inputs = {
   'color-palette': ['color-palette'],
@@ -78,6 +78,14 @@ for (const [path, css] of stylesheets) {
   const contents = css.replace(/\/\*[\s\S]*?\*\//g, '');
   stylesheets.set(path, contents);
   for (const [, name] of contents.matchAll(/(?:^|[;{])\s*--([\w-]+)\s*:/gm)) {
+    definitions.add(name);
+  }
+}
+
+for (const file of readdirSync('resources/public/assets')) {
+  if (!file.endsWith('.js')) continue;
+  const script = readFileSync(`resources/public/assets/${file}`, 'utf8');
+  for (const [, name] of script.matchAll(/setProperty\(\s*['"]--([\w-]+)['"]/g)) {
     definitions.add(name);
   }
 }
