@@ -1,4 +1,4 @@
-Title: Rust製Emacs実装Romacsを一次再測定し、GNU Emacs側の高速化パッチを作った
+Title: Rust製Emacs実装Romacsを一次再測定し、GNU Emacsへ高速化パッチを提出した
 Date: 2026-12-11 11:59
 Updated: 2026-12-11 11:59
 Draft: true
@@ -9,7 +9,7 @@ RustでEmacs Lispランタイムを実装した [Romacs](https://github.com/roma
 この差が実環境でどの程度再現するのかを確かめるため、 [Romacs v0.1.2](https://github.com/romacs-org/romacs/releases/tag/v0.1.2) とGNU Emacs 31.1を同一マシン上のバッチ33項目で一次再測定しました。
 
 計測してみると日常操作22項目の中央値は1.7倍にとどまり、バッチで40〜139倍の大差が付いたのは3要因に集中していました。
-さらに公式147倍の要因であるCの2重パーサを加えた4件をGNU Emacs側で調べると、 `keep-lines` と `c-ts-mode` の初回fontifyはElispの数十行で桁単位の高速化ができると分かったので、GNU Emacs master向けの上流パッチ2本を仕上げました。
+さらに公式147倍の要因であるCの2重パーサを加えた4件をGNU Emacs側で調べると、 `keep-lines` と `c-ts-mode` の初回fontifyはElispの数十行で桁単位の高速化ができると分かったので、GNU Emacs master向けの上流パッチ2本を提出しました。
 
 ![img](../../../../resources/public/img/3f1dca-overview.svg)
 
@@ -362,8 +362,8 @@ GNU Emacsのマーカー管理 `BUF_MARKERS` は単方向リストになって�
 このボトルネックを解消するには、C側でインターバル木 `itree.c` へ統合して計算量を `O(log M + k)` に落とすか、マーカーを連続配列化してキャッシュ効率を上げるか、複数範囲を一括削除するCプリミティブを設ける必要があります。
 
 
-# 上流へ出す2パッチと残る課題
+# 提出した2パッチと残る課題
 
-変更範囲が小さく安全性を機械検証できた `keep-lines` と `c-ts-mode-emacs-sources-support` の2件をGNU Emacs masterの `ded982d4836c` 基準で `git format-patch` 形式に整え、 `bug-gnu-emacs@gnu.org` 宛ての提出下書きを用意しました。
+変更範囲が小さく安全性を機械検証できた `keep-lines` と `c-ts-mode-emacs-sources-support` の2件は、GNU Emacs masterの `ded982d4836c` 基準でパッチを作成して `bug-gnu-emacs@gnu.org` へ提出し、Debbugsの `bug#82440` と `bug#82441` として受け付けられました。
 Rustによる全面書き換えが効くのは2万マーカーのCデータ構造やGUIの別スレッド描画といった実行基盤ですが、ベンチマークで目立つ4要因のうち `keep-lines` は約17倍、 `c-ts-mode` の初回画面fontifyは約30倍と、GNU Emacs側のElispと既定値の見直しだけで大きく縮められます。
 
