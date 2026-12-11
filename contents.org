@@ -41238,7 +41238,7 @@ The Lean 4 proofs and web app code are published at [[https://github.com/conao3/
 :properties:
 :export_file_name: generated/contents/blog/2026/002908
 :export_date: 2026-12-10 13:05
-:export_updated: 2026-12-11 06:35
+:export_updated: 2026-12-11 09:55
 :export_tags: clojure nrepl ai-agent claude-code rust lean cli testing formal-verification release rust-cljember lean-leanfran lean-leanassay
 :export_draft: t
 :end:
@@ -41247,9 +41247,9 @@ Claude CodeなどのAIコーディングエージェントでClojureリポジト
 この探索と実行の遅延をまとめて削るRust製の単一バイナリCLI [[https://github.com/conao3/rust-cljember][cljember]] を作りました。
 
 JVMを使わないTree-sitterのコード探索と設定不要の常駐nREPL、Lean 4で検証した再読み込み計画器を1バイナリへ収めています。
-実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] ではコールドスタートで29.7秒かかる検証が常駐nREPL上で575 msになり、 =babashka/sci= と =clj-kondo= の大規模課題では実行時間を2.5倍速くしてタイムアウトを0件、中央値を1.9倍に縮めています。
+実在リポジトリの [[https://github.com/metosin/malli][metosin/malli]] ではコールドスタートで29.7秒かかる検証が常駐nREPL上で575 msになり、4段階の人間レビュー反復セッションでは実行時間を6.6倍速くして総時間を117.4秒短縮しました。
 
-Apache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.6.1][GitHub Releasesのv0.6.1]] からLinuxとmacOS向けの単一バイナリを入手できます。
+Apache-2.0ライセンスで公開しており、 [[https://github.com/conao3/rust-cljember/releases/tag/v0.6.2][GitHub Releasesのv0.6.2]] からLinuxとmacOS向けの単一バイナリを入手できます。
 動作には対象プロジェクトの =clojure= CLIとJVMが必要で、 =clj-kondo= がPATHにあれば静的解析も同じ1コマンドへ組み込みます。
 
 [[github:conao3/rust-cljember::Rust][Zero-config warm nREPL and changed-namespace test verification CLI for Clojure AI coding agents]]
@@ -41331,8 +41331,8 @@ JIT定着後の575 msは全テストの51.6倍、1名前空間だけのコール
 多くのサブコマンドを見せるとモデルの選択コストが増えるため、AIエージェント向けの操作は3コマンドへ絞りました。
 コマンド体系は =cljember <領域> <操作>= の2階層に統一し、MCPサーバーを立てないことでツールスキーマの消費を0トークンに抑えています。
 
-- =code slice --query "<語句>"= はJVMなしで複数ファイルを横断し、1ホップのコールグラフ、一致箇所の前後だけを行番号付きで切り出した抜粋、関連 =deftest= を1回で返します。 =:callstack= のようなキーワード指定では ~{:keys [...]}~ の分配束縛、 =assoc= 、 =get= 、マルチメソッド分岐までたどって読み書き箇所を一覧化し、 =--symbols ns/fn= で単一定義の全文取得もできます。
-- =repl eval-code --code '<式>'= は常駐nREPL上で任意のClojure式を評価し、出力サイズを制限して返します。
+- =code slice --query "<語句>"= はJVMなしで複数ファイルを横断し、1ホップのコールグラフ、一致箇所の前後だけを行番号付きで切り出した抜粋、関連 =deftest= を既定10 KB以内へ収めて返します。 =:callstack= のようなキーワード指定では ~{:keys [...]}~ の分配束縛、 =assoc= 、 =get= 、マルチメソッド分岐までたどって読み書き箇所を一覧化し、 =--symbols 'ns/fn'= で単一定義の全文取得もできます。
+- =repl eval-code --code '<式>'= は変更済みの名前空間を自動で再読み込みしてから常駐nREPL上で任意のClojure式を評価し、出力サイズを制限して返します。
 - =test run-changed= と =test run-namespaces= は変更ファイルの再読み込み、並列テスト、 =clj-kondo= の静的解析を1コマンドで実行します。
 
 Claude Code向けには =cljember agent init-config --target claude= で3種類のhook設定をまとめて出力できます。
@@ -41354,7 +41354,7 @@ Claude Code向けには =cljember agent init-config --target claude= で3種類�
 作業ツリー内の全 =.clj= と =.cljc= のハッシュと =git HEAD= も追跡しています。
 =git restore= で編集を戻せば差分から元のコードを再読み込みし、 =git commit= だけでファイルが変わらなければ常駐JVMを保ちます。
 
-別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたときは自動でJVMを再起動して古い状態を防ぎます。
+別ブランチへの =git checkout= で名前空間削除や =defprotocol= 変更、10ファイル以上の変化が起きたとき、また実行中に古いprotocol由来のエラーを検知したときは自動でJVMを再起動して回復します。
 
 テスト実行の既定は直接テスト優先の =--scope smart= で、直接テストがない内部名前空間だけ自動で逆依存へ広げます。
 複数名前空間や =--all= の全テストでは変更のないテスト名前空間を強制的に読み直さず、2〜8スレッドで並列実行します。
@@ -41371,40 +41371,20 @@ Claude Code向けには =cljember agent init-config --target claude= で3種類�
 間接的な逆依存もすべてトポロジカル順で含まれることを保証するため、計画器はLean 4で仕様と定理を書き、自作の [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ変換しました。
 
 さらに変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器へ21件の変異を注入し、全21件を検出しています。
-Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む38件のテストで検証しています。
+Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む43件のテストで検証しています。
 
 ** 実在OSSリポジトリでのベンチマーク
 
 再現可能なベンチマーク基盤 [[https://github.com/conao3/rust-cljember/blob/master/bench/README.md][clj-agent-bench]] を使い、Claude CodeのSonnetモデルで実在するClojureリポジトリの課題を計測しました。
 各課題は =git archive= で未来履歴を断った単一コミット環境とし、全アームで =--setting-sources ""= と =--strict-mcp-config= を渡して手元設定の影響を遮断したうえで、公平に =--focus= テストを許可しています。
 
-=cljember= はすべて最新版v0.6.1と =--warmup-hook= で計測しています。
+=cljember= はすべて最新版v0.6.2と =--warmup-hook= で計測しています。
 エージェントが同期的に待つコールドJVM起動を「前面JVM起動」、裏で1度だけ立ち上げて再利用する常駐nREPLを「裏JVM」と呼びます。
-
-*** 高難度4課題での4アーム比較
-
-複数回の検証ループが走る高難度4タスク ( =malli-validate= 、 =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= ) を各3回ずつ、計48試行で既存ツールと比較しました。
-
-[[./resources/public/img/002908-bench-hard4.svg]]
-
-| アーム | 成功率 | 中央値 | 1試行平均 | 実行平均 | LLM応答平均 | 平均ターン | 平均出力トークン | 前面/総JVM起動 | 12試行コスト |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| =bare= (focus許可) | 12/12 | 87.1 s | 83.6 s | 16.7 s | 66.9 s | 7.4 | 9,298 | 32 / 32 | $3.3 |
-| =clojure-mcp= | 12/12 | 97.9 s | 99.0 s | 14.9 s | 84.0 s | 12.4 | 9,723 | 15 / 27 | $3.5 |
-| =clojure-mcp-light= | 12/12 | 89.5 s | 85.8 s | 23.7 s | 62.1 s | 8.0 | 8,749 | 28 / 31 | $3.1 |
-| =cljember= v0.6.1 | 12/12 | 73.6 s | 75.7 s | 13.7 s | 62.0 s | 10.5 | 8,599 | 0 / 13 | $3.2 |
-
-=cljember= は中央値73.6秒、平均75.7秒で4アーム中最速となり、4タスクすべての中央値で =bare= を上回りました。
-前面JVM起動は32回から0回へ減り、出力トークンも9,298から8,599へ下がっています。
-
-とくに =malli-validate= では実行平均が18.7秒から1.7秒へ11.0倍速くなり、中央値も70.1秒から47.7秒へ縮みました。
-
-一方 =clojure-mcp= は平均ターン数が7.4回から12.4回へ増えて =bare= より遅く、コストも最高です。
-=clojure-mcp-light= も前面JVMを28回起動しており、ゼロ設定で裏起動されないと実戦では常駐REPLへ切り替わりにくい差が出ました。
 
 *** 4段階の人間レビュー反復での効果
 
-次に =claude -p --resume= でセッションを引き継ぎ、 =metosin/malli= の =malli.experimental.validate= に対して人間が3回の仕様変更を重ねる反復課題 (各3セッション、計24回) を計測しました。
+レビュー指摘を受けて同じリポジトリを繰り返し直す反復セッションで、常駐nREPLの効果が最も強く出ます。
+=claude -p --resume= でセッションを引き継ぎ、 =metosin/malli= の =malli.experimental.validate= に対して人間が3回の仕様変更を重ねる反復課題 (各3セッション、計24回) を計測しました。
 
 - Turn 1は =:validate= スキーマの初回実装です。
 - Turn 2は単一エラーマップやboolean返却の許容と省略キーの既定値補完を行うレビュー修正です。
@@ -41415,21 +41395,44 @@ Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= �
 
 | 段階 (各3セッション平均) | =bare= 平均時間 | =bare= 実行平均 | =bare= 前面JVM (3セッション計) | =cljember= 平均時間 | =cljember= 実行平均 | =cljember= 前面/裏JVM (3セッション計) | 実行速度比 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Turn 1: 初回実装 | 58.7 s | 13.3 s | 4 | 39.9 s | 1.5 s | 0 / 3 | 8.9× |
-| Turn 2: レビュー1 | 31.9 s | 8.7 s | 3 | 21.1 s | 0.5 s | 0 / 0 | 17.4× |
-| Turn 3: レビュー2 | 97.4 s | 15.4 s | 6 | 55.1 s | 1.0 s | 0 / 0 | 15.4× |
-| Turn 4: レビュー3 | 126.1 s | 45.3 s | 16 | 121.2 s | 45.7 s | 0 / 0 | 1.0× |
-| 4段階合計平均 (中央値) | 314.0 s (308.1 s) | 82.8 s (88.7 s) | 29 | 237.3 s (241.2 s) | 48.7 s (48.6 s) | 0 / 3 | 1.7× |
+| Turn 1: 初回実装 | 58.7 s | 13.3 s | 4 | 50.8 s | 3.0 s | 0 / 3 | 4.4× |
+| Turn 2: レビュー1 | 31.9 s | 8.7 s | 3 | 23.1 s | 0.6 s | 0 / 0 | 14.5× |
+| Turn 3: レビュー2 | 97.4 s | 15.4 s | 6 | 52.7 s | 1.2 s | 0 / 0 | 12.8× |
+| Turn 4: レビュー3 | 126.1 s | 45.3 s | 16 | 70.1 s | 7.7 s | 0 / 0 | 5.9× |
+| 4段階合計平均 (中央値) | 314.0 s (308.1 s) | 82.8 s (88.7 s) | 29 | 196.6 s (197.9 s) | 12.5 s (12.2 s) | 0 / 3 | 6.6× |
 
-セッション間で温まった常駐nREPLがそのまま残るため、Turn 1〜3の実行合計は37.4秒から3.0秒へ12.5倍速くなりました。
-軽い修正のTurn 2は0.5秒 (17.4倍)、仕様追加のTurn 3も1.0秒 (15.4倍) で検証が終わり、全体でもそれぞれ1.5倍と1.8倍の速さです。
+セッション間で温まった常駐nREPLがそのまま残ります。
+そのため4段階通算の実行時間は82.8秒から12.5秒へ6.6倍速くなり、総時間も314.0秒から196.6秒へ117.4秒短くなりました。
+とくにレビュー往復のTurn 2〜4では合計時間が255.4秒から145.8秒へ1.8倍、実行時間は69.4秒から9.5秒へ7.3倍速くなっています。
 
-4段階通算では1セッション平均が314.0秒から237.3秒へ76.7秒短くなりました。
-前面JVM起動は29回から0回、総起動も各セッション1回ずつの計3回 (89.7%減) に収まり、コストも$1.8から$1.7へ下がっています。
+前面JVM起動は29回から0回、総起動も各セッション1回ずつの計3回 (89.7%減) に収まり、コストも$1.8から$1.7へ下がりました。
+最終の隠しテストでも =cljember= は3/3セッションすべて通過し、コンパイル済みスキーマのオプション伝播を落とした =bare= (0/3) を上回っています。
+
+*** 高難度4課題での4アーム比較とeffort別パレート最適化
+
+次に複数回の検証ループが走る高難度4タスク ( =malli-validate= 、 =malli-transform-infer= 、 =honeysql-618= 、 =edamame-151= ) を各3回ずつ、既定 (high) の4アームと高速反復向けの =--effort low= で比較しました。
+
+[[./resources/public/img/002908-bench-hard4.svg]]
+
+| アーム (effort) | 成功率 | 中央値 | 1試行平均 | 実行平均 | 平均出力トークン | 前面/裏JVM | 12試行コスト |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| =bare= (high) | 12/12 | 87.1 s | 83.6 s | 16.7 s | 9,298 | 32 / 0 | $3.3 |
+| =clojure-mcp= (high) | 12/12 | 97.9 s | 99.0 s | 14.9 s | 9,723 | 15 / 12 | $3.5 |
+| =clojure-mcp-light= (high) | 12/12 | 89.5 s | 85.8 s | 23.7 s | 8,749 | 28 / 3 | $3.1 |
+| =cljember= v0.6.2 (high) | 12/12 | 76.9 s | 77.6 s | 17.3 s | 7,903 | 0 / 12 | $2.8 |
+| =bare= (low) | 12/12 | 59.3 s | 66.6 s | 16.4 s | 6,807 | 32 / 0 | $2.5 |
+| =cljember= v0.6.2 (low) | 12/12 | 49.5 s | 66.7 s | 9.9 s | 5,588 | 0 / 12 | $2.2 |
+
+既定の =effort: high= では =cljember= が中央値76.9秒、コスト$2.8 (-17.3%) で4アーム中最速かつ最安です。
+一方 =clojure-mcp= はやり取りのターン数が増えて =bare= より遅くコストも最高になり、 =clojure-mcp-light= も前面JVMを28回起動しています。
+
+さらに =--effort low= と組み合わせると、 =cljember= は =bare= (high) と同じ12/12 (100%) の正答率を保ったまま中央値49.5秒 (1.8倍高速)、コスト$2.2 (-35.5%) まで縮まります。
+とくに =malli-validate= は31.3〜37.3秒 (実行1.3〜2.9秒) で完走し、10 KB上限の =code slice= によりツール出力の切り捨ても0回に抑えました。
 
 *** 大規模複数ファイル課題での効果
 
-43名前空間の =babashka/sci= と92名前空間の =clj-kondo= から2〜6ファイルにまたがる実在コミット3件を選び、上限480秒で各3試行 (計18試行) を計測しました。
+43名前空間の =babashka/sci= と92名前空間の =clj-kondo= から2〜6ファイルにまたがる実在コミット3件を選び、各3試行で比較しました。
+6ファイルを編集する =kondo-3070= の =bare= は480秒上限で2試行が打ち切られたため、タイムアウトを外した完走計測もあわせて載せています。
 
 - =sci-1146= は =babashka/sci= の5ファイルで =reify= 、 =deftype= 、 =defrecord= 内の =recur= を修正する課題です。
 - =kondo-3080= は =clj-kondo= の型推論で40段の菱形依存と循環参照が指数時間になる不具合の修正です。
@@ -41437,27 +41440,25 @@ Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= �
 
 [[./resources/public/img/002908-bench-deep3.svg]]
 
-| 課題 | アーム | 完走 (TO) | 中央値 | 実行平均 | 前面JVM (3試行計) | 平均コスト |
+| 課題 | アーム (effort) | 中央値 | 1試行平均 | 実行平均 | 前面JVM (3試行計) | 平均コスト |
 |---|---|---:|---:|---:|---:|---:|
-| =sci-1146= | =bare= (focus許可) | 2/3 (1 TO) | 184.8 s | 44.1 s | 19 | $0.6 |
-| | =cljember= v0.6.1 | 3/3 (0 TO) | 99.7 s | 10.5 s | 0 | $0.5 |
-| =kondo-3080= | =bare= (focus許可) | 3/3 (0 TO) | 182.1 s | 63.8 s | 12 | $0.5 |
-| | =cljember= v0.6.1 | 3/3 (0 TO) | 117.5 s | 10.5 s | 0 | $0.4 |
-| =kondo-3070= | =bare= (focus許可) | 1/3 (2 TO) | 480.0 s | 174.2 s | 50 | $1.2 |
-| | =cljember= v0.6.1 | 3/3 (0 TO) | 358.2 s | 89.8 s | 0 | $1.3 |
-| 3課題全体 (各9試行) | =bare= (focus許可) | 6/9 (3 TO) | 236.1 s | 94.0 s | 81 | $0.7 |
-| | =cljember= v0.6.1 | 9/9 (0 TO) | 121.8 s | 36.9 s | 0 | $0.7 |
+| =sci-1146= | =bare= (high) | 184.8 s | 281.9 s | 44.1 s | 19 | $0.6 |
+| | =cljember= v0.6.2 (high) | 99.5 s | 93.6 s | 7.6 s | 0 | $0.4 |
+| | =cljember= v0.6.2 (low) | 87.4 s | 99.4 s | 17.9 s | 0 | $0.4 |
+| =kondo-3080= | =bare= (high) | 182.1 s | 187.2 s | 63.8 s | 12 | $0.5 |
+| | =cljember= v0.6.2 (high) | 122.0 s | 124.3 s | 14.7 s | 0 | $0.4 |
+| | =cljember= v0.6.2 (low) | 98.2 s | 104.5 s | 24.0 s | 0 | $0.3 |
+| =kondo-3070= | =bare= (high、上限なし) | 496.7 s | 531.8 s | 252.1 s | 43 | $1.2 |
+| | =cljember= v0.6.2 (high) | 345.3 s | 362.0 s | 91.5 s | 0 | $1.0 |
 
-=cljember= はタイムアウト0件、括弧エラー0回、前面JVM起動0回のまま全9試行を完走しました。
-中央値は236.1秒から121.8秒へ1.9倍、実行時間は平均94.0秒から36.9秒へ2.5倍速くなっています。
+=sci-1146= では実行平均が44.1秒から7.6秒へ5.8倍速くなり、最速試行は78.2秒 (中央値99.5秒、1.9倍) で完走しました。
+=kondo-3080= でも実行平均を63.8秒から14.7秒へ4.3倍縮めています。
 
-9試行の中で =code slice= が55回使われ、素の =sed= や =cat= によるファイル読み込みは187回から144回へ23.0%減りました。
-=sci-1146= は中央値184.8秒から99.7秒 (実行4.2倍)、 =kondo-3080= は実行63.8秒から10.5秒 (6.1倍) へ縮み、 =kondo-3070= も全3試行を355.9〜366.5秒で終えています。
+この2課題は =effort: low= でも =cljember= が6/6すべて成功しました。
+中央値は87.4秒と98.2秒で、 =bare= (high) の約2倍の速さです。
+上限を外した =kondo-3070= では =bare= が最大794.6秒 (うちJVM待ち468.2秒、前面JVM 22回) まで膨らんだのに対し、 =cljember= は前面JVM 0回で実行平均を252.1秒から91.5秒へ2.8倍縮めています。
 
-9試行合計 (1,758.6秒) の内訳はLLMの思考とコード生成が81.1% (1,426.3秒)、ツールとテストの実行が18.9% (332.4秒) です。
-実行待ちとタイムアウトを取り切ったことで、全体の所要時間はモデル自身の推論と生成速度で決まる水準まで縮まりました。
-
-標準テスト運用 (=--prompt-hint full=) を含む全19タスクの計測データは [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にまとめています。
+全19タスクと =effort: low= を含む詳細データは [[https://github.com/conao3/rust-cljember/blob/master/bench/RESULTS.md][bench/RESULTS.md]] にまとめています。
 
 ** 現在の制約と今後の予定
 

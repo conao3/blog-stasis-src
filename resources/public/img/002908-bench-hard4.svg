@@ -1,47 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="335" viewBox="0 0 1040 335" font-family="'Noto Sans JP', sans-serif">
-  <rect x="0" y="0" width="1040" height="335" rx="16" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" font-family="'Noto Sans JP', sans-serif">
+  <rect x="0" y="0" width="1040" height="420" rx="16" fill="#fff"/>
 
-  <!-- Title & Legend -->
-  <text x="40" y="40" font-size="20" font-weight="bold" fill="#1a2433">高難度4タスクの1試行あたり平均時間内訳 (各12試行、全アーム --focus 許可)</text>
-  <rect x="40" y="56" width="14" height="14" rx="3" fill="#5b8def"/>
-  <text x="60" y="68" font-size="13" fill="#334">LLM応答 (思考と生成)</text>
-  <rect x="220" y="56" width="14" height="14" rx="3" fill="#136f45"/>
-  <text x="240" y="68" font-size="13" fill="#334">JVMとCLIの実行時間</text>
+  <!-- Title & Subtitle -->
+  <text x="40" y="40" font-size="20" font-weight="bold" fill="#1a2433">高難度4タスクの中央値と effort 別パレート比較 (各12試行、全アーム --focus 許可)</text>
+  <text x="40" y="64" font-size="13.5" fill="#556070">全6条件とも12/12成功 | 所要時間中央値 (秒、短いほど高速) と12試行合計コスト</text>
 
-  <!-- Grid: x=240 is 0s, scale=5.5px/s (100s -> 550px, max x=790) -->
-  <line x1="240" y1="92" x2="240" y2="286" stroke="#d0d7de" stroke-width="1.5"/>
-  <line x1="378" y1="92" x2="378" y2="286" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="515" y1="92" x2="515" y2="286" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="653" y1="92" x2="653" y2="286" stroke="#eef1f4" stroke-width="1"/>
-  <line x1="790" y1="92" x2="790" y2="286" stroke="#eef1f4" stroke-width="1"/>
+  <!-- Grid: x=240 is 0s, scale=5.0px/s (100s -> 500px, max x=740) -->
+  <line x1="240" y1="84" x2="240" y2="366" stroke="#d0d7de" stroke-width="1.5"/>
+  <line x1="365" y1="84" x2="365" y2="366" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="490" y1="84" x2="490" y2="366" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="615" y1="84" x2="615" y2="366" stroke="#eef1f4" stroke-width="1"/>
+  <line x1="740" y1="84" x2="740" y2="366" stroke="#eef1f4" stroke-width="1"/>
 
-  <text x="240" y="308" font-size="13" text-anchor="middle" fill="#556070">0 s</text>
-  <text x="378" y="308" font-size="13" text-anchor="middle" fill="#556070">25 s</text>
-  <text x="515" y="308" font-size="13" text-anchor="middle" fill="#556070">50 s</text>
-  <text x="653" y="308" font-size="13" text-anchor="middle" fill="#556070">75 s</text>
-  <text x="790" y="308" font-size="13" text-anchor="middle" fill="#556070">100 s</text>
+  <text x="240" y="388" font-size="12.5" text-anchor="middle" fill="#556070">0 s</text>
+  <text x="365" y="388" font-size="12.5" text-anchor="middle" fill="#556070">25 s</text>
+  <text x="490" y="388" font-size="12.5" text-anchor="middle" fill="#556070">50 s</text>
+  <text x="615" y="388" font-size="12.5" text-anchor="middle" fill="#556070">75 s</text>
+  <text x="740" y="388" font-size="12.5" text-anchor="middle" fill="#556070">100 s</text>
 
-  <!-- Row 1: bare (focused): LLM 66.9s (368px) + Exec 16.7s (92px) = 83.6s (460px), med 87.1s -->
-  <text x="224" y="128" font-size="14" font-weight="bold" text-anchor="end" fill="#234">bare (focused)</text>
-  <rect x="240" y="108" width="368" height="30" rx="4" fill="#5b8def"/>
-  <rect x="608" y="108" width="92" height="30" rx="4" fill="#136f45"/>
-  <text x="712" y="128" font-size="14" font-weight="bold" fill="#234">83.6 s 平均 (中央値 87.1 s)</text>
+  <!-- Band 1: high effort (4 arms) -->
+  <!-- bare (high): 87.1s -> 436px -->
+  <text x="224" y="114" font-size="13.5" font-weight="bold" text-anchor="end" fill="#234">bare (high)</text>
+  <rect x="240" y="96" width="436" height="26" rx="5" fill="#9aa5b1"/>
+  <text x="688" y="114" font-size="13" font-weight="bold" fill="#234">87.1 s ($3.3、前面JVM 32回)</text>
 
-  <!-- Row 2: clojure-mcp: LLM 84.0s (462px) + Exec 14.9s (82px) = 99.0s (544px), med 97.9s -->
-  <text x="224" y="174" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp</text>
-  <rect x="240" y="154" width="462" height="30" rx="4" fill="#5b8def"/>
-  <rect x="702" y="154" width="82" height="30" rx="4" fill="#136f45"/>
-  <text x="796" y="174" font-size="14" font-weight="bold" fill="#234">99.0 s 平均 (中央値 97.9 s)</text>
+  <!-- clojure-mcp (high): 97.9s -> 490px -->
+  <text x="224" y="152" font-size="13.5" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp (high)</text>
+  <rect x="240" y="134" width="490" height="26" rx="5" fill="#5b8def"/>
+  <text x="742" y="152" font-size="13" font-weight="bold" fill="#234">97.9 s ($3.5、前面JVM 15回)</text>
 
-  <!-- Row 3: clojure-mcp-light: LLM 62.1s (342px) + Exec 23.7s (130px) = 85.8s (472px), med 89.5s -->
-  <text x="224" y="220" font-size="14" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp-light</text>
-  <rect x="240" y="200" width="342" height="30" rx="4" fill="#5b8def"/>
-  <rect x="582" y="200" width="130" height="30" rx="4" fill="#136f45"/>
-  <text x="724" y="220" font-size="14" font-weight="bold" fill="#234">85.8 s 平均 (中央値 89.5 s)</text>
+  <!-- clojure-mcp-light (high): 89.5s -> 448px -->
+  <text x="224" y="190" font-size="13.5" font-weight="bold" text-anchor="end" fill="#234">clojure-mcp-light (high)</text>
+  <rect x="240" y="172" width="448" height="26" rx="5" fill="#7c6fd6"/>
+  <text x="700" y="190" font-size="13" font-weight="bold" fill="#234">89.5 s ($3.1、前面JVM 28回)</text>
 
-  <!-- Row 4: cljember v0.6.1: LLM 62.0s (341px) + Exec 13.7s (75px) = 75.7s (416px), med 73.6s -->
-  <text x="224" y="266" font-size="14" font-weight="bold" text-anchor="end" fill="#136f45">cljember</text>
-  <rect x="240" y="246" width="341" height="30" rx="4" fill="#5b8def"/>
-  <rect x="581" y="246" width="75" height="30" rx="4" fill="#136f45"/>
-  <text x="668" y="266" font-size="14" font-weight="bold" fill="#136f45">75.7 s 平均 (中央値 73.6 s / 前面JVM 0回)</text>
+  <!-- cljember v0.6.2 (high): 76.9s -> 385px -->
+  <text x="224" y="228" font-size="13.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember v0.6.2 (high)</text>
+  <rect x="240" y="210" width="385" height="26" rx="5" fill="#2c8f62"/>
+  <text x="637" y="228" font-size="13" font-weight="bold" fill="#136f45">76.9 s ($2.8、前面JVM 0回)</text>
+
+  <!-- Divider between high and low effort -->
+  <line x1="40" y1="254" x2="1000" y2="254" stroke="#dde3ea" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <text x="40" y="274" font-size="12" font-weight="bold" fill="#556070">effort: low (高速反復モード)</text>
+
+  <!-- bare (low): 59.3s -> 297px -->
+  <text x="224" y="306" font-size="13.5" font-weight="bold" text-anchor="end" fill="#234">bare (low)</text>
+  <rect x="240" y="288" width="297" height="26" rx="5" fill="#9aa5b1"/>
+  <text x="549" y="306" font-size="13" font-weight="bold" fill="#234">59.3 s ($2.5、前面JVM 32回)</text>
+
+  <!-- cljember v0.6.2 (low): 49.5s -> 248px -->
+  <text x="224" y="346" font-size="13.5" font-weight="bold" text-anchor="end" fill="#136f45">cljember v0.6.2 (low)</text>
+  <rect x="240" y="328" width="248" height="26" rx="5" fill="#136f45"/>
+  <text x="500" y="346" font-size="13" font-weight="bold" fill="#136f45">49.5 s ($2.2、前面JVM 0回 / bare high 比 1.8×、コスト -35%)</text>
 </svg>
