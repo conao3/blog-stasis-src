@@ -298,7 +298,7 @@ Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fo
 この設定は当初 [b3603b84bd9c](https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c) でYuan Fuさんが既定 `nil` の軽量な `DEFUN` 検出として入れたもので、 [200dbf7d302e](https://github.com/emacs-mirror/emacs/commit/200dbf7d302e) でEli Zaretskiiさんが改名して既定を `t` に変えました。
 その後の [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載っており、Debbugsの [bug#82146](https://debbugs.gnu.org/82146) でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
 
-ただEmacs本体のソースは既定でサポートしたい方針があり、 `.dir-locals.el` はメジャーモード本体より後に読まれるため効きません。
+ただEmacs本体のソースは既定でサポートしたい方針があり、 `.dir-locals.el` はメジャーモード本体より後に読まれるため反映されません。
 そこで既定値を `auto` へ変え、親ディレクトリに `src/lisp.h` があるバッファだけ自動で `t` にするパッチを作りました。
 
 このパッチでEmacsソース外の15 MBヘッダは4.51秒から2.53秒へ短縮され、外部の `xdisp.c` も339 msから209 msへ縮みました。
@@ -332,5 +332,5 @@ GNU Emacsのマーカー管理 `BUF_MARKERS` は単方向リストになって�
 一方で `make-thread` や `calc` は未実装で、 `load` 中の同一トップレベルフォーム内で `require` とマクロ展開を並べると失敗する制約が残っています。
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
-提出した [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) の反応を見ながら、GNU Emacs側で効く改善を引き続き進めていきます。
+提出した [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
 
