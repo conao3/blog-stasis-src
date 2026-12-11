@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1136" viewBox="0 0 1100 1136" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .panel-title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .legend { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .row-label { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .axis { font-size: 20px; fill: #475569; }
+      .val { font-size: 20px; font-weight: 600; fill: #334155; }
+      .val-win { font-size: 20px; font-weight: 700; fill: #0f766e; }
+      .val-gnu { font-size: 20px; font-weight: 700; fill: #1d4ed8; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1136" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="46" class="title">Romacs vs GNU Emacs Batch Benchmarks (median of 3, lower is faster)</text>
+  <rect x="28" y="64" width="22" height="22" rx="4" fill="#2563eb"/>
+  <text x="58" y="82" class="legend">GNU Emacs (native-comp)</text>
+  <rect x="356" y="64" width="22" height="22" rx="4" fill="#0f766e"/>
+  <text x="386" y="82" class="legend">Romacs (compiled Lisp)</text>
+  <rect x="24" y="104" width="1052" height="382" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="140" class="panel-title">Large buffer operations (23.4 MB, linear scale 0 to 36 s)</text>
+  <line x1="340.0" y1="156" x2="340.0" y2="440" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="340.0" y="468" text-anchor="middle" class="axis">0 s</text>
+  <line x1="465.0" y1="156" x2="465.0" y2="440" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="465.0" y="468" text-anchor="middle" class="axis">9 s</text>
+  <line x1="590.0" y1="156" x2="590.0" y2="440" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="590.0" y="468" text-anchor="middle" class="axis">18 s</text>
+  <line x1="715.0" y1="156" x2="715.0" y2="440" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="715.0" y="468" text-anchor="middle" class="axis">27 s</text>
+  <line x1="840.0" y1="156" x2="840.0" y2="440" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="840.0" y="468" text-anchor="middle" class="axis">36 s</text>
+  <text x="324" y="199" text-anchor="end" class="row-label">keep-lines (20K markers)</text>
+  <rect x="340" y="166" width="460.9" height="22" rx="4" fill="#2563eb"/>
+  <text x="810.9" y="184" class="val">33.19 s</text>
+  <rect x="340" y="194" width="11.8" height="22" rx="4" fill="#0f766e"/>
+  <text x="361.8" y="212" class="val-win">0.85 s (39x)</text>
+  <text x="324" y="269" text-anchor="end" class="row-label">flush-lines (20K markers)</text>
+  <rect x="340" y="236" width="303.5" height="22" rx="4" fill="#2563eb"/>
+  <text x="653.5" y="254" class="val">21.85 s</text>
+  <rect x="340" y="264" width="6.5" height="22" rx="4" fill="#0f766e"/>
+  <text x="356.5" y="282" class="val-win">0.47 s (47x)</text>
+  <text x="324" y="339" text-anchor="end" class="row-label">undo keep-lines (20K)</text>
+  <rect x="340" y="306" width="167.2" height="22" rx="4" fill="#2563eb"/>
+  <text x="517.2" y="324" class="val">12.04 s</text>
+  <rect x="340" y="334" width="3.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="353.0" y="352" class="val-win">0.14 s (88x)</text>
+  <text x="324" y="409" text-anchor="end" class="row-label">keep-lines (plain)</text>
+  <rect x="340" y="376" width="118.2" height="22" rx="4" fill="#2563eb"/>
+  <text x="468.2" y="394" class="val">8.51 s</text>
+  <rect x="340" y="404" width="3.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="353.0" y="422" class="val-win">0.16 s (53x)</text>
+  <rect x="24" y="506" width="1052" height="606" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="542" class="panel-title">Everyday operations and syntax parsing (linear scale 0 to 1,000 ms)</text>
+  <line x1="340.0" y1="558" x2="340.0" y2="1064" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="340.0" y="1092" text-anchor="middle" class="axis">0 ms</text>
+  <line x1="465.0" y1="558" x2="465.0" y2="1064" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="465.0" y="1092" text-anchor="middle" class="axis">250 ms</text>
+  <line x1="590.0" y1="558" x2="590.0" y2="1064" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="590.0" y="1092" text-anchor="middle" class="axis">500 ms</text>
+  <line x1="715.0" y1="558" x2="715.0" y2="1064" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="715.0" y="1092" text-anchor="middle" class="axis">750 ms</text>
+  <line x1="840.0" y1="558" x2="840.0" y2="1064" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="840.0" y="1092" text-anchor="middle" class="axis">1,000 ms</text>
+  <text x="324" y="601" text-anchor="end" class="row-label">font-lock (xdisp.c)</text>
+  <rect x="340" y="568" width="454.5" height="22" rx="4" fill="#2563eb"/>
+  <text x="804.5" y="586" class="val">909 ms</text>
+  <rect x="340" y="596" width="189.5" height="22" rx="4" fill="#0f766e"/>
+  <text x="539.5" y="614" class="val-win">379 ms (2.4x)</text>
+  <text x="324" y="672" text-anchor="end" class="row-label">project-find-regexp</text>
+  <rect x="340" y="639" width="242.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="592.0" y="657" class="val">484 ms</text>
+  <rect x="340" y="667" width="241.5" height="22" rx="4" fill="#0f766e"/>
+  <text x="591.5" y="685" class="val">483 ms (1.0x)</text>
+  <text x="324" y="743" text-anchor="end" class="row-label">key x20 (fileio.c ts)</text>
+  <rect x="340" y="710" width="227.5" height="22" rx="4" fill="#2563eb"/>
+  <text x="577.5" y="728" class="val">455 ms</text>
+  <rect x="340" y="738" width="83.5" height="22" rx="4" fill="#0f766e"/>
+  <text x="433.5" y="756" class="val-win">167 ms (2.7x)</text>
+  <text x="324" y="814" text-anchor="end" class="row-label">ORG-NEWS font-lock</text>
+  <rect x="340" y="781" width="76.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="426.0" y="799" class="val-gnu">152 ms (GNU 1.5x)</text>
+  <rect x="340" y="809" width="112.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="462.0" y="827" class="val">224 ms</text>
+  <text x="324" y="885" text-anchor="end" class="row-label">syntax-ppss (xdisp.c)</text>
+  <rect x="340" y="852" width="73.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="423.0" y="870" class="val">146 ms</text>
+  <rect x="340" y="880" width="3.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="353.0" y="898" class="val-win">0.8 ms (184x)</text>
+  <text x="324" y="956" text-anchor="end" class="row-label">dired (5,000 files)</text>
+  <rect x="340" y="923" width="54.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="404.0" y="941" class="val-gnu">108 ms (GNU 1.6x)</text>
+  <rect x="340" y="951" width="87.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="437.0" y="969" class="val">174 ms</text>
+  <text x="324" y="1027" text-anchor="end" class="row-label">key x20 (fileio.c c-mode)</text>
+  <rect x="340" y="994" width="16.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="366.0" y="1012" class="val-gnu">32 ms (GNU 4.7x)</text>
+  <rect x="340" y="1022" width="75.0" height="22" rx="4" fill="#0f766e"/>
+  <text x="425.0" y="1040" class="val">150 ms</text>
+</svg>

@@ -1,7 +1,6 @@
 Title: 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 Date: 2026-12-11 11:59
 Updated: 2026-12-11 11:59
-Draft: true
 Tags: emacs emacs-lisp rust tree-sitter performance
 
 
@@ -293,7 +292,7 @@ Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fo
 ## c-ts-mode の第2パーサをEmacsソース限定にする
 
 2つ目は [lisp/progmodes/c-ts-mode.el](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L209) の `c-ts-mode-emacs-sources-support` です。
-既定値が `t` になっているため、Emacs本体以外の普通のCファイルでも `FOR_EACH_*` マクロ用の第2 Cパーサが動き、 [c-ts-mode&ndash;emacs-set-ranges](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359) を含むパース処理がファイルオープン時間を2倍に膨らませています。
+既定値が `t` になっているため、Emacs本体以外の普通のCファイルでも `FOR_EACH_*` マクロ用の第2 Cパーサが動き、 [`c-ts-mode--emacs-set-ranges`](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359) を含むパース処理がファイルオープン時間を2倍に膨らませています。
 
 この設定は当初 [b3603b84bd9c](https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c) でYuan Fuさんが既定 `nil` の軽量な `DEFUN` 検出として入れたもので、 [200dbf7d302e](https://github.com/emacs-mirror/emacs/commit/200dbf7d302e) でEli Zaretskiiさんが改名して既定を `t` に変えました。
 その後の [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載っており、Debbugsの [bug#82146](https://debbugs.gnu.org/82146) でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。

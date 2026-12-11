@@ -44713,7 +44713,6 @@ Even when an engine's arithmetic core is well guarded, placing spec branches and
 :export_date: 2026-12-11 11:59
 :export_updated: 2026-12-11 11:59
 :export_tags: emacs emacs-lisp rust tree-sitter performance
-:export_draft: t
 :end:
 
 RustでEmacs Lispランタイムを実装した [[https://github.com/romacs-org/romacs][Romacs]] の [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md][公式ベンチマーク]] では、構文解析で最大181倍、巨大なCヘッダを開く処理で147倍という数字が並んでいます。
@@ -44799,7 +44798,7 @@ Emacsの正規表現エンジンは =[[:lower:]]= と =[[:upper:]]= で =case-fo
 *** c-ts-mode の第2パーサをEmacsソース限定にする
 
 2つ目は [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L209][lisp/progmodes/c-ts-mode.el]] の =c-ts-mode-emacs-sources-support= です。
-既定値が =t= になっているため、Emacs本体以外の普通のCファイルでも =FOR_EACH_*= マクロ用の第2 Cパーサが動き、 [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359][c-ts-mode--emacs-set-ranges]] を含むパース処理がファイルオープン時間を2倍に膨らませています。
+既定値が =t= になっているため、Emacs本体以外の普通のCファイルでも =FOR_EACH_*= マクロ用の第2 Cパーサが動き、 [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359][=c-ts-mode--emacs-set-ranges=]] を含むパース処理がファイルオープン時間を2倍に膨らませています。
 
 この設定は当初 [[https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c][b3603b84bd9c]] でYuan Fuさんが既定 =nil= の軽量な =DEFUN= 検出として入れたもので、 [[https://github.com/emacs-mirror/emacs/commit/200dbf7d302e][200dbf7d302e]] でEli Zaretskiiさんが改名して既定を =t= に変えました。
 その後の [[https://github.com/emacs-mirror/emacs/commit/31b58161bb5e][31b58161bb5e]] と [[https://github.com/emacs-mirror/emacs/commit/21361d056352][21361d056352]] で重い第2パーサも同じオプションに載っており、Debbugsの [[https://debbugs.gnu.org/82146][bug#82146]] でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
@@ -44836,6 +44835,137 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
 提出した [[https://debbugs.gnu.org/82440][bug#82440]] と [[https://debbugs.gnu.org/82441][bug#82441]] の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
+
+* Benchmarking Romacs ("up to 181x"): Where GNU Emacs (.eln) Is 7.5x Faster, Plus 16.6x and 2x Patches
+:properties:
+:export_file_name: generated/contents/blog/2026/60f065
+:export_date: 2026-12-11 11:59
+:export_updated: 2026-12-11 11:59
+:export_lang: en
+:export_original: /blog/2026/3f1dca
+:export_tags: emacs emacs-lisp rust tree-sitter performance
+:end:
+
+[[https://github.com/romacs-org/romacs][Romacs]], a Rust implementation of the Emacs Lisp runtime, publishes [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md][official benchmarks]] reporting up to 181x speedups in syntax parsing and 147x when opening a huge C header.
+To see what drives those gaps, I benchmarked [[https://github.com/romacs-org/romacs/releases/tag/v0.1.2][Romacs v0.1.2]] against GNU Emacs 31.1 on an isolated cloud Linux host.
+
+Everyday editing operations sit at a median of 1.6x, and native-compiled GNU Emacs (=.eln=) runs up to 7.5x faster than Romacs on Lisp microbenchmarks.
+The large speedups concentrate in four GNU Emacs bottlenecks, so I wrote patches for the two fixable in Emacs Lisp and defaults and sent them to =bug-gnu-emacs@gnu.org=.
+
+[[./resources/public/img/60f065-overview.svg]]
+
+** Benchmarking Romacs against GNU Emacs 31.1
+
+I ran 41 batch benchmarks from [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/crates/romacs-vm-gui/harness/perfbench/perfbench.el][perfbench.el]] and =perfbench-headline.el= three times each and took the median across bytecode GNU Emacs 31.1, native-compiled GNU Emacs 31.1, and Romacs v0.1.2.
+I ran all three builds on an isolated 4-core Intel Xeon host with 15 GiB of RAM, using a 23.4 MB test corpus built with [[https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/crates/romacs-vm-gui/harness/perfbench/headline.py][headline.py]].
+
+[[./resources/public/img/60f065-bench-compare.svg]]
+
+Extreme ratios and everyday editing split into two clear groups.
+Across 22 everyday operations, Romacs holds a median of 1.6x, while GNU Emacs finishes faster on 7 items (including =dired=, =ORG-NEWS= highlighting, and =c-mode= typing) and on process startup.
+
+| Benchmark | GNU bytecode | GNU native | Romacs | Ratio |
+|-----+------------------+----------------+--------+------|
+| =syntax-ppss= =xdisp.c= =c-ts-mode= | 146 ms | 146 ms | 0.8 ms | 184x |
+| =undo flush-lines= 23.4 MB 20K markers | 10.36 s | 11.39 s | 108 ms | 106x |
+| =undo keep-lines= 23.4 MB 20K markers | 12.01 s | 12.04 s | 137 ms | 88x |
+| =keep-lines= 23.4 MB plain | 9.24 s | 8.51 s | 162 ms | 53x |
+| =flush-lines= 23.4 MB 20K markers | 21.75 s | 21.85 s | 468 ms | 47x |
+| =syntax-ppss= =fileio.c= =c-ts-mode= | 27 ms | 27 ms | 0.6 ms | 47x |
+| =keep-lines= 23.4 MB 20K markers | 33.98 s | 33.19 s | 852 ms | 39x |
+| =key x20= =fileio.c= =c-ts-mode= | 461 ms | 455 ms | 167 ms | 2.7x |
+| =font-lock-ensure= =xdisp.c= =c-ts-mode= | 953 ms | 909 ms | 379 ms | 2.4x |
+| =flush-lines= 23.4 MB plain | 182 ms | 175 ms | 111 ms | 1.6x |
+| =shell-command= x20 | 24 ms | 23 ms | 28 ms | 0.8x |
+| =ORG-NEWS= =font-lock-ensure= | 188 ms | 152 ms | 224 ms | 0.7x |
+| =undo keep-lines= plain | 73 ms | 67 ms | 95 ms | 0.7x |
+| =dired= 5,000 files | 116 ms | 108 ms | 174 ms | 0.6x |
+| =undo flush-lines= plain | 39 ms | 46 ms | 81 ms | 0.6x |
+| =key x20= =fileio.c= =c-mode= | 34 ms | 32 ms | 150 ms | 0.2x |
+
+Outside the table, whole-process batch startup takes 24 ms for bytecode GNU Emacs and 48 ms for native GNU Emacs, compared to 1.10 s for Romacs.
+On the other hand, Romacs stays well ahead on =forward-comment= in =xdisp.c= under =c-ts-mode= (794 ms vs 14 ms, 58x) and on =syntax-ppss= in =subr.el= (139 ms vs 15 ms, 9.4x).
+
+** Breaking down the 32x uncompiled Elisp figure and the 15 MB C header
+
+Another headline claim is 32x faster uncompiled Emacs Lisp.
+Timing 1 million iterations per loop gives the per-iteration breakdown below.
+
+| Microbenchmark | GNU interpreted | GNU =.elc= | GNU =.eln= | Romacs |
+|-----+------------------+----------------+--------+------|
+| Empty loop | 146.4 ns | 9.2 ns | 2.9 ns | 5.2 ns |
+| Named function call | 414.2 ns | 26.9 ns | 11.8 ns | 12.1 ns |
+| Closure call | 462.3 ns | 30.6 ns | 3.9 ns | 18.3 ns |
+| =dolist= + =funcall= x10 | 7,131.8 ns | 258.1 ns | 28.8 ns | 216.2 ns |
+| =gethash= | 261.2 ns | 46.3 ns | 17.3 ns | 27.3 ns |
+| =insert= + =delete-char= | 1,510.0 ns | 1,157.3 ns | 1,072.3 ns | 1,335.4 ns |
+
+That 32x ratio compares Romacs, which compiles Lisp on load, against the GNU Emacs interpreter.
+Against bytecode (=.elc=), Romacs edges ahead on function calls, while native-compiled GNU Emacs (=.eln=) runs 7.5x faster on =dolist= plus =funcall= and 4.7x faster on closure calls.
+
+Opening a generated 15 MB C header in batch mode takes 4.67 s in stock GNU Emacs, with 4.22 s spent in initial parsing.
+Setting =c-ts-mode-emacs-sources-support= to =nil= drops initial parsing to 2.06 s and total time to 2.51 s, closing most of the distance to Romacs at 1.92 s.
+
+** Four bottlenecks in GNU Emacs and how to fix them
+
+Tracing the large gaps through GNU Emacs source code narrows the problem to four bottlenecks.
+
+[[./resources/public/img/60f065-emacs-patches.svg]]
+
+*** Skipping the rest of a line in keep-lines
+
+The first bottleneck sits in =keep-lines= inside [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/replace.el#L1266][lisp/replace.el]].
+The loop restarts searching right after each match, so running =[a-z]= on a 23.4 MB, 619,744-line buffer executes 14.28 million regex searches.
+
+When a regexp cannot match a newline, extra matches on the same line keep no additional lines.
+I added a conservative predicate =replace--keep-lines-can-skip-p= that rejects newline-capable constructs and the search-start anchor ~\=~, letting =keep-lines= jump straight to the next line when safe.
+
+Emacs regex matching consults the current case table for =[[:lower:]]= and =[[:upper:]]= even when =case-fold-search= is =nil=, so the check excludes any non-standard case table.
+When =parse-sexp-lookup-properties= is active, a =syntax-table= text property on a newline can make =\w= match across lines, so patterns containing =\w= also check for =syntax-table= properties.
+
+With this patch, =(keep-lines "[a-z]")= on the 23.4 MB corpus drops from 11.97 s to 0.72 s (16.6x faster) under native-comp and from 13.33 s to 0.76 s (17.5x faster) under bytecode.
+Search calls fall from 14,276,023 to 530,149, all 37 tests in =replace-tests.el= plus 10,502 differential tests pass, and I submitted the patch as [[https://debbugs.gnu.org/82440][bug#82440]].
+
+*** Restricting the second c-ts-mode parser to Emacs sources
+
+The second bottleneck is =c-ts-mode-emacs-sources-support= in [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L209][lisp/progmodes/c-ts-mode.el]].
+Because its default is =t=, every C buffer runs a second C Tree-sitter parser for =FOR_EACH_*= macros, and parsing with [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359][=c-ts-mode--emacs-set-ranges=]] doubles file-open time.
+
+Yuan Fu added the option in [[https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c][b3603b84bd9c]] with default =nil= for lightweight =DEFUN= detection, and Eli Zaretskii renamed it and flipped the default to =t= in [[https://github.com/emacs-mirror/emacs/commit/200dbf7d302e][200dbf7d302e]].
+Commits [[https://github.com/emacs-mirror/emacs/commit/31b58161bb5e][31b58161bb5e]] and [[https://github.com/emacs-mirror/emacs/commit/21361d056352][21361d056352]] later attached the second parser to the same option, and in Debbugs [[https://debbugs.gnu.org/82146][bug#82146]] Yuan Fu advised turning it off outside Emacs C sources.
+
+Emacs maintainers still want Emacs source editing supported out of the box, and =.dir-locals.el= loads after the major mode body runs, so it cannot toggle parser creation.
+My patch changes the default to =auto=, enabling the option buffer-locally only when a parent directory contains =src/lisp.h=.
+
+Opening the external 15 MB header falls from 4.51 s to 2.53 s, and an external copy of =xdisp.c= drops from 339 ms to 209 ms.
+Twenty middle-of-file keystrokes drop from 463 ms to 238 ms in =fileio.c= and from 330 ms to 167 ms in =xdisp.c=.
+
+Inside the Emacs source tree, =src/xdisp.c= keeps both parsers at 391 ms vs 394 ms, all 4 =c-ts-mode-tests.el= checks pass, and I submitted the patch as [[https://debbugs.gnu.org/82441][bug#82441]].
+For full Emacs 31 Tree-sitter setup see [[/blog/2026/092152][my Emacs 31 Tree-sitter guide]], and for built-in mode details see [[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][Tree-sitter Major Modes on emacs-doc]].
+
+*** Prototyping cache resynchronization in syntax-ppss
+
+The third bottleneck is =syntax-ppss-flush-cache= in [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/emacs-lisp/syntax.el#L544][lisp/emacs-lisp/syntax.el]].
+It discards every cached entry past the edit position, so editing near the top of a large C file rescans the whole buffer.
+
+An Emacs Lisp prototype that tracks checkpoints every 20,000 characters with position shifts and generation tags stops rescanning once parser state converges, speeding up 10 edits in =xdisp.c= by about 60x and in =fileio.c= by about 8x.
+Across 72,750 checks it matched stock results with zero mismatches, though modes with =syntax-propertize-function= still need careful handling before upstream submission.
+
+*** Marker list scans during mass deletions
+
+The fourth bottleneck shows up in =keep-lines=, =flush-lines=, and undo with 20,000 Occur markers attached.
+GNU Emacs stores buffer markers in the singly linked list =BUF_MARKERS=, so each =delete-region= call scans every marker twice across [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/src/insdel.c#L256][src/insdel.c]] and [[https://github.com/emacs-mirror/emacs/blob/ded982d4836c/src/undo.c#L131][src/undo.c]].
+
+Running 50,000 deletions takes 32 ms with zero markers and jumps to 1.86 s (~58x slower) with 20,000 markers.
+The 80,301 deletions on the 23.4 MB corpus are already minimal, so fixing this requires C-level work such as integrating markers into =itree.c=, using contiguous storage, or adding a batch deletion primitive.
+
+** Romacs compatibility and where each engine fits
+
+Testing real packages in Romacs showed =cl-lib=, EIEIO, =pcase=, JSON, SQLite, Tree-sitter, =dash=, =s=, =markdown-mode=, =gptel=, and Org ASCII export working out of the box.
+Missing pieces include =make-thread= and =calc=, and =require= paired with macro expansion inside the same top-level form fails during =load=.
+
+Rebuilding buffer marker structures or off-thread GUI rendering belongs to a clean-slate runtime like Rust, while many of the headline gaps shrink with targeted Emacs Lisp and default fixes in GNU Emacs.
+I will follow up on [[https://debbugs.gnu.org/82440][bug#82440]] and [[https://debbugs.gnu.org/82441][bug#82441]] and keep tackling practical speedups upstream.
 
 * Safari (JavaScriptCore) のTemporal実装をLean 4で形式化して仕様違反を見つけ、3大エンジンを比較した
 :properties:
