@@ -1,140 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="584" viewBox="0 0 1080 584" font-family="'Noto Sans JP', sans-serif">
-  <defs>
-    <style>
-      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
-      .panel-title { font-size: 15px; font-weight: 700; }
-      .panel-meta { font-size: 13px; font-weight: 600; }
-      .sql { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 12.5px; font-weight: 600; fill: #0f172a; }
-      .badge-text { font-size: 11px; font-weight: 600; }
-      .note { font-size: 11.5px; fill: #475569; }
-      .note-good { font-size: 11.5px; font-weight: 600; fill: #166534; }
-    </style>
-  </defs>
-
-  <rect x="0" y="0" width="1080" height="584" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-
-  <!-- Header & Legend -->
-  <text x="24" y="42" class="title">同じ2つのDDLから生成される移行計画とロック強度の比較</text>
-
-  <rect x="574" y="24" width="140" height="24" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
-  <text x="644" y="40" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-
-  <rect x="724" y="24" width="76" height="24" rx="6" fill="#ffedd5" stroke="#fdba74" stroke-width="1"/>
-  <text x="762" y="40" text-anchor="middle" class="badge-text" fill="#9a3412">SHARE</text>
-
-  <rect x="810" y="24" width="174" height="24" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
-  <text x="897" y="40" text-anchor="middle" class="badge-text" fill="#166534">SHARE UPDATE EXCLUSIVE</text>
-
-  <rect x="994" y="24" width="66" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
-  <text x="1027" y="40" text-anchor="middle" class="badge-text" fill="#92400e">警告</text>
-
-  <!-- Left panel: no-online -->
-  <rect x="20" y="64" width="510" height="500" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="20" y="64" width="510" height="42" rx="12" fill="#fef2f2"/>
-  <rect x="20" y="94" width="510" height="12" fill="#fef2f2"/>
-  <line x1="20" y1="106" x2="530" y2="106" stroke="#fecaca" stroke-width="1"/>
-  <text x="36" y="90" class="panel-title" fill="#991b1b">--no-online (既定)</text>
-  <text x="514" y="90" text-anchor="end" class="panel-meta" fill="#991b1b">6文 / 警告と危険 5件</text>
-
-  <!-- Right panel: online -->
-  <rect x="550" y="64" width="510" height="500" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="550" y="64" width="510" height="42" rx="12" fill="#f0fdf4"/>
-  <rect x="550" y="94" width="510" height="12" fill="#f0fdf4"/>
-  <line x1="550" y1="106" x2="1060" y2="106" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="566" y="90" class="panel-title" fill="#166534">--online</text>
-  <text x="1044" y="90" text-anchor="end" class="panel-meta" fill="#166534">6文 / 警告と危険 3件</text>
-
-  <!-- Row 1: email NOT NULL (Changed) -->
-  <rect x="32" y="118" width="486" height="66" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="44" y="140" class="sql">1. ALTER COLUMN email SET NOT NULL</text>
-  <rect x="44" y="152" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="110" y="167" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="184" y="152" width="152" height="22" rx="5" fill="#fef3c7"/>
-  <text x="260" y="167" text-anchor="middle" class="badge-text" fill="#92400e">NotNullRequiresBackfill</text>
-  <rect x="344" y="152" width="162" height="22" rx="5" fill="#fef3c7"/>
-  <text x="425" y="167" text-anchor="middle" class="badge-text" fill="#92400e">ConstraintValidationLock</text>
-
-  <rect x="562" y="118" width="486" height="66" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.8"/>
-  <text x="574" y="140" class="sql">1. CHECK NOT VALID / VALIDATE / SET NOT NULL / DROP</text>
-  <rect x="574" y="152" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="640" y="167" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="714" y="152" width="110" height="22" rx="5" fill="#e0f2fe"/>
-  <text x="769" y="167" text-anchor="middle" class="badge-text" fill="#075985">トランザクション外</text>
-  <rect x="832" y="152" width="152" height="22" rx="5" fill="#fef3c7"/>
-  <text x="908" y="167" text-anchor="middle" class="badge-text" fill="#92400e">NotNullRequiresBackfill</text>
-
-  <!-- Row 2: status DROP DEFAULT -->
-  <rect x="32" y="192" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="44" y="214" class="sql">2. ALTER COLUMN status DROP DEFAULT</text>
-  <rect x="44" y="224" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="110" y="239" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <text x="188" y="239" class="note">警告なし</text>
-
-  <rect x="562" y="192" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="574" y="214" class="sql">2. ALTER COLUMN status DROP DEFAULT</text>
-  <rect x="574" y="224" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="640" y="239" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <text x="718" y="239" class="note">警告なし</text>
-
-  <!-- Row 3: status TYPE text -->
-  <rect x="32" y="262" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="44" y="284" class="sql">3. ALTER COLUMN status TYPE text USING status::text</text>
-  <rect x="44" y="294" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="110" y="309" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="184" y="294" width="136" height="22" rx="5" fill="#fef3c7"/>
-  <text x="252" y="309" text-anchor="middle" class="badge-text" fill="#92400e">ColumnTypeRewrite</text>
-
-  <rect x="562" y="262" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="574" y="284" class="sql">3. ALTER COLUMN status TYPE text USING status::text</text>
-  <rect x="574" y="294" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="640" y="309" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="714" y="294" width="136" height="22" rx="5" fill="#fef3c7"/>
-  <text x="782" y="309" text-anchor="middle" class="badge-text" fill="#92400e">ColumnTypeRewrite</text>
-
-  <!-- Row 4: status SET DEFAULT -->
-  <rect x="32" y="332" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="44" y="354" class="sql">4. ALTER COLUMN status SET DEFAULT 'active'</text>
-  <rect x="44" y="364" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="110" y="379" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <text x="188" y="379" class="note">警告なし</text>
-
-  <rect x="562" y="332" width="486" height="62" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="574" y="354" class="sql">4. ALTER COLUMN status SET DEFAULT 'active'</text>
-  <rect x="574" y="364" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="640" y="379" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <text x="718" y="379" class="note">警告なし</text>
-
-  <!-- Row 5: CREATE UNIQUE INDEX (Changed) -->
-  <rect x="32" y="402" width="486" height="66" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
-  <text x="44" y="424" class="sql">5. CREATE UNIQUE INDEX users_email_idx (email)</text>
-  <rect x="44" y="436" width="66" height="22" rx="5" fill="#ffedd5"/>
-  <text x="77" y="451" text-anchor="middle" class="badge-text" fill="#9a3412">SHARE</text>
-  <rect x="118" y="436" width="134" height="22" rx="5" fill="#fef3c7"/>
-  <text x="185" y="451" text-anchor="middle" class="badge-text" fill="#92400e">BlockingIndexBuild</text>
-  <text x="262" y="451" class="note">構築中は書き込み停止</text>
-
-  <rect x="562" y="402" width="486" height="66" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.8"/>
-  <text x="574" y="424" class="sql">5. CREATE UNIQUE INDEX CONCURRENTLY users_email_idx</text>
-  <rect x="574" y="436" width="166" height="22" rx="5" fill="#dcfce7"/>
-  <text x="657" y="451" text-anchor="middle" class="badge-text" fill="#166534">SHARE UPDATE EXCLUSIVE</text>
-  <rect x="748" y="436" width="110" height="22" rx="5" fill="#e0f2fe"/>
-  <text x="803" y="451" text-anchor="middle" class="badge-text" fill="#075985">トランザクション外</text>
-  <text x="868" y="451" class="note-good">警告なし (書き込み継続)</text>
-
-  <!-- Row 6: DROP TYPE (Ordered after step 3) -->
-  <rect x="32" y="476" width="486" height="74" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="44" y="498" class="sql">6. DROP TYPE public.user_status</text>
-  <rect x="44" y="510" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="110" y="525" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="184" y="510" width="84" height="22" rx="5" fill="#fecaca"/>
-  <text x="226" y="525" text-anchor="middle" class="badge-text" fill="#991b1b">DropEnum</text>
-  <text x="278" y="525" class="note">フェーズ6 (型変更のあとに配置)</text>
-
-  <rect x="562" y="476" width="486" height="74" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="574" y="498" class="sql">6. DROP TYPE public.user_status</text>
-  <rect x="574" y="510" width="132" height="22" rx="5" fill="#fee2e2"/>
-  <text x="640" y="525" text-anchor="middle" class="badge-text" fill="#991b1b">ACCESS EXCLUSIVE</text>
-  <rect x="714" y="510" width="84" height="22" rx="5" fill="#fecaca"/>
-  <text x="756" y="525" text-anchor="middle" class="badge-text" fill="#991b1b">DropEnum</text>
-  <text x="808" y="525" class="note">フェーズ6 (型変更のあとに配置)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1134" viewBox="0 0 1100 1134" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <rect x="0" y="0" width="1100" height="1134" fill="#ffffff" rx="16"/>
+  <text x="30" y="50" font-size="26" fill="#0f172a" font-weight="bold">同じ2つのDDLから生成される移行計画とロック強度の比較</text>
+  <rect x="20" y="76" width="520" height="84" fill="#fef2f2" rx="12" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="40" y="112" font-size="22" fill="#991b1b" font-weight="bold" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--no-online (既定)</text>
+  <text x="40" y="144" font-size="20" fill="#991b1b" font-weight="bold">6文、警告と危険 5件</text>
+  <rect x="560" y="76" width="520" height="84" fill="#f0fdf4" rx="12" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="580" y="112" font-size="22" fill="#166534" font-weight="bold" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--online</text>
+  <text x="580" y="144" font-size="20" fill="#166534" font-weight="bold">6文、警告と危険 3件</text>
+  <rect x="20" y="180" width="1060" height="244" fill="#ffffff" rx="12" stroke="#fdba74" stroke-width="2"/>
+  <rect x="36" y="194" width="180" height="36" fill="#fef2f2" rx="8" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="126" y="219" font-size="20" fill="#991b1b" font-weight="bold" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--no-online</text>
+  <text x="236" y="220" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">1. ALTER COLUMN email SET NOT NULL</text>
+  <rect x="236" y="238" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="262" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <rect x="474.4" y="238" width="313.2" height="34" fill="#fef3c7" rx="6"/>
+  <text x="631" y="262" font-size="20" fill="#92400e" font-weight="600" text-anchor="middle">NotNullRequiresBackfill</text>
+  <rect x="236" y="284" width="325.6" height="34" fill="#fef3c7" rx="6"/>
+  <text x="398.8" y="308" font-size="20" fill="#92400e" font-weight="600" text-anchor="middle">ConstraintValidationLock</text>
+  <rect x="36" y="330" width="180" height="36" fill="#f0fdf4" rx="8" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="126" y="355" font-size="20" fill="#166534" font-weight="bold" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--online</text>
+  <text x="236" y="356" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">1. CHECK NOT VALID / VALIDATE / SET NOT NULL / DROP</text>
+  <rect x="236" y="374" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="398" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <rect x="474.4" y="374" width="208" height="34" fill="#e0f2fe" rx="6"/>
+  <text x="578.4" y="398" font-size="20" fill="#075985" font-weight="600" text-anchor="middle">トランザクション外</text>
+  <rect x="694.4" y="374" width="313.2" height="34" fill="#fef3c7" rx="6"/>
+  <text x="851" y="398" font-size="20" fill="#92400e" font-weight="600" text-anchor="middle">NotNullRequiresBackfill</text>
+  <rect x="20" y="436" width="1060" height="108" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="450" width="180" height="36" fill="#f1f5f9" rx="8" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="126" y="475" font-size="20" fill="#475569" font-weight="bold" text-anchor="middle">両モード共通</text>
+  <text x="236" y="476" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">2. ALTER COLUMN status DROP DEFAULT</text>
+  <rect x="236" y="494" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="518" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <text x="478.4" y="518" font-size="20" fill="#475569">警告なし</text>
+  <rect x="20" y="556" width="1060" height="108" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="570" width="180" height="36" fill="#f1f5f9" rx="8" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="126" y="595" font-size="20" fill="#475569" font-weight="bold" text-anchor="middle">両モード共通</text>
+  <text x="236" y="596" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">3. ALTER COLUMN status TYPE text USING status::text</text>
+  <rect x="236" y="614" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="638" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <rect x="474.4" y="614" width="238.8" height="34" fill="#fef3c7" rx="6"/>
+  <text x="593.8" y="638" font-size="20" fill="#92400e" font-weight="600" text-anchor="middle">ColumnTypeRewrite</text>
+  <rect x="20" y="676" width="1060" height="108" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="690" width="180" height="36" fill="#f1f5f9" rx="8" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="126" y="715" font-size="20" fill="#475569" font-weight="bold" text-anchor="middle">両モード共通</text>
+  <text x="236" y="716" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">4. ALTER COLUMN status SET DEFAULT 'active'</text>
+  <rect x="236" y="734" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="758" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <text x="478.4" y="758" font-size="20" fill="#475569">警告なし</text>
+  <rect x="20" y="796" width="1060" height="198" fill="#ffffff" rx="12" stroke="#fdba74" stroke-width="2"/>
+  <rect x="36" y="810" width="180" height="36" fill="#fef2f2" rx="8" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="126" y="835" font-size="20" fill="#991b1b" font-weight="bold" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--no-online</text>
+  <text x="236" y="836" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">5. CREATE UNIQUE INDEX users_email_idx (email)</text>
+  <rect x="236" y="854" width="90" height="34" fill="#ffedd5" rx="6"/>
+  <text x="281" y="878" font-size="20" fill="#9a3412" font-weight="600" text-anchor="middle">SHARE</text>
+  <rect x="338" y="854" width="251.2" height="34" fill="#fef3c7" rx="6"/>
+  <text x="463.6" y="878" font-size="20" fill="#92400e" font-weight="600" text-anchor="middle">BlockingIndexBuild</text>
+  <text x="605.2" y="878" font-size="20" fill="#475569">構築中は書き込み停止</text>
+  <rect x="36" y="900" width="180" height="36" fill="#f0fdf4" rx="8" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="126" y="925" font-size="20" fill="#166534" font-weight="bold" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">--online</text>
+  <text x="236" y="926" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">5. CREATE UNIQUE INDEX CONCURRENTLY users_email_idx</text>
+  <rect x="236" y="944" width="300.8" height="34" fill="#dcfce7" rx="6"/>
+  <text x="386.4" y="968" font-size="20" fill="#166534" font-weight="600" text-anchor="middle">SHARE UPDATE EXCLUSIVE</text>
+  <rect x="548.8" y="944" width="208" height="34" fill="#e0f2fe" rx="6"/>
+  <text x="652.8" y="968" font-size="20" fill="#075985" font-weight="600" text-anchor="middle">トランザクション外</text>
+  <text x="772.8" y="968" font-size="20" fill="#166534" font-weight="600">警告なし (書き込み継続)</text>
+  <rect x="20" y="1006" width="1060" height="108" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="1020" width="180" height="36" fill="#f1f5f9" rx="8" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="126" y="1045" font-size="20" fill="#475569" font-weight="bold" text-anchor="middle">両モード共通</text>
+  <text x="236" y="1046" font-size="20" fill="#0f172a" font-weight="600" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">6. DROP TYPE public.user_status</text>
+  <rect x="236" y="1064" width="226.4" height="34" fill="#fee2e2" rx="6"/>
+  <text x="349.2" y="1088" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">ACCESS EXCLUSIVE</text>
+  <rect x="474.4" y="1064" width="127.2" height="34" fill="#fecaca" rx="6"/>
+  <text x="538" y="1088" font-size="20" fill="#991b1b" font-weight="600" text-anchor="middle">DropEnum</text>
+  <text x="617.6" y="1088" font-size="20" fill="#475569">フェーズ6 (型変更のあとに配置)</text>
 </svg>

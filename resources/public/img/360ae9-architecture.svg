@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="584" viewBox="-10 -10 980 520" font-family="Noto Sans JP, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="830" viewBox="0 0 1100 830" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
 <style>
-.t{fill:#1f2328;font-size:14px;font-weight:600}
-.s{fill:#59636e;font-size:12px}
-.l{fill:#1f2328;font-size:12px}
+.t{fill:#1f2328;font-size:20px;font-weight:600}
+.h{fill:#1f2328;font-size:22px;font-weight:600}
+.s{fill:#59636e;font-size:20px}
+.l{fill:#1f2328;font-size:20px}
 .box{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
 .db{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.5}
 .opt{fill:#f6f8fa;stroke:#818b98;stroke-width:1.5;stroke-dasharray:5 3}
@@ -10,117 +11,91 @@
 .frame{fill:none;stroke:#0969da;stroke-width:1.5;stroke-dasharray:6 4}
 .frame-db{fill:none;stroke:#1a7f37;stroke-width:1.5;stroke-dasharray:6 4}
 .life{stroke:#818b98;stroke-width:1;stroke-dasharray:4 4}
-.a{stroke:#0969da;stroke-width:1.5;fill:none;marker-end:url(#ah)}
-.a2{stroke:#0969da;stroke-width:1.5;fill:none;marker-end:url(#ah);marker-start:url(#ahs)}
-.ar{stroke:#0969da;stroke-width:1.5;fill:none;stroke-dasharray:5 3;marker-end:url(#ah)}
-.ao{stroke:#818b98;stroke-width:1.5;fill:none;stroke-dasharray:5 3;marker-end:url(#aho)}
-.ag{stroke:#1a7f37;stroke-width:1.5;fill:none;marker-end:url(#ahg)}
-.agr{stroke:#1a7f37;stroke-width:1.5;fill:none;stroke-dasharray:5 3;marker-end:url(#ahg)}
-.ag2{stroke:#1a7f37;stroke-width:1.5;fill:none;marker-end:url(#ahg);marker-start:url(#ahgs)}
+.a{stroke:#0969da;stroke-width:2;fill:none;marker-end:url(#ah)}
+.ar{stroke:#0969da;stroke-width:2;fill:none;stroke-dasharray:5 3;marker-end:url(#ah)}
+.ao{stroke:#818b98;stroke-width:2;fill:none;stroke-dasharray:5 3;marker-end:url(#aho)}
+.agr{stroke:#1a7f37;stroke-width:2;fill:none;stroke-dasharray:5 3;marker-end:url(#ahg)}
+.ag2{stroke:#1a7f37;stroke-width:2;fill:none;marker-end:url(#ahg);marker-start:url(#ahgs)}
 .mh{fill:#0969da}.mho{fill:#818b98}.mhg{fill:#1a7f37}
 .panel{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1}
-.head{fill:#59636e;font-size:12px;font-weight:600}
+.head{fill:#59636e;font-size:22px;font-weight:600}
 .rule{stroke:#d1d9e0;stroke-width:1}
-.code{fill:#1f2328;font-size:12px}
+.code{fill:#1f2328;font-size:20px;font-family:ui-monospace, 'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace}
 .c-root{fill:#b6e3ff}.c-col{fill:#fae17d}.c-obj{fill:#aceebb}.c-arr{fill:#ecd8ff}
 </style>
-<defs>
-<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mh" d="M0,0 L10,5 L0,10 z"/></marker>
-<marker id="ahs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mh" d="M10,0 L0,5 L10,10 z"/></marker>
-<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mho" d="M0,0 L10,5 L0,10 z"/></marker>
-<marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mhg" d="M0,0 L10,5 L0,10 z"/></marker>
-<marker id="ahgs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mhg" d="M10,0 L0,5 L10,10 z"/></marker>
-</defs>
-<rect x="-10" y="-10" width="980" height="520" rx="14" fill="#fff"/>
-<rect class="opt" x="16" y="48" width="180" height="56" rx="6"/>
-<text class="t" x="106" y="72" text-anchor="middle">認証サービス</text>
-<text class="s" x="106" y="92" text-anchor="middle">JWTの発行かwebhook</text>
-
-<rect class="ext" x="16" y="130" width="180" height="56" rx="6"/>
-<text class="t" x="106" y="154" text-anchor="middle">クライアント</text>
-<text class="s" x="106" y="174" text-anchor="middle">Web・モバイル・サーバー</text>
-
-<rect class="ext" x="16" y="212" width="180" height="56" rx="6"/>
-<text class="t" x="106" y="236" text-anchor="middle">管理者</text>
-<text class="s" x="106" y="256" text-anchor="middle">Console・CLI・curl</text>
-
-<rect class="frame" x="300" y="24" width="380" height="252" rx="8"/>
-<text class="t" x="316" y="48">Hasura GraphQL Engine</text>
-<text class="s" x="664" y="48" text-anchor="end">コンテナ1つ</text>
-
-<rect class="box" x="318" y="64" width="170" height="52" rx="6"/>
-<text class="t" x="403" y="86" text-anchor="middle">権限</text>
-<text class="s" x="403" y="105" text-anchor="middle">roleとsession variable</text>
-
-<rect class="box" x="318" y="132" width="170" height="52" rx="6"/>
-<text class="t" x="403" y="154" text-anchor="middle">GraphQL schema</text>
-<text class="s" x="403" y="173" text-anchor="middle">metadataから自動生成</text>
-
-<rect class="box" x="318" y="200" width="170" height="52" rx="6"/>
-<text class="t" x="403" y="222" text-anchor="middle">コンパイラ</text>
-<text class="s" x="403" y="241" text-anchor="middle">GraphQLをSQLに変換</text>
-
-<rect class="opt" x="506" y="64" width="156" height="52" rx="6"/>
-<text class="t" x="584" y="86" text-anchor="middle">購読</text>
-<text class="s" x="584" y="105" text-anchor="middle">1秒ごとに再実行</text>
-
-<rect class="opt" x="506" y="132" width="156" height="52" rx="6"/>
-<text class="t" x="584" y="154" text-anchor="middle">外部APIの取り込み</text>
-<text class="s" x="584" y="173" text-anchor="middle">Actions・Remote Schemas</text>
-
-<rect class="opt" x="506" y="200" width="156" height="52" rx="6"/>
-<text class="t" x="584" y="222" text-anchor="middle">Event Triggers</text>
-<text class="s" x="584" y="241" text-anchor="middle">行の変更をwebhookへ</text>
-
-<rect class="frame-db" x="300" y="356" width="380" height="120" rx="8"/>
-<text class="t" x="316" y="380">PostgreSQL</text>
-<rect class="db" x="318" y="400" width="170" height="56" rx="6"/>
-<text class="t" x="403" y="424" text-anchor="middle">アプリのテーブル</text>
-<text class="s" x="403" y="444" text-anchor="middle">public.articleほか</text>
-<rect class="db" x="506" y="400" width="156" height="56" rx="6"/>
-<text class="t" x="584" y="424" text-anchor="middle">hdb_catalog</text>
-<text class="s" x="584" y="444" text-anchor="middle">metadataのJSON</text>
-
-<rect class="opt" x="770" y="132" width="174" height="52" rx="6"/>
-<text class="t" x="857" y="154" text-anchor="middle">外部のREST・GraphQL</text>
-<text class="s" x="857" y="173" text-anchor="middle">自前のAPIサーバー</text>
-
-<rect class="opt" x="770" y="200" width="174" height="52" rx="6"/>
-<text class="t" x="857" y="222" text-anchor="middle">Webhook</text>
-<text class="s" x="857" y="241" text-anchor="middle">Event Triggersの送り先</text>
-
-<rect class="opt" x="770" y="400" width="174" height="56" rx="6"/>
-<text class="t" x="857" y="424" text-anchor="middle">MySQL・Oracleほか</text>
-<text class="s" x="857" y="444" text-anchor="middle">data connector agent経由</text>
-
-<path class="ao" d="M106,104 V130"/>
-<text class="s" x="114" y="122">JWT</text>
-<path class="ao" d="M318,76 H196"/>
-<text class="s" x="248" y="68" text-anchor="middle">webhook方式</text>
-<text class="s" x="248" y="92" text-anchor="middle">のとき照会</text>
-
-<path class="a" d="M196,150 H300"/>
-<text class="l" x="248" y="143" text-anchor="middle">GraphQL</text>
-<path class="ar" d="M300,170 H196"/>
-<text class="l" x="248" y="186" text-anchor="middle">JSON</text>
-
-<path class="a" d="M196,240 H300"/>
-<text class="l" x="248" y="232" text-anchor="middle">Metadata API</text>
-<text class="s" x="248" y="256" text-anchor="middle">/v1/metadata</text>
-
-<path class="a" d="M424,252 V400"/>
-<text class="l" x="416" y="312" text-anchor="end">root fieldごとに</text>
-<text class="l" x="416" y="330" text-anchor="end">SQLを1本</text>
-<path class="agr" d="M460,400 V252"/>
-<text class="l" x="468" y="312">組み立て済みの</text>
-<text class="l" x="468" y="330">JSON</text>
-<path class="ag2" d="M584,400 V276"/>
-<text class="l" x="592" y="321">metadata</text>
-
-<path class="ao" d="M662,158 H770"/>
-<text class="s" x="725" y="150" text-anchor="middle">HTTP</text>
-<path class="ao" d="M662,226 H770"/>
-<text class="s" x="725" y="218" text-anchor="middle">HTTP</text>
-<path class="ao" d="M680,266 H857 V400"/>
-<text class="s" x="865" y="332">REST</text>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mh" d="M0,0 L10,5 L0,10 z"/></marker><marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mho" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mhg" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahgs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mhg" d="M10,0 L0,5 L10,10 z"/></marker></defs>
+<rect x="0" y="0" width="1100" height="830" rx="16" fill="#fff"/>
+<rect class="opt" x="20" y="20" width="280" height="84" rx="6"/>
+<text class="t" x="160" y="53" text-anchor="middle">認証サービス</text>
+<text class="s" x="160" y="85" text-anchor="middle">JWTの発行かwebhook</text>
+<rect class="ext" x="380" y="20" width="280" height="84" rx="6"/>
+<text class="t" x="520" y="53" text-anchor="middle">クライアント</text>
+<text class="s" x="520" y="85" text-anchor="middle">Web、モバイル、サーバー</text>
+<rect class="ext" x="800" y="20" width="280" height="84" rx="6"/>
+<text class="t" x="940" y="53" text-anchor="middle">管理者</text>
+<text class="s" x="940" y="85" text-anchor="middle">Console、CLI、curl</text>
+<path class="ao" d="M300,62 H378"/>
+<text class="s" x="340" y="52" text-anchor="middle">JWT</text>
+<rect class="frame" x="20" y="214" width="680" height="358" rx="8"/>
+<text class="h" x="110" y="250">Hasura GraphQL Engine</text>
+<text class="s" x="680" y="250" text-anchor="end">コンテナ1つ</text>
+<rect class="box" x="40" y="268" width="310" height="84" rx="6"/>
+<text class="t" x="195" y="301" text-anchor="middle">権限</text>
+<text class="s" x="195" y="333" text-anchor="middle">roleとsession variable</text>
+<rect class="box" x="40" y="368" width="310" height="84" rx="6"/>
+<text class="t" x="195" y="401" text-anchor="middle">GraphQL schema</text>
+<text class="s" x="195" y="433" text-anchor="middle">metadataから自動生成</text>
+<rect class="box" x="40" y="468" width="310" height="84" rx="6"/>
+<text class="t" x="195" y="501" text-anchor="middle">コンパイラ</text>
+<text class="s" x="195" y="533" text-anchor="middle">GraphQLをSQLに変換</text>
+<rect class="opt" x="370" y="268" width="310" height="84" rx="6"/>
+<text class="t" x="525" y="301" text-anchor="middle">購読</text>
+<text class="s" x="525" y="333" text-anchor="middle">1秒ごとに再実行</text>
+<rect class="opt" x="370" y="368" width="310" height="84" rx="6"/>
+<text class="t" x="525" y="401" text-anchor="middle">外部APIの取り込み</text>
+<text class="s" x="525" y="433" text-anchor="middle">Actions、Remote Schemas</text>
+<rect class="opt" x="370" y="468" width="310" height="84" rx="6"/>
+<text class="t" x="525" y="501" text-anchor="middle">Event Triggers</text>
+<text class="s" x="525" y="533" text-anchor="middle">行の変更をwebhookへ</text>
+<path class="ao" d="M80,268 V106"/>
+<text class="s" x="94" y="150">webhook方式</text>
+<text class="s" x="94" y="182">のとき照会</text>
+<path class="a" d="M400,104 V212"/>
+<text class="l" x="388" y="166" text-anchor="end">GraphQL</text>
+<path class="ar" d="M470,214 V106"/>
+<text class="l" x="482" y="166">JSON</text>
+<path class="a" d="M940,104 V310 H702"/>
+<text class="l" x="952" y="170">Metadata API</text>
+<text class="s" x="952" y="202">/v1/metadata</text>
+<rect class="opt" x="800" y="368" width="280" height="84" rx="6"/>
+<text class="t" x="940" y="401" text-anchor="middle">外部のREST、GraphQL</text>
+<text class="s" x="940" y="433" text-anchor="middle">自前のAPIサーバー</text>
+<rect class="opt" x="800" y="468" width="280" height="84" rx="6"/>
+<text class="t" x="940" y="501" text-anchor="middle">Webhook</text>
+<text class="s" x="940" y="533" text-anchor="middle">Event Triggersの送り先</text>
+<path class="ao" d="M680,410 H798"/>
+<text class="s" x="750" y="400" text-anchor="middle">HTTP</text>
+<path class="ao" d="M680,510 H798"/>
+<text class="s" x="750" y="500" text-anchor="middle">HTTP</text>
+<rect class="frame-db" x="20" y="660" width="680" height="150" rx="8"/>
+<text class="h" x="680" y="694" text-anchor="end">PostgreSQL</text>
+<rect class="db" x="40" y="708" width="310" height="84" rx="6"/>
+<text class="t" x="195" y="741" text-anchor="middle">アプリのテーブル</text>
+<text class="s" x="195" y="773" text-anchor="middle">public.articleほか</text>
+<rect class="db" x="370" y="708" width="310" height="84" rx="6"/>
+<text class="t" x="525" y="741" text-anchor="middle">hdb_catalog</text>
+<text class="s" x="525" y="773" text-anchor="middle">metadataのJSON</text>
+<path class="a" d="M190,552 V706"/>
+<text class="l" x="178" y="610" text-anchor="end">root fieldごとに</text>
+<text class="l" x="178" y="642" text-anchor="end">SQLを1本</text>
+<path class="agr" d="M250,708 V554"/>
+<text class="l" x="262" y="610">組み立て済みの</text>
+<text class="l" x="262" y="642">JSON</text>
+<path class="ag2" d="M525,708 V574"/>
+<text class="l" x="537" y="645">metadata</text>
+<rect class="opt" x="800" y="708" width="280" height="84" rx="6"/>
+<text class="t" x="940" y="741" text-anchor="middle">MySQL、Oracleほか</text>
+<text class="s" x="940" y="773" text-anchor="middle">data connector agent経由</text>
+<path class="ao" d="M700,562 H940 V706"/>
+<text class="s" x="952" y="645">REST</text>
 </svg>
