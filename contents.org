@@ -43413,7 +43413,7 @@ Browse the full rule citations on the [[https://elispore.conao3.com/about/#packa
 :properties:
 :export_file_name: generated/contents/blog/2026/82365f
 :export_date: 2026-12-10 23:20
-:export_updated: 2026-12-10 23:20
+:export_updated: 2026-12-11 21:38
 :export_tags: lean formal-verification rust v8 javascript temporal
 :end:
 
@@ -43446,12 +43446,12 @@ Lean 4.36.0ではC++やRustの固定幅演算を =BitVec= や明示的な範囲�
 
 見つけた4件の仕様違反を箇所と原因ごとに整理しました。
 
-| 番号 | 箇所 | 原因 | 実測と期待の差 |
-|---|---|---|---|
-| 1 | V8 =js-duration-format.cc= | =double= から =int64_t= への変換が範囲外でUB | =1e13= msが =0:00:9223372036.854775808= に化ける |
-| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= が0方向へ切り捨てられる | =1969-12-31T23:59:59.9999= が =01/01/1970= になる |
-| 3 | V8 =js-temporal-objects.cc= | 2の補数パックと符号絶対値デコードの不一致 | 1970年以前の時刻で時刻を返す =Temporal.Now= の各メソッドが =RangeError= になる |
-| 4 | =temporal_rs= =duration/normalized.rs= | 暦年月をISO年月へ直接加算して上限を超える | =islamic-civil= の週丸めが誤って =RangeError= を投げる |
+| 番号 | 箇所 | 原因 | 実測と期待の差 | Issue |
+|---|---|---|---|---|
+| 1 | V8 =js-duration-format.cc= | =double= から =int64_t= への変換が範囲外でUB | =1e13= msが =0:00:9223372036.854775808= に化ける | [[https://issues.chromium.org/issues/479908876][crbug 479908876]] |
+| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= が0方向へ切り捨てられる | =1969-12-31T23:59:59.9999= が =01/01/1970= になる | [[https://github.com/boa-dev/temporal/issues/784][temporal#784]] |
+| 3 | V8 =js-temporal-objects.cc= | 2の補数パックと符号絶対値デコードの不一致 | 1970年以前の時刻で時刻を返す =Temporal.Now= の各メソッドが =RangeError= になる | [[https://issues.chromium.org/issues/595873311][crbug 595873311]] |
+| 4 | =temporal_rs= =duration/normalized.rs= | 暦年月をISO年月へ直接加算して上限を超える | =islamic-civil= の週丸めが誤って =RangeError= を投げる | [[https://github.com/boa-dev/temporal/issues/785][temporal#785]] |
 
 ** Intl.DurationFormatのdoubleからint64_tへの変換によるUB
 
@@ -43504,6 +43504,7 @@ df2.format({ microseconds: 1e17 });
 #+end_src
 
 範囲内に収まる場合でも =double= 経由の加算で精度が落ちるため、 ~{ milliseconds: 9000000000001, nanoseconds: 1 }~ は =0:00:9000000000.001000001= ではなく =0:00:9000000000.001000448= と出力されます。
+この問題はChromium Issue Trackerで [[https://issues.chromium.org/issues/479908876][Issue 479908876]] と [[https://issues.chromium.org/issues/520634805][Issue 520634805]] として追跡されています。
 
 ** 1970年以前のPlainDateTimeのロケール整形が1ミリ秒ずれる問題
 
@@ -43568,6 +43569,7 @@ Temporal.Instant.from("1969-12-31T23:59:59.9999Z")
 
 同じ時刻の =Temporal.Instant= は正しく1969年12月31日を返すため、 =PlainDateTime= 側のFFI変換だけにずれがあることが実機でも確認できました。
 1500年の時刻 =1500-06-15T12:00:00.0000005= でも同様に =12:00:00.001= へ進みます。
+この問題は [[https://github.com/boa-dev/temporal/issues/784][boa-dev/temporal#784]] として報告しました。
 
 ** 1970年以前のシステム時刻でTemporal.Nowが必ずRangeErrorになる問題
 
@@ -43614,6 +43616,7 @@ LD_PRELOAD=/path/to/libfaketimeMT.so.1 \
 
 同じページ内で =Date.now()= は =-3599165= を返し、 =Temporal.Instant.fromEpochMilliseconds(Date.now())= も =1969-12-31T23:00:00.835Z= を返します。
 それに対して =Temporal.Now.instant()= や =Temporal.Now.plainDateISO("UTC")= は =RangeError: Temporal error: Instant nanoseconds are not within a valid epoch range.= を投げました。
+この問題は [[https://issues.chromium.org/issues/595873311][Chromium Issue 595873311]] として報告しました。
 
 ** イスラム暦の週丸めで上限付近に誤ったRangeErrorが出る問題
 
@@ -43649,6 +43652,7 @@ rel.until(tgt, { largestUnit: "years", smallestUnit: "weeks" });
 #+end_src
 
 Chrome 158で使える16種類のカレンダーのうち、 =islamic-civil= と =islamic-tbla= と =islamic-umalqura= の3つで再現し、 =Duration.prototype.round= や =PlainDateTime.prototype.until= でも同じエラーが出ます。
+この問題は [[https://github.com/boa-dev/temporal/issues/785][boa-dev/temporal#785]] として報告しました。
 
 ** 潜在バグと全称定理で安全性を確かめた処理
 
@@ -43657,6 +43661,7 @@ Chrome 158で使える16種類のカレンダーのうち、 =islamic-civil= と
 
 Lean 4の全称定理 =zi64Seconds_not_floor= で =-10^9= より大きく =0= 未満の全域において仕様 =-1= に対し実装が =0= になることを確認しました。
 Chrome 158に同梱のICUタイムゾーンデータ359ゾーンにはエポック0秒ちょうどの遷移がないためJSの実行結果には現れませんが、すぐ下の =get_time_zone_transition= と同様に =div_euclid= へ揃えるのが安全です。
+この件は [[https://github.com/boa-dev/temporal/issues/786][boa-dev/temporal#786]] として報告しました。
 
 一方で今回の検証では3つのLeanファイルに合計142件の定理と補題を書き、 =sorry= や =admit= や =native_decide= なしで通しました。
 バグが見つからなかったコアの処理については、次のように仕様上有効な入力全域での安全性を全称定理で確かめています。
@@ -43688,7 +43693,7 @@ C++の =double= から =int64_t= への暗黙変換、Rustの0方向切り捨て
 :properties:
 :export_file_name: generated/contents/blog/2026/09b9a4
 :export_date: 2026-12-10 23:20
-:export_updated: 2026-12-10 23:20
+:export_updated: 2026-12-11 21:38
 :export_lang: en
 :export_original: /blog/2026/82365f
 :export_tags: lean formal-verification rust v8 javascript temporal
@@ -43723,12 +43728,12 @@ Using =bv_decide=, =omega=, and =decide=, I turned each of the 4 reproducible co
 
 The table below lists the 4 violations by location and cause.
 
-| # | Location | Root Cause | Actual vs Expected |
-|---|---|---|---|
-| 1 | V8 =js-duration-format.cc= | Out-of-range =double= to =int64_t= conversion (UB) | =1e13= ms prints =0:00:9223372036.854775808= |
-| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= truncates toward 0 | =1969-12-31T23:59:59.9999= formats as =01/01/1970= |
-| 3 | V8 =js-temporal-objects.cc= | Two's complement pack vs sign-magnitude decode | Pre-1970 clock makes =Temporal.Now= time methods throw =RangeError= |
-| 4 | =temporal_rs= =duration/normalized.rs= | Calendar years and months added to ISO date | =islamic-civil= week rounding throws spurious =RangeError= |
+| # | Location | Root Cause | Actual vs Expected | Issue |
+|---|---|---|---|---|
+| 1 | V8 =js-duration-format.cc= | Out-of-range =double= to =int64_t= conversion (UB) | =1e13= ms prints =0:00:9223372036.854775808= | [[https://issues.chromium.org/issues/479908876][crbug 479908876]] |
+| 2 | =temporal_capi= =plain_date_time.rs= | =ns / 1_000_000= truncates toward 0 | =1969-12-31T23:59:59.9999= formats as =01/01/1970= | [[https://github.com/boa-dev/temporal/issues/784][temporal#784]] |
+| 3 | V8 =js-temporal-objects.cc= | Two's complement pack vs sign-magnitude decode | Pre-1970 clock makes =Temporal.Now= time methods throw =RangeError= | [[https://issues.chromium.org/issues/595873311][crbug 595873311]] |
+| 4 | =temporal_rs= =duration/normalized.rs= | Calendar years and months added to ISO date | =islamic-civil= week rounding throws spurious =RangeError= | [[https://github.com/boa-dev/temporal/issues/785][temporal#785]] |
 
 ** Undefined Behavior in Intl.DurationFormat Double-to-int64_t Casts
 
@@ -43781,6 +43786,7 @@ df2.format({ microseconds: 1e17 });
 #+end_src
 
 Even below =2^63=, adding through =double= loses low bits, so ~{ milliseconds: 9000000000001, nanoseconds: 1 }~ formats as =0:00:9000000000.001000448= instead of =0:00:9000000000.001000001=.
+The Chromium Issue Tracker tracks this bug in [[https://issues.chromium.org/issues/479908876][Issue 479908876]] and [[https://issues.chromium.org/issues/520634805][Issue 520634805]].
 
 ** Pre-1970 PlainDateTime Locale Formatting Off by 1 Millisecond
 
@@ -43845,6 +43851,7 @@ Temporal.Instant.from("1969-12-31T23:59:59.9999Z")
 
 =Temporal.Instant= at the same timestamp prints December 31, 1969, confirming the bug sits in the =PlainDateTime= FFI wrapper.
 A year-1500 timestamp such as =1500-06-15T12:00:00.0000005= shifts to =12:00:00.001= in the same way.
+I reported this bug in [[https://github.com/boa-dev/temporal/issues/784][boa-dev/temporal#784]].
 
 ** Pre-1970 System Clocks Break Temporal.Now Time Methods
 
@@ -43891,6 +43898,7 @@ LD_PRELOAD=/path/to/libfaketimeMT.so.1 \
 
 In that page, =Date.now()= returns =-3599165= and =Temporal.Instant.fromEpochMilliseconds(Date.now())= returns =1969-12-31T23:00:00.835Z=.
 Both =Temporal.Now.instant()= and =Temporal.Now.plainDateISO("UTC")= throw =RangeError: Temporal error: Instant nanoseconds are not within a valid epoch range.=
+I reported this bug in [[https://issues.chromium.org/issues/595873311][Chromium Issue 595873311]].
 
 ** Spurious RangeError When Rounding Islamic Calendar Durations to Weeks
 
@@ -43927,6 +43935,7 @@ rel.until(tgt, { largestUnit: "years", smallestUnit: "weeks" });
 
 Out of the 16 calendars supported in Chrome 158, 3 trigger this error: =islamic-civil=, =islamic-tbla=, and =islamic-umalqura=.
 =Duration.prototype.round= and =PlainDateTime.prototype.until= hit the same failure.
+I reported this bug in [[https://github.com/boa-dev/temporal/issues/785][boa-dev/temporal#785]].
 
 ** A Latent Bug and the Verified Core
 
@@ -43935,6 +43944,7 @@ In the time-zone provider at [[https://github.com/boa-dev/temporal/blob/612adbea
 
 Universal theorem =zi64Seconds_not_floor= in Lean 4 proves that for every value above =-10^9= and below =0=, the code returns =0= instead of =-1=.
 None of the 359 ICU time-zone tables bundled in Chrome 158 have a transition at epoch second 0, so JavaScript does not observe it today, though switching to =div_euclid= like =get_time_zone_transition= below it closes the gap.
+I reported this issue in [[https://github.com/boa-dev/temporal/issues/786][boa-dev/temporal#786]].
 
 Across 3 Lean 4 files, I proved 142 theorems and lemmas with no =sorry=, =admit=, or =native_decide=.
 For the core routines where no bugs turned up, universal theorems establish safety across all spec-valid inputs.
