@@ -1,7 +1,7 @@
 Title: AIの「ソフトウェア工場」はいまどこまで来たのか
 Date: 2026-11-21 14:20
 Updated: 2026-11-21 14:20
-Tags: ai-agent history vercel-board
+Tags: ai-agent history vercel-board software-factory
 
 
 コーディングエージェントを何体も並べて動かし、人がほとんど見ないままPRがマージされる開発を「ソフトウェア工場」と呼ぶ人が増えました。

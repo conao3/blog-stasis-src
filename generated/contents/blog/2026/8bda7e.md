@@ -1,7 +1,7 @@
 Title: Clojure本体をLeanと差分テストで調べて、HAMTとvector-ofに未報告の不具合を見つけた
 Date: 2026-11-24 12:16
 Updated: 2026-11-24 12:16
-Tags: clojure lean formal-verification testing differential-testing
+Tags: clojure lean formal-verification testing differential-testing data-structure
 
 
 Koukyosyumeiさんの「[著名なRust製OSSをLean 4で形式検証してみたら、めちゃめちゃバグが見つかった話](https://zenn.dev/koukyosyumei/articles/31c8fcf4da45b7)」を読みました。

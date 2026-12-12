@@ -585,20 +585,13 @@ pre.source-text {
     font-variant-numeric: tabular-nums;
 }
 
+.post-tags a.tag-single,
 .tag-list a.tag-single {
-    color: var(--gray-700);
-}
-
-.tag-list a.tag-single:hover,
-.tag-list a.tag-single:focus-visible {
-    color: var(--gray-800);
-}
-
-.post-tags a.tag-single {
     opacity: 0.5;
 }
 
-.post-tags a.tag-single:is(:hover, :focus-visible) {
+.post-tags a.tag-single:is(:hover, :focus-visible),
+.tag-list a.tag-single:is(:hover, :focus-visible) {
     opacity: 1;
 }
 

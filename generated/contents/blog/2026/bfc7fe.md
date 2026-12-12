@@ -1,7 +1,7 @@
 Title: Leanの論文をaiXivに投稿した
 Date: 2026-11-04 14:43
 Updated: 2026-11-04 14:43
-Tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law
+Tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law aixiv
 
 
 [Leanで書く証明付きの日付と税計算](/blog/2026/5499a8) で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
