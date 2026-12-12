@@ -41713,7 +41713,7 @@ Try =cljember test run-changed --output table= in a local =deps.edn= repository 
 :export_file_name: generated/contents/blog/2026/820c48
 :export_date: 2026-12-10 09:04
 :export_updated: 2026-12-10 09:04
-:export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
+:export_tags: rust cargo linux webassembly wasmtime testing cli docker snapshot performance release cargo-unkernel unkernel unkernel-rs
 :end:
 
 macOSやWindowsでRustのLinux向けコードをテストしようとすると、Docker DesktopやWSL2や仮想マシンの導入と維持が必要になります。
@@ -41878,7 +41878,7 @@ Windows上の9Pマウントはファイルに実行権限ビットが付かな�
 :export_updated: 2026-12-10 09:04
 :export_lang: en
 :export_original: /blog/2026/820c48
-:export_tags: rust cargo linux webassembly testing cli release cargo-unkernel
+:export_tags: rust cargo linux webassembly wasmtime testing cli docker snapshot performance release cargo-unkernel unkernel unkernel-rs
 :end:
 
 Testing Linux-specific Rust code on macOS or Windows forces you to install and maintain Docker Desktop, WSL2, or a virtual machine.
@@ -42042,7 +42042,7 @@ Try =cargo binstall cargo-unkernel= followed by =cargo unkernel test= on a Rust 
 :export_file_name: generated/contents/blog/2026/f8e42f
 :export_date: 2026-12-10 12:02
 :export_updated: 2026-12-10 12:02
-:export_tags: rust linux webassembly ai-agent mcp security cli release rust-cloaksh
+:export_tags: rust linux webassembly wasmtime ai-agent mcp security shell snapshot performance cli release rust-cloaksh unkernel unkernel-rs
 :end:
 
 AIエージェントがホストで直接コマンドを動かすと誤削除や認証情報の漏えいを防ぎにくくなるのですが、コンテナや仮想マシンへ隔離するとAPIトークンをゲストの環境変数へ渡すことになり、エミュレーションではファイル検索に時間もかかります。
@@ -42220,7 +42220,7 @@ v0.1.0のゲストOSは =unkernel-rs= の仕様に合わせ =aarch64= Linuxの�
 :export_updated: 2026-12-10 12:02
 :export_lang: en
 :export_original: /blog/2026/f8e42f
-:export_tags: rust linux webassembly ai-agent mcp security cli release rust-cloaksh
+:export_tags: rust linux webassembly wasmtime ai-agent mcp security shell snapshot performance cli release rust-cloaksh unkernel unkernel-rs
 :end:
 
 Running AI agent shell commands on your host leaves real files open to accidental deletion and exposes local credentials.
@@ -42399,7 +42399,7 @@ Try =cloaksh mcp= or the Rust library in your own agent setup.
 :export_file_name: generated/contents/blog/2026/d5f6da
 :export_date: 2026-12-10 13:58
 :export_updated: 2026-12-10 13:58
-:export_tags: rust linux webassembly testing networking release rust-wirebench
+:export_tags: rust cargo linux webassembly wasmtime testing networking docker snapshot performance release rust-wirebench unkernel unkernel-rs
 :end:
 
 Rustで書いたネットワーククライアントの再接続やタイムアウトを本物のLinuxカーネル上でテストしようとすると、Dockerやroot権限の =tc= や =netns= を整える手間がかかります。
@@ -42576,7 +42576,7 @@ Wasmtime上でエミュレーション実行するため、数Gbpsのスルー�
 :export_updated: 2026-12-10 14:19
 :export_lang: en
 :export_original: /blog/2026/d5f6da
-:export_tags: rust linux webassembly testing networking release rust-wirebench
+:export_tags: rust cargo linux webassembly wasmtime testing networking docker snapshot performance release rust-wirebench unkernel unkernel-rs
 :end:
 
 Testing reconnect loops and timeouts in a Rust network client against a real Linux kernel takes extra setup with Docker, root =tc= rules, or =netns= namespaces.
@@ -42750,7 +42750,7 @@ Run =cargo add --dev wirebench= in your Rust project to try cutting a real Linux
 :export_file_name: generated/contents/blog/2026/e2ac11
 :export_date: 2026-12-10 14:54
 :export_updated: 2026-12-10 14:54
-:export_tags: rust cli linux webassembly github-pages release rust-cli2web lean-leanfran lean-leanassay
+:export_tags: rust cli tui linux webassembly github-pages lean formal-verification release rust-cli2web lean-leanfran lean-leanassay unkernel
 :end:
 
 Rust製などのCLIやTUIツールをREADMEから試せるようにするには、コンテナの常駐サーバーを維持するか、静止画やGIFにとどめるか、WASI向けに書き直す必要がありました。
@@ -42864,7 +42864,7 @@ unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含�
 :export_updated: 2026-12-10 14:54
 :export_lang: en
 :export_original: /blog/2026/e2ac11
-:export_tags: rust cli linux webassembly github-pages release rust-cli2web lean-leanfran lean-leanassay
+:export_tags: rust cli tui linux webassembly github-pages lean formal-verification release rust-cli2web lean-leanfran lean-leanassay unkernel
 :end:
 
 Letting readers try a Rust CLI or TUI tool from a README used to force an awkward trade-off: run a persistent container server, settle for static images or GIFs, or rewrite the codebase for WASI.
