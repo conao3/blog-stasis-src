@@ -7,7 +7,10 @@ Tags: emacs emacs-lisp rust tree-sitter performance
 RustでEmacs Lispランタイムを実装した [Romacs](https://github.com/romacs-org/romacs) について、作者のThanos Apolloさんが書いた [紹介記事](https://thanosapollo.org/posts/romacs-intro/) が [Hacker News](https://news.ycombinator.com/item?id=50823234) で話題になっていました。
 紹介記事のタイトルには「180x Faster」とあり、Romacsの [公式ベンチマーク](https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md) にも構文解析で最大181倍、巨大なCヘッダを開く処理で147倍という数字が並んでいます。
 
-この差がどこから来ているのかを確かめるため、 [Romacs v0.1.2](https://github.com/romacs-org/romacs/releases/tag/v0.1.2) とGNU Emacs 31.1を独立したクラウド環境で並べて測りました。
+HNのコメント欄には、平均の180倍は `keep-lines` の特殊ケースが1200倍速くなっていることで引き上げられていて、中央値は2.4倍だという [指摘](https://news.ycombinator.com/item?id=50846417) も付いていました。
+ファイル入出力やスクロール、カーソル移動のような日常の操作では1.4倍に近く、こうした見せ方では道具を信用しにくくなるという内容です。
+
+公式の数字と日常の操作の差がどこから来ているのかを確かめるため、 [Romacs v0.1.2](https://github.com/romacs-org/romacs/releases/tag/v0.1.2) とGNU Emacs 31.1を独立したクラウド環境で並べて測りました。
 
 実測すると日常の編集操作は中央値1.6倍にとどまり、大きく差が開くのは特定の4つの処理に集中していました。
 そのうちGNU Emacs側のElispと既定値で直せる2件をパッチに仕上げ、 `bug-gnu-emacs@gnu.org` へ提出しました。
