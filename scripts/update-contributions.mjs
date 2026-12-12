@@ -34,8 +34,8 @@ function retryDelay(headers, attempt) {
   return 1000 * 2 ** attempt;
 }
 
-async function getJson(url, token, body) {
-  const headers = { "User-Agent": "oss-contributions/1.0", Accept: "application/json" };
+async function request(url, { token, body, accept = "application/json", timeout = 30_000 } = {}) {
+  const headers = { "User-Agent": "oss-contributions/1.0", Accept: accept };
   if (url.origin === githubApi && token) headers.Authorization = `Bearer ${token}`;
   const init = { headers, redirect: "error" };
   if (body !== undefined) {
@@ -44,8 +44,9 @@ async function getJson(url, token, body) {
     init.body = JSON.stringify(body);
   }
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
     if (response.ok) {
+      if (accept === "text/html") return { data: await response.text(), headers: response.headers };
       const data = await response.json();
       if (data?.incomplete_results !== true) return { data, headers: response.headers };
       if (attempt === attempts - 1) throw new Error(`${url.host}: incomplete search results`);
@@ -71,7 +72,7 @@ async function githubSearch(query, token, qualifier, window) {
   const q = qualifier ? `${query} ${qualifier}` : query;
   const fetchPage = async (page) => {
     const url = requestParams(`${githubApi}/search/issues`, { q, per_page: pageSize, page, sort: "created", order: "asc" });
-    const { data } = await getJson(url, token);
+    const { data } = await request(url, { token });
     if (data?.incomplete_results !== false || !Number.isInteger(data.total_count) || !Array.isArray(data.items)) {
       throw new Error("api.github.com: invalid search response");
     }
@@ -189,8 +190,8 @@ export async function gitlabIssues(host, username) {
   const seen = new Set();
   let after = null;
   while (true) {
-    const { data } = await getJson(new URL(`https://${host}/api/graphql`), null, {
-      query: gitlabIssuesQuery, variables: { username, after },
+    const { data } = await request(new URL(`https://${host}/api/graphql`), {
+      body: { query: gitlabIssuesQuery, variables: { username, after } },
     });
     const issues = data?.data?.issues;
     if (data?.errors?.length || !Array.isArray(issues?.nodes)) {
@@ -219,7 +220,7 @@ export async function gitlabContributions(host, username) {
     const url = requestParams(`https://${host}/api/v4/merge_requests`, {
       author_username: username, scope: "all", per_page: pageSize, page,
     });
-    const { data, headers } = await getJson(url);
+    const { data, headers } = await request(url);
     if (!Array.isArray(data)) throw new Error(`${host}: invalid merge request response`);
     for (const item of data) {
       if (!Number.isInteger(item.id) || seen.has(item.id)) throw new Error(`${host}: invalid pagination`);
@@ -447,9 +448,16 @@ export function validateConsulted(record, repo, issue) {
 async function fetchConsulted(record, token) {
   const [, repo, , number] = githubItem.exec(record.url);
   const endpoint = `${githubApi}/repos/${repo}`;
-  const { data: repository } = await getJson(new URL(endpoint), token);
-  const { data: issue } = await getJson(new URL(`${endpoint}/issues/${number}`), token);
+  const { data: repository } = await request(new URL(endpoint), { token });
+  const { data: issue } = await request(new URL(`${endpoint}/issues/${number}`), { token });
   return validateConsulted(record, repository, issue);
+}
+
+export function debbugsDoneBy(html) {
+  const done = /<p>\s*<strong>Done:<\/strong>([\s\S]*?)<\/p>/.exec(html);
+  if (!done) return null;
+  const [name] = done[1].replace(/<[^>]*>/g, "").split("&lt;");
+  return name.trim().replace(/\s+/g, " ");
 }
 
 function prepare(config, records, local) {
@@ -644,12 +652,26 @@ export async function main(args = process.argv.slice(2), env = process.env, outp
     }
   }
 
+  const openEmacsBugs = records.emacs.filter(({ host, state }) => host === "debbugs.gnu.org" && state === "open");
+  const closedEmacsBugs = await Promise.all(openEmacsBugs.map(async ({ ref, url }) => {
+    try {
+      const { data } = await request(new URL(url), { accept: "text/html", timeout: 180_000 });
+      const doneBy = debbugsDoneBy(data);
+      return doneBy === null ? null : `${ref} ${url} (Done: ${doneBy})`;
+    } catch (error) {
+      const bug = dryRun ? "Emacs bug" : `Emacs ${ref} ${url}`;
+      console.warn(`Could not check ${bug}: ${error.message}`);
+      return null;
+    }
+  }));
+
   const repos = new Set(snapshot.items.map(({ repo_host, repo }) => `${repo_host}/${repo.toLowerCase()}`));
   console.log(`Contributions: ${snapshot.items.length}. Repositories: ${repos.size}.`);
   for (const [label, keys] of [
     ["Unverified closed patches", unverified],
     ["Unverified closed patches (closure date changed)", changedClosures],
     ["Orphaned judgments", orphaned],
+    ["Closed Emacs bugs still open in records", closedEmacsBugs.filter((bug) => bug !== null)],
   ]) {
     console.log(`${label}: ${keys.length}`);
     if (!dryRun) for (const key of keys) console.log(`  ${key}`);
