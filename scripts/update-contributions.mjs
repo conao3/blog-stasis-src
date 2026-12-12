@@ -34,7 +34,7 @@ function retryDelay(headers, attempt) {
   return 1000 * 2 ** attempt;
 }
 
-async function request(url, { token, body, accept = "application/json" } = {}) {
+async function request(url, { token, body, accept = "application/json", timeout = 30_000 } = {}) {
   const headers = { "User-Agent": "oss-contributions/1.0", Accept: accept };
   if (url.origin === githubApi && token) headers.Authorization = `Bearer ${token}`;
   const init = { headers, redirect: "error" };
@@ -44,7 +44,7 @@ async function request(url, { token, body, accept = "application/json" } = {}) {
     init.body = JSON.stringify(body);
   }
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
     if (response.ok) {
       if (accept === "text/html") return { data: await response.text(), headers: response.headers };
       const data = await response.json();
@@ -655,7 +655,7 @@ export async function main(args = process.argv.slice(2), env = process.env, outp
   const openEmacsBugs = records.emacs.filter(({ host, state }) => host === "debbugs.gnu.org" && state === "open");
   const closedEmacsBugs = await Promise.all(openEmacsBugs.map(async ({ ref, url }) => {
     try {
-      const { data } = await request(new URL(url), { accept: "text/html" });
+      const { data } = await request(new URL(url), { accept: "text/html", timeout: 180_000 });
       const doneBy = debbugsDoneBy(data);
       return doneBy === null ? null : `${ref} ${url} (Done: ${doneBy})`;
     } catch (error) {
