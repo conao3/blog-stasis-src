@@ -1001,7 +1001,7 @@
 
 
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? article? tags sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
+  [{:keys [title body date datetime updated updated-datetime url post? article? tags tag-counts sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
   (let [page-lang (or lang "ja")
         en? (= page-lang "en")
         entry? (content-entry? page)
@@ -1036,8 +1036,12 @@
            (when sources (source-group sources))])
         (when (and post? (seq tags))
           [:ul {:class "post-tags"}
-           (for [tag tags]
-             [:li [:a {:href (page-href (tag-path tag))} (str "#" tag)]])])]
+           (for [tag (sort-by #(- (get tag-counts % 0)) tags)
+                 :let [n (get tag-counts tag)]]
+             [:li [:a (cond-> {:href (page-href (tag-path tag))}
+                        (= 1 n) (assoc :class "tag-single"))
+                   (str "#" tag)
+                   (when n [:span {:class "tag-count"} n])]])])]
        (let [prose (list
                      (when show-toc?
                        (let [toc-label (if en? "Table of contents" "目次")]
@@ -1514,6 +1518,17 @@
                      page)))))
 
 
+(defn link-tag-counts
+  [pages]
+  (let [counts (-> (filter (fn [[_ page]] (:post? page)) pages)
+                   posts-by-tag
+                   (update-vals (comp count listed-posts)))]
+    (update-vals pages
+                 (fn [page]
+                   (cond-> page
+                     (and (:post? page) (seq (:tags page))) (assoc :tag-counts (select-keys counts (:tags page))))))))
+
+
 (defn link-prev-next
   [pages]
   (let [by-lang (->> pages
@@ -1604,6 +1619,7 @@
                       link-translations
                       link-backlinks
                       link-related-posts
+                      link-tag-counts
                       link-prev-next
                       (#(update-vals % (fn [page] (cond-> page (:markdown? page) (assoc :body (render-content page)))))))
         portfolio-href (fn [lang]

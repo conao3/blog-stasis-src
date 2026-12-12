@@ -3,7 +3,7 @@ Date: 2026-11-27 18:04
 Updated: 2026-11-27 18:04
 Lang: en
 Original: /blog/2026/bfc7fe
-Tags: lean paper formal-verification ai-agent lean-ritsuryo
+Tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law
 
 
 I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in [an earlier post](/blog/2026/232531), and submitted it to aiXiv.

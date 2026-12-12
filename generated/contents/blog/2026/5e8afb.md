@@ -3,7 +3,7 @@ Date: 2026-11-27 22:55
 Updated: 2026-11-27 22:55
 Lang: en
 Original: /blog/2026/664e4a
-Tags: emacs release-notes
+Tags: emacs release-notes emacs-28
 
 
 I picked seven new features from the Emacs 28 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 28.2.

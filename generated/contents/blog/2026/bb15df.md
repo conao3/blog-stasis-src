@@ -3,7 +3,7 @@ Date: 2026-12-08 13:12
 Updated: 2026-12-08 13:12
 Lang: en
 Original: /blog/2026/62c78e
-Tags: cloudflare ai-agent static-site deployment
+Tags: cloudflare ai-agent static-site deployment blog-stasis-src
 
 
 Cloudflare's [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing) requires a Pro or higher paid plan and is unavailable on Free Plan zones.

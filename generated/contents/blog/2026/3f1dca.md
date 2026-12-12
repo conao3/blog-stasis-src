@@ -1,7 +1,7 @@
 Title: 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 Date: 2026-12-11 11:59
 Updated: 2026-12-11 11:59
-Tags: emacs emacs-lisp rust tree-sitter performance
+Tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs
 
 
 RustでEmacs Lispランタイムを実装した [Romacs](https://github.com/romacs-org/romacs) について、作者のThanos Apolloさんが書いた [紹介記事](https://thanosapollo.org/posts/romacs-intro/) が [Hacker News](https://news.ycombinator.com/item?id=50823234) で話題になっていました。
