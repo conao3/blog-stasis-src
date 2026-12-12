@@ -1,7 +1,7 @@
 Title: AstroでKaTeXを使いたいぞという話
 Date: 2023-03-25
 Updated: 2023-03-25
-Tags: astro ast blog katex
+Tags: astro ast blog katex remark rehype math
 
 
 

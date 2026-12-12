@@ -1,7 +1,7 @@
 Title: async/awaitで書いた関数をEdebugでステップ実行できるEmacs Lispのvowを作った
 Date: 2026-11-27 14:47
 Updated: 2026-11-27 18:05
-Tags: emacs emacs-lisp async macro release vow-el
+Tags: emacs emacs-lisp async macro promise edebug release vow-el
 
 
 chuntaroさんの [promise.el](https://github.com/chuntaro/emacs-promise) を書き直して、vowというライブラリを作りました。

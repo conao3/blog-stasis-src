@@ -2,7 +2,7 @@ Title: MELPAとGNU ELPAとGitHubのEmacsパッケージを1つの検索欄で探
 Date: 2026-11-27 23:23
 Updated: 2026-11-27 23:23
 Draft: true
-Tags: emacs emacs-lisp melpa package-management release ts-elispore
+Tags: emacs emacs-lisp melpa package-management use-package release ts-elispore leaf-el
 
 
 MELPAとGNU ELPAとNonGNU ELPAに載っているEmacsパッケージも、GitHubに置いてあるだけのものも、1つの検索欄で探せるElisporeというサイトを作りました。

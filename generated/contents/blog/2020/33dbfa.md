@@ -1,7 +1,7 @@
 Title: Emacsで最終行にポイントを動かさないようにするアドバイス
 Date: 2020-05-23
 Updated: 2020-05-23
-Tags: emacs emacs-lisp
+Tags: emacs emacs-lisp advice
 
 
 
