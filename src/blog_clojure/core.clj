@@ -1036,10 +1036,12 @@
            (when sources (source-group sources))])
         (when (and post? (seq tags))
           [:ul {:class "post-tags"}
-           (for [tag (sort-by #(- (get tag-counts % 0)) tags)]
+           (for [tag (sort-by #(- (get tag-counts % 0)) tags)
+                 :let [n (get tag-counts tag)]]
              [:li [:a (cond-> {:href (page-href (tag-path tag))}
-                        (= 1 (get tag-counts tag)) (assoc :class "tag-single"))
-                   (str "#" tag)]])])]
+                        (= 1 n) (assoc :class "tag-single"))
+                   (str "#" tag)
+                   (when n [:span {:class "tag-count"} n])]])])]
        (let [prose (list
                      (when show-toc?
                        (let [toc-label (if en? "Table of contents" "目次")]
