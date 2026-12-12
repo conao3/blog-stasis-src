@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { buildSnapshot, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
+import { buildSnapshot, debbugsDoneBy, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
 const records = { emacs: [], clojure: [], commits: [], consulted: [], historical: [], judgments: {} };
@@ -79,6 +79,14 @@ test("Debbugs keys preserve each bug number", () => {
   assert.match(one, /\?bug=82327$/);
   assert.match(two, /\?bug=82330$/);
   assert.notEqual(one, two);
+});
+
+test("Debbugs status reports the closer of a closed bug", () => {
+  const closed = `<p><strong>Done:</strong> Example Maintainer
+    &lt;<a href="mailto:maintainer@example.org">maintainer@example.org</a>&gt;</p>`;
+  const open = "<p><strong>Severity:</strong> normal</p><pre>Done: quoted message text</pre>";
+  assert.equal(debbugsDoneBy(closed), "Example Maintainer");
+  assert.equal(debbugsDoneBy(open), null);
 });
 
 test("GitHub commit keys normalize case, trailing slash, query and fragment", () => {
