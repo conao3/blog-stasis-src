@@ -3,7 +3,7 @@ Date: 2026-11-27 19:03
 Updated: 2026-11-27 19:03
 Lang: en
 Original: /blog/2026/26583e
-Tags: emacs nix tutorial
+Tags: emacs nix tutorial emacsclient
 
 
 As an Emacs user, you sometimes want to edit a file from the shell in the Emacs instance that is already running, and emacsclient lets you do that.
