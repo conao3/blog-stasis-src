@@ -45330,6 +45330,127 @@ Bugs instead gathered in C++ boundary conversions like ~exponent >= 128~ and =cl
 Across all 3 engines, pre-1970 sub-millisecond truncation appeared in both V8 and JSC, and rounding sub-second =Intl.DurationFormat= values above =2^53= through =double= showed up as a shared blind spot across all 3.
 Each engine had solid core arithmetic, yet checking the spec's mathematical formulas against fixed-width code in Lean 4 surfaced concrete boundary counterexamples in all 3 engines that existing tests had missed.
 
+* JPRSとセコム証明書の強制失効をまとめて確認できるcertcheckをTypeScriptで作った
+:properties:
+:export_file_name: generated/contents/blog/2026/a4d49c
+:export_date: 2026-12-13 09:30
+:export_updated: 2026-12-13 09:30
+:export_draft: t
+:export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-certcheck
+:end:
+
+セコムトラストシステムズさんの発行基盤を使うJPRSとセコムとNII UPKIのサーバー証明書が2026-12-19から順次強制失効されます。
+対象の13中間CAと修正完了時刻、さらに152,917件の公式リストを =openssl= で1ホストずつ照合するのは手間がかかります。
+
+そこで [[https://certcheck.conao3.com][certcheck]] をTypeScriptで作りました。
+複数ホストとPEM証明書とSHA-256フィンガープリントを一括判定でき、原因となったJavaの =SHA1PRNG= もブラウザ上で再現できます。
+
+Apache-2.0ライセンスで公開しており、Cloudflare Workers上で動くWeb版とNode 22以降で動くローカルCLIが同じコア実装を共有しています。
+
+[[github:conao3/ts-certcheck::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
+
+** 何が起きているのか
+
+Mozillaの [[https://bugzilla.mozilla.org/show_bug.cgi?id=2096366][Bug 2096366]] によると、セコムトラストシステムズさんが運用する一部の発行局では、証明書のシリアル番号生成にJavaの =SHA1PRNG= を使い、CAシステムの起動時刻に由来する種を与えていました。
+シリアル番号列が外部から再現できたため、Mozilla Root ProgramはCA/Browser ForumのTLS Baseline Requirements違反と判断し、 [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104473][Bug 2104473]] で全対象証明書の強制失効が決まりました。
+
+修正が完了した =2026-11-05T10:57:00Z= より前に13のTLS中間CAから発行された有効証明書141,218件と、 =2026-11-05T13:00:00Z= より前に2のS/MIME中間CAから発行された1,961件が対象です。
+JPRSさんの [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][お知らせ]] では余裕を見て2026-11-05の23時より前という基準を案内しているため、certcheckでは =2026-11-05T10:57:00Z= から =2026-11-05T14:00:00Z= の間に入ったJPRS証明書を要確認として分けて表示します。
+
+| ブランド | 対象の中間CA数 | 修正完了時刻 |
+|---|---|---|
+| JPRS | TLS 6件 | 2026-11-05T10:57:00Z |
+| SECOM | TLS 3件、S/MIME 2件 | TLS 10:57:00Z、S/MIME 13:00:00Z |
+| NII UPKI | TLS 4件 | 2026-11-05T10:57:00Z |
+
+EV証明書は対象外です。
+Bug 2096366には対象TLS証明書のSHA-256フィンガープリントを並べた [[https://bugzilla.mozilla.org/attachment.cgi?id=9697840][TLS.zip]] が添付されており、全152,917件を直接照合できます。
+
+** Web版とCLIの使い方
+
+Web版はホスト名やURLを1行1件で最大30件までまとめて判定でき、結果のCSV保存と =openssl= 確認コマンドの一括コピーに対応しています。
+実在ホストで試すボタンを押すと、失効対象の =jprs.jp= 、再発行済みの =certs.nii.ac.jp= 、EV証明書で対象外の =www.secomtrust.net= 、他社CAの =github.com= の4件をその場で確かめられます。
+
+[[./resources/public/img/a4d49c-checker.png]]
+
+PEM証明書やSHA-256フィンガープリントはブラウザ内で照合します。
+証明書データ自体はサーバーへ送信されません。
+
+社内ネットワークのように外から届かないホストはローカルCLIで調べます。
+
+#+begin_src bash
+pnpm install && pnpm run build:index
+node src/cli.ts check \
+  --targets jprs.jp certs.nii.ac.jp www.secomtrust.net github.com \
+  --output text
+#+end_src
+
+この記事を書いた時点の出力は次のとおりです。
+
+#+begin_src text
+AFFECTED jprs.jp                          JPRS OV RSA CA 2024 G1                       2026-09-07T06:43:35Z (official_list_match)
+SAFE     certs.nii.ac.jp                  NII Open Domain CA - G8 RSA                  2026-11-11T15:04:48Z (reissued_after_remediation)
+SAFE     www.secomtrust.net               SECOM Passport for Web EV RSA CA 2024        2026-09-04T03:16:11Z (unaffected_ca)
+SAFE     github.com                       Sectigo Public Server Authentication CA DV E36 2026-10-30T00:00:00Z (unaffected_ca)
+#+end_src
+
+** opensslなしで動くCloudflare Workersの仕組み
+
+Cloudflare Workersでは =openssl= バイナリを呼べないため、 =cloudflare:sockets= で対象ホストの443番ポートへTCP接続し、純TypeScriptでTLS 1.2の =ClientHello= を送ります。
+TLS 1.2では =ServerHello= の直後に =Certificate= ハンドシェイクメッセージが平文で返るので、受け取ったDERバイト列を自前のASN.1パーサーで読み取り、Web Crypto APIでSHA-256を計算しています。
+
+公式リストの =TLS.zip= は先頭1文字で16分割したソート済みバイナリへ変換し、 [[/blog/2026/62c78e][Cloudflare Workers無料プラン]] の静的アセットとして配信しています。
+
+1シャードは約300KBです。
+Workerもブラウザも該当シャード1本だけを読んで二分探索するだけで152,917件との完全一致を判定でき、KVやデータベースが要りません。
+
+ただしCloudflare Workersの生TCPソケットはCloudflare経由のホストへ接続できません。
+該当ホストでは手元でオリジンを確認する =openssl= コマンドとローカルCLIを案内し、CTログの確認チェックボックスをオンにすれば =crt.sh= から有効な対象証明書の有無も合わせて調べられます。
+
+** JavaのSHA1PRNGで予測可能なシリアル番号を再現する
+
+Bug 2096366によると、シリアル番号は =SHA1PRNG= の出力16バイトから最上位ビットを0にした127ビット正整数であり、起動時刻に由来する種から生成列を再現できたと報告されています。
+OpenJDKの =SecureRandom.getInstance("SHA1PRNG")= は =setSeed(long)= で渡した数値をリトルエンディアンの8バイト配列としてSHA-1で畳み込み、内部状態を更新しながら出力を返します。
+
+[[./resources/public/img/a4d49c-lab.png]]
+
+エポックミリ秒 =1762339020000L= を種にすると、何度実行しても同じ5件が出ます。
+
+#+begin_src java
+import java.math.BigInteger;
+import java.security.SecureRandom;
+public class Sha1PrngRepro {
+  public static void main(String[] args) throws Exception {
+    SecureRandom random = SecureRandom.getInstance("SHA1PRNG");
+    random.setSeed(1762339020000L);
+    for (int i = 0; i < 5; i++) {
+      byte[] b = new byte[16];
+      random.nextBytes(b);
+      b[0] &= 0x7f;
+      System.out.printf("%032X%n", new BigInteger(1, b));
+    }
+  }
+}
+#+end_src
+
+手元のOpenJDKで実行した出力は次の5件で、certcheckのSHA1PRNGラボのTypeScript実装でも1ビットの差もなく一致します。
+
+#+begin_src text
+0D905E4CBA604FB44AB09C5116C70063
+25F4994D89A97C29DF7D0DD4F55A9A27
+7C8CBB05AA28943F1256254F98753408
+7A8D16291A06A3E9978C2ABBFCB6F0F1
+16C8F820FA02B373CA4D431CD7400EFB
+#+end_src
+
+1ミリ秒ずれるだけで出力はまったく変わりますが、1日あたりのミリ秒数は8,640万通りしかありません。
+127ビットの出力長があっても種のエントロピーが時刻に縛られていればCSPRNGとして機能しないことが手元で確かめられます。
+
+** 限界とまとめ
+
+CDNやリバースプロキシを挟む構成では外から見えるエッジ証明書しか取得できないため、オリジン側の証明書が残っていないかはCTログ検索かローカルCLIで合わせて確認する必要があります。
+2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://certcheck.conao3.com][certcheck.conao3.com]] からそのまま試せます。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
