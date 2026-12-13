@@ -1,82 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="752" viewBox="0 0 1100 752" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="584" viewBox="0 0 1100 584" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
       .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .col-h { font-size: 22px; font-weight: 700; }
-      .col-sub { font-size: 20px; font-weight: 600; }
-      .grp { font-size: 20px; font-weight: 700; fill: #475569; }
-      .card-t { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .card-d { font-size: 20px; fill: #475569; }
-      .ok-t { font-size: 20px; font-weight: 700; fill: #166534; }
-      .ok-d { font-size: 20px; fill: #166534; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #475569; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .badd { font-size: 20px; fill: #7f1d1d; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .okd { font-size: 20px; fill: #15803d; }
     </style>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="752" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Rust標準ライブラリ(Linux)の検証結果</text>
-  <text x="28" y="84" class="sub">実機で再現した未報告8件と、Lean 4で全称証明した修正形および既存実装</text>
+  <rect x="0" y="0" width="1100" height="584" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">Rust標準ライブラリ(Linux)の検証フローと結果</text>
+  <text x="28" y="84" class="sub">コード読解と仕様照合とstraceで8件を実機再現し、算術3件の修正形と既存実装をLean 4で全称証明</text>
 
-  <!-- Left Panel: 8 Bugs reproduced on Linux -->
-  <rect x="24" y="108" width="516" height="620" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
-  <rect x="24" y="108" width="516" height="82" rx="12" fill="#fee2e2"/>
-  <rect x="24" y="176" width="516" height="14" fill="#fee2e2"/>
-  <line x1="24" y1="190" x2="540" y2="190" stroke="#fecaca" stroke-width="1.5"/>
-  <text x="44" y="143" class="col-h" fill="#991b1b">実機で再現した不具合 (8件)</text>
-  <text x="44" y="175" class="col-sub" fill="#b91c1c">コード読解、仕様照合、straceで発見</text>
+  <!-- Stage 1: Discovery -->
+  <rect x="24" y="128" width="246" height="170" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="147" y="176" class="h" text-anchor="middle">1. 探索と再現</text>
+  <text x="147" y="216" class="d" text-anchor="middle">コード読解、仕様照合、</text>
+  <text x="147" y="246" class="d" text-anchor="middle">strace、Linux実機</text>
+  <text x="147" y="280" class="bad" text-anchor="middle">未報告8件を再現</text>
 
-  <!-- Group 1: Arithmetic & Casts (3) -->
-  <rect x="40" y="206" width="484" height="186" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="56" y="238" class="grp">上限計算と整数キャスト (3件)</text>
-  <text x="56" y="274" class="card-t">1. io::copy</text>
-  <text x="216" y="274" class="card-d">Take上限超過とlimit巻き戻り</text>
-  <text x="56" y="310" class="card-t">4. set_linger</text>
-  <text x="216" y="310" class="card-d">1秒未満が0秒になりRST中断</text>
-  <text x="56" y="346" class="card-t">5. set_ttl</text>
-  <text x="216" y="346" class="card-d">u32::MAXが-1で既定値64へ</text>
+  <!-- Arrows from Stage 1 to Stage 2 -->
+  <path d="M270,180 L328,162" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
+  <path d="M270,248 L328,284" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
 
-  <!-- Group 2: Control flow & OS ABI (5) -->
-  <rect x="40" y="408" width="484" height="304" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="56" y="440" class="grp">エラー経路の制御とOS ABI (5件)</text>
-  <text x="56" y="478" class="card-t">2. BufReader</text>
-  <text x="216" y="478" class="card-d">途中エラーで読んだ分を破棄</text>
-  <text x="56" y="520" class="card-t">3. PidFd::wait</text>
-  <text x="216" y="520" class="card-d">mask未確認で終了コード0</text>
-  <text x="56" y="562" class="card-t">6. home_dir</text>
-  <text x="216" y="562" class="card-d">ERANGE未再試行でNone</text>
-  <text x="56" y="604" class="card-t">7. nofollow</text>
-  <text x="216" y="604" class="card-d">代替経路がFIFOのopenで停止</text>
-  <text x="56" y="646" class="card-t">8. SIGSEGV</text>
-  <text x="216" y="646" class="card-d">スレッド競合でpause()停止</text>
+  <!-- Stage 2 Top: 3 arithmetic/cast bugs -->
+  <rect x="332" y="114" width="336" height="114" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="500" y="148" class="bad" text-anchor="middle">上限計算と整数キャスト (3件)</text>
+  <text x="500" y="180" class="badd" text-anchor="middle">io::copy、set_linger、set_ttl</text>
+  <text x="500" y="210" class="badd" text-anchor="middle">算術モデルで反例を構成</text>
 
-  <!-- Right Panel: Lean 4 Proofs & Soundness -->
-  <rect x="560" y="108" width="516" height="620" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-  <rect x="560" y="108" width="516" height="82" rx="12" fill="#dbeafe"/>
-  <rect x="560" y="176" width="516" height="14" fill="#dbeafe"/>
-  <line x1="560" y1="190" x2="1076" y2="190" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="580" y="143" class="col-h" fill="#1e3a8a">Lean 4での証明と健全性確認</text>
-  <text x="580" y="175" class="col-sub" fill="#1d4ed8">修正形と問題ない既存実装を全入力で保証</text>
+  <!-- Arrow to Lean 4 proof -->
+  <line x1="668" y1="171" x2="726" y2="171" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arr-b)"/>
 
-  <!-- Right Card 1: Proven Fixes -->
-  <rect x="576" y="206" width="484" height="196" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="592" y="238" class="grp">修正形の全称証明 (3件)</text>
-  <text x="592" y="276" class="card-t">copierFix</text>
-  <text x="724" y="276" class="card-d">任意の応答列でTake上限以内</text>
-  <text x="592" y="318" class="card-t">fixLinger</text>
-  <text x="724" y="318" class="card-d">非ゼロ指定が1秒以上に切り上げ</text>
-  <text x="592" y="360" class="card-t">fix_set_ttl</text>
-  <text x="724" y="360" class="card-d">受理集合を1..=255に限定</text>
+  <!-- Stage 3 Top: Lean 4 proven fixes -->
+  <rect x="730" y="114" width="346" height="114" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.2"/>
+  <text x="903" y="148" class="blue" text-anchor="middle">Lean 4で修正形を全称証明</text>
+  <text x="903" y="180" class="d" text-anchor="middle">copierFix、fixLinger、fix_set_ttl</text>
+  <text x="903" y="210" class="d" text-anchor="middle">全入力で仕様を満たすことを保証</text>
 
-  <!-- Right Card 2: Proven Existing Code -->
-  <rect x="576" y="418" width="484" height="144" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="592" y="452" class="ok-t">✓ 既存実装の安全性をLean 4で証明</text>
-  <text x="592" y="492" class="ok-d">時刻の加減算、set_timeout、connect_timeout</text>
-  <text x="592" y="532" class="ok-d">入れ子TakeやBufReaderのdrain_toとtaken</text>
+  <!-- Stage 2 Bottom: 5 control flow & OS ABI bugs -->
+  <rect x="332" y="246" width="744" height="114" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="354" y="280" class="bad">エラー経路の制御とOS ABI (5件: 実機再現とstraceで確認)</text>
+  <text x="354" y="314" class="d">BufReader破棄、PidFd::wait終了コード、home_dir ERANGE</text>
+  <text x="354" y="344" class="d">set_permissions_nofollow FIFO停止、SIGSEGV競合</text>
 
-  <!-- Right Card 3: Differential & Runtime Verification -->
-  <rect x="576" y="578" width="484" height="134" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="592" y="612" class="ok-t">✓ 実機テストと差分比較で問題なし</text>
-  <text x="592" y="652" class="ok-d">core::netとglibc inet_pton 2000万件一致</text>
-  <text x="592" y="692" class="ok-d">BorrowedBufの初期化追跡とASan走査</text>
+  <!-- Bottom band: Verified safe existing code -->
+  <rect x="24" y="382" width="516" height="180" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="46" y="422" class="ok">Lean 4で既存実装の安全性を全称証明</text>
+  <text x="46" y="464" class="t">時刻の加減算、set_timeout、connect_timeout</text>
+  <text x="46" y="502" class="t">入れ子Take、BufReaderのdrain_toとtaken</text>
+  <text x="46" y="540" class="okd">反例なし、sorryなし、標準公理のみ</text>
+
+  <rect x="560" y="382" width="516" height="180" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="582" y="422" class="ok">実機テストと差分比較で一致を確認</text>
+  <text x="582" y="464" class="t">core::netとglibc inet_pton 2000万件一致</text>
+  <text x="582" y="502" class="t">BorrowedBufの初期化追跡とASan走査</text>
+  <text x="582" y="540" class="okd">大規模実機テストで乖離なし</text>
 </svg>

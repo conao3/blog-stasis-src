@@ -1,66 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1202" viewBox="0 0 1100 1202" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="572" viewBox="0 0 1100 572" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
       .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .h { font-size: 22px; font-weight: 700; }
-      .b { font-size: 20px; font-weight: 700; }
-      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
-      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .txt { font-size: 20px; fill: #475569; }
-      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; fill: #334155; }
-      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
-      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
-      .big { font-size: 64px; font-weight: 700; fill: #166534; }
-      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .okd { font-size: 20px; fill: #15803d; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .badd { font-size: 20px; fill: #7f1d1d; }
+      .amb { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
     </style>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
-    </marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="1202" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="50" class="title">V8 vs SpiderMonkey: Architecture and Bug Distribution</text>
-  <text x="28" y="88" class="sub">Both hold up in core math and rounding, while bugs cluster in different layers</text>
-  <rect x="24" y="112" width="1052" height="568" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="112" width="1052" height="96" rx="10" fill="#eef2ff"/>
-  <line x1="24" y1="208" x2="1076" y2="208" stroke="#c7d2fe" stroke-width="1"/>
-  <rect x="805" y="126" width="255" height="36" rx="7" fill="#fee2e2"/>
-  <text x="932.5" y="151" class="b" fill="#991b1b" text-anchor="middle">3 Boundary / 1 Core</text>
-  <text x="44" y="152" class="h" fill="#312e81">V8 (Chrome): Two-Layer C++ and Rust Stack</text>
-  <text x="44" y="190" class="sub">V8 C++ bindings + Diplomat FFI + temporal_rs</text>
-  <rect x="40" y="224" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="256" class="row">1. Intl.DurationFormat double to int64_t UB</text>
-  <text x="58" y="288" class="mono">js-duration-format.cc:981 (crbug 479908876)</text>
-  <rect x="40" y="314" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="346" class="row">2. Pre-1970 PlainDateTime truncates toward zero</text>
-  <text x="58" y="378" class="mono">temporal_capi/plain_date_time.rs:362 (temporal#784)</text>
-  <rect x="40" y="404" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="436" class="row">3. Temporal.Now two's complement vs sign-magnitude</text>
-  <text x="58" y="468" class="mono">js-temporal-objects.cc:2223 (crbug 595873311)</text>
-  <rect x="40" y="494" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="58" y="526" class="row">4. Islamic week rounding adds calendar years to ISO</text>
-  <text x="58" y="558" class="mono">duration/normalized.rs:589 (temporal#785)</text>
-  <rect x="40" y="584" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="58" y="616" class="row" fill="#166534">Pattern: Bugs cluster at language and FFI boundaries</text>
-  <text x="58" y="648" class="txt">Rust Neri-Schneider math and rounding proved safe (142 theorems)</text>
-  <rect x="24" y="700" width="1052" height="478" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="700" width="1052" height="96" rx="10" fill="#fff7ed"/>
-  <line x1="24" y1="796" x2="1076" y2="796" stroke="#fed7aa" stroke-width="1"/>
-  <rect x="769" y="714" width="291" height="36" rx="7" fill="#fee2e2"/>
-  <text x="914.5" y="739" class="b" fill="#991b1b" text-anchor="middle">2 Non-ISO Cal / 1 Intl</text>
-  <text x="44" y="740" class="h" fill="#9a3412">SpiderMonkey (Firefox): Pure-C++ Stack</text>
-  <text x="44" y="778" class="sub">Custom Int96 C++ core + ICU4X calendars / ICU4C formatting</text>
-  <rect x="40" y="812" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="844" class="row">1. PlainMonthDay skips constrained leap monthCode</text>
-  <text x="58" y="876" class="mono">Calendar.cpp:2160-2171 (Bugzilla 2104485)</text>
-  <rect x="40" y="902" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="934" class="row">2. PlainMonthDay checks full date at boundary years</text>
-  <text x="58" y="966" class="mono">Calendar.cpp:2154 (Bugzilla 2104486)</text>
-  <rect x="40" y="992" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="58" y="1024" class="row">3. Intl.DurationFormat double early return above 2^53</text>
-  <text x="58" y="1056" class="mono">DurationFormat.cpp:939, 1107 (Bugzilla 2104488)</text>
-  <rect x="40" y="1082" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="58" y="1114" class="row" fill="#166534">Pattern: Arithmetic core holds, branches and fast paths slip</text>
-  <text x="58" y="1146" class="txt">Int96, 9 rounding modes, pre-1970 floor proved safe (146 theorems)</text>
+  <rect x="0" y="0" width="1100" height="572" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">V8 vs SpiderMonkey: Where Bugs Sit in Each Architecture</text>
+  <text x="28" y="84" class="sub">Aligned by layer: V8 bugs sit on the C++/Rust seam; SpiderMonkey bugs sit in branches</text>
+  <rect x="24" y="106" width="188" height="48" rx="8" fill="#f1f5f9"/>
+  <text x="118" y="138" class="t" text-anchor="middle">Layer</text>
+  <rect x="224" y="106" width="420" height="48" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="434" y="138" class="blue" text-anchor="middle">V8 (Chrome): C++ + Rust FFI</text>
+  <rect x="656" y="106" width="420" height="48" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="866" y="138" class="amb" text-anchor="middle">SpiderMonkey (Firefox): Pure C++</text>
+  <rect x="24" y="168" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="218" class="t" text-anchor="middle">Intl &amp; Entry</text>
+  <rect x="224" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="218" class="bad" text-anchor="middle">DurationFormat double-&gt;int64 UB</text>
+  <rect x="656" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="218" class="bad" text-anchor="middle">DurationFormat &gt;= 2^53 fast path</text>
+  <rect x="24" y="266" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="316" class="t" text-anchor="middle">Language / FFI</text>
+  <rect x="224" y="266" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="316" class="bad" text-anchor="middle">C++&lt;-&gt;Rust seam (Now sign, neg tdiv)</text>
+  <rect x="656" y="266" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="866" y="316" class="ok" text-anchor="middle">Single C++ stack (no FFI seam)</text>
+  <rect x="24" y="364" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="414" class="t" text-anchor="middle">Non-ISO Cal</text>
+  <rect x="224" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="414" class="bad" text-anchor="middle">Islamic week rounding (+ISO year)</text>
+  <rect x="656" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="414" class="bad" text-anchor="middle">PlainMonthDay x2 (leap, year max)</text>
+  <rect x="24" y="462" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="512" class="t" text-anchor="middle">Numeric Core</text>
+  <rect x="224" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="434" y="512" class="ok" text-anchor="middle">temporal_rs calendar &amp; 9 modes (OK)</text>
+  <rect x="656" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="866" y="512" class="ok" text-anchor="middle">Custom Int96 &amp; pre-1970 floor (OK)</text>
 </svg>

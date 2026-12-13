@@ -1,85 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="638" viewBox="0 0 1100 638" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="608" viewBox="0 0 1100 608" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
       .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
-      .panel-title { font-size: 22px; font-weight: 700; }
-      .body { font-size: 20px; fill: #334155; }
-      .body-bold { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .kpi { font-size: 34px; font-weight: 700; }
-      .badge { font-size: 20px; font-weight: 700; }
-      .val-green { font-size: 20px; font-weight: 700; fill: #166534; }
-      .val-amber { font-size: 20px; font-weight: 700; fill: #92400e; }
-      .val-red { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amb { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1d4ed8; }
     </style>
   </defs>
+  <rect x="0" y="0" width="1100" height="608" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">Romacs vs GNU Emacs Speed Spectrum and 2 Upstream Patches</text>
+  <text x="28" y="84" class="sub">Median gap is 1.6x on 22 everyday ops; outliers cluster in 4 ops, 2 patched upstream</text>
 
-  <rect x="0" y="0" width="1100" height="638" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- Top panel: Ratio spectrum around 1.0x -->
+  <rect x="24" y="106" width="1052" height="224" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="142" class="h">1. Speed Ratio Spectrum Across 40 Ops (log-spaced around 1.0x)</text>
 
-  <text x="28" y="46" class="title">Romacs vs GNU Emacs 31.1 Benchmarks and Upstream Patches</text>
+  <!-- Zones -->
+  <rect x="44" y="210" width="336" height="26" rx="6" fill="#dcfce7"/>
+  <rect x="380" y="210" width="340" height="26" rx="6" fill="#dbeafe"/>
+  <rect x="720" y="210" width="336" height="26" rx="6" fill="#fee2e2"/>
 
-  <!-- Left Panel -->
-  <rect x="24" y="68" width="516" height="546" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="68" width="516" height="50" rx="14" fill="#eff6ff"/>
-  <rect x="24" y="104" width="516" height="14" fill="#eff6ff"/>
-  <line x1="24" y1="118" x2="540" y2="118" stroke="#bfdbfe" stroke-width="1.5"/>
-  <text x="42" y="101" class="panel-title" fill="#1e3a8a">1. Romacs vs GNU Emacs Results</text>
+  <!-- 1.0x center reference line -->
+  <line x1="380" y1="168" x2="380" y2="278" stroke="#334155" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="380" y="306" class="mono" text-anchor="middle">1.0x</text>
 
-  <!-- KPI Row -->
-  <rect x="40" y="134" width="234" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="56" y="178" class="kpi" fill="#1e40af">1.6x</text>
-  <text x="56" y="212" class="body-bold">22 everyday ops</text>
-  <text x="56" y="244" class="body">3.2x across all 40</text>
+  <!-- Zone labels -->
+  <text x="212" y="188" class="ok" text-anchor="middle">&lt;- GNU Emacs (.eln) faster</text>
+  <text x="550" y="188" class="blue" text-anchor="middle">Everyday ops: 1-3x -&gt;</text>
+  <text x="888" y="188" class="bad" text-anchor="middle">4 bottlenecks -&gt;</text>
 
-  <rect x="290" y="134" width="234" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="306" y="178" class="kpi" fill="#0f766e">7.5x</text>
-  <text x="306" y="212" class="body-bold">GNU .eln faster</text>
-  <text x="306" y="244" class="body">dolist + funcall</text>
+  <!-- Dots on axis -->
+  <!-- 7.5x GNU faster -->
+  <circle cx="130" cy="223" r="11" fill="#166534"/>
+  <text x="130" y="268" class="ok" text-anchor="middle">7.5x</text>
+  <text x="130" y="298" class="d" text-anchor="middle">dolist+funcall</text>
 
-  <!-- Left Breakdown Cards -->
-  <rect x="40" y="278" width="484" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="56" y="312" class="body-bold">Large gaps come from 4 bottlenecks</text>
-  <text x="56" y="344" class="body">keep-lines, 2nd C parser, syntax, markers</text>
+  <!-- 1.6x everyday median -->
+  <circle cx="480" cy="223" r="11" fill="#1d4ed8"/>
+  <text x="480" y="268" class="blue" text-anchor="middle">1.6x</text>
+  <text x="480" y="298" class="d" text-anchor="middle">22 everyday</text>
 
-  <rect x="40" y="390" width="484" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="56" y="424" class="body-bold">GNU Emacs wins on 7 ops + startup</text>
-  <text x="56" y="456" class="body">dired, ORG-NEWS, c-mode keys, startup</text>
+  <!-- 3.2x all 40 median -->
+  <circle cx="628" cy="223" r="11" fill="#1d4ed8"/>
+  <text x="628" y="268" class="blue" text-anchor="middle">3.2x</text>
+  <text x="628" y="298" class="d" text-anchor="middle">All 40 median</text>
 
-  <rect x="40" y="502" width="484" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="56" y="536" class="body-bold">15 MB header halves without 2nd parser</text>
-  <text x="56" y="568" class="body">GNU 4.67 s → 2.51 s (Romacs 1.92 s)</text>
+  <!-- 181x max outlier -->
+  <circle cx="960" cy="223" r="11" fill="#dc2626"/>
+  <text x="960" y="268" class="bad" text-anchor="middle">Up to 181x</text>
+  <text x="960" y="298" class="d" text-anchor="middle">keep-lines etc.</text>
 
-  <!-- Right Panel -->
-  <rect x="560" y="68" width="516" height="546" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <rect x="560" y="68" width="516" height="50" rx="14" fill="#dcfce7"/>
-  <rect x="560" y="104" width="516" height="14" fill="#dcfce7"/>
-  <line x1="560" y1="118" x2="1076" y2="118" stroke="#86efac" stroke-width="1.5"/>
-  <text x="578" y="101" class="panel-title" fill="#166534">2. 4 Bottlenecks and Fixes</text>
+  <!-- Bottom panel: Patch Before/After Bars -->
+  <rect x="24" y="348" width="1052" height="236" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="384" class="h">2. Impact of 2 Upstream GNU Emacs Patches (lower is faster)</text>
 
-  <!-- Bottleneck 1 -->
-  <rect x="576" y="134" width="484" height="98" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
-  <rect x="590" y="148" width="128" height="32" rx="6" fill="#dcfce7"/>
-  <text x="654" y="171" text-anchor="middle" class="badge" fill="#166534">bug#82440</text>
-  <text x="730" y="171" class="body-bold">keep-lines line skip</text>
-  <text x="592" y="212" class="val-green">11.97 s → 0.72 s (16.6x faster)</text>
+  <!-- Left chart: bug#82440 keep-lines (11.97s -> 0.72s, scale max 12s = 320px) -->
+  <text x="44" y="424" class="t">bug#82440: keep-lines (16.6x faster)</text>
+  <text x="44" y="468" class="d">Before</text>
+  <rect x="130" y="446" width="319" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="458" y="469" class="bad">11.97 s</text>
+  <text x="44" y="514" class="d">After</text>
+  <rect x="130" y="492" width="19" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
+  <text x="160" y="515" class="ok">0.72 s</text>
+  <text x="44" y="558" class="d">Other 2: syntax-ppss Elisp proto / marker delete in C</text>
 
-  <!-- Bottleneck 2 -->
-  <rect x="576" y="248" width="484" height="98" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
-  <rect x="590" y="262" width="128" height="32" rx="6" fill="#dcfce7"/>
-  <text x="654" y="285" text-anchor="middle" class="badge" fill="#166534">bug#82441</text>
-  <text x="730" y="285" class="body-bold">c-ts-mode 2nd parser auto</text>
-  <text x="592" y="326" class="val-green">4.51 s → 2.53 s (20-key edit halved)</text>
+  <!-- Divider -->
+  <line x1="560" y1="402" x2="560" y2="562" stroke="#cbd5e1" stroke-width="1.5"/>
 
-  <!-- Bottleneck 3 -->
-  <rect x="576" y="362" width="484" height="98" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
-  <rect x="590" y="376" width="128" height="32" rx="6" fill="#fef3c7"/>
-  <text x="654" y="399" text-anchor="middle" class="badge" fill="#92400e">Prototype</text>
-  <text x="730" y="399" class="body-bold">syntax-ppss cache resync</text>
-  <text x="592" y="440" class="val-amber">xdisp.c ~60x, fileio.c ~8x faster</text>
-
-  <!-- Bottleneck 4 -->
-  <rect x="576" y="476" width="484" height="122" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
-  <rect x="590" y="490" width="128" height="32" rx="6" fill="#fee2e2"/>
-  <text x="654" y="513" text-anchor="middle" class="badge" fill="#991b1b">C core</text>
-  <text x="730" y="513" class="body-bold">20K marker delete scans</text>
-  <text x="592" y="556" class="val-red">50K deletes: 32 ms → 1.86 s (~58x)</text>
+  <!-- Right chart: bug#82441 c-ts-mode (4.51s -> 2.53s, Romacs 1.92s; scale max 5s = 300px) -->
+  <text x="584" y="424" class="t">bug#82441: c-ts-mode 15MB (~2x faster)</text>
+  <text x="584" y="468" class="d">Before</text>
+  <rect x="670" y="446" width="271" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="950" y="469" class="bad">4.51 s</text>
+  <text x="584" y="514" class="d">After</text>
+  <rect x="670" y="492" width="152" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
+  <text x="832" y="515" class="ok">2.53 s</text>
+  <!-- Romacs reference line at 1.92s -> 670 + 115 = 785 -->
+  <line x1="785" y1="440" x2="785" y2="534" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <text x="785" y="558" class="blue" text-anchor="middle">Romacs: 1.92 s</text>
 </svg>
