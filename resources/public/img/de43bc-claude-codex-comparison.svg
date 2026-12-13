@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" viewBox="0 0 1100 860" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; }
+      .badge { font-size: 20px; font-weight: 700; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .txt { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="860" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="50" class="title">Claude CodeとCodex CLIの実運用設定と使い分け</text>
+  <text x="28" y="86" class="sub">共通の規約とフックを土台にし、権限モデルと得意な作業で2つのCLIを切り替える</text>
+
+  <!-- Left column: Claude Code -->
+  <rect x="24" y="112" width="516" height="516" rx="10" fill="#f8fafc" stroke="#c7d2fe" stroke-width="1.5"/>
+  <rect x="24" y="112" width="516" height="60" rx="10" fill="#e0e7ff"/>
+  <line x1="24" y1="172" x2="540" y2="172" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="44" y="150" class="h" fill="#1e3a8a">Claude Code</text>
+  <rect x="304" y="124" width="220" height="36" rx="7" fill="#ffffff"/>
+  <text x="414" y="149" class="badge" fill="#1e3a8a" text-anchor="middle">対話実装と編集制御</text>
+
+  <rect x="40" y="190" width="484" height="132" rx="8" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="58" y="226" class="row">権限モデル</text>
+  <text x="58" y="264" class="txt">ツールと引数パターンで許可表を記述</text>
+  <text x="58" y="298" class="txt">allow、ask、denyと実行モードで制御</text>
+
+  <rect x="40" y="336" width="484" height="132" rx="8" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="58" y="372" class="row">設定とフック</text>
+  <text x="58" y="410" class="txt">settings.jsonに環境変数とフックを集約</text>
+  <text x="58" y="444" class="txt">編集前検査や起動時注入を細かく配置</text>
+
+  <rect x="40" y="482" width="484" height="130" rx="8" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="58" y="518" class="row">向いている作業</text>
+  <text x="58" y="556" class="txt">複数ファイルにまたがる設計と実装</text>
+  <text x="58" y="590" class="txt">worktree並行作業や対話的な反復開発</text>
+
+  <!-- Right column: Codex CLI -->
+  <rect x="560" y="112" width="516" height="516" rx="10" fill="#f8fafc" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="560" y="112" width="516" height="60" rx="10" fill="#d1fae5"/>
+  <line x1="560" y1="172" x2="1076" y2="172" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="580" y="150" class="h" fill="#065f46">Codex CLI</text>
+  <rect x="820" y="124" width="240" height="36" rx="7" fill="#ffffff"/>
+  <text x="940" y="149" class="badge" fill="#065f46" text-anchor="middle">レビューと非対話実行</text>
+
+  <rect x="576" y="190" width="484" height="132" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="594" y="226" class="row">権限モデル</text>
+  <text x="594" y="264" class="txt">OSサンドボックスと承認方針の2軸で分離</text>
+  <text x="594" y="298" class="txt">読取専用から完全権限まで段階的に指定</text>
+
+  <rect x="576" y="336" width="484" height="132" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="594" y="372" class="row">設定とフック</text>
+  <text x="594" y="410" class="txt">config.tomlと.rulesファイルを併用</text>
+  <text x="594" y="444" class="txt">静的禁止ルールとハッシュ審査付きフック</text>
+
+  <rect x="576" y="482" width="484" height="130" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="594" y="518" class="row">向いている作業</text>
+  <text x="594" y="556" class="txt">独立した差分レビューと非対話バッチ</text>
+  <text x="594" y="590" class="txt">プロファイル切替や制約付きの検証実行</text>
+
+  <!-- Bottom shared panel -->
+  <rect x="24" y="648" width="1052" height="188" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="648" width="1052" height="54" rx="10" fill="#f1f5f9"/>
+  <line x1="24" y1="702" x2="1076" y2="702" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="44" y="683" class="h" fill="#1e293b">両CLIで共通化する土台</text>
+
+  <rect x="40" y="716" width="328" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="58" y="748" class="row">ルール文書</text>
+  <text x="58" y="778" class="txt">AGENTS.mdへ1本化し</text>
+  <text x="58" y="806" class="txt">CLAUDE.mdから参照</text>
+
+  <rect x="386" y="716" width="328" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="404" y="748" class="row">禁止コマンドとフック</text>
+  <text x="404" y="778" class="txt">PreToolUseの判定処理</text>
+  <text x="404" y="806" class="txt">終了コード2で共有</text>
+
+  <rect x="732" y="716" width="328" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="750" y="748" class="row">MCPとステータス表示</text>
+  <text x="750" y="778" class="txt">接続先と認証方式を揃え</text>
+  <text x="750" y="806" class="txt">モデルと残量を常時表示</text>
+</svg>
