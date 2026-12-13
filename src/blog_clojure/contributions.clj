@@ -147,9 +147,14 @@
   [:span {:class (str "contribution-badge " tone)} text])
 
 
+(defn- short-sha
+  [commit-url]
+  (subs (last (str/split commit-url #"/")) 0 10))
+
+
 (defn- item-row
   [year state-labels label {:keys [source host repo_host repo ref title url kind state date avatar resolution
-                                  commit_url evidence_url evidence_label comment_url consulted unavailable]}]
+                                  commit_url commit_urls evidence_url evidence_label comment_url consulted unavailable]}]
   (let [separator (str/last-index-of repo "/")
         owner (subs repo 0 separator)
         project (subs repo (inc separator))
@@ -160,19 +165,22 @@
         icon-key (if (and (= kind "issue") (= state "closed") (= resolution "not_planned"))
                    ["issue" "not_planned"]
                    [kind state])
+        commits (or (seq commit_urls) (when commit_url [commit_url]))
         resolution-label (when-let [[ja en] (resolution-labels resolution)] (label ja en))
         search-terms (remove str/blank?
-                             [repo title ref
-                              (when (= source "gitlab") host)
-                              (when (= source "emacs") "Emacs ML")
-                              (when (= source "clojure")
-                                (if (= host "clojure.atlassian.net")
-                                  "Clojure JIRA clojure.atlassian.net"
-                                  "Ask Clojure ask.clojure.org"))
-                              (when unavailable (label "アーカイブ" "Archived"))
-                              resolution-label
-                              (when (and evidence_url (not unavailable)) evidence_label)
-                              (when (and consulted (not unavailable)) (label "コメント" "Comment"))])]
+                             (concat
+                               [repo title ref
+                                (when (= source "gitlab") host)
+                                (when (= source "emacs") "Emacs ML")
+                                (when (= source "clojure")
+                                  (if (= host "clojure.atlassian.net")
+                                    "Clojure JIRA clojure.atlassian.net"
+                                    "Ask Clojure ask.clojure.org"))
+                                (when unavailable (label "アーカイブ" "Archived"))
+                                resolution-label
+                                (when (and evidence_url (not unavailable)) evidence_label)
+                                (when (and consulted (not unavailable)) (label "コメント" "Comment"))]
+                               (when-not unavailable (map short-sha commits))))]
     [:li {:class "contribution-item" :data-kind kind :data-state state :data-year year
           :data-resolution resolution :data-search (str/join " " search-terms)}
      [:span {:class "contribution-avatar" :aria-hidden "true"}
@@ -209,9 +217,11 @@
            (badge "blue" (label "コメント" "Commented"))))]]
      [:div {:class "contribution-meta"}
       (if unavailable [:span ref] [:a {:href url :aria-label (str repo " " ref)} ref])
-      (when (and commit_url (not unavailable))
-        [:a {:class "contribution-proof" :href commit_url :aria-label (label "コミット" "Commit")}
-         (subs (last (str/split commit_url #"/")) 0 10)])
+      (when-not unavailable
+        (for [commit-url commits
+              :let [sha (short-sha commit-url)]]
+          [:a {:class "contribution-proof" :href commit-url :aria-label (str (label "コミット " "Commit ") sha)}
+           sha]))
       [:time {:datetime date} date]]]))
 
 

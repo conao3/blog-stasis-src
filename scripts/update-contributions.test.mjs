@@ -114,7 +114,7 @@ test("direct commits are ordered with other patches and resolve as featured cont
     repo_host: "github.com", repo: commit.repo, number: null, ref: commit.ref,
     title: commit.title, url: commit.url, state: "merged", date: today,
     created_at: null, merged_at: null, closed_at: null, avatar: "https://github.com/Example.png?size=80",
-    resolution: null, confirmed: true, commit_url: null, evidence_url: commit.evidence_url,
+    resolution: null, confirmed: true, commit_urls: [], evidence_url: commit.evidence_url,
     evidence_label: "README", comment_url: null, consulted: false, unavailable: false,
   });
   assert.equal(olderItem.evidence_url, null);
@@ -164,6 +164,50 @@ test("rejects invalid direct commit records and duplicate commit keys", () => {
   assert.throws(() => build([missingUrl]), /commit evidence/);
   assert.throws(() => build([commit, { ...commit, url: commit.url.toLowerCase() }]), /duplicate key/);
   assert.equal(build([{ ...commit, ref: commit.ref.slice(0, 7) }]).snapshot.items.length, 1);
+});
+
+test("supports multiple commit URLs on Emacs patches and direct commit records", () => {
+  const emacsOne = "https://github.com/emacs-mirror/emacs/commit/1111111111111111111111111111111111111111";
+  const emacsTwo = "https://github.com/emacs-mirror/emacs/commit/2222222222222222222222222222222222222222";
+  const single = { ...emacs(56342), state: "merged", confirmed: true, commit_url: emacsOne };
+  const multi = { ...emacs(82330), state: "merged", confirmed: true, commit_urls: [emacsOne, emacsTwo] };
+  const extraCommitUrl = commit.url.replace(/1$/, "2");
+  const multiDirect = { ...commit, commit_urls: [extraCommitUrl] };
+
+  const result = buildSnapshot(config, { ...records, emacs: [single, multi], commits: [multiDirect] },
+    local, [], [], today);
+  const byId = new Map(result.snapshot.items.map((row) => [row.id, row]));
+  assert.deepEqual(byId.get(itemKey(single.url)).commit_urls, [emacsOne]);
+  assert.deepEqual(byId.get(itemKey(multi.url)).commit_urls, [emacsOne, emacsTwo]);
+  assert.deepEqual(byId.get(itemKey(multiDirect.url)).commit_urls, [extraCommitUrl]);
+
+  assert.throws(() => buildSnapshot(config, {
+    ...records, emacs: [{ ...single, commit_urls: [emacsTwo] }],
+  }, local, [], [], today), /Emacs record/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, emacs: [{ ...multi, commit_urls: [] }],
+  }, local, [], [], today), /merged Emacs patch/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, emacs: [{ ...multi, commit_urls: [emacsOne, emacsOne] }],
+  }, local, [], [], today), /duplicate commit/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, emacs: [{ ...multi, commit_urls: [extraCommitUrl] }],
+  }, local, [], [], today), /merged Emacs patch/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, emacs: [{ ...emacs(1), commit_urls: [emacsOne] }],
+  }, local, [], [], today), /open Emacs record/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, commits: [{ ...commit, commit_urls: [] }],
+  }, local, [], [], today), /commit record/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, commits: [{ ...commit, commit_urls: [commit.url] }],
+  }, local, [], [], today), /duplicate key/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, commits: [{ ...commit, commit_urls: [emacsOne] }],
+  }, local, [], [], today), /commit record/);
+  assert.throws(() => buildSnapshot(config, {
+    ...records, commits: [multiDirect, { ...commit, url: extraCommitUrl }],
+  }, local, [], [], today), /duplicate key/);
 });
 
 test("closure judgments match the latest UTC close date while keeping first activity date for ordering", () => {

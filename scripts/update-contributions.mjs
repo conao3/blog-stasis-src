@@ -276,6 +276,12 @@ function validateEvidence(row, label) {
     (!hasUrl || (validEvidenceUrl(row.evidence_url) && nonempty(row.evidence_label))), label);
 }
 
+function validateCommitUrls(urls, testUrl, label) {
+  requireValid(Array.isArray(urls) && urls.length > 0 &&
+    urls.every((url) => typeof url === "string" && testUrl(url)), label);
+  requireValid(new Set(urls.map(itemKey)).size === urls.length, `${label} (duplicate commit)`);
+}
+
 export function validDate(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -355,7 +361,7 @@ function validateRecords(records) {
 
   for (const row of records.emacs) {
     schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
-      ["commit_url", "resolution"], "Emacs record");
+      ["commit_url", "commit_urls", "resolution"], "Emacs record");
     const bug = debbugsItem.exec(row.url);
     requireValid((row.host === "debbugs.gnu.org" && bug && row.ref === `bug#${bug[1]}` ||
       row.host === "lists.gnu.org" && listsItem.test(row.url) && row.ref === "emacs-devel") &&
@@ -363,13 +369,20 @@ function validateRecords(records) {
       validDate(row.date) && Boolean(matrix[`${row.kind}:${row.state}`]?.includes(row.resolution ?? null)),
     "Emacs record");
     const hasCommit = Object.hasOwn(row, "commit_url");
+    const hasCommits = Object.hasOwn(row, "commit_urls");
     const hasResolution = Object.hasOwn(row, "resolution");
+    requireValid(!(hasCommit && hasCommits), "Emacs record");
     if (row.state === "merged") {
-      requireValid(hasCommit && emacsCommit.test(row.commit_url) && !hasResolution && row.confirmed === true, "merged Emacs patch");
+      requireValid((hasCommit || hasCommits) && !hasResolution && row.confirmed === true, "merged Emacs patch");
+      if (hasCommit) {
+        requireValid(typeof row.commit_url === "string" && emacsCommit.test(row.commit_url), "merged Emacs patch");
+      } else {
+        validateCommitUrls(row.commit_urls, (url) => emacsCommit.test(url), "merged Emacs patch");
+      }
     } else if (row.state === "open") {
-      requireValid(!hasCommit && !hasResolution && row.confirmed === false, "open Emacs record");
+      requireValid(!hasCommit && !hasCommits && !hasResolution && row.confirmed === false, "open Emacs record");
     } else {
-      requireValid(!hasCommit && row.confirmed === true &&
+      requireValid(!hasCommit && !hasCommits && row.confirmed === true &&
         row.resolution === (row.kind === "patch" ? "not_adopted" : "closed"), "closed Emacs record");
     }
     unique(itemKey(row.url));
@@ -397,7 +410,7 @@ function validateRecords(records) {
   }
   for (const row of records.commits) {
     schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
-      ["evidence_url", "evidence_label"], "commit record");
+      ["commit_urls", "evidence_url", "evidence_label"], "commit record");
     const commit = typeof row.url === "string" && githubCommit.exec(row.url);
     requireValid(commit && typeof row.repo === "string" && repoName.test(row.repo) &&
       commit[1].toLowerCase() === row.repo.toLowerCase() &&
@@ -406,6 +419,13 @@ function validateRecords(records) {
       nonempty(row.title) && validDate(row.date), "commit record");
     validateEvidence(row, "commit evidence");
     unique(itemKey(row.url));
+    if (Object.hasOwn(row, "commit_urls")) {
+      validateCommitUrls(row.commit_urls, (url) => {
+        const extra = githubCommit.exec(url);
+        return Boolean(extra && extra[1].toLowerCase() === row.repo.toLowerCase());
+      }, "commit record");
+      for (const url of row.commit_urls) unique(itemKey(url));
+    }
   }
   for (const row of records.consulted) {
     schema(row, ["url", "date"], ["comment_url"], "consulted record");
@@ -479,6 +499,8 @@ export function validateItem(item) {
   requireValid(Boolean(matrix[`${item.kind}:${item.state}`]?.includes(item.resolution)) &&
     validDate(item.date) && nonempty(item.id) && nonempty(item.repo) && nonempty(item.ref) &&
     nonempty(item.title) && typeof item.confirmed === "boolean" &&
+    Array.isArray(item.commit_urls) && item.commit_urls.every((url) => typeof url === "string" && githubCommit.test(url)) &&
+    new Set(item.commit_urls.map(itemKey)).size === item.commit_urls.length &&
     (item.number === null || Number.isSafeInteger(item.number) && item.number > 0), "snapshot item");
   const { source, host, repo_host: repoHost, url, unavailable, avatar } = item;
   requireValid(unavailable ? source === "github" && host === "github.com" && repoHost === host &&
@@ -552,8 +574,9 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
   for (const item of records.emacs) {
     if (excludes(exclusions, item.url, item.repo)) continue;
     const number = debbugsItem.exec(item.url)?.[1];
+    const commit_urls = item.commit_urls ?? (item.commit_url ? [item.commit_url] : []);
     items.push({ ...item, id: itemKey(item.url), source: "emacs", repo_host: "github.com",
-      number: number ? Number(number) : null });
+      number: number ? Number(number) : null, commit_urls });
   }
   for (const item of records.clojure) {
     if (excludes(exclusions, item.url, item.repo)) continue;
@@ -577,11 +600,11 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
   const ordered = items.map(({
     id, kind, source, host, repo_host, repo, number, ref, title, url = null, state, date,
     created_at = null, merged_at = null, closed_at = null, avatar = null, resolution = null,
-    confirmed = state !== "open", commit_url = null, evidence_url = null, evidence_label = null,
+    confirmed = state !== "open", commit_urls = [], evidence_url = null, evidence_label = null,
     comment_url = null, consulted = false, unavailable = false,
   }) => ({
     id, kind, source, host, repo_host, repo, number, ref, title, url, state, date,
-    created_at, merged_at, closed_at, avatar, resolution, confirmed, commit_url, evidence_url,
+    created_at, merged_at, closed_at, avatar, resolution, confirmed, commit_urls, evidence_url,
     evidence_label, comment_url, consulted, unavailable,
   })).sort((a, b) => compare(b.date, a.date) || compare(b.created_at ?? "", a.created_at ?? "") ||
     compare(b.state, a.state) || compare(a.repo, b.repo) || (b.number ?? -1) - (a.number ?? -1) ||
