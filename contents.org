@@ -45330,24 +45330,24 @@ Bugs instead gathered in C++ boundary conversions like ~exponent >= 128~ and =cl
 Across all 3 engines, pre-1970 sub-millisecond truncation appeared in both V8 and JSC, and rounding sub-second =Intl.DurationFormat= values above =2^53= through =double= showed up as a shared blind spot across all 3.
 Each engine had solid core arithmetic, yet checking the spec's mathematical formulas against fixed-width code in Lean 4 surfaced concrete boundary counterexamples in all 3 engines that existing tests had missed.
 
-* JPRSとセコム証明書の強制失効をまとめて確認できるcertcheckをTypeScriptで作った
+* JPRSとセコム証明書の強制失効をまとめて確認できるjprs-secom-revokeをTypeScriptで作った
 :properties:
 :export_file_name: generated/contents/blog/2026/a4d49c
 :export_date: 2026-12-13 09:30
 :export_updated: 2026-12-13 09:30
 :export_draft: t
-:export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-certcheck
+:export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
 :end:
 
 セコムトラストシステムズさんの発行基盤を使うJPRSとセコムとNII UPKIのサーバー証明書が2026-12-19から順次強制失効されます。
 対象の13中間CAと修正完了時刻、さらに152,917件の公式リストを =openssl= で1ホストずつ照合するのは手間がかかります。
 
-そこで [[https://certcheck.conao3.com][certcheck]] をTypeScriptで作りました。
+そこで [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke]] をTypeScriptで作りました。
 複数ホストとPEM証明書とSHA-256フィンガープリントを一括判定でき、原因となったJavaの =SHA1PRNG= もブラウザ上で再現できます。
 
 Apache-2.0ライセンスで公開しており、Cloudflare Workers上で動くWeb版とNode 22以降で動くローカルCLIが同じコア実装を共有しています。
 
-[[github:conao3/ts-certcheck::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
+[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
 
 ** 何が起きているのか
 
@@ -45355,7 +45355,7 @@ Mozillaの [[https://bugzilla.mozilla.org/show_bug.cgi?id=2096366][Bug 2096366]]
 シリアル番号列が外部から再現できたため、Mozilla Root ProgramはCA/Browser ForumのTLS Baseline Requirements違反と判断し、 [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104473][Bug 2104473]] で全対象証明書の強制失効が決まりました。
 
 修正が完了した =2026-11-05T10:57:00Z= より前に13のTLS中間CAから発行された有効証明書141,218件と、 =2026-11-05T13:00:00Z= より前に2のS/MIME中間CAから発行された1,961件が対象です。
-JPRSさんの [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][お知らせ]] では余裕を見て2026-11-05の23時より前という基準を案内しているため、certcheckでは =2026-11-05T10:57:00Z= から =2026-11-05T14:00:00Z= の間に入ったJPRS証明書を要確認として分けて表示します。
+JPRSさんの [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][お知らせ]] では余裕を見て2026-11-05の23時より前という基準を案内しているため、jprs-secom-revokeでは =2026-11-05T10:57:00Z= から =2026-11-05T14:00:00Z= の間に入ったJPRS証明書を要確認として分けて表示します。
 
 | ブランド | 対象の中間CA数 | 修正完了時刻 |
 |---|---|---|
@@ -45433,7 +45433,7 @@ public class Sha1PrngRepro {
 }
 #+end_src
 
-手元のOpenJDKで実行した出力は次の5件で、certcheckのSHA1PRNGラボのTypeScript実装でも1ビットの差もなく一致します。
+手元のOpenJDKで実行した出力は次の5件で、jprs-secom-revokeのSHA1PRNGラボのTypeScript実装でも1ビットの差もなく一致します。
 
 #+begin_src text
 0D905E4CBA604FB44AB09C5116C70063
@@ -45449,7 +45449,7 @@ public class Sha1PrngRepro {
 ** 限界とまとめ
 
 CDNやリバースプロキシを挟む構成では外から見えるエッジ証明書しか取得できないため、オリジン側の証明書が残っていないかはCTログ検索かローカルCLIで合わせて確認する必要があります。
-2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://certcheck.conao3.com][certcheck.conao3.com]] からそのまま試せます。
+2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
 
 * COMMENT Local variables
 # Local Variables:
