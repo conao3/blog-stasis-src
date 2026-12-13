@@ -45335,7 +45335,6 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 :export_file_name: generated/contents/blog/2026/a4d49c
 :export_date: 2026-12-13 09:30
 :export_updated: 2026-12-13 09:30
-:export_draft: t
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
 :end:
 
@@ -45450,6 +45449,128 @@ public class Sha1PrngRepro {
 
 CDNやリバースプロキシを挟む構成では外から見えるエッジ証明書しか取得できないため、オリジン側の証明書が残っていないかはCTログ検索かローカルCLIで合わせて確認する必要があります。
 2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
+
+* Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the Dec 19 forced revocation
+:properties:
+:export_file_name: generated/contents/blog/2026/97c448
+:export_date: 2026-12-13 09:30
+:export_updated: 2026-12-13 09:30
+:export_lang: en
+:export_original: /blog/2026/a4d49c
+:export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
+:end:
+
+Starting 2026-12-19, SECOM Trust Systems will revoke TLS server certificates issued across JPRS, SECOM, and NII UPKI infrastructure.
+Checking each host by hand with =openssl= against 13 intermediate CAs, the remediation cutoff timestamp, and the 152,917-line official fingerprint list takes too much time.
+
+I built [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke]] in TypeScript to check hosts, PEM certificates, and SHA-256 fingerprints in one batch.
+It also includes a browser lab that reproduces the predictable Java =SHA1PRNG= serial numbers behind the incident.
+
+The repository uses the Apache-2.0 license.
+Both the Cloudflare Workers web app and the local Node 22+ CLI run the same core TypeScript modules.
+
+[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
+
+** What happened
+
+According to Mozilla [[https://bugzilla.mozilla.org/show_bug.cgi?id=2096366][Bug 2096366]], SECOM Trust Systems generated certificate serial numbers with Java =SHA1PRNG= and seeded it with a time-dependent value tied to CA startup time.
+Because an observer who estimates that startup time can reproduce the serial-number stream, the Mozilla Root Program determined that the certificates violate the CA/Browser Forum TLS Baseline Requirements, and SECOM filed [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104473][Bug 2104473]] to revoke them.
+
+The revocation covers 141,218 valid TLS certificates issued before =2026-11-05T10:57:00Z= by 13 issuing CAs, plus 1,961 valid S/MIME certificates issued before =2026-11-05T13:00:00Z= by 2 S/MIME CAs.
+The [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][JPRS notice]] gives a conservative cutoff of 23:00 JST on 2026-11-05, so =jprs-secom-revoke= flags JPRS certificates issued between =2026-11-05T10:57:00Z= and =2026-11-05T14:00:00Z= as a separate warning for manual double-checking.
+
+| Brand | Affected issuing CAs | Remediation time |
+|---|---|---|
+| JPRS | 6 TLS CAs | 2026-11-05T10:57:00Z |
+| SECOM | 3 TLS CAs, 2 S/MIME CAs | TLS 10:57:00Z, S/MIME 13:00:00Z |
+| NII UPKI | 4 TLS CAs | 2026-11-05T10:57:00Z |
+
+EV certificates are unaffected because they use a separate issuance environment.
+Bug 2096366 attaches [[https://bugzilla.mozilla.org/attachment.cgi?id=9697840][TLS.zip]], listing all 152,917 SHA-256 fingerprints so you can verify exact matches directly.
+
+** Using the web app and CLI
+
+In the web app, paste up to 30 hostnames or URLs (one per line) to check them in parallel, export results as CSV, and copy ready-to-run =openssl= verification commands.
+The quick-test button checks 4 live hosts at once: =jprs.jp= (affected), =certs.nii.ac.jp= (reissued after remediation), =www.secomtrust.net= (EV, unaffected), and =github.com= (other CA).
+
+[[./resources/public/img/97c448-checker.png]]
+
+When you paste PEM certificates or 64-character SHA-256 hashes, the browser fetches the matching binary shard and verifies them locally.
+Your PEM data never leaves the browser.
+
+For internal hosts that public endpoints cannot reach, run the local CLI instead.
+
+#+begin_src bash
+pnpm install && pnpm run build:index
+node src/cli.ts check \
+  --targets jprs.jp certs.nii.ac.jp www.secomtrust.net github.com \
+  --output text
+#+end_src
+
+Running that command when I wrote this post produced the following output.
+
+#+begin_src text
+AFFECTED jprs.jp                          JPRS OV RSA CA 2024 G1                       2026-09-07T06:43:35Z (official_list_match)
+SAFE     certs.nii.ac.jp                  NII Open Domain CA - G8 RSA                  2026-11-11T15:04:48Z (reissued_after_remediation)
+SAFE     www.secomtrust.net               SECOM Passport for Web EV RSA CA 2024        2026-09-04T03:16:11Z (unaffected_ca)
+SAFE     github.com                       Sectigo Public Server Authentication CA DV E36 2026-10-30T00:00:00Z (unaffected_ca)
+#+end_src
+
+** Checking TLS on Cloudflare Workers without openssl
+
+Cloudflare Workers cannot spawn an =openssl= binary, so =jprs-secom-revoke= opens a raw TCP socket to port 443 with =cloudflare:sockets= and sends a pure-TypeScript TLS 1.2 =ClientHello= with SNI.
+Because TLS 1.2 servers send the =Certificate= handshake message in cleartext right after =ServerHello=, a pure-TypeScript ASN.1 DER parser extracts the leaf certificate fields and computes the SHA-256 fingerprint via Web Crypto.
+
+At build time, a script splits =TLS.zip= by its first hex character into 16 sorted 32-byte binary shards and serves them as static assets on the [[/blog/2026/bb15df][Cloudflare Workers Free Plan]].
+Each shard is about 300 KB.
+Both the Worker and the browser fetch a single shard and run binary search to confirm exact 256-bit matches across all 152,917 fingerprints without KV or a database.
+
+Cloudflare Workers raw TCP sockets block connections to Cloudflare-proxied hosts.
+When you check one of those hosts, the app points you to the local CLI and =openssl= command, and the optional CT log checkbox queries =crt.sh= to surface active affected certificates behind proxies.
+
+** Reproducing predictable serial numbers in Java SHA1PRNG
+
+Bug 2096366 reports that each serial number took 16 bytes from =SHA1PRNG= with the most significant bit masked to zero, yielding a 127-bit positive integer that anyone knowing the startup seed can reproduce.
+OpenJDK's =SecureRandom.getInstance("SHA1PRNG")= encodes the =long= passed to =setSeed(long)= as 8 little-endian bytes, folds them through SHA-1 into its internal state, and updates that state on every call.
+
+[[./resources/public/img/97c448-lab.png]]
+
+Seeding =SHA1PRNG= with epoch millisecond =1762339020000L= prints the exact same 5 serial numbers on every run.
+
+#+begin_src java
+import java.math.BigInteger;
+import java.security.SecureRandom;
+public class Sha1PrngRepro {
+  public static void main(String[] args) throws Exception {
+    SecureRandom random = SecureRandom.getInstance("SHA1PRNG");
+    random.setSeed(1762339020000L);
+    for (int i = 0; i < 5; i++) {
+      byte[] b = new byte[16];
+      random.nextBytes(b);
+      b[0] &= 0x7f;
+      System.out.printf("%032X%n", new BigInteger(1, b));
+    }
+  }
+}
+#+end_src
+
+Running that snippet on OpenJDK produces these 5 serial numbers, which match the TypeScript implementation in the =jprs-secom-revoke= lab bit for bit.
+
+#+begin_src text
+0D905E4CBA604FB44AB09C5116C70063
+25F4994D89A97C29DF7D0DD4F55A9A27
+7C8CBB05AA28943F1256254F98753408
+7A8D16291A06A3E9978C2ABBFCB6F0F1
+16C8F820FA02B373CA4D431CD7400EFB
+#+end_src
+
+Changing the seed by 1 millisecond produces an unrelated stream, yet a single day holds only 86.4 million milliseconds.
+Even 127 bits of output stop acting as a CSPRNG when the seed entropy collapses to a startup timestamp.
+
+** Limits and takeaway
+
+When a CDN or reverse proxy terminates TLS in front of your origin, a public probe sees only the edge certificate, so combine the web check with the CT log option or the local CLI against your origin hosts.
+If you need to audit domains before the 2026-12-19 revocation deadline, try [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]].
 
 * COMMENT Local variables
 # Local Variables:
