@@ -37848,7 +37848,7 @@ Dropping dual package and Home management and keeping the protected-unit guard f
 :export_tags: rust webassembly performance ai-agent t3-code zstd-rs oss-contribution gemini
 :end:
 
-時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
+時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、upstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
 私がやったのはローカルのGemini 4 NeonとWeb版のGemini 4 Neon 10体スウォームをつなぎ、検証を別系統のモデルへ任せるよう数回指示を出しただけで、Rustのコードは1行も書いていません。
 
 具体的にどのような技術要素で高速化したかは [[/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
@@ -37890,7 +37890,7 @@ Web版の10体スウォームから39 KBの統合設計書が返ってきた段�
 
 最終パッチの計測と検証が揃ったところで、私は「forkしてメンテナの人がマージできる状態にしてください。githubだよね？」と頼みました。
 
-エージェントがPR作成を試みて上流リポジトリのPR無効を確認したあと、私は「このPR本文をsecret gistに載せて。リンクのみ閲覧可」と指示し、作成してもらったforkブランチとSecret GistのURLを時雨堂コミュニティのDiscordへ共有しました。
+エージェントがPR作成を試みてupstreamリポジトリのPR無効を確認したあと、私は「このPR本文をsecret gistに載せて。リンクのみ閲覧可」と指示し、作成してもらったforkブランチとSecret GistのURLを時雨堂コミュニティのDiscordへ共有しました。
 
 ** Web版10体スウォームの案を別系統のモデルで反証する
 
@@ -37911,7 +37911,7 @@ Web版ではローカルのエージェントがブラウザ経由で現行の�
 
 同じモデルで最後まで回さずに異種モデルへ監査と実測アブレーションを渡したことで、速度低下とパニック不具合の両方を提案前に見つけられました。
 
-** 提案ブランチの実測結果と上流への反映
+** 提案ブランチの実測結果とupstreamへの反映
 
 提案用に用意した [[https://github.com/conao3/zstd-rs/tree/feature/optimize-wasm-perf][forkブランチのコミット92aa3fc]] をローカルのChromiumでベースラインのコミット =3894aa1= と交互計測した結果は次のとおりです。
 環境はNixOS上のIntel Core i5-8400、Chromium 158、Rust 1.100.1の =wasm32-unknown-unknown= で、Silesiaコーパス6ファイルの合計46,855,742バイトを対象にしました。
@@ -37927,7 +37927,7 @@ Web版ではローカルのエージェントがブラウザ経由で現行の�
 安全性の裏取りとして、GPT-6.2 Astraに変異フレーム87,228件の差分テストとエラー後のデコーダ再利用1,747件を実行してもらい、出力やエラー種別の不一致とパニックがいずれも0件であることを確認しています。
 また6ファイルすべてでnative実行とWebAssembly実行の圧縮出力がバイト単位で一致し、 =libzstd= との相互運用テストも含む全95テストを通過しました。
 
-上流の =shiguredo/zstd-rs= は外部からのIssueとPull Requestを無効にしており、Discordでの相談を前提にしています。
+upstreamの =shiguredo/zstd-rs= は外部からのIssueとPull Requestを無効にしており、Discordでの相談を前提にしています。
 そのため提案本文はSecret Gistへ載せ、forkブランチのURLと一緒に時雨堂コミュニティのDiscordへ共有しました。
 
 Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさんもそれぞれの改善提案を寄せており、voluntasさんがfuzzingで検証しながら3人の案を統合してくれました。
@@ -37935,9 +37935,9 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 この問題はcp-20さんが修正していた処理と合わせて解消されています。
 
 複数人がforkとGistで気軽に案を持ち寄り、メンテナ側が検証しながらよい部分を取り込む進め方でした。
-こうして統合された最適化は上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
+こうして統合された最適化はupstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
 
-上流GitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
+upstreamのGitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
 この改善は時雨堂さんのブラウザ向けストレージエンジン [[https://github.com/shiguredo/ake][shiguredo/ake]] にも反映されました。
 
 ** おわりに
@@ -38108,7 +38108,7 @@ safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ�
 | mozilla | 130.6 → 223.8 MiB/s | 342.6 → 536.9 MiB/s | -19,789 B |
 | samba | 162.2 → 240.2 MiB/s | 323.3 → 540.6 MiB/s | -383 B |
 
-なお上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にはcp-20さんやserinuntiusさんの改善提案とvoluntasさんの調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
+なおupstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にはcp-20さんやserinuntiusさんの改善提案とvoluntasさんの調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
 この記事の以下の数値はすべて、提案ブランチ =92aa3fc= のローカルChromium計測とアブレーション記録に基づくものです。
 
 ** 復号を70.7%伸ばした技術要素
@@ -38191,7 +38191,7 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 =Number_of_Sequences= の2バイト表現で先頭が =0x80= 、次バイトが =0x00= となる非正規入力を渡すと、 ~byte0 == 0~ の早期リターンをすり抜けて =nb_sequences= が0のまま =nb_sequences - 1= へ到達してしまいます。
 
 通常のエンコーダは0を1バイトの =0x00= でしか出力しないため、正常フレームを元にした変異テストでは踏みにくい境界でした。
-上流コミット =2b5fd0b35e= ではcp-20さんが修正していた処理を取り込み、先に =nb_sequences= を算出してから0を判定する形へ改めて解消しています。
+upstreamのコミット =2b5fd0b35e= ではcp-20さんが修正していた処理を取り込み、先に =nb_sequences= を算出してから0を判定する形へ改めて解消しています。
 
 最後に最終版のV8 CPUプロファイルを確認すると、復号ではシーケンス高速経路が43.6%を占める一方で、JavaScript側の =decompress= ラッパーと =wasm-bindgen= の入出力コピーが23.8%を占めていました。
 圧縮側でも自己サンプルの71.2%が履歴マッチ探索に集中しており、 =wasm-bindgen= の境界コピーを含む条件でEmscriptenビルドの圧縮0.85倍、復号0.89倍に到達していることから、Pure Rustのコア計算自体はC実装に近い水準に到達しています。
@@ -42212,10 +42212,10 @@ Rustの分散システム向けシミュレータである [[https://github.com/
 逆にDockerコンテナと =tc netem= や =iptables= を組み合わせると実カーネルの挙動を再現できますが、Dockerデーモンや特権コンテナが前提となりmacOSや権限制限のあるCIでは扱いにくくなります。
 そこでWasmtime上で本物のLinux 7.3.4+を通常の1プロセスとして動かせる =unkernel-rs= に注目しました。
 
-しかし上流の =unkernel-rs v0.11.3= に備わる =VirtualSwitch= は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
+しかしupstreamの =unkernel-rs v0.11.3= に備わる =VirtualSwitch= は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
 またスナップショット復元時にノードごとのネットワークデバイスを差し替える手段もありませんでした。
 
-wirebenchでは上流の =unkernel-rs= に対して =NetDeviceFactory= と ~RamSnapshot::restore_with_config~ の約55行のフックだけを加えた内部クレート =wirebench-unkernel= を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
+wirebenchではupstreamの =unkernel-rs= に対して =NetDeviceFactory= と ~RamSnapshot::restore_with_config~ の約55行のフックだけを加えた内部クレート =wirebench-unkernel= を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
 差分はリポジトリ内の [[https://github.com/conao3/rust-wirebench/blob/main/patches/unkernel-rs-net-device-hook.patch][unkernel-rs-net-device-hook.patch]] として切り出しています。
 
 ** 最小限の導入と無改造Tokioバイナリのテスト
@@ -42301,7 +42301,7 @@ E2EテストではこのICMPを受け取ったLinux 7.3.4+カーネルのPath MT
 =wan= 側のケーブルだけを切っても =lan= 側のClientとRouter間の疎通は保たれます。
 そのため単一NICでも多段トポロジの障害分離を再現できます。
 
-一方で上流の =unkernel.wasm= には =ip_tables= が入っておらず、Alpineイメージにも =nft= コマンドが含まれていません。
+一方でupstreamの =unkernel.wasm= には =ip_tables= が入っておらず、Alpineイメージにも =nft= コマンドが含まれていません。
 そのためステートフルSNATとConntrackはホスト側ファブリックの =NatTable= として純Rustで実装し、 =lab.attach_nat("wan", "10.20.0.1", Direction::AtoB)= で任意のケーブルへ差し込めるようにしました。
 
 Server側へClientのプライベートIP向けの経路を一切入れない状態で接続すると、Serverは送信元としてWAN IPの =10.20.0.1= だけを受け取ります。
@@ -42347,8 +42347,8 @@ Wasmtime上でエミュレーション実行するため、数Gbpsのスルー�
 
 決定論性にも明確な境界があり、ケーブル側のパケットドロップ率やジッタや複製判定は =LabBuilder::seed= から派生したPRNGで決定的である一方、複数のLinux VMがホストの実時間で並行動作するためTCP再送タイマーの発火順序やカーネル乱数は実機と同じ非決定性を残します。
 
-また現時点では上流の =unkernel-rs= にネットワークデバイス差し替えフックがないため、パッチ済みの =wirebench-unkernel= をワークスペース内から公開しています。
-この差分は55行ほどなので上流へPRとして還元し、取り込まれた段階で公式の =unkernel-rs= へ直接依存する形へ切り替える予定です。
+また現時点ではupstreamの =unkernel-rs= にネットワークデバイス差し替えフックがないため、パッチ済みの =wirebench-unkernel= をワークスペース内から公開しています。
+この差分は55行ほどなのでupstreamへPRとして還元し、取り込まれた段階で公式の =unkernel-rs= へ直接依存する形へ切り替える予定です。
 
 今後は =unkernel-rs= の =time_warp= とケーブルの遅延スケジューラを仮想クロックで連動させ、数分かかるTCP keepaliveやNATアイドルタイムアウトのテストを数ミリ秒へ短縮したいと考えています。
 
@@ -42626,7 +42626,7 @@ nix run github:conao3/rust-cli2web -- server start-server --dir ./dist --port 80
 unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含むためGPL-2.0-or-laterですが、cli2web自身はApache-2.0で配布しています。
 そこでcli2webのリポジトリとクレートにはGPL資産を一切含めず、 =bundle build-bundle= 実行時にピン留めしたnpmパッケージ ( =unkernel= 、 =@xterm/xterm= 、 =@xterm/addon-fit= 、 =coi-serviceworker= ) をSHA-256で検証しながらキャッシュに保存して出力ディレクトリへコピーする構成にしました。
 
-生成物には =THIRD-PARTY.md= と =licenses/GPL-2.0.txt= を自動で書き出し、ブラウザ画面のフッターからもライセンス本文と上流リポジトリへ直接たどれるようにしています。
+生成物には =THIRD-PARTY.md= と =licenses/GPL-2.0.txt= を自動で書き出し、ブラウザ画面のフッターからもライセンス本文とupstreamリポジトリへ直接たどれるようにしています。
 
 5つの純粋関数は [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] 内でLean 4として定義・証明し、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
 対象は入力値解決の =locate= 、HTTP Range範囲計算の =resolveRange= 、ext4イメージ容量計算の =ext4SizeKib= 、Worker/COI実行計画の =resolveWorker= 、AArch64 ELFヘッダー判定の =isAarch64Elf= です。
@@ -45581,7 +45581,7 @@ If you need to audit domains before the 2026-12-19 revocation deadline, try [[ht
 :export_draft: t
 :end:
 
-Rust標準ライブラリのLinux実装を調べたところ、まだ上流に報告されていないバグを8件見つけました。
+Rust標準ライブラリのLinux実装を調べたところ、まだupstreamに報告されていないバグを8件見つけました。
 どれも手元のLinux環境で動かして再現を確かめています。
 
 バグはstdのコードを読んで実機や =strace= で動かして見つけました。
@@ -45606,7 +45606,7 @@ Linux 6.18.45とglibc 2.44の環境で、nightlyの =rustc 1.102.0-nightly= の 
 配布版stdはオーバーフロー検査なしで動くため、折り返し演算を =BitVec 64= などで書いて =sorry= なしで証明を通しています。
 
 見つかった事象は =gh search= で複数の言い回しを試し、閉じたissueやPRを含めて既報告がないか確かめました。
-上流に報告が見当たらず、実機で再現した8件をまとめます。
+upstreamに報告が見当たらず、実機で再現した8件をまとめます。
 
 | 番号 | 対象API | 安定性 | 起きたこと | 種類 |
 |---|---|---|---|---|
@@ -45751,7 +45751,7 @@ Lean 4では通る値が ~1..=255~ と =u32::MAX= だけだと整理し、255超
 - スタックオーバーフロー処理は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/pal/unix/stack_overflow/handler_signal.rs#L50-L57][handler_signal.rs]] で ~si_addr != 0~ を判定に使うため、 =kill= 由来の =SIGSEGV= とスレッドの生成や終了が重なると [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/pal/unix/stack_overflow/thread_info.rs#L94-L107][thread_info.rs]] の =pause()= でプロセス全体が止まります
   - 外部シグナルを無視する点は [[https://github.com/rust-lang/rust/issues/140662][#140662]] で既知ですが、停止する現象は未報告でした
 
-調べている途中で =CMSG_SPACE= が桁あふれする [[https://github.com/rust-lang/rust/issues/167351][#167351]] など、上流で報告済みのバグにも当たりました。
+調べている途中で =CMSG_SPACE= が桁あふれする [[https://github.com/rust-lang/rust/issues/167351][#167351]] など、upstreamで報告済みのバグにも当たりました。
 =UdpSocket::recv_from= の [[https://github.com/rust-lang/rust/issues/167352][#167352]] と修正PRの [[https://github.com/rust-lang/rust/pull/167394][#167394]] 、 =Path::with_extension= の [[https://github.com/rust-lang/rust/issues/160239][#160239]] も追跡されていました。
 
 問題が見つからなかった箇所も広く確かめており、 =core::net= のIPアドレスパーサーはglibcの =inet_pton= と乱数2000万件を比べて不一致が0件でした。
