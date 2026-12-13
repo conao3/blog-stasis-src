@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1188" viewBox="0 0 1100 1188" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; }
+      .b { font-size: 20px; font-weight: 700; }
+      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .txt { font-size: 20px; fill: #475569; }
+      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
+      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .big { font-size: 64px; font-weight: 700; fill: #166534; }
+      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1188" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="50" class="title">k1LoW/detestをLean 4で形式モデル化して監査した結果</text>
+  <text x="28" y="88" class="sub">コア設計の正しさを確認しつつ、境界条件に潜む5件の健全性バグをGoのテストで再現</text>
+
+  <!-- Top panel: 5 soundness bugs -->
+  <rect x="24" y="112" width="1052" height="640" rx="10" fill="#f8fafc" stroke="#fecaca" stroke-width="1.5"/>
+  <rect x="24" y="112" width="1052" height="60" rx="10" fill="#fee2e2"/>
+  <line x1="24" y1="172" x2="1076" y2="172" stroke="#fecaca" stroke-width="1"/>
+  <rect x="780" y="124" width="280" height="36" rx="7" fill="#ffffff"/>
+  <text x="920" y="149" class="b" fill="#991b1b" text-anchor="middle">DPORと依存 3件 / DB 2件</text>
+  <text x="44" y="150" class="h" fill="#991b1b">実物のdetestで再現した5件の健全性バグ</text>
+
+  <!-- Bug 1 -->
+  <rect x="40" y="188" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="202" width="166" height="36" rx="7" fill="#fee2e2"/>
+  <text x="139" y="227" class="b" fill="#991b1b" text-anchor="middle">偽陰性</text>
+  <text x="238" y="227" class="row">1. Sleep Setsがデータ選択の初回枝だけで後続枝を枝刈り</text>
+  <text x="56" y="268" class="lbl">全探索</text>
+  <text x="132" y="268" class="ok">violated=true (runs=6)</text>
+  <text x="510" y="268" class="lbl">DPOR</text>
+  <text x="578" y="268" class="bad">violated=false (complete=true)</text>
+
+  <!-- Bug 2 -->
+  <rect x="40" y="300" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="314" width="166" height="36" rx="7" fill="#fee2e2"/>
+  <text x="139" y="339" class="b" fill="#991b1b" text-anchor="middle">偽陰性</text>
+  <text x="238" y="339" class="row">2. RWMutexのRLockと別goroutineのRUnlockを独立扱い</text>
+  <text x="56" y="380" class="lbl">全探索</text>
+  <text x="132" y="380" class="ok">panic検出 (runs=2)</text>
+  <text x="510" y="380" class="lbl">DPOR</text>
+  <text x="578" y="380" class="bad">violated=false (complete=true)</text>
+
+  <!-- Bug 3 -->
+  <rect x="40" y="412" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="426" width="166" height="36" rx="7" fill="#fef3c7"/>
+  <text x="139" y="451" class="b" fill="#92400e" text-anchor="middle">偽陰性と偽陽性</text>
+  <text x="238" y="451" class="row">3. WHERE行キーの型と書式が未正規化で実キーと不一致</text>
+  <text x="56" y="492" class="lbl">DPOR</text>
+  <text x="132" y="492" class="bad">競合を見逃し (偽陰性)</text>
+  <text x="510" y="492" class="lbl">reads:</text>
+  <text x="594" y="492" class="bad">Loopが起床せず誤報 (偽陽性)</text>
+
+  <!-- Bug 4 -->
+  <rect x="40" y="524" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="538" width="166" height="36" rx="7" fill="#ffedd5"/>
+  <text x="139" y="563" class="b" fill="#9a3412" text-anchor="middle">偽陽性</text>
+  <text x="238" y="563" class="row">4. InnoDBの一意等価検索+LIMIT 1で不要なギャップロック</text>
+  <text x="56" y="604" class="lbl">LIMITなし</text>
+  <text x="168" y="604" class="ok">violated=false</text>
+  <text x="510" y="604" class="lbl">LIMIT 1</text>
+  <text x="606" y="604" class="bad">実DBにないデッドロック発生</text>
+
+  <!-- Bug 5 -->
+  <rect x="40" y="636" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="650" width="166" height="36" rx="7" fill="#fef3c7"/>
+  <text x="139" y="675" class="b" fill="#92400e" text-anchor="middle">偽陽性と偽陰性</text>
+  <text x="238" y="675" class="row">5. InnoDBの複合インデックスでNULL列を含む行を境界から除外</text>
+  <text x="56" y="716" class="lbl">範囲外INSERT</text>
+  <text x="206" y="716" class="bad">誤ブロック (偽陽性)</text>
+  <text x="510" y="716" class="lbl">次行ロック</text>
+  <text x="626" y="716" class="bad">実デッドロック見逃し (偽陰性)</text>
+
+  <!-- Bottom panel: Proven core -->
+  <rect x="24" y="772" width="1052" height="392" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <rect x="24" y="772" width="1052" height="60" rx="10" fill="#dcfce7"/>
+  <line x1="24" y1="832" x2="1076" y2="832" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="44" y="810" class="h" fill="#166534">Lean 4で正しさを確かめたコア設計</text>
+
+  <rect x="40" y="848" width="332" height="300" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="206" y="948" class="big" text-anchor="middle">26</text>
+  <text x="206" y="998" class="unit" text-anchor="middle">定理と反例証明書</text>
+  <text x="206" y="1048" class="txt" text-anchor="middle">sorryなし、標準公理のみで</text>
+  <text x="206" y="1082" class="txt" text-anchor="middle">全件通過</text>
+
+  <rect x="388" y="848" width="672" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="408" y="884" class="row">Bounded DPORの3ルールSleep Sets</text>
+  <text x="408" y="920" class="txt">任意長トレースのコスト保存を証明、ルール2と3の欠落反例も確認</text>
+
+  <rect x="388" y="952" width="672" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="408" y="988" class="row">EagerStartとreads:起床剪定</text>
+  <text x="408" y="1024" class="txt">プリエンプション費用保存と起床集合の単調性を一般定理で確認</text>
+
+  <rect x="388" y="1056" width="672" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="408" y="1092" class="row">PostgreSQL行ロックとInnoDB MVCC</text>
+  <text x="408" y="1128" class="txt">競合表16組の一致、閉路検出、任意長履歴の版選択、LIKE上限を確認</text>
+</svg>
