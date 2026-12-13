@@ -1,7 +1,11 @@
 const contributions = document.querySelector("[data-contributions]");
 const controls = contributions.querySelector(".contributions-controls");
+const quick = contributions.querySelector(".contributions-quick");
+const highlights = contributions.querySelector(".contributions-highlights");
 const kindButtons = [...controls.querySelectorAll(".contributions-kind button[data-kind]")];
 const stateButtons = [...controls.querySelectorAll(".contributions-state button[data-state]")];
+const yearBars = [...contributions.querySelectorAll("[data-year-bar]")];
+const quickButtons = quick ? [...quick.querySelectorAll("[data-quick-query]")] : [];
 const yearSelect = controls.querySelector("#contributions-year");
 const search = controls.querySelector("#contributions-search");
 const count = contributions.querySelector(".contributions-result-count");
@@ -35,14 +39,26 @@ function validate({ kind, state, year, q }) {
 }
 
 function apply({ kind, state, year, q }) {
-  const term = q.toLowerCase();
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const kindCounts = { all: 0 };
+  const stateCounts = { all: 0 };
   let visible = 0;
   for (const group of years) {
     let matches = 0;
+    const inYear = !year || group.year === year;
     for (const row of group.rows) {
-      row.element.hidden = Boolean((year && group.year !== year) ||
-        (kind !== "all" && row.kind !== kind) ||
-        (state !== "all" && row.state !== state) || !row.search.includes(term));
+      const base = inYear && terms.every((term) => row.search.includes(term));
+      const kindMatch = kind === "all" || row.kind === kind;
+      const stateMatch = state === "all" || row.state === state;
+      if (base && stateMatch) {
+        kindCounts.all += 1;
+        kindCounts[row.kind] = (kindCounts[row.kind] ?? 0) + 1;
+      }
+      if (base && kindMatch) {
+        stateCounts.all += 1;
+        stateCounts[row.state] = (stateCounts[row.state] ?? 0) + 1;
+      }
+      row.element.hidden = !(base && kindMatch && stateMatch);
       if (!row.element.hidden) matches += 1;
     }
     group.section.hidden = matches === 0;
@@ -51,9 +67,22 @@ function apply({ kind, state, year, q }) {
   }
   for (const button of kindButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+    button.textContent = `${button.dataset.label} (${kindCounts[button.dataset.kind] ?? 0})`;
   }
   for (const button of stateButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.state === state));
+    button.textContent = `${button.dataset.label} (${stateCounts[button.dataset.state] ?? 0})`;
+  }
+  for (const bar of yearBars) {
+    bar.setAttribute("aria-pressed", String(bar.dataset.yearBar === year));
+  }
+  const query = q.toLowerCase();
+  for (const button of quickButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.quickQuery.toLowerCase() === query));
+  }
+  yearSelect.value = year;
+  if (highlights) {
+    highlights.hidden = kind !== defaults.kind || state !== defaults.state || year !== defaults.year || q !== defaults.q;
   }
   count.textContent = count.dataset.countTemplate.replace("{count}", visible).replace("{total}", total);
   empty.hidden = visible !== 0;
@@ -62,7 +91,6 @@ function apply({ kind, state, year, q }) {
 function restore() {
   const params = new URLSearchParams(location.search);
   filters = validate(Object.fromEntries(Object.keys(defaults).map((key) => [key, params.get(key)])));
-  yearSelect.value = filters.year;
   search.value = filters.q;
   apply(filters);
 }
@@ -84,21 +112,48 @@ for (const button of kindButtons) {
 for (const button of stateButtons) {
   button.addEventListener("click", () => update({ state: button.dataset.state }));
 }
+for (const bar of yearBars) {
+  bar.addEventListener("click", () => update({ year: filters.year === bar.dataset.yearBar ? defaults.year : bar.dataset.yearBar }));
+  bar.disabled = false;
+}
+for (const button of quickButtons) {
+  button.addEventListener("click", () => {
+    const query = button.dataset.quickQuery;
+    const q = filters.q.toLowerCase() === query.toLowerCase() ? defaults.q : query;
+    search.value = q;
+    update({ q });
+  });
+}
 yearSelect.addEventListener("change", () => update({ year: yearSelect.value }));
 search.addEventListener("input", () => update({ q: search.value }));
 reset.addEventListener("click", () => {
-  yearSelect.value = defaults.year;
   search.value = defaults.q;
   update(defaults);
   kindButtons[0].focus();
 });
 addEventListener("popstate", restore);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+  const active = document.activeElement;
+  if (
+    active &&
+    (active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.tagName === "SELECT" ||
+      active.isContentEditable)
+  ) {
+    return;
+  }
+  event.preventDefault();
+  search.focus();
+  search.select();
+});
 
-for (const image of contributions.querySelectorAll(".contribution-avatar img")) {
+for (const image of contributions.querySelectorAll(".contribution-avatar img, .contributions-highlight img")) {
   const fallback = () => {
     image.hidden = true;
     const letter = image.previousElementSibling;
-    if (letter) letter.hidden = false;
+    if (letter?.classList.contains("contribution-avatar-fallback")) letter.hidden = false;
   };
   image.addEventListener("error", fallback);
   if (image.complete && image.naturalWidth === 0) fallback();
@@ -106,3 +161,4 @@ for (const image of contributions.querySelectorAll(".contribution-avatar img")) 
 
 restore();
 controls.hidden = false;
+if (quick) quick.hidden = false;

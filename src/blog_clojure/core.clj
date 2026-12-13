@@ -732,7 +732,7 @@
 
 
 (defn json-ld
-  [path {:keys [title description lang datetime updated-datetime post? article? og-type tags]}]
+  [path {:keys [title description lang date datetime updated-datetime post? article? contributions? og-type tags]}]
   (cond
     (= path "/index.html")
     {"@context" "https://schema.org"
@@ -743,6 +743,16 @@
                 "description" site-description
                 "author" author}
                (assoc author "description" (get-in portfolio/pages [:en :description]))]}
+
+    contributions?
+    {"@context" "https://schema.org"
+     "@type" "CollectionPage"
+     "name" title
+     "description" description
+     "url" (page-url path)
+     "inLanguage" lang
+     "dateModified" date
+     "author" author}
 
     post?
     {"@context" "https://schema.org"
@@ -1694,7 +1704,11 @@
                            (map (fn [[path page]] [(markdown-path path) (post-markdown page (:source page))]))
                            entries)
                      (assoc "/index.md" (index-markdown posts articles)
-                            "/404.md" not-found-markdown))
+                            "/404.md" not-found-markdown)
+                     (merge (into {}
+                                  (map (fn [[lang path]]
+                                         [(markdown-path path) (contributions/markdown lang contribution-data)]))
+                                  contributions/paths)))
        :org (into {}
                   (map (fn [[path page]]
                          (if-let [{:keys [text]} (get orgs path)]
