@@ -127,12 +127,6 @@
    [:path {:fill "#e24329" :d "M2.5 8 4.62 1.5a.55.55 0 0 1 1.05 0L7.58 8Zm19 0-2.12-6.5a.55.55 0 0 0-1.05 0L16.42 8Z"}]])
 
 
-(def emacs-icon
-  [:svg {:viewBox "0 0 24 24" :width 22 :height 22 :fill "none" :stroke "currentColor" :stroke-width 1.5}
-   [:rect {:x 3 :y 5 :width 18 :height 14 :rx 2}]
-   [:path {:d "m4 7 8 6 8-6"}]])
-
-
 (def resolution-labels
   {"effectively_merged" ["手動マージ" "Manually merged"]
    "resolved_elsewhere" ["別 PR で解決" "Fixed elsewhere"]
@@ -187,10 +181,9 @@
       (if unavailable
         [:span {:class "contribution-avatar-fallback"} initial]
         (case source
-          "emacs" emacs-icon
           "gitlab" gitlab-icon
-          ("github" "clojure") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
-                                     [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
+          ("github" "clojure" "emacs") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
+                                             [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
      [:div {:class "contribution-main"}
       [:div {:class "contribution-title"}
        [:svg {:viewBox "0 0 16 16" :width 16 :height 16 :aria-hidden "true"}
