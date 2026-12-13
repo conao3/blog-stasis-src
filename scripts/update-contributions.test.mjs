@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { buildSnapshot, debbugsDoneBy, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
+import {
+  buildSnapshot, debbugsDoneBy, fetchGithubAvatar, itemKey, main, syncAvatars, validAvatar, validDate, validateConsulted, validateItem,
+} from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
 const records = { emacs: [], clojure: [], trackers: [], commits: [], consulted: [], historical: [], judgments: {} };
@@ -456,4 +458,155 @@ test("article links resolve to snapshot items with unique URLs and blog paths", 
   assert.throws(() => build([{ ...article, urls: [fetched[0].url, `${fetched[0].url}/`] }]), /duplicate URL/);
   assert.throws(() => build([article, { ...article, urls: [fetched[0].url] }]), /duplicate URL/);
   assert.throws(() => buildSnapshot({ ...config, articles: {} }, manual, local, fetched, [], today), /config/);
+});
+
+function avatarItem(owner, number = 1) {
+  const [item] = buildSnapshot(config, records, local, [patch(number, "open")], [], today).snapshot.items;
+  return { ...item, repo: `${owner}/project`, avatar: `https://github.com/${owner}.png?size=80` };
+}
+
+function avatarDir(t) {
+  const dir = mkdtempSync(join(tmpdir(), "avatars-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function mockFetch(results) {
+  const calls = [];
+  const fetchAvatar = async (owner) => {
+    calls.push(owner);
+    const result = results[owner];
+    if (result instanceof Error) throw result;
+    return result === undefined ? { ext: "png", body: Buffer.from(`png ${owner}`) } : result;
+  };
+  return { calls, fetchAvatar };
+}
+
+test("downloads missing avatars with their content extensions", async (t) => {
+  const dir = avatarDir(t);
+  const { calls, fetchAvatar } = mockFetch({
+    jpeg: { ext: "jpg", body: Buffer.from("jpg") }, webp: { ext: "webp", body: Buffer.from("webp") },
+    gif: { ext: "gif", body: Buffer.from("gif") },
+  });
+  const items = [avatarItem("PNG", 1), avatarItem("png", 2), avatarItem("jpeg", 3), avatarItem("webp", 4), avatarItem("gif", 5)];
+  const { items: rewritten, stats } = await syncAvatars(items, { avatarDir: dir, fetchAvatar });
+  assert.deepEqual(calls.sort(), ["gif", "jpeg", "png", "webp"]);
+  assert.deepEqual(rewritten.map(({ avatar }) => avatar), ["/assets/avatars/png.png", "/assets/avatars/png.png",
+    "/assets/avatars/jpeg.jpg", "/assets/avatars/webp.webp", "/assets/avatars/gif.gif"]);
+  assert.deepEqual(readdirSync(dir).sort(), ["gif.gif", "jpeg.jpg", "png.png", "webp.webp"]);
+  assert.equal(readFileSync(join(dir, "png.png"), "utf8"), "png png");
+  assert.deepEqual(stats, { total: 4, fetched: 4, cached: 0, missing: 0, pruned: 0 });
+  assert.equal(items[0].avatar, "https://github.com/PNG.png?size=80");
+  rewritten.forEach(validateItem);
+});
+
+test("reuses existing avatars and replaces them on refresh", async (t) => {
+  const dir = avatarDir(t);
+  writeFileSync(join(dir, "example.png"), "old png");
+  writeFileSync(join(dir, "example.gif"), "old gif");
+  const cachedRun = mockFetch({});
+  const cached = await syncAvatars([avatarItem("Example")], { avatarDir: dir, fetchAvatar: cachedRun.fetchAvatar });
+  assert.deepEqual(cachedRun.calls, []);
+  assert.equal(cached.items[0].avatar, "/assets/avatars/example.png");
+  assert.deepEqual(cached.stats, { total: 1, fetched: 0, cached: 1, missing: 0, pruned: 1 });
+  assert.deepEqual(readdirSync(dir), ["example.png"]);
+  const refreshRun = mockFetch({ example: { ext: "webp", body: Buffer.from("new webp") } });
+  const refreshed = await syncAvatars([avatarItem("example")],
+    { avatarDir: dir, refresh: true, fetchAvatar: refreshRun.fetchAvatar });
+  assert.deepEqual(refreshRun.calls, ["example"]);
+  assert.equal(refreshed.items[0].avatar, "/assets/avatars/example.webp");
+  assert.deepEqual(readdirSync(dir), ["example.webp"]);
+  assert.equal(readFileSync(join(dir, "example.webp"), "utf8"), "new webp");
+});
+
+test("applies owner overrides without fetching or storing files", async (t) => {
+  const dir = avatarDir(t);
+  writeFileSync(join(dir, "emacs-mirror.png"), "stale");
+  const { calls, fetchAvatar } = mockFetch({});
+  const { items, stats } = await syncAvatars([avatarItem("emacs-mirror")], { avatarDir: dir, fetchAvatar });
+  assert.deepEqual(calls, []);
+  assert.equal(items[0].avatar, "/assets/emacs.png");
+  assert.deepEqual(readdirSync(dir), []);
+  assert.deepEqual(stats, { total: 0, fetched: 0, cached: 0, missing: 0, pruned: 1 });
+  validateItem(items[0]);
+});
+
+test("prunes avatars of owners no longer present", async (t) => {
+  const dir = avatarDir(t);
+  for (const name of ["kept.png", "stale.jpg", "private-owner.png", "notes.txt"]) writeFileSync(join(dir, name), "x");
+  const { calls, fetchAvatar } = mockFetch({});
+  const { stats } = await syncAvatars([avatarItem("kept")], { avatarDir: dir, fetchAvatar });
+  assert.deepEqual(calls, []);
+  assert.deepEqual(readdirSync(dir), ["kept.png"]);
+  assert.equal(stats.pruned, 3);
+});
+
+test("missing avatars fall back to null and failures write nothing", async (t) => {
+  const dir = avatarDir(t);
+  const missing = mockFetch({ gone: null });
+  const { items, stats } = await syncAvatars([avatarItem("gone"), avatarItem("present", 2)],
+    { avatarDir: dir, fetchAvatar: missing.fetchAvatar });
+  assert.equal(items[0].avatar, null);
+  assert.equal(items[1].avatar, "/assets/avatars/present.png");
+  assert.equal(stats.missing, 1);
+  assert.deepEqual(readdirSync(dir), ["present.png"]);
+  validateItem(items[0]);
+  for (const result of [new Error("HTTP 403"), { ext: "svg", body: Buffer.from("<svg/>") }, { ext: "png", body: Buffer.alloc(0) }]) {
+    const failing = mockFetch({ broken: result });
+    await assert.rejects(syncAvatars([avatarItem("broken")], { avatarDir: dir, fetchAvatar: failing.fetchAvatar }));
+    assert.equal(existsSync(join(dir, "broken.png")), false);
+    assert.equal(existsSync(join(dir, "broken.svg")), false);
+  }
+  await assert.rejects(syncAvatars([{ ...avatarItem("x"), avatar: "https://github.com/...png?size=80" }],
+    { avatarDir: dir, fetchAvatar: missing.fetchAvatar }), /avatar owner/);
+});
+
+test("accepts only known avatar forms", () => {
+  const item = buildSnapshot(config, records, local, [patch(1, "merged")], [], today).snapshot.items[0];
+  for (const avatar of ["/assets/avatars/example.png", "/assets/avatars/my_org.jpg", "/assets/avatars/a.b.webp",
+    "/assets/avatars/x-y.gif", "/assets/emacs.png", "https://github.com/Example.png?size=80", null]) {
+    validateItem({ ...item, avatar });
+  }
+  for (const avatar of ["/assets/avatars/../icon.jpg", "/assets/avatars/..png", "/assets/avatars/Owner.png",
+    "/assets/avatars/owner.svg", "/assets/avatars/a/b.png", "/assets/icon.jpg", "https://example.com/a.png",
+    "https://github.com/Example.png", "https://github.com/../x.png?size=80", "//assets/emacs.png", "", undefined]) {
+    assert.equal(validAvatar(avatar), false, String(avatar));
+    assert.throws(() => validateItem({ ...item, avatar }), /snapshot source/, String(avatar));
+  }
+});
+
+test("default avatar fetcher maps content types and fails closed", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const requests = [];
+  const respond = (status, type, body, url = "https://avatars.githubusercontent.com/u/1?s=80&v=4") => {
+    globalThis.fetch = async (request, init) => {
+      requests.push({ url: String(request), init });
+      const response = new Response(body, { status, headers: type ? { "content-type": type } : {} });
+      Object.defineProperty(response, "url", { value: url });
+      return response;
+    };
+  };
+  for (const [type, ext] of [["image/png", "png"], ["image/jpeg; charset=binary", "jpg"], ["image/webp", "webp"],
+    ["IMAGE/GIF", "gif"]]) {
+    respond(200, type, "bytes");
+    const result = await fetchGithubAvatar("example");
+    assert.equal(result.ext, ext);
+    assert.equal(Buffer.from(result.body).toString(), "bytes");
+  }
+  assert.equal(requests[0].url, "https://github.com/example.png?size=80");
+  assert.equal(requests[0].init.redirect, "follow");
+  assert.equal(requests[0].init.headers["User-Agent"], "oss-contributions/1.0");
+  respond(404, "text/html", "missing");
+  assert.equal(await fetchGithubAvatar("example"), null);
+  for (const [status, type, body, url, pattern] of [
+    [403, "text/html", "no", undefined, /HTTP 403/],
+    [200, "image/svg+xml", "<svg/>", undefined, /unsupported content type/],
+    [200, "image/png", "", undefined, /empty response/],
+    [200, "image/png", "bytes", "https://example.com/a.png", /redirect host/],
+    [200, "image/png", "bytes", "http://avatars.githubusercontent.com/a.png", /redirect host/],
+  ]) {
+    respond(status, type, body, url);
+    await assert.rejects(fetchGithubAvatar("example"), pattern);
+  }
 });

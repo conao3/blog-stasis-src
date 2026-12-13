@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { closeSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const dataFile = new URL("../resources/contributions/data.json", import.meta.url);
+const avatarAssets = new URL("../resources/public/assets/avatars/", import.meta.url);
 const githubApi = "https://api.github.com";
 const allowedGitlabHosts = new Set(["gitlab.com", "gitlab.gnome.org"]);
 const pageSize = 100;
@@ -540,6 +541,176 @@ function prepare(config, records, local) {
 
 const stateRank = { merged: 3, closed: 2, open: 1 };
 
+const githubAvatar = /^https:\/\/github\.com\/([\w.-]+)\.png\?size=80$/i;
+const localAvatar = /^\/assets\/avatars\/([a-z0-9_.-]+)\.(png|jpg|webp|gif)$/;
+const avatarFile = /^([\w.-]+)\.(png|jpg|webp|gif)$/;
+const avatarExtensions = ["png", "jpg", "webp", "gif"];
+const avatarTypes = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+const safeOwner = (owner) => /^[\w.-]+$/.test(owner) && owner !== "." && owner !== "..";
+
+export function validAvatar(avatar) {
+  if (typeof avatar !== "string") return false;
+  if (avatar === "/assets/emacs.png") return true;
+  const github = githubAvatar.exec(avatar);
+  if (github) return safeOwner(github[1]);
+  const local = localAvatar.exec(avatar);
+  return Boolean(local) && safeOwner(local[1]);
+}
+
+const optionalAvatar = (avatar) => avatar === null || validAvatar(avatar);
+
+function avatarHostAllowed(url) {
+  const { protocol, hostname } = new URL(url);
+  return protocol === "https:" && (hostname === "github.com" || hostname.endsWith(".githubusercontent.com"));
+}
+
+export async function fetchGithubAvatar(owner) {
+  const url = new URL(`https://github.com/${owner}.png?size=80`);
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const last = attempt === attempts - 1;
+    let response;
+    try {
+      response = await fetch(url, { headers: { "User-Agent": "oss-contributions/1.0" }, redirect: "follow",
+        signal: AbortSignal.timeout(30_000) });
+    } catch (error) {
+      if (last) throw new Error(`avatar ${owner}: ${error.message}`);
+      await delay(1000 * 2 ** attempt);
+      continue;
+    }
+    if (response.url && !avatarHostAllowed(response.url)) {
+      await response.body?.cancel();
+      throw new Error(`avatar ${owner}: unexpected redirect host`);
+    }
+    if (response.status === 404) {
+      await response.body?.cancel();
+      return null;
+    }
+    if (response.status === 429 || response.status >= 500) {
+      await response.body?.cancel();
+      if (last) throw new Error(`avatar ${owner}: HTTP ${response.status}`);
+      const retryAfter = response.headers.get("retry-after") ? retryDelay(response.headers, attempt) : 0;
+      await delay(Math.min(60_000, Math.max(1000 * 2 ** attempt, retryAfter || 0)));
+      continue;
+    }
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`avatar ${owner}: HTTP ${response.status}`);
+    }
+    const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const ext = avatarTypes[type];
+    if (!ext) {
+      await response.body?.cancel();
+      throw new Error(`avatar ${owner}: unsupported content type ${type || "(none)"}`);
+    }
+    const body = Buffer.from(await response.arrayBuffer());
+    if (body.length === 0) throw new Error(`avatar ${owner}: empty response`);
+    return { ext, body };
+  }
+}
+
+async function mapLimit(values, limit, task) {
+  const results = new Array(values.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, values.length)) }, async () => {
+    while (next < values.length) {
+      const index = next++;
+      results[index] = await task(values[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+export async function syncAvatars(items, {
+  avatarDir = avatarAssets, refresh = false, fetchAvatar = fetchGithubAvatar,
+  ownerOverrides = new Map([["emacs-mirror", "/assets/emacs.png"]]), concurrency = 8,
+} = {}) {
+  const dir = avatarDir instanceof URL ? fileURLToPath(avatarDir) : avatarDir;
+  mkdirSync(dir, { recursive: true });
+  const existing = new Map();
+  for (const name of readdirSync(dir)) {
+    const match = avatarFile.exec(name);
+    if (!match || !safeOwner(match[1])) continue;
+    const path = `${dir.replace(/\/$/, "")}/${name}`;
+    const stats = statSync(path);
+    if (!stats.isFile() || stats.size === 0) continue;
+    const current = existing.get(match[1]);
+    if (!current || avatarExtensions.indexOf(match[2]) < avatarExtensions.indexOf(current.split(".").pop())) {
+      existing.set(match[1], name);
+    }
+  }
+
+  const owners = new Set();
+  for (const item of items) {
+    const match = typeof item.avatar === "string" ? githubAvatar.exec(item.avatar) : null;
+    if (!match) continue;
+    const owner = match[1].toLowerCase();
+    requireValid(safeOwner(owner), "avatar owner");
+    if (!ownerOverrides.has(owner)) owners.add(owner);
+  }
+
+  const resolved = new Map();
+  const kept = new Set();
+  let fetched = 0;
+  let cached = 0;
+  let missing = 0;
+  const pending = [];
+  for (const owner of [...owners].sort(compare)) {
+    if (!refresh && existing.has(owner)) {
+      const name = existing.get(owner);
+      resolved.set(owner, `/assets/avatars/${name}`);
+      kept.add(name);
+      cached++;
+    } else {
+      pending.push(owner);
+    }
+  }
+  const downloads = await mapLimit(pending, concurrency, async (owner) => [owner, await fetchAvatar(owner)]);
+  for (const [owner, result] of downloads) {
+    if (result === null) {
+      console.warn(`Avatar not found for ${owner}; using the initial.`);
+      resolved.set(owner, null);
+      missing++;
+      continue;
+    }
+    const { ext, body } = result ?? {};
+    requireValid(avatarExtensions.includes(ext) && body?.length > 0, `avatar ${owner}`);
+    const name = `${owner}.${ext}`;
+    const target = `${dir.replace(/\/$/, "")}/${name}`;
+    const temporary = `${target}.${process.pid}.tmp`;
+    try {
+      const fd = openSync(temporary, "wx");
+      try {
+        writeFileSync(fd, body);
+      } finally {
+        closeSync(fd);
+      }
+      renameSync(temporary, target);
+    } finally {
+      rmSync(temporary, { force: true });
+    }
+    resolved.set(owner, `/assets/avatars/${name}`);
+    kept.add(name);
+    fetched++;
+  }
+
+  let pruned = 0;
+  for (const name of readdirSync(dir)) {
+    const path = `${dir.replace(/\/$/, "")}/${name}`;
+    if (kept.has(name) || !statSync(path).isFile()) continue;
+    rmSync(path, { force: true });
+    pruned++;
+  }
+
+  const rewritten = items.map((item) => {
+    const match = typeof item.avatar === "string" ? githubAvatar.exec(item.avatar) : null;
+    if (!match) return item;
+    const owner = match[1].toLowerCase();
+    return { ...item, avatar: ownerOverrides.has(owner) ? ownerOverrides.get(owner) : resolved.get(owner) };
+  });
+  return { items: rewritten, stats: { total: owners.size, fetched, cached, missing, pruned } };
+}
+
 export function validateItem(item) {
   requireValid(Boolean(matrix[`${item.kind}:${item.state}`]?.includes(item.resolution)) &&
     validDate(item.date) && nonempty(item.id) && nonempty(item.repo) && nonempty(item.ref) &&
@@ -551,11 +722,11 @@ export function validateItem(item) {
   requireValid(unavailable ? source === "github" && host === "github.com" && repoHost === host &&
     item.kind === "patch" && item.state === "merged" && item.confirmed && url === null && avatar === null
     : itemKey(url) === item.id && new URL(url).hostname === host && (
-      source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
+      source === "github" && host === "github.com" && repoHost === host && optionalAvatar(avatar) ||
       source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
-      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && nonempty(avatar) ||
-      source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && nonempty(avatar) ||
-      source === "tracker" && Object.hasOwn(trackerItems, host) && repoHost === "github.com" && nonempty(avatar)
+      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && optionalAvatar(avatar) ||
+      source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && optionalAvatar(avatar) ||
+      source === "tracker" && Object.hasOwn(trackerItems, host) && repoHost === "github.com" && optionalAvatar(avatar)
     ), "snapshot source");
 }
 
@@ -704,13 +875,14 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
 export async function main(args = process.argv.slice(2), env = process.env, output = dataFile) {
   const { values } = parseArgs({ args, options: {
     "exclude-file": { type: "string" }, "no-exclude-file": { type: "boolean" }, "updated-at": { type: "string" },
+    "refresh-avatars": { type: "boolean" },
   } });
   const local = readExclusions(values, env);
   const updatedAt = values["updated-at"] ?? new Date().toISOString().slice(0, 10);
   requireValid(validDate(updatedAt), "updated date");
   const config = readJson(new URL("../resources/contributions/config.json", import.meta.url));
   const records = readJson(new URL("../resources/contributions/records.json", import.meta.url));
-  const { exclusions } = prepare(config, records, local);
+  const { exclusions, textForbiddenOwners } = prepare(config, records, local);
   const token = env.GITHUB_TOKEN?.trim() ||
     execFileSync("gh", ["auth", "token", "--hostname", "github.com"], { encoding: "utf8" }).trim();
 
@@ -727,6 +899,12 @@ export async function main(args = process.argv.slice(2), env = process.env, outp
 
   const dryRun = values["no-exclude-file"];
   if (!dryRun) {
+    const { items, stats } = await syncAvatars(snapshot.items, { refresh: Boolean(values["refresh-avatars"]) });
+    items.forEach(validateItem);
+    snapshot.items = items;
+    assertPublic(snapshot, textForbiddenOwners);
+    console.log(`Avatars: ${stats.total} (${stats.fetched} fetched, ${stats.cached} cached, ${stats.missing} missing, ` +
+      `${stats.pruned} pruned).`);
     const temporary = new URL(`data.json.${process.pid}.tmp`, output);
     const fd = openSync(temporary, "wx");
     try {

@@ -103,6 +103,10 @@
         state-counts (frequencies (map :state items))
         merged (filter #(and (= "patch" (:kind %)) (= "merged" (:state %))) items)
         repo-count (fn [rows] (count (into #{} (map (juxt :repo_host (comp str/lower-case :repo))) rows)))]
+    (doseq [{:keys [id avatar]} items
+            :when (and (string? avatar) (str/starts-with? avatar "/assets/"))]
+      (when-not (.isFile (io/file "resources/public" (subs avatar 1)))
+        (throw (ex-info "Contribution avatar file is missing" {:id id :avatar avatar}))))
     (doseq [{:keys [id kind state resolution]} items]
       (when-not (contains? (get resolution-matrix [kind state]) resolution)
         (throw (ex-info "Invalid contribution kind, state, or resolution" {:id id}))))
@@ -235,8 +239,11 @@
         [:span {:class "contribution-avatar-fallback"} initial]
         (case source
           "gitlab" gitlab-icon
-          ("github" "clojure" "emacs" "tracker") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
-                                             [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
+          ("github" "clojure" "emacs" "tracker")
+          (if avatar
+            (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
+                  [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])
+            [:span {:class "contribution-avatar-fallback"} initial])))]
      [:div {:class "contribution-main"}
       [:div {:class "contribution-title"}
        [:svg {:viewBox "0 0 16 16" :width 16 :height 16 :aria-hidden "true"}
@@ -351,7 +358,7 @@
       [:li {:class "contributions-highlight"}
        [:div {:class "contributions-highlight-head"}
         (when avatar
-          [:img {:src avatar :width 24 :height 24 :loading "lazy" :decoding "async" :alt ""}])
+          [:img {:src avatar :width 24 :height 24 :decoding "async" :alt ""}])
         [:a {:class "contributions-highlight-ref" :href url} (format-ref repo ref)]
         (commit-links label commit_urls)
         (when article
