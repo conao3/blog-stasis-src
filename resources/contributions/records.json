@@ -368,6 +368,89 @@
       "resolution": "closed"
     }
   ],
+  "trackers": [
+    {
+      "kind": "patch",
+      "host": "bugzilla.mozilla.org",
+      "repo": "mozilla-firefox/firefox",
+      "ref": "bug#2104485",
+      "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2104485",
+      "title": "Temporal: NonISOMonthDayToISOReferenceDate keeps unconstrained leap monthCode and day when year is provided",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false,
+      "evidence_url": "https://bugzilla.mozilla.org/attachment.cgi?id=9703528",
+      "evidence_label": "Patch"
+    },
+    {
+      "kind": "patch",
+      "host": "bugzilla.mozilla.org",
+      "repo": "mozilla-firefox/firefox",
+      "ref": "bug#2104486",
+      "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2104486",
+      "title": "Temporal: NonISOMonthDayToISOReferenceDate rejects valid boundary ISO years (-271821 and 275760)",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false,
+      "evidence_url": "https://bugzilla.mozilla.org/attachment.cgi?id=9703529",
+      "evidence_label": "Patch"
+    },
+    {
+      "kind": "issue",
+      "host": "bugzilla.mozilla.org",
+      "repo": "mozilla-firefox/firefox",
+      "ref": "bug#2104488",
+      "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2104488",
+      "title": "Intl.DurationFormat rounds unsafe-integer millisecond/microsecond/nanosecond values via double",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "bugs.webkit.org",
+      "repo": "WebKit/WebKit",
+      "ref": "bug#335642",
+      "url": "https://bugs.webkit.org/show_bug.cgi?id=335642",
+      "title": "[JSC][Temporal] Duration nanoseconds near 2^128 wrap to negative Duration (and UB at -2^127)",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "bugs.webkit.org",
+      "repo": "WebKit/WebKit",
+      "ref": "bug#335643",
+      "url": "https://bugs.webkit.org/show_bug.cgi?id=335643",
+      "title": "[JSC][Temporal] Intl.DateTimeFormat and toLocaleString truncate pre-1970 sub-millisecond values toward zero",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "bugs.webkit.org",
+      "repo": "WebKit/WebKit",
+      "ref": "bug#335644",
+      "url": "https://bugs.webkit.org/show_bug.cgi?id=335644",
+      "title": "[JSC][Temporal] PlainMonthDay clamps ISO year to int32_t before leap-year check",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false
+    },
+    {
+      "kind": "issue",
+      "host": "issues.chromium.org",
+      "repo": "chromium/chromium",
+      "ref": "issue#595873311",
+      "url": "https://issues.chromium.org/issues/595873311",
+      "title": "Temporal.Now time methods always throw RangeError when system clock is before 1970",
+      "state": "open",
+      "date": "2026-12-11",
+      "confirmed": false
+    }
+  ],
   "commits": [
     {
       "kind": "patch",

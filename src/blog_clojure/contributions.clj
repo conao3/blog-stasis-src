@@ -6,6 +6,9 @@
     [hiccup2.core :as hiccup]))
 
 
+(def site-url "https://s.conao3.com")
+
+
 (def urls
   {:en "/en/contributions/"
    :ja "/ja/contributions/"})
@@ -50,13 +53,45 @@
           "ask.clojure.org" (when-let [[_ id] (re-matches #"/index\.php/([1-9]\d*)(?:/[\w-]+)?" path)]
                               (str "https://ask.clojure.org/index.php/" id))
           "clojure.atlassian.net" (when (re-matches #"/browse/CLJ-[1-9]\d*" path) key)
+          ("bugzilla.mozilla.org" "bugs.webkit.org")
+          (when (= path "/show_bug.cgi")
+            (when-let [[_ id] (re-find #"(?:^|&)id=([1-9]\d*)(?:&|$)" (or (.getRawQuery uri) ""))]
+              (str key "?id=" id)))
+          "issues.chromium.org" (when (re-matches #"/issues/[1-9]\d*" path) key)
           nil)))))
+
+
+(def ^:private blog-path
+  #"/blog/\d{4}/[0-9a-f]{6}")
+
+
+(defn- article-index
+  [articles]
+  (reduce (fn [index {:keys [urls en ja]}]
+            (when-not (and (sequential? urls) (seq urls) (string? en) (string? ja)
+                           (re-matches blog-path en) (re-matches blog-path ja))
+              (throw (ex-info "Invalid contribution article entry" {:urls urls})))
+            (reduce (fn [index url]
+                      (let [key (item-key url)]
+                        (when (or (nil? key) (contains? index key))
+                          (throw (ex-info "Invalid or duplicate contribution article URL" {:url url})))
+                        (assoc index key {:en en :ja ja})))
+                    index
+                    urls))
+          {}
+          articles))
 
 
 (defn load-data
   []
   (let [{:keys [updated_at items]} (json/read-str (slurp (io/file "resources/contributions/data.json")) :key-fn keyword)
-        {:keys [featured]} (json/read-str (slurp (io/file "resources/contributions/config.json")) :key-fn keyword)
+        {:keys [featured articles]} (json/read-str (slurp (io/file "resources/contributions/config.json")) :key-fn keyword)
+        article-by-key (article-index articles)
+        items (mapv (fn [{:keys [url] :as item}]
+                      (if-let [article (some-> url item-key article-by-key)]
+                        (assoc item :article article)
+                        item))
+                    items)
         by-url (group-by (comp item-key :url) items)
         kind-counts (frequencies (map :kind items))
         state-counts (frequencies (map :state items))
@@ -67,6 +102,9 @@
         (throw (ex-info "Invalid contribution kind, state, or resolution" {:id id}))))
     (when-not (= (count featured) (count (into #{} (map (comp item-key :url)) featured)))
       (throw (ex-info "Duplicate featured contribution URL" {})))
+    (doseq [key (keys article-by-key)]
+      (when-not (= 1 (count (get by-url key)))
+        (throw (ex-info "Contribution article URL must resolve to exactly one item" {:url key}))))
     {:updated-at updated_at
      :items items
      :kind-counts kind-counts
@@ -136,6 +174,12 @@
    "not_planned" ["見送り" "Not planned"]})
 
 
+(def tracker-labels
+  {"bugzilla.mozilla.org" "Bugzilla"
+   "bugs.webkit.org" "WebKit Bugzilla"
+   "issues.chromium.org" "Chromium"})
+
+
 (defn- badge
   [tone text]
   [:span {:class (str "contribution-badge " tone)} text])
@@ -147,8 +191,9 @@
 
 
 (defn- item-row
-  [year state-labels label {:keys [source host repo_host repo ref title url kind state date avatar resolution
-                                  commit_url commit_urls evidence_url evidence_label comment_url consulted unavailable]}]
+  [lang year state-labels label {:keys [source host repo_host repo ref title url kind state date avatar resolution
+                                       commit_url commit_urls evidence_url evidence_label comment_url consulted unavailable
+                                       article]}]
   (let [separator (str/last-index-of repo "/")
         owner (subs repo 0 separator)
         project (subs repo (inc separator))
@@ -170,6 +215,8 @@
                                   (if (= host "clojure.atlassian.net")
                                     "Clojure JIRA clojure.atlassian.net"
                                     "Ask Clojure ask.clojure.org"))
+                                (when (= source "tracker") (str (tracker-labels host) " " host))
+                                (when (and article (not unavailable)) (label "記事" "Article"))
                                 (when unavailable (label "アーカイブ" "Archived"))
                                 resolution-label
                                 (when (and evidence_url (not unavailable)) evidence_label)
@@ -182,7 +229,7 @@
         [:span {:class "contribution-avatar-fallback"} initial]
         (case source
           "gitlab" gitlab-icon
-          ("github" "clojure" "emacs") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
+          ("github" "clojure" "emacs" "tracker") (list [:span {:class "contribution-avatar-fallback" :hidden true} initial]
                                              [:img {:src avatar :width 40 :height 40 :loading "lazy" :decoding "async" :alt ""}])))]
      [:div {:class "contribution-main"}
       [:div {:class "contribution-title"}
@@ -195,10 +242,11 @@
          [:span {:class "contribution-repo-name"} repo-label]
          [:a {:class "contribution-repo-name" :href (str "https://" repo_host "/" repo)} repo-label])
        (when (= source "gitlab") (badge "neutral" host))
-       (when (and (= kind "issue") (not (#{"emacs" "clojure"} source))) (badge "neutral" "Issue"))
+       (when (and (= kind "issue") (not (#{"emacs" "clojure" "tracker"} source))) (badge "neutral" "Issue"))
        (when (= source "emacs") (badge "blue" "Emacs ML"))
        (when (= source "clojure")
          (badge "blue" (if (= host "clojure.atlassian.net") "Clojure JIRA" "Ask Clojure")))
+       (when (= source "tracker") (badge "blue" (tracker-labels host)))
        (when unavailable (badge "neutral" (label "アーカイブ" "Archived")))
        (when-let [[ja en] (resolution-labels resolution)]
          (badge (if (= resolution "effectively_merged") "purple" "neutral") (label ja en)))
@@ -207,7 +255,9 @@
        (when (and consulted (not unavailable))
          (if comment_url
            [:a {:class "contribution-proof" :href comment_url} (label "コメント" "Comment")]
-           (badge "blue" (label "コメント" "Commented"))))]]
+           (badge "blue" (label "コメント" "Commented"))))
+       (when (and article (not unavailable))
+         [:a {:class "contribution-article" :href (article lang)} (label "記事" "Article")])]]
      [:div {:class "contribution-meta"}
       (if unavailable [:span ref] [:a {:href url :aria-label (str repo " " ref)} ref])
       (when-not unavailable
@@ -222,12 +272,89 @@
   [field accessible-label choices counts labels total]
   [:div {:class (str "contributions-" (name field)) :role "group" :aria-label accessible-label}
    (for [value choices]
-     [:button {:type "button" (keyword (str "data-" (name field))) value :aria-pressed (str (= value "all"))}
+     [:button {:type "button" (keyword (str "data-" (name field))) value :data-label (labels value)
+               :aria-pressed (str (= value "all"))}
       (str (labels value) " (" (if (= value "all") total (get counts value 0)) ")")])])
 
 
+(def quick-filters
+  [["GNU Emacs" "emacs-mirror/emacs"]
+   ["Clojure" "clojure/clojure"]
+   ["Temporal" "temporal"]
+   ["PCRE2" "PCRE2Project/pcre2"]
+   ["clj-kondo" "clj-kondo"]
+   ["babashka" "babashka"]
+   ["NixOS" "NixOS/"]
+   ["Cask" "cask/"]])
+
+
+(defn- merged-patch?
+  [{:keys [kind state]}]
+  (and (= "patch" kind) (= "merged" state)))
+
+
+(defn- percent
+  [n total]
+  (String/format java.util.Locale/ROOT "%.1f%%" (to-array [(* 100.0 (/ n (max total 1)))])))
+
+
+(defn- year-chart
+  [lang label rows-by-year]
+  (let [years (sort (keys rows-by-year))
+        stats (into {} (map (fn [year]
+                              (let [rows (rows-by-year year)]
+                                [year {:total (count rows) :merged (count (filter merged-patch? rows))}])))
+                    years)
+        peak (apply max 1 (map :total (vals stats)))]
+    [:div {:class "contributions-chart"}
+     [:div {:class "contributions-chart-bars" :role "group" :aria-label (label "年別の貢献数" "Contributions by year")}
+      (for [year years
+            :let [{:keys [total merged]} (stats year)
+                  description (if (= lang :ja)
+                                (format "%s 年: %d 件 (マージ済みパッチ %d 件)" year total merged)
+                                (format "%s: %d %s (%d merged %s)" year total
+                                        (if (= total 1) "contribution" "contributions")
+                                        merged (if (= merged 1) "patch" "patches")))]]
+        [:button {:type "button" :class "contributions-bar" :data-year-bar year :aria-pressed "false"
+                  :aria-label description :title description :disabled true
+                  :style (str "--bar-total: " (percent total peak) "; --bar-merged: " (percent merged peak))}
+         [:span {:class "contributions-bar-track" :aria-hidden "true"}
+          [:span {:class "contributions-bar-total"}]
+          [:span {:class "contributions-bar-merged"}]]
+         [:span {:class "contributions-bar-year" :aria-hidden "true"}
+          [:span {:class "contributions-bar-century"} (subs year 0 2)]
+          (subs year 2)]])]
+     [:ul {:class "contributions-chart-legend"}
+      [:li [:span {:class "contributions-legend-merged" :aria-hidden "true"}] (label "マージ済みパッチ" "Merged patches")]
+      [:li [:span {:class "contributions-legend-other" :aria-hidden "true"}] (label "その他" "Other")]]]))
+
+
+(defn- commit-links
+  [label commits]
+  (for [commit-url commits
+        :let [sha (short-sha commit-url)]]
+    [:a {:class "contribution-proof" :href commit-url :aria-label (str (label "コミット " "Commit ") sha)} sha]))
+
+
+(defn- highlights
+  [lang label featured]
+  [:section {:class "contributions-highlights" :aria-labelledby "contributions-highlights-title"}
+   [:h2 {:id "contributions-highlights-title"} (label "主な貢献" "Selected Contributions")]
+   [:ul {:class "contributions-highlights-list"}
+    (for [{:keys [url repo ref avatar commit_urls summary article]} featured]
+      [:li {:class "contributions-highlight"}
+       [:div {:class "contributions-highlight-head"}
+        (when avatar
+          [:img {:src avatar :width 24 :height 24 :loading "lazy" :decoding "async" :alt ""}])
+        [:a {:class "contributions-highlight-ref" :href url} (format-ref repo ref)]
+        (commit-links label commit_urls)
+        (when article
+          [:a {:class "contribution-article" :href (article lang)} (label "記事" "Article")])]
+       [:p (summary lang)]])]])
+
+
 (defn page
-  [lang {:keys [updated-at merged-count open-count issue-count repo-count items kind-counts state-counts]} portfolio-url]
+  [lang {:keys [updated-at merged-count open-count issue-count repo-count items kind-counts state-counts featured]} portfolio-url]
   (let [label (fn [ja en] (if (= lang :ja) ja en))
         title (label "OSS コントリビューション" "OSS Contributions")
         state-labels {"all" (label "すべて" "All")
@@ -240,12 +367,14 @@
         rows-by-year (group-by #(subs (:date %) 0 4) items)
         years (sort #(compare %2 %1) (keys rows-by-year))]
     {:title title
-     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチ、Ask Clojure や Clojure JIRA の報告一覧。"
-                         "Pull requests, merge requests, issues, GNU Emacs patches, and Clojure issue reports across open-source projects.")
+     :description (label "他の公開 OSS へ送った PR、MR、Issue、GNU Emacs パッチ、Clojure やブラウザエンジンのバグ報告とパッチの一覧。"
+                         "Pull requests, merge requests, issues, GNU Emacs patches, and bug reports for Clojure and browser engines across open-source projects.")
      :lang (name lang)
      :og-type "website"
      :date updated-at
      :alternates alternates
+     :markdown? true
+     :contributions? true
      :body (hiccup/html
              [:article {:class "contributions" :data-contributions "true"}
               [:nav {:class "portfolio-lang" :aria-label (label "言語" "Language")}
@@ -270,7 +399,10 @@
                    [:li stat])]
                 [:div {:class "contributions-header-meta"}
                  [:span (label "最終更新 " "Updated ") [:time {:datetime updated-at} updated-at]]
-                 [:a {:href portfolio-url} (label "ポートフォリオへ戻る" "Back to portfolio")]]]]
+                 [:a {:href portfolio-url} (label "ポートフォリオへ戻る" "Back to portfolio")]
+                 [:a {:href (str (urls lang) "index.md") :type "text/markdown"} ".md"]]]]
+              (year-chart lang label rows-by-year)
+              (when (seq featured) (highlights lang label featured))
               [:div {:class "contributions-controls" :hidden true}
                (filter-group :kind (label "種別" "Kind")
                              ["all" "patch" "issue"] kind-counts kind-labels (count items))
@@ -289,7 +421,11 @@
                [:div {:class "contributions-search-wrap"}
                 [:svg {:viewBox "0 0 20 20" :width 16 :height 16 :aria-hidden "true" :focusable "false"}
                  [:path {:d "m18.53027,17.46973l-5.08325-5.08325c.96936-1.20142,1.55298-2.72644,1.55298-4.38647,0-3.85938-3.14062-7-7-7S1,4.14062,1,8s3.14062,7,7,7c1.66003,0,3.18506-.58362,4.38647-1.55298l5.08325,5.08325c.14648.14648.33789.21973.53027.21973s.38379-.07324.53027-.21973c.29297-.29297.29297-.76758,0-1.06055Zm-10.53027-3.96973c-3.03223,0-5.5-2.46777-5.5-5.5s2.46777-5.5,5.5-5.5,5.5,2.46777,5.5,5.5-2.46777,5.5-5.5,5.5Z" :fill "currentColor"}]]
-                [:input {:id "contributions-search" :type "search" :placeholder (label "リポジトリや件名で検索" "Filter by repo or title")}]]]
+                [:input {:id "contributions-search" :type "search" :placeholder (label "リポジトリや件名で検索" "Filter by repo or title")}]
+                [:kbd {:class "search-kbd" :aria-hidden "true"} "/"]]]
+              [:div {:class "contributions-quick" :role "group" :aria-label (label "プロジェクトで絞り込む" "Filter by project") :hidden true}
+               (for [[text query] quick-filters]
+                 [:button {:type "button" :data-quick-query query :aria-pressed "false"} text])]
               [:p {:class "contributions-result-count" :aria-live "polite" :aria-atomic "true"
                    :data-count-template (label "{count} / {total} 件" "{count} of {total}")}]
               [:div {:class "contributions-empty" :hidden true}
@@ -300,4 +436,86 @@
                  [:section {:class "contributions-year" :data-year year}
                   [:h2 year " " [:span {:class "contributions-year-count"} (count (rows-by-year year))]]
                   [:ul {:class "contributions-items"}
-                   (map #(item-row year state-labels label %) (rows-by-year year))]])]])}))
+                   (map #(item-row lang year state-labels label %) (rows-by-year year))]])]])}))
+
+
+(defn- md-escape
+  [text]
+  (str/replace (str text) #"([\\`*_\[\]<>|])" "\\\\$1"))
+
+
+(defn- md-link
+  [text url]
+  (if url
+    (str "[" (md-escape text) "](" url ")")
+    (md-escape text)))
+
+
+(defn- md-extras
+  [label {:keys [commit_urls article unavailable]} lang]
+  (when-not unavailable
+    (str (when (seq commit_urls)
+           (str " " (label "コミット: " "Commits: ")
+                (str/join ", " (map #(md-link (short-sha %) %) commit_urls))))
+         (when article
+           (str " " (label "記事: " "Article: ") site-url (article lang))))))
+
+
+(defn markdown
+  [lang {:keys [updated-at merged-count open-count issue-count repo-count items featured]}]
+  (let [label (fn [ja en] (if (= lang :ja) ja en))
+        page-url (str site-url (urls lang))
+        portfolio-url (str site-url "/" (name lang) "/portfolio/")
+        state-labels {"merged" (label "マージ済み" "Merged")
+                      "open" (label "オープン" "Open")
+                      "closed" (label "クローズ" "Closed")}
+        kind-labels {"patch" (label "パッチ" "patch")
+                     "issue" (label "Issue" "issue")}
+        repo-rows (->> items
+                       (group-by (juxt :repo_host (comp str/lower-case :repo)))
+                       vals
+                       (map (fn [[{:keys [repo_host repo]} :as rows]]
+                              {:repo (if (= repo_host "github.com") repo (str repo_host "/" repo))
+                               :url (str "https://" repo_host "/" repo)
+                               :merged (count (filter merged-patch? rows))
+                               :total (count rows)}))
+                       (sort-by (juxt (comp - :merged) (comp - :total) (comp str/lower-case :repo)))
+                       (take 15))
+        rows-by-year (group-by #(subs (:date %) 0 4) items)]
+    (str "# " (label "OSS コントリビューション" "OSS Contributions") "\n\n"
+         "URL: " page-url "\n"
+         (label "最終更新: " "Updated: ") updated-at "\n"
+         (label "著者" "Author") ": conao3 (Naoya Yamashita)\n"
+         (label "ポートフォリオ: " "Portfolio: ") portfolio-url "\n\n"
+         (if (= lang :ja)
+           (format "マージ済みパッチ %d 件、オープン %d 件、Issue %d 件、%d リポジトリ。\n\n"
+                   merged-count open-count issue-count repo-count)
+           (format "%d merged patches, %d open items, %d issues, %d repositories.\n\n"
+                   merged-count open-count issue-count repo-count))
+         "## " (label "主な貢献" "Selected Contributions") "\n\n"
+         (str/join (for [{:keys [url repo ref summary] :as item} featured]
+                     (str "- " (md-link (format-ref repo ref) url) ": " (md-escape (summary lang))
+                          (md-extras label item lang) "\n")))
+         "\n## " (label "主なリポジトリ" "Top Repositories") "\n\n"
+         (str/join (for [{:keys [repo url merged total]} repo-rows]
+                     (str "- " (md-link repo url) ": "
+                          (if (= lang :ja)
+                            (format "マージ済み %d 件 / 全 %d 件" merged total)
+                            (format "%d merged / %d total" merged total))
+                          "\n")))
+         "\n## " (label "年別サマリー" "Yearly Summary") "\n\n"
+         (label "| 年 | マージ済みパッチ | 合計 |\n" "| Year | Merged patches | Total |\n")
+         "|---|---:|---:|\n"
+         (str/join (for [year (sort #(compare %2 %1) (keys rows-by-year))
+                         :let [rows (rows-by-year year)]]
+                     (str "| " year " | " (count (filter merged-patch? rows)) " | " (count rows) " |\n")))
+         "\n## " (label "最近の活動" "Recent Activity") "\n\n"
+         (str/join (for [{:keys [date state kind repo ref title url unavailable] :as item} (take 30 items)]
+                     (str "- " date " " (md-link (format-ref repo ref) (when-not unavailable url))
+                          " " (md-escape title)
+                          " (" (if (= lang :ja)
+                                 (if (and (= state "merged") (= kind "patch"))
+                                   "マージ済みパッチ"
+                                   (str (state-labels state) "、" (kind-labels kind)))
+                                 (str (state-labels state) " " (kind-labels kind))) ")"
+                          (md-extras label item lang) "\n"))))))

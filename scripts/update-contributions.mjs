@@ -112,7 +112,13 @@ const debbugsItem = /^https:\/\/debbugs\.gnu\.org\/cgi\/bugreport\.cgi\?bug=([1-
 const listsItem = /^https:\/\/lists\.gnu\.org\/archive\/html\/emacs-devel\/\d{4}-(?:0[1-9]|1[0-2])\/msg\d+\.html$/;
 const askClojureItem = /^https:\/\/ask\.clojure\.org\/index\.php\/([1-9]\d*)(?:\/[\w-]+)?$/;
 const clojureJiraItem = /^https:\/\/clojure\.atlassian\.net\/browse\/CLJ-([1-9]\d*)$/;
-const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40})|clojure\.atlassian\.net\/browse\/CLJ-[1-9]\d*)$/;
+const trackerItems = {
+  "bugzilla.mozilla.org": { pattern: /^https:\/\/bugzilla\.mozilla\.org\/show_bug\.cgi\?id=([1-9]\d*)$/, ref: "bug#" },
+  "bugs.webkit.org": { pattern: /^https:\/\/bugs\.webkit\.org\/show_bug\.cgi\?id=([1-9]\d*)$/, ref: "bug#" },
+  "issues.chromium.org": { pattern: /^https:\/\/issues\.chromium\.org\/issues\/([1-9]\d*)$/, ref: "issue#" },
+};
+const blogPath = /^\/blog\/\d{4}\/[0-9a-f]{6}$/;
+const evidence = /^https:\/\/(?:github\.com\/[\w.-]+\/[\w.-]+\/(?:commit\/[0-9a-f]{7,40}|(?:pull|issues)\/[1-9]\d*)|gitlab\.(?:com|gnome\.org)\/[\w.-]+(?:\/[\w.-]+)+\/-\/(?:merge_requests\/[1-9]\d*|commit\/[0-9a-f]{7,40})|clojure\.atlassian\.net\/browse\/CLJ-[1-9]\d*|bugzilla\.mozilla\.org\/attachment\.cgi\?id=[1-9]\d*)$/;
 const githubReadme = /^https:\/\/github\.com\/(?!\.{1,2}\/)[\w.-]+\/(?!\.{1,2}#)[\w.-]+#([^\s\p{Cc}?#\\]+)$/u;
 const emacsCommit = /^https:\/\/github\.com\/emacs-mirror\/emacs\/commit\/[0-9a-f]{40}$/;
 
@@ -128,6 +134,10 @@ export function itemKey(value) {
   const askClojure = askClojureItem.exec(key);
   if (askClojure) return `https://ask.clojure.org/index.php/${askClojure[1]}`;
   if (debbugsItem.test(key + url.search)) return key + url.search;
+  const bug = /^https:\/\/(bugzilla\.mozilla\.org|bugs\.webkit\.org)\/show_bug\.cgi$/.exec(key);
+  const id = url.searchParams.get("id");
+  if (bug && /^[1-9]\d*$/.test(id ?? "")) return `${key}?id=${id}`;
+  if (/^https:\/\/issues\.chromium\.org\/issues\/[1-9]\d*$/.test(key)) return key;
   throw new Error("Invalid contribution URL");
 }
 
@@ -348,7 +358,7 @@ function assertPublic(value, owners) {
 }
 
 function validateRecords(records) {
-  const arrays = ["emacs", "clojure", "commits", "consulted", "historical"];
+  const arrays = ["emacs", "clojure", "trackers", "commits", "consulted", "historical"];
   schema(records, [...arrays, "judgments"], [], "records");
   for (const field of arrays) requireValid(Array.isArray(records[field]), field);
   requireValid(object(records.judgments), "judgments");
@@ -406,6 +416,40 @@ function validateRecords(records) {
         "closed Clojure record");
     }
     validateEvidence(row, "Clojure evidence");
+    unique(itemKey(row.url));
+  }
+  for (const row of records.trackers) {
+    schema(row, ["kind", "host", "repo", "ref", "url", "title", "state", "date", "confirmed"],
+      ["commit_url", "commit_urls", "resolution", "evidence_url", "evidence_label"], "tracker record");
+    const tracker = Object.hasOwn(trackerItems, row.host) ? trackerItems[row.host] : null;
+    const id = tracker && typeof row.url === "string" && tracker.pattern.exec(row.url);
+    requireValid(id && row.ref === `${tracker.ref}${id[1]}` && typeof row.repo === "string" && repoName.test(row.repo) &&
+      nonempty(row.title) && validDate(row.date) &&
+      Boolean(matrix[`${row.kind}:${row.state}`]?.includes(row.resolution ?? null)), "tracker record");
+    const hasCommit = Object.hasOwn(row, "commit_url");
+    const hasCommits = Object.hasOwn(row, "commit_urls");
+    const hasResolution = Object.hasOwn(row, "resolution");
+    const repoCommit = (url) => {
+      const commit = typeof url === "string" && githubCommit.exec(url);
+      return Boolean(commit && commit[1].toLowerCase() === row.repo.toLowerCase());
+    };
+    requireValid(!(hasCommit && hasCommits), "tracker record");
+    if (row.state === "merged") {
+      requireValid(row.kind === "patch" && (hasCommit || hasCommits) && !hasResolution && row.confirmed === true,
+        "merged tracker patch");
+      if (hasCommit) {
+        requireValid(repoCommit(row.commit_url), "merged tracker patch");
+      } else {
+        validateCommitUrls(row.commit_urls, repoCommit, "merged tracker patch");
+      }
+    } else if (row.state === "open") {
+      requireValid(!hasCommit && !hasCommits && !hasResolution && row.confirmed === false, "open tracker record");
+    } else {
+      requireValid(!hasCommit && !hasCommits && row.confirmed === true && (row.kind === "patch"
+        ? row.resolution === "not_adopted"
+        : ["completed", "not_planned", "closed"].includes(row.resolution)), "closed tracker record");
+    }
+    validateEvidence(row, "tracker evidence");
     unique(itemKey(row.url));
   }
   for (const row of records.commits) {
@@ -481,15 +525,16 @@ export function debbugsDoneBy(html) {
 }
 
 function prepare(config, records, local) {
-  const { username, gitlabHosts, featured } = config;
+  const { username, gitlabHosts, featured, articles = [] } = config;
   requireValid(typeof username === "string" && /^[\w-]+$/.test(username) && Array.isArray(gitlabHosts) &&
     new Set(gitlabHosts).size === gitlabHosts.length && gitlabHosts.every((host) => allowedGitlabHosts.has(host)) &&
-    Array.isArray(featured), "config");
+    Array.isArray(featured) && Array.isArray(articles), "config");
   const exclusions = exclusionSet(config, local, { excludeOwners: [username] });
   const textForbiddenOwners = new Set([...exclusions.owners].filter((owner) => owner !== username.toLowerCase()));
   validateRecords(records);
   assertPublic(records, textForbiddenOwners);
   assertPublic(featured, textForbiddenOwners);
+  assertPublic(articles, textForbiddenOwners);
   return { exclusions, textForbiddenOwners };
 }
 
@@ -509,7 +554,8 @@ export function validateItem(item) {
       source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
       source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
       source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && nonempty(avatar) ||
-      source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && nonempty(avatar)
+      source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && nonempty(avatar) ||
+      source === "tracker" && Object.hasOwn(trackerItems, host) && repoHost === "github.com" && nonempty(avatar)
     ), "snapshot source");
 }
 
@@ -584,6 +630,13 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     items.push({ ...item, id: itemKey(item.url), source: "clojure", repo_host: "github.com",
       number, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80` });
   }
+  for (const item of records.trackers) {
+    if (excludes(exclusions, item.url, item.repo)) continue;
+    const id = trackerItems[item.host].pattern.exec(item.url)[1];
+    const commit_urls = item.commit_urls ?? (item.commit_url ? [item.commit_url] : []);
+    items.push({ ...item, id: itemKey(item.url), source: "tracker", repo_host: "github.com",
+      number: Number(id), avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80`, commit_urls });
+  }
   for (const item of records.commits) {
     if (excludes(exclusions, item.url, item.repo)) continue;
     items.push({ ...item, id: itemKey(item.url), source: "github", repo_host: "github.com",
@@ -626,6 +679,19 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     requireValid(!featured.has(key) && item?.kind === "patch" && item.state === "merged" &&
       nonempty(entry.en) && nonempty(entry.ja), "featured patch");
     featured.add(key);
+  }
+  const articleUrls = new Set();
+  for (const entry of config.articles ?? []) {
+    schema(entry, ["urls", "en", "ja"], [], "article entry");
+    requireValid(Array.isArray(entry.urls) && entry.urls.length > 0 && typeof entry.en === "string" &&
+      blogPath.test(entry.en) && typeof entry.ja === "string" && blogPath.test(entry.ja), "article entry");
+    for (const url of entry.urls) {
+      requireValid(typeof url === "string", "article entry");
+      const key = itemKey(url);
+      requireValid(!articleUrls.has(key), "article entry (duplicate URL)");
+      requireValid(byKey.has(key), "article entry (unresolved URL)");
+      articleUrls.add(key);
+    }
   }
   const snapshot = { updated_at, items: ordered };
   assertPublic(snapshot, textForbiddenOwners);

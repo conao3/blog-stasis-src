@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { buildSnapshot, debbugsDoneBy, itemKey, main, validDate, validateConsulted, validateItem } from "./update-contributions.mjs";
 
 const config = { username: "contributor", gitlabHosts: [], excludeOwners: [], excludeUrls: [], featured: [] };
-const records = { emacs: [], clojure: [], commits: [], consulted: [], historical: [], judgments: {} };
+const records = { emacs: [], clojure: [], trackers: [], commits: [], consulted: [], historical: [], judgments: {} };
 const local = { excludeOwners: ["private-owner"], excludeUrls: [] };
 const today = "2026-12-03";
 
@@ -334,4 +334,126 @@ test("Clojure records and GitLab issues normalize URLs and validate JIRA links",
     local, [], [], today), /Clojure record/);
   assert.throws(() => buildSnapshot(config, { ...records, clojure: [{ ...askOpen, evidence_url: "https://example.com/1" }] },
     local, [], [], today), /Clojure evidence/);
+});
+
+test("tracker records normalize Bugzilla and Chromium URLs and validate states", () => {
+  const mozilla = {
+    kind: "patch", host: "bugzilla.mozilla.org", repo: "mozilla-firefox/firefox", ref: "bug#2104485",
+    url: "https://bugzilla.mozilla.org/show_bug.cgi?id=2104485",
+    title: "Temporal: keep the reference year in range", state: "open", date: "2026-12-11", confirmed: false,
+    evidence_url: "https://bugzilla.mozilla.org/attachment.cgi?id=9703528", evidence_label: "Patch",
+  };
+  const webkit = {
+    kind: "issue", host: "bugs.webkit.org", repo: "WebKit/WebKit", ref: "bug#335642",
+    url: "https://bugs.webkit.org/show_bug.cgi?id=335642",
+    title: "[JSC][Temporal] Duration overflow", state: "open", date: "2026-12-11", confirmed: false,
+  };
+  const chromium = {
+    kind: "issue", host: "issues.chromium.org", repo: "chromium/chromium", ref: "issue#595873311",
+    url: "https://issues.chromium.org/issues/595873311",
+    title: "Temporal.Now before 1970", state: "open", date: "2026-12-11", confirmed: false,
+  };
+  const commitOne = "https://github.com/mozilla-firefox/firefox/commit/1111111111111111111111111111111111111111";
+  const commitTwo = "https://github.com/mozilla-firefox/firefox/commit/2222222222222222222222222222222222222222";
+  const merged = { ...mozilla, ref: "bug#2104486", url: "https://bugzilla.mozilla.org/show_bug.cgi?id=2104486",
+    state: "merged", confirmed: true, commit_url: commitOne };
+  const mergedMulti = { ...webkit, kind: "patch", ref: "bug#335643", url: "https://bugs.webkit.org/show_bug.cgi?id=335643",
+    repo: "mozilla-firefox/firefox", state: "merged", confirmed: true, commit_urls: [commitOne, commitTwo] };
+  const closedIssue = { ...chromium, ref: "issue#1", url: "https://issues.chromium.org/issues/1",
+    state: "closed", confirmed: true, resolution: "not_planned" };
+
+  assert.equal(itemKey("https://BUGZILLA.mozilla.org/show_bug.cgi?id=2104485&format=multiple#c1"), mozilla.url);
+  assert.equal(itemKey("https://bugs.webkit.org/show_bug.cgi?id=335642#c3"), webkit.url);
+  assert.equal(itemKey("https://issues.chromium.org/issues/595873311/"), chromium.url);
+  for (const url of ["https://bugzilla.mozilla.org/show_bug.cgi?id=0", "https://bugs.webkit.org/show_bug.cgi",
+    "https://issues.chromium.org/issues/abc"]) {
+    assert.throws(() => itemKey(url), /Invalid contribution URL/);
+  }
+
+  const result = buildSnapshot(config, { ...records, trackers: [mozilla, webkit, chromium, merged, mergedMulti, closedIssue] },
+    local, [], [], today);
+  const byId = new Map(result.snapshot.items.map((row) => [row.id, row]));
+  assert.equal(result.snapshot.items.length, 6);
+  const mozillaItem = byId.get(mozilla.url);
+  assert.equal(mozillaItem.source, "tracker");
+  assert.equal(mozillaItem.repo_host, "github.com");
+  assert.equal(mozillaItem.number, 2104485);
+  assert.equal(mozillaItem.avatar, "https://github.com/mozilla-firefox.png?size=80");
+  assert.equal(mozillaItem.evidence_url, mozilla.evidence_url);
+  assert.deepEqual(mozillaItem.commit_urls, []);
+  assert.equal(byId.get(webkit.url).avatar, "https://github.com/WebKit.png?size=80");
+  assert.equal(byId.get(chromium.url).ref, "issue#595873311");
+  assert.deepEqual(byId.get(merged.url).commit_urls, [commitOne]);
+  assert.deepEqual(byId.get(mergedMulti.url).commit_urls, [commitOne, commitTwo]);
+  assert.equal(byId.get(closedIssue.url).resolution, "not_planned");
+  const featured = [{ url: merged.url, en: "Patch", ja: "パッチ" }];
+  assert.equal(buildSnapshot({ ...config, featured }, { ...records, trackers: [merged] }, local, [], [], today)
+    .snapshot.items.length, 1);
+
+  const build = (trackers) => buildSnapshot(config, { ...records, trackers }, local, [], [], today);
+  const { trackers, ...missingTrackers } = records;
+  assert.throws(() => buildSnapshot(config, missingTrackers, local, [], [], today), /records/);
+  for (const changes of [
+    { host: "bugs.webkit.org" },
+    { host: "bugzilla.example.org" },
+    { ref: "bug#1" },
+    { ref: "#2104485" },
+    { url: "https://bugzilla.mozilla.org/show_bug.cgi?bug=2104485" },
+    { repo: "firefox" },
+    { title: " " },
+    { date: "2026-02-30" },
+    { kind: "pull" },
+    { note: "free text" },
+  ]) {
+    assert.throws(() => build([{ ...mozilla, ...changes }]), /tracker record/);
+  }
+  assert.throws(() => build([{ ...mozilla, confirmed: true }]), /open tracker record/);
+  assert.throws(() => build([{ ...mozilla, commit_url: commitOne }]), /open tracker record/);
+  assert.throws(() => build([{ ...merged, kind: "issue" }]), /tracker record/);
+  assert.throws(() => build([{ ...merged, confirmed: false }]), /merged tracker patch/);
+  assert.throws(() => build([{ ...merged, commit_url: commitOne.replace("mozilla-firefox", "other") }]), /merged tracker patch/);
+  assert.throws(() => build([{ ...merged, commit_urls: [commitTwo] }]), /tracker record/);
+  assert.throws(() => build([{ ...mergedMulti, commit_urls: [commitOne, commitOne] }]), /duplicate commit/);
+  assert.throws(() => build([{ ...mergedMulti, commit_urls: [] }]), /merged tracker patch/);
+  const { commit_url, ...uncommitted } = merged;
+  assert.throws(() => build([uncommitted]), /merged tracker patch/);
+  assert.throws(() => build([{ ...closedIssue, resolution: "not_adopted" }]), /tracker record/);
+  assert.throws(() => build([{ ...closedIssue, kind: "patch", resolution: "self_closed" }]), /closed tracker record/);
+  assert.throws(() => build([{ ...mozilla, evidence_url: "https://bugzilla.mozilla.org/attachment.cgi?id=0" }]),
+    /tracker evidence/);
+  assert.throws(() => build([{ ...mozilla, evidence_url: "https://bugs.webkit.org/attachment.cgi?id=1" }]),
+    /tracker evidence/);
+  const { evidence_label, ...missingLabel } = mozilla;
+  assert.throws(() => build([missingLabel]), /tracker evidence/);
+  assert.throws(() => build([mozilla, { ...mozilla, url: `${mozilla.url}#c1` }]), /tracker record/);
+  assert.throws(() => build([mozilla, mozilla]), /duplicate key/);
+});
+
+test("article links resolve to snapshot items with unique URLs and blog paths", () => {
+  const fetched = [patch(1, "merged"), patch(2, "open")];
+  const manual = { ...records, emacs: [emacs(82327)] };
+  const article = { urls: [fetched[0].url, "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82327"],
+    en: "/blog/2026/09b9a4", ja: "/blog/2026/82365f" };
+  const build = (articles) => buildSnapshot({ ...config, articles }, manual, local, fetched, [], today);
+  assert.equal(build([article]).snapshot.items.length, 3);
+  assert.equal(build([]).snapshot.items.length, 3);
+  assert.equal(build([{ ...article, urls: [`${fetched[1].url.toUpperCase()}/?from=blog`] }]).snapshot.items.length, 3);
+  for (const changes of [
+    { en: "/blog/2026/09B9A4" },
+    { ja: "/blog/2026/82365" },
+    { en: "https://s.conao3.com/blog/2026/09b9a4" },
+    { ja: "/article/temporal" },
+    { urls: [] },
+    { urls: "https://github.com/Example/project/pull/1" },
+    { urls: [1] },
+    { extra: true },
+  ]) {
+    assert.throws(() => build([{ ...article, ...changes }]), /article entry/);
+  }
+  const { ja, ...missingJa } = article;
+  assert.throws(() => build([missingJa]), /article entry/);
+  assert.throws(() => build([{ ...article, urls: ["https://github.com/Example/project/pull/3"] }]), /unresolved URL/);
+  assert.throws(() => build([{ ...article, urls: [fetched[0].url, `${fetched[0].url}/`] }]), /duplicate URL/);
+  assert.throws(() => build([article, { ...article, urls: [fetched[0].url] }]), /duplicate URL/);
+  assert.throws(() => buildSnapshot({ ...config, articles: {} }, manual, local, fetched, [], today), /config/);
 });
