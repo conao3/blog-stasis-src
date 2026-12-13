@@ -65,6 +65,10 @@
   #"/blog/\d{4}/[0-9a-f]{6}")
 
 
+(def ^:private owner-avatars
+  {"emacs-mirror" "/assets/emacs.png"})
+
+
 (defn- article-index
   [articles]
   (reduce (fn [index {:keys [urls en ja]}]
@@ -87,10 +91,12 @@
   (let [{:keys [updated_at items]} (json/read-str (slurp (io/file "resources/contributions/data.json")) :key-fn keyword)
         {:keys [featured articles]} (json/read-str (slurp (io/file "resources/contributions/config.json")) :key-fn keyword)
         article-by-key (article-index articles)
-        items (mapv (fn [{:keys [url] :as item}]
-                      (if-let [article (some-> url item-key article-by-key)]
-                        (assoc item :article article)
-                        item))
+        items (mapv (fn [{:keys [url repo unavailable] :as item}]
+                      (let [owner (some-> repo (str/split #"/" 2) first str/lower-case)
+                            custom-avatar (when-not unavailable (owner-avatars owner))]
+                        (cond-> item
+                          custom-avatar (assoc :avatar custom-avatar)
+                          (some-> url item-key article-by-key) (assoc :article (article-by-key (item-key url))))))
                     items)
         by-url (group-by (comp item-key :url) items)
         kind-counts (frequencies (map :kind items))
