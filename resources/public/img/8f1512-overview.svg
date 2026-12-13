@@ -6,84 +6,77 @@
       .sub { font-size: 20px; fill: #475569; }
       .col-h { font-size: 22px; font-weight: 700; }
       .col-sub { font-size: 20px; font-weight: 600; }
+      .grp { font-size: 20px; font-weight: 700; fill: #475569; }
       .card-t { font-size: 20px; font-weight: 700; fill: #0f172a; }
       .card-d { font-size: 20px; fill: #475569; }
-      .lean-t { font-size: 20px; font-weight: 600; fill: #1d4ed8; }
       .ok-t { font-size: 20px; font-weight: 700; fill: #166534; }
       .ok-d { font-size: 20px; fill: #166534; }
     </style>
   </defs>
 
   <rect x="0" y="0" width="1100" height="752" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Rust標準ライブラリ(Linux)の検証結果と手法の分担</text>
-  <text x="28" y="84" class="sub">未報告の不具合8件を、Lean 4の算術モデル化と実機再現で分けて捕捉</text>
+  <text x="28" y="48" class="title">Rust標準ライブラリ(Linux)の検証結果</text>
+  <text x="28" y="84" class="sub">実機で再現した未報告8件と、Lean 4で全称証明した修正形および既存実装</text>
 
-  <!-- Left Panel: Lean 4 (3 bugs) -->
-  <rect x="24" y="108" width="516" height="620" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-  <rect x="24" y="108" width="516" height="82" rx="12" fill="#dbeafe"/>
-  <rect x="24" y="176" width="516" height="14" fill="#dbeafe"/>
-  <line x1="24" y1="190" x2="540" y2="190" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="44" y="143" class="col-h" fill="#1e3a8a">Lean 4で捕捉 (3件)</text>
-  <text x="44" y="175" class="col-sub" fill="#1d4ed8">上限計算と整数キャストの算術領域</text>
+  <!-- Left Panel: 8 Bugs reproduced on Linux -->
+  <rect x="24" y="108" width="516" height="620" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
+  <rect x="24" y="108" width="516" height="82" rx="12" fill="#fee2e2"/>
+  <rect x="24" y="176" width="516" height="14" fill="#fee2e2"/>
+  <line x1="24" y1="190" x2="540" y2="190" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="44" y="143" class="col-h" fill="#991b1b">実機で再現した不具合 (8件)</text>
+  <text x="44" y="175" class="col-sub" fill="#b91c1c">コード読解、仕様照合、straceで発見</text>
 
-  <!-- Left Card 1 -->
-  <rect x="40" y="206" width="484" height="130" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="56" y="241" class="card-t">io::copyの高速経路</text>
-  <text x="56" y="277" class="card-d">Take上限10Bを超過し13Bコピー</text>
-  <text x="56" y="315" class="lean-t">Lean 4: 反例と修正形fix_boundedを証明</text>
+  <!-- Group 1: Arithmetic & Casts (3) -->
+  <rect x="40" y="206" width="484" height="186" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="56" y="238" class="grp">上限計算と整数キャスト (3件)</text>
+  <text x="56" y="274" class="card-t">1. io::copy</text>
+  <text x="216" y="274" class="card-d">Take上限超過とlimit巻き戻り</text>
+  <text x="56" y="310" class="card-t">4. set_linger</text>
+  <text x="216" y="310" class="card-d">1秒未満が0秒になりRST中断</text>
+  <text x="56" y="346" class="card-t">5. set_ttl</text>
+  <text x="216" y="346" class="card-d">u32::MAXが-1で既定値64へ</text>
 
-  <!-- Left Card 2 -->
-  <rect x="40" y="351" width="484" height="130" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="56" y="386" class="card-t">TcpStream::set_linger</text>
-  <text x="56" y="422" class="card-d">1秒未満がl_linger=0になりRST中断</text>
-  <text x="56" y="460" class="lean-t">Lean 4: 切り上げ修正形fixLingerを証明</text>
+  <!-- Group 2: Control flow & OS ABI (5) -->
+  <rect x="40" y="408" width="484" height="304" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="56" y="440" class="grp">エラー経路の制御とOS ABI (5件)</text>
+  <text x="56" y="478" class="card-t">2. BufReader</text>
+  <text x="216" y="478" class="card-d">途中エラーで読んだ分を破棄</text>
+  <text x="56" y="520" class="card-t">3. PidFd::wait</text>
+  <text x="216" y="520" class="card-d">mask未確認で終了コード0</text>
+  <text x="56" y="562" class="card-t">6. home_dir</text>
+  <text x="216" y="562" class="card-d">ERANGE未再試行でNone</text>
+  <text x="56" y="604" class="card-t">7. nofollow</text>
+  <text x="216" y="604" class="card-d">代替経路がFIFOのopenで停止</text>
+  <text x="56" y="646" class="card-t">8. SIGSEGV</text>
+  <text x="216" y="646" class="card-d">スレッド競合でpause()停止</text>
 
-  <!-- Left Card 3 -->
-  <rect x="40" y="496" width="484" height="130" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="56" y="531" class="card-t">set_ttl(u32::MAX)</text>
-  <text x="56" y="567" class="card-d">-1変換でエラーなく既定値64へ戻る</text>
-  <text x="56" y="605" class="lean-t">Lean 4: 受理集合1..=255とu32::MAXを証明</text>
+  <!-- Right Panel: Lean 4 Proofs & Soundness -->
+  <rect x="560" y="108" width="516" height="620" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <rect x="560" y="108" width="516" height="82" rx="12" fill="#dbeafe"/>
+  <rect x="560" y="176" width="516" height="14" fill="#dbeafe"/>
+  <line x1="560" y1="190" x2="1076" y2="190" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="580" y="143" class="col-h" fill="#1e3a8a">Lean 4での証明と健全性確認</text>
+  <text x="580" y="175" class="col-sub" fill="#1d4ed8">修正形と問題ない既存実装を全入力で保証</text>
 
-  <!-- Left Verified Safe -->
-  <rect x="40" y="638" width="484" height="76" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="56" y="669" class="ok-t">✓ Lean 4で安全性を証明</text>
-  <text x="56" y="700" class="ok-d">時刻加減算、set_timeout、connect_timeout</text>
+  <!-- Right Card 1: Proven Fixes -->
+  <rect x="576" y="206" width="484" height="196" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="592" y="238" class="grp">修正形の全称証明 (3件)</text>
+  <text x="592" y="276" class="card-t">copierFix</text>
+  <text x="724" y="276" class="card-d">任意の応答列でTake上限以内</text>
+  <text x="592" y="318" class="card-t">fixLinger</text>
+  <text x="724" y="318" class="card-d">非ゼロ指定が1秒以上に切り上げ</text>
+  <text x="592" y="360" class="card-t">fix_set_ttl</text>
+  <text x="724" y="360" class="card-d">受理集合を1..=255に限定</text>
 
-  <!-- Right Panel: Real-machine & strace (5 bugs) -->
-  <rect x="560" y="108" width="516" height="620" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
-  <rect x="560" y="108" width="516" height="82" rx="12" fill="#fef3c7"/>
-  <rect x="560" y="176" width="516" height="14" fill="#fef3c7"/>
-  <line x1="560" y1="190" x2="1076" y2="190" stroke="#fcd34d" stroke-width="1.5"/>
-  <text x="580" y="143" class="col-h" fill="#92400e">実機再現とstraceで捕捉 (5件)</text>
-  <text x="580" y="175" class="col-sub" fill="#b45309">エラー経路の制御とLinuxやglibcのABI</text>
+  <!-- Right Card 2: Proven Existing Code -->
+  <rect x="576" y="418" width="484" height="144" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="592" y="452" class="ok-t">✓ 既存実装の安全性をLean 4で証明</text>
+  <text x="592" y="492" class="ok-d">時刻の加減算、set_timeout、connect_timeout</text>
+  <text x="592" y="532" class="ok-d">入れ子TakeやBufReaderのdrain_toとtaken</text>
 
-  <!-- Right Card 1 -->
-  <rect x="576" y="206" width="484" height="76" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="592" y="237" class="card-t">BufReader::read_to_string</text>
-  <text x="592" y="268" class="card-d">途中エラーで読んだバイトを破棄</text>
-
-  <!-- Right Card 2 -->
-  <rect x="576" y="292" width="484" height="76" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="592" y="323" class="card-t">PidFd::wait</text>
-  <text x="592" y="354" class="card-d">PIDFD_INFO_EXIT未確認で終了コード0</text>
-
-  <!-- Right Card 3 -->
-  <rect x="576" y="378" width="484" height="76" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="592" y="409" class="card-t">env::home_dir</text>
-  <text x="592" y="440" class="card-d">ERANGE未再試行でNoneを返す</text>
-
-  <!-- Right Card 4 -->
-  <rect x="576" y="464" width="484" height="76" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="592" y="495" class="card-t">fs::set_permissions_nofollow</text>
-  <text x="592" y="526" class="card-d">代替経路がFIFOのopenで停止</text>
-
-  <!-- Right Card 5 -->
-  <rect x="576" y="550" width="484" height="76" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
-  <text x="592" y="581" class="card-t">スタックオーバーフロー処理</text>
-  <text x="592" y="612" class="card-d">外部SIGSEGVと競合しpause()で停止</text>
-
-  <!-- Right Verified Safe -->
-  <rect x="576" y="638" width="484" height="76" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="592" y="669" class="ok-t">✓ 実機と差分比較で問題なし</text>
-  <text x="592" y="700" class="ok-d">core::net 2000万件一致、BorrowedBuf</text>
+  <!-- Right Card 3: Differential & Runtime Verification -->
+  <rect x="576" y="578" width="484" height="134" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="592" y="612" class="ok-t">✓ 実機テストと差分比較で問題なし</text>
+  <text x="592" y="652" class="ok-d">core::netとglibc inet_pton 2000万件一致</text>
+  <text x="592" y="692" class="ok-d">BorrowedBufの初期化追跡とASan走査</text>
 </svg>
