@@ -508,7 +508,7 @@ export function validateItem(item) {
     : itemKey(url) === item.id && new URL(url).hostname === host && (
       source === "github" && host === "github.com" && repoHost === host && nonempty(avatar) ||
       source === "gitlab" && allowedGitlabHosts.has(host) && repoHost === host && avatar === null ||
-      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && avatar === null ||
+      source === "emacs" && ["lists.gnu.org", "debbugs.gnu.org"].includes(host) && repoHost === "github.com" && nonempty(avatar) ||
       source === "clojure" && ["ask.clojure.org", "clojure.atlassian.net"].includes(host) && repoHost === "github.com" && nonempty(avatar)
     ), "snapshot source");
 }
@@ -576,7 +576,7 @@ export function buildSnapshot(config, records, local, fetched, consulted, update
     const number = debbugsItem.exec(item.url)?.[1];
     const commit_urls = item.commit_urls ?? (item.commit_url ? [item.commit_url] : []);
     items.push({ ...item, id: itemKey(item.url), source: "emacs", repo_host: "github.com",
-      number: number ? Number(number) : null, commit_urls });
+      number: number ? Number(number) : null, avatar: `https://github.com/${item.repo.split("/")[0]}.png?size=80`, commit_urls });
   }
   for (const item of records.clojure) {
     if (excludes(exclusions, item.url, item.repo)) continue;

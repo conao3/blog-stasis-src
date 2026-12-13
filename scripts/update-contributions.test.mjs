@@ -178,6 +178,7 @@ test("supports multiple commit URLs on Emacs patches and direct commit records",
     local, [], [], today);
   const byId = new Map(result.snapshot.items.map((row) => [row.id, row]));
   assert.deepEqual(byId.get(itemKey(single.url)).commit_urls, [emacsOne]);
+  assert.equal(byId.get(itemKey(single.url)).avatar, "https://github.com/emacs-mirror.png?size=80");
   assert.deepEqual(byId.get(itemKey(multi.url)).commit_urls, [emacsOne, emacsTwo]);
   assert.deepEqual(byId.get(itemKey(multiDirect.url)).commit_urls, [extraCommitUrl]);
 

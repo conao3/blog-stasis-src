@@ -26,6 +26,6 @@ The English and Japanese contribution pages list public GitHub pull requests, is
 | Restore | Reload a filtered URL or go back or forward | Controls and rows reflect the URL. Invalid kinds, states, and years use the defaults |
 | Empty results | Search for a term with no matches, then choose Clear | All rows return, all four filter parameters clear, and focus returns to the first Kind button |
 | Narrow screens | Open either language at 390 px | The segmented controls and long titles wrap, with references and dates readable |
-| Links and icons | Check a merged Emacs patch, a manually merged patch, an issue, and an archived entry | Issues use issue icons, Emacs entries use a mail icon and link to both the thread and commit, manually merged patches show their badge and direct reference link, and archived entries use plain text and an initial in the icon slot |
+| Links and icons | Check a merged Emacs patch, a manually merged patch, an issue, and an archived entry | Issues use issue icons, Emacs entries use their repository owner's avatar and link to both the thread and commits, manually merged patches show their badge and direct reference link, and archived entries use plain text and an initial in the icon slot |
 | Avatars | Break a GitHub avatar URL and view a GitLab row | The owner initial and GitLab mark fit inside the fixed-size avatar slot |
 | Without JavaScript | Disable JavaScript and open either language | The full list and links remain available |
