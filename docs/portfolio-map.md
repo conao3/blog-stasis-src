@@ -1,6 +1,6 @@
 # Portfolio project map
 
-The English and Japanese portfolio pages include a map of 127 open-source projects and 48 relationships, placed after the open-source list. It adds published projects beyond the resume's selected highlights; it does not change employment or personal information.
+The English and Japanese portfolio pages include a map of 131 open-source projects and 51 relationships, placed after the open-source list. It adds published projects beyond the resume's selected highlights; it does not change employment or personal information.
 
 ## Data and layout
 

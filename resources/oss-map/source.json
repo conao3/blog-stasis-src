@@ -24,7 +24,9 @@
         "clojure-grafir",
         "rust-cli2web",
         "rust-migraft",
-        "rust-cljember"
+        "rust-cljember",
+        "lean-pekopuzzle",
+        "clojure-grafir-ddb"
       ]
     },
     {
@@ -154,7 +156,9 @@
         "clojure-clantic",
         "minsky-git",
         "cpython-pep638",
-        "rust-cloaksh"
+        "rust-cloaksh",
+        "cargo-unkernel",
+        "rust-wirebench"
       ]
     }
   ],
@@ -666,6 +670,22 @@
     "rust-cljember": [
       "常駐 nREPL と Tree-sitter の Clojure 検証 CLI",
       "Warm nREPL and Tree-sitter CLI for Clojure agents"
+    ],
+    "lean-pekopuzzle": [
+      "Lean 4 で解の一意性を証明したパズル",
+      "Star Battle puzzle with Lean 4 uniqueness proofs"
+    ],
+    "clojure-grafir-ddb": [
+      "Grafir 用の DynamoDB と Lambda 連携",
+      "DynamoDB and Lambda adapter for Grafir"
+    ],
+    "cargo-unkernel": [
+      "aarch64 の Rust テストを実 Linux で実行",
+      "Run aarch64 Rust tests on a real Linux kernel"
+    ],
+    "rust-wirebench": [
+      "実 Linux VM 間で通信障害を注入するテスト",
+      "Network fault injection tests across Linux VMs"
     ]
   },
   "edges": [
@@ -956,6 +976,24 @@
       "lean-leanassay",
       "定理の検査に利用",
       "tests theorems with"
+    ],
+    [
+      "lean-pekopuzzle",
+      "lean-leanfran",
+      "TypeScript の生成に利用",
+      "generates TypeScript with"
+    ],
+    [
+      "clojure-grafir-ddb",
+      "clojure-grafir",
+      "アダプタとして接続",
+      "plugs in as an adapter"
+    ],
+    [
+      "clojure-grafir-ddb",
+      "lean-leanfran",
+      "Clojure の生成に利用",
+      "generates Clojure with"
     ]
   ]
 }
