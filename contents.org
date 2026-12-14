@@ -46721,7 +46721,7 @@ run 15, schedule (13 choices): DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0
 キューに =Duplicates(1)= を指定して重複配送を起こした場合も同じで、246回目の実行でまったく同じ二重引き当てが起きました。
 =v1.Allocate= は証明どおり正しく動いており、壊れたのは「各注文は高々1回しか遷移へ到達しない」というLeanモデルの外側に置かれた暗黙の前提でした。
 
-[[./resources/public/img/9087ca-timeline.svg]]
+[[./resources/public/img/9087ca-seq-v1.svg]]
 
 ** なぜDBの一意制約だけでは足りず、Leanモデルを書き直すのか
 
@@ -46839,6 +46839,8 @@ detest: replayed schedule 0,0,0,0,0,0,1,0,0,1 without violation
 - 同じ =order_id= で数量だけ変えたリクエストに =conflict= が返る実行
 
 同じ =order_id= へ数量2の後に数量4を送るテストでも =OutcomeKindConflict= が返り、在庫が3個と2個のまま変わらないことを確認できました。
+
+[[./resources/public/img/9087ca-seq-v2.svg]]
 
 ** 純粋コアとPartialOrderの相性、そして保証できる境界
 
