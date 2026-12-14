@@ -16,8 +16,8 @@
   </defs>
 
   <rect x="0" y="0" width="1100" height="720" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="46" class="title">バグ1 (S3): hoverとfatal通知がパイプ上ですれ違い永久ハングする流れ</text>
-  <text x="28" y="80" class="sub">Host通過後にWorkerが落ちると、WatchdogはdidChangeを待ちHostは次の要求を待つ三すくみになる</text>
+  <text x="28" y="46" class="title">バグ1: hoverとfatal通知がパイプ上ですれ違い永久ハングする流れ</text>
+  <text x="28" y="80" class="sub">Host通過後にWorkerが落ちると、EditorとHostとWatchdogが互いに待ち合って動かなくなる</text>
 
   <!-- Lifelines -->
   <line x1="130" y1="156" x2="130" y2="636" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
@@ -49,7 +49,7 @@
   <!-- Step 03: Host -> Watchdog (in flight, arriving late!) -->
   <line x1="420" y1="276" x2="712" y2="546" stroke="#d97706" stroke-width="2.8" marker-end="url(#arr-a)"/>
   <rect x="444" y="302" width="244" height="28" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
-  <text x="566" y="323" class="amb" text-anchor="middle">03: stdinパイプを飛行中</text>
+  <text x="566" y="323" class="amb" text-anchor="middle">03: stdinパイプを移動中</text>
 
   <!-- Step 04: FileWorker crashes -->
   <line x1="970" y1="316" x2="728" y2="316" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#arr-r)"/>
