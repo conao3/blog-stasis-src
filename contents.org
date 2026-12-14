@@ -45853,7 +45853,6 @@ Lean 4は修正案の =copierFix= や =fixLinger= に加え、時刻演算や =s
 :export_file_name: generated/contents/blog/2026/c973c6
 :export_date: 2026-12-13 18:03
 :export_updated: 2026-12-13 18:03
-:export_draft: t
 :export_tags: lean formal-verification go testing detest dpor mysql postgresql innodb concurrency
 :end:
 
@@ -46050,6 +46049,208 @@ Goの実装とLean 4のモデルの対応づけは手作業で行い、見つか
 並行モデル検査器でもアルゴリズム本体は仕様どおりに動いており、見えた課題はすべて2つの仕組みが接する境界に集まっていました。
 
 時系列の証明が書きづらいLean 4でも、静的な規則へ切り出せばDSTの仕組みを確かめて改善点を見つける道具として使えます。
+
+* Modeling k1LoW/detest's DPOR Scheduler and In-Memory DB Locks in Lean 4
+:properties:
+:export_file_name: generated/contents/blog/2026/978d10
+:export_date: 2026-12-14 00:51
+:export_updated: 2026-12-14 00:51
+:export_tags: lean formal-verification go testing detest dpor mysql postgresql innodb concurrency
+:export_lang: en
+:export_original: /blog/2026/c973c6
+:end:
+
+I model existing code in Lean 4 to verify edge cases, including the Temporal implementations in [[/blog/2026/09b9a4][V8]], [[/blog/2026/41d947][Firefox]], and [[/blog/2026/e0a60d][Safari]].
+
+Static logic such as calendar math and rounding suits Lean 4 because each input maps to one output.
+I find time-ordered concurrency across goroutines and database transactions harder to prove in Lean 4.
+
+I read k1LoW's STAC 2026 slides and found =k1LoW/detest=, a Go framework for in-process deterministic simulation testing (DST) that explores interleavings across goroutines and databases.
+
+[[speakerdeck:k1low/stac2026::47f5653010a844589cb15728c60ff290][In-Process Deterministic Simulation Testing と AIエージェントによる並行性バグの発見と検証 / STAC2026]]
+
+=detest= controls goroutine scheduling on Go's =testing/synctest= while simulating PostgreSQL and MySQL InnoDB transactions in memory.
+It handles both time-ordered concurrency and database transactions inside normal Go tests.
+
+Pairing =detest= for time-ordered concurrency with Lean 4 for static specifications looked like a natural split.
+I wondered if Lean 4 could verify the static pruning and database lock rules inside =detest= and uncover boundary cases.
+
+I read the =k1LoW/detest= source code and extracted its static decision rules into Lean 4.
+With Lean 4 theorems and exhaustive finite checks, I confirmed that the core designs hold, including the 3-rule Sleep Sets, PostgreSQL row-lock compatibility table, and MVCC version selection.
+
+At the boundaries where 2 subsystems meet, I found 5 edge cases and reproduced all 5 in real =detest= using =go test=.
+I reported those 5 cases in [[https://github.com/k1LoW/detest/issues/273][k1LoW/detest#273]].
+
+[[github:k1LoW/detest::Go][In-Process Deterministic Simulation Testing for Go Applications, based on Stateless Model Checking (SMC)]]
+
+[[./resources/public/img/978d10-overview.svg]]
+
+** Time-Ordered Concurrency in detest vs. Static Proofs in Lean 4
+
+For calendar math or bit manipulation, I transcribe both the specification and the implementation as pure Lean 4 functions and prove they agree on all valid inputs.
+One call connects input to output, so the model stays compact.
+
+Concurrency bugs in web services and distributed systems depend on time ordering.
+Multiple goroutines interleave, transactions wait on database row locks and deadlock in specific orders, and idle loops wake on matching writes.
+
+Encoding a full application trace into a Lean 4 transition system inflates the state space and breaks the link to production Go code.
+
+=detest= keeps that work inside the real Go codebase.
+
+It schedules goroutines inside a =testing/synctest= bubble and pairs them with an in-memory SQL engine that models PostgreSQL and MySQL InnoDB locking and MVCC, searching for concurrency bugs without an external database.
+
+I read the implementation and found 4 discrete, static decision rules behind this time-ordered search:
+
+- Bounded DPOR and 3-rule Sleep Sets, which decide when a step can sleep and prune redundant branches
+- =EagerStart= for early process startup and =reads:= for narrowing idle-loop wakeups
+- =depConflicts= and SQL row-key extraction, which decide when 2 operations commute
+- PostgreSQL row-lock compatibility, MySQL InnoDB gap-lock intervals, and MVCC snapshot visibility
+
+You don't have to lift full application timelines into Lean 4.
+You can extract these 4 static rule sets into a finite Lean 4 model and check =detest='s design.
+
+** Verifying 3-Rule Sleep Sets and Database Lock Rules in Lean 4
+
+As of writing, references below target =k1LoW/detest= =main= commit [[https://github.com/k1LoW/detest/commit/c9ff54809720e976ef60a3c79f5eab83b5e3bc00][c9ff54809720]].
+I ran the Go reproductions on Go 1.27.4 and wrote 26 theorems and counterexamples across the 4 areas in Lean 4.35.0.
+
+I started with the 3-rule Sleep Sets in [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L11-L21][sleep.go:11-21]].
+
+Under a preemption cap (=MaxPreemptions=), standard Sleep Sets can prune the sole interleaving that fits inside the budget.
+=detest= prevents that loss by combining 3 rules:
+
+1. Explore the running process's continuing step first
+2. Keep free-switch steps awake when the current process cannot continue
+3. Under a preemption bound, keep preempting steps awake
+
+To model this in Lean 4, I abstracted execution traces into lists of =(processId, canContinue)= pairs and defined a preemption-cost function =traceCost=.
+From this trace definition, I proved a universal theorem that hoisting an independent, deterministic continuing step to the front won't raise preemption cost:
+
+#+begin_src lean
+theorem sleep_continuing_cost_le
+    (p : Nat) (r_p : Bool) (t : Nat × Bool) (ts u : List (Nat × Bool))
+    (h_ne_first : t.1 ≠ p)
+    (h_ne_last : (lastState (some t.1) t.2 ts).1 ≠ some p) :
+    traceCost (some p) true ((p, r_p) :: (t :: ts) ++ u) ≤
+    traceCost (some p) true ((t :: ts) ++ (p, r_p) :: u)
+#+end_src
+
+I built arithmetic counterexamples showing preemption cost rising from 0 to 1 without rule 2, and from 0 to 2 without rule 3.
+
+I ran a small DPOR model across 13 workloads and 100 generated cases (252 runs); with all 3 rules enabled, it missed 0 reachable outcomes.
+Without rule 2, it missed reachable outcomes in 38 cases; without rule 3, in 13.
+
+From these runs, I confirmed that dropping any rule misses reachable states under a preemption cap.
+
+I applied the same extraction to the other 3 areas and confirmed that each core design matches its specification:
+
+| Target | Property verified in Lean 4 | Verification method |
+|---|---|---|
+| Sleep Sets continuing hoist | Independent, deterministic single-access steps keep preemption count non-increasing on any trace length | Universal theorem =sleep_continuing_cost_le= |
+| Sleep Sets rules 2 and 3 | Dropping either rule misses reachable states under =MaxPreemptions= | Arithmetic counterexamples and full DPOR model checks |
+| =reads:= idle-wake pruning | Woken loops form a subset of what unpruned =idleAt= wakes | Universal theorem =idleWoken_subset_unpruned= |
+| =EagerStart= cost preservation | Running a side-effect-free startup step before the first yield won't increase preemption cost | Universal theorem =eager_start_cost_le_lazy= |
+| =depSameRes= and =depConflicts= | Reflexivity, symmetry, table-row inclusion, and write-write conflict under =Always= | 6 universal theorems |
+| PostgreSQL 4-mode row-lock table | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/locks.go#L27-L37][locks.go:27-37]] matches all 16 pairs in [[https://www.postgresql.org/docs/current/explicit-locking.html#ROW-LOCK-COMPATIBILITY][PostgreSQL Table 13.3]] | 3 exhaustive checks over all 16 pairs |
+| Deadlock cycle finder =rowWaitCycle= | Returns the exact node set on directed cycles through the start transaction | Exhaustive check over all 3-node directed graphs |
+| InnoDB MVCC =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] returns the latest entry with ~seq <= snap~ on any strictly ascending history | Induction theorem =versionAt_exact= |
+| InnoDB =likeUpper= | Byte-order prefix matching equals ~prefix <= s < likeUpper(prefix)~ | Exhaustive check over 4 symbols up to length 3 |
+
+** 5 Boundary Cases From Checking Model Premises Against Go
+
+Once the core designs checked out, I compared each theorem's premises against the full Go codebase and found 5 behavior differences where 2 subsystems meet.
+Standard unit tests miss these combinations because each feature passes in isolation; writing down the formal premises lets you spot the gaps.
+
+| # | Area | Boundary condition | Behavior in real =detest= |
+|---|---|---|---|
+| 1 | Sleep Sets | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L119-L131][sleep.go:119-131]] records branch 0's access set and skips later branches when a step branches on data | Misses a reachable violation (false negative) |
+| 2 | Independence | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/mutex.go#L179-L204][mutex.go:179-204]] records both =RWMutex.RLock= and =RUnlock= as reads | Misses a cross-goroutine unlock panic (false negative) |
+| 3 | Independence & =reads:= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/dependence.go#L671-L706][dependence.go:671-706]] hashes raw WHERE literals without normalizing column type or format | DPOR false negative and =reads:= false positive |
+| 4 | InnoDB gap locks | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L270-L276][gap.go:270-276]] routes unique equality with =LIMIT= past the unique check and takes a gap lock | Reports a deadlock absent in real MySQL (false positive) |
+| 5 | InnoDB gap locks | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L861-L880][gap.go:861-880]] skips composite index rows containing NULL in =bounds= | Blocks outside inserts (false positive) and drops next-row locks (false negative) |
+
+*** Featured Example: Sleep Sets Meet In-Step Data Choices
+
+I found case 1 by checking a theorem premise against the Go code.
+
+=sleep_continuing_cost_le= holds when each step touches one fixed resource set.
+Inside =detest=, a step can branch on data via =Proc.Choose=.
+
+=frontier.record= requires ~e.ci >= prefix-1~ to save a step's access set =e.acc= at state =k=.
+
+Suppose a step writes =r0= on branch 0 and =r1= on branch 1.
+During the follow-up run for branch 1, =prefix= points to the inner choice inside that step, so =frontier.record= sees ~e.ci < prefix-1~ and skips recording =r1=, leaving ={r0}= as the sole entry at state =k=.
+
+A sibling process reads =r1= in that state, so Sleep Sets check ={r0}=, find no conflict, and keep the step asleep, pruning the branch-1 write.
+
+[[./resources/public/img/978d10-sleep-sets.svg]]
+
+I formalized this counterexample as =sleep_data_choice_unsound_b2= in Lean 4.
+In =sleep_data_choice_fixed_b2=, I proved that adding ~len(e.choices) > 0~ to the =awake= condition restores full reachability in the model.
+
+I ran the matching test in real =detest= with =MaxPreemptions(2)=: full exploration finds the violation in 6 runs, while =PartialOrder= finishes in 7 runs with ~complete=true~ and no error.
+
+*** The Other 4 Cases: Resource Tracking and InnoDB Gap Locks
+
+The remaining 4 cases occur where 2 subsystems meet.
+
+2 cases affect independence tracking and =reads:=.
+
+In case 2, =detest='s =RWMutex= permits =RUnlock= from another goroutine, matching Go's =sync.RWMutex=.
+Because both =RLock= and =RUnlock= log a read access, =PartialOrder= explores 1 run and misses the panic when =RUnlock= runs with 0 readers before =RLock=.
+
+In case 3, =depPinnedKey= extracts primary-key row resources from raw SQL WHERE literals without normalizing them to the stored type or format.
+
+On a PostgreSQL =timestamptz= primary key, ~WHERE ts = '2026-01-01 00:00:00+00'~ hashes to a different key than the stored value =2026-01-01T00:00:00Z=.
+On a MySQL =VARCHAR= primary key, ~WHERE id = 1~ hashes to a different key than the stored row ='01'=, so DPOR misses visibility violations in both engines.
+
+[[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/idlewake.go#L104-L128][idlewake.go:104-128]] hits the same key mismatch: a =Loop= returning =ErrIdle= on a =timestamptz= query fails to wake on an RFC 3339 =UPDATE=, causing a false-positive quiescence failure.
+
+The other 2 cases are differences from the [[https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html][MySQL 8.4 InnoDB locking specification]].
+
+[[./resources/public/img/978d10-innodb-gaps.svg]]
+
+Case 4 happens when a unique-index equality lookup includes =LIMIT=, as ORMs like GORM emit in ~WHERE id = 10 LIMIT 1 FOR UPDATE~.
+
+=nextKeyLocks= calls =lockScanTo= before =lockRange= when the query includes =LIMIT=, bypassing the unique-hit check and adding an extra gap lock between the previous row and =10=, which triggers a deadlock that real InnoDB avoids.
+
+In case 5, =bounds= skips any composite secondary-index row where =v.hasNull()= returns true.
+In InnoDB's B-tree order, =(2, NULL)= is a real index entry sorting before non-NULL values of =b=.
+
+Because =bounds= skips =(2, NULL)=, a search for =(1, 5)= extends its gap past =a = 2= and blocks =INSERT (10, 10)= (false positive).
+At the end of a range scan, =bounds= skips taking a next-key lock on =(2, NULL)=, missing a real deadlock on that row (false negative).
+
+I verified all 5 cases in real =detest= with 8 Go tests comparing against full exploration or control queries under ~CGO_ENABLED=0~:
+
+| Test case | Baseline result | Trigger condition result |
+|---|---|---|
+| Sleep Sets x data choice | Full: violation in 6 runs | =PartialOrder=: 7 runs, ~violated=false, complete=true~ |
+| =RWMutex= x cross-goroutine =RUnlock= | Full: panic in 2 runs | =PartialOrder=: 1 run, ~violated=false, complete=true~ |
+| Unnormalized WHERE key (PG & MySQL) | Full: violation in 2 runs | =PartialOrder=: 1 run, ~violated=false, complete=true~ |
+| Unnormalized WHERE key x =reads:= | Full: passes in 3 runs | =PartialOrder=: sweeper stays idle (false positive) |
+| InnoDB unique equality x =LIMIT 1= | No =LIMIT 1=: passes in 22 runs | With =LIMIT 1=: false deadlock on run 5 |
+| InnoDB composite index x NULL column | ~b=0~: outside insert passes, next-row deadlock caught | ~b=NULL~: false block on outside insert, next-row deadlock missed in 22 runs |
+
+** Combining Lean 4 and Deterministic Simulation Testing
+
+Writing full time-ordered concurrency proofs in Lean 4 remains heavy work.
+Static decision rules inside a DST framework suit Lean 4.
+
+I extracted pruning rules, independence checks, and in-memory database lock intervals into small discrete models and verified core designs and boundary gaps with the same workflow I use for pure functions.
+
+Of course, I haven't proved that the entire Go codebase equals the Lean 4 model.
+I mapped the Go logic to Lean 4 by hand and verified each counterexample with a matching Go test on real =detest=.
+
+I ran exhaustive checks on =rowWaitCycle= up to 3 nodes and =likeUpper= over 4 symbols up to length 3 without general-size proofs.
+In the =EagerStart= model, I follow =DESIGN.md='s assumption that processes don't touch external shared memory before their first yield, and I leave the full SQL expression evaluator out of scope.
+
+In-process DST frameworks like =k1LoW/detest= handle time-ordered concurrency and database transactions for real applications.
+Lean 4 complements them by checking both pure application logic and the static pruning and locking rules that DST itself relies on.
+
+In my earlier [[/blog/2026/09b9a4][V8 Temporal verification]], specification gaps clustered at language and FFI boundaries around solid core calendar math.
+I saw the same split in this concurrent model checker: the core algorithms held, and all 5 issues sat where 2 subsystems met.
+
+If full timeline proofs are awkward in Lean 4, you can extract static rules and use Lean to check and improve a DST engine.
 
 * Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲
 :properties:
