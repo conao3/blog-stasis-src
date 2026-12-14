@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="644" viewBox="0 0 1100 644" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="656" viewBox="0 0 1100 656" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
@@ -18,51 +18,53 @@
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="644" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="656" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">V8の言語境界で起きた3つの数値表現の食い違い</text>
-  <text x="28" y="84" class="sub">入力値 → 境界の変換式 → 仕様と実測の分岐</text>
-  <rect x="24" y="110" width="1052" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="144" class="h">1. Intl.DurationFormat</text>
-  <rect x="40" y="160" width="318" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
-  <text x="199" y="212" class="mono" text-anchor="middle">ms = 1e13 (有効)</text>
-  <line x1="358" y1="204" x2="394" y2="204" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
-  <rect x="398" y="160" width="268" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="532" y="194" class="bad" text-anchor="middle">double → int64_t</text>
-  <text x="532" y="228" class="badd" text-anchor="middle">10^19 ns &gt; INT64_MAX</text>
-  <line x1="666" y1="184" x2="700" y2="184" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-  <line x1="666" y1="224" x2="700" y2="224" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
-  <rect x="704" y="160" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
-  <text x="720" y="187" class="ok">期待: 0:00:10000000000</text>
-  <rect x="704" y="208" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
-  <text x="720" y="235" class="bad">実測: 0:00:9223372036.854...</text>
-  <rect x="24" y="284" width="1052" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="318" class="h">2. PlainDateTime (FFI)</text>
-  <rect x="40" y="334" width="318" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
-  <text x="199" y="386" class="mono" text-anchor="middle">1969-12-31T23:59:59.9999</text>
-  <line x1="358" y1="378" x2="394" y2="378" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
-  <rect x="398" y="334" width="268" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="532" y="368" class="bad" text-anchor="middle">ns_i128 / 1_000_000</text>
-  <text x="532" y="402" class="badd" text-anchor="middle">0方向切捨て(floorでない)</text>
-  <line x1="666" y1="358" x2="700" y2="358" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-  <line x1="666" y1="398" x2="700" y2="398" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
-  <rect x="704" y="334" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
-  <text x="720" y="361" class="ok">期待: 12/31/1969 23:59:59.999</text>
-  <rect x="704" y="382" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
-  <text x="720" y="409" class="bad">実測: 01/01/1970 00:00:00.000</text>
-  <rect x="24" y="458" width="1052" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="492" class="h">3. Temporal.Now (FFI)</text>
-  <rect x="40" y="508" width="318" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
-  <text x="199" y="560" class="mono" text-anchor="middle">1969-12-31 23:00 UTC</text>
-  <line x1="358" y1="552" x2="394" y2="552" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
-  <rect x="398" y="508" width="268" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="532" y="542" class="bad" text-anchor="middle">2の補数 → 符号絶対値</text>
-  <text x="532" y="576" class="badd" text-anchor="middle">ns &lt; 0 が -ns - 2^127 へ</text>
-  <line x1="666" y1="532" x2="700" y2="532" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-  <line x1="666" y1="572" x2="700" y2="572" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
-  <rect x="704" y="508" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
-  <text x="720" y="535" class="ok">期待: 1969-12-31T23:00:00Z</text>
-  <rect x="704" y="556" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
-  <text x="720" y="583" class="bad">実測: 常に RangeError</text>
+  <text x="28" y="84" class="sub">入力値 → 境界での変換 → TC39仕様とChrome 158実測の分岐</text>
+  <rect x="24" y="110" width="1052" height="162" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="144" class="h">Intl.DurationFormat (C++境界)</text>
+  <rect x="40" y="162" width="314" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <text x="197" y="214" class="mono" text-anchor="middle">ms = 1e13 (有効)</text>
+  <line x1="354" y1="206" x2="404" y2="206" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
+  <text x="379" y="192" class="d" text-anchor="middle">変換</text>
+  <rect x="408" y="162" width="260" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="538" y="196" class="bad" text-anchor="middle">double → int64_t</text>
+  <text x="538" y="230" class="badd" text-anchor="middle">10^19 ns &gt; INT64_MAX</text>
+  <line x1="668" y1="186" x2="700" y2="186" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+  <line x1="668" y1="226" x2="700" y2="226" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="704" y="162" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="720" y="189" class="ok">TC39: 0:00:10000000000</text>
+  <rect x="704" y="210" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="720" y="237" class="bad">実測: 0:00:9223372036.854...</text>
+  <rect x="24" y="288" width="1052" height="162" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="322" class="h">PlainDateTime (Diplomat FFI境界)</text>
+  <rect x="40" y="340" width="314" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <text x="197" y="392" class="mono" text-anchor="middle">1969-12-31T23:59:59.9999</text>
+  <line x1="354" y1="384" x2="404" y2="384" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
+  <text x="379" y="370" class="d" text-anchor="middle">変換</text>
+  <rect x="408" y="340" width="260" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="538" y="374" class="bad" text-anchor="middle">ns_i128 / 1_000_000</text>
+  <text x="538" y="408" class="badd" text-anchor="middle">0方向切捨て(floorでない)</text>
+  <line x1="668" y1="364" x2="700" y2="364" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+  <line x1="668" y1="404" x2="700" y2="404" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="704" y="340" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="720" y="367" class="ok">TC39: 12/31/1969 23:59:59.999</text>
+  <rect x="704" y="388" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="720" y="415" class="bad">実測: 01/01/1970 00:00:00.000</text>
+  <rect x="24" y="466" width="1052" height="162" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="500" class="h">Temporal.Now (C++↔Rust 128bit境界)</text>
+  <rect x="40" y="518" width="314" height="88" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <text x="197" y="570" class="mono" text-anchor="middle">1969-12-31 23:00 UTC</text>
+  <line x1="354" y1="562" x2="404" y2="562" stroke="#64748b" stroke-width="3" marker-end="url(#arr-s)"/>
+  <text x="379" y="548" class="d" text-anchor="middle">変換</text>
+  <rect x="408" y="518" width="260" height="88" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="538" y="552" class="bad" text-anchor="middle">2の補数 → 符号絶対値</text>
+  <text x="538" y="586" class="badd" text-anchor="middle">ns &lt; 0 が -ns - 2^127 へ</text>
+  <line x1="668" y1="542" x2="700" y2="542" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+  <line x1="668" y1="582" x2="700" y2="582" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="704" y="518" width="356" height="40" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="720" y="545" class="ok">TC39: 1969-12-31T23:00:00Z</text>
+  <rect x="704" y="566" width="356" height="40" rx="6" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="720" y="593" class="bad">実測: 常に RangeError</text>
 </svg>

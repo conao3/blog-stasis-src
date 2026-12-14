@@ -18,47 +18,52 @@
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
   <rect x="0" y="0" width="1100" height="506" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Safari (JavaScriptCore) Stack and Where the 3 Spec Violations Sit</text>
-  <text x="28" y="84" class="sub">Int128 rounding core holds; violations sit in C++ fixed-width casts and Intl helper</text>
+  <text x="28" y="48" class="title">Safari (JavaScriptCore) Stack and TC39 Verification Results</text>
+  <text x="28" y="84" class="sub">Int128 rounding core matches TC39 in Lean 4; 3 WebKit bugs sit in casts and Intl</text>
 
   <!-- Left: Entry -->
-  <rect x="28" y="216" width="210" height="120" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
-  <text x="133" y="264" class="h" text-anchor="middle">JS Temporal</text>
-  <text x="133" y="298" class="d" text-anchor="middle">JSC pure C++</text>
+  <rect x="24" y="216" width="194" height="120" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="121" y="264" class="h" text-anchor="middle">JS Temporal</text>
+  <text x="121" y="298" class="d" text-anchor="middle">JSC pure C++</text>
 
-  <path d="M238,246 L330,170" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
-  <path d="M238,276 L330,276" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
-  <path d="M238,306 L330,410" stroke="#16a34a" stroke-width="3.5" fill="none" marker-end="url(#arr-g)"/>
+  <path d="M218,244 L318,168" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
+  <text x="256" y="182" class="bad" text-anchor="middle">Casts</text>
+  <path d="M218,276 L318,276" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arr-r)"/>
+  <text x="268" y="262" class="amb" text-anchor="middle">Intl</text>
+  <path d="M218,308 L318,408" stroke="#16a34a" stroke-width="3.5" fill="none" marker-end="url(#arr-g)"/>
+  <text x="252" y="398" class="ok" text-anchor="middle">Core</text>
 
   <!-- Top: Fixed-width conversions (2 bugs) -->
-  <rect x="334" y="114" width="346" height="110" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="507" y="150" class="bad" text-anchor="middle">Fixed-Width Casts (Int128 / int32)</text>
-  <text x="507" y="182" class="badd" text-anchor="middle">Duration huge ns wraps + UB</text>
-  <text x="507" y="210" class="badd" text-anchor="middle">PlainMonthDay int32 year clamp</text>
-  <line x1="680" y1="169" x2="736" y2="169" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
-  <rect x="740" y="126" width="332" height="86" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.8"/>
-  <text x="906" y="162" class="bad" text-anchor="middle">2 WebKit Bugs Filed</text>
-  <text x="906" y="194" class="badd" text-anchor="middle">Negative Duration / leap flip</text>
+  <rect x="322" y="114" width="330" height="110" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="487" y="150" class="bad" text-anchor="middle">Int128 / int32 Casts</text>
+  <text x="487" y="182" class="badd" text-anchor="middle">Duration huge ns wraps + UB</text>
+  <text x="487" y="210" class="badd" text-anchor="middle">PlainMonthDay int32 year clamp</text>
+  <line x1="652" y1="169" x2="742" y2="169" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <text x="697" y="153" class="bad" text-anchor="middle">Safari</text>
+  <rect x="746" y="126" width="330" height="86" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.8"/>
+  <text x="911" y="162" class="bad" text-anchor="middle">2 WebKit Bugs Filed</text>
+  <text x="911" y="194" class="badd" text-anchor="middle">Negative Duration, leap flip</text>
 
   <!-- Middle: Intl / ISO8601 bridge (1 bug) -->
-  <rect x="334" y="242" width="346" height="104" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="507" y="278" class="amb" text-anchor="middle">ISO8601 &amp; ICU4C Formatting</text>
-  <text x="507" y="312" class="d" text-anchor="middle">Pre-1970 sub-ms truncates to 0</text>
-  <line x1="680" y1="294" x2="736" y2="294" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
-  <rect x="740" y="252" width="332" height="84" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.8"/>
-  <text x="906" y="288" class="bad" text-anchor="middle">1 WebKit Bug Filed</text>
-  <text x="906" y="320" class="badd" text-anchor="middle">1969-12-31 jumps to 1970 (+1ms)</text>
+  <rect x="322" y="242" width="330" height="104" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="487" y="278" class="amb" text-anchor="middle">ISO8601 &amp; ICU4C Formatting</text>
+  <text x="487" y="312" class="d" text-anchor="middle">Pre-1970 sub-ms truncates to 0</text>
+  <line x1="652" y1="294" x2="742" y2="294" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <text x="697" y="278" class="bad" text-anchor="middle">Safari</text>
+  <rect x="746" y="252" width="330" height="84" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.8"/>
+  <text x="911" y="288" class="bad" text-anchor="middle">1 WebKit Bug Filed</text>
+  <text x="911" y="320" class="badd" text-anchor="middle">1969-12-31 jumps to 1970 (+1ms)</text>
 
   <!-- Bottom: Verified Int128 Core -->
-  <rect x="334" y="364" width="346" height="114" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
-  <text x="507" y="400" class="ok" text-anchor="middle">Int128 Rounding &amp; Sat-Add Core</text>
-  <text x="507" y="432" class="okd" text-anchor="middle">9 rounding modes, cal, TZ search</text>
-  <text x="507" y="460" class="okd" text-anchor="middle">Saturating DurationFormat casts</text>
-  <line x1="680" y1="421" x2="736" y2="421" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-  <rect x="740" y="378" width="332" height="86" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
-  <text x="906" y="414" class="ok" text-anchor="middle">Proved Safe in Lean 4 (0 bugs)</text>
-  <text x="906" y="446" class="okd" text-anchor="middle">Zero sorry, standard axioms</text>
+  <rect x="322" y="364" width="330" height="114" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
+  <text x="487" y="400" class="ok" text-anchor="middle">Int128 Rounding &amp; Sat-Add</text>
+  <text x="487" y="432" class="okd" text-anchor="middle">9 rounding modes, cal, TZ search</text>
+  <text x="487" y="460" class="okd" text-anchor="middle">Saturating DurationFormat casts</text>
+  <line x1="652" y1="421" x2="742" y2="421" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+  <text x="697" y="405" class="ok" text-anchor="middle">Lean 4</text>
+  <rect x="746" y="378" width="330" height="86" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
+  <text x="911" y="414" class="ok" text-anchor="middle">Model Matches TC39 (0 bugs)</text>
+  <text x="911" y="446" class="okd" text-anchor="middle">No overflow, all modes exact</text>
 </svg>

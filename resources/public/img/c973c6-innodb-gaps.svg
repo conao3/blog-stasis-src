@@ -13,14 +13,14 @@
     </style>
   </defs>
   <rect x="0" y="0" width="1100" height="820" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">InnoDB仕様とdetestのロック範囲のずれ</text>
+  <text x="28" y="48" class="title">MySQL InnoDBとdetestのロック範囲のずれ</text>
   <text x="28" y="84" class="sub">同じB-treeキー配置に対するギャップロック区間とINSERT可否の比較</text>
 
   <!-- Panel 1: Bug 4 -->
   <rect x="24" y="106" width="1052" height="328" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="44" y="144" class="h">バグ4: WHERE id = 10 LIMIT 1 FOR UPDATE</text>
 
-  <text x="44" y="246" class="ok">InnoDB仕様</text>
+  <text x="44" y="246" class="ok">MySQL InnoDB</text>
   <line x1="210" y1="238" x2="770" y2="238" stroke="#94a3b8" stroke-width="3"/>
   <circle cx="280" cy="238" r="10" fill="#64748b"/>
   <text x="280" y="276" class="mono" text-anchor="middle">5</text>
@@ -53,7 +53,7 @@
   <rect x="24" y="454" width="1052" height="344" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="44" y="492" class="h">バグ5: 複合インデックスKEY (a, b)の不在キー検索 (1, 5)</text>
 
-  <text x="44" y="596" class="ok">InnoDB仕様</text>
+  <text x="44" y="596" class="ok">MySQL InnoDB</text>
   <line x1="210" y1="588" x2="770" y2="588" stroke="#94a3b8" stroke-width="3"/>
   <rect x="210" y="572" width="196" height="32" rx="6" fill="#dcfce7" stroke="#166534" stroke-width="2.5"/>
   <!-- Search key marker diamond for (1, 5) -->
@@ -67,7 +67,7 @@
   <circle cx="715" cy="588" r="10" fill="#64748b"/>
   <text x="715" y="634" class="mono" text-anchor="middle">(20, 20)</text>
   <text x="800" y="582" class="ok">(2, NULL)でギャップ停止</text>
-  <text x="800" y="614" class="note">次行ロック対象も(2, NULL)</text>
+  <text x="800" y="614" class="note">次の行ロック対象も(2, NULL)</text>
 
   <text x="44" y="724" class="bad">detest</text>
   <line x1="210" y1="716" x2="770" y2="716" stroke="#94a3b8" stroke-width="3"/>

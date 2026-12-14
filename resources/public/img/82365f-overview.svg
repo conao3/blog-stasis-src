@@ -18,55 +18,56 @@
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
   <rect x="0" y="0" width="1100" height="594" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">V8のTemporal2層構成と4件の仕様違反の位置</text>
-  <text x="28" y="84" class="sub">Rustコアの暦と丸めはLean 4で一致、4件中3件がC++とFFIの変換境界に集中</text>
-  <rect x="28" y="102" width="320" height="36" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
-  <text x="188" y="127" class="ok" text-anchor="middle">緑: Lean 4全称定理で安全確認</text>
-  <rect x="364" y="102" width="340" height="36" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="534" y="127" class="bad" text-anchor="middle">赤: Chrome 158で再現した仕様違反</text>
+  <text x="28" y="48" class="title">V8のTemporal2層構成と4件のTC39仕様違反の位置</text>
+  <text x="28" y="84" class="sub">Lean 4モデルでTC39仕様と比較し、コアの一致を証明しつつ4件の反例をChrome 158で再現</text>
+  <rect x="28" y="102" width="380" height="36" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text x="218" y="127" class="ok" text-anchor="middle">緑: Lean 4モデルでTC39一致を証明</text>
+  <rect x="424" y="102" width="380" height="36" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="614" y="127" class="bad" text-anchor="middle">赤: Lean 4反例をChrome 158で再現</text>
 
   <!-- Col 1: V8 C++ -->
-  <rect x="24" y="156" width="322" height="414" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
-  <text x="185" y="190" class="h" text-anchor="middle">V8 C++ と Intl</text>
-  <text x="185" y="218" class="d" text-anchor="middle">オブジェクトとオプション変換</text>
-  <rect x="40" y="236" width="290" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="185" y="270" class="bad" text-anchor="middle">バグ1: DurationFormat</text>
-  <text x="185" y="302" class="badd" text-anchor="middle">double→int64範囲外UB</text>
-  <rect x="40" y="336" width="290" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="185" y="370" class="bad" text-anchor="middle">バグ3: Temporal.Now</text>
-  <text x="185" y="402" class="badd" text-anchor="middle">2の補数と符号絶対値</text>
-  <rect x="40" y="458" width="290" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
-  <text x="185" y="494" class="ok" text-anchor="middle">安全確認: キャストガード</text>
-  <text x="185" y="528" class="okd" text-anchor="middle">400年剰余とBigInt往復</text>
+  <rect x="24" y="156" width="296" height="414" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="172" y="190" class="h" text-anchor="middle">V8 C++ と Intl</text>
+  <text x="172" y="218" class="d" text-anchor="middle">オブジェクトとオプション変換</text>
+  <rect x="38" y="236" width="268" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="172" y="270" class="bad" text-anchor="middle">DurationFormat</text>
+  <text x="172" y="302" class="badd" text-anchor="middle">double→int64範囲外UB</text>
+  <rect x="38" y="336" width="268" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="172" y="370" class="bad" text-anchor="middle">Temporal.Now</text>
+  <text x="172" y="402" class="badd" text-anchor="middle">2の補数と符号絶対値</text>
+  <rect x="38" y="458" width="268" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="172" y="494" class="ok" text-anchor="middle">値欠損なしと閏年保存</text>
+  <text x="172" y="528" class="okd" text-anchor="middle">キャストガードと400年剰余</text>
 
-  <!-- Arrow 1->2 -->
-  <line x1="346" y1="364" x2="386" y2="364" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-r)"/>
+  <!-- Labeled Arrow 1->2 -->
+  <line x1="320" y1="364" x2="404" y2="364" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-r)"/>
+  <text x="362" y="346" class="bad" text-anchor="middle">FFI変換</text>
 
   <!-- Col 2: temporal_capi FFI -->
-  <rect x="390" y="156" width="320" height="414" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8"/>
+  <rect x="408" y="156" width="284" height="414" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8"/>
   <text x="550" y="190" class="h" text-anchor="middle">temporal_capi</text>
   <text x="550" y="218" class="d" text-anchor="middle">Diplomat FFI境界</text>
-  <rect x="406" y="286" width="288" height="96" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="550" y="324" class="bad" text-anchor="middle">バグ2: PlainDateTime</text>
+  <rect x="422" y="286" width="256" height="96" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="550" y="324" class="bad" text-anchor="middle">PlainDateTime</text>
   <text x="550" y="358" class="badd" text-anchor="middle">負nsの0方向切捨て</text>
-  <rect x="406" y="458" width="288" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
-  <text x="550" y="494" class="ok" text-anchor="middle">安全確認: 符号絶対値</text>
-  <text x="550" y="528" class="okd" text-anchor="middle">PlainDate/Time変換</text>
+  <rect x="422" y="458" width="256" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="550" y="494" class="ok" text-anchor="middle">128bit往復と単射一致</text>
+  <text x="550" y="528" class="okd" text-anchor="middle">PlainDateとPlainTime変換</text>
 
-  <!-- Arrow 2->3 -->
-  <line x1="710" y1="364" x2="750" y2="364" stroke="#64748b" stroke-width="3.5" marker-end="url(#arr-s)"/>
+  <!-- Labeled Arrow 2->3 -->
+  <line x1="692" y1="364" x2="776" y2="364" stroke="#64748b" stroke-width="3.5" marker-end="url(#arr-s)"/>
+  <text x="734" y="346" class="t" text-anchor="middle">コア呼出</text>
 
   <!-- Col 3: temporal_rs Core -->
-  <rect x="754" y="156" width="322" height="414" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.8"/>
-  <text x="915" y="190" class="h" text-anchor="middle">temporal_rs コア</text>
-  <text x="915" y="218" class="d" text-anchor="middle">暦計算と丸め処理</text>
-  <rect x="770" y="286" width="290" height="96" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="915" y="324" class="amb" text-anchor="middle">バグ4: イスラム暦週丸め</text>
-  <text x="915" y="358" class="d" text-anchor="middle">暦年をISO年へ直接加算</text>
-  <rect x="770" y="458" width="290" height="94" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="915" y="494" class="ok" text-anchor="middle">安全確認: 暦と丸め本体</text>
-  <text x="915" y="528" class="okd" text-anchor="middle">Neri-Schneiderと全9丸め</text>
+  <rect x="780" y="156" width="296" height="414" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.8"/>
+  <text x="928" y="190" class="h" text-anchor="middle">temporal_rs コア</text>
+  <text x="928" y="218" class="d" text-anchor="middle">暦計算と丸め処理</text>
+  <rect x="794" y="286" width="268" height="96" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="928" y="324" class="amb" text-anchor="middle">イスラム暦週丸め</text>
+  <text x="928" y="358" class="d" text-anchor="middle">暦年をISO年へ直接加算</text>
+  <rect x="794" y="458" width="268" height="94" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="928" y="494" class="ok" text-anchor="middle">400年往復と全9丸め一致</text>
+  <text x="928" y="528" class="okd" text-anchor="middle">Neri-Schneiderと丸め本体</text>
 </svg>

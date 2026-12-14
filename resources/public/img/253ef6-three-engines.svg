@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="624" viewBox="0 0 1100 624" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="654" viewBox="0 0 1100 654" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
@@ -18,61 +18,66 @@
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="624" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="654" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">3大JSエンジンの層別バグ分布マトリクス</text>
-  <text x="28" y="84" class="sub">同じTC39 Temporal仕様をLean 4で検証すると、設計境界ごとにバグの出る層が明確に分かれた</text>
-  <rect x="24" y="106" width="164" height="52" rx="8" fill="#f1f5f9"/>
-  <text x="106" y="140" class="t" text-anchor="middle">レイヤー</text>
-  <rect x="200" y="106" width="284" height="52" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
-  <text x="342" y="140" class="blue" text-anchor="middle">V8 (C++ + Rust)</text>
-  <rect x="496" y="106" width="284" height="52" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
-  <text x="638" y="140" class="amb" text-anchor="middle">SpiderMonkey (純C++)</text>
-  <rect x="792" y="106" width="284" height="52" rx="8" fill="#ecfeff" stroke="#22d3ee" stroke-width="1.5"/>
-  <text x="934" y="140" class="t" text-anchor="middle">JSC / Safari (純C++)</text>
-  <rect x="24" y="172" width="164" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="106" y="228" class="t" text-anchor="middle">Intlと整形</text>
-  <rect x="200" y="172" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="342" y="212" class="bad" text-anchor="middle">double→int64 UB</text>
-  <text x="342" y="246" class="badd" text-anchor="middle">負ns 0方向切捨て</text>
-  <rect x="496" y="172" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="638" y="212" class="bad" text-anchor="middle">2^53超double経路</text>
-  <text x="638" y="246" class="badd" text-anchor="middle">(早期リターン)</text>
-  <rect x="792" y="172" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="934" y="212" class="bad" text-anchor="middle">1970年以前サブms</text>
-  <text x="934" y="246" class="badd" text-anchor="middle">0方向切捨て</text>
-  <rect x="24" y="282" width="164" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="106" y="338" class="t" text-anchor="middle">型とFFI変換</text>
-  <rect x="200" y="282" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="342" y="322" class="bad" text-anchor="middle">C++↔Rust境界</text>
-  <text x="342" y="356" class="badd" text-anchor="middle">Now符号不一致</text>
-  <rect x="496" y="282" width="284" height="96" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="638" y="322" class="ok" text-anchor="middle">単一C++実装</text>
-  <text x="638" y="356" class="okd" text-anchor="middle">境界バグ 0件</text>
-  <rect x="792" y="282" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="934" y="322" class="bad" text-anchor="middle">Int128折返しUB</text>
-  <text x="934" y="356" class="badd" text-anchor="middle">int32年クランプ</text>
-  <rect x="24" y="392" width="164" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="106" y="448" class="t" text-anchor="middle">非ISO暦分岐</text>
-  <rect x="200" y="392" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="342" y="432" class="bad" text-anchor="middle">イスラム暦週丸め</text>
-  <text x="342" y="466" class="badd" text-anchor="middle">ISO年へ加算</text>
-  <rect x="496" y="392" width="284" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="638" y="432" class="bad" text-anchor="middle">PlainMonthDay</text>
-  <text x="638" y="466" class="badd" text-anchor="middle">閏月と年上限 2件</text>
-  <rect x="792" y="392" width="284" height="96" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="934" y="432" class="ok" text-anchor="middle">ICU4C委譲</text>
-  <text x="934" y="466" class="okd" text-anchor="middle">暦分岐バグ 0件</text>
-  <rect x="24" y="502" width="164" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="106" y="558" class="t" text-anchor="middle">算術丸めコア</text>
-  <rect x="200" y="502" width="284" height="96" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="342" y="542" class="ok" text-anchor="middle">temporal_rs本体</text>
-  <text x="342" y="576" class="okd" text-anchor="middle">全称証明で一致</text>
-  <rect x="496" y="502" width="284" height="96" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="638" y="542" class="ok" text-anchor="middle">自前Int96コア</text>
-  <text x="638" y="576" class="okd" text-anchor="middle">全称証明で一致</text>
-  <rect x="792" y="502" width="284" height="96" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="934" y="542" class="ok" text-anchor="middle">Int128 9丸め</text>
-  <text x="934" y="576" class="okd" text-anchor="middle">全称証明で一致</text>
+  <text x="28" y="84" class="sub">同じTC39 Temporal仕様をLean 4モデルで比較すると、設計境界ごとにバグの出る層が分かれた</text>
+  <rect x="28" y="102" width="246" height="34" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="151" y="126" class="bad" text-anchor="middle">赤: TC39違反を検出</text>
+  <rect x="290" y="102" width="286" height="34" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="433" y="126" class="d" text-anchor="middle">灰: 該当層なし、未検出</text>
+  <rect x="592" y="102" width="340" height="34" rx="7" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="762" y="126" class="ok" text-anchor="middle">緑: Lean 4モデルでTC39一致</text>
+  <rect x="24" y="152" width="164" height="52" rx="8" fill="#f1f5f9"/>
+  <text x="106" y="186" class="t" text-anchor="middle">レイヤー</text>
+  <rect x="200" y="152" width="284" height="52" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="342" y="186" class="blue" text-anchor="middle">V8 (C++ + Rust)</text>
+  <rect x="496" y="152" width="284" height="52" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="638" y="186" class="amb" text-anchor="middle">SpiderMonkey (純C++)</text>
+  <rect x="792" y="152" width="284" height="52" rx="8" fill="#ecfeff" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="934" y="186" class="t" text-anchor="middle">JSC / Safari (純C++)</text>
+  <rect x="24" y="218" width="164" height="92" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="272" class="t" text-anchor="middle">Intlと整形</text>
+  <rect x="200" y="218" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="342" y="256" class="bad" text-anchor="middle">double→int64 UB</text>
+  <text x="342" y="290" class="badd" text-anchor="middle">負ns 0方向切捨て</text>
+  <rect x="496" y="218" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="638" y="256" class="bad" text-anchor="middle">2^53超double経路</text>
+  <text x="638" y="290" class="badd" text-anchor="middle">早期リターン</text>
+  <rect x="792" y="218" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="934" y="256" class="bad" text-anchor="middle">1970年以前サブms</text>
+  <text x="934" y="290" class="badd" text-anchor="middle">0方向切捨て</text>
+  <rect x="24" y="324" width="164" height="92" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="378" class="t" text-anchor="middle">型とFFI変換</text>
+  <rect x="200" y="324" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="342" y="362" class="bad" text-anchor="middle">C++↔Rust境界</text>
+  <text x="342" y="396" class="badd" text-anchor="middle">Now符号不一致</text>
+  <rect x="496" y="324" width="284" height="92" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="638" y="362" class="t" text-anchor="middle">単一C++実装</text>
+  <text x="638" y="396" class="d" text-anchor="middle">FFI層なし</text>
+  <rect x="792" y="324" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="934" y="362" class="bad" text-anchor="middle">Int128折返しUB</text>
+  <text x="934" y="396" class="badd" text-anchor="middle">int32年クランプ</text>
+  <rect x="24" y="430" width="164" height="92" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="484" class="t" text-anchor="middle">非ISO暦分岐</text>
+  <rect x="200" y="430" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="342" y="468" class="bad" text-anchor="middle">イスラム暦週丸め</text>
+  <text x="342" y="502" class="badd" text-anchor="middle">ISO年へ加算</text>
+  <rect x="496" y="430" width="284" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="638" y="468" class="bad" text-anchor="middle">PlainMonthDay</text>
+  <text x="638" y="502" class="badd" text-anchor="middle">閏月と年上限 2件</text>
+  <rect x="792" y="430" width="284" height="92" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="934" y="468" class="t" text-anchor="middle">ICU4Cへ委譲</text>
+  <text x="934" y="502" class="d" text-anchor="middle">今回未検出</text>
+  <rect x="24" y="536" width="164" height="92" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="590" class="t" text-anchor="middle">算術丸めコア</text>
+  <rect x="200" y="536" width="284" height="92" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="342" y="574" class="ok" text-anchor="middle">temporal_rs本体</text>
+  <text x="342" y="608" class="okd" text-anchor="middle">モデルでTC39一致</text>
+  <rect x="496" y="536" width="284" height="92" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="638" y="574" class="ok" text-anchor="middle">自前Int96コア</text>
+  <text x="638" y="608" class="okd" text-anchor="middle">モデルでTC39一致</text>
+  <rect x="792" y="536" width="284" height="92" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="934" y="574" class="ok" text-anchor="middle">Int128 9丸め</text>
+  <text x="934" y="608" class="okd" text-anchor="middle">モデルでTC39一致</text>
 </svg>
