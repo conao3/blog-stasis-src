@@ -1,7 +1,7 @@
 Title: Lean 4で証明した関数をPHPから呼べて、PHPの関数をLeanで証明できるleanfranのPHP版を作った
 Date: 2026-11-23 01:00
 Updated: 2026-11-23 01:00
-Tags: lean php formal-verification code-generation release lean-leanfran
+Tags: lean php formal-verification code-generation release lean-leanfran cli nix testing differential-testing property-based-testing parser
 
 
 Lean 4で書いて証明した関数をPHPのクラスから呼べるようにするleanfranのPHP版を作りました。

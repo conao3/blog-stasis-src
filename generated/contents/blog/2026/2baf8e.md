@@ -3,7 +3,7 @@ Date: 2026-11-14 20:15
 Updated: 2026-11-14 20:15
 Lang: en
 Original: /blog/2026/bd0d48
-Tags: mongodb t3-code ai-agent hackathon claude-code ts-payproof
+Tags: mongodb t3-code ai-agent hackathon claude-code ts-payproof typescript codex llm security testing github-pages
 
 
 I joined the MongoDB hackathon in Toronto as a solo participant.

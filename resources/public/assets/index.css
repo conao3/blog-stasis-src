@@ -730,7 +730,8 @@ pre.source-text {
 
 .github-card a,
 .tweet-card a,
-.youtube-card a {
+.youtube-card a,
+.speakerdeck-card a {
     background-color: var(--background-layer-1-color);
     border: 1px solid var(--gray-200);
     border-radius: var(--corner-radius-large-default);
@@ -743,7 +744,8 @@ pre.source-text {
 
 .github-card a:is(:hover, :focus-visible),
 .tweet-card a:is(:hover, :focus-visible),
-.youtube-card a:is(:hover, :focus-visible) {
+.youtube-card a:is(:hover, :focus-visible),
+.speakerdeck-card a:is(:hover, :focus-visible) {
     background-color: var(--background-elevated-color);
     border-color: var(--gray-300);
     box-shadow: var(--drop-shadow-elevated);
@@ -1321,6 +1323,77 @@ pre code {
 }
 
 .youtube-card:has(.youtube-card-player) {
+    max-width: 560px;
+}
+
+.speakerdeck-card {
+    margin: 0 0 var(--spacing-300);
+}
+
+.speakerdeck-card a {
+    color: var(--gray-900);
+    max-width: 560px;
+    padding: var(--spacing-200);
+}
+
+.speakerdeck-card-thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--corner-radius-300);
+    display: block;
+    overflow: hidden;
+}
+
+.speakerdeck-card-thumb img {
+    border-radius: 0;
+    display: block;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    width: 100%;
+}
+
+.speakerdeck-card-title {
+    font-size: var(--body-size-s);
+    font-weight: var(--bold-font-weight);
+    overflow-wrap: anywhere;
+}
+
+.speakerdeck-card-footer {
+    align-items: center;
+    color: var(--gray-600);
+    display: flex;
+    font-size: var(--body-size-xs);
+    gap: var(--spacing-200);
+    justify-content: space-between;
+}
+
+.speakerdeck-card-source {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+}
+
+.speakerdeck-card-icon {
+    fill: #009287;
+    flex-shrink: 0;
+    height: 16px;
+    width: 16px;
+}
+
+.speakerdeck-card-slug {
+    font-family: var(--code-font-family);
+    overflow-wrap: anywhere;
+}
+
+.speakerdeck-card-player {
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--corner-radius-large-default);
+    display: block;
+    width: 100%;
+}
+
+.speakerdeck-card:has(.speakerdeck-card-player) {
     max-width: 560px;
 }
 
@@ -2443,6 +2516,7 @@ pre code {
     .github-card a,
     .tweet-card a,
     .youtube-card a,
+    .speakerdeck-card a,
     .oss-map-node {
         transition: background-color 130ms ease-out, border-color 130ms ease-out, box-shadow 130ms ease-out;
     }
@@ -2466,7 +2540,8 @@ pre code {
     .site-title,
     .github-card-name,
     .tweet-card-author strong,
-    .youtube-card-title {
+    .youtube-card-title,
+    .speakerdeck-card-title {
         color: #000000;
     }
 
@@ -2503,7 +2578,8 @@ pre code {
     .content blockquote,
     .github-card a,
     .tweet-card a,
-    .youtube-card a {
+    .youtube-card a,
+    .speakerdeck-card a {
         background: #f6f6f6;
         border-color: #cccccc;
         box-shadow: none;

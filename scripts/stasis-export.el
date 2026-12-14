@@ -97,9 +97,11 @@
 
 (defconst stasis-md-github-language-colors
   '(("C" . "#555555")
+    ("C++" . "#f34b7d")
     ("Clojure" . "#db5855")
     ("Emacs Lisp" . "#c065db")
     ("Go" . "#00ADD8")
+    ("Java" . "#b07219")
     ("JavaScript" . "#f1e05a")
     ("Lean" . "#3d6ac9")
     ("Nix" . "#7e7eff")
@@ -195,6 +197,33 @@
      "")
    "</a></div>"))
 
+(org-link-set-parameters "speakerdeck")
+
+(defconst stasis-md-speakerdeck-icon
+  "<svg class=\"speakerdeck-card-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v8A1.5 1.5 0 0 1 12.5 12H8.75v1.75l2.15 1.15a.5.5 0 1 1-.47.88L8 14.5l-2.43 1.28a.5.5 0 1 1-.47-.88l2.15-1.15V12H3.5A1.5 1.5 0 0 1 2 10.5v-8Zm1.5-.5a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-8a.5.5 0 0 0-.5-.5h-9Zm3 2.25 4 2.25-4 2.25v-4.5Z\"/></svg>")
+
+(defun stasis-md-speakerdeck-card (path desc)
+  (let* ((parts (split-string path "::"))
+         (slug (car parts))
+         (id (cadr parts))
+         (thumb (and id
+                     (let ((file (format "/img/speakerdeck-%s.jpg" id)))
+                       (and (file-exists-p (concat "resources/public" file)) file)))))
+    (concat
+     (format "<div class=\"speakerdeck-card\"%s><a href=\"https://speakerdeck.com/%s\">"
+             (if id (format " data-id=\"%s\"" id) "")
+             slug)
+     (if thumb
+         (format "<span class=\"speakerdeck-card-thumb\"><img src=\"%s\" alt=\"スライドの表紙\" loading=\"lazy\"></span>" thumb)
+       "")
+     (if desc
+         (format "<span class=\"speakerdeck-card-title\">%s</span>" (org-html-encode-plain-text (string-trim desc)))
+       "")
+     "<span class=\"speakerdeck-card-footer\">"
+     (format "<span class=\"speakerdeck-card-source\">%s<span>Speaker Deck</span></span>" stasis-md-speakerdeck-icon)
+     (format "<span class=\"speakerdeck-card-slug\">%s</span>" (org-html-encode-plain-text slug))
+     "</span></a></div>")))
+
 (org-link-set-parameters "canvas-map")
 
 (defun stasis-md-canvas-map (name)
@@ -213,6 +242,8 @@
       (stasis-md-tweet-card (org-element-property :path link) desc))
      ((string= type "youtube")
       (stasis-md-youtube-card (org-element-property :path link) desc))
+     ((string= type "speakerdeck")
+      (stasis-md-speakerdeck-card (org-element-property :path link) desc))
      ((and (string= type "file")
            (string-prefix-p "/" (org-element-property :path link)))
       (let ((path (org-element-property :path link)))

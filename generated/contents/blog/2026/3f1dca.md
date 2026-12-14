@@ -1,7 +1,7 @@
 Title: 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 Date: 2026-12-11 11:59
 Updated: 2026-12-11 11:59
-Tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs
+Tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs byte-compile differential-testing testing oss-contribution c
 
 
 RustでEmacs Lispランタイムを実装した [Romacs](https://github.com/romacs-org/romacs) について、作者のThanos Apolloさんが書いた [紹介記事](https://thanosapollo.org/posts/romacs-intro/) が [Hacker News](https://news.ycombinator.com/item?id=50823234) で話題になっていました。
@@ -14,6 +14,8 @@ HNのコメント欄には、平均の180倍は `keep-lines` の特殊ケース�
 
 実測すると日常の編集操作は中央値1.6倍にとどまり、大きく差が開くのは特定の4つの処理に集中していました。
 そのうちGNU Emacs側のElispと既定値で直せる2件をパッチに仕上げ、 `bug-gnu-emacs@gnu.org` へ提出しました。
+
+<div class="github-card" data-repo="romacs-org/romacs"><a href="https://github.com/romacs-org/romacs"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>romacs-org/<strong>romacs</strong></span></span><span class="github-card-description">A Lisp machine in Rust with native agent orchestration.</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #c065db"></span>Emacs Lisp</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
 
 ![img](../../../../resources/public/img/3f1dca-overview.svg)
 

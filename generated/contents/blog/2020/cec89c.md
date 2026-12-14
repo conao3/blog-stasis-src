@@ -1,7 +1,7 @@
 Title: リストに関数を適用して最初にnon-nilを返した値を得る方法
 Date: 2020-05-26
 Updated: 2020-05-26
-Tags: emacs-lisp cl-lib
+Tags: emacs-lisp cl-lib emacs lisp seq common-lisp functional-programming higher-order-function list sequence short-circuit
 
 
 このような関数をさくっと使いたい。
