@@ -46022,7 +46022,6 @@ Goの実装とLean 4のモデルの対応づけは手作業で行い、反例に
 :export_date: 2026-12-13 19:52
 :export_updated: 2026-12-13 19:52
 :export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample
-:export_draft: t
 :end:
 Cloudflareの [[https://agents.cloudflare.com/][Agents SDK]] はDurable ObjectsやWorkflows、Workers AI、Vectorize、Browser Run、MCPを横断して使うため、公式の料金表を読んだだけでは無料プランに収まる範囲がつかみにくいです。
 そこで =agents@0.36.0= を使い、単体33本と組み合わせ3本の計36サンプルを実装してWorkers無料プランへ本番公開しました。
@@ -46173,6 +46172,167 @@ Vectorizeインデックスの =cfas-rag= もローカルの =wrangler dev= と�
 
 Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが要る機能も上位モデルとDynamic Workers、Sandbox SDK周辺に限られます。
 各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
+
+
+* Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production
+:properties:
+:export_file_name: generated/contents/blog/2026/300455
+:export_date: 2026-12-13 20:52
+:export_updated: 2026-12-13 20:52
+:export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample
+:export_lang: en
+:export_original: /blog/2026/940f0e
+:end:
+Cloudflare's [[https://agents.cloudflare.com/][Agents SDK]] spans Durable Objects, Workflows, Workers AI, Vectorize, Browser Run, and MCP, so reading the pricing tables alone leaves open which features work on the Free Plan.
+I built 36 samples on =agents@0.36.0= (33 single-feature and 3 combined) and deployed them to a Cloudflare Workers Free Plan account.
+
+The Quick Start default models, Dynamic Workers, and Sandbox SDK require a paid plan or billing credits.
+The remaining 34 samples run on the Free Plan at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]].
+
+All code lives in [[https://github.com/conao3/cloudflare-agents-sample][conao3/cloudflare-agents-sample]] under the Apache-2.0 license.
+For a companion Free Plan setup that makes a static site Agent-Ready without Worker scripts, see [[/blog/2026/bb15df][Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan]].
+
+[[github:conao3/cloudflare-agents-sample::TypeScript][Samples of the Cloudflare Agents platform]]
+
+[[./resources/public/img/940f0e-dashboard.png]]
+
+** 34 Samples Live on Free, 5 Features Blocked by Billing
+
+Out of 36 samples, 34 run in production and 2 stay local.
+
+The =cross-domain= Worker deploys on the Free Plan, yet the dashboard marks it for local testing because demonstrating cross-origin calls requires both =localhost= and =127.0.0.1=.
+Among all 36 samples, =codemode= is the sole Worker that fails to deploy under Free Plan limits.
+
+[[./resources/public/img/300455-free-plan-boundary.svg]]
+
+SQLite-backed Durable Objects run state sync, schedules, task queues, and fibers in production on the Free Plan.
+The =agents@0.36.0= [[https://developers.cloudflare.com/agents/runtime/lifecycle/][Lifecycle]] extensions (=Sessions= and =Streams=) and =readonly= WebSocket connections work on the Free Plan as well.
+
+Choosing a free-tier Workers AI model lets you run =AIChatAgent=, =Think=, Agent Skills via =skills.manifest()=, sub-agents, Deepgram STT/TTS, and the [[https://developers.cloudflare.com/agents/getting-started/quick-start/][official Quick Start]] =PiHarness= paired with a virtual filesystem.
+
+MCP servers, OAuth 2.1, Elicitation, RPC transport, x402 testnet billing, Workflow human approvals, Vectorize RAG, Browser Run, Web Push, and GitHub Webhooks all run live in production.
+
+Five features fail at deploy time or runtime on a Free Plan account:
+
+| Feature | Free Plan Behavior | Primary Source & Alternative |
+|---+---+---|
+| Quick Start default models | =@cf/deepseek-ai/deepseek-v4.1-flash-1017= and =@cf/zai-org/glm-5.3-flash= require billing | [[https://developers.cloudflare.com/workers-ai/platform/pricing/][Workers AI Pricing]]. Switch to free-tier =@cf/zai-org/glm-4.7-flash= |
+| Dynamic Workers | =codemode= and =exec= use =worker_loaders= and fail deploy with =code 10195= | Exclude from production deploy and test with local =pnpm dev= |
+| Web Search | =env.AI.websearch= returns =402 web_search_payment_required= at zero AI Gateway balance | Use =web_fetch= or Browser Run for known URLs |
+| Sandbox SDK | Containers for running Linux sandboxes have no free tier | Use DO SQLite virtual FS for file operations |
+| Outbound email & AI Search | =send_email= requires a paid plan. AI Search bills usage past the monthly free tier since 2026-12-01 | [[https://developers.cloudflare.com/ai-search/platform/limits-pricing/][AI Search Limits & pricing]]. Build RAG on Vectorize |
+
+Free-tier quotas per day give [[https://developers.cloudflare.com/workers/platform/pricing/][Workers]] 100,000 requests, [[https://developers.cloudflare.com/durable-objects/platform/pricing/][Durable Objects]] 100,000 requests and 5 GB of storage, and Workers AI 10,000 Neurons.
+[[https://developers.cloudflare.com/workflows/reference/pricing/][Workflows]] include 3,000 steps per day and [[https://developers.cloudflare.com/browser-run/pricing/][Browser Run]] includes 10 minutes per day with 3 concurrent browsers; exceeding a cap returns errors without billing charges.
+
+** Four Standout Designs Among the 36 Samples
+
+After building and running all 36 samples, four designs stood out from typical agent frameworks.
+
+[[./resources/public/img/300455-standout-samples.svg]]
+
+The [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/lifecycle/src/index.ts][lifecycle]] sample attaches agent capabilities to a plain =DurableObject= without extending the =Agent= base class.
+You compose the pieces you need via =Lifecycle.install(this).use(this.sessions).use(this.streams)=.
+
+=Sessions= stores conversation history as a tree, giving you built-in =parentId= branching and full-text search.
+=Streams= persists chunks to SQLite, so reconnecting from a mid-stream cursor via =sseResponse= replays missed chunks first and then catches up to ongoing appends.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/queue-fiber/src/index.ts][queue-fiber]] resumes work across runtime interruptions.
+Cloudflare evicts idle or redeployed Durable Objects from memory, yet saving progress through =ctx.stash= inside a fiber triggers =onFiberRecovered= on restart and resumes from the last saved step.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/capnweb/src/index.ts][capnweb]] returns live object references across a WebSocket.
+The server's =tally= method returns a live =RpcTarget= instance, letting the browser invoke =increment= and =value= on that stub over the =capnweb= transport.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/mcp-elicitation/src/index.ts][mcp-elicitation]] and [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/x402/src/index.ts][x402]] extend stateless MCP servers.
+=mcp-elicitation= signs mid-flight state with =createRequestStateCodec= and passes it through the client, completing a two-turn order and confirmation flow without server-side session storage.
+
+=x402= wraps a tool with =withX402= and =paidTool= to attach a $0.01 USDC charge on the Base Sepolia testnet to a single MCP tool call.
+I will publish standalone walkthroughs covering the implementation of each sample.
+
+** Serving 35 Workers Behind One Domain via Service Bindings
+
+Deploying each sample on its own public URL scatters 35 origins and complicates CORS.
+Each sample's =wrangler.jsonc= sets ~"workers_dev": false~ to disable direct exposure, and a single dashboard Worker routes traffic to all 34 samples over service bindings.
+
+The router in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/apps/dashboard/src/worker.ts][apps/dashboard/src/worker.ts]] takes 16 lines:
+
+#+begin_src ts
+import { findSample } from "./samples.ts"
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const sample = findSample(new URL(request.url).pathname)
+    if (sample === undefined) {
+      return new Response("Not found", { status: 404 })
+    }
+    const service: Fetcher | undefined = env[sample.binding]
+    if (service === undefined) {
+      return new Response(`${sample.title} is not deployed here: ${sample.localOnly ?? ""}`, {
+        status: 404,
+      })
+    }
+    return service.fetch(request)
+  },
+} satisfies ExportedHandler<Env>
+#+end_src
+
+Requests to an undeployed sample like =codemode= miss the service binding and return a 404 explaining why.
+The deploy script [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/scripts/workers.sh][scripts/workers.sh]] skips configs that declare =worker_loaders=:
+
+#+begin_src sh
+for config in "${configs[@]}"; do
+  if grep -q '"worker_loaders"' "$config"; then
+    printf '%s\n' "skip $config: Dynamic Workers need Workers Paid" >&2
+    continue
+  fi
+  wrangler deploy -c "$config"
+done
+wrangler deploy -c apps/dashboard/wrangler.jsonc --env production
+#+end_src
+
+One command deploys all 34 sample Workers plus the dashboard Worker onto the Free Plan.
+
+** Four Production Constraints and Workarounds on the Free Plan
+
+Beyond billing limits, I hit four operational constraints once the Workers ran in production: latency, bundle size, dependencies, and remote bindings.
+
+Chaining Workers AI calls and sub-agents in production exceeds 30 seconds.
+I raised the client timeout to 120 seconds on =useAgent=:
+
+#+begin_src ts
+const agent = useAgent({
+  agent: "think-agent",
+  name: "default",
+  defaultCallTimeout: 120_000,
+})
+#+end_src
+
+The Free Plan caps each Worker bundle at 3 MiB gzipped.
+Among the four newer samples, =cfas-lifecycle= measures 189 KiB, =cfas-readonly= 508 KiB, and =cfas-pi-harness= 987 KiB, while =cfas-skills= (bundling =@cloudflare/think= and =just-bash=) reaches 1,947 KiB.
+
+Workers that import =@cloudflare/think= fail during Wrangler bundling unless their own =package.json= includes the optional peer =just-bash=.
+Adding the Pi packages also required disabling build scripts for =protobufjs= in =pnpm-workspace.yaml=.
+
+Browser Run remote bindings on the Free Plan return HTTP 429 once quick actions exceed a few calls per minute, so avoid tight call loops.
+The Vectorize index =cfas-rag= shares state between local =wrangler dev= and production, so clear local test records before verifying production search results.
+
+The Quick Start =PiHarness= setup defaults to the paid =@cf/deepseek-ai/deepseek-v4.1-flash-1017= model and registers an =exec= code-execution tool that requires Dynamic Workers.
+
+In [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/pi-harness/src/index.ts][samples/pi-harness/src/index.ts]], I swapped the model to =@cf/zai-org/glm-4.7-flash=.
+Narrowing the toolset to the seven virtual filesystem tools from =@cloudflare/computer= let the model run =write= and =ls= in production on the Free Plan.
+
+** Staying on Free vs. Upgrading to Workers Paid
+
+After testing 36 samples on a Free account, I use three rules to decide when to upgrade to the $5/month Workers Paid plan:
+
+- Prototype on the Free Plan for Durable Objects state sync, Lifecycle =Sessions= and =Streams=, Workflow approvals, MCP servers, Vectorize RAG, free-tier chat, =Think=, Agent Skills, and =PiHarness= file operations.
+- Upgrade to Workers Paid or add AI Gateway credits once you need isolated TypeScript execution (=codemode= or =exec=), Linux shell containers via Sandbox SDK, flagship models, or Web Search.
+- Start new prototypes with =@cf/zai-org/glm-4.7-flash= and the Durable Object virtual filesystem so your first deploy succeeds on a free account.
+
+** Closing
+
+Out of 36 Cloudflare Agents SDK samples, 34 run in production on the Workers Free Plan, leaving paid requirements confined to flagship models, Dynamic Workers, and Sandbox SDK containers.
+You can try the live demos at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] and check the full feature matrix in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]].
 
 * COMMENT Local variables
 # Local Variables:
