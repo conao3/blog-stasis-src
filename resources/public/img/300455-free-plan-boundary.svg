@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820" font-family="'Helvetica Neue', Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text {
+        font-family: 'Helvetica Neue', Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        font-variant-ligatures: none;
+        font-feature-settings: "liga" 0, "clig" 0;
+        text-rendering: geometricPrecision;
+      }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; font-weight: 400; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; }
+      .badge { font-size: 20px; font-weight: 700; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .txt { font-size: 20px; font-weight: 400; fill: #475569; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="820" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="50" class="title">Cloudflare Agents SDK on the Workers Free Plan: What Runs vs. Paid Features</text>
+  <text x="28" y="86" class="sub">36 samples deployed and verified in production: 34 live on Free, 5 features blocked by billing</text>
+
+  <!-- Left column: Free plan -->
+  <rect x="24" y="112" width="516" height="684" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <rect x="24" y="112" width="516" height="60" rx="10" fill="#dcfce7"/>
+  <line x1="24" y1="172" x2="540" y2="172" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="44" y="150" class="h" fill="#166534">Live on Workers Free</text>
+  <rect x="336" y="124" width="188" height="36" rx="7" fill="#ffffff"/>
+  <text x="430" y="149" class="badge" fill="#166534" text-anchor="middle">34 samples live</text>
+
+  <rect x="40" y="190" width="484" height="106" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="58" y="226" class="row">Durable Objects &amp; Lifecycle</text>
+  <text x="58" y="264" class="txt">State sync, Sessions, Streams, readonly</text>
+
+  <rect x="40" y="310" width="484" height="106" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="58" y="346" class="row">Workers AI Free-Tier Models</text>
+  <text x="58" y="384" class="txt">glm-4.7-flash, bge-m3, Deepgram STT/TTS</text>
+
+  <rect x="40" y="430" width="484" height="106" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="58" y="466" class="row">Full MCP Server &amp; Client Stack</text>
+  <text x="58" y="504" class="txt">OAuth 2.1, Elicitation, RPC, x402 testnet</text>
+
+  <rect x="40" y="550" width="484" height="106" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="58" y="586" class="row">Think, Skills &amp; PiHarness</text>
+  <text x="58" y="624" class="txt">DO virtual FS file tools, sub-agents</text>
+
+  <rect x="40" y="670" width="484" height="106" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="58" y="706" class="row">Workflows, Vectorize &amp; Browser Run</text>
+  <text x="58" y="744" class="txt">Approvals, RAG, Web Push, Webhooks</text>
+
+  <!-- Right column: Paid features -->
+  <rect x="560" y="112" width="516" height="684" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <rect x="560" y="112" width="516" height="60" rx="10" fill="#fee2e2"/>
+  <line x1="560" y1="172" x2="1076" y2="172" stroke="#fecaca" stroke-width="1"/>
+  <text x="580" y="150" class="h" fill="#991b1b">Paid Plan or Extra Billing</text>
+  <rect x="884" y="124" width="176" height="36" rx="7" fill="#ffffff"/>
+  <text x="972" y="149" class="badge" fill="#991b1b" text-anchor="middle">5 paid features</text>
+
+  <rect x="576" y="190" width="484" height="106" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="594" y="226" class="row">Quick Start Default Models</text>
+  <text x="594" y="264" class="txt">deepseek-v4.1-flash &amp; glm-5.3-flash need billing</text>
+
+  <rect x="576" y="310" width="484" height="106" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="594" y="346" class="row">Dynamic Workers (codemode &amp; exec)</text>
+  <text x="594" y="384" class="code">code 10195 rejects deploy</text>
+
+  <rect x="576" y="430" width="484" height="106" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="594" y="466" class="row">Web Search (env.AI.websearch)</text>
+  <text x="594" y="504" class="code">402 payment_required at $0</text>
+
+  <rect x="576" y="550" width="484" height="106" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="594" y="586" class="row">Sandbox SDK &amp; Containers</text>
+  <text x="594" y="624" class="txt">No free tier for Linux containers</text>
+
+  <rect x="576" y="670" width="484" height="106" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="594" y="706" class="row">Outbound Email &amp; AI Search</text>
+  <text x="594" y="744" class="txt">send_email paid; AI Search metered over cap</text>
+</svg>

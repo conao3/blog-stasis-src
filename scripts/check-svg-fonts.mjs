@@ -50,6 +50,15 @@ for (const file of files) {
   const renderWidth = Number.isFinite(declaredWidth) ? Math.min(CONTENT_MAX_WIDTH, declaredWidth) : CONTENT_MAX_WIDTH
   const scale = renderWidth / vbWidth
 
+  const badFont = text.match(
+    /font-family(?:\s*=\s*"[^"]*|\s*=\s*'[^']*|\s*:\s*[^;}]*)(?<![A-Za-z0-9_-])(system-ui|-apple-system|BlinkMacSystemFont)(?![A-Za-z0-9_-])/
+  )
+  if (badFont) {
+    problems.push(
+      `${where}: uses ${badFont[1]} in SVG font-family (can break macOS SF Pro kerning/ligatures; use static fonts such as 'Hiragino Sans', 'Noto Sans JP', sans-serif)`
+    )
+  }
+
   const sizes = []
   for (const m of text.matchAll(/font-size\s*:\s*([0-9.]+)\s*(?:px)?/g)) {
     sizes.push(Number(m[1]))
@@ -67,7 +76,7 @@ for (const file of files) {
     problems.push(
       `${where}: min effective font-size is ${minEffective.toFixed(1)}px (declared ${minDeclared}px * scale ${scale.toFixed(3)}) < ${MIN_EFFECTIVE_PX}px (${MIN_RATIO}x of ${BODY_FONT_PX}px body)`
     )
-  } else {
+  } else if (!badFont) {
     console.log(
       `OK ${where}: min effective font-size ${minEffective.toFixed(1)}px (declared ${minDeclared}px, scale ${scale.toFixed(3)})`
     )

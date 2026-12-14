@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif" role="img" aria-labelledby="title desc">
+  <style>text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }</style>
   <title id="title">vow-defunの本体がvow-awaitで止まって再開する流れ</title>
   <desc id="desc">呼び出し側がmy-versionsを呼ぶと、本体は最初のvow-awaitまで動いてvowを返します。git --versionとemacs --versionのプロセスが終わるたびに、ジョブキューのタイマーが本体を次のvow-awaitまで進め、本体が終わると返したvowが満たされて呼び出し側のハンドラが動きます。</desc>
   <defs>

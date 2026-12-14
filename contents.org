@@ -40757,19 +40757,6 @@ def isAdjacentBuggy {n : Nat} (p q : Coord n) : Prop :=
 
 正しい =isAdjacent= を使う推論規則では、任意の盤面サイズ =n : Nat= で正解を誤って消さない健全性 =step_sound= と唯一解 =solved_implies_unique= を証明しました。
 
-証明の前提に不備がないか確かめるため =Audit.lean= で主要11定理の依存公理を検査しています。
-
-#+begin_src text
-'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-#+end_src
-
-すべてLeanの標準公理だけで閉じています。
-
 なおLean 4で証明している範囲は推論規則の健全性、ソルバーの唯一解保証、ヒントとレベル判定の健全性です。
 盤面をランダムに作って調整する生成処理や =leanfran= による変換器、ブラウザ上のUI描画は証明対象外です。
 
@@ -40922,19 +40909,6 @@ Plugging =isAdjacentBuggy= into the Lv3 touching rule lets us construct a valid 
 =Pekopuzzle/Soundness.lean= captures that counterexample as the theorem =buggy_common_neighbor_unsound=.
 
 With the strict =isAdjacent= predicate, I proved both soundness =step_sound= (no rule ever eliminates a valid solution) and uniqueness =solved_implies_unique= for any board size =n : Nat=.
-
-To verify the proof assumptions, =Audit.lean= inspects the axioms of all 11 core theorems.
-
-#+begin_src text
-'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-#+end_src
-
-Every theorem closes under Lean's standard axioms alone.
 
 The Lean 4 proofs cover rule soundness, solver uniqueness, hint soundness, and move-level classification.
 The random board generator and local repair heuristic, the =leanfran= transpiler, and browser UI rendering sit outside the proof boundary.
@@ -43654,7 +43628,7 @@ let iso_one = IsoDate::try_balance(
 Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] のstep 3.bでは、対象カレンダーの =CalendarDateAdd= で年月を加算する手順になっています。
 ところがイスラム暦の1年は約354日でISO暦より約3%短いため、同じ期間をイスラム暦の年数で表すと数値が大きくなり、ISO年に直接足すと上限の =+275760-09-13= を超えてしまいます。
 
-Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、公理依存ゼロの定理 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超える反例を確かめました。
+Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、定理 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超える反例を確かめました。
 仕様の =weeksStart= は範囲内に収まり、結果が1週になることも同じ定理で確認しました。
 
 Chrome 158とHEADの =temporal_rs= の双方で、次のコードは仕様上 =P5874Y11M1W= を返すべきところ =RangeError= を投げます。
@@ -43697,7 +43671,7 @@ Chrome 158に同梱のICUタイムゾーンデータ359ゾーンにはエポッ�
 | =IsoTime::balance= と =UtcOffset= 丸め | 固定幅キャストが無損失で、24時間境界の丸めも仕様範囲内に収まる |
 
 なおこれらの証明では有限かつ整数確認済みの =double= を数学的な整数としてモデル化しており、V8の =base::IsValueInRangeForNumericType= の正当性は証明外で信頼しています。
-=bv_decide= を用いたビット幅定理は標準のLRAT反射公理に依存し、浮動小数点経路の =Fraction::to_finite_f64= は今回の証明対象に含めていません。
+浮動小数点経路の =Fraction::to_finite_f64= は今回の証明対象に含めていません。
 
 ** 形式化で見えたバグの偏り
 
@@ -43936,7 +43910,7 @@ let iso_one = IsoDate::try_balance(
 Step 3.b of [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] requires adding years and months with =CalendarDateAdd= in the target calendar.
 An Islamic year lasts around 354 days, roughly 3% shorter than an ISO year, so a span measured in Islamic years produces a larger year count that overshoots the =+275760-09-13= ISO limit when added to an ISO year.
 
-Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample theorem =week_nudge_window_bug=.
+Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave the counterexample theorem =week_nudge_window_bug=.
 It shows the implementation lands on epoch day 100041716, past the 100000001 cap, while the spec's =weeksStart= stays in range and yields 1 week.
 
 Both Chrome 158 and =temporal_rs= at HEAD throw =RangeError= on the snippet below, where the spec expects =P5874Y11M1W=.
@@ -43981,7 +43955,7 @@ For the core routines where no bugs turned up, universal theorems establish safe
 
 These proofs carry explicit boundaries.
 I modeled finite, integral =double= values as mathematical integers and trusted V8's =base::IsValueInRangeForNumericType= outside Lean.
-Bit-vector proofs with =bv_decide= rely on its standard LRAT reflection axiom, and the floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
+The floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
 
 ** Where the Bugs Clustered
 
@@ -44053,7 +44027,7 @@ if (overflow == TemporalOverflow::Constrain) {
 Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]] では、 =overflow= が =constrain= のときに指定された年に存在しない月と日を =CalendarDateToISO= と同じく有効範囲へ丸める規定です。
 
 Lean 4ではヘブライ暦モデル上の全称定理 =smMonthDay_code_iff= により、実装の月コードが仕様と一致するのは =MonthCode= 未指定のときか閏月丸めが起きないときに限られることを証明しました。
-具体的な反例は公理依存ゼロの定理 =bug_hebrew_M05L_day30= で確かめています。
+具体的な反例は定理 =bug_hebrew_M05L_day30= で確かめています。
 
 #+begin_src lean
 theorem bug_hebrew_M05L_day30 :
@@ -44205,7 +44179,6 @@ df.format({ milliseconds: 2 ** 60, microseconds: 1 });
 ** 全称定理で安全性を確かめた純C++コアと潜在ニアミス
 
 今回の検証では3つのLeanファイルに合計146件の定理と補題（公開145件、補助1件）を書いて証明しました。
-=bv_decide= の反射公理も使っておらず、すべての定理がLean 4の標準公理 =propext= と =Classical.choice= と =Quot.sound= のみで完結しています。
 
 V8では問題になった =Intl.DurationFormat= の =1e13= ミリ秒桁崩れや1970年以前 =PlainDateTime= の1ミリ秒ずれを含め、SpiderMonkeyの数値コアは次のように有効な入力全域で仕様と一致することを全称定理で確認しました。
 
@@ -44302,7 +44275,7 @@ The next branch keeps the requested =M05L=, and =minDaysInMonth= looks up =M05L=
 Under [[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]], =overflow: "constrain"= must clamp month and day values nonexistent in the given year as in =CalendarDateToISO=.
 
 In Lean 4, universal theorem =smMonthDay_code_iff= over the Hebrew calendar model proves that the implementation matches the spec month code if and only if =MonthCode= was absent or no leap-month clamping happened.
-Axiom-free theorem =bug_hebrew_M05L_day30= pins down the concrete counterexample.
+Theorem =bug_hebrew_M05L_day30= pins down the concrete counterexample.
 
 #+begin_src lean
 theorem bug_hebrew_M05L_day30 :
@@ -44454,7 +44427,6 @@ I reported this bug in [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104488][B
 ** The Verified Pure-C++ Core and Unreachable Near-Misses
 
 Across 3 Lean 4 files, I proved 146 theorems and lemmas (145 public, 1 private helper).
-None of the proofs rely on =bv_decide='s reflection axiom; every theorem uses standard Lean 4 axioms (=propext=, =Classical.choice=, and =Quot.sound=) alone.
 
 SpiderMonkey's numeric core avoids the =Intl.DurationFormat= =1e13=-ms corruption and pre-1970 =PlainDateTime= 1-ms drift seen in V8, and universal theorems confirm spec agreement across valid inputs.
 
@@ -45009,7 +44981,6 @@ WebKit Bugzillaへ報告した3件のほかに、HEADのコードと =jsc= で�
 | 既存チケット重複2件 | =Intl.DurationFormat= でミリ秒以下の表示に ="always"= を指定しても =RangeError= にならない問題は [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]] 、中国暦と檀紀暦のTemporal範囲上限付近におけるICU側の制限は [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] で追跡中 |
 
 今回の検証では3つのLeanファイルに定理と補題を合計126件（公開117件、補助9件）書いて証明しました。
-=bv_decide= の反射公理も使っておらず、すべてLean 4の標準公理だけで完結しています。
 
 V8で問題になった =Intl.DurationFormat= における =1e13= ミリ秒の桁崩れや丸め処理も含め、JSCの主要な演算が有効な入力全域で仕様と一致することを次のとおり全称定理で確認しました。
 
@@ -45295,7 +45266,6 @@ I held back from filing new tickets for these because they either duplicate open
 | 2 existing tickets | Sub-second display ="always"= missing =RangeError= in [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]]; Chinese and Dangi ICU limits near the Temporal edge in [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] |
 
 Across 3 Lean files, I proved 126 theorems and lemmas (117 public and 9 helper lemmas).
-None rely on =bv_decide= reflection either; all 126 proofs use Lean 4's standard axioms alone.
 
 Universal theorems confirm that JSC's core math, including the =Intl.DurationFormat= =1e13= ms path that hit UB in V8, matches the spec across valid inputs.
 
@@ -45628,11 +45598,11 @@ Linux版の =io::copy= はまず =copy_file_range= を試し、失敗したら =
 
 [[./resources/public/img/8f1512-kernel-copy.svg]]
 
-Linuxカーネルの仮想ファイルシステムであるVFSの標準経路では途中で =EOVERFLOW= が返らないため、普通のファイルコピーでは起きません。
-一方でユーザー空間でファイルシステムを実装できるFUSEを使うと、デーモンが返したerrnoが =copy_file_range= の結果になります。
+Linuxのファイル操作にはカーネル標準のVFSを通る経路と、ユーザー空間のデーモンで処理するFUSEの経路があります。
+VFSの標準経路では途中で =EOVERFLOW= が返らないため普通のファイルコピーでは起きませんが、FUSEではデーモンが返したerrnoが =copy_file_range= の結果になります。
 
-FUSEはフラグで切り替えるのではなくディレクトリとしてマウントするため、マウント先のファイルを普通に開いて =io::copy= を呼ぶだけでこの経路を通ります。
-今回はFUSEデーモンをマウントしたディレクトリと、 =LD_PRELOAD= のラッパーの両方で再現できました。
+FUSEはディレクトリとしてマウントする仕組みなので、その配下のファイルへ =io::copy= を呼ぶだけで再現できます。
+今回はFUSEデーモンと =LD_PRELOAD= のラッパーの両方で同じ結果を確認しました。
 
 #+begin_src text
 // 100バイトのファイルから上限10バイトのTakeでio::copyを実行
@@ -45847,7 +45817,7 @@ theorem sleep_continuing_cost_le
 さらにルール2を外すとプリエンプション回数が0から1へ増える反例 =rule2_free_must_not_sleep= と、ルール3を外すと0から2へ増える反例 =rule3_preempt_must_not_sleep= も確認しました。
 
 DPOR全体の実行可能モデルでも13種の負荷モデルと自動生成した100モデルを対象に合計252件を全探索と突き合わせたところ、3ルールすべてを有効にした場合は欠落が0件でした。
-対照的にルール2を外すと38件、ルール3を外すと13件で到達可能な結果を落とし、3ルールの必然性がはっきり現れました。
+対照的にルール2を外すと38件、ルール3を外すと13件で到達可能な結果を落としました。
 
 ところが全称定理の前提である「ステップのアクセス集合が1つに固定されている」という条件が、 =detest= の実装ではデータ選択の箇所で崩れています。
 実装の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L119-L131][sleep.go:119-131]] にある =frontier.record= はステップ =e= のアクセス集合 =e.acc= を、 ~e.ci >= prefix-1~ を満たすときだけ =f.explored[k]= へ記録します。
@@ -46013,7 +45983,6 @@ PASS
 ** Lean 4で正しさを確かめた設計と検証の前提
 
 バグが見つからなかったコア設計については、全称定理と有限範囲の全数検査を区別してLean 4で性質を確認しました。
-すべての証明はLean 4の標準公理である =propext= と =Quot.sound= と =Classical.choice= 、または公理なしのみで閉じています。
 
 | 対象 | 確認した性質 | 検証の形 |
 |---|---|---|
@@ -46027,15 +45996,15 @@ PASS
 | InnoDB MVCCの =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] が厳密昇順の任意長履歴に対し ~seq <= snap~ の最大要素を返す | 任意長帰納法の全称定理 =versionAt_exact= |
 | InnoDBの =likeUpper= | バイト辞書順で接頭辞一致の範囲と ~prefix <= s < likeUpper(prefix)~ が同値 | 4記号長さ3以下の全数検査 |
 
-一方で証明の前提と対象外も明確に切り分けています。
-Goの実装とLean 4のモデルは手作業で対応づけており、反例については実物の =detest= のGoテストで挙動を照合しましたが、Goのコード全体がLeanモデルと等価であること自体は証明していません。
+もちろん、Goのコード全体がLeanモデルと等価であること自体は証明していません。
+Goの実装とLean 4のモデルの対応づけは手作業で行い、反例については実物の =detest= のGoテストで挙動を照合しています。
 
 =rowWaitCycle= は3ノードまで、 =likeUpper= は4記号長さ3以下の全数検査であり、任意規模への一般化は未証明です。
 =EagerStart= の監査は =DESIGN.md= の前提どおり最初のyield点前に =detest= 外の共有メモリを読まない仮定を置き、SQLの式評価器全体はモデル化の対象外としました。
 
 ** 形式モデル化で見えたバグの集まり方
 
-今回の監査で印象的だったのは、3ルールのSleep Setsや行ロック競合表、MVCCの版選択といったアルゴリズム単体の設計は仕様どおりに整合していた点です。
+3ルールのSleep Setsや行ロック競合表、MVCCの版選択といったアルゴリズム単体の設計は仕様どおりに整合していました。
 5件のバグはどれも、2つの仕組みが接する境界に集まっていました。
 
 - Sleep Setsとステップ内部のデータ選択
@@ -46053,7 +46022,6 @@ Goの実装とLean 4のモデルは手作業で対応づけており、反例に
 :export_date: 2026-12-13 19:52
 :export_updated: 2026-12-13 19:52
 :export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample
-:export_draft: t
 :end:
 Cloudflareの [[https://agents.cloudflare.com/][Agents SDK]] はDurable ObjectsやWorkflows、Workers AI、Vectorize、Browser Run、MCPを横断して使うため、公式の料金表を読んだだけでは無料プランに収まる範囲がつかみにくいです。
 そこで =agents@0.36.0= を使い、単体33本と組み合わせ3本の計36サンプルを実装してWorkers無料プランへ本番公開しました。
@@ -46204,6 +46172,167 @@ Vectorizeインデックスの =cfas-rag= もローカルの =wrangler dev= と�
 
 Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが要る機能も上位モデルとDynamic Workers、Sandbox SDK周辺に限られます。
 各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
+
+
+* Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production
+:properties:
+:export_file_name: generated/contents/blog/2026/300455
+:export_date: 2026-12-13 20:52
+:export_updated: 2026-12-13 20:52
+:export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample
+:export_lang: en
+:export_original: /blog/2026/940f0e
+:end:
+Cloudflare's [[https://agents.cloudflare.com/][Agents SDK]] spans Durable Objects, Workflows, Workers AI, Vectorize, Browser Run, and MCP, so reading the pricing tables alone leaves open which features work on the Free Plan.
+I built 36 samples on =agents@0.36.0= (33 single-feature and 3 combined) and deployed them to a Cloudflare Workers Free Plan account.
+
+The Quick Start default models, Dynamic Workers, and Sandbox SDK require a paid plan or billing credits.
+The remaining 34 samples run on the Free Plan at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]].
+
+All code lives in [[https://github.com/conao3/cloudflare-agents-sample][conao3/cloudflare-agents-sample]] under the Apache-2.0 license.
+For a companion Free Plan setup that makes a static site Agent-Ready without Worker scripts, see [[/blog/2026/bb15df][Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan]].
+
+[[github:conao3/cloudflare-agents-sample::TypeScript][Samples of the Cloudflare Agents platform]]
+
+[[./resources/public/img/940f0e-dashboard.png]]
+
+** 34 Samples Live on Free, 5 Features Blocked by Billing
+
+Out of 36 samples, 34 run in production and 2 stay local.
+
+The =cross-domain= Worker deploys on the Free Plan, yet the dashboard marks it for local testing because demonstrating cross-origin calls requires both =localhost= and =127.0.0.1=.
+Among all 36 samples, =codemode= is the sole Worker that fails to deploy under Free Plan limits.
+
+[[./resources/public/img/300455-free-plan-boundary.svg]]
+
+SQLite-backed Durable Objects run state sync, schedules, task queues, and fibers in production on the Free Plan.
+The =agents@0.36.0= [[https://developers.cloudflare.com/agents/runtime/lifecycle/][Lifecycle]] extensions (=Sessions= and =Streams=) and =readonly= WebSocket connections work on the Free Plan as well.
+
+Choosing a free-tier Workers AI model lets you run =AIChatAgent=, =Think=, Agent Skills via =skills.manifest()=, sub-agents, Deepgram STT/TTS, and the [[https://developers.cloudflare.com/agents/getting-started/quick-start/][official Quick Start]] =PiHarness= paired with a virtual filesystem.
+
+MCP servers, OAuth 2.1, Elicitation, RPC transport, x402 testnet billing, Workflow human approvals, Vectorize RAG, Browser Run, Web Push, and GitHub Webhooks all run live in production.
+
+Five features fail at deploy time or runtime on a Free Plan account:
+
+| Feature | Free Plan Behavior | Primary Source & Alternative |
+|---+---+---|
+| Quick Start default models | =@cf/deepseek-ai/deepseek-v4.1-flash-1017= and =@cf/zai-org/glm-5.3-flash= require billing | [[https://developers.cloudflare.com/workers-ai/platform/pricing/][Workers AI Pricing]]. Switch to free-tier =@cf/zai-org/glm-4.7-flash= |
+| Dynamic Workers | =codemode= and =exec= use =worker_loaders= and fail deploy with =code 10195= | Exclude from production deploy and test with local =pnpm dev= |
+| Web Search | =env.AI.websearch= returns =402 web_search_payment_required= at zero AI Gateway balance | Use =web_fetch= or Browser Run for known URLs |
+| Sandbox SDK | Containers for running Linux sandboxes have no free tier | Use DO SQLite virtual FS for file operations |
+| Outbound email & AI Search | =send_email= requires a paid plan. AI Search bills usage past the monthly free tier since 2026-12-01 | [[https://developers.cloudflare.com/ai-search/platform/limits-pricing/][AI Search Limits & pricing]]. Build RAG on Vectorize |
+
+Free-tier quotas per day give [[https://developers.cloudflare.com/workers/platform/pricing/][Workers]] 100,000 requests, [[https://developers.cloudflare.com/durable-objects/platform/pricing/][Durable Objects]] 100,000 requests and 5 GB of storage, and Workers AI 10,000 Neurons.
+[[https://developers.cloudflare.com/workflows/reference/pricing/][Workflows]] include 3,000 steps per day and [[https://developers.cloudflare.com/browser-run/pricing/][Browser Run]] includes 10 minutes per day with 3 concurrent browsers; exceeding a cap returns errors without billing charges.
+
+** Four Standout Designs Among the 36 Samples
+
+After building and running all 36 samples, four designs stood out from typical agent frameworks.
+
+[[./resources/public/img/300455-standout-samples.svg]]
+
+The [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/lifecycle/src/index.ts][lifecycle]] sample attaches agent capabilities to a plain =DurableObject= without extending the =Agent= base class.
+You compose the pieces you need via =Lifecycle.install(this).use(this.sessions).use(this.streams)=.
+
+=Sessions= stores conversation history as a tree, giving you built-in =parentId= branching and full-text search.
+=Streams= persists chunks to SQLite, so reconnecting from a mid-stream cursor via =sseResponse= replays missed chunks first and then catches up to ongoing appends.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/queue-fiber/src/index.ts][queue-fiber]] resumes work across runtime interruptions.
+Cloudflare evicts idle or redeployed Durable Objects from memory, yet saving progress through =ctx.stash= inside a fiber triggers =onFiberRecovered= on restart and resumes from the last saved step.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/capnweb/src/index.ts][capnweb]] returns live object references across a WebSocket.
+The server's =tally= method returns a live =RpcTarget= instance, letting the browser invoke =increment= and =value= on that stub over the =capnweb= transport.
+
+[[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/mcp-elicitation/src/index.ts][mcp-elicitation]] and [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/x402/src/index.ts][x402]] extend stateless MCP servers.
+=mcp-elicitation= signs mid-flight state with =createRequestStateCodec= and passes it through the client, completing a two-turn order and confirmation flow without server-side session storage.
+
+=x402= wraps a tool with =withX402= and =paidTool= to attach a $0.01 USDC charge on the Base Sepolia testnet to a single MCP tool call.
+I will publish standalone walkthroughs covering the implementation of each sample.
+
+** Serving 35 Workers Behind One Domain via Service Bindings
+
+Deploying each sample on its own public URL scatters 35 origins and complicates CORS.
+Each sample's =wrangler.jsonc= sets ~"workers_dev": false~ to disable direct exposure, and a single dashboard Worker routes traffic to all 34 samples over service bindings.
+
+The router in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/apps/dashboard/src/worker.ts][apps/dashboard/src/worker.ts]] takes 16 lines:
+
+#+begin_src ts
+import { findSample } from "./samples.ts"
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const sample = findSample(new URL(request.url).pathname)
+    if (sample === undefined) {
+      return new Response("Not found", { status: 404 })
+    }
+    const service: Fetcher | undefined = env[sample.binding]
+    if (service === undefined) {
+      return new Response(`${sample.title} is not deployed here: ${sample.localOnly ?? ""}`, {
+        status: 404,
+      })
+    }
+    return service.fetch(request)
+  },
+} satisfies ExportedHandler<Env>
+#+end_src
+
+Requests to an undeployed sample like =codemode= miss the service binding and return a 404 explaining why.
+The deploy script [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/scripts/workers.sh][scripts/workers.sh]] skips configs that declare =worker_loaders=:
+
+#+begin_src sh
+for config in "${configs[@]}"; do
+  if grep -q '"worker_loaders"' "$config"; then
+    printf '%s\n' "skip $config: Dynamic Workers need Workers Paid" >&2
+    continue
+  fi
+  wrangler deploy -c "$config"
+done
+wrangler deploy -c apps/dashboard/wrangler.jsonc --env production
+#+end_src
+
+One command deploys all 34 sample Workers plus the dashboard Worker onto the Free Plan.
+
+** Four Production Constraints and Workarounds on the Free Plan
+
+Beyond billing limits, I hit four operational constraints once the Workers ran in production: latency, bundle size, dependencies, and remote bindings.
+
+Chaining Workers AI calls and sub-agents in production exceeds 30 seconds.
+I raised the client timeout to 120 seconds on =useAgent=:
+
+#+begin_src ts
+const agent = useAgent({
+  agent: "think-agent",
+  name: "default",
+  defaultCallTimeout: 120_000,
+})
+#+end_src
+
+The Free Plan caps each Worker bundle at 3 MiB gzipped.
+Among the four newer samples, =cfas-lifecycle= measures 189 KiB, =cfas-readonly= 508 KiB, and =cfas-pi-harness= 987 KiB, while =cfas-skills= (bundling =@cloudflare/think= and =just-bash=) reaches 1,947 KiB.
+
+Workers that import =@cloudflare/think= fail during Wrangler bundling unless their own =package.json= includes the optional peer =just-bash=.
+Adding the Pi packages also required disabling build scripts for =protobufjs= in =pnpm-workspace.yaml=.
+
+Browser Run remote bindings on the Free Plan return HTTP 429 once quick actions exceed a few calls per minute, so avoid tight call loops.
+The Vectorize index =cfas-rag= shares state between local =wrangler dev= and production, so clear local test records before verifying production search results.
+
+The Quick Start =PiHarness= setup defaults to the paid =@cf/deepseek-ai/deepseek-v4.1-flash-1017= model and registers an =exec= code-execution tool that requires Dynamic Workers.
+
+In [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/pi-harness/src/index.ts][samples/pi-harness/src/index.ts]], I swapped the model to =@cf/zai-org/glm-4.7-flash=.
+Narrowing the toolset to the seven virtual filesystem tools from =@cloudflare/computer= let the model run =write= and =ls= in production on the Free Plan.
+
+** Staying on Free vs. Upgrading to Workers Paid
+
+After testing 36 samples on a Free account, I use three rules to decide when to upgrade to the $5/month Workers Paid plan:
+
+- Prototype on the Free Plan for Durable Objects state sync, Lifecycle =Sessions= and =Streams=, Workflow approvals, MCP servers, Vectorize RAG, free-tier chat, =Think=, Agent Skills, and =PiHarness= file operations.
+- Upgrade to Workers Paid or add AI Gateway credits once you need isolated TypeScript execution (=codemode= or =exec=), Linux shell containers via Sandbox SDK, flagship models, or Web Search.
+- Start new prototypes with =@cf/zai-org/glm-4.7-flash= and the Durable Object virtual filesystem so your first deploy succeeds on a free account.
+
+** Closing
+
+Out of 36 Cloudflare Agents SDK samples, 34 run in production on the Workers Free Plan, leaving paid requirements confined to flagship models, Dynamic Workers, and Sandbox SDK containers.
+You can try the live demos at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] and check the full feature matrix in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]].
 
 * COMMENT Local variables
 # Local Variables:
