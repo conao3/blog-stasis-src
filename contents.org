@@ -37164,7 +37164,7 @@ elsmith trust add-root --path /path/to/project
 LSPの実装は文字位置の数え方や状態の移り方で細かいバグが出やすいので、文字位置の変換やリクエストの状態遷移、Lisp-2の名前解決とリネーム可否、古い診断結果を捨てる判定など23個の純粋な関数をLean 4で書いて性質を証明しました。
 証明した関数からは自作ツールの [[/blog/2026/23d62c][leanfran]] でRustのコードを生成しています。
 
-証明に抜けがないかはミューテーション検査ツールの [[/blog/2026/51d6b7][leanassay]] で確かめていて、337件の変異体のうち証明の穴は0件でした。
+証明に抜けがないかはミューテーション検査ツールの [[/blog/2026/51d6b7][leanassay]] で確かめていて、337件の変異体のうち証明の見逃しは0件でした。
 構文解析や通信やEmacsプロセスの呼び出しといったLeanの外側の処理は、統合テストと =lsp-touchstone= の検査で確かめています。
 
 実エディタでもEmacsの =vowls.el= やEglotや =lsp-mode= に加えて、VS Code、Neovim、Vim、Helixにつないで動くことを確認しました。
@@ -38280,7 +38280,7 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 最終的な安全性の確認では変異させたフレーム87,228件に対する差分デコーダテストとエラー後に同じデコーダを再利用する1,747件のテストを実行し、出力やエラー種別の不一致とパニックがいずれも0件であることを確かめています。
 6ファイルすべての圧縮出力がnativeとWebAssemblyでバイト単位に一致することも確認済みです。
 
-ただしこの差分テストは前世代の実装と出力を突き合わせる方式だったため、元のコードから引き継いでいた前提の穴までは見抜けませんでした。
+ただしこの差分テストは前世代の実装と出力を突き合わせる方式だったため、元のコードから引き継いでいた前提の抜けまでは見抜けませんでした。
 共有後のvoluntasさんによるfuzzing検証で、提案ブランチの [[https://github.com/conao3/zstd-rs/blob/92aa3fc21f6517d23e6df5f8de3d60563afa3f6e/src/decoder.rs#L1421-L1532][デコーダ処理]] に整数アンダーフローの不具合が見つかりました。
 =Number_of_Sequences= の2バイト表現で先頭が =0x80= 、次バイトが =0x00= となる非正規入力を渡すと、 ~byte0 == 0~ の早期リターンをすり抜けて =nb_sequences= が0のまま =nb_sequences - 1= へ到達してしまいます。
 
@@ -38808,7 +38808,7 @@ def verdict (runs : List Run) (now waitStart lastEvent settle noCiAfter : Nat) :
 #+end_src
 
 3つの関数それぞれに仕様の定理を証明し、壊れた実装を通さないかを [[/blog/2026/51d6b7][leanassay]] の変異テストで監査しています。
-=v0.2.0= では生成された36件の変異のうち、等価な5件を除く31件すべてを定理が検出し、穴は0件でした。
+=v0.2.0= では生成された36件の変異のうち、等価な5件を除く31件すべてを定理が検出し、見逃しは0件でした。
 
 Lean 4で証明しているのは、集まったrunから完了判定を計算する部分までです。
 Durable Objectsへの保存やWebSocketの制御、GitHub APIとの通信、CLIの再接続はTypeScriptとRustで書き、単体テストと結合テストで確かめています。
@@ -40181,9 +40181,9 @@ Leanから生成した関数を呼ぶ直前で型やフィールドを配列と�
 定理の証明が通っても中身が緩すぎる定理では壊れた実装を止められません。
 そこで =lean/= とは別に検証用のパッケージ =audit/= を置き、Clojureから呼ぶ関数ごとに =leanassay= の =#assay= で変異テストを回しています。
 
-=#assay= は関数を少しずつ壊した実装を自動で作り、すべての定理を通ったまま結果が変わるものを穴として見つけます。
+=#assay= は関数を少しずつ壊した実装を自動で作り、すべての定理を通ったまま結果が変わるものを見逃しとして見つけます。
 
-=make audit= では3モジュール合計94個の変異体に対し、Cycle 15個とCost 19個とShaper 60個のすべてで穴0件と未検証0件を通過しました。
+=make audit= では3モジュール合計94個の変異体に対し、Cycle 15個とCost 19個とShaper 60個のすべてで見逃し0件と未検証0件を通過しました。
 同じ性質を =test.check= のプロパティテストでも検証しています。
 
 *** Lean 4で証明する範囲とテストで確かめる範囲
@@ -42701,7 +42701,7 @@ unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含�
 5つの純粋関数は [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] 内でLean 4として定義・証明し、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
 対象は入力値解決の =locate= 、HTTP Range範囲計算の =resolveRange= 、ext4イメージ容量計算の =ext4SizeKib= 、Worker/COI実行計画の =resolveWorker= 、AArch64 ELFヘッダー判定の =isAarch64Elf= です。
 
-境界条件や64 KiBアライメントなどの定理を [[https://github.com/conao3/lean-leanassay][leanassay]] の変異体監査 (=make audit=) にかけたところ、5関数合計117個の変異体のうち69個を検出し、残り48個は出力が変わらない等価変異体で、穴 (=hole=) は0件でした (変換器やHTTP/ファイルI/O、ブラウザ側JavaScriptの動作は証明対象外です) 。
+境界条件や64 KiBアライメントなどの定理を [[https://github.com/conao3/lean-leanassay][leanassay]] の変異体監査 (=make audit=) にかけたところ、5関数合計117個の変異体のうち69個を検出し、残り48個は出力が変わらない等価変異体で、見逃し (=hole=) は0件でした (変換器やHTTP/ファイルI/O、ブラウザ側JavaScriptの動作は証明対象外です) 。
 
 ** 現在の制限と今後
 
@@ -42986,7 +42986,7 @@ PostgreSQLで依存エラーを起こさないよう、主キーや一意制約�
 =make audit= では [[/blog/2026/51d6b7][leanassay]] による変異体監査を回しています。
 
 この記事を書いた時点でRustから呼ぶ7関数すべてに対して219個の変異体を試したところ、119個を定理で検出し、99個はコンパイル失敗または実行エラーになりました。
-残る1個は出力が変わらない等価変異体で、穴は0件でした。
+残る1個は出力が変わらない等価変異体で、見逃しは0件でした。
 
 モデルの適用結果が実際のPostgreSQLとも一致するかを確かめるため、統合テストでは一時的なPostgreSQL 17を立ち上げて生成SQLを流し、 =to= 側を新規構築したデータベースと =pg_catalog= を突き合わせています。
 代表的なエッジケースの13件に加えてランダムなスキーマ対を往復移行するテストも毎回実行し、移行後にもう一度差分を取って空になることまで確認しています。
@@ -46646,7 +46646,7 @@ def allocate (s : Stock) (qty : Nat) : Outcome :=
 #+end_src
 
 この =allocate= に対して在庫保存則 ~available' + reserved' = available + reserved~ 、利用可能在庫が増えない性質、3分岐それぞれの出力、受理の必要十分条件、具体例で受理されるケースという計7本の定理を証明しました。
-さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で =#assay allocate= を実行し、比較演算子や分岐を壊した10個の変異体がすべて定理に弾かれて穴が0件であることも確かめています。
+さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で =#assay allocate= を実行し、比較演算子や分岐を壊した10個の変異体がすべて定理に弾かれて見逃しが0件であることも確かめています。
 
 #+begin_src text
 10 mutants: 10 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 0 stillborn
@@ -46792,7 +46792,7 @@ def decideAllocate (s : Stock) (qty : Nat) : Option PriorRecord → Decision
 
 記録リストに重複 =orderId= が生まれない =step_preserves_nodup= や具体例の定理も含め、定理は計21本です。
 
-これらを =lake -d audit build --wfail= で =leanassay= に掛けると、v2の全5関数で52個の変異体のうち49個が定理に弾かれ、残り3個は型検査で拒否されて穴は0件になりました。
+これらを =lake -d audit build --wfail= で =leanassay= に掛けると、v2の全5関数で52個の変異体のうち49個が定理に弾かれ、残り3個は型検査で拒否されて見逃しは0件になりました。
 これで「再送と競合を含む業務ルールをモデル化したLeanの関数と定理」に抜けがない状態を先に作れます。
 
 ** 修正後に踏む2つの罠と、Sometimes付きの再探索
@@ -46884,14 +46884,14 @@ v1の壊れるテストへ =PartialOrder= を付けた場合も、ACK喪失は15
 | 担当ツール | 保証できたこと |
 |---|---|
 | Lean 4 + =leanfran= | 任意の自然数と記録リストに対する非負性、保存則、冪等性、競合検知、記録の一意性 |
-| =leanassay= | v1で10件、v2で49件の変異体をすべて定理が弾き、Leanモデルの定理に穴が0件であること |
+| =leanassay= | v1で10件、v2で49件の変異体をすべて定理が弾き、Leanモデルの定理に見逃しが0件であること |
 | =k1LoW/detest= | 指定した割り込みと障害上限の範囲で全探索と =PartialOrder= が ~complete=true~ かつ全 =Sometimes= 到達 |
 
 もちろん、この組み合わせだけで本番環境のすべてが証明されるわけではありません。
 =leanfran= のコード生成器の正しさ、実PostgreSQLサーバーと =detest= シミュレータの細部の挙動差、実ドライバの接続断エラーに対するリトライ判定、そして本番マイグレーションで =order_id= 主キーが適用されていることは検証の外側の前提として残ります。
 
 それでも役割の境界ははっきり見えました。
-Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 =leanassay= はそのモデルの定理に穴がないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
+Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 =leanassay= はそのモデルの定理に見落としがないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
 
 * Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs
 :properties:
