@@ -43492,7 +43492,7 @@ Temporalの [[https://tc39.es/proposal-temporal/#sec-isvalidduration][IsValidDur
 仕様の [[https://tc39.es/ecma402/#sec-computefractionaldigits][ECMA-402のComputeFractionalDigits]] と [[https://tc39.es/ecma402/#sec-formatnumericunits][FormatNumericUnits]] は丸めや飽和なしに厳密値で合算する規定です。
 
 Lean 4では範囲検査付きの変換モデル =castInt= を使い、合計ナノ秒が =2^63= 以上なら常に未定義動作になる全称定理を記述しました。
-x86-64の =cvttsd2si= が =INT64_MIN= を返す挙動でChromeの出力桁を再現する反例証明書も書きました。
+x86-64の =cvttsd2si= が =INT64_MIN= を返す挙動でChromeの出力桁を再現する反例もLean 4で証明しました。
 
 #+begin_src lean
 def dfSpecScaledNs (ms us ns : Int) : Int :=
@@ -43654,8 +43654,8 @@ let iso_one = IsoDate::try_balance(
 Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] のstep 3.bでは、対象カレンダーの =CalendarDateAdd= で年月を加算する手順になっています。
 ところがイスラム暦の1年は約354日でISO暦より約3%短いため、同じ期間をイスラム暦の年数で表すと数値が大きくなり、ISO年に直接足すと上限の =+275760-09-13= を超えてしまいます。
 
-Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、公理依存ゼロの反例証明書 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超えることを確かめました。
-仕様の =weeksStart= は範囲内に収まり、結果が1週になることも同じ証明書で確認しました。
+Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、公理依存ゼロの定理 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超える反例を確かめました。
+仕様の =weeksStart= は範囲内に収まり、結果が1週になることも同じ定理で確認しました。
 
 Chrome 158とHEADの =temporal_rs= の双方で、次のコードは仕様上 =P5874Y11M1W= を返すべきところ =RangeError= を投げます。
 
@@ -43774,7 +43774,7 @@ That magnitude exceeds =INT64_MAX= (around =9.22e18=), making the conversion und
 [[https://tc39.es/ecma402/#sec-computefractionaldigits][ECMA-402 ComputeFractionalDigits]] and [[https://tc39.es/ecma402/#sec-formatnumericunits][FormatNumericUnits]] require exact summation with no rounding or saturation.
 
 In Lean 4, I modeled the narrowing cast with range guard =castInt= and proved a universal theorem that any sum of at least =2^63= nanoseconds hits undefined behavior.
-I also wrote a counterexample certificate modeling x86-64 =cvttsd2si= returning =INT64_MIN=, which matches Chrome's printed digits.
+I also proved a counterexample in Lean 4 modeling x86-64 =cvttsd2si= returning =INT64_MIN=, which matches Chrome's printed digits.
 
 #+begin_src lean
 def dfSpecScaledNs (ms us ns : Int) : Int :=
@@ -43936,7 +43936,7 @@ let iso_one = IsoDate::try_balance(
 Step 3.b of [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] requires adding years and months with =CalendarDateAdd= in the target calendar.
 An Islamic year lasts around 354 days, roughly 3% shorter than an ISO year, so a span measured in Islamic years produces a larger year count that overshoots the =+275760-09-13= ISO limit when added to an ISO year.
 
-Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample certificate =week_nudge_window_bug=.
+Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample theorem =week_nudge_window_bug=.
 It shows the implementation lands on epoch day 100041716, past the 100000001 cap, while the spec's =weeksStart= stays in range and yields 1 week.
 
 Both Chrome 158 and =temporal_rs= at HEAD throw =RangeError= on the snippet below, where the spec expects =P5874Y11M1W=.
@@ -45801,7 +45801,7 @@ PostgreSQLとMySQL InnoDBのトランザクション挙動を再現するイン�
 この記事を書いた時点で監査対象としたコミットは =k1LoW/detest= の =main= ブランチ [[https://github.com/k1LoW/detest/commit/c9ff54809720e976ef60a3c79f5eab83b5e3bc00][c9ff54809720]] です。
 再現テストにはGo 1.27.4、モデル化と証明にはLean 4.35.0を使いました。
 
-Lean 4では次の4領域を順にモデル化し、26件の定理と反例証明書を通しました。
+Lean 4では次の4領域を順にモデル化し、性質の証明と反例あわせて26件の定理を通しました。
 
 - 領域AはBounded DPORと3ルールSleep Setsによるプリエンプション上限下の到達可能性
 - 領域Bは =EagerStart= のプリエンプション費用と =reads:= によるアイドル起床剪定の単調性
@@ -45872,7 +45872,7 @@ for _, e := range r.dep().events {
 
 [[./resources/public/img/c973c6-sleep-sets.svg]]
 
-Lean 4ではこの最小反例 =sleep_data_choice_unsound_b2= を構成し、さらに =awake= の条件へ ~len(e.choices) > 0~ を足すと全到達結果を回収できることも反例証明書 =sleep_data_choice_fixed_b2= で確認しました。
+Lean 4ではこの最小反例 =sleep_data_choice_unsound_b2= を構成し、さらに =awake= の条件へ ~len(e.choices) > 0~ を足すと全到達結果を回収できることも定理 =sleep_data_choice_fixed_b2= で確認しました。
 
 実物の =detest= でも =p0= が =r2= へ挿入した後に =p.Choose("branch", 2)= で枝0なら =r0= 、枝1なら =r1= へ挿入し、 =p1= が =r2= と =r1= を読むテストを =MaxPreemptions(2)= で走らせました。
 全探索は6回の実行で不変条件違反を検出しましたが、 =PartialOrder= は7回の実行で違反を見逃したまま ~complete=true~ を返しました。
