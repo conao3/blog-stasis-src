@@ -67,7 +67,7 @@ check-svg-fonts:
 
 .PHONY: check-audit
 check-audit:
-	node scripts/check-audit.mjs
+	node scripts/check-audit.mjs $(ID)
 
 .PHONY: contributions
 contributions:
