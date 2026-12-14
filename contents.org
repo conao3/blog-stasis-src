@@ -3708,6 +3708,8 @@ Emacsはあなたにも少なからざるものを与えてくれると信じて
 - [[https://github.com/conao3/setup-cask][setup-cask]] を作った!
 - 「GitHub Actions」便利なので、みんな使おう!
 
+[[github:cask/setup-cask::TypeScript][Install Cask for Github Actions workflow]]
+
 ** GitHub Actionsについて
 「GitHub Actions」は2018/10/16に発表[fn:1]され、2019/11/13に正式リリース[fn:2]されました。
 
@@ -7234,6 +7236,8 @@ $2^{32} = (42.9\text{億})$ 個([[https://www.wolframalpha.com/input/?i=2%5E%283
 
 成果物はこちら。[[https://github.com/conao3/iceberg-theme.el][iceberg-theme.el]]
 
+[[github:conao3/iceberg-theme.el::Emacs Lisp][Well-designed, eye-friendly, dark blue color scheme]]
+
 [[./resources/public/img/91b392-e26870a4-d22e-4541-8340-522c3b5cae85.png]]
 
 ** 前提知識
@@ -8579,6 +8583,8 @@ MELPAの公式がツイートしてた。
 
 どうやらこの [[https://github.com/melpa/melpa/commit/02163bf1d920d076f927803796b0f86e3f13ef9b][コミット]] らしい。この [[https://github.com/melpa/melpa/issues/6914][issue]] が引用されています。
 さらにこの [[https://lists.gnu.org/archive/html/emacs-devel/2020-05/msg02470.html][ML]] の投稿がリンクされている。投稿者は [[https://www.gnu.org/software/emms/][Emms]] のメンテナであるYoniさん。
+
+[[github:melpa/melpa::Emacs Lisp][Recipes and build machinery for the biggest Emacs package repo]]
 
 ポイントは以下。
 #+begin_example
@@ -10479,6 +10485,8 @@ RustでTUIアプリケーションを作りたいなーっと思っていろい�
 
 今回の記事で作ったレポジトリは [[https://github.com/conao3/rust-dioxus-tui-sample][conao3/rust-dioxus-tui-sample]] に置いてあります。
 
+[[github:DioxusLabs/dioxus::Rust][Fullstack app framework for web, desktop, and mobile.]]
+
 ** dioxusとは
 TUIアプリケーション専用ではなく、仮想DOMを使ってWebフロントエンド、デスクトップアプリ、モバイルアプリを書き出すクレート。
 
@@ -10791,6 +10799,8 @@ v1がリリースされたらまたチャレンジしてみようかなと思い
 技術まわりの備忘録を書いておいて、また3年経ったらこの記事を参照することになるだろう。
 
 なお、筆者はフロント周りの技術に疎いので、雰囲気で書いていることを添えておく。
+
+[[github:withastro/astro::TypeScript][The web framework for content-driven websites.]]
 
 ** Astro
 ベースの技術は [[https://astro.build/][Astro]] だ。
@@ -11509,6 +11519,8 @@ Person(name='John', age=30)
 
 サンプルコードは [[https://github.com/conao3-playground/python-pydantic-blog][conao3-playground/python-pydantic-blog]] にあります。
 
+[[github:pydantic/pydantic::Python][Data validation using Python type hints]]
+
 ** 基本的な使用方法
 *** モデルの定義
 まずは基本的なモデルの定義から見ていきます。
@@ -11693,6 +11705,8 @@ print(user1.json())
 [[/blog/2023/b81579][Hello Astro]] で厨二なのでnpmではなくyarnを使うという話をしましたが、
 巷でpnpmが話題になってるので、素振りも兼ねてpnpmに移行してみました。
 
+[[github:pnpm/pnpm::Rust][Fast, disk space efficient package manager]]
+
 ** なぜpnpmを使うのか
 雰囲気でyarnを使っていたので全く気付いてなかったのですが、yarnはv1, v2, v3がそれぞれ生きている状況らしく、
 どうやらv2で独自路線に振りすぎたのをv3で揺り戻した？みたいになっているらしく、
@@ -11796,6 +11810,8 @@ pnpm run dev
 [[https://reactflow.dev/][React Flow]] に一目惚れしたので、このブログでも使ってみたい。
 [[/blog/2023/b81579][Hello Astro]] で素のReactが動くことは確かめたのだけど、このクラスのライブラリが動くかどうかは分からないので、ちょっとチャレンジングな課題。
 
+[[github:xyflow/xyflow::TypeScript][React Flow | Svelte Flow | Vue Flow - Powerful open source libraries for building node-based UIs with React (https://reactflow.dev), Svelte (https://svelteflow.dev) and Vue (https://vueflow.dev). Ready out-of-the-box and infinitely customizable.]]
+
 ** pnpm install
 まずは、React Flowをインストールする。
 
@@ -11867,6 +11883,8 @@ SSRに対応してないのかな？ということで =client:only= を指定�
 ** はじめに
 Webで数式組版をしたい場合、MathJaxを使うというのが常識でしたが、前回のhugoブログを作った時点でKaTeXの方が速くて良いぞという話になっていました。
 今回のAstroブログでもどうにか数式を表示したいということで、さくっと調べてみたのですが、あまり情勢は変わってないようだったので、KaTeXを導入することにします。
+
+[[github:KaTeX/KaTeX::TypeScript][Fast math typesetting for the web.]]
 
 ** Remark / Rehype
 AstroはMarkdownをHTMLにレンダリングする際、Remark/Rehypeを利用しているようです。(ref: [[https://docs.astro.build/ja/guides/markdown-content/#markdown%E3%81%A8mdx%E3%81%AE%E8%A8%AD%E5%AE%9A][MarkdownとMDXの設定]])
@@ -12225,6 +12243,8 @@ a
 denoで一枚ペラのTypeScriptが動きます。
 better shellscriptとしてのdenoを考えてみます。
 
+[[github:denoland/deno::Rust][A modern runtime for JavaScript and TypeScript.]]
+
 ** denoのインストール
 どこからかdenoをインストールします。
 ArchLinuxならyayでインストールできます。
@@ -12364,6 +12384,8 @@ console.log('Hello, deno!')
 
 ** はじめに
 GraphQLクライアントのApollo Clientを使ってみたので、そのメモです。
+
+[[github:apollographql/apollo-client::TypeScript][The industry-leading GraphQL client for TypeScript, JavaScript, React, Vue, Angular, and more. Apollo Client delivers powerful caching, intuitive APIs, and comprehensive developer tools to accelerate your app development.]]
 
 ** 環境構築
 以下の記事を参考に進めます。
@@ -12654,6 +12676,8 @@ export function LaunchesList() {
 ** はじめに
 [[/blog/2023/d76e1d][2023年のPython環境構築: pyenv + poetry]] を書いた当時はPyPIにライブラリを公開することがほとんどなかったので、publishについては意図的に省いていた。
 最近やってみると予想外に簡単だったので小物をどんどん公開するようにしている。この記事では私のいつものフローについて解説する。
+
+[[github:python-poetry/poetry::Python][Python packaging and dependency management made easy]]
 
 ** プロジェクト作成
 ライブラリなので、他のプロジェクトにimportして便利に使えるような機能を考える。
@@ -13188,6 +13212,8 @@ maturinに興味が出てきたので触ってみると意外と簡単に使え�
 
 - maturin側: [[https://github.com/conao3-playground/python-maturin-cedar][conao3-playground/python-maturin-cedar]] (PyPI: [[https://pypi.org/project/test-maturin-cedar/][test-maturin-cedar]])
 - 利用側: [[https://github.com/conao3-playground/python-maturin-cedar-client][conao3-playground/python-maturin-cedar-client]]
+
+[[github:PyO3/maturin::Rust][Build and publish crates with pyo3, cffi and uniffi bindings as well as rust binaries as python packages]]
 
 ** プロジェクトの作成
 *** Install dependency
@@ -14902,6 +14928,8 @@ stasisはClojureの静的ブログ生成ライブラリで、主張がほとん�
 descriptionには「Some Clojure functions for creating static websites.」とあります。
 その説明通り、提供されているのは単なる関数なので、それを自分で組み合わせてオレオレフレームワークを作ろうぜという世界観です。
 
+[[github:magnars/stasis::Clojure][Some Clojure functions for creating static websites.]]
+
 ソースは [[https://github.com/conao3/blog-stasis-src][conao3/blog-stasis-src]] においてあります。
 ひとまずこんなところで。
 
@@ -15669,6 +15697,8 @@ ClaudeCode
 nixpkgsに登録されているclj-kondoが少し古いバージョンだった。
 nixpkgsを更新するために調べたのでメモ。
 
+[[github:NixOS/nixpkgs::Nix][Nix Packages collection & NixOS]]
+
 ** 結論
 [[https://github.com/Mic92/nix-update][nix-update]] を使えば良い。
 特にグローバルに入れる必要もなく、nix runから直接起動すると良い。
@@ -15700,6 +15730,8 @@ Emacsをサーバーとして常駐させておき、クライアントから接
 この記事ではNixOSのservices.emacsを利用して、簡単にemacsclient環境を構築する方法を紹介します。
 
 ref: [[https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/editors/emacs.md][nixpkgs/nixos/modules/services/editors/emacs.md at master / NixOS/nixpkgs / GitHub]]
+
+[[github:NixOS/nixpkgs::Nix][Nix Packages collection & NixOS]]
 
 ** emacsclientとは
 Emacsはサーバー/クライアントモデルをサポートしています。
@@ -15960,6 +15992,8 @@ You keep Emacs running as a server, and emacsclient connects to it as a client a
 
 ref: [[https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/editors/emacs.md][nixpkgs/nixos/modules/services/editors/emacs.md at master / NixOS/nixpkgs / GitHub]]
 
+[[github:NixOS/nixpkgs::Nix][Nix Packages collection & NixOS]]
+
 ** How emacsclient works
 Emacs supports a server/client model.
 Started the usual way, Emacs runs as a standalone process, but in server mode it stays resident in the background.
@@ -16213,6 +16247,8 @@ posframeはEmacsで独立したポップアップを表示するパッケージ�
 [[https://melpa.org/#/?q=posframe&sort=downloads&asc=false][posframeに依存しているパッケージ一覧]] を見るとそのイメージが掴みやすいと思います。
 
 ではposframeを触っていきましょう。
+
+[[github:tumashu/posframe::Emacs Lisp][Pop a posframe (just a child-frame) at point, posframe is a GNU ELPA package!]]
 
 ** posframeことはじめ
 まずここから始めます。
@@ -17546,6 +17582,8 @@ Opus 5.5は =git-minsky= とそのテストとこの記事の最初の下書き�
 [[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
 論文は [[https://aixiv.online/abs/2611.00464][aiXiv:2611.00464]] で読めて、ページにはタイトルと著者のほか、AIの関与の区分のAI-derivedなどが出ます。
 
+[[github:conao3/lean-ritsuryo::Lean][Japanese statutory period computations (民法 期間計算, 年齢計算, 祝日) in Lean 4 with proofs on the shipped functions, and the ritsuryo CLI]]
+
 [[./resources/public/img/bfc7fe-aixiv-abs.png]]
 
 ** 招待のメール
@@ -17635,6 +17673,8 @@ Claude Codeと書いた [[https://aixiv.online/abs/2611.00464][論文]] と [[ht
 
 I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in [[/blog/2026/232531][an earlier post]], and submitted it to aiXiv.
 You can read the paper at [[https://aixiv.online/abs/2611.00464][aiXiv:2611.00464]], and its page shows the title, the authors, and the AI involvement category, AI-derived, among other fields.
+
+[[github:conao3/lean-ritsuryo::Lean][Japanese statutory period computations (民法 期間計算, 年齢計算, 祝日) in Lean 4 with proofs on the shipped functions, and the ritsuryo CLI]]
 
 [[./resources/public/img/bfc7fe-aixiv-abs.png]]
 
@@ -17729,6 +17769,8 @@ GNU Emacsのマニュアルを日本語に機械翻訳したサイト [[https://
 
 このサイトは、CloudflareのAPIトークンを自分で発行せず、GitHubにも置かずにデプロイしています。
 ビルドはGitHub Actionsで行って生成物をGitHubのReleaseの添付ファイルとして置き、デプロイはCloudflareのWorkers Buildsがその添付ファイルを取って行う、という構成で、この記事ではその作りと性質を紹介します。
+
+[[github:conao3/emacs-doc::Python][Japanese machine translation of the GNU Emacs manuals with PLaMo Translate, served at emacs-doc.conao3.com]]
 
 [[./resources/public/img/12e5f6-flow.svg]]
 
@@ -17863,6 +17905,8 @@ The site hosts a machine translation of the GNU Emacs manual into Japanese, and 
 
 GitHub Actions attaches the build to a GitHub release.
 Cloudflare Workers Builds downloads that attachment and deploys it.
+
+[[github:conao3/emacs-doc::Python][Japanese machine translation of the GNU Emacs manuals with PLaMo Translate, served at emacs-doc.conao3.com]]
 
 [[./resources/public/img/881c64-flow.svg]]
 
@@ -24893,6 +24937,8 @@ SQLが長いので速さも測ってみたところ、ページ単位で取る�
 
 この記事はHasura GraphQL Engineのv2を対象にしていて、載せたSQLはPostgreSQL 17.11に接続したv2.51.6が実際に生成したものです。
 
+[[github:hasura/graphql-engine::TypeScript][Blazing fast, instant realtime GraphQL APIs on all your data with fine grained access control, also trigger webhooks on database events.]]
+
 ** 構成
 [[./resources/public/img/360ae9-architecture.svg]]
 
@@ -25081,6 +25127,8 @@ The SQL is long, so I also measured its speed.
 Queries that fetch one page of data finished in the same time as hand-written SQL, and only a nested query that fetches tens of thousands of parents and children at once took about twice as long as the hand-written SQL.
 
 This post covers v2 of the Hasura GraphQL Engine, and Hasura v2.51.6 connected to PostgreSQL 17.11 generated all the SQL shown here.
+
+[[github:hasura/graphql-engine::TypeScript][Blazing fast, instant realtime GraphQL APIs on all your data with fine grained access control, also trigger webhooks on database events.]]
 
 ** Architecture
 [[./resources/public/img/2c4407-architecture.svg]]
@@ -26487,6 +26535,8 @@ Boardにはタスクに着手してコマンドを動かし、コマンドの終
 設定とコードは [[https://github.com/conao3/nixos-configuration][nixos-configuration]] にあります。
 この記事では =@vercel/board= 0.54.0とT3 Code 0.1.9とbb 0.49.0で動かした結果を紹介します。
 
+[[github:vercel/board::TypeScript][A message board for agents. Channels, threads, and tasks for your team and its coding agents.]]
+
 ** 全体の形
 エージェントと人が共有する掲示板の [[https://github.com/vercel/board][Vercel Board]] では、掲示板のスレッドをタスクとして扱えます。
 Boardではタスクに着手することを「取る」と言い、1つのタスクを取れるのは1体だけで、取ったあと一定時間はほかのエージェントがそのタスクを取れなくなります。
@@ -26648,6 +26698,8 @@ The management server claims a task and opens a worker thread, and when the work
 
 The configuration and code are in [[https://github.com/conao3/nixos-configuration][nixos-configuration]].
 This post shows the results with =@vercel/board= 0.54.0, T3 Code 0.1.9, and bb 0.49.0.
+
+[[github:vercel/board::TypeScript][A message board for agents. Channels, threads, and tasks for your team and its coding agents.]]
 
 ** The overall setup
 [[https://github.com/vercel/board][Vercel Board]] is a message board that agents and people share, and it can treat a board thread as a task.
@@ -27499,6 +27551,8 @@ Clojureの永続データ構造も1.0のころから多くの人に使われて�
 
 調べたのは2026-11-18に出たClojure 1.12.7とJDK 21で、ソースへのリンクは [[https://github.com/clojure/clojure/tree/clojure-1.12.7][clojure-1.12.7]] のタグを指します。
 
+[[github:clojure/clojure::Java][The Clojure programming language]]
+
 ** 調べ方
 lean-verifyの手順では確かめる関数を1つに絞ってLeanの定義に写します。
 幅を広げて計算した素朴な仕様と比べる性質を書いて、 =bv_decide= で反例を探します。
@@ -27729,6 +27783,8 @@ The bugs sat in separate code outside the trees, and in places where two mechani
 
 I used Clojure 1.12.7, released on 2026-11-18, and JDK 21.
 The links to the source point to the [[https://github.com/clojure/clojure/tree/clojure-1.12.7][clojure-1.12.7]] tag.
+
+[[github:clojure/clojure::Java][The Clojure programming language]]
 
 ** How I checked
 The lean-verify procedure picks one function and models it as a Lean definition.
@@ -30357,6 +30413,8 @@ NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS][etc/NE
 
 画面はすべて =emacs -Q= で起動したEmacs 31.1で撮っていて、設定が要るものはその式を添えています。
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** 補完の候補が、打つそばから絞り込まれる
 
 [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L175][completion-eager-display]] を =t= にすると、補完のあるミニバッファを開いた時点で =*Completions*= バッファが出ます。
@@ -30518,6 +30576,8 @@ Instead of listing everything, I chose the features I wanted to try at once and 
 
 I took every screenshot in Emacs 31.1 started with =emacs -Q=, and I include the code for each feature that needs a setting.
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** Completion candidates narrow as you type
 
 Set [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L175][completion-eager-display]] to =t=, and the =*Completions*= buffer appears as soon as a minibuffer with completion opens.
@@ -30676,6 +30736,8 @@ Emacs 30のNEWSから動かしてすぐに違いが分かる新機能を7つ選�
 NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.30][etc/NEWS.30]] にあり、2,859行あります。
 画面はすべて =emacs -Q= で起動したEmacs 30.2で撮っていて、設定が要るものはその式を添えています。
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** which-keyで、続けて押せるキーの一覧を出す
 
 GNU ELPAにあった [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.30#L1927][which-key]] が本体に入り、 =which-key-mode= を有効にして =C-x= のようなプレフィックスキーを押してから少し待つと、続けて押せるキーとコマンドの一覧がミニバッファに広がります。
@@ -30809,6 +30871,8 @@ Most of them work without installing a package, such as which-key, now part of E
 
 The NEWS lives in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.30][etc/NEWS.30]] and runs to 2,859 lines.
 I took every screenshot in Emacs 30.2 started with =emacs -Q=, and I include the code for each feature that needs a setting.
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** List the keys that can follow a prefix with which-key
 
@@ -30944,6 +31008,8 @@ tree-sitterに対応し、Eglotとuse-packageが本体に入った版なので�
 NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29][etc/NEWS.29]] にあり、4,395行あります。
 画面はすべて =emacs -Q= で起動したEmacs 29.4で撮っていて、設定が要るものはその式を添えています。
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** tree-sitterで構文木を見ながら色を付ける
 
 Emacs 29は [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29#L96][tree-sitterのライブラリと一緒にビルドできて]] 、 =python-ts-mode= のような [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29#L2976][tree-sitterを使うメジャーモード]] が入りました。
@@ -31054,6 +31120,8 @@ Emacs 29 added tree-sitter support and brought Eglot and use-package into Emacs,
 The NEWS lives in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29][etc/NEWS.29]] and runs to 4,395 lines.
 I took every screenshot in Emacs 29.4 started with =emacs -Q=, and I include the code for each feature that needs a setting.
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** Highlight code with tree-sitter and look at the syntax tree
 
 Emacs 29 [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29#L96][can be built with the tree-sitter library]], and it adds [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29#L2976][major modes based on tree-sitter]] such as =python-ts-mode=.
@@ -31162,6 +31230,8 @@ Emacs 28のNEWSから動かしてすぐに違いが分かる新機能を7つ選�
 
 NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.28][etc/NEWS.28]] にあり、3,981行あります。
 画面はすべて =emacs -Q= で起動したEmacs 28.2で撮っていて、設定が要るものはその式を添えています。
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** ミニバッファの補完を縦に並べる
 
@@ -31272,6 +31342,8 @@ Most of them make plain =emacs -Q= easier to drive, such as =fido-vertical-mode=
 The NEWS lives in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.28][etc/NEWS.28]] and runs to 3,981 lines.
 I took every screenshot in Emacs 28.2 started with =emacs -Q=, and I include the code for each feature that needs a setting.
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** List minibuffer completions vertically
 
 With [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.28#L1587][fido-vertical-mode]] on, minibuffer completion candidates appear in a vertical list under your input.
@@ -31379,6 +31451,8 @@ Emacs 27のNEWSから動かしてすぐに違いが分かる新機能を7つ選�
 
 NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.27][etc/NEWS.27]] にあり、3,251行あります。
 画面はすべて =emacs -Q= で起動したEmacs 27.2で撮っていて、設定が要るものはその式を添えています。
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** ウィンドウの配置をタブで切り替える
 
@@ -31491,6 +31565,8 @@ Many of them are still in daily use, such as =tab-bar-mode=, which switches wind
 
 The NEWS lives in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.27][etc/NEWS.27]] and runs to 3,251 lines.
 I took every screenshot in Emacs 27.2 started with =emacs -Q=, and I include the code for each feature that needs a setting.
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** Switch window layouts with tabs
 
@@ -31607,6 +31683,8 @@ Emacsの開発版 (次のEmacs 32になるmaster) のNEWSから、動かして�
 Emacs 31.1のNEWSが4,274行なので、まだ2割ほどです。
 
 この記事はmasterに新機能が入るたびに書き足して、Emacs 32.1が出たらタイトルを「Emacs 32の新機能から」に変えます。
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** 試した版
 
@@ -31760,6 +31838,8 @@ The development NEWS grows in [[https://github.com/emacs-mirror/emacs/blob/caf46
 The Emacs 31.1 NEWS has 4,274 lines, so master is about a fifth of the way there.
 
 I will add to this post as new features land on master, and when Emacs 32.1 comes out I will retitle it as the Emacs 32 post.
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** The version I tried
 
@@ -38369,6 +38449,8 @@ Emacs 29や30のように =major-mode-remap-alist= と =treesit-language-source-
 この記事ではGNU Emacs 31.1の実機と[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]]の実装をもとに、最小限の設定と自動導入の仕組み、 =setq= の落とし穴やNixOSなど事前配布環境での注意点をまとめます。
 Emacs 31のその他の新機能は[[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]]に、Tree-sitterのElisp API仕様は[[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][emacs-docのTree-sitter Major Modes]]と[[https://emacs-doc.conao3.com/elisp/Language-Grammar][Language Grammar]]にまとまっています。
 
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
 ** 最小限の設定とEmacs 29や30からの変化
 
 組み込みのTree-sitter対応モードをまとめて有効にするなら、Emacs 31.1の =init.el= に書く設定は1行で足ります。
@@ -38479,6 +38561,8 @@ You can enable Tree-sitter with one or two lines in =init.el=, without hand-writ
 
 I verified the minimal setup in GNU Emacs 31.1 and [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/treesit.el][lisp/treesit.el]], covering automatic grammar installation, the =setq= pitfall, and prebuilt environments such as NixOS.
 For other Emacs 31 changes, see [[/blog/2026/26ed0f][Seven fun new features in Emacs 31]]; for the Elisp Tree-sitter API reference, see [[https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes][Tree-sitter Major Modes]] and [[https://emacs-doc.conao3.com/elisp/Language-Grammar][Language Grammar]] on emacs-doc.
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
 ** Minimal config and what changed from Emacs 29 and 30
 
@@ -43423,6 +43507,8 @@ https://github.com/tc39/test262/pull/5216]]
 整数幅の変換や符号付き除算のような処理は、Lean 4で仕様と実装を並べて書くと反例を機械的に探せます。
 そこでPR #782を取り込んだHEADを対象に、V8のTemporal実装全体を3つの領域へ分けてLean 4で検証してみました。
 
+[[github:v8/v8::C++][The official mirror of the V8 Git repository]]
+
 [[./resources/public/img/82365f-overview.svg]]
 
 ** V8のTemporalの構成とLean 4での検証方針
@@ -43705,6 +43791,8 @@ https://github.com/tc39/test262/pull/5216]]
 Writing a spec formula next to its fixed-width implementation in Lean 4 lets the prover hunt for counterexamples in integer casts and signed division.
 Starting from the HEAD commit that includes PR #782, I split V8's Temporal stack into 3 areas and checked them in Lean 4.
 
+[[github:v8/v8::C++][The official mirror of the V8 Git repository]]
+
 [[./resources/public/img/09b9a4-overview.svg]]
 
 ** V8 Temporal Architecture and Lean 4 Audit Setup
@@ -43983,6 +44071,8 @@ FirefoxのJavaScriptエンジンであるSpiderMonkeyのTemporal実装と =Intl=
 SpiderMonkeyは2025年5月のFirefox 139で主要ブラウザとして最初にTemporalを既定で出荷しており、V8のように外部のRustクレートへ委譲せず =js/src/builtin/temporal= に自前のC++実装を持っています。
 そこでV8と同じ手法をSpiderMonkeyの最新HEADへ適用し、純C++の数値コアと暦や整形の境界を3つの領域へ分けてLean 4で検証しました。
 
+[[github:mozilla-firefox/firefox::JavaScript][The official repository of Mozilla's Firefox web browser.]]
+
 [[./resources/public/img/fd8f47-overview.svg]]
 
 ** SpiderMonkeyのTemporal構成とLean 4での検証方針
@@ -44230,6 +44320,8 @@ In pure-C++ SpiderMonkey, universal theorems confirm that the custom 96-bit inte
 
 SpiderMonkey shipped Temporal on by default in Firefox 139 (May 2025), ahead of other major browsers, with a native C++ implementation in =js/src/builtin/temporal= rather than an external Rust crate.
 Applying the same Lean 4 approach to SpiderMonkey HEAD, I split the pure-C++ numeric core, calendar math, and =Intl= boundary into 3 areas and checked each against the spec.
+
+[[github:mozilla-firefox/firefox::JavaScript][The official repository of Mozilla's Firefox web browser.]]
 
 [[./resources/public/img/41d947-overview.svg]]
 
@@ -44480,6 +44572,8 @@ HNのコメント欄には、平均の180倍は =keep-lines= の特殊ケース�
 実測すると日常の編集操作は中央値1.6倍にとどまり、大きく差が開くのは特定の4つの処理に集中していました。
 そのうちGNU Emacs側のElispと既定値で直せる2件をパッチに仕上げ、 =bug-gnu-emacs@gnu.org= へ提出しました。
 
+[[github:romacs-org/romacs::Emacs Lisp][A Lisp machine in Rust with native agent orchestration.]]
+
 [[./resources/public/img/3f1dca-overview.svg]]
 
 ** RomacsとGNU Emacs 31.1の実測比較
@@ -44616,6 +44710,8 @@ To see what drives those gaps, I benchmarked [[https://github.com/romacs-org/rom
 Everyday editing operations sit at a median of 1.6x, and native-compiled GNU Emacs (=.eln=) runs up to 7.5x faster than Romacs on Lisp microbenchmarks.
 The large speedups concentrate in four GNU Emacs bottlenecks, so I wrote patches for the two fixable in Emacs Lisp and defaults and sent them to =bug-gnu-emacs@gnu.org=.
 
+[[github:romacs-org/romacs::Emacs Lisp][A Lisp machine in Rust with native agent orchestration.]]
+
 [[./resources/public/img/60f065-overview.svg]]
 
 ** Benchmarking Romacs against GNU Emacs 31.1
@@ -44746,6 +44842,8 @@ WebKitのJavaScriptCoreはV8のように外部Rustクレートへ委譲せず、
 
 同じTC39仕様をLean 4へ写して3大エンジンを並べてみると、バグの出る層がはっきり分かれました。
 V8はC++とRustのFFI境界、SpiderMonkeyは非ISO暦の分岐と早期リターン、JavaScriptCoreはC++の固定幅変換と実装済みヘルパの呼び漏れにバグが出ています。
+
+[[github:WebKit/WebKit::JavaScript][Home of the WebKit project, the browser engine used by Safari, Mail, App Store and many other applications on macOS, iOS and Linux.]]
 
 [[./resources/public/img/253ef6-overview.svg]]
 
@@ -45030,6 +45128,8 @@ Unlike V8, WebKit's JavaScriptCore keeps Temporal in pure C++ around a signed 12
 
 Comparing all 3 engines against the same TC39 spec in Lean 4 separated the bugs along each architecture's boundaries.
 V8 bugs clustered at the C++ and Rust FFI layer, SpiderMonkey bugs sat in non-ISO calendar branches and an early return, and JavaScriptCore bugs landed in C++ fixed-width conversions and missed calls to an existing helper.
+
+[[github:WebKit/WebKit::JavaScript][Home of the WebKit project, the browser engine used by Safari, Mail, App Store and many other applications on macOS, iOS and Linux.]]
 
 [[./resources/public/img/e0a60d-overview.svg]]
 

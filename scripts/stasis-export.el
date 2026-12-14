@@ -97,9 +97,11 @@
 
 (defconst stasis-md-github-language-colors
   '(("C" . "#555555")
+    ("C++" . "#f34b7d")
     ("Clojure" . "#db5855")
     ("Emacs Lisp" . "#c065db")
     ("Go" . "#00ADD8")
+    ("Java" . "#b07219")
     ("JavaScript" . "#f1e05a")
     ("Lean" . "#3d6ac9")
     ("Nix" . "#7e7eff")
