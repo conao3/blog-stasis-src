@@ -32,12 +32,12 @@
   <rect x="24" y="152" width="1052" height="14" fill="#dbeafe"/>
   <line x1="24" y1="166" x2="1076" y2="166" stroke="#93c5fd" stroke-width="1.5"/>
   <text x="44" y="145" class="band-h" fill="#1e3a8a">Lean 4を使った範囲: 上限計算と整数変換</text>
-  <text x="1056" y="145" class="band-sub" fill="#1d4ed8" text-anchor="end">stdの計算をモデル化して性質を証明</text>
+  <text x="1056" y="145" class="band-sub" fill="#1d4ed8" text-anchor="end">stdの式をモデル化して上限や折り返しを検証</text>
 
   <!-- Stage 1: Lean 4 Modeling -->
   <rect x="40" y="182" width="236" height="280" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2.5"/>
   <text x="56" y="216" class="grp" fill="#1e3a8a">Lean 4でモデル化</text>
-  <text x="56" y="252" class="card-d">stdの計算式を</text>
+  <text x="56" y="252" class="card-d">stdの式を</text>
   <text x="56" y="282" class="card-d">BitVecとNatで記述</text>
   <line x1="56" y1="302" x2="260" y2="302" stroke="#dbeafe" stroke-width="1.5"/>
   <text x="56" y="334" class="card-t">対象:</text>
@@ -52,37 +52,37 @@
 
   <!-- Arrow 1b: Model -> Proven existing -->
   <line x1="278" y1="416" x2="366" y2="416" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-green)"/>
-  <text x="322" y="394" class="arr-g" text-anchor="middle">性質を</text>
-  <text x="322" y="446" class="arr-g" text-anchor="middle">証明</text>
+  <text x="322" y="394" class="arr-g" text-anchor="middle">折り返し</text>
+  <text x="322" y="446" class="arr-g" text-anchor="middle">なし証明</text>
 
   <!-- Stage 2 (Top): 3 reproduced bugs -->
-  <rect x="372" y="182" width="320" height="172" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
+  <rect x="372" y="182" width="316" height="172" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
   <text x="388" y="214" class="grp" fill="#991b1b">実機で再現したバグ (3件)</text>
-  <text x="388" y="252" class="card-t">1. io::copy</text>
-  <text x="526" y="252" class="card-d">Take上限超過</text>
-  <text x="388" y="288" class="card-t">4. set_linger</text>
-  <text x="526" y="288" class="card-d">1秒未満でRST</text>
-  <text x="388" y="324" class="card-t">5. set_ttl</text>
-  <text x="526" y="324" class="card-d">u32::MAXが-1</text>
+  <text x="388" y="252" class="card-t">io::copy</text>
+  <text x="506" y="252" class="card-d">Take上限超過</text>
+  <text x="388" y="288" class="card-t">set_linger</text>
+  <text x="506" y="288" class="card-d">1秒未満でRST</text>
+  <text x="388" y="324" class="card-t">set_ttl</text>
+  <text x="506" y="324" class="card-d">u32::MAXが-1</text>
 
   <!-- Arrow 2: Bugs -> Proven fix models -->
-  <line x1="694" y1="268" x2="782" y2="268" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-blue)"/>
-  <text x="738" y="246" class="arr-b" text-anchor="middle">修正案を</text>
-  <text x="738" y="298" class="arr-b" text-anchor="middle">証明</text>
+  <line x1="690" y1="268" x2="778" y2="268" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <text x="734" y="246" class="arr-b" text-anchor="middle">修正案を</text>
+  <text x="734" y="298" class="arr-b" text-anchor="middle">証明</text>
 
   <!-- Stage 3 (Top): Proven fix models -->
-  <rect x="788" y="182" width="272" height="172" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
-  <text x="804" y="214" class="grp" fill="#1e3a8a">修正モデルで証明</text>
-  <text x="804" y="252" class="card-t">copierFix</text>
-  <text x="928" y="252" class="card-d">上限以内</text>
-  <text x="804" y="288" class="card-t">fixLinger</text>
-  <text x="928" y="288" class="card-d">1秒以上</text>
-  <text x="804" y="324" class="card-t">fix_set_ttl</text>
-  <text x="928" y="324" class="card-d">1..=255のみ</text>
+  <rect x="784" y="182" width="276" height="172" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="800" y="214" class="grp" fill="#1e3a8a">修正案を証明 (3件)</text>
+  <text x="800" y="252" class="card-t">io::copy</text>
+  <text x="916" y="252" class="card-d">上限以内</text>
+  <text x="800" y="288" class="card-t">set_linger</text>
+  <text x="916" y="288" class="card-d">1秒以上</text>
+  <text x="800" y="324" class="card-t">set_ttl</text>
+  <text x="916" y="324" class="card-d">1..=255のみ</text>
 
   <!-- Stage 2+3 (Bottom): Proven existing models -->
   <rect x="372" y="370" width="688" height="92" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="388" y="405" class="ok-t">✓ 現行の計算モデルで折り返しや符号反転がないことを証明</text>
+  <text x="388" y="405" class="ok-t">✓ 折り返しや符号反転がないことを証明</text>
   <text x="388" y="441" class="ok-d">時刻の加減算、set_timeout、connect_timeout、drain_toとtaken</text>
 
   <!-- Band 2: Outside Lean 4 Scope -->
@@ -96,22 +96,22 @@
   <!-- Left box: 5 non-arithmetic bugs -->
   <rect x="40" y="574" width="564" height="206" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
   <text x="56" y="605" class="grp" fill="#991b1b">実機で再現したバグ (5件)</text>
-  <text x="56" y="639" class="card-t">2. BufReader</text>
-  <text x="220" y="639" class="card-d">途中エラーで読んだデータを捨てる</text>
-  <text x="56" y="671" class="card-t">3. PidFd::wait</text>
-  <text x="220" y="671" class="card-d">mask未確認で終了コード0を返す</text>
-  <text x="56" y="703" class="card-t">6. home_dir</text>
-  <text x="220" y="703" class="card-d">ERANGE未再試行でNoneを返す</text>
-  <text x="56" y="735" class="card-t">7. nofollow</text>
-  <text x="220" y="735" class="card-d">代替経路がFIFOのopenで停止</text>
-  <text x="56" y="767" class="card-t">8. SIGSEGV</text>
-  <text x="220" y="767" class="card-d">スレッド競合でpause()停止</text>
+  <text x="56" y="639" class="card-t">BufReader</text>
+  <text x="200" y="639" class="card-d">途中エラーで読んだデータを捨てる</text>
+  <text x="56" y="671" class="card-t">PidFd::wait</text>
+  <text x="200" y="671" class="card-d">mask未確認で終了コード0を返す</text>
+  <text x="56" y="703" class="card-t">home_dir</text>
+  <text x="200" y="703" class="card-d">ERANGE未再試行でNoneを返す</text>
+  <text x="56" y="735" class="card-t">nofollow</text>
+  <text x="200" y="735" class="card-d">代替経路がFIFOのopenで停止</text>
+  <text x="56" y="767" class="card-t">SIGSEGV</text>
+  <text x="200" y="767" class="card-d">スレッド競合でpause()停止</text>
 
   <!-- Right box: Runtime/differential checks -->
   <rect x="620" y="574" width="440" height="206" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
   <text x="636" y="607" class="ok-t">✓ 実機テストと差分比較で問題なし</text>
   <text x="636" y="650" class="card-t">core::net と glibc inet_pton</text>
   <text x="636" y="682" class="ok-d">乱数2000万件で不一致0件</text>
-  <text x="636" y="728" class="card-t">BorrowedBuf と ancillary</text>
+  <text x="636" y="728" class="card-t">BorrowedBuf と SocketAncillary</text>
   <text x="636" y="760" class="ok-d">初期化追跡とASan走査で異常なし</text>
 </svg>
