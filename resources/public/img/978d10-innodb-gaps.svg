@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820" font-family="'Helvetica Neue', Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text {
+        font-family: 'Helvetica Neue', Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        font-variant-ligatures: none;
+        font-feature-settings: "liga" 0, "clig" 0;
+        text-rendering: geometricPrecision;
+      }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1d4ed8; }
+      .note { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="820" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">Lock Range Differences: MySQL InnoDB vs. detest</text>
+  <text x="28" y="84" class="sub">Comparing gap lock intervals and INSERT blocking on the same B-tree key layout</text>
+
+  <!-- Panel 1: Bug 4 -->
+  <rect x="24" y="106" width="1052" height="328" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="144" class="h">Case 4: WHERE id = 10 LIMIT 1 FOR UPDATE</text>
+
+  <text x="44" y="246" class="ok">MySQL InnoDB</text>
+  <line x1="210" y1="238" x2="770" y2="238" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="280" cy="238" r="10" fill="#64748b"/>
+  <text x="280" y="276" class="mono" text-anchor="middle">5</text>
+  <line x1="400" y1="196" x2="400" y2="224" stroke="#166534" stroke-width="3"/>
+  <polygon points="400,232 392,218 408,218" fill="#166534"/>
+  <text x="400" y="188" class="ok" text-anchor="middle">INSERT 7</text>
+  <rect x="498" y="220" width="44" height="36" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2.5"/>
+  <text x="520" y="245" class="mono" text-anchor="middle">10</text>
+  <circle cx="710" cy="238" r="10" fill="#64748b"/>
+  <text x="710" y="276" class="mono" text-anchor="middle">20</text>
+  <text x="796" y="232" class="ok">Record lock on 10 only</text>
+  <text x="796" y="264" class="note">INSERT 7 proceeds</text>
+
+  <text x="44" y="368" class="bad">detest</text>
+  <line x1="210" y1="360" x2="770" y2="360" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="292" y="344" width="206" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 4"/>
+  <circle cx="280" cy="360" r="10" fill="#64748b"/>
+  <text x="280" y="398" class="mono" text-anchor="middle">5</text>
+  <line x1="400" y1="314" x2="400" y2="340" stroke="#991b1b" stroke-width="3"/>
+  <polygon points="400,348 392,334 408,334" fill="#991b1b"/>
+  <text x="400" y="306" class="bad" text-anchor="middle">INSERT 7 waits</text>
+  <rect x="498" y="342" width="44" height="36" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2.5"/>
+  <text x="520" y="367" class="mono" text-anchor="middle">10</text>
+  <circle cx="710" cy="360" r="10" fill="#64748b"/>
+  <text x="710" y="398" class="mono" text-anchor="middle">20</text>
+  <text x="796" y="354" class="bad">Extra gap lock on (5, 10)</text>
+  <text x="796" y="386" class="note">False deadlock</text>
+
+  <!-- Panel 2: Bug 5 -->
+  <rect x="24" y="454" width="1052" height="344" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="492" class="h">Case 5: Missing Key (1, 5) on Composite Index KEY (a, b)</text>
+
+  <text x="44" y="596" class="ok">MySQL InnoDB</text>
+  <line x1="210" y1="588" x2="770" y2="588" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="210" y="572" width="196" height="32" rx="6" fill="#dcfce7" stroke="#166534" stroke-width="2.5"/>
+  <polygon points="285,576 297,588 285,600 273,588" fill="#2563eb"/>
+  <text x="285" y="634" class="blue" text-anchor="middle">Query (1, 5)</text>
+  <rect x="406" y="570" width="128" height="36" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2.5"/>
+  <text x="470" y="595" class="mono" text-anchor="middle">(2, NULL)</text>
+  <line x1="600" y1="546" x2="600" y2="574" stroke="#166534" stroke-width="3"/>
+  <polygon points="600,582 592,568 608,568" fill="#166534"/>
+  <text x="600" y="538" class="ok" text-anchor="middle">INSERT (10, 10)</text>
+  <circle cx="715" cy="588" r="10" fill="#64748b"/>
+  <text x="715" y="634" class="mono" text-anchor="middle">(20, 20)</text>
+  <text x="796" y="582" class="ok">Gap stops at (2, NULL)</text>
+  <text x="796" y="614" class="note">Next-row lock hits (2, NULL)</text>
+
+  <text x="44" y="724" class="bad">detest</text>
+  <line x1="210" y1="716" x2="770" y2="716" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="210" y="700" width="448" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 4"/>
+  <polygon points="285,704 297,716 285,728 273,716" fill="#2563eb"/>
+  <text x="285" y="762" class="blue" text-anchor="middle">Query (1, 5)</text>
+  <rect x="406" y="698" width="128" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="470" y="723" class="note" text-anchor="middle">(2, NULL)</text>
+  <text x="470" y="764" class="bad" text-anchor="middle">Skipped bound</text>
+  <line x1="600" y1="672" x2="600" y2="698" stroke="#991b1b" stroke-width="3"/>
+  <polygon points="600,706 592,692 608,692" fill="#991b1b"/>
+  <text x="600" y="664" class="bad" text-anchor="middle">INSERT (10, 10) waits</text>
+  <rect x="658" y="698" width="112" height="36" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2.5"/>
+  <text x="714" y="723" class="mono" text-anchor="middle">(20, 20)</text>
+  <text x="796" y="710" class="bad">Gap extends to (20, 20)</text>
+  <text x="796" y="742" class="note">False block &amp; missed lock</text>
+</svg>
