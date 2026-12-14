@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .lbl { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .val { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
+      .axis { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="620" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">全探索とDPORの実行回数比較 (対数スケール)</text>
+  <text x="28" y="84" class="sub">無界DPORは87.4%から99.0%削減し、有界探索ではRule 2によりfreeスイッチがスリープされない</text>
+
+  <!-- Legend -->
+  <rect x="28" y="106" width="24" height="20" rx="4" fill="#64748b"/>
+  <text x="62" y="124" class="lbl">全探索 (Full)</text>
+  <rect x="236" y="106" width="24" height="20" rx="4" fill="#2563eb"/>
+  <text x="270" y="124" class="lbl">無界DPOR</text>
+  <rect x="430" y="106" width="24" height="20" rx="4" fill="#d97706"/>
+  <text x="464" y="124" class="lbl">有界DPOR (bound=2)</text>
+
+  <!-- Log10 plot area: x from 280 to 820 (width 540px => log10 from 1 to 5 => 135px per decade) -->
+  <!-- x(n) = 280 + (log10(n) - 1) * 135 -->
+  <line x1="280" y1="148" x2="280" y2="552" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="415" y1="148" x2="415" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="550" y1="148" x2="550" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="685" y1="148" x2="685" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="820" y1="148" x2="820" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Row 1: S3 (537 vs 42): log10(537)=2.73->w=234, log10(42)=1.62->w=84 -->
+  <text x="266" y="186" class="lbl" text-anchor="end">S3 進行中+fatal</text>
+  <rect x="280" y="156" width="234" height="24" rx="4" fill="#64748b"/>
+  <text x="524" y="176" class="val">537 runs</text>
+  <rect x="280" y="184" width="84" height="24" rx="4" fill="#2563eb"/>
+  <text x="374" y="204" class="ok">42 runs (-92.2%)</text>
+
+  <!-- Row 2: S1 unbounded (879 vs 111): log10(879)=2.94->w=262, log10(111)=2.05->w=141 -->
+  <text x="266" y="252" class="lbl" text-anchor="end">S1 編集競合 (無界)</text>
+  <rect x="280" y="222" width="262" height="24" rx="4" fill="#64748b"/>
+  <text x="552" y="242" class="val">879 runs</text>
+  <rect x="280" y="250" width="141" height="24" rx="4" fill="#2563eb"/>
+  <text x="431" y="270" class="ok">111 runs (-87.4%)</text>
+
+  <!-- Row 3: S6a (1618 vs 79): log10(1618)=3.21->w=298, log10(79)=1.90->w=121 -->
+  <text x="266" y="318" class="lbl" text-anchor="end">S6a 未対応登録</text>
+  <rect x="280" y="288" width="298" height="24" rx="4" fill="#64748b"/>
+  <text x="588" y="308" class="val">1,618 runs</text>
+  <rect x="280" y="316" width="121" height="24" rx="4" fill="#2563eb"/>
+  <text x="411" y="336" class="ok">79 runs (-95.1%)</text>
+
+  <!-- Row 4: S8a (5170 vs 307): log10(5170)=3.71->w=366, log10(307)=2.49->w=201 -->
+  <text x="266" y="384" class="lbl" text-anchor="end">S8a 2ファイル独立</text>
+  <rect x="280" y="354" width="366" height="24" rx="4" fill="#64748b"/>
+  <text x="656" y="374" class="val">5,170 runs</text>
+  <rect x="280" y="382" width="201" height="24" rx="4" fill="#2563eb"/>
+  <text x="491" y="402" class="ok">307 runs (-94.1%)</text>
+
+  <!-- Row 5: S6b (39458 vs 378): log10(39458)=4.60->w=485, log10(378)=2.58->w=213 -->
+  <text x="266" y="450" class="lbl" text-anchor="end">S6b refresh衝突</text>
+  <rect x="280" y="420" width="485" height="24" rx="4" fill="#64748b"/>
+  <text x="775" y="440" class="val">39,458 runs</text>
+  <rect x="280" y="448" width="213" height="24" rx="4" fill="#2563eb"/>
+  <text x="503" y="468" class="ok">378 runs (-99.0%)</text>
+
+  <!-- Row 6: S1 bound=2 (872 vs 834): log10(872)=2.94->w=262, log10(834)=2.92->w=259 -->
+  <text x="266" y="516" class="lbl" text-anchor="end">S1 編集 (bound=2)</text>
+  <rect x="280" y="486" width="262" height="24" rx="4" fill="#64748b"/>
+  <text x="552" y="506" class="val">872 runs</text>
+  <rect x="280" y="514" width="259" height="24" rx="4" fill="#d97706"/>
+  <text x="549" y="534" class="amb">834 runs (-4.4% / Rule 2)</text>
+
+  <!-- X axis labels -->
+  <text x="280" y="586" class="axis" text-anchor="middle">10</text>
+  <text x="415" y="586" class="axis" text-anchor="middle">100</text>
+  <text x="550" y="586" class="axis" text-anchor="middle">1,000</text>
+  <text x="685" y="586" class="axis" text-anchor="middle">10,000</text>
+  <text x="820" y="586" class="axis" text-anchor="middle">100,000 runs</text>
+</svg>
