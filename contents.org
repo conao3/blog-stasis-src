@@ -47201,7 +47201,7 @@ Lean 4 proves the modeled properties across all inputs, =leanassay= checks that 
 自作の [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] はRustのLSPホストとnative Lean 4.35.0バックエンドを組み合わせたLean言語サーバーです。
 ライフサイクル遷移とcapability判定、旧応答抑止、FileWorker復旧、インデックスキャッシュ検証という7つの純粋ロジックをLean 4で証明して [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードへ生成しています。
 
-さらに [[https://github.com/conao3/lean-leanassay][leanassay]] の検証では420個の変異体をすべて定理で弾いて穴が0件であることを確かめ、上流Leanサーバーとの59項目適合テストと実プロセスへ =SIGKILL= を送る4ケースの復旧テストも通過していました。
+さらに [[https://github.com/conao3/lean-leanassay][leanassay]] の検証では420個の変異体をすべて定理で弾いて穴が0件であることを確かめ、upstreamのLeanサーバーとの59項目適合テストと実プロセスへ =SIGKILL= を送る4ケースの復旧テストも通過していました。
 
 それでも本番のイベントループへ決定論的シミュレーションテストとDPORを組み込んで全二重パイプの競合を探索したところ、既存テストでは検出できなかった並行バグが2件見つかりました。
 
@@ -47210,7 +47210,7 @@ Lean 4 proves the modeled properties across all inputs, =leanassay= checks that 
 
 これまでの [[/blog/2026/c973c6][1本目の記事]] では =k1LoW/detest= のDPORとSleep Setsの3ルールをLean 4で監査し、 [[/blog/2026/9087ca][2本目の記事]] ではGoの在庫引き当てで =leanfran= と =leanassay= とDSTの逆流ループを確かめました。
 
-この記事では3本目として実在のRustプロダクトへ同じ枠組みを適用して見つかった2件の反例とLean仕様への逆流修正を紹介します。
+この記事では3本目として実在のRustプロダクトへ同じ枠組みを適用して見つかった2件の反例とLeanモデルへの反映と修正を紹介します。
 あわせて純粋コアをLeanで書くとDPORが安全に効く理由を対照実験と実測値で確かめます。
 
 [[github:conao3/rust-leansail::Rust][A Lean language server with a Rust host and Lean-verified lifecycle rules]]
@@ -47232,7 +47232,7 @@ Lean 4 proves the modeled properties across all inputs, =leanassay= checks that 
 
 | 分類 | 対象 | 扱い |
 |---|---|---|
-| Exact | =host::Session= と =Gate= と =Recovery= と =Capabilities= と =framing= と =leanfran= 生成関数、全二重パイプとチャネル、Lean 4.35.0 =Watchdog.lean= の要求キューとクラッシュと再起動と終了挙動 | 本番ロジックと上流Watchdogの並行意味をそのまま再現 |
+| Exact | =host::Session= と =Gate= と =Recovery= と =Capabilities= と =framing= と =leanfran= 生成関数、全二重パイプとチャネル、Lean 4.35.0 =Watchdog.lean= の要求キューとクラッシュと再起動と終了挙動 | 本番ロジックとupstreamのWatchdogの並行意味をそのまま再現 |
 | Approximate | Leanの構文解析と型検査本体、 =host.rs= の5秒タイムアウト | 並行順序に影響しない範囲に限定し、応答は版タグ付きモックで表現 |
 | Unsupported | Linuxの =PR_SET_PDEATHSIG= 、実プロセスの起動、 =.ilean= ディスクI/O | 実プロセス試験の =tests/recovery.py= と =make check-editors= と =make check-protocol= で担保 |
 
@@ -47312,7 +47312,7 @@ schedule=[0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0]
 
 そのため =exit= 自身の転送が =BrokenPipe= で失敗した瞬間に =backend_disconnected= が走り、正常終了したはずのセッションで誤った =window/showMessage= エラー通知と終了コード255を返していました。
 
-** 反例をLean仕様へ戻して直し、Sometimes付きで再探索する
+** 反例をLeanモデルへ戻して直し、Sometimes付きで再探索する
 
 1件目のバグを直すため [[https://github.com/conao3/rust-leansail/commit/6e0bed6][6e0bed6]] で =src/recovery.rs= のLeanモデルへ =fatal= 通知受信時の振る舞いを決める =FatalDecision= と =fatalDecision= と4本の定理を追加しました。
 
@@ -47353,8 +47353,6 @@ Watchdogの =backend_stdin= もFIFOなので、すれ違った =hover= の直後
 =leanfran --lang rust sync= でRustコードを再生成して =make audit= を実行すると、 =fatalDecision= の5変異体を含めた8関数と33定理の計425変異体で穴は0件になりました。
 内訳は定理による検出が390個、型検査での拒否が35個です。
 
-=#print axioms= でも全33定理が標準公理の =propext= と =Classical.choice= と =Quot.sound= または公理なしのみに収まっています。
-
 修正後のコードへ元の9ステップのスケジュールを流すと、ステップ06で空文字を挿入する =didChange= が =writer_queue= へ積まれたうえで全体が15ステップへ伸びて復旧します。
 実行経路の長さが変わるため同じ探索範囲を最初から再探索し、 ~complete=true~ かつ =Sometimes("hover_crossed_fatal_in_flight")= が成立することで解消を確かめました。
 
@@ -47386,7 +47384,7 @@ DPORは各ステップが宣言したアクセス集合の外側に隠れた共�
 これを =P1= と =P2= で確かめました。
 
 - =P1= では純粋コアへ意図的なバグを注入したところ、 =Full= も =DPOR= も1回目の実行で同じ違反を検知して偽陰性は0件でした
-- =P2= では =a.lean= の =FileWorker(0)= と =b.lean= への =didChange= の間にアクセス集合外の隠れた共有フラグを1つ仕込むと、 =Full= は41回目で違反を検知した一方、 =DPOR= は両ファイルを独立とみなして24枝を剪定し ~runs=14, complete=true, violated=None~ で偽陰性になりました
+- =P2= では =a.lean= の =FileWorker(0)= と =b.lean= への =didChange= の間にアクセス集合外の隠れた共有フラグを1つ仕込むと、 =Full= は41回目で違反を検知した一方、 =DPOR= は両ファイルを独立とみなして24枝を枝刈りし ~runs=14, complete=true, violated=None~ で偽陰性になりました
 
 #+begin_src text
 [P2_impure_hidden_state] Full: runs=41 complete=true violated=Some("impure core read untracked global flag while answering id=2")
@@ -47398,7 +47396,7 @@ DPORは各ステップが宣言したアクセス集合の外側に隠れた共�
 もう1つの実測結果はRule 2の影響で、無界探索では87.4%から99.0%まで削減できたのに有界探索の ~bound=1~ と ~bound=2~ では0.1%から4.4%にとどまりました。
 =client_pump= や =HostLoop= や =writer= のように1メッセージ処理ごとにブロックするアクターパイプラインでは、切替の大半がプリエンプション費用0の =free= スイッチになります。
 
-1本目で証明したRule 2はプリエンプション上限があるときに =free= ステップのスリープを禁じるため剪定が効きにくくなります。
+1本目で証明したRule 2はプリエンプション上限があるときに =free= ステップのスリープを禁じるため枝刈りが効きにくくなります。
 一方上限を外した無界Sleep Setsなら独立な =free= スイッチも安全に省け、 =S6b= の39,458 runsが378 runsまで縮んで実行時間も3,983.7msから36.3msへ110倍速くなりました。
 
 ** 残るプロトコル境界と3部作のまとめ
@@ -47419,7 +47417,7 @@ DPORは各ステップが宣言したアクセス集合の外側に隠れた共�
 | 並行と障害境界 | In-Process DSTとDPORと =Sometimes= | 実コードのイベントループと障害モデルを全順序探索し、モデルの暗黙前提の穴やシェル側のガード漏れを反例で見つける |
 
 純粋コアをLean 4で証明するだけでも外側の並行I/OにDSTを適用するだけでも防ぎきれない不具合が残ります。
-両者を =leanfran= と =leanassay= でつなぎDSTで見つけた反例をLean仕様へ反映して修正することで実プロダクトの並行バグを仕様レベルから解消できました。
+両者を =leanfran= と =leanassay= でつなぎDSTで見つけた反例をLeanモデルへ反映して修正することで実プロダクトの並行バグをモデルから解消できました。
 
 * COMMENT Local variables
 # Local Variables:
