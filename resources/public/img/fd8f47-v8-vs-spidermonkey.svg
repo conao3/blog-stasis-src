@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="572" viewBox="0 0 1100 572" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="610" viewBox="0 0 1100 610" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
@@ -18,39 +18,44 @@
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="572" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="610" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">V8とSpiderMonkeyの層構造とバグ集中箇所の対比</text>
   <text x="28" y="84" class="sub">同じ4層に並べると、2言語FFIを持つV8は境界へ、純C++のSpiderMonkeyは分岐へ偏る</text>
-  <rect x="24" y="106" width="188" height="48" rx="8" fill="#f1f5f9"/>
-  <text x="118" y="138" class="t" text-anchor="middle">処理レイヤー</text>
-  <rect x="224" y="106" width="420" height="48" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
-  <text x="434" y="138" class="blue" text-anchor="middle">V8 (Chrome): C++ + Rust FFI</text>
-  <rect x="656" y="106" width="420" height="48" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
-  <text x="866" y="138" class="amb" text-anchor="middle">SpiderMonkey (Firefox): 純C++</text>
-  <rect x="24" y="168" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="118" y="218" class="t" text-anchor="middle">Intlと入口</text>
-  <rect x="224" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="434" y="218" class="bad" text-anchor="middle">DurationFormat double→int64 UB</text>
-  <rect x="656" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="866" y="218" class="bad" text-anchor="middle">DurationFormat 2^53早期double経路</text>
-  <rect x="24" y="266" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="118" y="316" class="t" text-anchor="middle">言語とFFI境界</text>
-  <rect x="224" y="266" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="434" y="316" class="bad" text-anchor="middle">C++↔Rust境界 (Now符号, 負ns切捨て)</text>
-  <rect x="656" y="266" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="866" y="316" class="ok" text-anchor="middle">単一C++実装 (言語境界なし)</text>
-  <rect x="24" y="364" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="118" y="414" class="t" text-anchor="middle">非ISO暦の分岐</text>
-  <rect x="224" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="434" y="414" class="bad" text-anchor="middle">イスラム暦週丸め (ISO年へ加算)</text>
-  <rect x="656" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <text x="866" y="414" class="bad" text-anchor="middle">PlainMonthDay 2件 (閏月, 年上限)</text>
-  <rect x="24" y="462" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="118" y="512" class="t" text-anchor="middle">数値と丸めコア</text>
-  <rect x="224" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="434" y="512" class="ok" text-anchor="middle">temporal_rs 暦と9丸め (全称証明)</text>
-  <rect x="656" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="866" y="512" class="ok" text-anchor="middle">自前Int96と1970年以前floor (全称証明)</text>
+  <rect x="28" y="102" width="236" height="34" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="146" y="126" class="bad" text-anchor="middle">赤: TC39違反を再現</text>
+  <rect x="280" y="102" width="236" height="34" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="398" y="126" class="d" text-anchor="middle">灰: 該当層なし</text>
+  <rect x="532" y="102" width="336" height="34" rx="7" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="700" y="126" class="ok" text-anchor="middle">緑: Lean 4モデルでTC39一致</text>
+  <rect x="24" y="152" width="188" height="48" rx="8" fill="#f1f5f9"/>
+  <text x="118" y="184" class="t" text-anchor="middle">処理レイヤー</text>
+  <rect x="224" y="152" width="420" height="48" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="434" y="184" class="blue" text-anchor="middle">V8 (Chrome): C++ + Rust FFI</text>
+  <rect x="656" y="152" width="420" height="48" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="866" y="184" class="amb" text-anchor="middle">SpiderMonkey (Firefox): 純C++</text>
+  <rect x="24" y="214" width="188" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="263" class="t" text-anchor="middle">Intlと入口</text>
+  <rect x="224" y="214" width="420" height="82" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="263" class="bad" text-anchor="middle">DurationFormat double→int64 UB</text>
+  <rect x="656" y="214" width="420" height="82" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="263" class="bad" text-anchor="middle">DurationFormat 2^53早期double経路</text>
+  <rect x="24" y="310" width="188" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="359" class="t" text-anchor="middle">言語とFFI境界</text>
+  <rect x="224" y="310" width="420" height="82" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="359" class="bad" text-anchor="middle">C++↔Rust境界 (Now符号, 負ns切捨て)</text>
+  <rect x="656" y="310" width="420" height="82" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="866" y="359" class="d" text-anchor="middle">単一C++実装 (FFI層なし)</text>
+  <rect x="24" y="406" width="188" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="455" class="t" text-anchor="middle">非ISO暦の分岐</text>
+  <rect x="224" y="406" width="420" height="82" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="455" class="bad" text-anchor="middle">イスラム暦週丸め (ISO年へ加算)</text>
+  <rect x="656" y="406" width="420" height="82" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="455" class="bad" text-anchor="middle">PlainMonthDay 2件 (閏月, 年上限)</text>
+  <rect x="24" y="502" width="188" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="551" class="t" text-anchor="middle">数値と丸めコア</text>
+  <rect x="224" y="502" width="420" height="82" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="434" y="551" class="ok" text-anchor="middle">temporal_rs 暦と9丸め (TC39一致)</text>
+  <rect x="656" y="502" width="420" height="82" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="866" y="551" class="ok" text-anchor="middle">Int96と1970年以前floor (TC39一致)</text>
 </svg>

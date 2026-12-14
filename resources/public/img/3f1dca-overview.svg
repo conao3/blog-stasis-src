@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="608" viewBox="0 0 1100 608" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="632" viewBox="0 0 1100 632" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
@@ -14,75 +14,71 @@
       .blue { font-size: 20px; font-weight: 700; fill: #1d4ed8; }
     </style>
   </defs>
-  <rect x="0" y="0" width="1100" height="608" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="632" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">Romacs実測の速度分布とGNU Emacsパッチ2本の効果</text>
   <text x="28" y="84" class="sub">日常22項目の中央値は1.6倍差、極端な差は4処理に集中し2本はパッチで大幅短縮</text>
 
-  <!-- Top panel: Ratio spectrum around 1.0x -->
-  <rect x="24" y="106" width="1052" height="224" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="142" class="h">1. 40項目の速度比スペクトラム (1.0x基準、対数配置)</text>
+  <!-- Top panel: Exact log10 ratio spectrum -->
+  <rect x="24" y="106" width="1052" height="248" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="142" class="h">40項目の速度比スペクトラム (1.0x基準の対数軸)</text>
 
-  <!-- Zones -->
-  <rect x="44" y="210" width="336" height="26" rx="6" fill="#dcfce7"/>
-  <rect x="380" y="210" width="340" height="26" rx="6" fill="#dbeafe"/>
-  <rect x="720" y="210" width="336" height="26" rx="6" fill="#fee2e2"/>
+  <!-- Exact colored zones aligned to x_one and x_10 -->
+  <rect x="44" y="218" width="314.5" height="26" rx="6" fill="#dcfce7"/>
+  <rect x="358.5" y="218" width="277.0" height="26" fill="#dbeafe"/>
+  <rect x="635.5" y="218" width="420.5" height="26" rx="6" fill="#fee2e2"/>
 
-  <!-- 1.0x center reference line -->
-  <line x1="380" y1="168" x2="380" y2="278" stroke="#334155" stroke-width="2.5" stroke-dasharray="6 4"/>
-  <text x="380" y="306" class="mono" text-anchor="middle">1.0x</text>
+  <!-- 1.0x and 10x ticks -->
+  <line x1="358.5" y1="168" x2="358.5" y2="274" stroke="#334155" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="358.5" y="302" class="mono" text-anchor="middle">1.0x</text>
+  <line x1="635.5" y1="212" x2="635.5" y2="254" stroke="#64748b" stroke-width="2"/>
+  <text x="635.5" y="276" class="d" text-anchor="middle">10x</text>
 
   <!-- Zone labels -->
-  <text x="212" y="188" class="ok" text-anchor="middle">← GNU Emacs (.eln) が高速</text>
-  <text x="550" y="188" class="blue" text-anchor="middle">日常操作は1〜3倍差 →</text>
-  <text x="888" y="188" class="bad" text-anchor="middle">4ボトルネック集中 →</text>
+  <text x="201.2" y="192" class="ok" text-anchor="middle">← GNU Emacs (.eln) 高速</text>
+  <text x="497.0" y="192" class="blue" text-anchor="middle">日常操作 (1〜10倍)</text>
+  <text x="845.8" y="192" class="bad" text-anchor="middle">4ボトルネック (10倍超) →</text>
 
-  <!-- Dots on axis -->
-  <!-- 7.5x GNU faster -->
-  <circle cx="130" cy="223" r="11" fill="#166534"/>
-  <text x="130" y="268" class="ok" text-anchor="middle">7.5x</text>
-  <text x="130" y="298" class="d" text-anchor="middle">dolist+funcall</text>
+  <!-- Exact log10 dots (with staggered labels so 1.6x and 3.2x never collide) -->
+  <circle cx="116.0" cy="231" r="10" fill="#166534"/>
+  <text x="116.0" y="274" class="ok" text-anchor="middle">7.5x</text>
+  <text x="116.0" y="304" class="d" text-anchor="middle">dolist+funcall</text>
 
-  <!-- 1.6x everyday median -->
-  <circle cx="480" cy="223" r="11" fill="#1d4ed8"/>
-  <text x="480" y="268" class="blue" text-anchor="middle">1.6x</text>
-  <text x="480" y="298" class="d" text-anchor="middle">日常22中央値</text>
+  <circle cx="415.0" cy="231" r="10" fill="#1d4ed8"/>
+  <line x1="415.0" y1="241" x2="415.0" y2="296" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="433.0" y="330" class="blue" text-anchor="middle">1.6x (日常22中央値)</text>
 
-  <!-- 3.2x all 40 median -->
-  <circle cx="628" cy="223" r="11" fill="#1d4ed8"/>
-  <text x="628" y="268" class="blue" text-anchor="middle">3.2x</text>
-  <text x="628" y="298" class="d" text-anchor="middle">全40中央値</text>
+  <circle cx="498.4" cy="231" r="10" fill="#1d4ed8"/>
+  <text x="522.4" y="274" class="blue" text-anchor="middle">3.2x (全40)</text>
 
-  <!-- 181x max outlier -->
-  <circle cx="960" cy="223" r="11" fill="#dc2626"/>
-  <text x="960" y="268" class="bad" text-anchor="middle">最大181x</text>
-  <text x="960" y="298" class="d" text-anchor="middle">keep-lines等4件</text>
+  <circle cx="984.0" cy="231" r="10" fill="#dc2626"/>
+  <text x="960.0" y="274" class="bad" text-anchor="middle">最大181x</text>
+  <text x="940.0" y="304" class="d" text-anchor="middle">keep-lines等4件</text>
 
   <!-- Bottom panel: Patch Before/After Bars -->
-  <rect x="24" y="348" width="1052" height="236" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="384" class="h">2. GNU Emacsへ提出したパッチ2本の短縮効果 (短いほど速い)</text>
+  <rect x="24" y="372" width="1052" height="236" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="408" class="h">GNU Emacsへ提出したパッチ2本の短縮効果 (短いほど速い)</text>
 
   <!-- Left chart: bug#82440 keep-lines (11.97s -> 0.72s, scale max 12s = 320px) -->
-  <text x="44" y="424" class="t">bug#82440: keep-lines (16.6倍高速化)</text>
-  <text x="44" y="468" class="d">変更前</text>
-  <rect x="130" y="446" width="319" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
-  <text x="458" y="469" class="bad">11.97 s</text>
-  <text x="44" y="514" class="d">変更後</text>
-  <rect x="130" y="492" width="19" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
-  <text x="160" y="515" class="ok">0.72 s</text>
-  <text x="44" y="558" class="d">他2課題: syntax-ppss試作済 / マーカー削除はC側課題</text>
+  <text x="44" y="448" class="t">bug#82440: keep-lines (16.6倍高速化)</text>
+  <text x="44" y="492" class="d">変更前</text>
+  <rect x="130" y="470" width="319" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="458" y="493" class="bad">11.97 s</text>
+  <text x="44" y="538" class="d">変更後</text>
+  <rect x="130" y="516" width="19" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
+  <text x="160" y="539" class="ok">0.72 s</text>
+  <text x="44" y="582" class="d">他2課題: syntax-ppss試作済 / マーカー削除はC側課題</text>
 
   <!-- Divider -->
-  <line x1="560" y1="402" x2="560" y2="562" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="560" y1="426" x2="560" y2="586" stroke="#cbd5e1" stroke-width="1.5"/>
 
   <!-- Right chart: bug#82441 c-ts-mode (4.51s -> 2.53s, Romacs 1.92s; scale max 5s = 300px) -->
-  <text x="584" y="424" class="t">bug#82441: c-ts-mode 15MB (約2倍高速化)</text>
-  <text x="584" y="468" class="d">変更前</text>
-  <rect x="670" y="446" width="271" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
-  <text x="950" y="469" class="bad">4.51 s</text>
-  <text x="584" y="514" class="d">変更後</text>
-  <rect x="670" y="492" width="152" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
-  <text x="832" y="515" class="ok">2.53 s</text>
-  <!-- Romacs reference line at 1.92s -> 670 + 115 = 785 -->
-  <line x1="785" y1="440" x2="785" y2="534" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5 4"/>
-  <text x="785" y="558" class="blue" text-anchor="middle">Romacs: 1.92 s</text>
+  <text x="584" y="448" class="t">bug#82441: c-ts-mode 15MB (約2倍高速化)</text>
+  <text x="584" y="492" class="d">変更前</text>
+  <rect x="670" y="470" width="271" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="950" y="493" class="bad">4.51 s</text>
+  <text x="584" y="538" class="d">変更後</text>
+  <rect x="670" y="516" width="152" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
+  <text x="832" y="539" class="ok">2.53 s</text>
+  <line x1="785" y1="464" x2="785" y2="558" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <text x="785" y="582" class="blue" text-anchor="middle">Romacs: 1.92 s</text>
 </svg>
