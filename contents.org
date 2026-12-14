@@ -45608,16 +45608,16 @@ Linux 6.18.45とglibc 2.44の環境で、nightlyの =rustc 1.102.0-nightly= の 
 見つかった事象は =gh search= で複数の言い回しを試し、閉じたissueやPRを含めて既報告がないか確かめました。
 upstreamに報告が見当たらず、実機で再現した8件をまとめます。
 
-| 番号 | 対象API | 安定性 | 起きたこと | 種類 |
+| 番号 | 対象API | チャネル | 起きたこと | 種類 |
 |---|---|---|---|---|
-| 1 | =io::copy= のLinux高速経路 | 安定 | =EOVERFLOW= 後に =Take= の上限を超えてコピーする | 上限計算 |
-| 2 | =BufReader::read_to_string= | 安定 | 追記先が空でないと途中エラーで読んだ分を捨てる | エラー処理 |
-| 3 | =PidFd::wait= と =try_wait= | 不安定 | 子でない生存プロセスやゾンビに終了コード0を返す | カーネルABI |
-| 4 | =TcpStream::set_linger= | 不安定 | 1秒未満の指定が0秒になりRSTで切断する | 整数変換 |
-| 5 | =TcpStream::set_ttl= ほか | 安定 | =u32::MAX= が通ってしまい既定値64に戻る | 整数変換 |
-| 6 | =env::home_dir= | 安定 | passwdエントリが1024バイトを超えると =None= を返す | glibc ABI |
-| 7 | =fs::set_permissions_nofollow= | 不安定 | 代替経路がFIFOの =open= で止まったまま戻らない | OS ABI |
-| 8 | スタックオーバーフロー処理 | 安定 | 外部 =SIGSEGV= とスレッド生成が競合すると止まる | シグナル処理 |
+| 1 | =io::copy= のLinux高速経路 | stable | =EOVERFLOW= 後に =Take= の上限を超えてコピーする | 上限計算 |
+| 2 | =BufReader::read_to_string= | stable | 追記先が空でないと途中エラーで読んだ分を捨てる | エラー処理 |
+| 3 | =PidFd::wait= と =try_wait= | nightly | 子でない生存プロセスやゾンビに終了コード0を返す | カーネルABI |
+| 4 | =TcpStream::set_linger= | nightly | 1秒未満の指定が0秒になりRSTで切断する | 整数変換 |
+| 5 | =TcpStream::set_ttl= ほか | stable | =u32::MAX= が通ってしまい既定値64に戻る | 整数変換 |
+| 6 | =env::home_dir= | stable | passwdエントリが1024バイトを超えると =None= を返す | glibc ABI |
+| 7 | =fs::set_permissions_nofollow= | nightly | 代替経路がFIFOの =open= で止まったまま戻らない | OS ABI |
+| 8 | スタックオーバーフロー処理 | stable | 外部 =SIGSEGV= とスレッド生成が競合すると止まる | シグナル処理 |
 
 ** io::copyがTakeの上限を超えてコピーする
 
@@ -45665,7 +45665,7 @@ Linuxカーネルは常に正しい =cmsg_len= を書くため実害はなく、
 
 ** BufReader::read_to_stringがエラー時にデータを捨てる
 
-安定APIの =BufReader::read_to_string= は、追記先の文字列が空でないときに途中でエラーが起きると読んだデータを捨ててしまいます。
+stableの =BufReader::read_to_string= は、追記先の文字列が空でないときに途中でエラーが起きると読んだデータを捨ててしまいます。
 原因は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/alloc/src/io/buffered/bufreader.rs#L465-L466][bufreader.rs]] にあります。
 
 #+begin_src rust
@@ -45688,7 +45688,7 @@ nightlyだけでなくstable 1.99.1でも同じ結果になりました。
 
 ** PidFd::waitが子でないプロセスに終了コード0を返す
 
-不安定APIの =linux_pidfd= にある =PidFd::wait= と =PidFd::try_wait= は、自分の子ではない生存中のプロセスに対しても終了コード0を返します。
+nightly限定の =linux_pidfd= にある =PidFd::wait= と =PidFd::try_wait= は、自分の子ではない生存中のプロセスに対しても終了コード0を返します。
 原因は [[https://github.com/rust-lang/rust/pull/150412][PR #150412]] で入った [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/process/unix/pidfd.rs#L53-L59][pidfd.rs]] の =exit_for_reaped_child= です。
 
 #+begin_src rust
@@ -45712,7 +45712,7 @@ FUSEのような細工は要らず、標準のLinuxカーネル6.13以降で再�
 ネットワークのAPIでは、Rustの型からCの =c_int= へ変換する2箇所でバグを見つけました。
 どちらも実機で再現したうえで、Lean 4で直した式の正しさを証明しています。
 
-1つ目は不安定機能 =tcp_linger= の =TcpStream::set_linger= です。
+1つ目はnightly限定の =tcp_linger= にある =TcpStream::set_linger= です。
 stdの [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/net/connection/socket/unix.rs#L425-L432][socket/unix.rs]] で =Duration= を =as_secs()= で秒へ切り捨てて =SO_LINGER= に渡しています。
 
 このため =Some(Duration::from_millis(500))= のような1秒未満を渡すと、 ~l_onoff = 1~ かつ ~l_linger = 0~ になります。
@@ -45733,7 +45733,7 @@ theorem fixLinger_correct (secs nanos : Nat) (hs : secs < 2^64) (hn : nanos < 10
   ...
 #+end_src
 
-2つ目は安定APIの =set_ttl= です。
+2つ目はstableの =set_ttl= です。
 stdの [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/net/connection/socket/mod.rs#L550][socket/mod.rs]] などでは受け取った =u32= を検査せずに =ttl as c_int= として =IP_TTL= へ渡しています。
 
 256以上の値は =u32::MAX= を除いてカーネルが =InvalidInput= で弾きます。
