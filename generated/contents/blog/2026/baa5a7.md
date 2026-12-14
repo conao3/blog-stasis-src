@@ -1,4 +1,4 @@
-Title: Managing Claude Code and Codex CLI on NixOS and Home Manager Without nix-ld
+Title: Run Claude Code and Codex CLI on NixOS Without nix-ld
 Date: 2026-12-08 00:04
 Updated: 2026-12-08 00:04
 Lang: en
@@ -6,8 +6,8 @@ Original: /blog/2026/a2aa98
 Tags: nix home-manager ai-agent claude-code codex nix-agents linux mcp security dotfiles cli tutorial
 
 
-Running Claude Code and Codex CLI on NixOS and Home Manager often breaks on two fronts: missing dynamic linkers and read-only configuration files under `/nix/store`.
-I leave `programs.nix-ld` off, handle dynamic linking at the package layer, and merge the config files that both CLIs rewrite using my Home Manager module [conao3/nix-agents](https://github.com/conao3/nix-agents).
+Claude Code and Codex CLI fail on NixOS when upstream binaries miss the dynamic linker, Codex spawns a background daemon from `/nix/store`, or the CLIs rewrite read-only config files.
+This setup keeps `programs.nix-ld` off by using an `autoPatchelf` Claude Code flake, the official musl Codex binary with a `--no-daemon` wrapper, and [conao3/nix-agents](https://github.com/conao3/nix-agents) on Home Manager.
 
 This guide covers package choices, NixOS runtime workarounds, and config management based on Claude Code 2.1.337 and Codex CLI 0.167.2 running on NixOS unstable with Home Manager.
 For running an Emacs daemon on NixOS, see [emacsclient on NixOS: run Emacs as a server with services.emacs](/blog/2026/7d3afe).

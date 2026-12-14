@@ -19867,6 +19867,7 @@ Lean 4で書いて証明した関数をRustから呼べるようにする、lean
 リポジトリは [[https://github.com/conao3/lean-rs][conao3/lean-rs]] で、ライセンスはApache-2.0です。
 crates.ioには =lean-rust= の名前で公開していて、この記事は0.2.1で動かした結果をもとに書いています。
 lean-rsは現在 [[/blog/2026/23d62c][leanfran]] のRustのバックエンドになっていて、リポジトリは [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][conao3/lean-leanfranのlangs/Rust/]]、crateの名前は =leanfran= です。
+FFIやAeneasなど他の連携手段も含めた比較と使い分けは [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法と使い分け]] にまとめています。
 
 lean-rsはLeanのコンパイラの中間表現をRustのソースに変換するので、生成したRustはcargoだけでビルドでき、LeanのtoolchainもLeanのCのruntimeも要りません。
 先日紹介した [[/blog/2026/4e5aa2][lean-clj]] はLeanの関数をClojureから呼ぶもので、lean-rsはその仕組みをRustに移したものです。
@@ -20168,6 +20169,7 @@ It also works in the other direction, so you can prove properties of Rust functi
 The repository is [[https://github.com/conao3/lean-rs][conao3/lean-rs]], under Apache-2.0.
 The crate is on crates.io as =lean-rust=, and this post shows results from version 0.2.1.
 lean-rs is now the Rust backend of [[/blog/2026/21ebbd][leanfran]], in [[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust][langs/Rust/ of conao3/lean-leanfran]], with the crate name =leanfran=.
+For a side-by-side comparison with C FFI and Aeneas, see [[/blog/2026/7a37d0][Three Ways to Combine Lean 4 and Rust]].
 
 lean-rs compiles the intermediate representation of the Lean compiler to Rust source, so cargo alone builds the generated Rust, with no Lean toolchain and no Lean C runtime.
 [[/blog/2026/311be4][lean-clj]], which I introduced earlier, calls Lean functions from Clojure, and lean-rs brings the same mechanism to Rust.
@@ -39263,7 +39265,7 @@ in
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
 
-* Managing Claude Code and Codex CLI on NixOS and Home Manager Without nix-ld
+* Run Claude Code and Codex CLI on NixOS Without nix-ld
 :properties:
 :export_file_name: generated/contents/blog/2026/baa5a7
 :export_date: 2026-12-08 00:04
@@ -39272,8 +39274,8 @@ NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リン�
 :export_lang: en
 :export_original: /blog/2026/a2aa98
 :end:
-Running Claude Code and Codex CLI on NixOS and Home Manager often breaks on two fronts: missing dynamic linkers and read-only configuration files under =/nix/store=.
-I leave =programs.nix-ld= off, handle dynamic linking at the package layer, and merge the config files that both CLIs rewrite using my Home Manager module [[https://github.com/conao3/nix-agents][conao3/nix-agents]].
+Claude Code and Codex CLI fail on NixOS when upstream binaries miss the dynamic linker, Codex spawns a background daemon from =/nix/store=, or the CLIs rewrite read-only config files.
+This setup keeps =programs.nix-ld= off by using an =autoPatchelf= Claude Code flake, the official musl Codex binary with a =--no-daemon= wrapper, and [[https://github.com/conao3/nix-agents][conao3/nix-agents]] on Home Manager.
 
 This guide covers package choices, NixOS runtime workarounds, and config management based on Claude Code 2.1.337 and Codex CLI 0.167.2 running on NixOS unstable with Home Manager.
 For running an Emacs daemon on NixOS, see [[/blog/2026/7d3afe][emacsclient on NixOS: run Emacs as a server with services.emacs]].
