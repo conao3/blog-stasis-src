@@ -45757,7 +45757,11 @@ Lean 4は修正案の =copierFix= や =fixLinger= に加え、時刻演算や =s
 :export_tags: lean formal-verification go testing detest dpor mysql postgresql innodb concurrency
 :end:
 
-Goの決定論的シミュレーションテストフレームワークである =k1LoW/detest= を対象に、Bounded DPORのSleep Setsと独立性判定、アイドル待機からの再開を絞る仕組み、インメモリDBロックの4領域をLean 4で形式モデル化して監査したところ、5件の健全性バグを反例付きで見つけました。
+k1LoWさんのSTAC2026発表スライドで紹介されたGoの決定論的シミュレーションテストフレームワーク =k1LoW/detest= をLean 4で形式モデル化して監査しました。
+
+[[speakerdeck:k1low/stac2026::47f5653010a844589cb15728c60ff290][In-Process Deterministic Simulation Testing と AIエージェントによる並行性バグの発見と検証 / STAC2026]]
+
+Bounded DPORのSleep Setsと独立性判定、アイドル待機からの再開を絞る仕組み、インメモリDBロックの4領域を調べたところ、5件の健全性バグを反例付きで見つけました。
 一方でBounded DPORを支える3ルールのSleep SetsやPostgreSQLの行ロック競合表、InnoDBのMVCC版選択といったコア設計は定理と全数検査で正しさを確かめました。
 
 見つけた5件の反例はすべて実物の =detest= 上で =go test= を動かして再現しました。
