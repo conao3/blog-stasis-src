@@ -40757,19 +40757,6 @@ def isAdjacentBuggy {n : Nat} (p q : Coord n) : Prop :=
 
 正しい =isAdjacent= を使う推論規則では、任意の盤面サイズ =n : Nat= で正解を誤って消さない健全性 =step_sound= と唯一解 =solved_implies_unique= を証明しました。
 
-証明の前提に不備がないか確かめるため =Audit.lean= で主要11定理の依存公理を検査しています。
-
-#+begin_src text
-'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-#+end_src
-
-すべてLeanの標準公理だけで閉じています。
-
 なおLean 4で証明している範囲は推論規則の健全性、ソルバーの唯一解保証、ヒントとレベル判定の健全性です。
 盤面をランダムに作って調整する生成処理や =leanfran= による変換器、ブラウザ上のUI描画は証明対象外です。
 
@@ -40922,19 +40909,6 @@ Plugging =isAdjacentBuggy= into the Lv3 touching rule lets us construct a valid 
 =Pekopuzzle/Soundness.lean= captures that counterexample as the theorem =buggy_common_neighbor_unsound=.
 
 With the strict =isAdjacent= predicate, I proved both soundness =step_sound= (no rule ever eliminates a valid solution) and uniqueness =solved_implies_unique= for any board size =n : Nat=.
-
-To verify the proof assumptions, =Audit.lean= inspects the axioms of all 11 core theorems.
-
-#+begin_src text
-'Pekopuzzle.step_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.solved_implies_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.buggy_common_neighbor_unsound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.solveFlat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Pekopuzzle.findHintAction_sound' depends on axioms: [propext, Quot.sound]
-'Pekopuzzle.classifyExclude_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-#+end_src
-
-Every theorem closes under Lean's standard axioms alone.
 
 The Lean 4 proofs cover rule soundness, solver uniqueness, hint soundness, and move-level classification.
 The random board generator and local repair heuristic, the =leanfran= transpiler, and browser UI rendering sit outside the proof boundary.
@@ -43654,7 +43628,7 @@ let iso_one = IsoDate::try_balance(
 Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] のstep 3.bでは、対象カレンダーの =CalendarDateAdd= で年月を加算する手順になっています。
 ところがイスラム暦の1年は約354日でISO暦より約3%短いため、同じ期間をイスラム暦の年数で表すと数値が大きくなり、ISO年に直接足すと上限の =+275760-09-13= を超えてしまいます。
 
-Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、公理依存ゼロの定理 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超える反例を確かめました。
+Lean 4では =neri_schneider.rs= のエポック日変換と =IsoDate::try_balance= を書き写し、定理 =week_nudge_window_bug= で実装がエポック日100041716となって上限100000001を超える反例を確かめました。
 仕様の =weeksStart= は範囲内に収まり、結果が1週になることも同じ定理で確認しました。
 
 Chrome 158とHEADの =temporal_rs= の双方で、次のコードは仕様上 =P5874Y11M1W= を返すべきところ =RangeError= を投げます。
@@ -43697,7 +43671,7 @@ Chrome 158に同梱のICUタイムゾーンデータ359ゾーンにはエポッ�
 | =IsoTime::balance= と =UtcOffset= 丸め | 固定幅キャストが無損失で、24時間境界の丸めも仕様範囲内に収まる |
 
 なおこれらの証明では有限かつ整数確認済みの =double= を数学的な整数としてモデル化しており、V8の =base::IsValueInRangeForNumericType= の正当性は証明外で信頼しています。
-=bv_decide= を用いたビット幅定理は標準のLRAT反射公理に依存し、浮動小数点経路の =Fraction::to_finite_f64= は今回の証明対象に含めていません。
+浮動小数点経路の =Fraction::to_finite_f64= は今回の証明対象に含めていません。
 
 ** 形式化で見えたバグの偏り
 
@@ -43936,7 +43910,7 @@ let iso_one = IsoDate::try_balance(
 Step 3.b of [[https://tc39.es/proposal-temporal/#sec-temporal-computenudgewindow][ComputeNudgeWindow]] requires adding years and months with =CalendarDateAdd= in the target calendar.
 An Islamic year lasts around 354 days, roughly 3% shorter than an ISO year, so a span measured in Islamic years produces a larger year count that overshoots the =+275760-09-13= ISO limit when added to an ISO year.
 
-Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave an axiom-free counterexample theorem =week_nudge_window_bug=.
+Transcribing epoch-day math from =neri_schneider.rs= and =IsoDate::try_balance= into Lean 4 gave the counterexample theorem =week_nudge_window_bug=.
 It shows the implementation lands on epoch day 100041716, past the 100000001 cap, while the spec's =weeksStart= stays in range and yields 1 week.
 
 Both Chrome 158 and =temporal_rs= at HEAD throw =RangeError= on the snippet below, where the spec expects =P5874Y11M1W=.
@@ -43981,7 +43955,7 @@ For the core routines where no bugs turned up, universal theorems establish safe
 
 These proofs carry explicit boundaries.
 I modeled finite, integral =double= values as mathematical integers and trusted V8's =base::IsValueInRangeForNumericType= outside Lean.
-Bit-vector proofs with =bv_decide= rely on its standard LRAT reflection axiom, and the floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
+The floating-point path =Fraction::to_finite_f64= remains outside the proved scope.
 
 ** Where the Bugs Clustered
 
@@ -44053,7 +44027,7 @@ if (overflow == TemporalOverflow::Constrain) {
 Temporal仕様の [[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]] では、 =overflow= が =constrain= のときに指定された年に存在しない月と日を =CalendarDateToISO= と同じく有効範囲へ丸める規定です。
 
 Lean 4ではヘブライ暦モデル上の全称定理 =smMonthDay_code_iff= により、実装の月コードが仕様と一致するのは =MonthCode= 未指定のときか閏月丸めが起きないときに限られることを証明しました。
-具体的な反例は公理依存ゼロの定理 =bug_hebrew_M05L_day30= で確かめています。
+具体的な反例は定理 =bug_hebrew_M05L_day30= で確かめています。
 
 #+begin_src lean
 theorem bug_hebrew_M05L_day30 :
@@ -44205,7 +44179,6 @@ df.format({ milliseconds: 2 ** 60, microseconds: 1 });
 ** 全称定理で安全性を確かめた純C++コアと潜在ニアミス
 
 今回の検証では3つのLeanファイルに合計146件の定理と補題（公開145件、補助1件）を書いて証明しました。
-=bv_decide= の反射公理も使っておらず、すべての定理がLean 4の標準公理 =propext= と =Classical.choice= と =Quot.sound= のみで完結しています。
 
 V8では問題になった =Intl.DurationFormat= の =1e13= ミリ秒桁崩れや1970年以前 =PlainDateTime= の1ミリ秒ずれを含め、SpiderMonkeyの数値コアは次のように有効な入力全域で仕様と一致することを全称定理で確認しました。
 
@@ -44302,7 +44275,7 @@ The next branch keeps the requested =M05L=, and =minDaysInMonth= looks up =M05L=
 Under [[https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate][NonISOMonthDayToISOReferenceDate]], =overflow: "constrain"= must clamp month and day values nonexistent in the given year as in =CalendarDateToISO=.
 
 In Lean 4, universal theorem =smMonthDay_code_iff= over the Hebrew calendar model proves that the implementation matches the spec month code if and only if =MonthCode= was absent or no leap-month clamping happened.
-Axiom-free theorem =bug_hebrew_M05L_day30= pins down the concrete counterexample.
+Theorem =bug_hebrew_M05L_day30= pins down the concrete counterexample.
 
 #+begin_src lean
 theorem bug_hebrew_M05L_day30 :
@@ -44454,7 +44427,6 @@ I reported this bug in [[https://bugzilla.mozilla.org/show_bug.cgi?id=2104488][B
 ** The Verified Pure-C++ Core and Unreachable Near-Misses
 
 Across 3 Lean 4 files, I proved 146 theorems and lemmas (145 public, 1 private helper).
-None of the proofs rely on =bv_decide='s reflection axiom; every theorem uses standard Lean 4 axioms (=propext=, =Classical.choice=, and =Quot.sound=) alone.
 
 SpiderMonkey's numeric core avoids the =Intl.DurationFormat= =1e13=-ms corruption and pre-1970 =PlainDateTime= 1-ms drift seen in V8, and universal theorems confirm spec agreement across valid inputs.
 
@@ -45009,7 +44981,6 @@ WebKit Bugzillaへ報告した3件のほかに、HEADのコードと =jsc= で�
 | 既存チケット重複2件 | =Intl.DurationFormat= でミリ秒以下の表示に ="always"= を指定しても =RangeError= にならない問題は [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]] 、中国暦と檀紀暦のTemporal範囲上限付近におけるICU側の制限は [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] で追跡中 |
 
 今回の検証では3つのLeanファイルに定理と補題を合計126件（公開117件、補助9件）書いて証明しました。
-=bv_decide= の反射公理も使っておらず、すべてLean 4の標準公理だけで完結しています。
 
 V8で問題になった =Intl.DurationFormat= における =1e13= ミリ秒の桁崩れや丸め処理も含め、JSCの主要な演算が有効な入力全域で仕様と一致することを次のとおり全称定理で確認しました。
 
@@ -45295,7 +45266,6 @@ I held back from filing new tickets for these because they either duplicate open
 | 2 existing tickets | Sub-second display ="always"= missing =RangeError= in [[https://bugs.webkit.org/show_bug.cgi?id=325296][Bug 325296]]; Chinese and Dangi ICU limits near the Temporal edge in [[https://bugs.webkit.org/show_bug.cgi?id=320282][Bug 320282]] |
 
 Across 3 Lean files, I proved 126 theorems and lemmas (117 public and 9 helper lemmas).
-None rely on =bv_decide= reflection either; all 126 proofs use Lean 4's standard axioms alone.
 
 Universal theorems confirm that JSC's core math, including the =Intl.DurationFormat= =1e13= ms path that hit UB in V8, matches the spec across valid inputs.
 
@@ -46013,7 +45983,6 @@ PASS
 ** Lean 4で正しさを確かめた設計と検証の前提
 
 バグが見つからなかったコア設計については、全称定理と有限範囲の全数検査を区別してLean 4で性質を確認しました。
-すべての証明はLean 4の標準公理である =propext= と =Quot.sound= と =Classical.choice= 、または公理なしのみで閉じています。
 
 | 対象 | 確認した性質 | 検証の形 |
 |---|---|---|
