@@ -270,39 +270,56 @@
 
 (defn paragraph-text
   [paragraph]
-  (->> (tree-seq some? #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %))) paragraph)
+  (->> (tree-seq #(and (some? %) (not (instance? org.commonmark.node.Image %)))
+                 #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
+                 paragraph)
        (keep #(cond
                 (instance? org.commonmark.node.Text %) (.getLiteral %)
                 (instance? org.commonmark.node.Code %) (.getLiteral %)
                 (instance? org.commonmark.node.SoftLineBreak %) " "))
        (apply str)
+       (#(str/replace % #"\s+" " "))
        str/trim))
 
 
-(defn markdown-description
-  [document]
-  (let [paragraphs (->> (tree-seq some?
-                                  #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
-                                  document)
-                        (filter #(instance? org.commonmark.node.Paragraph %))
-                        (map paragraph-text)
-                        (remove str/blank?))
-        text (loop [acc ""
-                    [p & more] paragraphs]
-               (cond
-                 (nil? p) acc
-                 (str/blank? acc) (if (and (seq more) (< (count p) 80))
-                                    (recur p more)
-                                    p)
-                 :else (let [sep (if (re-find #"[。！？]$" acc) "" " ")
-                             combined (str acc sep p)]
-                         (if (and (seq more) (< (count combined) 80))
-                           (recur combined more)
-                           combined))))]
+(defn truncate-description
+  [text lang]
+  (let [limit (if (= lang "en") 158 120)]
     (cond
       (str/blank? text) nil
-      (< 120 (count text)) (str (subs text 0 119) "…")
-      :else text)))
+      (<= (count text) limit) text
+      (= lang "en")
+      (let [cut (subs text 0 (dec limit))
+            sp (.lastIndexOf cut " ")
+            trimmed (if (> sp (quot limit 2)) (subs cut 0 sp) cut)]
+        (str (str/replace trimmed #"[,;:\s]+$" "") "…"))
+      :else
+      (str (subs text 0 (dec limit)) "…"))))
+
+
+(defn markdown-description
+  ([document] (markdown-description document nil))
+  ([document lang]
+   (let [min-len (if (= lang "en") 100 80)
+         paragraphs (->> (tree-seq some?
+                                   #(take-while some? (iterate (fn [node] (.getNext node)) (.getFirstChild %)))
+                                   document)
+                         (filter #(instance? org.commonmark.node.Paragraph %))
+                         (map paragraph-text)
+                         (remove str/blank?))
+         text (loop [acc ""
+                     [p & more] paragraphs]
+                (cond
+                  (nil? p) acc
+                  (str/blank? acc) (if (and (seq more) (< (count p) min-len))
+                                     (recur p more)
+                                     p)
+                  :else (let [sep (if (re-find #"[。！？]$" acc) "" " ")
+                              combined (str acc sep p)]
+                          (if (and (seq more) (< (count combined) min-len))
+                            (recur combined more)
+                            combined))))]
+     (truncate-description text lang))))
 
 
 (defn demote-headings
@@ -324,7 +341,7 @@
                       (into {}))
         document (join-cjk-lines (.parse markdown-parser (or body "")))]
     {:metadata metadata
-     :description (markdown-description document)
+     :description (markdown-description document (:lang metadata))
      :html (.render markdown-renderer (link-images (demote-headings document)))}))
 
 

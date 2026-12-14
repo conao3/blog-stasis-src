@@ -13823,6 +13823,9 @@ assert authorizer.is_authorized(request, policy_set) == True
 :export_tags: emacs clojure leaf-el talk tutorial babashka lsp init-el emacs-lisp use-package leaf-keywords-el dotfiles
 :end:
 
+=leaf.el= を使ったモダンな =init.el= の設計、パッケージ管理、LSPと開発環境の基本構成をまとめたEmacs入門の資料です。
+Emacs 31の新機能やTree-sitterの最新設定は [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]] と [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] もあわせて参照してください。
+
 [[https://tokyo-emacs.connpass.com/event/321255/][東京Emacs勉強会 サマーフェスティバル2024]] の登壇資料です。
 
 ** 自己紹介 - Conao3
@@ -14524,10 +14527,13 @@ npx tree-sitter test
 :export_tags: emacs clojure parser emacs-lisp talk tree-sitter emacs-29 javascript indentation testing tutorial leaf-el
 :end:
 
+Emacs 29以降のTree-sitterの仕組みとClojureパーサを使った構文解析・インデント・ハイライトの実装をまとめた資料です。
+Emacs 31でのTree-sitter最小設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] も参照してください。
+
 東京Emacs勉強会オクトーバーフェスティバル2024の登壇資料です。
 
 ** 自己紹介 - Conao3
-attr_org: :width 300
+#+attr_org: :width 300
 [[./resources/public/img/5d087f-6c1e2eb9-aeae-4f13-9d3b-9be0e0c39104.jpg]]
 
 - 転職しました！
@@ -15728,6 +15734,7 @@ Emacsを使っていると、シェルから現在のEmacsのインスタンス�
 Emacsをサーバーとして常駐させておき、クライアントから接続することで瞬時にファイルを開くことができます。
 
 この記事ではNixOSのservices.emacsを利用して、簡単にemacsclient環境を構築する方法を紹介します。
+同じNixOSとHome Manager上でClaude CodeやCodex CLIを動かす構成は [[/blog/2026/a2aa98][NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する]] にまとめています。
 
 ref: [[https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/editors/emacs.md][nixpkgs/nixos/modules/services/editors/emacs.md at master / NixOS/nixpkgs / GitHub]]
 
@@ -15989,6 +15996,7 @@ As an Emacs user, you sometimes want to edit a file from the shell in the Emacs 
 This post sets up emacsclient on NixOS with services.emacs.
 
 You keep Emacs running as a server, and emacsclient connects to it as a client and opens the file at once.
+For running coding agents on the same NixOS and Home Manager setup without =nix-ld=, see [[/blog/2026/baa5a7][Run Claude Code and Codex CLI on NixOS Without nix-ld]].
 
 ref: [[https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/editors/emacs.md][nixpkgs/nixos/modules/services/editors/emacs.md at master / NixOS/nixpkgs / GitHub]]
 
@@ -17769,6 +17777,7 @@ GNU Emacsのマニュアルを日本語に機械翻訳したサイト [[https://
 
 このサイトは、CloudflareのAPIトークンを自分で発行せず、GitHubにも置かずにデプロイしています。
 ビルドはGitHub Actionsで行って生成物をGitHubのReleaseの添付ファイルとして置き、デプロイはCloudflareのWorkers Buildsがその添付ファイルを取って行う、という構成で、この記事ではその作りと性質を紹介します。
+同じWorkers無料プランで静的サイトをAgent-Readyにする構成は [[/blog/2026/62c78e][Cloudflare Workers無料プランで静的サイトをAgent-Readyにする]]、Agents SDKの36サンプル検証は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲]] に書いています。
 
 [[github:conao3/emacs-doc::Python][Japanese machine translation of the GNU Emacs manuals with PLaMo Translate, served at emacs-doc.conao3.com]]
 
@@ -17905,6 +17914,7 @@ The site hosts a machine translation of the GNU Emacs manual into Japanese, and 
 
 GitHub Actions attaches the build to a GitHub release.
 Cloudflare Workers Builds downloads that attachment and deploys it.
+For companion Workers Free Plan setups, see [[/blog/2026/bb15df][Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan]] and [[/blog/2026/300455][Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production]].
 
 [[github:conao3/emacs-doc::Python][Japanese machine translation of the GNU Emacs manuals with PLaMo Translate, served at emacs-doc.conao3.com]]
 
@@ -19477,7 +19487,7 @@ As a result, a call of =sum-to= from Clojure runs the Clojure =sum-to-fast= inst
 (sum-to 1000000)  ;=> 500000500000
 #+end_src
 
-lean-ritsuryo, which I introduced in [[/blog/2026/5499a8][a post in Japanese]], relates implementations to specifications in several ways, and lean-clj applies the same ways to implementations in Clojure.
+lean-ritsuryo, which I introduced in [[/blog/2026/232531][an earlier post]], relates implementations to specifications in several ways, and lean-clj applies the same ways to implementations in Clojure.
 Each relation has a sample:
 
 | How the implementation relates to the specification              | How to write it in lean-clj                                                | Sample                                          |
@@ -23048,6 +23058,7 @@ Leanから各言語への生成ではコンパイラの中間表現を読んで�
 
 リポジトリは [[https://github.com/conao3/lean-leanfran][conao3/lean-leanfran]] で、ライセンスはApache-2.0です。
 この記事ではv0.6.0の機能を紹介します。
+Rustでの3つの連携手法の比較は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法と使い分け]]、TypeScript向けの実アプリ例は [[/blog/2026/2ce74f][ロジックパズル「ぺこらを探せ」のLean 4実装]] に書いています。
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
@@ -23196,6 +23207,7 @@ To generate code from Lean, leanfran reads the compiler's intermediate represent
 
 The repository is [[https://github.com/conao3/lean-leanfran][conao3/lean-leanfran]], under the Apache-2.0 license.
 This post covers the features of v0.6.0.
+For a comparison of Rust integration approaches, see [[/blog/2026/7a37d0][Three Ways to Combine Lean 4 and Rust]]; for a live TypeScript puzzle compiled from Lean 4, see [[/blog/2026/968559][Proving Guess-Free Logic Puzzles in Lean 4]].
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
@@ -30414,6 +30426,7 @@ NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS][etc/NE
 全部を並べるより手元で試したくなるものを選んで1つずつ動かしてみました。
 
 画面はすべて =emacs -Q= で起動したEmacs 31.1で撮っていて、設定が要るものはその式を添えています。
+Emacs 31のTree-sitter最小設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]]、パッケージ公開の検査は [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]]、GNU EmacsとRomacsの実測比較は [[/blog/2026/3f1dca][Romacsの実測ベンチマーク]] にまとめています。
 
 [[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
@@ -30577,6 +30590,7 @@ The NEWS lives in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NE
 Instead of listing everything, I chose the features I wanted to try at once and ran them one by one.
 
 I took every screenshot in Emacs 31.1 started with =emacs -Q=, and I include the code for each feature that needs a setting.
+For Tree-sitter configuration in Emacs 31, see [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]]; for package publishing and runtime benchmarks, see [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid]] and [[/blog/2026/60f065][Benchmarking Romacs vs. GNU Emacs]].
 
 [[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
@@ -36946,7 +36960,7 @@ I took the screenshots with a script that returns made-up data in place of the b
 
 ** Installing bb-agent.el
 
-bb-agent.el needs Emacs 31.1 and [[/blog/2026/7d9eba][vow]], my library for asynchronous code.
+bb-agent.el needs Emacs 31.1 and [[/blog/2026/aeda19][vow]], my library for asynchronous code.
 You also need the =bb= CLI connected to a bb server, and bb-events.
 
 You can install bb-events with Nix.
@@ -42969,7 +42983,7 @@ Lean側では =diffSchema= と遷移モデルの =applyPlan= 、ロックと危�
 PostgreSQLで依存エラーを起こさないよう、主キーや一意制約が変わるときは参照元の外部キーを一度外して付け直します。
 カラム型が変わるテーブルの =CHECK= 制約や式と部分条件を持つインデックスも再作成し、暗黙キャストによるカタログ差分を防ぎます。
 
-=make audit= では [[/blog/2026/e3d3ca][leanassay]] による変異体監査を回しています。
+=make audit= では [[/blog/2026/51d6b7][leanassay]] による変異体監査を回しています。
 
 この記事を書いた時点でRustから呼ぶ7関数すべてに対して219個の変異体を試したところ、119個を定理で検出し、99個はコンパイル失敗または実行エラーになりました。
 残る1個は出力が変わらない等価変異体で、穴は0件でした。
