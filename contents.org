@@ -45996,7 +45996,8 @@ PASS
 | InnoDB MVCCの =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] が厳密昇順の任意長履歴に対し ~seq <= snap~ の最大要素を返す | 任意長帰納法の全称定理 =versionAt_exact= |
 | InnoDBの =likeUpper= | バイト辞書順で接頭辞一致の範囲と ~prefix <= s < likeUpper(prefix)~ が同値 | 4記号長さ3以下の全数検査 |
 
-Goの実装とLean 4のモデルは手作業で対応づけており、反例については実物の =detest= のGoテストで挙動を照合しましたが、Goのコード全体がLeanモデルと等価であること自体は証明していません。
+もちろん、Goのコード全体がLeanモデルと等価であること自体は証明していません。
+Goの実装とLean 4のモデルの対応づけは手作業で行い、反例については実物の =detest= のGoテストで挙動を照合しています。
 
 =rowWaitCycle= は3ノードまで、 =likeUpper= は4記号長さ3以下の全数検査であり、任意規模への一般化は未証明です。
 =EagerStart= の監査は =DESIGN.md= の前提どおり最初のyield点前に =detest= 外の共有メモリを読まない仮定を置き、SQLの式評価器全体はモデル化の対象外としました。
