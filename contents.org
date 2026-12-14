@@ -187,7 +187,7 @@ use-package作者、jwiegleyさんの.emacs.d。省略あり。
 (defun mkdir-if-missing (path &optional add-loadpath-p)
   "Missing folder, create PATH and add PATH to load-path.
 Parent folder also create if no exist.
-If ADD-LOADPATH-P is non-nil, add maked directory to loadpath."
+If ADD-LOADPATH-P is non-nil, add created directory to loadpath."
   (unless (file-directory-p path) (make-directory path t))
   (when add-loadpath-p (add-to-list 'load-path path)))
 
@@ -1744,7 +1744,7 @@ leaf.elはhandlerの一つだけの関数で処理を行っており、とても
 ** まとめ
 時間に追われて尻すぼみになってしまいました。興味を持っていただけたらぜひ [[https://github.com/conao3/leaf.el][leaf.el]] や [[https://github.com/conao3/feather.el][feather.el]] をウォッチしていただければと思います。
 
-* lispの同図像性とその周辺 ― leaf.el, seml-mode.elの内部構造に触れながら
+* lispの同図像性とその周辺: leaf.el, seml-mode.elの内部構造に触れながら
 :properties:
 :export_file_name: generated/contents/blog/2019/13c1f0
 :export_date: 2019-04-16
@@ -1852,7 +1852,7 @@ Elispの場合、C言語で実装されている関数はすべてスペシャ�
 3. コンパイラマクロ
 
 ** leaf.elの概略
-[[https://github.com/conao3/leaf.el][leaf.el]] はjwiegley氏の [[https://github.com/jwiegley/use-package][use-package]] と同様に、Emacsのinit.elで頻出のイディオムを隠蔽し、編集しやすく、そして管理しやすくするものです。
+[[https://github.com/conao3/leaf.el][leaf.el]] はjwiegleyさんの [[https://github.com/jwiegley/use-package][use-package]] と同様に、Emacsのinit.elで頻出のイディオムを隠蔽し、編集しやすく、そして管理しやすくするものです。
 ~use-package~ はとても良く出来ていて、愛用していたのですが、問題もありました。（省略するので、別途 [[/blog/2018/8aa938][Qiita記事]] を参照）
 
 - ~:if~ ~:disabled~ で無効化されているパッケージがなぜか読み込まれている。
@@ -2182,7 +2182,7 @@ Spacemacsは使っていないのですが、言語毎、目的毎に =Layer= �
 
 これは私のinit.elに実際に存在する設定です。 =*minor-mode= という =leaf= ブロックでくくることによって、折り畳みパッケージの恩恵が受けやすくなり、やろうと思えばマイナーモードを全オフにしたEmacsを立ち上げることも容易です。
 
-また、 =posframe= はEmacs-26に依存していますが、その条件が満されない場合、同時に =ivy-posframe=, =company-posframe=, =flycheck-posframe=, =which-keyposfrme=, =ddskk-posframe= の設定を無視させることが出来るようになります。
+また、 =posframe= はEmacs-26に依存していますが、その条件が満たされない場合、同時に =ivy-posframe=, =company-posframe=, =flycheck-posframe=, =which-key-posframe=, =ddskk-posframe= の設定を無視させることが出来るようになります。
 
 このようにパッケージ設定の階層構造を表現することがとても簡単にできます。
 
@@ -7401,7 +7401,7 @@ yellow orange red magenta violet blue cyan green
   (defun iceberg-theme-create-theme-file ()
     "Create iceberg-theme color theme using solarized API.
 
-  Solarized pallete.
+  Solarized palette.
 
   brightest                                   darkest
   base03 base02 base01 base00 base0 base1 base2 base3
@@ -7973,7 +7973,7 @@ GitHub Actionsで30分ごとにビルドが走るようにします。
 例えば =oj= はダウンロードするためにURL全体を指定する必要がありますが、 =oj-default-online-judge= で設定されているオンラインジャッジを既定のものと考え、入力を省略できるようにしています。
 (CLIツールとしての [[https://online-judge-tools.readthedocs.io/en/master/introduction.ja.html#id7][方針]] と干渉するものではなく、エディタの拡張としての求められる機能として盛りこんだものです。)
 
-例えば =atcoder= デフォルトに設定されている状況で、 =M-x oj-prepare= に =abc167= を入力すると下記コマンドが実行されます。
+例えば =atcoder= がデフォルトに設定されている状況で、 =M-x oj-prepare= に =abc167= を入力すると下記コマンドが実行されます。
 
 #+begin_src shell
   oj-template https://atcoder.jp/contests/abc167
@@ -19088,7 +19088,7 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 
 ** Clojureで書いてLeanで証明する
 3つ目の使い方では、実装をClojureで書きます。
-次の例では、閉じた式で0からnまでの和を計算するClojureの関数と、和の定義どおりに再帰するLeanの仕様が等しいことを証明しています。
+次の例では、閉じた式で0からnまでの和を計算するClojureの関数と、和の定義どおりに再帰するLeanモデルが等しいことを証明しています。
 
 #+begin_src clojure
 (ns demo.sum
@@ -19435,7 +19435,7 @@ If you commit it, the code that uses it runs without Lean.
 
 ** Write in Clojure, prove in Lean
 In the third use, you write the implementation in Clojure.
-The next example takes a Clojure function that computes the sum from 0 to n in closed form, and proves that it equals a Lean specification that follows the recursive definition of the sum.
+The next example takes a Clojure function that computes the sum from 0 to n in closed form, and proves that it equals a Lean model that follows the recursive definition of the sum.
 
 #+begin_src clojure
 (ns demo.sum
@@ -23032,7 +23032,7 @@ Leanの組み込みの関数は、LeanのCのruntimeの =lean.h= に合わせて
 LeanでTypeScriptの関数を書けるようにし、Leanの型をStandard Schemaのschemaにし、TypeScriptの関数をLeanで証明できるようにしました。
 使い方を1つずつ試せるサンプルは [[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples][samples]] にあります。
 
-* LeanとRust・Python・TypeScript・Clojureを双方向につなぐleanfranを作った
+* LeanとRust、Python、TypeScript、Clojureを双方向につなぐleanfranを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/23d62c
 :export_date: 2026-11-13 12:21
@@ -23118,7 +23118,7 @@ Pythonではpydanticのモデルとしてデータを扱えます。
 ここで入力の検査は、アプリケーションが受け取った値を調べて、Lean側の証明が仮定する条件を満たすかを確かめるもので、たとえば下限が上限以下であることを前提にした証明を使うなら、外部から受け取る値にもその条件が必要になります。
 
 ** 普段の言語で書いた関数の検証
-逆向きに、Rustなどで書いた関数をLeanの仕様と比べる使い方もあり、対応する範囲の関数をLeanに翻訳して、その翻訳について定理を証明します。
+逆向きに、Rustなどで書いた関数をLeanモデルと比べる使い方もあり、対応する範囲の関数をLeanに翻訳して、その翻訳について定理を証明します。
 
 Rustでは =#[leanfran::model]= を付けた関数を、[[https://github.com/AeneasVerif/charon][Charon]] と [[https://github.com/AeneasVerif/aeneas][Aeneas]] でLeanのモデルに翻訳します。
 CharonはRustのコンパイラの中間表現を取り出す道具で、AeneasはそれをLeanの関数に翻訳する道具です。
@@ -23170,9 +23170,9 @@ leanfran自体の変換の正しさをLeanで証明したわけではありま�
 
 ** Leanを共通語にする構想
 leanfranという名前は、共通語を表すlingua francaから作りました。
-Leanの型と仕様を、複数の言語で使う共通語にしたいと考えています。
+Leanの型とモデルを、複数の言語で使う共通語にしたいと考えています。
 
-今のところ使えるのはLeanのコードを各言語へ生成する機能と、各言語の関数をLeanの仕様に照らして検証する機能までですが、今後は、たとえばRustからPythonの関数を呼ぶときも、Leanの型から引数と戻り値の変換を生成する仕組みを考えています。
+今のところ使えるのはLeanのコードを各言語へ生成する機能と、各言語の関数をLeanモデルに照らして検証する機能までですが、今後は、たとえばRustからPythonの関数を呼ぶときも、Leanの型から引数と戻り値の変換を生成する仕組みを考えています。
 この言語間の呼び出しは、まだ構想段階です。
 
 まず試すなら、使っている言語のREADMEから、短い関数と証明を1つ動かしてみてください。
@@ -23266,7 +23266,7 @@ There are concrete examples in [[https://github.com/conao3/lean-leanfran/tree/ma
 Input validation here means checking the values the application receives to confirm that they meet the conditions the Lean proofs assume; for example, if you use a proof that assumes the lower bound is at most the upper bound, values from outside must meet that condition too.
 
 ** Verifying functions written in your usual language
-In the other direction, you can compare functions written in Rust and the other languages with a Lean specification: leanfran translates functions within the supported subset into Lean, and you prove theorems about the translation.
+In the other direction, you can compare functions written in Rust and the other languages with a Lean model: leanfran translates functions within the supported subset into Lean, and you prove theorems about the translation.
 
 In Rust, leanfran translates functions marked with =#[leanfran::model]= into Lean models with [[https://github.com/AeneasVerif/charon][Charon]] and [[https://github.com/AeneasVerif/aeneas][Aeneas]].
 Charon extracts the Rust compiler's intermediate representation, and Aeneas translates it into Lean functions.
@@ -23318,9 +23318,9 @@ I have not proved in Lean that leanfran's conversion itself is correct.
 
 ** Lean as a lingua franca
 I made the name leanfran from lingua franca, a common language.
-I want Lean's types and specifications to be a common language shared by several programming languages.
+I want Lean's types and models to be a common language shared by several programming languages.
 
-For now, what you can use is generating code from Lean for each language and verifying each language's functions against Lean specifications, and next I am thinking about a way to generate argument and return value conversions from Lean types when, for example, Rust calls a Python function.
+For now, what you can use is generating code from Lean for each language and verifying each language's functions against Lean models, and next I am thinking about a way to generate argument and return value conversions from Lean types when, for example, Rust calls a Python function.
 These cross-language calls are still only an idea.
 
 If you want to try it, start from the README for your language and run one short function and its proof.
@@ -24344,7 +24344,7 @@ macro_rules
 def four:Nat:=twice! 2
 #+end_src
 
-=macro_rules= の中の =$x= にはLeanのformatterが無いので、 =macro_rules= のコマンドは元のまま残り、続く =def four= は =def four : Nat := twice! 2= に整形されます。
+=macro_rules= の中の =$x= にはLeanのformatterが無いので、 =macro_rules= のコマンドは元のまま残り、続く =def four= は ~def four : Nat := twice! 2~ に整形されます。
 残したコマンドは、行番号と理由を表示します。
 
 #+begin_src text
@@ -24537,7 +24537,7 @@ macro_rules
 def four:Nat:=twice! 2
 #+end_src
 
-Lean has no formatter for the =$x= inside =macro_rules=, so the =macro_rules= command stays as it was, and leanwisp formats the following =def four= into =def four : Nat := twice! 2=.
+Lean has no formatter for the =$x= inside =macro_rules=, so the =macro_rules= command stays as it was, and leanwisp formats the following =def four= into ~def four : Nat := twice! 2~.
 For each kept command, leanwisp prints the line number and the reason.
 
 #+begin_src text
@@ -24631,7 +24631,7 @@ Lean本体の言語サーバー =Lean.Server= をそのまま組み込んで、M
 本体が扱う59種類のメッセージと、Mathlibの3つのファイルへの8種類の要求で応答を比べ、中身が本体と一致することを確かめました。
 
 いちばん差が出たのは、カーソルを置いた識別子の出現箇所を強調表示するハイライトで、LSPの [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight][textDocument/documentHighlight]] の要求にあたります。
-本体は [[https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270][この要求のたびに文書内の参照索引を作り直していて]]、Mathlibの78KBのファイルでは1回に672 msかかりましたが、Leansailは同じバージョンの文書で作った索引を使い回すので、2回目からは0.92 msと本体の約730倍の速さで返ります。
+本体は [[https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270][この要求のたびに文書内の参照索引を作り直していて]]、Mathlibの78KBのファイルでは1回に672 msかかりましたが、Leansailは同じバージョンの文書で作った索引を使い回すので、2回目からは0.9 msと本体の約730倍の速さで返ります。
 
 ほかにも、初回のハイライトは5.7倍、補完は4.6倍、 =workspace/symbol= は9.7倍速くなりました。
 直した処理はすべてLeanで書いた部分にあり、Rustで書いた部分はエディタとのあいだの中継と、Leanで証明した規則の実行だけです。
@@ -24739,14 +24739,14 @@ FileWorkerの時間の多くは証明の検査と型クラスの推論で、中�
 | 処理                            |     本体 | Leansail |   比 |
 |---------------------------------+----------+----------+------|
 | ハイライト (初回)               |   674 ms |   118 ms | 5.7倍 |
-| ハイライト (2回目以降)          |   672 ms |  0.92 ms | 730倍 |
+| ハイライト (2回目以降)          |   672 ms |   0.9 ms | 730倍 |
 | semantic tokens (2回目以降)     |    75 ms |   4.0 ms |  19倍 |
 | 補完 (2回目以降)                |   322 ms |    70 ms | 4.6倍 |
 | =workspace/symbol=              |   851 ms |    87 ms | 9.7倍 |
 | 参照                            |    21 ms |    13 ms | 1.6倍 |
 | 定義                            |    21 ms |    13 ms | 1.6倍 |
-| hover                           |  1.36 ms |  1.44 ms | 0.94倍 |
-| =plainGoal=                     |  1.45 ms |  1.57 ms | 0.92倍 |
+| hover                           |   1.4 ms |   1.4 ms | 0.94倍 |
+| =plainGoal=                     |   1.5 ms |   1.6 ms | 0.92倍 |
 | プロジェクトの索引の準備        |  21.4 秒 |   5.5 秒 | 3.9倍 |
 | 3つの文書を解析した直後のメモリ | 3596 MiB | 2526 MiB | 1.4倍 |
 
@@ -24783,7 +24783,7 @@ It embeds =Lean.Server=, the language server that ships with Lean, and changes o
 I compared its responses with those of Lean's own server on the 59 kinds of messages that server handles and on 8 kinds of requests to 3 Mathlib files, and the contents matched.
 
 Highlighting showed the largest gap: when you put the cursor on an identifier, the editor highlights its other occurrences with the LSP [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight][textDocument/documentHighlight]] request.
-Lean's server [[https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270][rebuilds the document's reference index on every one of these requests]], which took 672 ms per request on a 78 KB Mathlib file, and Leansail reuses the index it built for the same document version, so from the second request it answers in 0.92 ms, about 730 times faster.
+Lean's server [[https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270][rebuilds the document's reference index on every one of these requests]], which took 672 ms per request on a 78 KB Mathlib file, and Leansail reuses the index it built for the same document version, so from the second request it answers in 0.9 ms, about 730 times faster.
 
 The first highlight also got 5.7 times faster, completion 4.6 times, and =workspace/symbol= 9.7 times.
 All the changes are in the Lean parts, and the Rust parts only relay messages to and from the editor and run rules proved in Lean.
@@ -24891,14 +24891,14 @@ The chart and table below show medians on =IntegralEqImproper.lean=, measured by
 | Operation                              | Lean's server | Leansail |  Ratio |
 |----------------------------------------+---------------+----------+--------|
 | Highlight (first)                      |        674 ms |   118 ms |   5.7x |
-| Highlight (second and later)           |        672 ms |  0.92 ms |   730x |
+| Highlight (second and later)           |        672 ms |   0.9 ms |   730x |
 | Semantic tokens (second and later)     |         75 ms |   4.0 ms |    19x |
 | Completion (second and later)          |        322 ms |    70 ms |   4.6x |
 | =workspace/symbol=                     |        851 ms |    87 ms |   9.7x |
 | References                             |         21 ms |    13 ms |   1.6x |
 | Definition                             |         21 ms |    13 ms |   1.6x |
-| Hover                                  |       1.36 ms |  1.44 ms |  0.94x |
-| =plainGoal=                            |       1.45 ms |  1.57 ms |  0.92x |
+| Hover                                  |        1.4 ms |   1.4 ms |  0.94x |
+| =plainGoal=                            |        1.5 ms |   1.6 ms |  0.92x |
 | Preparing the project index            |        21.4 s |    5.5 s |   3.9x |
 | Memory right after processing 3 files  |      3596 MiB | 2526 MiB |   1.4x |
 
@@ -27029,7 +27029,7 @@ JSON Schemaでは2つのフィールドにまたがる =lo ≤ hi= を表せな�
 =#[Lean(...)]= の =models= にPHPで書いた =readonly= のクラスを渡すとLeanのstructureとして取り込めて、そのクラスのPHPDocに書いた =int<0, 100>= のような範囲は証明のフィールドになります。
 
 ** PHPの関数をLeanで証明する
-逆向きの例として、値を範囲に収める =clamp= をPHPで書き、 =#[Model(...)]= でLeanの仕様と結びつけます。
+逆向きの例として、値を範囲に収める =clamp= をPHPで書き、 =#[Model(...)]= でLeanモデルと結びつけます。
 
 #+begin_src php
 <?php
@@ -27105,7 +27105,7 @@ leanfran: all blocks up to date
 =--require proved= を付けると、義務が1つでも =proved= でなければ終了コードが1になります。
 =proved= は、定理の型が義務と一致していて、 =sorry= や標準の3つ以外の公理に頼っていないことを表します。
 
-PHPの実装とLeanの仕様は、Leanを使わない乱数のテストでも比べられます。
+PHPの実装とLeanモデルは、Leanを使わない乱数のテストでも比べられます。
 
 #+begin_src php
 <?php
@@ -27373,7 +27373,7 @@ The constructor checks this condition, and the same check runs when you create a
 If you pass a =readonly= class written in PHP to =models= in =#[Lean(...)]=, it comes into Lean as a structure, and ranges such as =int<0, 100>= in the class's PHPDoc become proof fields.
 
 ** Proving PHP functions in Lean
-For the other direction, write =clamp=, which keeps a value within a range, in PHP, and tie it to a Lean specification with =#[Model(...)]=.
+For the other direction, write =clamp=, which keeps a value within a range, in PHP, and tie it to a Lean model with =#[Model(...)]=.
 
 #+begin_src php
 <?php
@@ -27449,7 +27449,7 @@ leanfran: all blocks up to date
 With =--require proved=, the exit code is 1 if any obligation is not =proved=.
 =proved= means that the type of the theorem matches the obligation and the proof relies on neither =sorry= nor any axiom outside the three standard ones.
 
-You can also compare the PHP implementation with the Lean specification in a random test that doesn't use Lean.
+You can also compare the PHP implementation with the Lean model in a random test that doesn't use Lean.
 
 #+begin_src php
 <?php
@@ -27702,7 +27702,7 @@ setを関数として渡すと要素そのものを返すので、型の分か�
 #+end_src
 
 Leanに写すと =i = 2147483646= と =n = 2147483647= の反例が出ました。
-=n= を残りの長さ =s.length() - i= と比べる形に直すと、 =0 <= i < s.length()= と =0 < n= の前提の下で、32bitのすべての入力について素朴な仕様と一致することを証明できました。
+=n= を残りの長さ =s.length() - i= と比べる形に直すと、 ~0 <= i < s.length()~ と =0 < n= の前提の下で、32bitのすべての入力について素朴な仕様と一致することを証明できました。
 
 [[./resources/public/img/8bda7e-drop.svg]]
 
@@ -27941,7 +27941,7 @@ The ones for string seqs and vector seqs add the current position and =n= as int
 
 The Lean model gave the counterexample =i = 2147483646= and =n = 2147483647=.
 I changed the check to compare =n= with the remaining length =s.length() - i=.
-Under the assumptions =0 <= i < s.length()= and =0 < n=, Lean proved that the fixed check matches the naive specification for every 32-bit input.
+Under the assumptions ~0 <= i < s.length()~ and =0 < n=, Lean proved that the fixed check matches the naive specification for every 32-bit input.
 
 [[./resources/public/img/e4f733-drop.svg]]
 
@@ -28292,7 +28292,7 @@ handleはどれも1つの領域に属し、leanfran-goのランタイムは同�
 サーバーが状態をhandleで持ち、リクエストごとに次の状態のhandleへ置き換える使い方は [[https://github.com/conao3/lean-leanfran/tree/v0.13.2/langs/Go/samples/value-server][value-serverのサンプル]] にあります。
 
 ** Goの関数をLeanで証明する
-逆向きの例として、値を範囲に収める =Clamp= をGoで書き、 =//leanfran:model= でLeanの仕様と結びつけます。
+逆向きの例として、値を範囲に収める =Clamp= をGoで書き、 =//leanfran:model= でLeanモデルと結びつけます。
 
 #+begin_src go
 package calc
@@ -28362,7 +28362,7 @@ example.com/shop/calc.Clamp [refines]: proved
 
 =check= は義務ごとの結果を =go.mod= の隣の =leanfran.lock= に書くので、これもcommitしておけば =go tool leanfran status= でLeanを入れずに証明の結果が古くなっていないかを確かめられます。
 
-Goの実装とLeanの仕様は乱数で作った入力を使うテストでも比べられ、このテストはLeanなしで動きます。
+Goの実装とLeanモデルは乱数で作った入力を使うテストでも比べられ、このテストはLeanなしで動きます。
 =sync= は =//leanfran:model= のあるパッケージに =leanfran_model_test.go= を生成するので、 =go test= で実行できます。
 
 #+begin_src console
@@ -28733,7 +28733,7 @@ If you create a region with =leanfran.NewRegion()= and create handles inside tha
 [[https://github.com/conao3/lean-leanfran/tree/v0.13.2/langs/Go/samples/value-server][The value-server sample]] shows a server that keeps its state in a handle and replaces it with a handle for the next state on each request.
 
 ** Proving Go functions in Lean
-For the other direction, write =Clamp=, which keeps a value within a range, in Go, and tie it to a Lean specification with =//leanfran:model=.
+For the other direction, write =Clamp=, which keeps a value within a range, in Go, and tie it to a Lean model with =//leanfran:model=.
 
 #+begin_src go
 package calc
@@ -28803,7 +28803,7 @@ With =--require proved=, the exit code is 1 if any obligation is not =proved=.
 
 =check= writes the result of each obligation to =leanfran.lock= next to =go.mod=, so if you commit that file too, =go tool leanfran status= can check without Lean that the proof results are up to date.
 
-You can also compare the Go implementation with the Lean specification in a test with random inputs, and this test runs without Lean.
+You can also compare the Go implementation with the Lean model in a test with random inputs, and this test runs without Lean.
 =sync= generates =leanfran_model_test.go= in each package that has =//leanfran:model=, so you run the test with =go test=.
 
 #+begin_src console
@@ -37647,7 +37647,7 @@ pub fn saturating_double(x: u32) -> u32 {
 =leanfran --lang rust check= invokes Charon and Aeneas to extract =saturating_double= into a Lean model, emits the proof obligations, checks your proofs under =lean/Proofs/=, and writes the status into =leanfran.lock=.
 Aeneas models integer overflow and panics as =Result.fail=, so closing this proof establishes that =x * 2= does not overflow for any =u32= input and the result is at least =x=.
 
-Before you write a single proof, =cargo test= runs =proptest= against boundary values and random inputs (200 cases by default) to catch mismatches between your Rust code and the Lean spec.
+Before you write a single proof, =cargo test= runs =proptest= against boundary values and random inputs (200 cases by default) to catch mismatches between your Rust code and the Lean model.
 Set =LEANFRAN_REQUIRE=proved= in =Cargo.toml= or the environment to fail the build whenever a Rust edit makes a proof stale.
 
 ** Proof guarantees and limits
@@ -40881,7 +40881,7 @@ modules = ["Pekopuzzle.Api"]
 [[./resources/public/img/2ce74f-proof-modal.png]]
 
 プレイヤーが×やぺこらを置くたびに =classifyMoveFlat= で論理レベルを判定し、レベルに応じたポイントを加算して累計に応じたランク称号をリアルタイムに更新します。
-Lv4のHall理論を自力で決めると高ポイントのバッジが出ます。
+Lv4のHall定理を自力で決めると高ポイントのバッジが出ます。
 
 最後に×を塗りつぶす手間を省くため、9人目のぺこらを置いてクリアした瞬間にまだ×を付けていない残りマスが左上から右下へ高速で連続して開きます。
 1マス10ptずつ加算されて一気にスコアが積み上がる演出のあとに、クリアスタンプが出ます。
@@ -42021,7 +42021,7 @@ Linux x86_64環境 (オフラインキャッシュ済み、 =--release= ビル�
 | ホスト関数呼び出し (=gh auth status=) | 6.6〜20.1 ms | vsockブリッジ追加分は数 ms |
 | ホスト連結パイプ (=gh= と =rg= の連結とファイル書き出し) | 16.3〜48.1 ms | 同時2本のvsock接続と9P書き込み |
 | 5.2 MiB（10万行）検索: ホスト =rg= vs ゲスト =grep= | 9.7〜34.1 ms vs 3.1〜4.2 s | 約93〜330倍の高速化 |
-| =WorkspaceFast= のスナップショット取得 / 復元 | 0.01〜0.03 ms / 5.4〜45.0 ms | クリーン戻しは5〜6 ms、ステージ再適用ありは14〜45 ms |
+| =WorkspaceFast= のスナップショット取得 / 復元 | 10〜30 µs / 5.4〜45.0 ms | クリーン戻しは5〜6 ms、ステージ再適用ありは14〜45 ms |
 | =FullRam= のスナップショット取得 / 復元 / =fork()= | 14.2〜49.0 ms / 74.3〜194.2 ms / 170.4〜223.6 ms | ゲストRAM (=/tmp= 等) と =:cow= の両方を復元 |
 | シグナル中断 (=timeout 1 mycli slow=) | 1,063 ms | ホスト側の =sleep 30= を =SIGTERM= で即終了 |
 
@@ -42203,7 +42203,7 @@ Running the E2E suite on Linux x86_64 (offline cache warm, =--release= build) gi
 | Host function call (=gh auth status=) | 6.6 to 20.1 ms | A few ms added by vsock bridge |
 | Bridged pipeline (=gh= piped into =rg= and redirected to disk) | 16.3 to 48.1 ms | Two concurrent vsock streams and 9P write |
 | 5.2 MiB (100k lines) search: host =rg= vs guest =grep= | 9.7 to 34.1 ms vs 3.1 to 4.2 s | About 93x to 330x faster |
-| =WorkspaceFast= snapshot capture / restore | 0.01 to 0.03 ms / 5.4 to 45.0 ms | 5 to 6 ms on clean reset, 14 to 45 ms with staged replay |
+| =WorkspaceFast= snapshot capture / restore | 10 to 30 µs / 5.4 to 45.0 ms | 5 to 6 ms on clean reset, 14 to 45 ms with staged replay |
 | =FullRam= snapshot capture / restore / =fork()= | 14.2 to 49.0 ms / 74.3 to 194.2 ms / 170.4 to 223.6 ms | Restores both guest RAM (=/tmp= , etc.) and =:cow= |
 | Signal cancel (=timeout 1 mycli slow=) | 1,063 ms | Stops host =sleep 30= on =SIGTERM= |
 
@@ -42336,7 +42336,7 @@ Linux x86_64環境で =cargo test --release --workspace -- --nocapture --test-th
 [e2e:done] pcap=12556 bytes, total test elapsed=8104ms
 #+end_src
 
-通常時のTCP往復時間は0から3 msに収まり、ICMPのping平均は0.461 msです。
+通常時のTCP往復時間は0から3 msに収まり、ICMPのping平均は0.5 msです。
 =cable.set_delay(Duration::from_millis(80))= を入れるとTCP往復時間が161から164 msへ伸び、30%のドロップ率では81フレーム中25フレームが欠損しました。
 
 ** L2仮想ファブリックとルーターやNATの仕組み
@@ -42513,7 +42513,7 @@ Running =cargo test --release --workspace -- --nocapture --test-threads=1= on Li
 [e2e:done] pcap=12556 bytes, total test elapsed=8104ms
 #+end_src
 
-Baseline TCP round-trip time stays between 0 and 3 ms, and ICMP ping averages 0.461 ms.
+Baseline TCP round-trip time stays between 0 and 3 ms, and ICMP ping averages 0.5 ms.
 Calling =cable.set_delay(Duration::from_millis(80))= raises TCP RTT to 161 to 164 ms, and a 30% drop rate discards 25 out of 81 frames.
 
 ** Virtual L2 fabric, routing, and NAT

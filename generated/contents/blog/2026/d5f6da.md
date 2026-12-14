@@ -100,7 +100,7 @@ Linux x86\_64環境で `cargo test --release --workspace -- --nocapture --test-t
 [e2e:done] pcap=12556 bytes, total test elapsed=8104ms
 ```
 
-通常時のTCP往復時間は0から3 msに収まり、ICMPのping平均は0.461 msです。
+通常時のTCP往復時間は0から3 msに収まり、ICMPのping平均は0.5 msです。
 `cable.set_delay(Duration::from_millis(80))` を入れるとTCP往復時間が161から164 msへ伸び、30%のドロップ率では81フレーム中25フレームが欠損しました。
 
 

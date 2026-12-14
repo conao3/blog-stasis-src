@@ -132,7 +132,7 @@ Spacemacsは使っていないのですが、言語毎、目的毎に `Layer` �
 
 これは私のinit.elに実際に存在する設定です。 `*minor-mode` という `leaf` ブロックでくくることによって、折り畳みパッケージの恩恵が受けやすくなり、やろうと思えばマイナーモードを全オフにしたEmacsを立ち上げることも容易です。
 
-また、 `posframe` はEmacs-26に依存していますが、その条件が満されない場合、同時に `ivy-posframe`, `company-posframe`, `flycheck-posframe`, `which-keyposfrme`, `ddskk-posframe` の設定を無視させることが出来るようになります。
+また、 `posframe` はEmacs-26に依存していますが、その条件が満たされない場合、同時に `ivy-posframe`, `company-posframe`, `flycheck-posframe`, `which-key-posframe`, `ddskk-posframe` の設定を無視させることが出来るようになります。
 
 このようにパッケージ設定の階層構造を表現することがとても簡単にできます。
 
