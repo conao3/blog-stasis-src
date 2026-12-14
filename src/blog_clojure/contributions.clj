@@ -498,7 +498,7 @@
     (str "# " (label "OSS コントリビューション" "OSS Contributions") "\n\n"
          "URL: " page-url "\n"
          (label "最終更新: " "Updated: ") updated-at "\n"
-         (label "著者" "Author") ": conao3 (Naoya Yamashita)\n"
+         (label "著者" "Author") ": conao3\n"
          (label "ポートフォリオ: " "Portfolio: ") portfolio-url "\n\n"
          (if (= lang :ja)
            (format "マージ済みパッチ %d 件、オープン %d 件、Issue %d 件、%d リポジトリ。\n\n"

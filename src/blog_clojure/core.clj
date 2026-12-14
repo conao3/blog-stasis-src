@@ -22,7 +22,7 @@
 (def blog-name "Conao3 Notes")
 (def site-url "https://s.conao3.com")
 (def site-description
-  "conao3 (Naoya Yamashita) の技術ブログ。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript で作ったものと調べたことを書いています。")
+  "conao3 の技術ブログ。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript で作ったものと調べたことを書いています。")
 (def stasis-config {:stasis/ignore-nil-pages? true})
 
 
@@ -469,8 +469,7 @@
 
 (def author
   {"@type" "Person"
-   "name" "Naoya Yamashita"
-   "alternateName" "conao3"
+   "name" "conao3"
    "url" (str site-url (portfolio/urls :en))
    "image" (str site-url "/assets/icon.jpg")
    "jobTitle" "Software Engineer"
@@ -539,7 +538,7 @@
        (when updated (str "Updated: " updated "\n"))
        (when (seq tags) (str "Tags: " (str/join ", " tags) "\n"))
        "URL: " url "\n"
-       "Author: conao3 (Naoya Yamashita)\n\n"
+       "Author: conao3\n\n"
        (plain-markdown (oss-map/plain-markdown-canvas-maps body lang))
        (when (seq backlinks)
          (str "\n\n## " (if (= lang "en") "Referenced by" "この記事へのリンク") "\n\n"
@@ -575,7 +574,7 @@
 (defn index-markdown
   [posts articles]
   (str "# " blog-name "\n\n"
-       "conao3 (Naoya Yamashita) の技術ブログです。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript などで作ったものと調べたことを日本語で書いています。\n\n"
+       "conao3 の技術ブログです。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript などで作ったものと調べたことを日本語で書いています。\n\n"
        "- Portfolio (English): " site-url (portfolio/urls :en) "\n"
        "- ポートフォリオ: " site-url (portfolio/urls :ja) "\n"
        "- OSS Contributions (English): " site-url (contributions/urls :en) "\n"
@@ -594,7 +593,7 @@
 (defn llms-txt
   [posts articles]
   (str "# " blog-name "\n\n"
-       "> conao3 (Naoya Yamashita) の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure、Rust、Python、TypeScript での開発の記録を日本語で書いている。\n\n"
+       "> conao3 の個人の技術ブログ。Emacs Lisp のパッケージ (leaf.el など)、Lean 4 で証明した関数を他の言語から呼ぶライブラリ (lean-leanfran)、Clojure、Rust、Python、TypeScript での開発の記録を日本語で書いている。\n\n"
        "## When to use\n\n"
        "- conao3 が作った OSS (leaf.el、ox-zenn、lean-clj、lean-rs、lean-py、awsr、plamo-tr-local など) の使い方、設計、作った理由を調べるとき。\n"
        "- Emacs の設定と Emacs Lisp、Lean 4 での証明と他の言語からの呼び出し、Rust、Python、Clojure のツール作りについて、日本語の実例を探すとき。\n"
@@ -662,7 +661,7 @@
           "  <link rel=\"alternate\" type=\"text/html\" href=\"" (xml-escape alternate-url) "\"/>\n"
           "  <link rel=\"self\" type=\"application/atom+xml\" href=\"" (xml-escape self-url) "\"/>\n"
           "  <updated>" (->> entries (map (fn [[_ {:keys [datetime updated-datetime]}]] (rfc3339 (or updated-datetime datetime)))) sort last) "</updated>\n"
-          "  <author><name>conao3 (Naoya Yamashita)</name><uri>" site-url (portfolio/urls :en) "</uri></author>\n"
+          "  <author><name>conao3</name><uri>" site-url (portfolio/urls :en) "</uri></author>\n"
           "  <icon>" site-url "/assets/icon.jpg</icon>\n"
           (->> entries
                (map (fn [[_ {:keys [title url datetime updated-datetime description lang]}]]
@@ -692,7 +691,7 @@
       (seq ja-posts)
       (conj {:path "/feed.ja.xml"
              :title (str blog-name " (日本語)")
-             :subtitle "conao3 (Naoya Yamashita) の技術ブログ (日本語記事)。"
+             :subtitle "conao3 の技術ブログ (日本語記事)。"
              :id (str site-url "/feed.ja.xml")
              :alternate-url (str site-url "/?lang=ja")
              :lang "ja"
@@ -700,7 +699,7 @@
       (seq en-posts)
       (conj {:path "/feed.en.xml"
              :title (str blog-name " (English)")
-             :subtitle "Technical blog by conao3 (Naoya Yamashita). English posts on Emacs Lisp, Lean 4, Clojure, Rust, Python, and TypeScript."
+             :subtitle "Technical blog by conao3. English posts on Emacs Lisp, Lean 4, Clojure, Rust, Python, and TypeScript."
              :id (str site-url "/feed.en.xml")
              :alternate-url (str site-url "/?lang=en")
              :lang "en"
@@ -851,9 +850,10 @@
                       [:meta {:http-equiv "Content-Type" :content "text/html; charset=utf-8"}]
                       [:meta {:name "viewport" :content "width=device-width,initial-scale=1"}]
                       [:title (if (= title blog-name) blog-name (format "%s - %s" title blog-name))]
-                      [:meta {:name "author" :content "conao3 (Naoya Yamashita)"}]
+                      [:meta {:name "author" :content "conao3"}]
                       [:meta {:name "theme-color" :content "#111111"}]
                       [:link {:rel "icon" :href "/assets/icon.jpg"}]
+                      [:link {:rel "icon" :href "/favicon.ico" :sizes "32x32"}]
                       [:link {:rel "apple-touch-icon" :href "/assets/icon.jpg"}]
                       [:link {:rel "alternate" :type "application/atom+xml" :title blog-name :href "/feed.xml"}]
                       (for [{:keys [title href]} feeds]
