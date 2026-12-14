@@ -45617,14 +45617,14 @@ upstreamに報告が見当たらず、実機で再現した8件の問題と解�
 
 ** io::copyがTakeの上限を超えてコピーする
 
-上限10バイトの =Take= から =io::copy= でファイルをコピーすると、13バイトコピーされて =Take::limit()= が巻き戻る経路があります。
+上限10バイトの =Take= から =io::copy= でファイルをコピーすると、13バイトコピーされて残り上限がアンダーフローする経路があります。
 原因は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/io/kernel_copy/linux.rs#L293-L332][kernel_copy/linux.rs]] の =Copier::copy= にあります。
 
 Linux版の =io::copy= はまず =copy_file_range= を試し、失敗したら =sendfile= や =splice= へ順にフォールバックします。
 ところが =Copier::copy= は最初に計算した ~max_write = reader.min_limit()~ を使い回しており、 =Take= の残り上限を減らしても =max_write= を更新しません。
 
 たとえば上限10バイトの =Take= で =copy_file_range= が3バイトだけコピーしたあとに =EOVERFLOW= を返すと、残りは7バイトなのにフォールバック先の =sendfile= へ元の10バイトが渡されます。
-その結果 =sendfile= がさらに10バイトコピーして合計13バイトになり、 =Take::limit()= が引き算で巻き戻ります。
+その結果 =sendfile= がさらに10バイトコピーして合計13バイトになります。
 
 [[./resources/public/img/8f1512-kernel-copy.svg]]
 
@@ -45638,7 +45638,7 @@ take.limit()                    ;=> 18446744073709551613 (期待: 0)
 take.read_to_end(&mut rest)?    ;=> 87                   (期待: 0)
 #+end_src
 
-配布版stdはオーバーフロー検査がないため、 =Take= の上限は減算で =18446744073709551613= へ巻き戻ります。
+配布版stdではオーバーフロー検査が無効なため、残り7バイトから10を引いた時点で =u64= がアンダーフローし、 =Take::limit()= は =18446744073709551613= を返すようになります。
 続けて =read_to_end= を呼ぶと、残りの87バイトまですべて読めてしまいます。
 
 直すには =sendfile= や =splice= へ移る前に =reader.min_limit()= で残り上限を読み直します。
