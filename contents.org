@@ -46106,7 +46106,7 @@ MCPサーバーやOAuth 2.1、Elicitation、RPC接続、x402のテストネッ�
 =Lifecycle.install(this).use(this.sessions).use(this.streams)= のように必要な機能だけを合成できます。
 
 =Sessions= は会話履歴を配列ではなく木構造で持つため、 =parentId= を指定した分岐と全文検索が組み込みで使えます。
-=Streams= もチャンクをSQLiteへ保存し、 =sseResponse= で途中カーソルから再接続しても取りこぼさずにライブ配信へ追いつけました。
+=Streams= もチャンクをSQLiteへ保存し、 =sseResponse= で途中カーソルから再接続すると、保存済みの未受信分を再送したあと進行中の追記へ追いつきます。
 
 中断をまたいで処理を再開できるのが [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/queue-fiber/src/index.ts][queue-fiber]] です。
 Durable Objectはデプロイやアイドル時にメモリから退避されますが、ファイバの中で =ctx.stash= へ進捗を残しておけば、再起動時に =onFiberRecovered= が呼ばれて前回のステップから再開します。
