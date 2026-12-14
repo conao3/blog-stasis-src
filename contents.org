@@ -45610,7 +45610,7 @@ upstreamに報告が見当たらず、実機で再現した8件の問題と解�
 
 | 番号 | 対象API | チャネル | 問題 | 解決策 |
 |---|---|---|---|---|
-| 1 | =io::copy= のLinux高速経路 | stable | =EOVERFLOW= 後に =Take= の上限を超えてコピーする | 各段の前に残り上限を読み直す |
+| 1 | =io::copy= のLinux高速経路 | stable | =EOVERFLOW= 後に =Take= の上限を超えてコピーする | フォールバック前に残り上限を読み直す |
 | 2 | =BufReader::read_to_string= | stable | 追記先が空でないと途中エラーで読んだ分を捨てる | エラー時も有効なUTF-8を追記してから返す |
 | 3 | =PidFd::wait= と =try_wait= | nightly | 子でない生存プロセスやゾンビに終了コード0を返す | 戻り値の =mask= に =PIDFD_INFO_EXIT= があるか確かめる |
 | 4 | =TcpStream::set_linger= | nightly | 1秒未満の指定が0秒になりRSTで切断する | 秒未満が残るときは1秒へ切り上げる |
@@ -45624,10 +45624,11 @@ upstreamに報告が見当たらず、実機で再現した8件の問題と解�
 上限10バイトの =Take= から =io::copy= でファイルをコピーすると、13バイトコピーされて =Take::limit()= が巻き戻る経路があります。
 原因は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/io/kernel_copy/linux.rs#L293-L332][kernel_copy/linux.rs]] の =Copier::copy= にあります。
 
-この関数は最初に ~max_write = reader.min_limit()~ を1回だけ計算し、 =copy_file_range= 、 =sendfile= 、 =splice= の各段へ使い回しています。
-各段のあとで =Take= の残り上限からは引かれますが、 =max_write= は更新されません。
+Linux版の =io::copy= はまず =copy_file_range= を試し、失敗したら =sendfile= や =splice= へ順にフォールバックします。
+ところが =Copier::copy= は最初に計算した ~max_write = reader.min_limit()~ を使い回しており、 =Take= の残り上限を減らしても =max_write= を更新しません。
 
-そのため =copy_file_range= が3バイトコピーしたあと =EOVERFLOW= で次の段へ移ると、 =sendfile= が元の10バイトまで追加でコピーしてしまいます。
+たとえば上限10バイトの =Take= で =copy_file_range= が3バイトだけコピーしたあとに =EOVERFLOW= を返すと、残りは7バイトなのにフォールバック先の =sendfile= へ元の10バイトが渡されます。
+その結果 =sendfile= がさらに10バイトコピーして合計13バイトになり、 =Take::limit()= が引き算で巻き戻ります。
 
 [[./resources/public/img/8f1512-kernel-copy.svg]]
 
