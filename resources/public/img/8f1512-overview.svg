@@ -28,7 +28,7 @@
   <rect x="24" y="152" width="1052" height="14" fill="#dbeafe"/>
   <line x1="24" y1="166" x2="1076" y2="166" stroke="#93c5fd" stroke-width="1.5"/>
   <text x="44" y="145" class="band-h" fill="#1e3a8a">Lean 4を使った範囲: 上限計算と整数変換</text>
-  <text x="1056" y="145" class="band-sub" fill="#1d4ed8" text-anchor="end">修正形と既存実装を全入力で証明</text>
+  <text x="1056" y="145" class="band-sub" fill="#1d4ed8" text-anchor="end">モデル上で安全性を証明</text>
 
   <!-- Left box: 3 arithmetic bugs found on real machine -->
   <rect x="40" y="182" width="440" height="162" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
@@ -47,7 +47,7 @@
 
   <!-- Right box: 3 proven fixes -->
   <rect x="618" y="182" width="442" height="162" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
-  <text x="634" y="213" class="grp" fill="#1e3a8a">Lean 4で証明した修正形 (3件)</text>
+  <text x="634" y="213" class="grp" fill="#1e3a8a">修正案をLean 4のモデルで証明 (3件)</text>
   <text x="634" y="249" class="card-t">copierFix</text>
   <text x="760" y="249" class="card-d">任意の応答列で上限以内</text>
   <text x="634" y="285" class="card-t">fixLinger</text>
@@ -57,7 +57,7 @@
 
   <!-- Bottom strip inside Band 1: Proven safe existing implementations -->
   <rect x="40" y="360" width="1020" height="78" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="56" y="391" class="ok-t">✓ 既存実装もLean 4で安全性を証明</text>
+  <text x="56" y="391" class="ok-t">✓ 別の箇所は現行の計算モデルで問題なしを証明</text>
   <text x="56" y="423" class="ok-d">時刻の加減算、set_timeout、connect_timeout、入れ子Takeのdrain_toとtaken</text>
 
   <!-- Band 2: Outside Lean 4 Scope (Real machine & strace) -->
