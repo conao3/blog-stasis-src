@@ -45629,7 +45629,7 @@ Linux版の =io::copy= はまず =copy_file_range= を試し、失敗したら =
 [[./resources/public/img/8f1512-kernel-copy.svg]]
 
 Linuxカーネルの仮想ファイルシステムであるVFSの標準経路では途中で =EOVERFLOW= が返らないため、普通のファイルコピーでは起きません。
-しかしFUSEはデーモンが返したerrnoを =copy_file_range= の結果にするため、root不要のFUSEデーモンと =LD_PRELOAD= のラッパーの両方で再現できました。
+しかしユーザー空間でファイルシステムを実装できるFUSEは、デーモンが返したerrnoを =copy_file_range= の結果にするため、root不要のFUSEデーモンと =LD_PRELOAD= のラッパーの両方で再現できました。
 
 #+begin_src text
 // 100バイトのファイルから上限10バイトのTakeでio::copyを実行
