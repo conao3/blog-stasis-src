@@ -47215,7 +47215,7 @@ Lean 4 proves the modeled properties across all inputs, =leanassay= checks that 
 [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] はエディタとLean言語サーバーの間に入り、LSPメッセージを中継するRust製のホストです。
 セッションの状態遷移や古い応答の抑止、落ちたWorkerの再起動判定といった純粋な判断ロジックはLean 4でモデル化して定理を証明し、[[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードへ生成しています。
 
-さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で420個の変異体をすべて定理で弾いて穴が0件であることを確認しました。
+さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で420個の変異体をすべて定理で検出し、見逃しが0件であることを確認しました。
 upstreamのLeanサーバーとの59項目適合テストや実プロセスへ =SIGKILL= を送る4件の復旧テストも通っていました。
 
 それでも本番のイベントループへ決定論的シミュレーションテストとDPORを組み込むと、並行バグが2件出ました。
@@ -47413,7 +47413,7 @@ for (choice_idx, &actor) in enabled.iter().enumerate() {
 不変条件は毎ステップ検査する =always= と、全アクターが停止した静止状態で検査する =at_quiescence= の2種類にしました。
 あわせて「 =hover= とfatal通知がパイプ上ですれ違った」といった危険なタイミングを実際に踏んだか記録する =Sometimes= タグも入れ、空振り探索を防いでいます。
 
-** 420変異体穴0の外側から見つかった並行バグ2件
+** 420個の変異体をすべて検出した外側から見つかった並行バグ2件
 
 修正前のコミット =c2ea633= へこのDSTを掛けました。
 既存テストでは一度も起きなかった2件のバグが数ミリ秒で見つかりました。
@@ -47535,7 +47535,7 @@ match model::fatal_decision(matches_version, has_pending) {
 Watchdogへの標準入力もFIFOなので、すれ違った =hover= の直後にこの =didChange= が届いて新しいFileWorkerが起動し、Watchdogが =requestData= 内の保留要求を自動で再送します。
 バグ2も =src/host.rs= で =forward= やサーバー要求への返信失敗、不正JSON受信の全経路に =!self.gate.exited() && !self.closed= ガードを揃えて修正しました。
 
-=make audit= を実行すると、 =fatalDecision= の5変異体を加えた8関数と33定理の計425変異体で穴は0件になりました。
+=make audit= を実行すると、 =fatalDecision= の5変異体を加えた8関数と33定理の計425変異体で見逃しは0件になりました。
 内訳は定理で390個、型検査で35個です。
 
 修正後のコードで元の9ステップのスケジュールを再生すると、ステップ06で空の =didChange= が積まれたぶん全体が15ステップへ伸びて復旧します。
@@ -47589,8 +47589,8 @@ DPORは各ステップが宣言した =Resource= のアクセス集合の外側�
 | 層 | 手法 | 役割と限界 |
 |---|---|---|
 | 純粋コア | Lean 4と =leanfran= | 全入力に対する遷移の正しさを証明し、副作用のないRust関数を生成してDPORの前提を守る。モデルへ書き漏らした外部前提は防げない |
-| 定理監査 | =leanassay= | 変異体テストで定理の穴を防ぐ。モデル外の並行バグは対象外 |
-| 並行I/O境界 | In-Process DSTとDPORと =Sometimes= | 本番のイベントループと障害モデルを全順序探索し、モデルの暗黙前提の穴やホスト側のガード漏れを反例で見つける |
+| 定理監査 | =leanassay= | 変異体テストで定理の見落としを防ぐ。モデル外の並行バグは対象外 |
+| 並行I/O境界 | In-Process DSTとDPORと =Sometimes= | 本番のイベントループと障害モデルを全順序探索し、モデルの暗黙前提の見落としやホスト側のガード漏れを反例で見つける |
 
 Lean 4と =leanfran= で純粋コアの正しさと副作用のなさを確かめ、 =leanassay= で定理の抜けを検査します。
 そのうえで本番のイベントループへ最小の抽象化でIn-Process DSTとDPORを接続したことで、実在のRustツールにあった並行バグをモデルから解消できました。
