@@ -15,6 +15,7 @@
     [ring.middleware.content-type :as content-type]
     [ring.middleware.file :as file]
     [ring.middleware.not-modified :as not-modified]
+    [ring.util.mime-type :as mime-type]
     [stasis.core :as stasis]))
 
 
@@ -71,16 +72,23 @@
     (catch Exception _ nil)))
 
 
-(def image-dimensions
-  (memoize
-    (fn [dest]
-      (when (and dest (str/starts-with? dest "/img/"))
-        (let [clean (str/replace dest #"[#?].*$" "")
-              file (io/file (str "resources/public" clean))]
-          (when (.isFile file)
-            (if (str/ends-with? (str/lower-case clean) ".svg")
-              (svg-dimensions file)
-              (raster-dimensions file))))))))
+(def ^:private image-dimensions-cache (atom {}))
+
+(defn image-dimensions
+  [dest]
+  (when (and dest (str/starts-with? dest "/img/"))
+    (let [clean (str/replace dest #"[#?].*$" "")
+          file (io/file (str "resources/public" clean))]
+      (when (.isFile file)
+        (let [sig [(.lastModified file) (.length file)]
+              cached (get @image-dimensions-cache clean)]
+          (if (and cached (= sig (:sig cached)))
+            (:val cached)
+            (let [dims (if (str/ends-with? (str/lower-case clean) ".svg")
+                         (svg-dimensions file)
+                         (raster-dimensions file))]
+              (swap! image-dimensions-cache assoc clean {:sig sig :val dims})
+              dims)))))))
 
 
 (def lazy-image-attributes
@@ -166,15 +174,30 @@
 (def og-image-renderer (node-worker "bin/og-image.mjs"))
 
 
+(def ^:private highlight-cache (atom {}))
+(def ^:private og-image-cache (atom {}))
+
+
 (defn highlight
   [lang code]
-  (:html (node-request highlighter {:lang lang :code (str/replace code #"\n$" "")})))
+  (let [code (str/replace code #"\n$" "")
+        k [lang code]]
+    (if-let [cached (get @highlight-cache k)]
+      cached
+      (let [html (:html (node-request highlighter {:lang lang :code code}))]
+        (swap! highlight-cache assoc k html)
+        html))))
 
 
 (defn og-image
   [{:keys [title date]}]
-  (.decode (java.util.Base64/getDecoder)
-           (:png (node-request og-image-renderer {:title title :date date :site blog-name :host (.getHost (java.net.URI. site-url))}))))
+  (let [k [title date]]
+    (if-let [cached (get @og-image-cache k)]
+      cached
+      (let [png (.decode (java.util.Base64/getDecoder)
+                         (:png (node-request og-image-renderer {:title title :date date :site blog-name :host (.getHost (java.net.URI. site-url))})))]
+        (swap! og-image-cache assoc k png)
+        png))))
 
 
 (def highlighted-code-blocks
@@ -821,7 +844,7 @@
 
 
 (defn render-page
-  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? article? datetime updated-datetime alternates feeds] :as page}]
+  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? article? datetime updated-datetime alternates feeds inline-css] :as page}]
   (open-external-links-in-new-tab
    (hiccup.page/html5 {:lang (or lang "ja")}
                      [:head
@@ -869,7 +892,7 @@
                       (when-let [data (json-ld path page)]
                         [:script {:type "application/ld+json"}
                          (hiccup/raw (str/replace (json/write-str data :escape-slash false :escape-unicode false) "</" "<\\/"))])
-                      [:style (hiccup/raw (inline-style))]
+                      [:style (hiccup/raw (or inline-css (inline-style)))]
                       [:script {:type "speculationrules"} (hiccup/raw speculation-rules)]
                       (when (str/includes? body "data-tex")
                         [:script {:src "/assets/math.js" :defer true}])
@@ -1569,18 +1592,110 @@
                      page)))))
 
 
+(def ^:private file-cache (atom {}))
+(def ^:private parsed-markdown-cache (atom {}))
+
+
+(defn- file-sig
+  [path]
+  (let [f (io/file path)]
+    (when (.isFile f)
+      [(.getPath f) (.lastModified f) (.length f)])))
+
+
+(defn- dir-sig
+  [dir re]
+  (let [root (io/file dir)]
+    (when (.isDirectory root)
+      (->> (file-seq root)
+           (filter (fn [^java.io.File f] (and (.isFile f) (re-find re (.getName f)))))
+           (map (fn [^java.io.File f] [(.getPath f) (.lastModified f) (.length f)]))
+           (sort-by first)
+           vec))))
+
+
+(defn- git-head-sig
+  []
+  (let [head-file (io/file ".git/HEAD")]
+    (when (.isFile head-file)
+      (let [head (str/trim (slurp head-file))
+            ref-path (when (str/starts-with? head "ref: ")
+                       (str ".git/" (subs head 5)))]
+        [head
+         (when ref-path (file-sig ref-path))
+         (file-sig ".git/packed-refs")]))))
+
+
+(defn- cached-by-sig
+  [k sig f]
+  (let [entry (get @file-cache k)]
+    (if (and entry (= sig (:sig entry)))
+      (:val entry)
+      (let [v (f)]
+        (swap! file-cache assoc k {:sig sig :val v})
+        v))))
+
+
+(defn- cached-contributions-data
+  []
+  (cached-by-sig
+    :contributions
+    [(file-sig "resources/contributions/data.json")
+     (file-sig "resources/contributions/config.json")]
+    contributions/load-data))
+
+
+(defn- cached-org-subtrees
+  []
+  (cached-by-sig
+    :org-subtrees
+    (mapv file-sig org-source-files)
+    org-subtrees))
+
+
+(defn- cached-git-revision
+  []
+  (cached-by-sig :git-revision (git-head-sig) git-revision))
+
+
+(defn- cached-inline-style
+  []
+  (cached-by-sig :inline-style (mapv file-sig stylesheets) inline-style))
+
+
+(defn- markdown-img-sig
+  [v]
+  (->> (re-seq #"(?:(?:\.\./)+resources/public)?(/img/[^\"')\s#?]+)" v)
+       (map second)
+       distinct
+       sort
+       (mapv (fn [img] (file-sig (str "resources/public" img))))))
+
+
+(defn- parse-markdown-cached
+  [k v]
+  (let [sig [v (markdown-img-sig v)]
+        entry (get @parsed-markdown-cache k)]
+    (if (and entry (= sig (:sig entry)))
+      (:val entry)
+      (let [parsed (parse-markdown v)]
+        (swap! parsed-markdown-cache assoc k {:sig sig :val parsed})
+        parsed))))
+
+
 (defn site
   ([] (site {:drafts? true}))
-  ([{:keys [drafts?]}]
-  (let [contribution-data (contributions/load-data)
+  ([{:keys [drafts? include-public?] :or {include-public? true}}]
+  (let [contribution-data (cached-contributions-data)
         portfolio-langs (->> (keys portfolio/paths)
                              (filter #(or drafts? (not (get-in portfolio/pages [% :draft?]))))
                              set)
-        orgs (org-subtrees)
-        revision (git-revision)
+        orgs (cached-org-subtrees)
+        revision (cached-git-revision)
+        css (delay (cached-inline-style))
         contents (->> (stasis/slurp-directory "generated/contents" #"\.md$")
                       (map (fn [[k v]]
-                             (let [p (parse-markdown v)
+                             (let [p (parse-markdown-cached k v)
                                    path (str (subs k 0 (- (count k) 3)) ".html")
                                    article? (article-path? path)
                                    _ (when article? (validate-article-path path))
@@ -1670,11 +1785,20 @@
                                                    [:p "お探しのページは、移動したか削除された可能性があります。"]
                                                    [:p {:lang "en"} "The page you are looking for may have been moved or deleted."]
                                                    [:p [:a {:href "/"} "トップページへ"] " / " [:a {:href (portfolio/urls :ja)} "ポートフォリオ"] " / " [:a {:href (portfolio/urls :en) :lang "en"} "Portfolio"]]]])}))
-        all-site-feeds (site-feeds posts)
-        feed-xml (get all-site-feeds "/feed.xml")
-        site-extra-feeds (->> (site-feed-entries posts)
+        site-feed-list (site-feed-entries posts)
+        all-site-feeds (into {}
+                             (for [{:keys [path title subtitle id alternate-url lang posts]} site-feed-list]
+                               [path (fn [_]
+                                       (atom-feed posts {:title title
+                                                         :subtitle subtitle
+                                                         :id id
+                                                         :alternate-url alternate-url
+                                                         :self-url (str site-url path)
+                                                         :lang lang}))]))
+        site-extra-feeds (->> site-feed-list
                               (remove #(= "/feed.xml" (:path %)))
                               (mapv (fn [{:keys [title path]}] {:title title :href path})))
+        latest-post-date (:date (second (first posts)))
         portfolio-alternates (let [langs (filter #(contains? contents (portfolio/paths %)) [:en :ja])]
                                (when (< 1 (count langs))
                                  (concat (map (fn [lang] [(name lang) (portfolio/urls lang)]) langs)
@@ -1682,10 +1806,13 @@
         contents (-> contents
                      (update "/index.html" assoc
                              :description site-description
-                             :date (:date (second (first posts)))
+                             :date latest-post-date
                              :feeds site-extra-feeds)
-                     (assoc "/feed/index.html" (assoc (feed-page feed-xml posts (:date (second (first posts))))
-                                                      :feeds site-extra-feeds)
+                     (assoc "/feed/index.html" {:title "フィード"
+                                                :description "Conao3 Notes の新着記事を配る Atom フィードの URL と中身。"
+                                                :date latest-post-date
+                                                :feeds site-extra-feeds
+                                                :body-fn #(:body (feed-page ((get all-site-feeds "/feed.xml") nil) posts latest-post-date))}
                             sites/path (sites/page))
                      (merge (into {}
                                   (map (fn [[lang path]]
@@ -1695,56 +1822,72 @@
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]
     (stasis/merge-page-sources
-      {:contents (into {} (map (fn [[path page]]
-                                 [path (render-page path (assoc page
-                                                                :portfolio-href (portfolio-href (:lang page))
-                                                                :contributions-href (contributions-href (:lang page))))]))
-                               contents)
-       :markdown (-> (into {}
-                           (map (fn [[path page]] [(markdown-path path) (post-markdown page (:source page))]))
-                           entries)
-                     (assoc "/index.md" (index-markdown posts articles)
-                            "/404.md" not-found-markdown)
-                     (merge (into {}
-                                  (map (fn [[lang path]]
-                                         [(markdown-path path) (contributions/markdown lang contribution-data)]))
-                                  contributions/paths)))
-       :org (into {}
-                  (map (fn [[path page]]
-                         (if-let [{:keys [text]} (get orgs path)]
-                           [(org-path path) text]
-                           (throw (ex-info (str "No Org subtree (contents.org or articles.org) for " path) {:path path :title (:title page)})))))
-                  entries)
-       :previews (into {}
-                       (mapcat (fn [[path page]]
-                                 (for [[source-path text-fn] [[(markdown-path path) #(post-markdown page (:source page))]
-                                                              [(org-path path) #(:text (get orgs path))]]]
-                                   [(preview-path source-path)
-                                    (fn [_]
-                                      (let [preview (source-preview-page source-path page (text-fn))]
-                                        (render-page (preview-path source-path)
-                                                     (assoc preview
-                                                            :portfolio-href (portfolio-href (:lang page))
-                                                            :contributions-href (contributions-href (:lang page))))))])))
-                       entries)
-       :agents (merge {"/sitemap.xml" (sitemap-xml (dissoc contents "/404.html"))
-                       "/robots.txt" robots-txt
-                       "/llms.txt" (llms-txt posts articles)
-                       "/llms-full.txt" (llms-full-txt posts articles)}
-                      all-site-feeds)
-       :tag-feeds (tag-feeds posts)
-       :og-images (into {}
-                        (keep (fn [[path page]]
-                               (when-not (:not-found? page)
-                               [(og-image-path path)
-                                (fn [_] (og-image (cond
-                                                    (= path "/index.html") {:title blog-name}
-                                                    (:article? page) (assoc page :date (article-date page))
-                                                    :else page)))])))
-                        contents)
-       :public (slurp-binary-directory "resources/public" #"\.[^.]+$")
-       :spectrum (-> (stasis/slurp-directory "generated/spectrum" #"\.[^.]+$")
-                     (update-keys (partial str "/assets/spectrum")))}))))
+      (cond->
+        {:contents (into {} (map (fn [[path page]]
+                                   [path (fn [_]
+                                           (let [page (cond-> page
+                                                        (:body-fn page) (assoc :body ((:body-fn page))))]
+                                             (render-page path (assoc page
+                                                                      :inline-css @css
+                                                                      :portfolio-href (portfolio-href (:lang page))
+                                                                      :contributions-href (contributions-href (:lang page))))))]))
+                                 contents)
+         :markdown (-> (into {}
+                             (map (fn [[path page]] [(markdown-path path) (fn [_] (post-markdown page (:source page)))]))
+                             entries)
+                       (assoc "/index.md" (fn [_] (index-markdown posts articles))
+                              "/404.md" not-found-markdown)
+                       (merge (into {}
+                                    (map (fn [[lang path]]
+                                           [(markdown-path path) (fn [_] (contributions/markdown lang contribution-data))]))
+                                    contributions/paths)))
+         :org (into {}
+                    (map (fn [[path page]]
+                           (if-let [{:keys [text]} (get orgs path)]
+                             [(org-path path) text]
+                             (throw (ex-info (str "No Org subtree (contents.org or articles.org) for " path) {:path path :title (:title page)})))))
+                    entries)
+         :previews (into {}
+                         (mapcat (fn [[path page]]
+                                   (for [[source-path text-fn] [[(markdown-path path) #(post-markdown page (:source page))]
+                                                                [(org-path path) #(:text (get orgs path))]]]
+                                     [(preview-path source-path)
+                                      (fn [_]
+                                        (let [preview (source-preview-page source-path page (text-fn))]
+                                          (render-page (preview-path source-path)
+                                                       (assoc preview
+                                                              :inline-css @css
+                                                              :portfolio-href (portfolio-href (:lang page))
+                                                              :contributions-href (contributions-href (:lang page))))))])))
+                         entries)
+         :agents (merge {"/sitemap.xml" (fn [_] (sitemap-xml (dissoc contents "/404.html")))
+                         "/robots.txt" robots-txt
+                         "/llms.txt" (fn [_] (llms-txt posts articles))
+                         "/llms-full.txt" (fn [_] (llms-full-txt posts articles))}
+                        all-site-feeds)
+         :tag-feeds (into {}
+                          (for [[tag tagged] (posts-by-tag posts)
+                                {:keys [path title subtitle alternate-url lang posts]} (tag-feed-entries tag tagged)]
+                            [path (fn [_]
+                                    (atom-feed posts {:title title
+                                                      :subtitle subtitle
+                                                      :id (str site-url path)
+                                                      :alternate-url alternate-url
+                                                      :self-url (str site-url path)
+                                                      :lang lang}))]))
+         :og-images (into {}
+                          (keep (fn [[path page]]
+                                  (when-not (:not-found? page)
+                                    [(og-image-path path)
+                                     (fn [_] (og-image (cond
+                                                         (= path "/index.html") {:title blog-name}
+                                                         (:article? page) (assoc page :date (article-date page))
+                                                         :else page)))])))
+                          contents)
+         :spectrum (-> (stasis/slurp-directory "generated/spectrum" #"\.[^.]+$")
+                       (update-keys (partial str "/assets/spectrum")))}
+        include-public?
+        (assoc :public (slurp-binary-directory "resources/public" #"\.[^.]+$")))))))
 
 
 (defn export
@@ -1761,36 +1904,117 @@
     (stasis/report-differences old-files (load-export-dir))))
 
 
-(defn- wrap-extensionless
-  [handler]
-  (fn [req]
-    (let [uri (:uri req)
-          html-req (when (and (not (str/ends-with? uri "/")) (not (re-find #"\.[^/]*$" uri)))
-                     (assoc req :uri (str uri ".html")))
-          res (when html-req (handler html-req))]
-      (if (and res (= 200 (:status res)))
-        res
-        (handler req)))))
-
-(defn- wrap-source-preview
-  [handler]
-  (fn [req]
-    (if (re-find #"^/preview/.*\.(md|org)$" (:uri req))
-      (handler (update req :uri str ".html"))
-      (handler req))))
-
-
 (def source-mime-types
   {"md" "text/markdown; charset=utf-8"
    "org" "text/plain; charset=utf-8"})
 
 
+(def ^:private dev-site-cache (atom nil))
+
+
+(defn- dev-fingerprint
+  []
+  [(dir-sig "generated/contents" #"\.md$")
+   (mapv file-sig org-source-files)
+   (file-sig "resources/contributions/data.json")
+   (file-sig "resources/contributions/config.json")
+   (mapv file-sig stylesheets)
+   (dir-sig "generated/spectrum" #"\.[^.]+$")
+   (dir-sig "resources/public/img" #"\.[^.]+$")
+   (dir-sig "resources/public/assets/maps" #"\.json$")
+   (git-head-sig)])
+
+
+(defn- dev-site
+  []
+  (let [fp (dev-fingerprint)
+        cached @dev-site-cache]
+    (if (and cached (= fp (:fingerprint cached)))
+      cached
+      (locking dev-site-cache
+        (let [cached @dev-site-cache]
+          (if (and cached (= fp (:fingerprint cached)))
+            cached
+            (let [entry {:fingerprint fp
+                         :pages (site {:drafts? true :include-public? false})
+                         :rendered (atom {})}]
+              (reset! dev-site-cache entry)
+              entry)))))))
+
+
+(defn- realize-dev-page
+  [{:keys [pages rendered]} path req]
+  (if (contains? @rendered path)
+    (get @rendered path)
+    (let [pageish (get pages path)
+          v (if (fn? pageish) (pageish req) pageish)]
+      (swap! rendered assoc path v)
+      v)))
+
+
+(defn- page-response
+  [status path raw]
+  (let [body (if (bytes? raw) (io/input-stream raw) raw)
+        ct (if (str/ends-with? path ".html")
+             "text/html; charset=utf-8"
+             (mime-type/ext-mime-type path source-mime-types))]
+    (cond-> {:status status :body body}
+      ct (assoc :headers {"Content-Type" ct}))))
+
+
+(defn- not-found-response
+  [entry req]
+  (if (contains? (:pages entry) "/404.html")
+    (page-response 404 "/404.html" (realize-dev-page entry "/404.html" req))
+    {:status 404 :headers {"Content-Type" "text/html; charset=utf-8"} :body "<h1>Page not found</h1>"}))
+
+
+(defn- serve-dev-pages
+  []
+  (fn [req]
+    (let [entry (dev-site)
+          pages (:pages entry)
+          uri (:uri req)]
+      (cond
+        (re-find #"^/preview/.*\.(md|org)$" uri)
+        (let [target (str uri ".html")]
+          (if (contains? pages target)
+            (page-response 200 target (realize-dev-page entry target req))
+            (not-found-response entry req)))
+
+        (contains? pages uri)
+        (let [raw (realize-dev-page entry uri req)]
+          (if (nil? raw)
+            (not-found-response entry req)
+            (page-response 200 uri raw)))
+
+        (str/ends-with? uri "/")
+        (let [target (str uri "index.html")]
+          (if (contains? pages target)
+            (page-response 200 target (realize-dev-page entry target req))
+            (not-found-response entry req)))
+
+        (not (re-find #"\.[^/]*$" uri))
+        (let [html-target (str uri ".html")
+              dir-target (str uri "/index.html")]
+          (cond
+            (contains? pages html-target)
+            (page-response 200 html-target (realize-dev-page entry html-target req))
+
+            (contains? pages dir-target)
+            {:status 301 :headers {"Location" (str uri "/")}}
+
+            :else
+            (not-found-response entry req)))
+
+        :else
+        (not-found-response entry req)))))
+
+
 (defn start-server
   [& _args]
   (jetty/run-jetty
-    (-> (stasis/serve-pages site stasis-config)
-        wrap-extensionless
-        wrap-source-preview
+    (-> (serve-dev-pages)
         (file/wrap-file "resources/public" {:index-files? false})
         (content-type/wrap-content-type {:mime-types source-mime-types})
         not-modified/wrap-not-modified)
