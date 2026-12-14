@@ -46044,6 +46044,140 @@ Goの実装とLean 4のモデルは手作業で対応づけており、反例に
 以前取り組んだ [[/blog/2026/82365f][V8のTemporal実装の検証]] でも暦計算の本体より言語やFFIの境界に仕様違反が集中していましたが、並行モデル検査器とインメモリDBでも同じ傾向が現れました。
 形式モデルを書き下して前提条件を1つずつ言葉にすると、単体テストでは通り抜けやすい境界の抜けを反例ごと洗い出せます。
 
+* Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった有料との境界
+:properties:
+:export_file_name: generated/contents/blog/2026/940f0e
+:export_date: 2026-12-13 19:52
+:export_updated: 2026-12-13 19:52
+:export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample
+:export_draft: t
+:end:
+Cloudflareの [[https://agents.cloudflare.com/][Agents SDK]] はDurable ObjectsやWorkflows、Workers AI、Vectorize、Browser Run、MCPを横断して使うため、公式の料金表を読んだだけでは無料プランに収まる範囲がつかみにくいです。
+そこで =agents@0.36.0= を使い、単体33本と組み合わせ3本の計36サンプルを実装してWorkers無料プランへ本番公開しました。
+
+結果として、公式Quick Startの既定モデルやDynamic Workers、Sandbox SDKは有料プランまたは別課金が必要ですが、残る34サンプルは無料プランのまま公開サイト [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で動かせました。
+
+リポジトリは [[https://github.com/conao3/cloudflare-agents-sample][conao3/cloudflare-agents-sample]] で、ライセンスはApache-2.0です。
+同じWorkers無料プランで静的サイトをAgent-Readyにする構成は [[/blog/2026/62c78e][Cloudflare Workers無料プランで静的サイトをAgent-Readyにする]] に書いています。
+
+[[github:conao3/cloudflare-agents-sample::TypeScript][Samples of the Cloudflare Agents platform]]
+
+[[./resources/public/img/940f0e-dashboard.png]]
+
+** 無料プランで動く34サンプルと弾かれる5つの機能
+
+36本のうち本番公開は34本、ローカル専用は2本です。
+
+ローカル専用のうち =cross-domain= はWorker自体をデプロイ済みですが、別オリジン接続を見せるのに =localhost= と =127.0.0.1= の2系統が要るため画面上だけローカル限定にしています。
+有料プランの制約でデプロイできなかったのは36本中 =codemode= だけです。
+
+[[./resources/public/img/940f0e-free-plan-boundary.svg]]
+
+SQLiteバックエンドのDurable Objectsを使う状態同期やスケジューラ、タスクキューとファイバは無料プランのまま本番で動きました。
+=agents@0.36.0= で中心になった [[https://developers.cloudflare.com/agents/runtime/lifecycle/][Lifecycle]] の =Sessions= や =Streams= 、読み取り専用のWebSocket接続である =readonly= も同様です。
+
+Workers AIの無料枠モデルを選べば、 =AIChatAgent= や =Think= 、 =skills.manifest()= によるAgent Skillsとサブエージェント、Deepgramの音声入出力に加え、最新の [[https://developers.cloudflare.com/agents/getting-started/quick-start/][公式Quick Start]] が採用した =PiHarness= と仮想ファイルシステムも動かせます。
+
+MCPサーバーやOAuth 2.1、Elicitation、RPC接続、x402のテストネット課金、Workflowsの承認待ち、VectorizeによるRAG、Browser Run、Web Push、GitHub Webhookもすべて本番稼働しています。
+
+次の5つはデプロイや実行時に拒否されます。
+
+| 機能 | 無料プランでの挙動と制約 | 一次出典と代替 |
+|---+---+---|
+| Quick Start既定モデル | =@cf/deepseek-ai/deepseek-v4.1-flash-1017= や =@cf/zai-org/glm-5.3-flash= は課金設定必須 | [[https://developers.cloudflare.com/workers-ai/platform/pricing/][Workers AI Pricing]] 。無料枠の =@cf/zai-org/glm-4.7-flash= へ変更 |
+| Dynamic Workers | =worker_loaders= を使う =codemode= や =exec= はデプロイ時に =code 10195= で拒否 | 本番から除外しローカル =pnpm dev= のみで検証 |
+| Web Search | =env.AI.websearch= はAI Gatewayクレジット残高0だと =402 web_search_payment_required= | 既知URLなら =web_fetch= やBrowser Runで代替 |
+| Sandbox SDK | Linuxコンテナを動かすContainersに無料枠がない | ファイル操作だけならDO内SQLiteの仮想FSを使う |
+| 任意宛先メールとAI Search | =send_email= は有料限定。AI Searchは2026-12-01から月間無料枠超過分が従量課金 | [[https://developers.cloudflare.com/ai-search/platform/limits-pricing/][AI Search Limits & pricing]] 。RAGはVectorizeで構築 |
+
+各プロダクトの無料枠は [[https://developers.cloudflare.com/workers/platform/pricing/][Workers]] が1日10万リクエスト、 [[https://developers.cloudflare.com/durable-objects/platform/pricing/][Durable Objects]] が1日10万リクエストと5GBストレージ、Workers AIが1日1万Neuronsです。
+さらに [[https://developers.cloudflare.com/workflows/reference/pricing/][Workflows]] は1日3,000ステップ、 [[https://developers.cloudflare.com/browser-run/pricing/][Browser Run]] は1日10分と同時3ブラウザまで使え、上限を超えた場合は課金されずリクエストがエラーで止まります。
+
+** 35本のWorkerを1ドメインで公開するservice binding構成
+
+Workerを分けると公開URLが35個に散らばり、管理やCORS設定が煩雑になります。
+そこで各サンプルの =wrangler.jsonc= へ ~"workers_dev": false~ を指定して直接公開を止め、ダッシュボードWorker 1本からservice bindingで転送しています。
+
+転送処理は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/apps/dashboard/src/worker.ts][apps/dashboard/src/worker.ts]] の16行です。
+
+#+begin_src ts
+import { findSample } from "./samples.ts"
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const sample = findSample(new URL(request.url).pathname)
+    if (sample === undefined) {
+      return new Response("Not found", { status: 404 })
+    }
+    const service: Fetcher | undefined = env[sample.binding]
+    if (service === undefined) {
+      return new Response(`${sample.title} is not deployed here: ${sample.localOnly ?? ""}`, {
+        status: 404,
+      })
+    }
+    return service.fetch(request)
+  },
+} satisfies ExportedHandler<Env>
+#+end_src
+
+この形にすると未デプロイの =codemode= へリクエストが届いても、service bindingが存在しないため404で理由を返せます。
+デプロイスクリプトの [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/scripts/workers.sh][scripts/workers.sh]] でも、 =worker_loaders= を含む設定ファイルだけを自動でスキップしています。
+
+#+begin_src sh
+for config in "${configs[@]}"; do
+  if grep -q '"worker_loaders"' "$config"; then
+    printf '%s\n' "skip $config: Dynamic Workers need Workers Paid" >&2
+    continue
+  fi
+  wrangler deploy -c "$config"
+done
+wrangler deploy -c apps/dashboard/wrangler.jsonc --env production
+#+end_src
+
+これでサンプル34本とダッシュボード1本の計35 Workerが、1コマンドで無料プランへ反映されます。
+
+** 無料プランの本番運用で踏んだ4つの制約と回避策
+
+料金プランの境界とは別に、本番環境へ載せてから応答時間やバンドル容量など4つの制約に当たりました。
+
+本番でWorkers AIやサブエージェントを順次呼ぶと応答が30秒を超えます。
+そこでフロントエンドの =useAgent= でタイムアウトを120秒へ延長しました。
+
+#+begin_src ts
+const agent = useAgent({
+  agent: "think-agent",
+  name: "default",
+  defaultCallTimeout: 120_000,
+})
+#+end_src
+
+無料プランのWorker上限は3MiB gzipです。
+今回追加した4本のgzipサイズは =cfas-lifecycle= が189KiB、 =cfas-readonly= が508KiB、 =cfas-pi-harness= が987KiBだったのに対し、 =@cloudflare/think= と =just-bash= を含む =cfas-skills= は1,947KiBに達しました。
+
+=@cloudflare/think= を使うWorkerは任意依存の =just-bash= を自身の =package.json= へ入れないとwranglerのバンドル時に解決エラーで止まります。
+Pi関連パッケージ導入時も =protobufjs= のビルドスクリプト許可を =pnpm-workspace.yaml= で明示的に無効化しました。
+
+リモートバインディングのBrowser Runでは、無料プランでquick actionsの呼び出しが1分あたり数回を超えると429が返るため、短時間に連続して呼ばない工夫が要ります。
+Vectorizeインデックスの =cfas-rag= もローカルの =wrangler dev= と本番で共有されるため、ローカル試験で入れたテスト文書を消してから本番確認しています。
+
+最新のQuick Start構成である =PiHarness= は、公式手順どおりだとモデルに有料限定の =@cf/deepseek-ai/deepseek-v4.1-flash-1017= を使い、さらにコード実行ツールの =exec= がDynamic Workersを要求します。
+
+手元の [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/pi-harness/src/index.ts][samples/pi-harness/src/index.ts]] ではモデルを =@cf/zai-org/glm-4.7-flash= へ差し替えました。
+あわせて =@cloudflare/computer= が提供する仮想ファイルシステム向けの7つのツールに絞り、本番環境で =write= と =ls= を実行できました。
+
+** どこまでを無料プランで試して、どこから有料にするか
+
+36サンプルの実機検証から見えた無料プランとWorkers Paid月5ドルの基準は次のとおりです。
+
+- Durable Objectsの状態同期やLifecycleのSessionsとStreams、Workflowsの承認待ち、MCPサーバー一式、VectorizeのRAGに加え、無料枠モデルのチャットやThink、Agent Skills、PiHarnessのファイル操作まで無料プランで試作できます。
+- モデルにTypeScriptを書かせて隔離実行したい =codemode= や =exec= 、Linuxコンテナでシェルを動かしたいSandbox SDK、上位モデルやWeb Searchが必要になった段階がWorkers PaidやAI Gatewayクレジットへ移る境目です。
+- 逆に試作の段階でいきなり有料モデルやDynamic Workersから書き始めると無料アカウントではデプロイ時点で止まるため、まずは =@cf/zai-org/glm-4.7-flash= とDurable Object内の仮想ファイルシステムで最小構成を確かめる方が手戻りを減らせます。
+
+** おわりに
+
+Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが必要になる境界もモデルとDynamic Workers、Sandbox SDK周辺に絞られます。
+各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
