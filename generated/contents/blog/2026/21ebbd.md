@@ -1,4 +1,4 @@
-Title: leanfran: call Lean 4 functions from Rust, Python, TypeScript and Clojure, and prove their functions in Lean
+Title: leanfran: Call Lean 4 from Rust, Python, TypeScript & Clojure
 Date: 2026-11-27 19:13
 Updated: 2026-11-27 19:13
 Lang: en

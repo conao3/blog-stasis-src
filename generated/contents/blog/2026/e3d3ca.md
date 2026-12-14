@@ -1,4 +1,4 @@
-Title: leanassay: mutation testing for Lean 4 theorems, to measure how much they pin down the implementation
+Title: leanassay: Mutation Testing for Lean 4 Theorems and Code
 Date: 2026-11-27 19:13
 Updated: 2026-11-27 19:13
 Lang: en

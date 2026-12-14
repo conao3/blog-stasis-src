@@ -17899,7 +17899,7 @@ Workers BuildsがReleaseのtarをmasterの =SITE_SHA256= と照合するので�
 
 Workersの静的アセットで配りたいけれど、CloudflareのトークンをGitHubに置きたくない、というときに使えます。
 
-* Deploying GitHub Actions builds to Cloudflare Workers without an API token in GitHub
+* Deploy GitHub Actions to Cloudflare Workers Without Tokens
 :properties:
 :export_file_name: generated/contents/blog/2026/881c64
 :export_date: 2026-11-27 17:50
@@ -18327,7 +18327,7 @@ llama.cppの =llama-server= で2Bと8BのQ4_K_MのGGUFを動かし、temperature
 ** おわりに
 文章をPCの外に出さずに訳したいときや、単一バイナリとJSON出力でシェルのパイプへ組み込みたいときに使ってください。
 
-* plamo-tr-local: a CLI that runs PLaMo 3 Translate on your machine and translates text in a shell pipe
+* plamo-tr-local: Run PLaMo 3 Translate Locally in Shell Pipes
 :properties:
 :export_file_name: generated/contents/blog/2026/c5f673
 :export_date: 2026-11-27 18:30
@@ -19755,7 +19755,7 @@ PRのブランチにmasterをmergeし、その上に移植のcommitを積んで�
 
 手元では、 =unshare -rnm= で作ったuser namespaceの中に =169.254.169.254= で400か200を返すサーバーを立て、 =/etc/lsb-release= をUbuntuのものに差し替えた環境を使いました。
 400と200のどちらを返しても、本家と =awsr= の出力は同じになります。
-* Keeping awsr in sync with new AWS CLI v2 releases through a daily GitHub Actions workflow
+* Auto-Syncing awsr with Daily AWS CLI v2 Releases in CI
 :properties:
 :export_file_name: generated/contents/blog/2026/0fe13b
 :export_date: 2026-11-27 18:26
@@ -22485,7 +22485,7 @@ leanassayは、実行できる定理しか確かめられません。
 また試すのは入力の標本なので、穴が見つからなくても試した入力では見つからなかったと言えるだけです。
 壊れていないとみなして報告から外すバージョンも、試した入力で元の関数と同じ値を返したというだけのことです。
 
-* leanassay: mutation testing for Lean 4 theorems, to measure how much they pin down the implementation
+* leanassay: Mutation Testing for Lean 4 Theorems and Code
 :properties:
 :export_file_name: generated/contents/blog/2026/e3d3ca
 :export_date: 2026-11-27 19:13
@@ -23191,7 +23191,7 @@ Leanの型とモデルを、複数の言語で使う共通語にしたいと考�
 まず試すなら、使っている言語のREADMEから、短い関数と証明を1つ動かしてみてください。
 [[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/steps][leanfranの段階ごとのサンプル]] では、関数の呼び出しから、型、入力の検査、関数の検証まで順に試せます。
 
-* leanfran: call Lean 4 functions from Rust, Python, TypeScript and Clojure, and prove their functions in Lean
+* leanfran: Call Lean 4 from Rust, Python, TypeScript & Clojure
 :properties:
 :export_file_name: generated/contents/blog/2026/21ebbd
 :export_date: 2026-11-27 19:13
@@ -24439,7 +24439,7 @@ leanwisp --output text source format-source --source file:///dev/stdin
 Mathlibで確かめたのは31ファイルで、残りのファイルには掛けていません。
 対応しているのはLean 4.35.0です。
 
-* leanwisp: a Lean 4 formatter that reads your code with Lean's own parser
+* leanwisp: A Lean 4 Code Formatter Built on Lean's Parser
 :properties:
 :export_file_name: generated/contents/blog/2026/184d80
 :export_date: 2026-11-27 19:28
@@ -24782,7 +24782,7 @@ FileWorkerの管理をRustに移す案も考えたのですが、3つのファ�
 
 計測の条件、全部の表、再現の手順は [[https://github.com/conao3/rust-leansail/blob/master/docs/mathlib-benchmark.md][docs/mathlib-benchmark.md]] にあります。
 
-* Leansail: a Lean 4 language server with the same responses as Lean's own and up to 730 times the speed
+* Leansail: A 730x Faster Drop-In Lean 4 Language Server
 :properties:
 :export_file_name: generated/contents/blog/2026/7fdcef
 :export_date: 2026-11-27 19:28
@@ -25899,7 +25899,7 @@ theorem regression_monotone {b h h' a r : Nat}
 宣言とtacticの時間は [[https://github.com/Vilin97/lean-source-profiler][lean-source-profiler]] と [[https://github.com/unbalancedparentheses/leanprof][leanprof]] でも測れて、Lakeのビルドのジョブごとの時間は [[https://github.com/Kha/lakeprof][lakeprof]] で測れます。
 Lean本体とMathlibはコミットごとの性能を [[https://github.com/leanprover/radar][Radar]] で計測しています。
 
-* Leanwake: a Lean 4 profiler that lists the slowest proofs and the tactics inside them in one command
+* Leanwake: Find Slow Lean 4 Proofs and Tactics in 1 Command
 :properties:
 :export_file_name: generated/contents/blog/2026/ca523a
 :export_date: 2026-11-27 19:50
@@ -31838,7 +31838,7 @@ Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介�
 - [[/blog/2026/664e4a][Emacs 28の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 - [[/blog/2026/92689a][Emacs 27の新機能から、動かして楽しいものを7つ画面つきで紹介する]]
 
-* Fun new features in the Emacs development version, shown in screenshots
+* New Features in Emacs 32 (master), Shown in Screenshots
 :properties:
 :export_file_name: generated/contents/blog/2026/4d4a52
 :export_date: 2026-11-27 23:30
