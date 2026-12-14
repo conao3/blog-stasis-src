@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .col-h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .core-t { font-size: 20px; font-weight: 700; fill: #166534; }
+      .core-d { font-size: 20px; fill: #15803d; }
+      .seam-t { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .seam-d { font-size: 20px; fill: #7f1d1d; }
+      .badge { font-size: 20px; font-weight: 700; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="650" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">k1LoW/detestの構造と5件の健全性バグの位置</text>
+  <text x="28" y="84" class="sub">単体コア(緑)はLean 4で整合を確認、5件のバグ(赤)はすべて2つの仕組みの境界に集中</text>
+
+  <!-- Legend -->
+  <rect x="28" y="102" width="250" height="36" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text x="153" y="127" class="badge" fill="#166534" text-anchor="middle">緑: Lean 4で検証済コア</text>
+  <rect x="294" y="102" width="320" height="36" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="454" y="127" class="badge" fill="#991b1b" text-anchor="middle">赤: 境界で見つかった5件のバグ</text>
+
+  <!-- Column 1: Exploration Engine -->
+  <rect x="24" y="156" width="324" height="470" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="186" y="192" class="col-h" text-anchor="middle">1. 探索エンジン</text>
+
+  <rect x="42" y="212" width="288" height="114" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="186" y="246" class="core-t" text-anchor="middle">3ルールSleep Sets</text>
+  <text x="186" y="278" class="core-d" text-anchor="middle">継続ステップの費用保存と</text>
+  <text x="186" y="308" class="core-d" text-anchor="middle">ルール2と3の必要性を証明</text>
+
+  <!-- Red seam 1 inside Col 1 -->
+  <line x1="186" y1="326" x2="186" y2="366" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="42" y="370" width="288" height="104" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="186" y="404" class="seam-t" text-anchor="middle">バグ1: ステップ内データ選択</text>
+  <text x="186" y="436" class="seam-d" text-anchor="middle">枝0の集合だけで後続枝を</text>
+  <text x="186" y="464" class="seam-d" text-anchor="middle">スリープ枝刈り (偽陰性)</text>
+
+  <rect x="42" y="494" width="288" height="112" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="186" y="528" class="core-t" text-anchor="middle">EagerStartとreads:剪定</text>
+  <text x="186" y="560" class="core-d" text-anchor="middle">費用保存と起床単調性を</text>
+  <text x="186" y="590" class="core-d" text-anchor="middle">全称定理で確認</text>
+
+  <!-- Arrow Col 1 <-> Col 2 -->
+  <line x1="348" y1="270" x2="384" y2="270" stroke="#64748b" stroke-width="3" marker-end="url(#arr-slate)"/>
+  <line x1="388" y1="548" x2="352" y2="548" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+
+  <!-- Column 2: Dependence & Resource Keys -->
+  <rect x="388" y="156" width="324" height="470" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="550" y="192" class="col-h" text-anchor="middle">2. 依存とリソース記録</text>
+
+  <rect x="406" y="212" width="288" height="114" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="550" y="246" class="core-t" text-anchor="middle">独立性判定の基盤規則</text>
+  <text x="550" y="278" class="core-d" text-anchor="middle">対称性とテーブル包含と</text>
+  <text x="550" y="308" class="core-d" text-anchor="middle">書込み競合を全称証明</text>
+
+  <line x1="550" y1="326" x2="550" y2="366" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="406" y="370" width="288" height="104" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="550" y="404" class="seam-t" text-anchor="middle">バグ2: RWMutexの別解放</text>
+  <text x="550" y="436" class="seam-d" text-anchor="middle">RLockとRUnlockを読取記録</text>
+  <text x="550" y="464" class="seam-d" text-anchor="middle">panicを見逃し (偽陰性)</text>
+
+  <rect x="406" y="494" width="288" height="112" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="550" y="528" class="seam-t" text-anchor="middle">バグ3: WHERE行キー未正規化</text>
+  <text x="550" y="560" class="seam-d" text-anchor="middle">格納表現と型書式が不一致</text>
+  <text x="550" y="590" class="seam-d" text-anchor="middle">DPOR偽陰性とreads:偽陽性</text>
+
+  <!-- Arrow Col 2 <-> Col 3 -->
+  <line x1="748" y1="548" x2="716" y2="548" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <line x1="712" y1="270" x2="748" y2="270" stroke="#64748b" stroke-width="3" marker-end="url(#arr-slate)"/>
+
+  <!-- Column 3: In-Memory DB -->
+  <rect x="752" y="156" width="324" height="470" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="914" y="192" class="col-h" text-anchor="middle">3. インメモリDB</text>
+
+  <rect x="770" y="212" width="288" height="114" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="914" y="246" class="core-t" text-anchor="middle">PG行ロックとInnoDB版選択</text>
+  <text x="914" y="278" class="core-d" text-anchor="middle">競合表16組と閉路検出と</text>
+  <text x="914" y="308" class="core-d" text-anchor="middle">MVCC版選択とLIKE上限</text>
+
+  <line x1="914" y1="326" x2="914" y2="366" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="770" y="370" width="288" height="104" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="914" y="404" class="seam-t" text-anchor="middle">バグ4: LIMIT走査と一意検索</text>
+  <text x="914" y="436" class="seam-d" text-anchor="middle">一意等価+LIMIT 1で不要な</text>
+  <text x="914" y="464" class="seam-d" text-anchor="middle">ギャップロック (偽陽性)</text>
+
+  <rect x="770" y="494" width="288" height="112" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="914" y="528" class="seam-t" text-anchor="middle">バグ5: B-tree境界とNULL列</text>
+  <text x="914" y="560" class="seam-d" text-anchor="middle">NULL行を境界から除外</text>
+  <text x="914" y="590" class="seam-d" text-anchor="middle">偽陽性と偽陰性の両方</text>
+</svg>

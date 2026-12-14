@@ -37848,7 +37848,7 @@ Dropping dual package and Home management and keeping the protected-unit guard f
 :export_tags: rust webassembly performance ai-agent t3-code zstd-rs oss-contribution gemini
 :end:
 
-時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
+時雨堂さんが開発しているPure Rust製のZstandardライブラリ [[https://github.com/shiguredo/zstd-rs][shiguredo/zstd-rs]] に対してWebAssembly向けの性能改善提案を作り、upstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][最適化コミット]] へ取り込まれて [[https://github.com/shiguredo/zstd-rs#%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%BC][READMEのパフォーマンスコントリビューター欄]] へ名前を載せていただきました。
 私がやったのはローカルのGemini 4 NeonとWeb版のGemini 4 Neon 10体スウォームをつなぎ、検証を別系統のモデルへ任せるよう数回指示を出しただけで、Rustのコードは1行も書いていません。
 
 具体的にどのような技術要素で高速化したかは [[/blog/2026/315c2e][unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素]] にまとめています。
@@ -37890,7 +37890,7 @@ Web版の10体スウォームから39 KBの統合設計書が返ってきた段�
 
 最終パッチの計測と検証が揃ったところで、私は「forkしてメンテナの人がマージできる状態にしてください。githubだよね？」と頼みました。
 
-エージェントがPR作成を試みて上流リポジトリのPR無効を確認したあと、私は「このPR本文をsecret gistに載せて。リンクのみ閲覧可」と指示し、作成してもらったforkブランチとSecret GistのURLを時雨堂コミュニティのDiscordへ共有しました。
+エージェントがPR作成を試みてupstreamリポジトリのPR無効を確認したあと、私は「このPR本文をsecret gistに載せて。リンクのみ閲覧可」と指示し、作成してもらったforkブランチとSecret GistのURLを時雨堂コミュニティのDiscordへ共有しました。
 
 ** Web版10体スウォームの案を別系統のモデルで反証する
 
@@ -37911,7 +37911,7 @@ Web版ではローカルのエージェントがブラウザ経由で現行の�
 
 同じモデルで最後まで回さずに異種モデルへ監査と実測アブレーションを渡したことで、速度低下とパニック不具合の両方を提案前に見つけられました。
 
-** 提案ブランチの実測結果と上流への反映
+** 提案ブランチの実測結果とupstreamへの反映
 
 提案用に用意した [[https://github.com/conao3/zstd-rs/tree/feature/optimize-wasm-perf][forkブランチのコミット92aa3fc]] をローカルのChromiumでベースラインのコミット =3894aa1= と交互計測した結果は次のとおりです。
 環境はNixOS上のIntel Core i5-8400、Chromium 158、Rust 1.100.1の =wasm32-unknown-unknown= で、Silesiaコーパス6ファイルの合計46,855,742バイトを対象にしました。
@@ -37927,7 +37927,7 @@ Web版ではローカルのエージェントがブラウザ経由で現行の�
 安全性の裏取りとして、GPT-6.2 Astraに変異フレーム87,228件の差分テストとエラー後のデコーダ再利用1,747件を実行してもらい、出力やエラー種別の不一致とパニックがいずれも0件であることを確認しています。
 また6ファイルすべてでnative実行とWebAssembly実行の圧縮出力がバイト単位で一致し、 =libzstd= との相互運用テストも含む全95テストを通過しました。
 
-上流の =shiguredo/zstd-rs= は外部からのIssueとPull Requestを無効にしており、Discordでの相談を前提にしています。
+upstreamの =shiguredo/zstd-rs= は外部からのIssueとPull Requestを無効にしており、Discordでの相談を前提にしています。
 そのため提案本文はSecret Gistへ載せ、forkブランチのURLと一緒に時雨堂コミュニティのDiscordへ共有しました。
 
 Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさんもそれぞれの改善提案を寄せており、voluntasさんがfuzzingで検証しながら3人の案を統合してくれました。
@@ -37935,9 +37935,9 @@ Discordのチャンネルには同じ募集を見たcp-20さんとserinuntiusさ
 この問題はcp-20さんが修正していた処理と合わせて解消されています。
 
 複数人がforkとGistで気軽に案を持ち寄り、メンテナ側が検証しながらよい部分を取り込む進め方でした。
-こうして統合された最適化は上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
+こうして統合された最適化はupstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] へ入り、README冒頭にあったEmscriptenビルドより2倍近い時間がかかるという警告文も削除されました。
 
-上流GitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
+upstreamのGitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBになっています。
 この改善は時雨堂さんのブラウザ向けストレージエンジン [[https://github.com/shiguredo/ake][shiguredo/ake]] にも反映されました。
 
 ** おわりに
@@ -38108,7 +38108,7 @@ safe RustでもV8 TurboFanのレジスタ制約とWebAssemblyの線形メモリ�
 | mozilla | 130.6 → 223.8 MiB/s | 342.6 → 536.9 MiB/s | -19,789 B |
 | samba | 162.2 → 240.2 MiB/s | 323.3 → 540.6 MiB/s | -383 B |
 
-なお上流の [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にはcp-20さんやserinuntiusさんの改善提案とvoluntasさんの調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
+なおupstreamの [[https://github.com/shiguredo/zstd-rs/commit/2b5fd0b35ee8efe2326347b994b2e42b8a60cbf7][コミット2b5fd0b35e]] にはcp-20さんやserinuntiusさんの改善提案とvoluntasさんの調整も入っており、GitHub Actions上の計測では圧縮201.7 MiB/s、復号447.7 MiB/s、集約復号後の線形メモリ63.375 MiBとなっています。
 この記事の以下の数値はすべて、提案ブランチ =92aa3fc= のローカルChromium計測とアブレーション記録に基づくものです。
 
 ** 復号を70.7%伸ばした技術要素
@@ -38191,7 +38191,7 @@ WebAssembly上のV8 TurboFanと線形メモリアロケータにはネイティ�
 =Number_of_Sequences= の2バイト表現で先頭が =0x80= 、次バイトが =0x00= となる非正規入力を渡すと、 ~byte0 == 0~ の早期リターンをすり抜けて =nb_sequences= が0のまま =nb_sequences - 1= へ到達してしまいます。
 
 通常のエンコーダは0を1バイトの =0x00= でしか出力しないため、正常フレームを元にした変異テストでは踏みにくい境界でした。
-上流コミット =2b5fd0b35e= ではcp-20さんが修正していた処理を取り込み、先に =nb_sequences= を算出してから0を判定する形へ改めて解消しています。
+upstreamのコミット =2b5fd0b35e= ではcp-20さんが修正していた処理を取り込み、先に =nb_sequences= を算出してから0を判定する形へ改めて解消しています。
 
 最後に最終版のV8 CPUプロファイルを確認すると、復号ではシーケンス高速経路が43.6%を占める一方で、JavaScript側の =decompress= ラッパーと =wasm-bindgen= の入出力コピーが23.8%を占めていました。
 圧縮側でも自己サンプルの71.2%が履歴マッチ探索に集中しており、 =wasm-bindgen= の境界コピーを含む条件でEmscriptenビルドの圧縮0.85倍、復号0.89倍に到達していることから、Pure Rustのコア計算自体はC実装に近い水準に到達しています。
@@ -42212,10 +42212,10 @@ Rustの分散システム向けシミュレータである [[https://github.com/
 逆にDockerコンテナと =tc netem= や =iptables= を組み合わせると実カーネルの挙動を再現できますが、Dockerデーモンや特権コンテナが前提となりmacOSや権限制限のあるCIでは扱いにくくなります。
 そこでWasmtime上で本物のLinux 7.3.4+を通常の1プロセスとして動かせる =unkernel-rs= に注目しました。
 
-しかし上流の =unkernel-rs v0.11.3= に備わる =VirtualSwitch= は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
+しかしupstreamの =unkernel-rs v0.11.3= に備わる =VirtualSwitch= は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
 またスナップショット復元時にノードごとのネットワークデバイスを差し替える手段もありませんでした。
 
-wirebenchでは上流の =unkernel-rs= に対して =NetDeviceFactory= と ~RamSnapshot::restore_with_config~ の約55行のフックだけを加えた内部クレート =wirebench-unkernel= を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
+wirebenchではupstreamの =unkernel-rs= に対して =NetDeviceFactory= と ~RamSnapshot::restore_with_config~ の約55行のフックだけを加えた内部クレート =wirebench-unkernel= を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
 差分はリポジトリ内の [[https://github.com/conao3/rust-wirebench/blob/main/patches/unkernel-rs-net-device-hook.patch][unkernel-rs-net-device-hook.patch]] として切り出しています。
 
 ** 最小限の導入と無改造Tokioバイナリのテスト
@@ -42301,7 +42301,7 @@ E2EテストではこのICMPを受け取ったLinux 7.3.4+カーネルのPath MT
 =wan= 側のケーブルだけを切っても =lan= 側のClientとRouter間の疎通は保たれます。
 そのため単一NICでも多段トポロジの障害分離を再現できます。
 
-一方で上流の =unkernel.wasm= には =ip_tables= が入っておらず、Alpineイメージにも =nft= コマンドが含まれていません。
+一方でupstreamの =unkernel.wasm= には =ip_tables= が入っておらず、Alpineイメージにも =nft= コマンドが含まれていません。
 そのためステートフルSNATとConntrackはホスト側ファブリックの =NatTable= として純Rustで実装し、 =lab.attach_nat("wan", "10.20.0.1", Direction::AtoB)= で任意のケーブルへ差し込めるようにしました。
 
 Server側へClientのプライベートIP向けの経路を一切入れない状態で接続すると、Serverは送信元としてWAN IPの =10.20.0.1= だけを受け取ります。
@@ -42347,8 +42347,8 @@ Wasmtime上でエミュレーション実行するため、数Gbpsのスルー�
 
 決定論性にも明確な境界があり、ケーブル側のパケットドロップ率やジッタや複製判定は =LabBuilder::seed= から派生したPRNGで決定的である一方、複数のLinux VMがホストの実時間で並行動作するためTCP再送タイマーの発火順序やカーネル乱数は実機と同じ非決定性を残します。
 
-また現時点では上流の =unkernel-rs= にネットワークデバイス差し替えフックがないため、パッチ済みの =wirebench-unkernel= をワークスペース内から公開しています。
-この差分は55行ほどなので上流へPRとして還元し、取り込まれた段階で公式の =unkernel-rs= へ直接依存する形へ切り替える予定です。
+また現時点ではupstreamの =unkernel-rs= にネットワークデバイス差し替えフックがないため、パッチ済みの =wirebench-unkernel= をワークスペース内から公開しています。
+この差分は55行ほどなのでupstreamへPRとして還元し、取り込まれた段階で公式の =unkernel-rs= へ直接依存する形へ切り替える予定です。
 
 今後は =unkernel-rs= の =time_warp= とケーブルの遅延スケジューラを仮想クロックで連動させ、数分かかるTCP keepaliveやNATアイドルタイムアウトのテストを数ミリ秒へ短縮したいと考えています。
 
@@ -42626,7 +42626,7 @@ nix run github:conao3/rust-cli2web -- server start-server --dir ./dist --port 80
 unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含むためGPL-2.0-or-laterですが、cli2web自身はApache-2.0で配布しています。
 そこでcli2webのリポジトリとクレートにはGPL資産を一切含めず、 =bundle build-bundle= 実行時にピン留めしたnpmパッケージ ( =unkernel= 、 =@xterm/xterm= 、 =@xterm/addon-fit= 、 =coi-serviceworker= ) をSHA-256で検証しながらキャッシュに保存して出力ディレクトリへコピーする構成にしました。
 
-生成物には =THIRD-PARTY.md= と =licenses/GPL-2.0.txt= を自動で書き出し、ブラウザ画面のフッターからもライセンス本文と上流リポジトリへ直接たどれるようにしています。
+生成物には =THIRD-PARTY.md= と =licenses/GPL-2.0.txt= を自動で書き出し、ブラウザ画面のフッターからもライセンス本文とupstreamリポジトリへ直接たどれるようにしています。
 
 5つの純粋関数は [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] 内でLean 4として定義・証明し、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
 対象は入力値解決の =locate= 、HTTP Range範囲計算の =resolveRange= 、ext4イメージ容量計算の =ext4SizeKib= 、Worker/COI実行計画の =resolveWorker= 、AArch64 ELFヘッダー判定の =isAarch64Elf= です。
@@ -45571,6 +45571,480 @@ Even 127 bits of output stop acting as a CSPRNG when the seed entropy collapses 
 
 When a CDN or reverse proxy terminates TLS in front of your origin, a public probe sees only the edge certificate, so combine the web check with the CT log option or the local CLI against your origin hosts.
 If you need to audit domains before the 2026-12-19 revocation deadline, try [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]].
+
+* Rust標準ライブラリのLinux実装をLean 4と実機再現で検査して8件の不具合を見つけた
+:properties:
+:export_file_name: generated/contents/blog/2026/8f1512
+:export_date: 2026-12-13 17:55
+:export_updated: 2026-12-13 17:55
+:export_tags: rust linux lean formal-verification testing
+:export_draft: t
+:end:
+
+Rust標準ライブラリのLinux実装を調べたところ、まだupstreamに報告されていないバグを8件見つけました。
+どれも手元のLinux環境で動かして再現を確かめています。
+
+バグはstdのコードを読んで実機や =strace= で動かして見つけました。
+Lean 4は上限計算や整数変換のモデルを書き、直した式や問題のない計算で折り返しや範囲外が起きないことを証明するのに使いました。
+
+きっかけはWindowsの =read_link= を直す [[https://github.com/rust-lang/rust/pull/164884][rust-lang/rust#164884]] でした。
+OSから返った長さやオフセットを確かめずに使っている箇所がLinuxのstdにもないか気になり、手元で動かせる範囲を調べることにしました。
+
+[[./resources/public/img/8f1512-overview.svg]]
+
+** 何をどう調べたか
+
+この記事を書いた時点では =rust-lang/rust= の =master= ブランチの [[https://github.com/rust-lang/rust/commit/dc61092e6355ba87a9beba2b868efde69a068993][dc61092e6355]] を調べました。
+
+Linux 6.18.45とglibc 2.44の環境で、nightlyの =rustc 1.102.0-nightly= の =-O= ビルドを使いました。
+一部はstable 1.99.1でも動かしています。
+
+最初は [[https://github.com/rust-lang/rust/pull/164884][#164884]] に近い処理として、OSが返すバイト数を境界計算に使う箇所を探しました。
+そのあと範囲をio、時刻とスレッド、fsとprocessとenv、ネットワークの4つへ広げています。
+
+計算の検証にはLean 4.35.0を使いました。
+配布版stdはオーバーフロー検査なしで動くため、折り返し演算を =BitVec 64= などで書いて =sorry= なしで証明を通しています。
+
+見つかった事象は =gh search= で複数の言い回しを試し、閉じたissueやPRを含めて既報告がないか確かめました。
+upstreamに報告が見当たらず、実機で再現した8件をまとめます。
+
+| 番号 | 対象API | チャネル | 起きたこと | 種類 |
+|---|---|---|---|---|
+| 1 | =io::copy= のLinux高速経路 | stable | =EOVERFLOW= 後に =Take= の上限を超えてコピーする | 上限計算 |
+| 2 | =BufReader::read_to_string= | stable | 追記先が空でないと途中エラーで読んだ分を捨てる | エラー処理 |
+| 3 | =PidFd::wait= と =try_wait= | nightly | 子でない生存プロセスやゾンビに終了コード0を返す | カーネルABI |
+| 4 | =TcpStream::set_linger= | nightly | 1秒未満の指定が0秒になりRSTで切断する | 整数変換 |
+| 5 | =TcpStream::set_ttl= ほか | stable | =u32::MAX= が通ってしまい既定値64に戻る | 整数変換 |
+| 6 | =env::home_dir= | stable | passwdエントリが1024バイトを超えると =None= を返す | glibc ABI |
+| 7 | =fs::set_permissions_nofollow= | nightly | 代替経路がFIFOの =open= で止まったまま戻らない | OS ABI |
+| 8 | スタックオーバーフロー処理 | stable | 外部 =SIGSEGV= とスレッド生成が競合すると止まる | シグナル処理 |
+
+** io::copyがTakeの上限を超えてコピーする
+
+上限10バイトの =Take= から =io::copy= でファイルをコピーすると、13バイトコピーされてしまう経路があります。
+問題は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/io/kernel_copy/linux.rs#L293-L332][kernel_copy/linux.rs]] の =Copier::copy= にあります。
+
+この関数は最初に ~max_write = reader.min_limit()~ を1回だけ計算します。
+その値を =copy_file_range= 、 =sendfile= 、 =splice= の各段へ使い回しています。
+
+各段のあとで =Take= の残り上限からは引かれますが、 =max_write= は更新されません。
+そのため =copy_file_range= が3バイトコピーしたあと =EOVERFLOW= で次の段へ移ると、 =sendfile= が元の10バイトまで追加でコピーしてしまいます。
+
+[[./resources/public/img/8f1512-kernel-copy.svg]]
+
+通常のVFS経路では途中で =EOVERFLOW= が返らないため、普通のファイルコピーでは起きません。
+しかしFUSEはデーモンが返したerrnoを =copy_file_range= の結果にするため、root不要のFUSEデーモンと =LD_PRELOAD= のラッパーの両方で再現できました。
+
+#+begin_src text
+// 100バイトのファイルから上限10バイトのTakeでio::copyを実行
+io::copy(&mut take, &mut dst)?  ;=> 13                   (期待: 10)
+take.limit()                    ;=> 18446744073709551613 (期待: 0)
+take.read_to_end(&mut rest)?    ;=> 87                   (期待: 0)
+#+end_src
+
+配布版stdはオーバーフロー検査がないため、 =Take= の上限は減算で =18446744073709551613= へ巻き戻ります。
+続けて =read_to_end= を呼ぶと、残りの87バイトまですべて読めてしまいます。
+
+Lean 4では各段の前に残り上限を読み直す修正案 =copierFix= を書きました。
+システムコールがどんなバイト数の列を返してもコピー量が上限以下になり、残り上限が0未満にならないことを =fix_bounded= で証明しています。
+
+#+begin_src lean
+def copierFix (L : Nat) (rs1 rs2 rs3 : List Nat) : Nat × Int :=
+  let n1 := runStage L cfrCap rs1 0
+  let n2 := runStage (L - n1) sendfileCap rs2 0
+  let n3 := runStage (L - n1 - n2) sendfileCap rs3 0
+  (n1 + n2 + n3, (L : Int) - n1 - n2 - n3)
+
+theorem fix_bounded (L : Nat) (rs1 rs2 rs3 : List Nat) :
+    (copierFix L rs1 rs2 rs3).1 ≤ L ∧ 0 ≤ (copierFix L rs1 rs2 rs3).2 := by
+  ...
+#+end_src
+
+ちなみに [[https://github.com/rust-lang/rust/pull/164884][#164884]] のLinux版に近い =ancillary.rs= の =try_from_cmsghdr= もLean 4で確かめました。
+Linuxカーネルは常に正しい =cmsg_len= を書くため実害はなく、AddressSanitizerを付けて0から96バイトを走査しても異常は出ませんでした。
+
+** BufReader::read_to_stringがエラー時にデータを捨てる
+
+stableの =BufReader::read_to_string= は、追記先の文字列が空でないときに途中でエラーが起きると読んだデータを捨ててしまいます。
+原因は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/alloc/src/io/buffered/bufreader.rs#L465-L466][bufreader.rs]] にあります。
+
+#+begin_src rust
+let mut bytes = Vec::new();
+self.read_to_end(&mut bytes)?;
+let string = crate::str::from_utf8(&bytes).map_err(|_| io::Error::INVALID_UTF8)?;
+#+end_src
+
+=buf= が空でないときだけ一時的な =Vec<u8>= に読んでから追記する作りです。
+ここで =?= によって途中で戻ると、ストリームから取り出した =bytes= が =buf= に移されずに消えます。
+
+=Read::read_to_end= 系の契約では、エラー前に読んだ分をバッファへ残す決まりです。
+ところがこの分岐では読んだバイトがどこからも取り出せなくなります。
+
+非ブロッキングの =UnixStream= に ="hello"= を書き、あらかじめ ="x"= が入った =String= へ追記して =WouldBlock= を起こすと差がはっきり出ます。
+バッファなしの =UnixStream= は ="xhello"= を残しますが、 =BufReader= で包むと ="x"= のままになり、EOFまで読み切っても ="hello"= は戻りません。
+
+同じ経路は =io::stdin().read_to_string= でも通ります。
+nightlyだけでなくstable 1.99.1でも同じ結果になりました。
+
+** PidFd::waitが子でないプロセスに終了コード0を返す
+
+nightly限定の =linux_pidfd= にある =PidFd::wait= と =PidFd::try_wait= は、自分の子ではない生存中のプロセスに対しても終了コード0を返します。
+原因は [[https://github.com/rust-lang/rust/pull/150412][PR #150412]] で入った [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/process/unix/pidfd.rs#L53-L59][pidfd.rs]] の =exit_for_reaped_child= です。
+
+#+begin_src rust
+let mut pidfd_info: libc::pidfd_info = unsafe { crate::mem::zeroed() };
+pidfd_info.mask = libc::PIDFD_INFO_EXIT as u64;
+cvt(unsafe { libc::ioctl(self.0.as_raw_fd(), libc::PIDFD_GET_INFO, &mut pidfd_info) })?;
+Ok(ExitStatus::new(pidfd_info.exit_code))
+#+end_src
+
+=waitid= が =ECHILD= を返したあと、 =PIDFD_GET_INFO= の =ioctl= で終了コードを取りに行っています。
+しかしLinuxカーネルは対象がまだ生きていても =ioctl= 自体は成功させ、戻り値の =mask= から =PIDFD_INFO_EXIT= ビットを外して返します。
+
+std側はその =mask= を見ずに、0で初期化した =exit_code= を返してしまいます。
+そのため生きている親プロセスや、終了コード7で死んだゾンビに対しても =exit status: 0= が返ります。
+
+FUSEのような細工は要らず、標準のLinuxカーネル6.13以降で再現します。
+本来は =Err(ECHILD)= になる場面なので、カーネルの返す値とstd側の前提がずれています。
+
+** set_lingerとset_ttlの整数変換
+
+ネットワークのAPIでは、Rustの型からCの =c_int= へ変換する2箇所でバグを見つけました。
+どちらも実機で再現したうえで、Lean 4で直した式の正しさを証明しています。
+
+1つ目はnightly限定の =tcp_linger= にある =TcpStream::set_linger= です。
+stdの [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/net/connection/socket/unix.rs#L425-L432][socket/unix.rs]] で =Duration= を =as_secs()= で秒へ切り捨てて =SO_LINGER= に渡しています。
+
+このため =Some(Duration::from_millis(500))= のような1秒未満を渡すと、 ~l_onoff = 1~ かつ ~l_linger = 0~ になります。
+Linuxではこの組が猶予付き終了ではなく、close時にRSTを送って切断する指定です。
+
+実機で =Some(500ms)= や =Some(999ms)= を試すと相手側の =read_to_end= が =ConnectionReset= になり、 =Some(1s)= のときだけ10バイトを正常に受け取れました。
+Lean 4ではナノ秒が残るときに1秒へ切り上げて =c_int::MAX= で止める =fixLinger= を書き、非ゼロ指定が中断にならないことを =fixLinger_correct= で証明しています。
+
+#+begin_src lean
+def fixLinger (secs nanos : Nat) : Int :=
+  asCInt (min (secs + (if nanos ≠ 0 then 1 else 0)) INT_MAX)
+
+theorem fixLinger_correct (secs nanos : Nat) (hs : secs < 2^64) (hn : nanos < 1000000000)
+    (hnz : secs ≠ 0 ∨ nanos ≠ 0) :
+    0 < fixLinger secs nanos ∧ fixLinger secs nanos ≤ INT_MAX
+    ∧ (secs * 1000000000 + nanos < INT_MAX * 1000000000 →
+        (secs * 1000000000 + nanos : Int) ≤ fixLinger secs nanos * 1000000000) := by
+  ...
+#+end_src
+
+2つ目はstableの =set_ttl= です。
+stdの [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/net/connection/socket/mod.rs#L550][socket/mod.rs]] などでは受け取った =u32= を検査せずに =ttl as c_int= として =IP_TTL= へ渡しています。
+
+256以上の値は =u32::MAX= を除いてカーネルが =InvalidInput= で弾きます。
+ところが =u32::MAX= だけは =-1= に変わり、Linuxでは既定値64へ戻す特別な値として通ってしまいます。
+
+nightlyとstable 1.99.1の両方で =set_ttl(u32::MAX)= が成功して64へ戻ることを確かめました。
+Lean 4では通る値が ~1..=255~ と =u32::MAX= だけだと整理し、255超を弾く修正案 =fix_set_ttl_accepts= で1から255だけを通すことを証明しました。
+
+** 残りの3件と問題がなかった範囲
+
+残る3件も条件は限られますが、手元のLinuxで再現を確かめています。
+
+- =env::home_dir= は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/paths/unix.rs#L460-L481][paths/unix.rs]] で =getpwuid_r= の =ERANGE= をやり直さないため、 =HOME= がなくpasswdエントリが1024バイトを超えると =None= を返します
+- =fs::set_permissions_nofollow= の代替経路は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/fs/unix.rs#L2011-L2022][fs/unix.rs]] で =open= を呼ぶため、glibc 2.31以前などの環境でFIFOを渡すと止まったまま戻りません
+- スタックオーバーフロー処理は [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/pal/unix/stack_overflow/handler_signal.rs#L50-L57][handler_signal.rs]] で ~si_addr != 0~ を判定に使うため、 =kill= 由来の =SIGSEGV= とスレッドの生成や終了が重なると [[https://github.com/rust-lang/rust/blob/dc61092e6355ba87a9beba2b868efde69a068993/library/std/src/sys/pal/unix/stack_overflow/thread_info.rs#L94-L107][thread_info.rs]] の =pause()= でプロセス全体が止まります
+  - 外部シグナルを無視する点は [[https://github.com/rust-lang/rust/issues/140662][#140662]] で既知ですが、停止する現象は未報告でした
+
+調べている途中で =CMSG_SPACE= が桁あふれする [[https://github.com/rust-lang/rust/issues/167351][#167351]] など、upstreamで報告済みのバグにも当たりました。
+=UdpSocket::recv_from= の [[https://github.com/rust-lang/rust/issues/167352][#167352]] と修正PRの [[https://github.com/rust-lang/rust/pull/167394][#167394]] 、 =Path::with_extension= の [[https://github.com/rust-lang/rust/issues/160239][#160239]] も追跡されていました。
+
+問題が見つからなかった箇所も広く確かめており、 =core::net= のIPアドレスパーサーはglibcの =inet_pton= と乱数2000万件を比べて不一致が0件でした。
+
+時刻の加減算や =set_timeout= と =connect_timeout= の待ち時間、入れ子 =Take= の =drain_to= と =taken= は、Lean 4のモデルで折り返しや符号反転が起きないことを証明できました。
+=BorrowedBuf= や =BufReader= の初期化追跡にも問題は見つかりませんでした。
+
+** Lean 4の役割と本来の手順
+
+振り返ってみると、バグそのものはコードを読んで実機や =strace= で動作を追って見つけました。
+すでに分かった反例をLean 4で検算し直してもあまり嬉しくありません。
+
+Lean 4は修正案の =copierFix= や =fixLinger= に加え、時刻演算や =set_timeout= を写したモデルで上限超過や折り返しが起きないことを確かめる場面で役立ちました。
+本来の検証ではまず期待動作を満たすモデルをLean 4で証明し、そこから作ったテストケースを実機で動かして挙動の違いを見つける順番なら筋が通ります。
+
+今回はコードを読む作業が先になったため逆順になりました。
+次は期待動作のモデルを先に作って実機テストの基準にする形を試したいと思っています。
+
+一方で =BufReader::read_to_string= のデータ消失や =PidFd::wait= の =mask= 見落としは、数値計算だけでは見つかりません。
+期待動作のモデルで値の範囲や境界を押さえつつ、エラー処理やOSとの境目は実機と =strace= で確かめる組み合わせが標準ライブラリの検査には合っています。
+
+* GoのDSTフレームワークdetestをLean 4で形式モデル化して5件の健全性バグを見つけた
+:properties:
+:export_file_name: generated/contents/blog/2026/c973c6
+:export_date: 2026-12-13 18:03
+:export_updated: 2026-12-13 18:03
+:export_draft: t
+:export_tags: lean formal-verification go testing detest dpor mysql postgresql innodb concurrency
+:end:
+
+Goの決定論的シミュレーションテストフレームワークである =k1LoW/detest= を対象に、Bounded DPORのSleep Setsと独立性判定、アイドル起床剪定、インメモリDBロックの4領域をLean 4で形式モデル化して監査したところ、5件の健全性バグを反例付きで見つけました。
+一方でBounded DPORを支える3ルールのSleep SetsやPostgreSQLの行ロック競合表、InnoDBのMVCC版選択といったコア設計は定理と全数検査で正しさを確かめました。
+
+見つけた5件の反例はすべて実物の =detest= 上で =go test= を動かして再現しました。
+この5件には到達可能な違反を見逃しながら探索完了を返す偽陰性と、実際のGo実行やMySQL InnoDBでは起きないデッドロックや不変条件違反を報告する偽陽性の両方が含まれています。
+
+[[github:k1LoW/detest::Go][In-Process Deterministic Simulation Testing for Go Applications, based on Stateless Model Checking (SMC)]]
+
+[[./resources/public/img/c973c6-overview.svg]]
+
+** detestの構成とLean 4での監査対象
+
+=detest= はGoの =testing/synctest= バブル上でgoroutineのスケジューリングを制御し、単一プロセス内で並行バグを総当たりで探すフレームワークです。
+探索空間を抑えるため、プリエンプション回数に上限を設けた動的半順序縮約であるBounded DPORと独自の3ルールSleep Setsを採用しています。
+
+さらにプロセス開始の最適化である =EagerStart= と、アイドル待機ループの起床を絞る =reads:= 剪定も備えています。
+PostgreSQLとMySQL InnoDBのトランザクション挙動を再現するインメモリSQLエンジンも内蔵しており、実DBを起動せずにデータベースを扱うアプリケーションを検証できます。
+
+この記事を書いた時点で監査対象としたコミットは =k1LoW/detest= の =main= ブランチ [[https://github.com/k1LoW/detest/commit/c9ff54809720e976ef60a3c79f5eab83b5e3bc00][c9ff54809720]] です。
+再現テストにはGo 1.27.4、モデル化と証明にはLean 4.35.0を使いました。
+
+Lean 4では次の4領域を順にモデル化し、 =sorry= なしで26件の定理と反例証明書を通しました。
+
+- 領域AはBounded DPORと3ルールSleep Setsによるプリエンプション上限下の到達可能性
+- 領域Bは =EagerStart= のプリエンプション費用と =reads:= によるアイドル起床剪定の単調性
+- 領域CはSQL操作やロックやキュー間の独立性判定
+- 領域DはPostgreSQLのRead Committed行ロック競合表とMySQL InnoDBのギャップロックとMVCC版選択
+
+実物の =detest= で再現した5件の健全性バグを一覧にまとめます。
+
+| 番号 | 領域 | 箇所 | 原因 | 影響 |
+|---|---|---|---|---|
+| 1 | A | =sleep.go= | データ選択を含むステップで初回枝のアクセス集合だけを記録 | DPORが到達可能な違反を見逃す偽陰性 |
+| 2 | C | =mutex.go= | =RWMutex.RLock= と =RUnlock= をともに読み取りとして記録 | DPORが別goroutineの不正 =RUnlock= のpanicを見逃す偽陰性 |
+| 3 | BとC | =dependence.go= | WHEREリテラルをカラム型や格納書式へ正規化せず行キー化 | DPORの偽陰性と =reads:= の偽陽性の両方 |
+| 4 | D | =gap.go= | =LIMIT= 付きのロック走査が一意等価検索を判定せずギャップロック取得 | 実InnoDBにないデッドロックを出す偽陽性 |
+| 5 | D | =gap.go= | 複合セカンダリインデックスの境界探索でNULL列を含む行を除外 | 範囲外INSERTの偽陽性と次行ロック欠落の偽陰性 |
+
+** Bounded DPORの3ルールSleep Setsはなぜ成り立ち、どこで破れるか
+
+プリエンプション回数に上限を設けた =MaxPreemptions= の下で通常のSleep Setsを使うと、到達可能な状態を取りこぼす危険があります。
+先に探索した枝より後続の枝の方がプリエンプション回数を少なく済ませられる場合、スリープさせた遷移を枝刈りすると上限内に収まる唯一の実行経路まで消えるためです。
+
+=detest= の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L11-L21][sleep.go:11-21]] はこの問題を次の3ルールで防いでいます。
+
+1. 実行中プロセスの継続ステップを常に先頭で探索する
+2. 実行中プロセスが続行できない自由切替ステップはスリープさせない
+3. プリエンプション上限があるときはプリエンプションを起こしたステップもスリープさせない
+
+この設計が任意の長さの実行列で破綻しないかを確かめるため、Lean 4で遷移列のプリエンプション費用 =traceCost= を定義して全称定理 =sleep_continuing_cost_le= を証明しました。
+
+#+begin_src lean
+theorem sleep_continuing_cost_le
+    (p : Nat) (r_p : Bool) (t : Nat × Bool) (ts u : List (Nat × Bool))
+    (h_ne_first : t.1 ≠ p)
+    (h_ne_last : (lastState (some t.1) t.2 ts).1 ≠ some p) :
+    traceCost (some p) true ((p, r_p) :: (t :: ts) ++ u) ≤
+    traceCost (some p) true ((t :: ts) ++ (p, r_p) :: u)
+#+end_src
+
+実行中プロセス =p= の継続ステップ =a= が独立で決定的なら、途中の列 =t :: ts= の後ろで =a= を実行するよりも先頭へ繰り上げた方がプリエンプション回数は常に同じか少なくなります。
+さらにルール2を外すとプリエンプション回数が0から1へ増える反例 =rule2_free_must_not_sleep= と、ルール3を外すと0から2へ増える反例 =rule3_preempt_must_not_sleep= も確認しました。
+
+DPOR全体の実行可能モデルでも13種の負荷モデルと自動生成した100モデルを対象に合計252件を全探索と突き合わせたところ、3ルールすべてを有効にした場合は欠落が0件でした。
+対照的にルール2を外すと38件、ルール3を外すと13件で到達可能な結果を落とし、3ルールの必然性がはっきり現れました。
+
+ところが全称定理の前提である「ステップのアクセス集合が1つに固定されている」という条件が、 =detest= の実装ではデータ選択の箇所で崩れています。
+実装の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L119-L131][sleep.go:119-131]] にある =frontier.record= はステップ =e= のアクセス集合 =e.acc= を、 ~e.ci >= prefix-1~ を満たすときだけ =f.explored[k]= へ記録します。
+
+#+begin_src go
+for _, e := range r.dep().events {
+	if e.ci < 0 || e.ci < prefix-1 {
+		continue
+	}
+	k := prefixKey(r.choices[:e.ci])
+	if _, ok := f.zIn[k]; !ok {
+		f.zIn[k] = r.sleepIn[e.ci]
+	}
+	conservative := e.ci == prefix-1 && me != nil && me.conservative
+	_, bounded := r.bound()
+	awake := conservative || e.free || (bounded && e.preempt)
+	f.explored[k] = append(f.explored[k], explored{ident: e.ident, acc: e.acc, conservative: awake})
+}
+#+end_src
+
+ステップの内部に =Proc.Choose= のようなデータ選択があり枝ごとに触るリソースが異なると、初回実行の枝0が記録した狭い =e.acc= だけが =f.explored[k]= に残ります。
+枝1を探索する後続の実行では =prefix= が内部のデータ選択位置を指すため =e.ci < prefix-1= で飛ばされ、枝1で増えたアクセスが記録されません。
+
+その結果、状態 =k= の兄弟ステップを探索するとき、 =e= は枝0の狭いアクセス集合のままスリープに入り、枝1と競合する操作が起きても起床せず枝刈りされます。
+
+[[./resources/public/img/c973c6-sleep-sets.svg]]
+
+Lean 4ではこの最小反例 =sleep_data_choice_unsound_b2= を構成し、さらに =awake= の条件へ ~len(e.choices) > 0~ を足すと全到達結果を回収できることも反例証明書 =sleep_data_choice_fixed_b2= で確認しました。
+
+実物の =detest= でも =p0= が =r2= へ挿入した後に =p.Choose("branch", 2)= で枝0なら =r0= 、枝1なら =r1= へ挿入し、 =p1= が =r2= と =r1= を読むテストを =MaxPreemptions(2)= で走らせました。
+全探索は6回の実行で不変条件違反を検出しましたが、 =PartialOrder= は7回の実行で違反を見逃したまま ~complete=true~ を返しました。
+
+** 独立性判定とreads:起床剪定に潜む2件の抜け
+
+独立性判定 =depConflicts= の基本性質である反射性と対称性、テーブルと行の包含関係、 =Always= や =Sometimes= での状態書き込み間の競合はLean 4で全称定理として証明できました。
+=reads:= 剪定が未剪定の起床規則の部分集合だけを起床させる単調性 =idleWoken_subset_unpruned= と、 =EagerStart= がプリエンプション費用を増やさない性質 =eager_start_cost_le_lazy= も確認しています。
+
+それでも個別のリソース記録を見ると、非可換な組を見落とす箇所が2つありました。
+
+1つ目は =RWMutex= です。
+Goの =sync.RWMutex= に合わせて =detest= は別goroutineによる =RUnlock= を明示的に許容していますが、 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/mutex.go#L179-L204][mutex.go:179-204]] では =RLock= と =RUnlock= の両方を書き込みなしの読み取りアクセスとして記録しています。
+
+#+begin_src go
+p.yieldf("rlock %s", rw.name)
+p.r.depRecord("mutex:"+rw.name, false)
+...
+if r := rw.s.run; r != nil {
+	r.depRecord("mutex:"+rw.name, false)
+}
+#+end_src
+
+読者数が0の状態では =RLock= の後に =RUnlock= を呼ぶと正常終了するのに対し、順序を逆にすると =runlock of unlocked rwmutex= でpanicします。
+両方が読み取り記録だと =depConflicts= が独立と判定するため、実物の =detest= でも全探索は2回目でpanicを検出する一方、 =PartialOrder= は1回だけで ~violated=false~ かつ ~complete=true~ を返しました。
+
+2つ目はSQLのWHERE句から行キーを抽出する [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/dependence.go#L671-L706][dependence.go:671-706]] の =depPinnedKey= です。
+この関数はWHERE句のリテラルを評価して =columnValue= へ通した値を行リソース名 =db:<table>#<key>= に埋め込みます。
+
+ところが =columnValue= は数値の範囲検査しか行わず、テーブルへ格納する際の型変換や書式正規化を通しません。
+
+この未正規化によって同じ論理行に対して異なるリソース名が生成され、DPORの競合検出と =reads:= の起床判定 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/idlewake.go#L104-L128][idlewake.go:104-128]] の両方が正しく働かなくなります。
+
+- PostgreSQLの =timestamptz= 主キーでは格納キーが =2026-01-01T00:00:00Z= になる一方、 ~WHERE ts = '2026-01-01 00:00:00+00'~ は入力した書式の文字列でピン留めされ、書き込み側と非競合になります
+- MySQLの =VARCHAR= 主キーでは [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L1326-L1332][gap.go:1326-1332]] が文字列列と数値比較のインデックス順不一致を回避しているのに =depPinnedKey= はその検査を持たず、 ~WHERE id = 1~ がキー =1= にピン留めされて実格納行 =01= への更新と非競合になります
+
+実物の =detest= で再現すると、PostgreSQLの =timestamptz= 主キーとMySQLの =VARCHAR= 主キーのどちらでも全探索は2回目で更新の可視性違反を検出しましたが、 =PartialOrder= は1回目で ~violated=false~ かつ ~complete=true~ と判定して見逃しました。
+
+さらに =Loop= スイーパーが ~WHERE ts = '2026-01-01 00:00:00+00'~ で監視して =ErrIdle= を返し、別プロセスが ~WHERE ts = '2026-01-01T00:00:00Z'~ で更新する構成では、 =reads:= がスイーパーを起床させませんでした。
+全探索は ~violated=false~ かつ ~complete=true~ で正常終了するのに、 =PartialOrder= ではスイーパーが未起床のまま止まり静止不変条件違反を偽陽性として報告しました。
+
+** MySQL InnoDBのギャップロック実装で見つけた2件の乖離
+
+=detest= の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/AGENTS.md][AGENTS.md]] はロック範囲とデッドロックの有無を実DBと厳密に一致させるExact領域として位置づけています。
+この方針に沿ってインメモリDBのロック実装を検証したところ、PostgreSQLの4種行ロック競合表は [[https://www.postgresql.org/docs/current/explicit-locking.html#ROW-LOCK-COMPATIBILITY][PostgreSQL公式Table 13.3]] の全16組と一致しましたが、MySQL InnoDBのギャップロック計算に2件の乖離が見つかりました。
+
+[[./resources/public/img/c973c6-innodb-gaps.svg]]
+
+1件目は =LIMIT= を伴う一意等価検索での不要なギャップロックです。
+公式の [[https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html][MySQL InnoDBのロック仕様]] では一意インデックスの等価検索で既存行を見つけた場合、レコードロックだけを取得してギャップロックは取りません。
+
+ところが [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L270-L276][gap.go:270-276]] の =nextKeyLocks= は =LIMIT= があると一意判定を持つ =lockRange= より先に =lockScanTo= を呼びます。
+
+#+begin_src go
+if stop != nil {
+	done, err := x.lockScanTo(table, alias, where, mode, policy, stop)
+	if err != nil || done {
+		return err
+	}
+}
+return x.lockRange(table, alias, where, mode, policy)
+#+end_src
+
+=lockScanTo= の末尾 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L618-L632][gap.go:618-632]] には一意等価検索の除外判定がなく、直前の行から対象行までの開区間ギャップロックを無条件に張ります。
+行 =5= と =10= と =20= があるテーブルで ~WHERE id = 10 LIMIT 1 FOR UPDATE~ を実行すると、本来のレコードロックに加えて =(5, 10)= のギャップロックが付き、並行する =INSERT 7= をブロックして実DBでは起きないデッドロックを発生させます。
+
+この問題はGORMの =First= のように主キー検索へ自動で =LIMIT 1= を付けるクエリで実際に発生します。
+実物の =detest= でも =LIMIT 1= なしの対照テストは22回すべて通過したのに対し、 =LIMIT 1= を付けると5回目で偽陽性デッドロックが再現しました。
+
+2件目は複合セカンダリインデックスの境界探索でNULL列を含む行を無視してしまう問題です。
+同じファイルの [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L861-L880][gap.go:861-880]] にある =bounds= は =v.hasNull()= が真の行をすべてスキップしています。
+
+#+begin_src go
+bounds := func(rows []Row) (gap valRange, next Row) {
+	for _, r := range rows {
+		v := keyOf(r, cols)
+		if v.hasNull() || inRange(r) {
+			continue
+		}
+		...
+	}
+	return gap, next
+}
+#+end_src
+
+しかしInnoDBのB-treeではNULLも最小値としてセカンダリインデックスに格納されるため、複合インデックス ~KEY (a, b)~ の行 =(2, NULL)= は =(1, 5)= と =(20, 20)= の間に並ぶ実レコードです。
+この行を =bounds= が無視すると、偽陽性と偽陰性の両方が起きます。
+
+- 検索 =(1, 5)= のギャップが =(2, NULL)= で止まらず =(20, 20)= まで伸び、範囲外の =INSERT (10, 10)= を誤ってブロックします
+- レンジスキャン ~WHERE a = 1 AND b > 5 FOR UPDATE~ の末尾で本来ロックすべき次レコード =(2, NULL)= をロック対象から外し、同レコードへの更新と起きるはずのデッドロックを見逃します
+
+実物の =detest= で行 ~(id=9, a=2, b=...)~ の =b= を =0= と =NULL= で切り替えた対照実験を行いました。
+
+範囲外INSERTのデッドロック検査は ~b=0~ で通過するのに ~b=NULL~ だと5回目で偽陽性デッドロックになりました。
+逆に次レコードロックのデッドロック検査は ~b=0~ で5回目に検出するのに ~b=NULL~ だと22回すべて通過して見逃しました。
+
+これら5件のバグを確かめた8本のGoテストを ~CGO_ENABLED=0~ で実行した出力の抜粋です。
+
+#+begin_src text
+=== RUN   TestAudit_DomainA_SleepSetDataChoiceMissesViolation
+    audit_repro_test.go:54: FULL: violated=true runs=6 complete=false err=p1 saw r2=1, r1=0 while p0 later wrote r1=1
+    audit_repro_test.go:55: PO:   violated=false runs=7 complete=true err=<nil>
+--- PASS: TestAudit_DomainA_SleepSetDataChoiceMissesViolation (1.12s)
+=== RUN   TestAudit_DomainC_RWMutexRLockRUnlockMissesPanic
+    audit_repro_test.go:87: FULL: violated=true runs=2 complete=false err=panic in p1#1: detest: runlock of unlocked rwmutex rw
+    audit_repro_test.go:88: PO:   violated=false runs=1 complete=true err=<nil>
+--- PASS: TestAudit_DomainC_RWMutexRLockRUnlockMissesPanic (0.00s)
+=== RUN   TestAudit_DomainC_MySQLTextPKNumericWherePinning
+    audit_repro_test.go:126: FULL: violated=true runs=2 complete=false err=reader saw updated v=1 on row '01'
+    audit_repro_test.go:127: PO:   violated=false runs=1 complete=true err=<nil>
+--- PASS: TestAudit_DomainC_MySQLTextPKNumericWherePinning (0.00s)
+=== RUN   TestAudit_DomainC_PostgresTimestamptzPKPinning
+    audit_repro_test.go:165: FULL: violated=true runs=2 complete=false err=reader saw updated v=1 on timestamptz row
+    audit_repro_test.go:166: PO:   violated=false runs=1 complete=true err=<nil>
+--- PASS: TestAudit_DomainC_PostgresTimestamptzPKPinning (0.00s)
+=== RUN   TestAudit_DomainB_IdleWakeMissesUpdateViaPinnedKeyFormatMismatch
+    audit_repro_test.go:395: FULL: violated=false runs=3 complete=true err=<nil>
+    audit_repro_test.go:396: PO:   violated=true runs=3 complete=false err=sweeper was never woken to process pending job
+--- PASS: TestAudit_DomainB_IdleWakeMissesUpdateViaPinnedKeyFormatMismatch (0.01s)
+=== RUN   TestAudit_DomainD_InnoDBUniquePointWithLimitTakesSpuriousGapLock
+    audit_repro_test.go:253: WITHOUT LIMIT 1: violated=false runs=22 err=<nil>
+    audit_repro_test.go:254: WITH    LIMIT 1: violated=true runs=5 err=deadlock caused by gap lock on (5, 10)
+--- PASS: TestAudit_DomainD_InnoDBUniquePointWithLimitTakesSpuriousGapLock (0.02s)
+=== RUN   TestAudit_DomainD_InnoDBNullColumnInCompositeIndexIgnoredAsGapBound
+    audit_repro_test.go:338: b=0    (control): violated=false runs=22 err=<nil>
+    audit_repro_test.go:339: b=NULL (bug):     violated=true runs=5 err=deadlock caused by gap lock extending past (2, NULL)
+--- PASS: TestAudit_DomainD_InnoDBNullColumnInCompositeIndexIgnoredAsGapBound (0.01s)
+=== RUN   TestAudit_DomainD_InnoDBNullColumnInCompositeIndexMissesNextRecordLock
+    audit_repro_test.go:480: b=0    (control): violated=true runs=5 err=deadlock on next-key lock of row id=9
+    audit_repro_test.go:481: b=NULL (bug):     violated=false runs=22 err=<nil>
+--- PASS: TestAudit_DomainD_InnoDBNullColumnInCompositeIndexMissesNextRecordLock (0.02s)
+PASS
+#+end_src
+
+** Lean 4で正しさを確かめた設計と検証の前提
+
+バグが見つからなかったコア設計については、全称定理と有限範囲の全数検査を区別してLean 4で性質を確認しました。
+すべての証明で =#print axioms= を確認し、 =sorryAx= や =native_decide= を使わず標準公理の =propext= と =Quot.sound= と =Classical.choice= または公理なしのみで通しています。
+
+| 対象 | 確認した性質 | 検証の形 |
+|---|---|---|
+| Sleep Setsの継続ステップ繰り上げ | 独立で決定的な単一アクセスステップなら任意長トレースでプリエンプション回数が増えない | 全称定理 =sleep_continuing_cost_le= |
+| Sleep Setsのルール2とルール3 | どちらかを欠くと =MaxPreemptions= 下で到達可能な状態を落とす | 算術反例とDPOR全体アブレーション検査 |
+| =reads:= 起床剪定の単調性 | 剪定後の起床は未剪定の =idleAt= が起床させる変更集合の部分集合に限られる | 全称定理 =idleWoken_subset_unpruned= |
+| =EagerStart= の費用保存 | 最初のyield点前に共有状態へ作用しない開始の先行実行はプリエンプション費用を増やさない | 全称定理 =eager_start_cost_le_lazy= |
+| =depSameRes= と =depConflicts= | 反射性と対称性、テーブルと行の包含、 =Always= 時の書き込み間競合 | 全称定理6件 |
+| PostgreSQL 4種行ロック競合表 | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/locks.go#L27-L37][locks.go:27-37]] が公式Table 13.3の全16組と一致し対称性と単調性を満たす | 全16組の全数検査3件 |
+| デッドロック閉路検出 =rowWaitCycle= | 起点トランザクションを通る有向閉路上の全ノード集合を過不足なく返す | 3ノード全有向グラフの全数検査 |
+| InnoDB MVCCの =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] が厳密昇順の任意長履歴に対し ~seq <= snap~ の最大要素を返す | 任意長帰納法の全称定理 =versionAt_exact= |
+| InnoDBの =likeUpper= | バイト辞書順で接頭辞一致の範囲と ~prefix <= s < likeUpper(prefix)~ が同値 | 4記号長さ3以下の全数検査 |
+
+一方で証明の前提と対象外も明確に切り分けています。
+Goの実装とLean 4のモデルは手作業で対応づけており、反例については実物の =detest= のGoテストで挙動を照合しましたが、Goのコード全体がLeanモデルと等価であること自体は証明していません。
+
+=rowWaitCycle= は3ノードまで、 =likeUpper= は4記号長さ3以下の全数検査であり、任意規模への一般化は未証明です。
+=EagerStart= の監査は =DESIGN.md= の前提どおり最初のyield点前に =detest= 外の共有メモリを読まない仮定を置き、SQLの式評価器全体はモデル化の対象外としました。
+
+** 形式モデル化で見えたバグの集まり方
+
+今回の監査で印象的だったのは、3ルールのSleep Setsや行ロック競合表、MVCCの版選択といったアルゴリズム単体の設計は仕様どおりに整合していた点です。
+5件のバグはどれも、2つの仕組みが接する境界に集まっていました。
+
+- Sleep Setsとステップ内部のデータ選択
+- =RWMutex= の別goroutine解放と読み取りアクセスの記録
+- 独立性判定の =depPinnedKey= とSQLの型や書式の正規化
+- =LIMIT= 付き走査と一意インデックス等価検索
+- B-treeのキー順序とNULL列
+
+以前取り組んだ [[/blog/2026/82365f][V8のTemporal実装の検証]] でも暦計算の本体より言語やFFIの境界に仕様違反が集中していましたが、並行モデル検査器とインメモリDBでも同じ傾向が現れました。
+形式モデルを書き下して前提条件を1つずつ言葉にすると、単体テストでは通り抜けやすい境界の抜けを反例ごと洗い出せます。
 
 * COMMENT Local variables
 # Local Variables:

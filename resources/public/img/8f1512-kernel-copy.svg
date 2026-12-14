@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="540" viewBox="0 0 1100 540" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <defs>
+    <style>
+      text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .panel-h { font-size: 22px; font-weight: 700; }
+      .box-t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .box-d { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; }
+      .lbl-bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .lbl-ok { font-size: 20px; font-weight: 700; fill: #166534; }
+    </style>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="540" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">io::copyのLinux高速経路における上限計算 (上限10バイトの例)</text>
+
+  <!-- Top panel: Current implementation (Bug) -->
+  <rect x="24" y="72" width="1052" height="210" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="44" y="108" class="panel-h" fill="#991b1b">現行実装 Copier::copy: max_writeを最初の1回だけ計算</text>
+
+  <rect x="44" y="130" width="160" height="128" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="124" y="176" class="box-t" text-anchor="middle">Take</text>
+  <text x="124" y="216" class="mono" fill="#334155" text-anchor="middle">limit = 10</text>
+
+  <line x1="204" y1="194" x2="288" y2="194" stroke="#64748b" stroke-width="3" marker-end="url(#arr-gray)"/>
+  <text x="246" y="176" class="mono" fill="#475569" text-anchor="middle">10B</text>
+
+  <rect x="292" y="130" width="236" height="128" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="410" y="166" class="box-t" text-anchor="middle">copy_file_range</text>
+  <text x="410" y="200" class="box-d" text-anchor="middle">3B後にEOVERFLOW</text>
+  <text x="410" y="234" class="mono" fill="#334155" text-anchor="middle">limit: 10 → 7</text>
+
+  <line x1="528" y1="194" x2="648" y2="194" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-red)"/>
+  <text x="588" y="172" class="lbl-bad" text-anchor="middle">古い10B</text>
+  <text x="588" y="228" class="lbl-bad" text-anchor="middle">未更新</text>
+
+  <rect x="652" y="130" width="164" height="128" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
+  <text x="734" y="176" class="box-t" text-anchor="middle">sendfile</text>
+  <text x="734" y="216" class="lbl-bad" text-anchor="middle">10Bコピー</text>
+
+  <line x1="816" y1="194" x2="862" y2="194" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-red)"/>
+
+  <rect x="866" y="130" width="190" height="128" rx="8" fill="#fee2e2" stroke="#f87171" stroke-width="2"/>
+  <text x="961" y="176" class="lbl-bad" text-anchor="middle">合計 13B</text>
+  <text x="961" y="216" class="lbl-bad" text-anchor="middle">limit 巻き戻り</text>
+
+  <!-- Bottom panel: Fixed implementation -->
+  <rect x="24" y="302" width="1052" height="214" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="44" y="338" class="panel-h" fill="#166534">修正案 copierFix: 各段の前に残り上限を読み直す (上限超過なしを証明)</text>
+
+  <rect x="44" y="360" width="160" height="128" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="124" y="406" class="box-t" text-anchor="middle">Take</text>
+  <text x="124" y="446" class="mono" fill="#334155" text-anchor="middle">limit = 10</text>
+
+  <line x1="204" y1="424" x2="288" y2="424" stroke="#64748b" stroke-width="3" marker-end="url(#arr-gray)"/>
+  <text x="246" y="406" class="mono" fill="#475569" text-anchor="middle">10B</text>
+
+  <rect x="292" y="360" width="236" height="128" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="410" y="396" class="box-t" text-anchor="middle">copy_file_range</text>
+  <text x="410" y="430" class="box-d" text-anchor="middle">3B後にEOVERFLOW</text>
+  <text x="410" y="464" class="mono" fill="#334155" text-anchor="middle">limit: 10 → 7</text>
+
+  <line x1="528" y1="424" x2="648" y2="424" stroke="#16a34a" stroke-width="3.5" marker-end="url(#arr-green)"/>
+  <text x="588" y="402" class="lbl-ok" text-anchor="middle">残り7B</text>
+  <text x="588" y="458" class="lbl-ok" text-anchor="middle">再計算</text>
+
+  <rect x="652" y="360" width="164" height="128" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+  <text x="734" y="406" class="box-t" text-anchor="middle">sendfile</text>
+  <text x="734" y="446" class="lbl-ok" text-anchor="middle">7Bコピー</text>
+
+  <line x1="816" y1="424" x2="862" y2="424" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-green)"/>
+
+  <rect x="866" y="360" width="190" height="128" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+  <text x="961" y="406" class="lbl-ok" text-anchor="middle">合計 10B</text>
+  <text x="961" y="446" class="lbl-ok" text-anchor="middle">limit = 0</text>
+</svg>

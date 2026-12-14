@@ -1,81 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1076" viewBox="0 0 1100 1076" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="594" viewBox="0 0 1100 594" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
       .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .h { font-size: 22px; font-weight: 700; }
-      .b { font-size: 20px; font-weight: 700; }
-      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
-      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .txt { font-size: 20px; fill: #475569; }
-      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; fill: #334155; }
-      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
-      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
-      .big { font-size: 64px; font-weight: 700; fill: #166534; }
-      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .okd { font-size: 20px; fill: #15803d; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .badd { font-size: 20px; fill: #7f1d1d; }
+      .amb { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
     </style>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
-    </marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="1076" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="50" class="title">Formalizing V8 Temporal in Lean 4</text>
-  <text x="28" y="88" class="sub">Solid core, 3 of 4 bugs at language boundaries (reproduced in Chrome 158)</text>
-  <rect x="24" y="112" width="1052" height="528" rx="10" fill="#f8fafc" stroke="#fecaca" stroke-width="1.5"/>
-  <rect x="24" y="112" width="1052" height="60" rx="10" fill="#fee2e2"/>
-  <line x1="24" y1="172" x2="1076" y2="172" stroke="#fecaca" stroke-width="1"/>
-  <rect x="805" y="124" width="255" height="36" rx="7" fill="#ffffff"/>
-  <text x="932.5" y="149" class="b" fill="#991b1b" text-anchor="middle">3 Boundary / 1 Core</text>
-  <text x="44" y="150" class="h" fill="#991b1b">4 Spec Violations Reproduced in Chrome 158</text>
-  <rect x="40" y="188" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="56" y="202" width="171" height="36" rx="7" fill="#fee2e2"/>
-  <text x="141.5" y="227" class="b" fill="#991b1b" text-anchor="middle">C++ Boundary</text>
-  <text x="243" y="227" class="row">1. Intl.DurationFormat overflows int64_t, flipping sign</text>
-  <text x="56" y="268" class="lbl">Spec</text>
-  <text x="118" y="268" class="ok">0:00:10000000000</text>
-  <text x="500" y="268" class="lbl">Actual</text>
-  <text x="586" y="268" class="bad">0:00:9223372036.854775808</text>
-  <rect x="40" y="300" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="56" y="314" width="171" height="36" rx="7" fill="#fee2e2"/>
-  <text x="141.5" y="339" class="b" fill="#991b1b" text-anchor="middle">FFI Boundary</text>
-  <text x="243" y="339" class="row">2. Pre-1970 PlainDateTime formatting shifts +1 ms</text>
-  <text x="56" y="380" class="lbl">Spec</text>
-  <text x="118" y="380" class="ok">12/31/1969, 23:59:59.999</text>
-  <text x="500" y="380" class="lbl">Actual</text>
-  <text x="586" y="380" class="bad">01/01/1970, 00:00:00.000</text>
-  <rect x="40" y="412" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="56" y="426" width="171" height="36" rx="7" fill="#fee2e2"/>
-  <text x="141.5" y="451" class="b" fill="#991b1b" text-anchor="middle">C++ / FFI</text>
-  <text x="243" y="451" class="row">3. Pre-1970 system clock breaks Temporal.Now time methods</text>
-  <text x="56" y="492" class="lbl">Spec</text>
-  <text x="118" y="492" class="ok">1969-12-31T23:00:00Z</text>
-  <text x="500" y="492" class="lbl">Actual</text>
-  <text x="586" y="492" class="bad">RangeError (sign encoding mismatch)</text>
-  <rect x="40" y="524" width="1020" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="56" y="538" width="171" height="36" rx="7" fill="#ffedd5"/>
-  <text x="141.5" y="563" class="b" fill="#9a3412" text-anchor="middle">Rust Core</text>
-  <text x="243" y="563" class="row">4. Islamic calendar week rounding throws spurious RangeError</text>
-  <text x="56" y="604" class="lbl">Spec</text>
-  <text x="118" y="604" class="ok">P5874Y11M1W</text>
-  <text x="500" y="604" class="lbl">Actual</text>
-  <text x="586" y="604" class="bad">RangeError (added to ISO year)</text>
-  <rect x="24" y="660" width="1052" height="392" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
-  <rect x="24" y="660" width="1052" height="60" rx="10" fill="#dcfce7"/>
-  <line x1="24" y1="720" x2="1076" y2="720" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="44" y="698" class="h" fill="#166534">Core Verified Safe in Lean 4</text>
-  <rect x="40" y="736" width="340" height="300" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="210" y="836" class="big" text-anchor="middle">142</text>
-  <text x="210" y="886" class="unit" text-anchor="middle">Theorems &amp; Certificates</text>
-  <text x="210" y="936" class="txt" text-anchor="middle">Zero sorry,</text>
-  <text x="210" y="970" class="txt" text-anchor="middle">zero admit</text>
-  <rect x="396" y="736" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="416" y="772" class="row">Calendar Date Math</text>
-  <text x="416" y="808" class="txt">400-year roundtrip &amp; all-year match</text>
-  <rect x="396" y="840" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="416" y="876" class="row">Rounding &amp; Duration Checks</text>
-  <text x="416" y="912" class="txt">All 9 modes match, zero overflow</text>
-  <rect x="396" y="944" width="664" height="92" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
-  <text x="416" y="980" class="row">Casts &amp; 128-bit Roundtrip</text>
-  <text x="416" y="1016" class="txt">Cast guards and BigInt sign-magnitude injectivity</text>
+  <rect x="0" y="0" width="1100" height="594" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">V8 Temporal Stack and Where the 4 Spec Violations Sit</text>
+  <text x="28" y="84" class="sub">Core Rust math holds in Lean 4; 3 of 4 bugs sit at C++ and FFI seams</text>
+  <rect x="28" y="102" width="320" height="36" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text x="188" y="127" class="ok" text-anchor="middle">Green: Proved safe in Lean 4</text>
+  <rect x="364" y="102" width="340" height="36" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="534" y="127" class="bad" text-anchor="middle">Red: Reproduced in Chrome 158</text>
+
+  <!-- Col 1: V8 C++ -->
+  <rect x="24" y="156" width="322" height="414" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="185" y="190" class="h" text-anchor="middle">V8 C++ &amp; Intl</text>
+  <text x="185" y="218" class="d" text-anchor="middle">JS bindings &amp; formatting</text>
+  <rect x="40" y="236" width="290" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="185" y="270" class="bad" text-anchor="middle">Bug 1: DurationFormat</text>
+  <text x="185" y="302" class="badd" text-anchor="middle">double-&gt;int64 UB</text>
+  <rect x="40" y="336" width="290" height="84" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="185" y="370" class="bad" text-anchor="middle">Bug 3: Temporal.Now</text>
+  <text x="185" y="402" class="badd" text-anchor="middle">2's comp vs sign-mag</text>
+  <rect x="40" y="458" width="290" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="185" y="494" class="ok" text-anchor="middle">Proved: cast guards</text>
+  <text x="185" y="528" class="okd" text-anchor="middle">mod 400 &amp; BigInt codec</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="346" y1="364" x2="386" y2="364" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-r)"/>
+
+  <!-- Col 2: temporal_capi FFI -->
+  <rect x="390" y="156" width="320" height="414" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8"/>
+  <text x="550" y="190" class="h" text-anchor="middle">temporal_capi</text>
+  <text x="550" y="218" class="d" text-anchor="middle">Diplomat FFI seam</text>
+  <rect x="406" y="286" width="288" height="96" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="550" y="324" class="bad" text-anchor="middle">Bug 2: PlainDateTime</text>
+  <text x="550" y="358" class="badd" text-anchor="middle">tdiv instead of floor</text>
+  <rect x="406" y="458" width="288" height="94" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="550" y="494" class="ok" text-anchor="middle">Proved: sign-mag</text>
+  <text x="550" y="528" class="okd" text-anchor="middle">PlainDate/Time epoch</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="710" y1="364" x2="750" y2="364" stroke="#64748b" stroke-width="3.5" marker-end="url(#arr-s)"/>
+
+  <!-- Col 3: temporal_rs Core -->
+  <rect x="754" y="156" width="322" height="414" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.8"/>
+  <text x="915" y="190" class="h" text-anchor="middle">temporal_rs Core</text>
+  <text x="915" y="218" class="d" text-anchor="middle">Calendar &amp; rounding math</text>
+  <rect x="770" y="286" width="290" height="96" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="915" y="324" class="amb" text-anchor="middle">Bug 4: Islamic week</text>
+  <text x="915" y="358" class="d" text-anchor="middle">Adds cal years to ISO</text>
+  <rect x="770" y="458" width="290" height="94" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="915" y="494" class="ok" text-anchor="middle">Proved: core math</text>
+  <text x="915" y="528" class="okd" text-anchor="middle">Neri-Schneider &amp; 9 modes</text>
 </svg>

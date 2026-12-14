@@ -29,10 +29,10 @@ Rustの分散システム向けシミュレータである [turmoil](https://git
 逆にDockerコンテナと `tc netem` や `iptables` を組み合わせると実カーネルの挙動を再現できますが、Dockerデーモンや特権コンテナが前提となりmacOSや権限制限のあるCIでは扱いにくくなります。
 そこでWasmtime上で本物のLinux 7.3.4+を通常の1プロセスとして動かせる `unkernel-rs` に注目しました。
 
-しかし上流の `unkernel-rs v0.11.3` に備わる `VirtualSwitch` は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
+しかしupstreamの `unkernel-rs v0.11.3` に備わる `VirtualSwitch` は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
 またスナップショット復元時にノードごとのネットワークデバイスを差し替える手段もありませんでした。
 
-wirebenchでは上流の `unkernel-rs` に対して `NetDeviceFactory` と `RamSnapshot::restore_with_config` の約55行のフックだけを加えた内部クレート `wirebench-unkernel` を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
+wirebenchではupstreamの `unkernel-rs` に対して `NetDeviceFactory` と `RamSnapshot::restore_with_config` の約55行のフックだけを加えた内部クレート `wirebench-unkernel` を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
 差分はリポジトリ内の [unkernel-rs-net-device-hook.patch](https://github.com/conao3/rust-wirebench/blob/main/patches/unkernel-rs-net-device-hook.patch) として切り出しています。
 
 
@@ -120,7 +120,7 @@ E2EテストではこのICMPを受け取ったLinux 7.3.4+カーネルのPath MT
 `wan` 側のケーブルだけを切っても `lan` 側のClientとRouter間の疎通は保たれます。
 そのため単一NICでも多段トポロジの障害分離を再現できます。
 
-一方で上流の `unkernel.wasm` には `ip_tables` が入っておらず、Alpineイメージにも `nft` コマンドが含まれていません。
+一方でupstreamの `unkernel.wasm` には `ip_tables` が入っておらず、Alpineイメージにも `nft` コマンドが含まれていません。
 そのためステートフルSNATとConntrackはホスト側ファブリックの `NatTable` として純Rustで実装し、 `lab.attach_nat("wan", "10.20.0.1", Direction::AtoB)` で任意のケーブルへ差し込めるようにしました。
 
 Server側へClientのプライベートIP向けの経路を一切入れない状態で接続すると、Serverは送信元としてWAN IPの `10.20.0.1` だけを受け取ります。
@@ -276,8 +276,8 @@ Wasmtime上でエミュレーション実行するため、数Gbpsのスルー�
 
 決定論性にも明確な境界があり、ケーブル側のパケットドロップ率やジッタや複製判定は `LabBuilder::seed` から派生したPRNGで決定的である一方、複数のLinux VMがホストの実時間で並行動作するためTCP再送タイマーの発火順序やカーネル乱数は実機と同じ非決定性を残します。
 
-また現時点では上流の `unkernel-rs` にネットワークデバイス差し替えフックがないため、パッチ済みの `wirebench-unkernel` をワークスペース内から公開しています。
-この差分は55行ほどなので上流へPRとして還元し、取り込まれた段階で公式の `unkernel-rs` へ直接依存する形へ切り替える予定です。
+また現時点ではupstreamの `unkernel-rs` にネットワークデバイス差し替えフックがないため、パッチ済みの `wirebench-unkernel` をワークスペース内から公開しています。
+この差分は55行ほどなのでupstreamへPRとして還元し、取り込まれた段階で公式の `unkernel-rs` へ直接依存する形へ切り替える予定です。
 
 今後は `unkernel-rs` の `time_warp` とケーブルの遅延スケジューラを仮想クロックで連動させ、数分かかるTCP keepaliveやNATアイドルタイムアウトのテストを数ミリ秒へ短縮したいと考えています。
 

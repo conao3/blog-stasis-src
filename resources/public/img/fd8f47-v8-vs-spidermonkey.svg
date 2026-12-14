@@ -1,66 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1202" viewBox="0 0 1100 1202" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="572" viewBox="0 0 1100 572" font-family="system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif">
   <defs>
     <style>
       text { font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
       .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .h { font-size: 22px; font-weight: 700; }
-      .b { font-size: 20px; font-weight: 700; }
-      .lbl { font-size: 20px; font-weight: 600; fill: #64748b; }
-      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
-      .txt { font-size: 20px; fill: #475569; }
-      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; fill: #334155; }
-      .ok { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #166534; }
-      .bad { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; fill: #991b1b; }
-      .big { font-size: 64px; font-weight: 700; fill: #166534; }
-      .unit { font-size: 22px; font-weight: 700; fill: #166534; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #475569; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .okd { font-size: 20px; fill: #15803d; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .badd { font-size: 20px; fill: #7f1d1d; }
+      .amb { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
     </style>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
-    </marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
   </defs>
-  <rect x="0" y="0" width="1100" height="1202" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="50" class="title">V8 と SpiderMonkey の構成差とバグの分布比較</text>
-  <text x="28" y="88" class="sub">どちらもコアの算術と丸めは堅牢だが、バグの偏る層はアーキテクチャごとに異なる</text>
-  <rect x="24" y="112" width="1052" height="568" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="112" width="1052" height="96" rx="10" fill="#eef2ff"/>
-  <line x1="24" y1="208" x2="1076" y2="208" stroke="#c7d2fe" stroke-width="1"/>
-  <rect x="828" y="126" width="232" height="36" rx="7" fill="#fee2e2"/>
-  <text x="944.0" y="151" class="b" fill="#991b1b" text-anchor="middle">境界 3件 / コア 1件</text>
-  <text x="44" y="152" class="h" fill="#312e81">V8 (Chrome): C++ と Rust の 2 層構成</text>
-  <text x="44" y="190" class="sub">V8 C++ バインディング + Diplomat FFI + temporal_rs</text>
-  <rect x="40" y="224" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="256" class="row">1. Intl.DurationFormat の double → int64_t で UB</text>
-  <text x="58" y="288" class="mono">js-duration-format.cc:981 (crbug 479908876)</text>
-  <rect x="40" y="314" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="346" class="row">2. 1970年以前 PlainDateTime の 0方向切り捨て</text>
-  <text x="58" y="378" class="mono">temporal_capi/plain_date_time.rs:362 (temporal#784)</text>
-  <rect x="40" y="404" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="436" class="row">3. Temporal.Now の 2の補数と符号絶対値の不一致</text>
-  <text x="58" y="468" class="mono">js-temporal-objects.cc:2223 (crbug 595873311)</text>
-  <rect x="40" y="494" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="58" y="526" class="row">4. イスラム暦の週丸めで ISO年へ直接加算</text>
-  <text x="58" y="558" class="mono">duration/normalized.rs:589 (temporal#785)</text>
-  <rect x="40" y="584" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="58" y="616" class="row" fill="#166534">傾向: 言語とライブラリの境界変換にバグが集中</text>
-  <text x="58" y="648" class="txt">Rust コアの Neri-Schneider と丸めは全称定理で一致 (142定理)</text>
-  <rect x="24" y="700" width="1052" height="478" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <rect x="24" y="700" width="1052" height="96" rx="10" fill="#fff7ed"/>
-  <line x1="24" y1="796" x2="1076" y2="796" stroke="#fed7aa" stroke-width="1"/>
-  <rect x="785" y="714" width="275" height="36" rx="7" fill="#fee2e2"/>
-  <text x="922.5" y="739" class="b" fill="#991b1b" text-anchor="middle">非ISO暦 2件 / Intl 1件</text>
-  <text x="44" y="740" class="h" fill="#9a3412">SpiderMonkey (Firefox): 純 C++ 実装</text>
-  <text x="44" y="778" class="sub">自前 Int96 と C++ コア + ICU4X 暦 / ICU4C 整形</text>
-  <rect x="40" y="812" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="844" class="row">1. 非ISO PlainMonthDay の閏月 constrain 漏れ</text>
-  <text x="58" y="876" class="mono">Calendar.cpp:2160-2170 (Bugzilla 2104485)</text>
-  <rect x="40" y="902" width="1020" height="80" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="58" y="934" class="row">2. 非ISO PlainMonthDay の境界 ISO 年チェック</text>
-  <text x="58" y="966" class="mono">Calendar.cpp:2154 (Bugzilla 2104486)</text>
-  <rect x="40" y="992" width="1020" height="80" rx="7" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="58" y="1024" class="row">3. Intl.DurationFormat の 2^53 以上 double 早期経路</text>
-  <text x="58" y="1056" class="mono">DurationFormat.cpp:939, 1107 (Bugzilla 2104488)</text>
-  <rect x="40" y="1082" width="1020" height="80" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="58" y="1114" class="row" fill="#166534">傾向: C++ 数値コアは無傷、暦仕様分岐と早期経路に限定</text>
-  <text x="58" y="1146" class="txt">Int96、9丸めモード、1970年以前floorは全称定理で一致 (146定理)</text>
+  <rect x="0" y="0" width="1100" height="572" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">V8とSpiderMonkeyの層構造とバグ集中箇所の対比</text>
+  <text x="28" y="84" class="sub">同じ4層に並べると、2言語FFIを持つV8は境界へ、純C++のSpiderMonkeyは分岐へ偏る</text>
+  <rect x="24" y="106" width="188" height="48" rx="8" fill="#f1f5f9"/>
+  <text x="118" y="138" class="t" text-anchor="middle">処理レイヤー</text>
+  <rect x="224" y="106" width="420" height="48" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="434" y="138" class="blue" text-anchor="middle">V8 (Chrome): C++ + Rust FFI</text>
+  <rect x="656" y="106" width="420" height="48" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="866" y="138" class="amb" text-anchor="middle">SpiderMonkey (Firefox): 純C++</text>
+  <rect x="24" y="168" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="218" class="t" text-anchor="middle">Intlと入口</text>
+  <rect x="224" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="218" class="bad" text-anchor="middle">DurationFormat double→int64 UB</text>
+  <rect x="656" y="168" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="218" class="bad" text-anchor="middle">DurationFormat 2^53早期double経路</text>
+  <rect x="24" y="266" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="316" class="t" text-anchor="middle">言語とFFI境界</text>
+  <rect x="224" y="266" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="316" class="bad" text-anchor="middle">C++↔Rust境界 (Now符号, 負ns切捨て)</text>
+  <rect x="656" y="266" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="866" y="316" class="ok" text-anchor="middle">単一C++実装 (言語境界なし)</text>
+  <rect x="24" y="364" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="414" class="t" text-anchor="middle">非ISO暦の分岐</text>
+  <rect x="224" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="434" y="414" class="bad" text-anchor="middle">イスラム暦週丸め (ISO年へ加算)</text>
+  <rect x="656" y="364" width="420" height="84" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="866" y="414" class="bad" text-anchor="middle">PlainMonthDay 2件 (閏月, 年上限)</text>
+  <rect x="24" y="462" width="188" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="118" y="512" class="t" text-anchor="middle">数値と丸めコア</text>
+  <rect x="224" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="434" y="512" class="ok" text-anchor="middle">temporal_rs 暦と9丸め (全称証明)</text>
+  <rect x="656" y="462" width="420" height="84" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="866" y="512" class="ok" text-anchor="middle">自前Int96と1970年以前floor (全称証明)</text>
 </svg>
