@@ -10,7 +10,12 @@
 
 
 (def sites
-  [{:name "Elispore"
+  [{:name "jprs-secom-revoke"
+    :host "jprs-secom-revoke.conao3.com"
+    :lang "ja"
+    :text "JPRS、セコムトラストシステムズ、NII UPKI の 12/19 証明書強制失効の対象かをホスト名、PEM、SHA-256 からまとめて判定するツール。OpenJDK SHA1PRNG のシリアル番号再現ラボと対象 CA 一覧も併設しています。"
+    :source "https://github.com/conao3/ts-jprs-secom-revoke"}
+   {:name "Elispore"
     :host "elispore.conao3.com"
     :lang "en"
     :text "GitHub にある Emacs のパッケージを探すサイト。定期的に更新するカタログを検索し、そのままソースへ移れます。"
