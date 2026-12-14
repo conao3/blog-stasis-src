@@ -45599,10 +45599,10 @@ Linux版の =io::copy= はまず =copy_file_range= を試し、失敗したら =
 [[./resources/public/img/8f1512-kernel-copy.svg]]
 
 Linuxのファイル操作にはカーネル標準のVFSを通る経路と、ユーザー空間のデーモンで処理するFUSEの経路があります。
-VFSの標準経路では途中で =EOVERFLOW= が返らないため、普通のファイルコピーでは起きません。
+VFSの標準経路では途中で =EOVERFLOW= が返らないため普通のファイルコピーでは起きませんが、FUSEではデーモンが返したerrnoが =copy_file_range= の結果になります。
 
-一方でFUSEではデーモンが返したerrnoが =copy_file_range= の結果になります。
-FUSEはディレクトリとしてマウントするため、その配下で =io::copy= を呼ぶだけで再現でき、 =LD_PRELOAD= のラッパーでも同じ結果になりました。
+FUSEはディレクトリとしてマウントする仕組みなので、その配下のファイルへ =io::copy= を呼ぶだけで再現できます。
+今回はFUSEデーモンと =LD_PRELOAD= のラッパーの両方で同じ結果を確認しました。
 
 #+begin_src text
 // 100バイトのファイルから上限10バイトのTakeでio::copyを実行
