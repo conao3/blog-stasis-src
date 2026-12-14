@@ -130,7 +130,7 @@ Input validation here means checking the values the application receives to conf
 
 # Verifying functions written in your usual language
 
-In the other direction, you can compare functions written in Rust and the other languages with a Lean specification: leanfran translates functions within the supported subset into Lean, and you prove theorems about the translation.
+In the other direction, you can compare functions written in Rust and the other languages with a Lean model: leanfran translates functions within the supported subset into Lean, and you prove theorems about the translation.
 
 In Rust, leanfran translates functions marked with `#[leanfran::model]` into Lean models with [Charon](https://github.com/AeneasVerif/charon) and [Aeneas](https://github.com/AeneasVerif/aeneas).
 Charon extracts the Rust compiler's intermediate representation, and Aeneas translates it into Lean functions.
@@ -186,9 +186,9 @@ I have not proved in Lean that leanfran's conversion itself is correct.
 # Lean as a lingua franca
 
 I made the name leanfran from lingua franca, a common language.
-I want Lean's types and specifications to be a common language shared by several programming languages.
+I want Lean's types and models to be a common language shared by several programming languages.
 
-For now, what you can use is generating code from Lean for each language and verifying each language's functions against Lean specifications, and next I am thinking about a way to generate argument and return value conversions from Lean types when, for example, Rust calls a Python function.
+For now, what you can use is generating code from Lean for each language and verifying each language's functions against Lean models, and next I am thinking about a way to generate argument and return value conversions from Lean types when, for example, Rust calls a Python function.
 These cross-language calls are still only an idea.
 
 If you want to try it, start from the README for your language and run one short function and its proof.

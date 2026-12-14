@@ -196,7 +196,7 @@ JSON Schemaでは2つのフィールドにまたがる `lo ≤ hi` を表せな�
 
 # PHPの関数をLeanで証明する
 
-逆向きの例として、値を範囲に収める `clamp` をPHPで書き、 `#[Model(...)]` でLeanの仕様と結びつけます。
+逆向きの例として、値を範囲に収める `clamp` をPHPで書き、 `#[Model(...)]` でLeanモデルと結びつけます。
 
 ```php
 <?php
@@ -272,7 +272,7 @@ leanfran: all blocks up to date
 `--require proved` を付けると、義務が1つでも `proved` でなければ終了コードが1になります。
 `proved` は、定理の型が義務と一致していて、 `sorry` や標準の3つ以外の公理に頼っていないことを表します。
 
-PHPの実装とLeanの仕様は、Leanを使わない乱数のテストでも比べられます。
+PHPの実装とLeanモデルは、Leanを使わない乱数のテストでも比べられます。
 
 ```php
 <?php

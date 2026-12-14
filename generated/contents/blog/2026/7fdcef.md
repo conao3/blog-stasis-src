@@ -11,7 +11,7 @@ It embeds `Lean.Server`, the language server that ships with Lean, and changes o
 I compared its responses with those of Lean's own server on the 59 kinds of messages that server handles and on 8 kinds of requests to 3 Mathlib files, and the contents matched.
 
 Highlighting showed the largest gap: when you put the cursor on an identifier, the editor highlights its other occurrences with the LSP [textDocument/documentHighlight](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight) request.
-Lean's server [rebuilds the document's reference index on every one of these requests](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270), which took 672 ms per request on a 78 KB Mathlib file, and Leansail reuses the index it built for the same document version, so from the second request it answers in 0.92 ms, about 730 times faster.
+Lean's server [rebuilds the document's reference index on every one of these requests](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270), which took 672 ms per request on a 78 KB Mathlib file, and Leansail reuses the index it built for the same document version, so from the second request it answers in 0.9 ms, about 730 times faster.
 
 The first highlight also got 5.7 times faster, completion 4.6 times, and `workspace/symbol` 9.7 times.
 All the changes are in the Lean parts, and the Rust parts only relay messages to and from the editor and run rules proved in Lean.
@@ -157,7 +157,7 @@ The chart and table below show medians on `IntegralEqImproper.lean`, measured by
 <tr>
 <td class="org-left">Highlight (second and later)</td>
 <td class="org-left">672 ms</td>
-<td class="org-left">0.92 ms</td>
+<td class="org-left">0.9 ms</td>
 <td class="org-right">730x</td>
 </tr>
 
@@ -198,15 +198,15 @@ The chart and table below show medians on `IntegralEqImproper.lean`, measured by
 
 <tr>
 <td class="org-left">Hover</td>
-<td class="org-left">1.36 ms</td>
-<td class="org-left">1.44 ms</td>
+<td class="org-left">1.4 ms</td>
+<td class="org-left">1.4 ms</td>
 <td class="org-right">0.94x</td>
 </tr>
 
 <tr>
 <td class="org-left"><code>plainGoal</code></td>
-<td class="org-left">1.45 ms</td>
-<td class="org-left">1.57 ms</td>
+<td class="org-left">1.5 ms</td>
+<td class="org-left">1.6 ms</td>
 <td class="org-right">0.92x</td>
 </tr>
 
