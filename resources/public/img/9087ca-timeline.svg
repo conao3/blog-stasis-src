@@ -45,24 +45,24 @@
 
   <!-- Right panel: v2 success -->
   <rect x="562" y="110" width="514" height="498" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
-  <text x="582" y="148" class="ok">v2: FOR UPDATE + 冪等台帳 + decideAllocate</text>
+  <text x="582" y="148" class="ok">v2: FOR UPDATE + 冪等記録 + decideAllocate</text>
   <line x1="582" y1="166" x2="1056" y2="166" stroke="#bbf7d0" stroke-width="1.5"/>
 
   <rect x="582" y="184" width="474" height="90" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
   <text x="598" y="216" class="t">1. o1 (qty=2) がコミット後にACK喪失</text>
-  <text x="598" y="250" class="d">在庫 3/2 と台帳 o1 (accepted) が確定</text>
+  <text x="598" y="250" class="d">在庫 3/2 と記録 o1 (accepted) が確定</text>
 
   <line x1="819" y1="274" x2="819" y2="306" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
 
   <rect x="582" y="312" width="474" height="114" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
   <text x="598" y="344" class="t">2. o2 (qty=3) が割り込んで正常受理</text>
-  <text x="598" y="376" class="d">台帳に o2 なし、available=3 >= 3 で受理</text>
-  <text x="598" y="408" class="ok">在庫 0/5 と台帳 o2 (accepted) が確定</text>
+  <text x="598" y="376" class="d">記録に o2 なし、available=3 >= 3 で受理</text>
+  <text x="598" y="408" class="ok">在庫 0/5 と記録 o2 (accepted) が確定</text>
 
   <line x1="819" y1="426" x2="819" y2="458" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
 
   <rect x="582" y="464" width="474" height="122" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="598" y="496" class="ok">3. 再配送された o1 が台帳に一致</text>
+  <text x="598" y="496" class="ok">3. 再配送された o1 が記録に一致</text>
   <text x="598" y="528" class="d">decideAllocateが replayAccepted を返す</text>
   <text x="598" y="560" class="ok">結果: DB更新なし、o1とo2各1回で一致</text>
 </svg>
