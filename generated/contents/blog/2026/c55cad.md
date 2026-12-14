@@ -2,7 +2,7 @@ Title: clojure.coreの46個の関数を性質の定理つきでLean 4から使�
 Date: 2026-11-27 23:02
 Updated: 2026-11-27 23:02
 Draft: true
-Tags: lean clojure formal-verification standard-library release lean-leanclove
+Tags: lean clojure formal-verification standard-library release lean-leanclove data-structure lisp package-management tutorial clojure-core
 
 
 Lean 4でclojure.coreの `partition-all` や `frequencies` など46個の関数を使えるライブラリとして、leancloveを作りました。

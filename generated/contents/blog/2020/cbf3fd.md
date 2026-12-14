@@ -1,7 +1,7 @@
 Title: MELPAのパッケージページにHomepageリンクが追加
 Date: 2020-05-27
 Updated: 2020-05-27
-Tags: emacs melpa package-management
+Tags: emacs melpa package-management emacs-lisp oss-contribution elpa emms emacs-devel mailing-list open-source packaging
 
 
 MELPAの公式がツイートしてた。

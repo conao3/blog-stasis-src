@@ -3,7 +3,7 @@ Date: 2026-11-27 19:50
 Updated: 2026-11-27 19:50
 Lang: en
 Original: /blog/2026/bab1ba
-Tags: ai-agent history vercel-board software-factory
+Tags: ai-agent history vercel-board software-factory claude-code codex llm git testing linter nix compiler
 
 
 More and more people call it a "software factory" when many coding agents run in parallel and PRs get merged with almost no human looking at them.

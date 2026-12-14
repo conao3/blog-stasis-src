@@ -3,7 +3,7 @@ Date: 2026-11-27 17:24
 Updated: 2026-11-27 18:05
 Lang: en
 Original: /blog/2026/7d9eba
-Tags: emacs emacs-lisp async macro promise edebug release vow-el
+Tags: emacs emacs-lisp async macro promise edebug release vow-el emacs-31 javascript process leaf-el
 
 
 I rewrote chuntaro's [promise.el](https://github.com/chuntaro/emacs-promise) into a library called vow.

@@ -3,7 +3,7 @@ Date: 2026-11-27 19:13
 Updated: 2026-11-27 19:13
 Lang: en
 Original: /blog/2026/23d62c
-Tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran
+Tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran cli testing differential-testing
 
 
 I built leanfran, which lets you call functions written and proved in Lean 4 from Rust, Python, TypeScript, and Clojure.

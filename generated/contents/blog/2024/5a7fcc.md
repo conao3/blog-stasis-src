@@ -1,7 +1,7 @@
 Title: Hello Stasis
 Date: 2024-12-21
 Updated: 2024-12-21
-Tags: clojure blog stasis release blog-stasis-src
+Tags: clojure blog stasis release blog-stasis-src static-site hugo astro history subdomain
 
 
 私はconao3.comを持っていて、どうせ何回ブログを作っても飽きるので初めからサブドメインで用意するようにしています。

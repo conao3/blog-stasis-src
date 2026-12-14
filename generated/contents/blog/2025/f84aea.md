@@ -1,7 +1,7 @@
 Title: 日本語レポートから始めるorg-modeとEmacs
 Date: 2025-12-02
 Updated: 2025-12-02
-Tags: emacs org-mode nix advent-calendar tutorial
+Tags: emacs org-mode nix advent-calendar tutorial markdown c melpa nixpkgs shell org-babel literate-programming
 
 
 この記事は [Emacs Advent Calendar 2025](https://qiita.com/advent-calendar/2025/emacs) の4日目の記事です。

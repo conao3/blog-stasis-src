@@ -3,7 +3,7 @@ Date: 2026-12-08 00:04
 Updated: 2026-12-08 00:04
 Lang: en
 Original: /blog/2026/a2aa98
-Tags: nix home-manager ai-agent claude-code codex nix-agents
+Tags: nix home-manager ai-agent claude-code codex nix-agents linux mcp security dotfiles cli tutorial
 
 
 Running Claude Code and Codex CLI on NixOS and Home Manager often breaks on two fronts: missing dynamic linkers and read-only configuration files under `/nix/store`.

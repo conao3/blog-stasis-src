@@ -2,7 +2,7 @@ Title: 書かれた行番号どおりにだけパッチを当てるLean 4のunif
 Date: 2026-11-27 23:07
 Updated: 2026-11-27 23:07
 Draft: true
-Tags: lean diff git differential-testing release lean-leansplice
+Tags: lean diff git differential-testing release lean-leansplice cli nix testing parser make property-based-testing
 
 
 Lean 4でunified diffを生成し、パッチに書かれた行番号どおりにだけ適用するライブラリとCLIのleanspliceを作りました。
