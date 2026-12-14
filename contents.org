@@ -46576,7 +46576,6 @@ You can try the live demos at [[https://cloudflare-agents-sample.conao3.com/][cl
 :export_date: 2026-12-14 02:01
 :export_updated: 2026-12-14 02:01
 :export_tags: lean formal-verification go testing detest dpor postgresql concurrency lean-leanfran lean-leanassay code-generation mutation-testing idempotency
-:export_draft: t
 :end:
 
 Lean 4で業務ロジックをモデル化して定理を証明し、そのままGoコードへ生成してDBの =FOR UPDATE= で保護すれば、在庫引き当てのような処理は安全に動くように見えます。
@@ -46686,6 +46685,8 @@ func AllocateV1(ctx context.Context, db *sql.DB, orderID, sku string, qty int64)
 
 ところが探索オプションに =MaxLostCommits(1)= と =MaxRedeliveries(1)= を1行足しただけで、15回目の実行で静止時の不変条件が破れました。
 
+[[./resources/public/img/9087ca-seq-v1.svg]]
+
 #+begin_src text
 detest: quiescence invariant violated: order o1 allocated 2 times (available=1 reserved=4)
 run 15, schedule (13 choices): DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0
@@ -46720,8 +46721,6 @@ run 15, schedule (13 choices): DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0
 
 キューに =Duplicates(1)= を指定して重複配送を起こした場合も同じで、246回目の実行でまったく同じ二重引き当てが起きました。
 =v1.Allocate= は証明どおり正しく動いており、壊れたのは「各注文は高々1回しか遷移へ到達しない」というLeanモデルの外側に置かれた暗黙の前提でした。
-
-[[./resources/public/img/9087ca-timeline.svg]]
 
 ** なぜDBの一意制約だけでは足りず、Leanモデルを書き直すのか
 
@@ -46840,6 +46839,8 @@ detest: replayed schedule 0,0,0,0,0,0,1,0,0,1 without violation
 
 同じ =order_id= へ数量2の後に数量4を送るテストでも =OutcomeKindConflict= が返り、在庫が3個と2個のまま変わらないことを確認できました。
 
+[[./resources/public/img/9087ca-seq-v2.svg]]
+
 ** 純粋コアとPartialOrderの相性、そして保証できる境界
 
 前回の記事で確認した =detest= の境界条件を避けるため、主キーは =text PRIMARY KEY= にそろえ、ステップ内の =Proc.Choose= や =RWMutex= は使っていません。
@@ -46875,6 +46876,316 @@ v1の壊れるテストへ =PartialOrder= を付けた場合も、ACK喪失は15
 
 それでも役割の境界ははっきり見えました。
 Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 =leanassay= はそのモデルの定理に穴がないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
+
+* Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs
+:properties:
+:export_file_name: generated/contents/blog/2026/7c9712
+:export_date: 2026-12-14 11:32
+:export_updated: 2026-12-14 11:32
+:export_tags: lean formal-verification go testing detest dpor postgresql concurrency lean-leanfran lean-leanassay code-generation mutation-testing idempotency
+:export_lang: en
+:export_original: /blog/2026/9087ca
+:end:
+
+You model business logic in Lean 4, prove its properties, generate Go code from it, and guard database reads with =FOR UPDATE=.
+An inventory allocator built that way looks safe.
+Yet injecting a lost ACK fault with the Go concurrency tester =k1LoW/detest= allocates the same order twice and leaves another order out of stock, while the proved conservation sum ~available + reserved = 5~ holds across all steps.
+
+Both the Go handler and the Lean proofs worked as written.
+The real specification includes a lost ACK after commit, which causes the queue to redeliver the same order, and I omitted that assumption from the Lean model.
+
+In my [[/blog/2026/978d10][previous verification post]], I checked the design of =k1LoW/detest= in Lean 4.
+This time I flipped the setup: I proved an inventory allocator in Lean 4, generated Go code with [[https://github.com/conao3/lean-leanfran][leanfran]], and ran the handler under =detest=.
+I used the resulting traces to diagnose how proved code fails without breaking the stock sum, why a database unique constraint leaves retry rules undecided, and how =DETEST_REPLAY= drift and vacuous searches hide bugs after a fix.
+
+[[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
+
+[[./resources/public/img/7c9712-overview.svg]]
+
+** The proved stock sum holds while a lost ACK breaks orders
+
+The specification is small.
+SKU =apple= starts with 5 available units and 0 reserved units, and the =orders= queue delivers order =o1= for quantity 2 and order =o2= for quantity 3.
+
+We want three properties:
+
+- Stock stays non-negative.
+- The sum of available and reserved stock stays at 5 units.
+- Under network drops, redeliveries, or duplicate messages, no order allocates twice, and both =o1= and =o2= succeed once.
+
+I wrote the first Lean model, v1 =allocate=, as a pure function.
+It rejects ~qty = 0~ as invalid, moves =qty= from available to reserved when ~qty ≤ available~, and rejects larger requests as out of stock.
+
+#+begin_src lean
+structure Stock where
+  available : Nat
+  reserved : Nat
+
+inductive Status where
+  | accepted
+  | rejectedInvalidQty
+  | rejectedInsufficient
+
+structure Outcome where
+  stock : Stock
+  status : Status
+
+def allocate (s : Stock) (qty : Nat) : Outcome :=
+  if qty == 0 then
+    { stock := s, status := .rejectedInvalidQty }
+  else if qty ≤ s.available then
+    { stock := { available := s.available - qty, reserved := s.reserved + qty }
+    , status := .accepted }
+  else
+    { stock := s, status := .rejectedInsufficient }
+#+end_src
+
+I proved 7 theorems for =allocate=: stock conservation ~available' + reserved' = available + reserved~, non-increasing available stock, exact outputs for all three branches, necessary and sufficient conditions for acceptance, and a concrete accepted example.
+I then ran =#assay allocate= in [[https://github.com/conao3/lean-leanassay][leanassay]], which mutated comparison operators and branches into 10 mutants; the theorems killed all 10 with zero holes.
+
+#+begin_src text
+10 mutants: 10 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 0 stillborn
+#+end_src
+
+Next, I ran =leanfran --lang go sync= to emit =v1.Allocate= and wrapped it in a Go handler, =AllocateV1=, inside a PostgreSQL Read Committed transaction.
+The handler locks the SKU row with =SELECT available, reserved FROM stock WHERE sku = $1 FOR UPDATE= so two concurrent orders serialize on the same stock row.
+
+#+begin_src go
+func AllocateV1(ctx context.Context, db *sql.DB, orderID, sku string, qty int64) (v1.Status, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return v1.Status{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var avail, reserved int64
+	if err := tx.QueryRowContext(
+		ctx,
+		`SELECT available, reserved FROM stock WHERE sku = $1 FOR UPDATE`,
+		sku,
+	).Scan(&avail, &reserved); err != nil {
+		return v1.Status{}, err
+	}
+
+	out, err := v1.Allocate(
+		v1.Stock{Available: big.NewInt(avail), Reserved: big.NewInt(reserved)},
+		big.NewInt(qty),
+	)
+	if err != nil {
+		return v1.Status{}, err
+	}
+	if out.Status == v1.StatusAccepted() {
+		if _, err := tx.ExecContext(ctx, `UPDATE stock SET available = $1, reserved = $2 WHERE sku = $3`,
+			out.Stock.Available.Int64(), out.Stock.Reserved.Int64(), sku); err != nil {
+			return v1.Status{}, err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO allocations (order_id, sku, qty) VALUES ($1, $2, $3)`,
+			orderID, sku, qty); err != nil {
+			return v1.Status{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return v1.Status{}, err
+	}
+	return out.Status, nil
+}
+#+end_src
+
+I wired =AllocateV1= into [[https://github.com/k1LoW/detest][k1LoW/detest]] via =OnMessage= and ran a fault-free concurrency search with =MaxPreemptions(2)=.
+All 44 runs passed with ~complete=true~, showing that =FOR UPDATE= and =v1.Allocate= prevent ordinary concurrent races.
+
+Adding one line of fault injection, =MaxLostCommits(1)= and =MaxRedeliveries(1)=, broke the quiescence invariant on run 15.
+
+[[./resources/public/img/7c9712-seq-v1.svg]]
+
+#+begin_src text
+detest: quiescence invariant violated: order o1 allocated 2 times (available=1 reserved=4)
+run 15, schedule (13 choices): DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0
+    1  allocator#1  receives msg1{order_id=o1 qty=2 sku=apple}
+    2  allocator#1  shop: begin   (service.go:22)
+    3  allocator#1  shop: select stock where sku = apple for update   (service.go:29)
+    4  allocator#1  shop: update stock set {available=3 reserved=2} where sku = apple   (service.go:49)
+    5  allocator#1  shop: insert allocations {order_id=o1 qty=2 sku=apple}   (service.go:58)
+    6  allocator#1  shop: commit   (service.go:67)
+    7  allocator#1  shop: commit applied, its acknowledgement is lost
+    8  allocator#1  done with error: detest: connection lost before the commit was acknowledged
+    9  allocator#1  nack msg1{order_id=o1 qty=2 sku=apple}
+   10  allocator#2  receives msg2{order_id=o2 qty=3 sku=apple}
+   11  allocator#2  shop: begin   (service.go:22)
+   12  allocator#3  receives msg1{order_id=o1 qty=2 sku=apple}
+   13  allocator#3  shop: begin   (service.go:22)
+   14  allocator#3  shop: select stock where sku = apple for update   (service.go:29)
+   15  allocator#2  shop: select stock where sku = apple for update   (service.go:29)
+   16  allocator#2  waits for a FOR UPDATE lock on public.stock/apple held by allocator#3
+   17  allocator#3  shop: update stock set {available=1 reserved=4} where sku = apple   (service.go:49)
+   18  allocator#3  shop: insert allocations {order_id=o1 qty=2 sku=apple}   (service.go:58)
+   19  allocator#3  shop: commit   (service.go:67)
+   20  allocator#3  done
+   21  allocator#2  shop: commit   (service.go:67)
+   22  allocator#2  done
+#+end_src
+
+The =Always= invariant checking ~available + reserved = 5~ held across all steps of this trace.
+
+Right after =allocator#1= committed =o1=, the network dropped its ACK, so the queue redelivered =o1= to =allocator#3=, which called =v1.Allocate= again against the remaining 3 units.
+Because =o1= allocated twice and left 1 unit available, the waiting =o2= failed with insufficient stock.
+
+Enabling =Duplicates(1)= on the queue produced the same double allocation on run 246.
+=v1.Allocate= behaved as proved; the broken piece sat outside the Lean model in the unstated assumption that each order enters the transition at most once.
+
+** Rewriting the Lean model beyond a DB unique constraint
+
+You might expect that making =order_id= the =PRIMARY KEY= of =allocations= fixes double allocation.
+
+A database unique constraint blocks a second =INSERT= for the same =order_id=.
+It leaves the retry behavior for a processed order unspecified.
+
+If the handler returns the unique-constraint error, the queue treats the message as failed and keeps retrying.
+If the handler swallows the error and reports success, it misses a bad retry that reuses the same =order_id= with a different quantity.
+
+A rejected order also needs an explicit rule: if an order fails for insufficient stock and arrives again after stock rises, should the handler accept it or replay the prior rejection?
+Taking an existing record and deciding between fresh execution, replay of the prior outcome, and a conflict error is pure logic you should model and prove in Lean.
+
+In the v2 Lean model, I added =Option PriorRecord= as an input to the transition function to represent any existing database row for that =order_id=.
+If a record exists with the same quantity, =decideAllocate= leaves stock untouched and replays the prior status; if the quantity differs, it returns =conflict= without modifying stock.
+
+#+begin_src lean
+structure PriorRecord where
+  qty : Nat
+  status : AppliedStatus
+
+inductive OutcomeKind where
+  | freshAccepted
+  | freshRejectedInvalidQty
+  | freshRejectedInsufficient
+  | replayAccepted
+  | replayRejectedInvalidQty
+  | replayRejectedInsufficient
+  | conflict
+
+def decideAllocate (s : Stock) (qty : Nat) : Option PriorRecord → Decision
+  | some rec =>
+    if rec.qty == qty then
+      { stock := s, kind := replayOf rec.status }
+    else
+      { stock := s, kind := .conflict }
+  | none =>
+    if qty == 0 then
+      { stock := s, kind := .freshRejectedInvalidQty }
+    else if qty ≤ s.available then
+      { stock := { available := s.available - qty, reserved := s.reserved + qty }
+      , kind := .freshAccepted }
+    else
+      { stock := s, kind := .freshRejectedInsufficient }
+#+end_src
+
+In the same file, I defined a state machine =step= carrying a record list =entries=, and proved three new properties alongside v1 conservation and non-negativity:
+
+- =step_idempotent=: Applying the same =orderId= and =qty= twice in a row leaves state unchanged on the second call and replays the first outcome.
+- =step_idempotent_after_other=: Even when another order =id2= commits between the first call and the retry of =id1=, the retry leaves state unchanged and replays the prior outcome.
+- =step_conflict_after_fresh=: Applying =q1= to an unseen =orderId= and retrying with a different quantity =q2= leaves state unchanged and returns =conflict=.
+
+Counting =step_preserves_nodup= (no duplicate =orderId= entries) and concrete examples, v2 has 21 theorems in total.
+
+Running =leanassay= via =lake -d audit build --wfail= tested 52 mutants across all five v2 functions: the theorems killed 49, Lean typechecking rejected the other 3, and zero holes remained.
+That gave me confidence that the Lean functions and theorems modeling retries and conflicts had no gaps before touching Go.
+
+** Two traps after the fix, and re-exploring with Sometimes
+
+In Go, =AllocateV2= changes =allocations= to =order_id text PRIMARY KEY= and queries =SELECT qty, status FROM allocations WHERE order_id = $1= right after taking the =FOR UPDATE= lock on =stock=.
+It passes that lookup to the regenerated =v2.DecideAllocate=; when =v2.FreshStatus= reports a new application, it updates =stock= and inserts into =allocations=, and otherwise skips both writes.
+
+#+begin_src go
+	var prior *v2.PriorRecord
+	var priorQty int64
+	var priorStatusStr string
+	err = tx.QueryRowContext(
+		ctx,
+		`SELECT qty, status FROM allocations WHERE order_id = $1`,
+		orderID,
+	).Scan(&priorQty, &priorStatusStr)
+	if err == nil {
+		st, parseErr := appliedStatusFromDB(priorStatusStr)
+		if parseErr != nil {
+			return v2.OutcomeKind{}, parseErr
+		}
+		prior = &v2.PriorRecord{Qty: big.NewInt(priorQty), Status: st}
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return v2.OutcomeKind{}, err
+	}
+
+	dec, err := v2.DecideAllocate(
+		v2.Stock{Available: big.NewInt(avail), Reserved: big.NewInt(reserved)},
+		big.NewInt(qty),
+		prior,
+	)
+#+end_src
+
+Checking the fix exposes two traps.
+
+First, replaying the v1 counterexample schedule ~DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0~ against v2 passes and invites false confidence.
+Because =AllocateV2= runs one extra lookup query on =allocations=, the choice indices shift: choice 7 (=1=), which triggered the lost ACK on =o1= in v1, now schedules =o2= delivery instead.
+
+#+begin_src text
+--- replay
+    4  allocator#1  shop: select allocations where order_id = o1   (service.go:123)
+    7  allocator#2  receives msg2{order_id=o2 qty=3 sku=apple}
+    8  allocator#1  shop: commit   (service.go:181)
+   15  allocator#2  shop: commit   (service.go:181)
+   16  allocator#2  shop: commit applied, its acknowledgement is lost
+   ...
+detest: replayed schedule 0,0,0,0,0,0,1,0,0,1 without violation
+#+end_src
+
+The replay consumed 10 of the 13 choices and skipped the original lost ACK on =o1=.
+Adding or removing a database query shifts what each schedule index means, so a green legacy =DETEST_REPLAY= proves nothing; you need a fresh search over the same fault bounds.
+
+Second, a fresh search can pass without exercising the idempotent branch after a fault.
+I added four =Sometimes= assertions in =detest= alongside the invariants so the test fails unless all four paths occur at least once:
+
+- =v2.DecideAllocate= returns =replayAccepted= after a lost ACK.
+- =o2= commits between the lost ACK for =o1= and its redelivery.
+- =v2.DecideAllocate= returns =replayAccepted= on a duplicate delivery.
+- A retry with the same =order_id= and a changed quantity returns =conflict=.
+
+In a dedicated conflict test sending quantity 4 after quantity 2 for the same =order_id=, the handler returned =OutcomeKindConflict= and kept stock at 3 available and 2 reserved.
+
+[[./resources/public/img/7c9712-seq-v2.svg]]
+
+** Pure core, PartialOrder, and verification boundaries
+
+To avoid the =detest= edge cases from my previous post, I kept primary keys as =text PRIMARY KEY= and avoided =Proc.Choose= and =RWMutex= inside steps.
+
+I ran =AllocateV2= to completion under both full search and =PartialOrder= across four scenarios: lost ACK, duplicate delivery, combined faults, and a two-SKU setup adding an independent =banana= SKU.
+
+| Scenario | Fault bounds | Full runs | Full time | PartialOrder runs | PartialOrder time | Reduction | Sometimes |
+|---|---|---:|---:|---:|---:|---:|---|
+| Lost ACK | P=2, Lost=1, Redeliv=1 | 398 | 1251ms | 168 | 699ms | -57.8% | 2/2 reached |
+| Duplicate | P=2, Dup=1 | 1,730 | 8744ms | 736 | 6325ms | -57.5% | 1/1 reached |
+| Combined | P=1, Lost=1, Redeliv=1, Dup=1 | 1,682 | 15925ms | 1,122 | 10127ms | -33.3% | 2/2 reached |
+| 2 SKUs | P=1, Lost=1, Redeliv=1 | 1,122 | 8646ms | 752 | 5125ms | -33.0% | 1/1 reached |
+
+Across all four scenarios, both full search and =PartialOrder= finished with ~violated=false~ and ~complete=true~, and all configured =Sometimes= assertions passed.
+Turning =PartialOrder= on for the broken v1 tests caught the same violations on run 15 for lost ACK and run 153 for duplicate delivery.
+
+[[./resources/public/img/7c9712-dpor-runs.svg]]
+
+=PartialOrder= prunes redundant swaps of independent steps under the assumption that processes share no state outside the database and queue.
+The Go functions =leanfran= emits hold no hidden shared state, and the handler mutates state through PostgreSQL queries alone, so DPOR fit the handler and cut explored runs by 33.0% to 57.8%.
+
+The table below maps each tool to its guarantee:
+
+| Tool | Guarantee |
+|---|---|
+| Lean 4 + =leanfran= | Non-negativity, stock conservation, idempotency, conflict detection, and unique record keys for all natural numbers and record lists |
+| =leanassay= | Theorems kill all 10 v1 mutants and all 49 non-stillborn v2 mutants, leaving 0 holes in the Lean model theorems |
+| =k1LoW/detest= | Both full search and =PartialOrder= reach ~complete=true~ with all =Sometimes= paths hit within the configured preemption and fault bounds |
+
+This stack leaves parts of production outside the proof.
+The correctness of the =leanfran= Go code generator, subtle differences between a live PostgreSQL server and the =detest= simulator, real driver retry handling on connection drops, and applying the =order_id= primary key migration in production all remain external assumptions.
+
+The division of labor is clear.
+Lean 4 proves the modeled properties across all inputs, =leanassay= checks that the model theorems leave no holes, and =detest= uncovers missing failure assumptions from outside the model through concrete counterexamples.
 
 * COMMENT Local variables
 # Local Variables:

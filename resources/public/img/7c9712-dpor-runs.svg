@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="528" viewBox="0 0 1100 528" font-family="'Hiragino Sans', 'Helvetica Neue', 'Noto Sans', Arial, sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Helvetica Neue', 'Noto Sans', Arial, sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .lbl { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .val { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .axis { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="528" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">v2 Re-exploration: Full Search vs PartialOrder (DPOR)</text>
+  <text x="28" y="84" class="sub">All 4 scenarios reach complete=true and all Sometimes checks; DPOR cuts runs by 33% to 57.8%</text>
+
+  <!-- Legend -->
+  <rect x="28" y="106" width="24" height="20" rx="4" fill="#64748b"/>
+  <text x="62" y="124" class="lbl">Full Search</text>
+  <rect x="230" y="106" width="24" height="20" rx="4" fill="#2563eb"/>
+  <text x="264" y="124" class="lbl">PartialOrder (DPOR)</text>
+
+  <!-- Plot area: x from 260 to 820 (width 560px => max 1800 runs => 0.3111 px/run) -->
+  <line x1="260" y1="152" x2="260" y2="468" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="447" y1="152" x2="447" y2="468" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="633" y1="152" x2="633" y2="468" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="820" y1="152" x2="820" y2="468" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Row 1: Lost ACK (398 vs 168) -->
+  <text x="246" y="198" class="lbl" text-anchor="end">Lost ACK (P=2)</text>
+  <rect x="260" y="164" width="124" height="28" rx="4" fill="#64748b"/>
+  <text x="394" y="186" class="val">398 runs</text>
+  <rect x="260" y="198" width="52" height="28" rx="4" fill="#2563eb"/>
+  <text x="322" y="220" class="ok">168 runs (-57.8%)</text>
+
+  <!-- Row 2: Duplicate (1730 vs 736) -->
+  <text x="246" y="278" class="lbl" text-anchor="end">Duplicate (P=2)</text>
+  <rect x="260" y="244" width="538" height="28" rx="4" fill="#64748b"/>
+  <text x="808" y="266" class="val">1,730 runs</text>
+  <rect x="260" y="278" width="229" height="28" rx="4" fill="#2563eb"/>
+  <text x="499" y="300" class="ok">736 runs (-57.5%)</text>
+
+  <!-- Row 3: Combined (1682 vs 1122) -->
+  <text x="246" y="358" class="lbl" text-anchor="end">Combined (P=1)</text>
+  <rect x="260" y="324" width="523" height="28" rx="4" fill="#64748b"/>
+  <text x="793" y="346" class="val">1,682 runs</text>
+  <rect x="260" y="358" width="349" height="28" rx="4" fill="#2563eb"/>
+  <text x="619" y="380" class="ok">1,122 runs (-33.3%)</text>
+
+  <!-- Row 4: Multi-SKU (1122 vs 752) -->
+  <text x="246" y="438" class="lbl" text-anchor="end">Two SKUs (P=1)</text>
+  <rect x="260" y="404" width="349" height="28" rx="4" fill="#64748b"/>
+  <text x="619" y="426" class="val">1,122 runs</text>
+  <rect x="260" y="438" width="234" height="28" rx="4" fill="#2563eb"/>
+  <text x="504" y="460" class="ok">752 runs (-33.0%)</text>
+
+  <!-- X axis labels -->
+  <text x="260" y="500" class="axis" text-anchor="middle">0</text>
+  <text x="447" y="500" class="axis" text-anchor="middle">600</text>
+  <text x="633" y="500" class="axis" text-anchor="middle">1,200</text>
+  <text x="820" y="500" class="axis" text-anchor="middle">1,800 runs</text>
+</svg>
