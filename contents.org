@@ -45848,7 +45848,7 @@ Lean 4は修正案の =copierFix= や =fixLinger= に加え、時刻演算や =s
 一方で =BufReader::read_to_string= のデータ消失や =PidFd::wait= の =mask= 見落としは、数値計算だけでは見つかりません。
 期待動作のモデルで値の範囲や境界を押さえつつ、エラー処理やOSとの境目は実機と =strace= で確かめる組み合わせが標準ライブラリの検査には合っています。
 
-* GoのDSTフレームワークdetestをLean 4で形式モデル化して5件の健全性バグを見つけた
+* 時系列の検証に強いdetestを、時系列が苦手なLean 4で監査したら5件のバグが見つかった
 :properties:
 :export_file_name: generated/contents/blog/2026/c973c6
 :export_date: 2026-12-13 18:03
@@ -45857,60 +45857,65 @@ Lean 4は修正案の =copierFix= や =fixLinger= に加え、時刻演算や =s
 :export_tags: lean formal-verification go testing detest dpor mysql postgresql innodb concurrency
 :end:
 
-k1LoWさんのSTAC2026発表スライドで紹介されたGoの決定論的シミュレーションテストフレームワーク =k1LoW/detest= をLean 4で形式モデル化して監査しました。
+私は普段 [[/blog/2026/82365f][V8]] や [[/blog/2026/fd8f47][Firefox]] や [[/blog/2026/253ef6][Safari]] のTemporal実装といった既存のコードをLean 4でモデル化して監査しています。
+
+ただLean 4で書きやすいのは暦計算や丸め処理のように入力から出力が決まる静的なロジックです。
+複数のgoroutineやDBトランザクションが時間で絡み合う並行処理は、Leanで直接証明しづらいと感じています。
+
+そんな中でk1LoWさんのSTAC2026発表スライドを読み、Goの並行処理を時系列ごと探索するテストフレームワーク =k1LoW/detest= を知りました。
 
 [[speakerdeck:k1low/stac2026::47f5653010a844589cb15728c60ff290][In-Process Deterministic Simulation Testing と AIエージェントによる並行性バグの発見と検証 / STAC2026]]
 
-Bounded DPORのSleep Setsと独立性判定、アイドル待機からの再開を絞る仕組み、インメモリDBロックの4領域を調べたところ、5件の健全性バグを反例付きで見つけました。
-一方でBounded DPORを支える3ルールのSleep SetsやPostgreSQLの行ロック競合表、InnoDBのMVCC版選択といったコア設計は定理と全数検査で正しさを確かめました。
+時系列の並行実行は =detest= に任せて静的な仕様はLean 4で証明する、という組み合わせ自体はしっくりきます。
+そこで時系列の証明が苦手なLean 4を使って、探索を担う =detest= 自体の不具合を見つけられるのか気になりました。
 
-見つけた5件の反例はすべて実物の =detest= 上で =go test= を動かして再現しました。
-この5件には到達可能な違反を見逃しながら探索完了を返す偽陰性と、実際のGo実行やMySQL InnoDBでは起きないデッドロックや不変条件違反を報告する偽陽性の両方が含まれています。
+実際に =k1LoW/detest= を調べてみると、並行実行ではなく枝刈り条件やインメモリDBのロック計算といった静的な規則を切り出してモデル化すればLean 4で監査できると分かりました。
+3ルールのSleep Setsや行ロック競合表といったコア設計の正しさを確かめつつ、実物の =detest= で =go test= を動かして再現する5件の健全性バグを見つけました。
 
 [[github:k1LoW/detest::Go][In-Process Deterministic Simulation Testing for Go Applications, based on Stateless Model Checking (SMC)]]
 
 [[./resources/public/img/c973c6-overview.svg]]
 
-** detestの構成とLean 4での監査対象
+** Lean 4が苦手な時系列の並行実行と、detestの役割
 
-=detest= はGoの =testing/synctest= バブル上でgoroutineのスケジューリングを制御し、単一プロセス内で並行バグを総当たりで探すフレームワークです。
-探索空間を抑えるため、プリエンプション回数に上限を設けた動的半順序縮約であるBounded DPORと独自の3ルールSleep Setsを採用しています。
+暦計算やビット演算の検証では、仕様と実装をどちらも純粋な関数としてLean 4へ書き写し、すべての有効な入力で出力が一致することを全称定理で確かめられます。
+入力と出力の関係が1回の計算で閉じるので、モデルの形も自然になります。
 
-さらにプロセス開始の最適化である =EagerStart= と、アイドル待機ループの再開を絞る =reads:= の仕組みも備えています。
-PostgreSQLとMySQL InnoDBのトランザクション挙動を再現するインメモリSQLエンジンも内蔵しており、実DBを起動せずにデータベースを扱うアプリケーションを検証できます。
+実際のWebサービスや分散処理の並行バグは事情が違います。
+複数のgoroutineが切り替わるタイミング、DBの行ロック待ちとデッドロックの順序、待機中のループが再開する更新といった時系列の絡み合いを扱う必要があります。
+
+こうした実行手順をまるごとLean 4の遷移系へ写して全経路を証明しようとすると、状態の記述が膨れ上がり、本番のGoコードとの対応も保ちにくくなります。
+
+=detest= はその領域を埋めるフレームワークです。
+Goの =testing/synctest= バブル上でgoroutineのスケジューリングを制御し、実コードのまま並行バグを総当たりで探索します。
+
+さらにPostgreSQLとMySQL InnoDBのトランザクション挙動を再現するインメモリSQLエンジンも内蔵しているので、実DBなしでロック競合や可視性のバグまで再現できます。
+
+ただ =detest= が探索完了と返した結果を信頼するには、探索を速くしている枝刈りやインメモリDBのロック規則そのものが壊れていないことが前提になります。
+そこで =detest= の実装を読んでみると、中核を支えていたのは時系列の複雑さそのものではなく、次の4つの離散的で静的な判定規則でした。
+
+- どのステップならスリープさせて探索を省いてよいかというBounded DPORと3ルールSleep Sets
+- プロセスの先行起動である =EagerStart= と、アイドル待機ループの再開を絞る =reads:= の条件
+- 2つの操作を入れ替えても結果が変わらないかを決める独立性判定 =depConflicts= とSQL行キーの抽出
+- PostgreSQLの行ロック競合表と、MySQL InnoDBのギャップロック区間やMVCC版選択の計算
+
+これならアプリ全体の時系列をLeanへ持ち込む必要はありません。
+「省略してよい根拠」と「ロックの規則」だけを切り出せば、Lean 4が得意な静的なモデルへそのまま落とせます。
+
+** 時系列の探索器から静的な規則をLean 4へ切り出す
 
 この記事を書いた時点で監査対象としたコミットは =k1LoW/detest= の =main= ブランチ [[https://github.com/k1LoW/detest/commit/c9ff54809720e976ef60a3c79f5eab83b5e3bc00][c9ff54809720]] です。
-再現テストにはGo 1.27.4、モデル化と証明にはLean 4.35.0を使いました。
+再現テストにはGo 1.27.4、モデル化と証明にはLean 4.35.0を使い、4領域合わせて26件の定理と反例を書きました。
 
-Lean 4では次の4領域を順にモデル化し、性質の証明と反例あわせて26件の定理を通しました。
-
-- 領域AはBounded DPORと3ルールSleep Setsによるプリエンプション上限下の到達可能性
-- 領域Bは =EagerStart= のプリエンプション費用と =reads:= によるアイドル待機再開の絞り込み
-- 領域CはSQL操作やロックやキュー間の独立性判定
-- 領域DはPostgreSQLのRead Committed行ロック競合表とMySQL InnoDBのギャップロックとMVCC版選択
-
-実物の =detest= で再現した5件の健全性バグを一覧にまとめます。
-
-| 番号 | 領域 | 箇所 | 原因 | 影響 |
-|---|---|---|---|---|
-| 1 | A | =sleep.go= | データ選択を含むステップで初回枝のアクセス集合だけを記録 | DPORが到達可能な違反を見逃す偽陰性 |
-| 2 | C | =mutex.go= | =RWMutex.RLock= と =RUnlock= をともに読み取りとして記録 | DPORが別goroutineの不正 =RUnlock= のpanicを見逃す偽陰性 |
-| 3 | BとC | =dependence.go= | WHEREリテラルをカラム型や格納書式へ正規化せず行キー化 | DPORの偽陰性と =reads:= の偽陽性の両方 |
-| 4 | D | =gap.go= | =LIMIT= 付きのロック走査が一意等価検索を判定せずギャップロック取得 | 実InnoDBにないデッドロックを出す偽陽性 |
-| 5 | D | =gap.go= | 複合セカンダリインデックスの境界探索でNULL列を含む行を除外 | 範囲外INSERTの偽陽性と次行ロック欠落の偽陰性 |
-
-** Bounded DPORの3ルールSleep Setsはなぜ成り立ち、どこで破れるか
-
-プリエンプション回数に上限を設けた =MaxPreemptions= の下で通常のSleep Setsを使うと、到達可能な状態を取りこぼす危険があります。
-先に探索した枝より後続の枝の方がプリエンプション回数を少なく済ませられる場合、スリープさせた遷移を枝刈りすると上限内に収まる唯一の実行経路まで消えるためです。
-
-=detest= の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L11-L21][sleep.go:11-21]] はこの問題を次の3ルールで防いでいます。
+たとえば =detest= の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L11-L21][sleep.go:11-21]] にある3ルールSleep Setsは、プリエンプション上限 =MaxPreemptions= 下で到達可能な状態を取りこぼさない仕組みです。
+先の枝より後続の方がプリエンプション回数を少なく済ませられる場合、通常のSleep Setsでは上限内の唯一の経路まで消えるため、次の3ルールを置いています。
 
 1. 実行中プロセスの継続ステップを常に先頭で探索する
 2. 実行中プロセスが続行できない自由切替ステップはスリープさせない
 3. プリエンプション上限があるときはプリエンプションを起こしたステップもスリープさせない
 
-この設計が任意の長さの実行列で破綻しないかを確かめるため、Lean 4で遷移列のプリエンプション費用 =traceCost= を定義して全称定理 =sleep_continuing_cost_le= を証明しました。
+Lean 4へ切り出すときはgoroutineの中身を写さず、遷移列をプロセスIDと継続可否のペアのリストへ抽象化してプリエンプション費用 =traceCost= を定義します。
+すると「独立で決定的な継続ステップを先頭へ繰り上げてもプリエンプション回数は増えない」という中核の性質が、次の全称定理として書けます。
 
 #+begin_src lean
 theorem sleep_continuing_cost_le
@@ -45921,208 +45926,116 @@ theorem sleep_continuing_cost_le
     traceCost (some p) true ((t :: ts) ++ (p, r_p) :: u)
 #+end_src
 
-実行中プロセス =p= の継続ステップ =a= が独立で決定的なら、途中の列 =t :: ts= の後ろで =a= を実行するよりも先頭へ繰り上げた方がプリエンプション回数は常に同じか少なくなります。
-さらにルール2を外すとプリエンプション回数が0から1へ増える反例 =rule2_free_must_not_sleep= と、ルール3を外すと0から2へ増える反例 =rule3_preempt_must_not_sleep= も確認しました。
+さらにルール2を外すとプリエンプション回数が0から1へ増える反例と、ルール3を外すと0から2へ増える反例も構成できました。
 
-DPOR全体の実行可能モデルでも13種の負荷モデルと自動生成した100モデルを対象に合計252件を全探索と突き合わせたところ、3ルールすべてを有効にした場合は欠落が0件でした。
-対照的にルール2を外すと38件、ルール3を外すと13件で到達可能な結果を落としました。
+小規模なDPOR全体モデルでは13種の負荷と自動生成した100例の計252件を全探索と突き合わせました。
+3ルールすべてを有効にすれば欠落は0件でしたが、ルール2を外すと38件、ルール3を外すと13件で到達可能な結果を落としました。
 
-ところが全称定理の前提である「ステップのアクセス集合が1つに固定されている」という条件が、 =detest= の実装ではデータ選択の箇所で崩れています。
-実装の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L119-L131][sleep.go:119-131]] にある =frontier.record= はステップ =e= のアクセス集合 =e.acc= を、 ~e.ci >= prefix-1~ を満たすときだけ =f.explored[k]= へ記録します。
+同じ要領でほかの3領域も静的な規則として切り出し、次のコア設計が仕様どおりに成り立つことを確かめました。
 
-#+begin_src go
-for _, e := range r.dep().events {
-	if e.ci < 0 || e.ci < prefix-1 {
-		continue
-	}
-	k := prefixKey(r.choices[:e.ci])
-	if _, ok := f.zIn[k]; !ok {
-		f.zIn[k] = r.sleepIn[e.ci]
-	}
-	conservative := e.ci == prefix-1 && me != nil && me.conservative
-	_, bounded := r.bound()
-	awake := conservative || e.free || (bounded && e.preempt)
-	f.explored[k] = append(f.explored[k], explored{ident: e.ident, acc: e.acc, conservative: awake})
-}
-#+end_src
+| 対象 | Lean 4で確かめた性質 | 検証の形 |
+|---|---|---|
+| Sleep Setsの継続ステップ繰り上げ | 独立で決定的な単一アクセスステップなら任意長トレースでプリエンプション回数が増えない | 全称定理 =sleep_continuing_cost_le= |
+| Sleep Setsのルール2とルール3 | どちらかを欠くと =MaxPreemptions= 下で到達可能な状態を落とす | 算術反例とDPOR全体検査 |
+| =reads:= の再開絞り込み | 絞り込み後に再開する対象は、絞り込みなしの =idleAt= が再開させる集合の部分集合に限られる | 全称定理 =idleWoken_subset_unpruned= |
+| =EagerStart= の費用保存 | 最初のyield点前に共有状態へ作用しない開始を先に動かしてもプリエンプション費用が増えない | 全称定理 =eager_start_cost_le_lazy= |
+| =depSameRes= と =depConflicts= | 反射性と対称性、テーブルと行の包含、 =Always= 時の書き込み間競合 | 全称定理6件 |
+| PostgreSQL 4種行ロック競合表 | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/locks.go#L27-L37][locks.go:27-37]] が [[https://www.postgresql.org/docs/current/explicit-locking.html#ROW-LOCK-COMPATIBILITY][PostgreSQL公式Table 13.3]] の全16組と一致する | 全16組の全数検査3件 |
+| デッドロック閉路検出 =rowWaitCycle= | 起点トランザクションを通る有向閉路上の全ノード集合を過不足なく返す | 3ノード全有向グラフの全数検査 |
+| InnoDB MVCCの =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] が厳密昇順の任意長履歴に対し ~seq <= snap~ の最大要素を返す | 任意長帰納法の全称定理 =versionAt_exact= |
+| InnoDBの =likeUpper= | バイト辞書順で接頭辞一致の範囲と ~prefix <= s < likeUpper(prefix)~ が同値になる | 4記号長さ3以下の全数検査 |
 
-ステップの内部に =Proc.Choose= のようなデータ選択があり枝ごとに触るリソースが異なると、初回実行の枝0が記録した狭い =e.acc= だけが =f.explored[k]= に残ります。
-枝1を探索する後続の実行では =prefix= が内部のデータ選択位置を指すため =e.ci < prefix-1= で飛ばされ、枝1で増えたアクセスが記録されません。
+** モデルの前提を点検して見つかった5件のバグ
 
-その結果、状態 =k= の兄弟ステップを探索するとき、 =e= は枝0の狭いアクセス集合のままスリープに入り、枝1と競合する操作が起きてもスリープから外れず枝刈りされます。
+アルゴリズム単体の設計がLean 4で通ったあと、定理の前提がGoの実装全体でも守られているかを1つずつ確かめると、実物の =detest= で再現する5件のバグが見つかりました。
+
+| 番号 | 領域 | 実装とモデルのズレ | 実物の =detest= での影響 |
+|---|---|---|---|
+| 1 | Sleep Sets | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/sleep.go#L119-L131][sleep.go:119-131]] がデータ選択を含むステップで枝0のアクセス集合だけを記録 | 到達可能な違反を見逃す偽陰性 |
+| 2 | 独立性判定 | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/mutex.go#L179-L204][mutex.go:179-204]] が =RWMutex.RLock= と =RUnlock= をどちらも読み取りとして記録 | 別goroutine解放のpanicを見逃す偽陰性 |
+| 3 | 独立性判定と =reads:= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/dependence.go#L671-L706][dependence.go:671-706]] がWHEREリテラルを格納型や書式へ正規化せず行キー化 | DPORの偽陰性と =reads:= の偽陽性 |
+| 4 | InnoDBギャップロック | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L270-L276][gap.go:270-276]] で =LIMIT= 付き一意等価検索が一意判定を通らずギャップロックを取得 | 実DBにないデッドロックを出す偽陽性 |
+| 5 | InnoDBギャップロック | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L861-L880][gap.go:861-880]] の境界探索が複合インデックス内のNULL列を含む行を除外 | 範囲外ブロックの偽陽性と次行ロック欠落の偽陰性 |
+
+*** 代表例: Sleep Setsの前提がデータ選択で崩れる
+
+1件目はLean 4で証明した前提のズレから直接見つかった代表例です。
+=sleep_continuing_cost_le= は「1ステップが触るリソース集合が1つに固定されている」前提ですが、 =detest= には内部で枝を分ける =Proc.Choose= があります。
+
+実装の =frontier.record= は ~e.ci >= prefix-1~ のときだけアクセス集合 =e.acc= を状態 =k= へ記録します。
+枝0で =r0= を書き、枝1で =r1= を書くステップがあると、枝1を探索する回では =prefix= が内部の選択位置を指します。
+
+すると =e.ci < prefix-1= で記録が飛ばされ、状態 =k= には枝0の狭い集合 ={r0}= だけが残ります。
+兄弟プロセスが =r1= を読んでもスリープ中のステップは競合なしと誤判定され、枝1の書き込みへ到達しないまま枝刈りされます。
 
 [[./resources/public/img/c973c6-sleep-sets.svg]]
 
-Lean 4ではこの反例 =sleep_data_choice_unsound_b2= を構成し、さらに =awake= の条件へ ~len(e.choices) > 0~ を足すと全到達結果を回収できることも定理 =sleep_data_choice_fixed_b2= で確認しました。
+Lean 4ではこの反例 =sleep_data_choice_unsound_b2= を構成しました。
+また =awake= の条件へ ~len(e.choices) > 0~ を足すと全到達結果を回収できることも、定理 =sleep_data_choice_fixed_b2= で確かめました。
 
-実物の =detest= でも =p0= が =r2= へ挿入した後に =p.Choose("branch", 2)= で枝0なら =r0= 、枝1なら =r1= へ挿入し、 =p1= が =r2= と =r1= を読むテストを =MaxPreemptions(2)= で走らせました。
-全探索は6回の実行で不変条件違反を検出しましたが、 =PartialOrder= は7回の実行で違反を見逃したまま ~complete=true~ を返しました。
+実物の =detest= でも =MaxPreemptions(2)= で走らせたところ、全探索は6回で不変条件違反を見つけました。
+ところが =PartialOrder= は7回走って違反を見逃したまま ~complete=true~ を返しました。
 
-** 独立性判定とreads:の再開判定に潜む2件の抜け
+*** リソース記録の抜けとInnoDBギャップロックの境界
 
-独立性判定 =depConflicts= の基本性質である反射性と対称性、テーブルと行の包含関係、 =Always= や =Sometimes= での状態書き込み間の競合はLean 4で全称定理として証明できました。
-=reads:= による絞り込みが、絞り込みなしの場合に再開する対象の部分集合だけを再開させる単調性 =idleWoken_subset_unpruned= と、 =EagerStart= がプリエンプション費用を増やさない性質 =eager_start_cost_le_lazy= も確認しています。
+残る4件も同じように、個々のルール自体はきれいでも別の仕組みと接する境界で綻びが出ていました。
 
-それでも個別のリソース記録を見ると、非可換な組を見落とす箇所が2つありました。
+独立性判定と =reads:= の領域では2件の抜けがありました。
 
-1つ目は =RWMutex= です。
-Goの =sync.RWMutex= に合わせて =detest= は別goroutineによる =RUnlock= を明示的に許容していますが、 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/mutex.go#L179-L204][mutex.go:179-204]] では =RLock= と =RUnlock= の両方を書き込みなしの読み取りアクセスとして記録しています。
+1つは =RWMutex= で、Goの =sync.RWMutex= に合わせて別goroutineからの =RUnlock= を許す一方、 =RLock= と =RUnlock= をどちらも読み取りとして記録しています。
+読者数0で =RUnlock= が先に来てpanicする順序を、 =PartialOrder= が1回探索だけで見逃します。
 
-#+begin_src go
-p.yieldf("rlock %s", rw.name)
-p.r.depRecord("mutex:"+rw.name, false)
-...
-if r := rw.s.run; r != nil {
-	r.depRecord("mutex:"+rw.name, false)
-}
-#+end_src
+もう1つはSQLのWHERE句から行キーを作る =depPinnedKey= で、入力リテラルをテーブル格納時の型や書式へ正規化しません。
 
-読者数が0の状態では =RLock= の後に =RUnlock= を呼ぶと正常終了するのに対し、順序を逆にすると =runlock of unlocked rwmutex= でpanicします。
-両方が読み取り記録だと =depConflicts= が独立と判定するため、実物の =detest= でも全探索は2回目でpanicを検出する一方、 =PartialOrder= は1回だけで ~violated=false~ かつ ~complete=true~ を返しました。
+PostgreSQLの =timestamptz= 主キーでは ~WHERE ts = '2026-01-01 00:00:00+00'~ と格納値 =2026-01-01T00:00:00Z= が別キーになります。
+MySQLの =VARCHAR= 主キーでも ~WHERE id = 1~ と実格納行 =01= が別キーになり、どちらもDPORが更新の可視性違反を見逃します。
 
-2つ目はSQLのWHERE句から行キーを抽出する [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/dependence.go#L671-L706][dependence.go:671-706]] の =depPinnedKey= です。
-この関数はWHERE句のリテラルを評価して =columnValue= へ通した値を行リソース名 =db:<table>#<key>= に埋め込みます。
+同じ不一致は [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/idlewake.go#L104-L128][idlewake.go:104-128]] の =reads:= 再開判定にも波及し、監視ループが再開されないまま止まって静止状態の不変条件違反を偽陽性として報告します。
 
-ところが =columnValue= は数値の範囲検査しか行わず、テーブルへ格納する際の型変換や書式正規化を通しません。
-
-この未正規化によって同じ論理行に対して異なるリソース名が生成され、DPORの競合検出と =reads:= の再開判定 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/idlewake.go#L104-L128][idlewake.go:104-128]] の両方が正しく働かなくなります。
-
-- PostgreSQLの =timestamptz= 主キーでは格納キーが =2026-01-01T00:00:00Z= になる一方、 ~WHERE ts = '2026-01-01 00:00:00+00'~ は入力した書式の文字列でピン留めされ、書き込み側と非競合になります
-- MySQLの =VARCHAR= 主キーでは [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L1326-L1332][gap.go:1326-1332]] が文字列列と数値比較のインデックス順不一致を回避しているのに =depPinnedKey= はその検査を持たず、 ~WHERE id = 1~ がキー =1= にピン留めされて実格納行 =01= への更新と非競合になります
-
-実物の =detest= で再現すると、PostgreSQLの =timestamptz= 主キーとMySQLの =VARCHAR= 主キーのどちらでも全探索は2回目で更新の可視性違反を検出しましたが、 =PartialOrder= は1回目で ~violated=false~ かつ ~complete=true~ と判定して見逃しました。
-
-さらに =Loop= スイーパーが ~WHERE ts = '2026-01-01 00:00:00+00'~ で監視して =ErrIdle= を返し、別プロセスが ~WHERE ts = '2026-01-01T00:00:00Z'~ で更新する構成では、 =reads:= がスイーパーを再開させませんでした。
-全探索は ~violated=false~ かつ ~complete=true~ で正常終了するのに、 =PartialOrder= ではスイーパーが再開されないまま止まり、静止状態の不変条件違反を偽陽性として報告しました。
-
-** MySQL InnoDBのギャップロック実装で見つけた2件の乖離
-
-=detest= の [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/AGENTS.md][AGENTS.md]] はロック範囲とデッドロックの有無を実DBと厳密に一致させるExact領域として位置づけています。
-この方針に沿ってインメモリDBのロック実装を検証したところ、PostgreSQLの4種行ロック競合表は [[https://www.postgresql.org/docs/current/explicit-locking.html#ROW-LOCK-COMPATIBILITY][PostgreSQL公式Table 13.3]] の全16組と一致しましたが、MySQL InnoDBのギャップロック計算に2件の乖離が見つかりました。
+インメモリDBの領域では [[https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html][MySQL InnoDBのロック仕様]] との乖離が2件見つかりました。
 
 [[./resources/public/img/c973c6-innodb-gaps.svg]]
 
-1件目は =LIMIT= を伴う一意等価検索での不要なギャップロックです。
-公式の [[https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html][MySQL InnoDBのロック仕様]] では一意インデックスの等価検索で既存行を見つけた場合、レコードロックだけを取得してギャップロックは取りません。
+1つ目の乖離は一意等価検索の =LIMIT= で、 ~WHERE id = 10 LIMIT 1 FOR UPDATE~ のようにGORMの =First= 等でよく付きます。
 
-ところが [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L270-L276][gap.go:270-276]] の =nextKeyLocks= は =LIMIT= があると一意判定を持つ =lockRange= より先に =lockScanTo= を呼びます。
+この =LIMIT 1= があると =nextKeyLocks= が一意判定を持つ =lockRange= より先に =lockScanTo= を呼びます。
+既存行を見つけたのに直前行との間に不要なギャップロックを張り、実DBにないデッドロックを起こします。
 
-#+begin_src go
-if stop != nil {
-	done, err := x.lockScanTo(table, alias, where, mode, policy, stop)
-	if err != nil || done {
-		return err
-	}
-}
-return x.lockRange(table, alias, where, mode, policy)
-#+end_src
+2つ目は複合セカンダリインデックスの境界探索 =bounds= で、 =v.hasNull()= が真の行をすべてスキップしています。
+しかしInnoDBのB-treeでは =(2, NULL)= も最小値として格納される実レコードです。
 
-=lockScanTo= の末尾 [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L618-L632][gap.go:618-632]] には一意等価検索の除外判定がなく、直前の行から対象行までの開区間ギャップロックを無条件に張ります。
-行 =5= と =10= と =20= があるテーブルで ~WHERE id = 10 LIMIT 1 FOR UPDATE~ を実行すると、本来のレコードロックに加えて =(5, 10)= のギャップロックが付き、並行する =INSERT 7= をブロックして実DBでは起きないデッドロックを発生させます。
+これを無視すると検索 =(1, 5)= のギャップが =(2, NULL)= を突き抜け、範囲外の =INSERT (10, 10)= を誤ってブロックする偽陽性が起きます。
+またレンジスキャン末尾で次レコード =(2, NULL)= をロックし損ねる偽陰性も起きます。
 
-この問題はGORMの =First= のように主キー検索へ自動で =LIMIT 1= を付けるクエリで実際に発生します。
-実物の =detest= でも =LIMIT 1= なしの対照テストは22回すべて通過したのに対し、 =LIMIT 1= を付けると5回目で偽陽性デッドロックが再現しました。
+5件すべてについて、実物の =detest= 上で全探索や対照条件と比べるGoテストを8本書き、 ~CGO_ENABLED=0~ で全件再現を確かめました。
 
-2件目は複合セカンダリインデックスの境界探索でNULL列を含む行を無視してしまう問題です。
-同じファイルの [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/gap.go#L861-L880][gap.go:861-880]] にある =bounds= は =v.hasNull()= が真の行をすべてスキップしています。
-
-#+begin_src go
-bounds := func(rows []Row) (gap valRange, next Row) {
-	for _, r := range rows {
-		v := keyOf(r, cols)
-		if v.hasNull() || inRange(r) {
-			continue
-		}
-		...
-	}
-	return gap, next
-}
-#+end_src
-
-しかしInnoDBのB-treeではNULLも最小値としてセカンダリインデックスに格納されるため、複合インデックス ~KEY (a, b)~ の行 =(2, NULL)= は =(1, 5)= と =(20, 20)= の間に並ぶ実レコードです。
-この行を =bounds= が無視すると、偽陽性と偽陰性の両方が起きます。
-
-- 検索 =(1, 5)= のギャップが =(2, NULL)= で止まらず =(20, 20)= まで伸び、範囲外の =INSERT (10, 10)= を誤ってブロックします
-- レンジスキャン ~WHERE a = 1 AND b > 5 FOR UPDATE~ の末尾で本来ロックすべき次レコード =(2, NULL)= をロック対象から外し、同レコードへの更新と起きるはずのデッドロックを見逃します
-
-実物の =detest= で行 ~(id=9, a=2, b=...)~ の =b= を =0= と =NULL= で切り替えた対照実験を行いました。
-
-範囲外INSERTのデッドロック検査は ~b=0~ で通過するのに ~b=NULL~ だと5回目で偽陽性デッドロックになりました。
-逆に次レコードロックのデッドロック検査は ~b=0~ で5回目に検出するのに ~b=NULL~ だと22回すべて通過して見逃しました。
-
-これら5件のバグを確かめた8本のGoテストを ~CGO_ENABLED=0~ で実行した出力の抜粋です。
-
-#+begin_src text
-=== RUN   TestAudit_DomainA_SleepSetDataChoiceMissesViolation
-    audit_repro_test.go:54: FULL: violated=true runs=6 complete=false err=p1 saw r2=1, r1=0 while p0 later wrote r1=1
-    audit_repro_test.go:55: PO:   violated=false runs=7 complete=true err=<nil>
---- PASS: TestAudit_DomainA_SleepSetDataChoiceMissesViolation (1.12s)
-=== RUN   TestAudit_DomainC_RWMutexRLockRUnlockMissesPanic
-    audit_repro_test.go:87: FULL: violated=true runs=2 complete=false err=panic in p1#1: detest: runlock of unlocked rwmutex rw
-    audit_repro_test.go:88: PO:   violated=false runs=1 complete=true err=<nil>
---- PASS: TestAudit_DomainC_RWMutexRLockRUnlockMissesPanic (0.00s)
-=== RUN   TestAudit_DomainC_MySQLTextPKNumericWherePinning
-    audit_repro_test.go:126: FULL: violated=true runs=2 complete=false err=reader saw updated v=1 on row '01'
-    audit_repro_test.go:127: PO:   violated=false runs=1 complete=true err=<nil>
---- PASS: TestAudit_DomainC_MySQLTextPKNumericWherePinning (0.00s)
-=== RUN   TestAudit_DomainC_PostgresTimestamptzPKPinning
-    audit_repro_test.go:165: FULL: violated=true runs=2 complete=false err=reader saw updated v=1 on timestamptz row
-    audit_repro_test.go:166: PO:   violated=false runs=1 complete=true err=<nil>
---- PASS: TestAudit_DomainC_PostgresTimestamptzPKPinning (0.00s)
-=== RUN   TestAudit_DomainB_IdleWakeMissesUpdateViaPinnedKeyFormatMismatch
-    audit_repro_test.go:395: FULL: violated=false runs=3 complete=true err=<nil>
-    audit_repro_test.go:396: PO:   violated=true runs=3 complete=false err=sweeper was never woken to process pending job
---- PASS: TestAudit_DomainB_IdleWakeMissesUpdateViaPinnedKeyFormatMismatch (0.01s)
-=== RUN   TestAudit_DomainD_InnoDBUniquePointWithLimitTakesSpuriousGapLock
-    audit_repro_test.go:253: WITHOUT LIMIT 1: violated=false runs=22 err=<nil>
-    audit_repro_test.go:254: WITH    LIMIT 1: violated=true runs=5 err=deadlock caused by gap lock on (5, 10)
---- PASS: TestAudit_DomainD_InnoDBUniquePointWithLimitTakesSpuriousGapLock (0.02s)
-=== RUN   TestAudit_DomainD_InnoDBNullColumnInCompositeIndexIgnoredAsGapBound
-    audit_repro_test.go:338: b=0    (control): violated=false runs=22 err=<nil>
-    audit_repro_test.go:339: b=NULL (bug):     violated=true runs=5 err=deadlock caused by gap lock extending past (2, NULL)
---- PASS: TestAudit_DomainD_InnoDBNullColumnInCompositeIndexIgnoredAsGapBound (0.01s)
-=== RUN   TestAudit_DomainD_InnoDBNullColumnInCompositeIndexMissesNextRecordLock
-    audit_repro_test.go:480: b=0    (control): violated=true runs=5 err=deadlock on next-key lock of row id=9
-    audit_repro_test.go:481: b=NULL (bug):     violated=false runs=22 err=<nil>
---- PASS: TestAudit_DomainD_InnoDBNullColumnInCompositeIndexMissesNextRecordLock (0.02s)
-PASS
-#+end_src
-
-** Lean 4で正しさを確かめた設計と検証の前提
-
-バグが見つからなかったコア設計については、全称定理と有限範囲の全数検査を区別してLean 4で性質を確認しました。
-
-| 対象 | 確認した性質 | 検証の形 |
+| 検証テスト | 比較基準での結果 | バグ発火時の結果 |
 |---|---|---|
-| Sleep Setsの継続ステップ繰り上げ | 独立で決定的な単一アクセスステップなら任意長トレースでプリエンプション回数が増えない | 全称定理 =sleep_continuing_cost_le= |
-| Sleep Setsのルール2とルール3 | どちらかを欠くと =MaxPreemptions= 下で到達可能な状態を落とす | 算術反例とDPOR全体アブレーション検査 |
-| =reads:= 再開絞り込みの単調性 | 絞り込み後に再開する対象は、絞り込みなしの =idleAt= が再開させる集合の部分集合に限られる | 全称定理 =idleWoken_subset_unpruned= |
-| =EagerStart= の費用保存 | 最初のyield点前に共有状態へ作用しない開始の先行実行はプリエンプション費用を増やさない | 全称定理 =eager_start_cost_le_lazy= |
-| =depSameRes= と =depConflicts= | 反射性と対称性、テーブルと行の包含、 =Always= 時の書き込み間競合 | 全称定理6件 |
-| PostgreSQL 4種行ロック競合表 | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/locks.go#L27-L37][locks.go:27-37]] が公式Table 13.3の全16組と一致し対称性と単調性を満たす | 全16組の全数検査3件 |
-| デッドロック閉路検出 =rowWaitCycle= | 起点トランザクションを通る有向閉路上の全ノード集合を過不足なく返す | 3ノード全有向グラフの全数検査 |
-| InnoDB MVCCの =versionAt= | [[https://github.com/k1LoW/detest/blob/c9ff54809720e976ef60a3c79f5eab83b5e3bc00/innodb.go#L112-L122][innodb.go:112-122]] が厳密昇順の任意長履歴に対し ~seq <= snap~ の最大要素を返す | 任意長帰納法の全称定理 =versionAt_exact= |
-| InnoDBの =likeUpper= | バイト辞書順で接頭辞一致の範囲と ~prefix <= s < likeUpper(prefix)~ が同値 | 4記号長さ3以下の全数検査 |
+| Sleep Sets × データ選択 | 全探索: 6回で違反検出 | =PartialOrder= : 7回で ~violated=false, complete=true~ |
+| =RWMutex= × 別goroutine =RUnlock= | 全探索: 2回でpanic検出 | =PartialOrder= : 1回で ~violated=false, complete=true~ |
+| WHERE行キー未正規化、PGとMySQL | 全探索: 2回で違反検出 | =PartialOrder= : 1回で ~violated=false, complete=true~ |
+| WHERE行キー未正規化 × =reads:= | 全探索: 3回で正常終了 | =PartialOrder= : スイーパー未再開で偽陽性 |
+| InnoDB一意等価検索 × =LIMIT 1= | =LIMIT 1= なし: 22回通過 | =LIMIT 1= あり: 5回目で偽陽性デッドロック |
+| InnoDB複合インデックス × NULL列 | ~b=0~ : 範囲外通過、次行で検出 | ~b=NULL~ : 範囲外で偽陽性、次行で22回見逃し |
+
+** Lean 4とDSTをどう組み合わせて使うか
+
+試してみると、時系列の並行実行そのものをLean 4で書くのはやはり割に合いませんでした。
+一方で時系列を探索するDSTフレームワークの中身にある静的な規則は、Lean 4と相性が良いと分かりました。
+
+探索の枝刈り条件、操作の独立性判定、インメモリDBのロック区間はいずれも離散的な数学モデルへ切り出せるため、普段の関数検証と同じ手順で反例までたどり着けました。
 
 もちろん、Goのコード全体がLeanモデルと等価であること自体は証明していません。
 Goの実装とLean 4のモデルの対応づけは手作業で行い、反例については実物の =detest= のGoテストで挙動を照合しています。
 
-=rowWaitCycle= は3ノードまで、 =likeUpper= は4記号長さ3以下の全数検査であり、任意規模への一般化は未証明です。
-=EagerStart= の監査は =DESIGN.md= の前提どおり最初のyield点前に =detest= 外の共有メモリを読まない仮定を置き、SQLの式評価器全体はモデル化の対象外としました。
+また =rowWaitCycle= は3ノードまで、 =likeUpper= は4記号長さ3以下の全数検査で任意規模への一般化は未証明です。
+=EagerStart= の監査は =DESIGN.md= の前提どおり最初のyield点前に =detest= 外の共有メモリを読まない仮定を置き、SQLの式評価器全体は対象外にしました。
 
-** 形式モデル化で見えたバグの集まり方
+それでも3ルールのSleep Setsや行ロック競合表、MVCCの版選択といった単体の設計は仕様どおりに整合しており、5件のバグはどれも2つの仕組みが接する境界に集まっていました。
+以前取り組んだ [[/blog/2026/82365f][V8のTemporal実装の検証]] でも暦計算の本体より言語やFFIの境界に仕様違反が集中していましたが、並行モデル検査器でも同じ傾向が現れています。
 
-3ルールのSleep Setsや行ロック競合表、MVCCの版選択といったアルゴリズム単体の設計は仕様どおりに整合していました。
-5件のバグはどれも、2つの仕組みが接する境界に集まっていました。
-
-- Sleep Setsとステップ内部のデータ選択
-- =RWMutex= の別goroutine解放と読み取りアクセスの記録
-- 独立性判定の =depPinnedKey= とSQLの型や書式の正規化
-- =LIMIT= 付き走査と一意インデックス等価検索
-- B-treeのキー順序とNULL列
-
-以前取り組んだ [[/blog/2026/82365f][V8のTemporal実装の検証]] でも暦計算の本体より言語やFFIの境界に仕様違反が集中していましたが、並行モデル検査器とインメモリDBでも同じ傾向が現れました。
-形式モデルを書き下して前提条件を1つずつ言葉にすると、単体テストでは通り抜けやすい境界の抜けを反例ごと洗い出せます。
+実アプリの並行実行やDBロックは =detest= のようなIn-Process DSTへ任せ、純粋なロジックや仕様の整合、DSTが頼る枝刈りやロック規則はLean 4で監査できます。
+時系列が苦手なLean 4でも、切り出し方さえ決めればDSTの足元を確かめる道具として十分に機能しました。
 
 * Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲
 :properties:
