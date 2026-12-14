@@ -46044,7 +46044,7 @@ Goの実装とLean 4のモデルは手作業で対応づけており、反例に
 以前取り組んだ [[/blog/2026/82365f][V8のTemporal実装の検証]] でも暦計算の本体より言語やFFIの境界に仕様違反が集中していましたが、並行モデル検査器とインメモリDBでも同じ傾向が現れました。
 形式モデルを書き下して前提条件を1つずつ言葉にすると、単体テストでは通り抜けやすい境界の抜けを反例ごと洗い出せます。
 
-* Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった有料との境界
+* Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲
 :properties:
 :export_file_name: generated/contents/blog/2026/940f0e
 :export_date: 2026-12-13 19:52
@@ -46138,7 +46138,7 @@ wrangler deploy -c apps/dashboard/wrangler.jsonc --env production
 
 ** 無料プランの本番運用で踏んだ4つの制約と回避策
 
-料金プランの境界とは別に、本番環境へ載せてから応答時間やバンドル容量など4つの制約に当たりました。
+有料プランの制限とは別に、本番環境へ載せてから応答時間やバンドル容量など4つの制約に当たりました。
 
 本番でWorkers AIやサブエージェントを順次呼ぶと応答が30秒を超えます。
 そこでフロントエンドの =useAgent= でタイムアウトを120秒へ延長しました。
@@ -46170,12 +46170,12 @@ Vectorizeインデックスの =cfas-rag= もローカルの =wrangler dev= と�
 36サンプルの実機検証から見えた無料プランとWorkers Paid月5ドルの基準は次のとおりです。
 
 - Durable Objectsの状態同期やLifecycleのSessionsとStreams、Workflowsの承認待ち、MCPサーバー一式、VectorizeのRAGに加え、無料枠モデルのチャットやThink、Agent Skills、PiHarnessのファイル操作まで無料プランで試作できます。
-- モデルにTypeScriptを書かせて隔離実行したい =codemode= や =exec= 、Linuxコンテナでシェルを動かしたいSandbox SDK、上位モデルやWeb Searchが必要になった段階がWorkers PaidやAI Gatewayクレジットへ移る境目です。
+- モデルにTypeScriptを書かせて隔離実行したい =codemode= や =exec= 、Linuxコンテナでシェルを動かしたいSandbox SDK、上位モデルやWeb Searchが必要になったら、Workers PaidやAI Gatewayクレジットへ切り替えます。
 - 逆に試作の段階でいきなり有料モデルやDynamic Workersから書き始めると無料アカウントではデプロイ時点で止まるため、まずは =@cf/zai-org/glm-4.7-flash= とDurable Object内の仮想ファイルシステムで最小構成を確かめる方が手戻りを減らせます。
 
 ** おわりに
 
-Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが必要になる境界もモデルとDynamic Workers、Sandbox SDK周辺に絞られます。
+Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが要る機能も上位モデルとDynamic Workers、Sandbox SDK周辺に限られます。
 各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
 
 * COMMENT Local variables
