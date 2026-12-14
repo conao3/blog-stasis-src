@@ -46570,6 +46570,334 @@ After testing 36 samples on a Free account, I use three rules to decide when to 
 Out of 36 Cloudflare Agents SDK samples, 34 run in production on the Workers Free Plan, leaving paid requirements confined to flagship models, Dynamic Workers, and Sandbox SDK containers.
 You can try the live demos at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] and check the full feature matrix in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]].
 
+* Lean 4で証明してGoへ生成した在庫引き当てをk1LoW/detestのACK喪失で壊し、冪等性仕様へ戻して閉じる
+:properties:
+:export_file_name: generated/contents/blog/2026/9087ca
+:export_date: 2026-12-14 02:01
+:export_updated: 2026-12-14 02:01
+:export_tags: lean formal-verification go testing detest dpor postgresql concurrency lean-leanfran lean-leanassay code-generation mutation-testing idempotency
+:export_draft: t
+:end:
+
+前回の [[/blog/2026/c973c6][検証記事]] ではGoの決定論的シミュレーションテストフレームワークである =k1LoW/detest= の枝刈りやDBロックの設計をLean 4でモデル化して検証しました。
+今回はその逆向きとして、Lean 4で証明して =leanfran --lang go= でGoコードを生成し =leanassay= で定理監査まで通した業務ロジックを、実物のGoハンドラから =detest= の障害注入へ掛けてみました。
+
+題材にした在庫引き当てと引き当て記録では =FOR UPDATE= 付きのv1ハンドラが障害なしの並行実行44 runsを通過しました。
+一方でコミット成功後のACK喪失や重複配送を加えると二重引き当てと別注文の在庫不足拒否が起きました。
+
+その反例からLean仕様の暗黙前提を特定して冪等性仕様のv2へ戻し、 =Sometimes= と =PartialOrder= による再探索で検証を閉じた実測結果を記録します。
+
+[[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
+
+[[./resources/public/img/9087ca-overview.svg]]
+
+** 証明済みの純粋ロジックと時系列の障害がぶつかる境界
+
+Lean 4の純粋関数は =leanfran --lang go= でGoへ直接生成できます。
+これを使うと仕様の証明と本番の実行コードを手書きで二重管理せずに済みます。
+
+=leanassay= の =#assay= で関数の変異体テストを掛ければ、証明した定理が弱すぎて壊れた実装まで通してしまう穴も自動で検出できます。
+
+それでもLean 4の定理が守るのは純粋な状態遷移の入出力関係に限られます。
+Webサービスやキュー処理の全体で見ると、PostgreSQLのトランザクション境界やキューの配送保証といった外側の条件にモデル外の前提が混ざっていると、証明済みの関数を呼び出す実装でも本番の障害で壊れます。
+
+そこで今回は =detest= が見つけた障害反例をLean仕様へ逆流させる検証ループを動かしてみました。
+1つのGoモジュール上で次の3つのツールを組み合わせています。
+
+- [[https://github.com/conao3/lean-leanfran][=leanfran=]] の =--lang go= 0.17.0でLean 4.35.0の純粋関数をGoパッケージへ生成する
+- [[https://github.com/conao3/lean-leanassay][=leanassay=]] で生成対象の全関数に変異体を当て、定理の穴が0件であることを確認する
+- [[https://github.com/k1LoW/detest][=k1LoW/detest=]] のPostgreSQL Read Committedシミュレータ上で、通常並行とACK喪失と重複配送を探索する
+
+前回の記事で確認した =detest= の境界条件を避けるため、テーブル主キーは =text PRIMARY KEY= に統一し、ステップ内の =Proc.Choose= や =RWMutex= は使いません。
+あわせて =PartialOrder= の結果が全探索と一致するかも各シナリオで実測します。
+
+** Stage 1: 証明と定理監査を通ったv1がACK喪失で壊れる
+
+題材は在庫テーブル =stock= と引き当て記録 =allocations= の更新処理です。
+初期状態でSKU =apple= の在庫は利用可能5個、引き当て済み0個とし、キュー =orders= から2個の注文 =o1= と3個の注文 =o2= を処理します。
+
+まずv1の純粋コアをLean 4で書きました。
+=allocate= は要求数量 =qty= が0なら無効として拒否し、利用可能在庫以下なら減算して引き当て済みへ移し、超過していれば在庫不足で拒否します。
+
+#+begin_src lean
+structure Stock where
+  available : Nat
+  reserved : Nat
+
+inductive Status where
+  | accepted
+  | rejectedInvalidQty
+  | rejectedInsufficient
+
+structure Outcome where
+  stock : Stock
+  status : Status
+
+def allocate (s : Stock) (qty : Nat) : Outcome :=
+  if qty == 0 then
+    { stock := s, status := .rejectedInvalidQty }
+  else if qty ≤ s.available then
+    { stock := { available := s.available - qty, reserved := s.reserved + qty }
+    , status := .accepted }
+  else
+    { stock := s, status := .rejectedInsufficient }
+#+end_src
+
+この =allocate= に対して計7本の定理を証明しました。
+在庫保存則 ~available' + reserved' = available + reserved~ と利用可能在庫の単調減少に加え、3分岐すべての厳密な出力一致と受理の必要十分条件、具体例の成功証人を示しています。
+
+続けて =leanassay= で =#assay allocate= を実行しました。
+比較演算子や分岐の入れ替えなど10個の変異体すべてが定理に撃破され、穴は0件でした。
+
+#+begin_src text
+10 mutants: 10 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 0 stillborn
+#+end_src
+
+Go側では =leanfran.LeanFile("core.lean")= を置いて =leanfran --lang go sync= で =v1.Allocate= を生成します。
+この関数はPostgreSQL Read Committedのトランザクション内から呼び出し、行の読み取りには =SELECT available, reserved FROM stock WHERE sku = $1 FOR UPDATE= を使って並行する通常リクエストが同じ在庫を奪い合わないように直列化しています。
+
+#+begin_src go
+func AllocateV1(ctx context.Context, db *sql.DB, orderID, sku string, qty int64) (v1.Status, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return v1.Status{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var avail, reserved int64
+	if err := tx.QueryRowContext(
+		ctx,
+		`SELECT available, reserved FROM stock WHERE sku = $1 FOR UPDATE`,
+		sku,
+	).Scan(&avail, &reserved); err != nil {
+		return v1.Status{}, err
+	}
+
+	out, err := v1.Allocate(
+		v1.Stock{Available: big.NewInt(avail), Reserved: big.NewInt(reserved)},
+		big.NewInt(qty),
+	)
+	if err != nil {
+		return v1.Status{}, err
+	}
+	if out.Status == v1.StatusAccepted() {
+		if _, err := tx.ExecContext(ctx, `UPDATE stock SET available = $1, reserved = $2 WHERE sku = $3`,
+			out.Stock.Available.Int64(), out.Stock.Reserved.Int64(), sku); err != nil {
+			return v1.Status{}, err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO allocations (order_id, sku, qty) VALUES ($1, $2, $3)`,
+			orderID, sku, qty); err != nil {
+			return v1.Status{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return v1.Status{}, err
+	}
+	return out.Status, nil
+}
+#+end_src
+
+この =AllocateV1= を =detest= の =OnMessage= ハンドラから呼び、障害なしの通常並行探索を =MaxPreemptions(2)= で回したところ、44 runsすべてを問題なく通過して ~complete=true~ になりました。
+ところが探索オプションに =MaxLostCommits(1)= と =MaxRedeliveries(1)= を足した瞬間、15回目の実行で静止時の不変条件が破れました。
+
+#+begin_src text
+detest: quiescence invariant violated: order o1 allocated 2 times (available=1 reserved=4)
+run 15, schedule (13 choices): DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0
+    1  allocator#1  receives msg1{order_id=o1 qty=2 sku=apple}
+    2  allocator#1  shop: begin   (service.go:22)
+    3  allocator#1  shop: select stock where sku = apple for update   (service.go:29)
+    4  allocator#1  shop: update stock set {available=3 reserved=2} where sku = apple   (service.go:49)
+    5  allocator#1  shop: insert allocations {order_id=o1 qty=2 sku=apple}   (service.go:58)
+    6  allocator#1  shop: commit   (service.go:67)
+    7  allocator#1  shop: commit applied, its acknowledgement is lost
+    8  allocator#1  done with error: detest: connection lost before the commit was acknowledged
+    9  allocator#1  nack msg1{order_id=o1 qty=2 sku=apple}
+   10  allocator#2  receives msg2{order_id=o2 qty=3 sku=apple}
+   11  allocator#2  shop: begin   (service.go:22)
+   12  allocator#3  receives msg1{order_id=o1 qty=2 sku=apple}
+   13  allocator#3  shop: begin   (service.go:22)
+   14  allocator#3  shop: select stock where sku = apple for update   (service.go:29)
+   15  allocator#2  shop: select stock where sku = apple for update   (service.go:29)
+   16  allocator#2  waits for a FOR UPDATE lock on public.stock/apple held by allocator#3
+   17  allocator#3  shop: update stock set {available=1 reserved=4} where sku = apple   (service.go:49)
+   18  allocator#3  shop: insert allocations {order_id=o1 qty=2 sku=apple}   (service.go:58)
+   19  allocator#3  shop: commit   (service.go:67)
+   20  allocator#3  done
+   21  allocator#2  shop: commit   (service.go:67)
+   22  allocator#2  done
+#+end_src
+
+厄介なことに、このトレースでは全ステップを監視している =Always= の在庫保存則 ~available + reserved = 5~ が最後まで一度も破れていません。
+
+=allocator#1= が =o1= をコミットした直後にACKだけが失われて再配送が走り、 =allocator#3= が残り在庫3個に対して再び =v1.Allocate= を呼びました。
+その結果 =o1= が2回引き当てられて残り在庫が1個になり、後続の =o2= が在庫不足で拒否されました。
+
+キューに =Duplicates(1)= を指定して重複配送を起こした場合も246回目の実行で同じ二重引き当てが再現しました。
+同じ2つのテストへ =PartialOrder= を付けてもACK喪失は15回目、重複配送は153回目で同じ違反を検知できました。
+
+[[./resources/public/img/9087ca-timeline.svg]]
+
+** Stage 2: 反例をLean 4の冪等性仕様v2へ逆流させる
+
+v1の反例が突き止めた原因は証明の誤りでも =FOR UPDATE= の漏れでもありません。
+=allocate= が「コミット成否は成功か失敗かの二値であり、適用済みの要求は二度と届かない」という前提に立っていたのですが、ACK喪失やat-least-onceキューの環境ではすでにDBへ確定した要求がもう一度同じ =order_id= で到達します。
+
+そこでv2のLean仕様ではDBから引いた既存の適用記録を表す =Option PriorRecord= を遷移関数の明示的な入力へ組み込みました。
+同じ =order_id= の記録が既にあって数量が一致していれば在庫を変えずに元の結果を再生し、数量が異なれば同一キーの異ペイロード衝突として =conflict= を返します。
+
+#+begin_src lean
+structure PriorRecord where
+  qty : Nat
+  status : AppliedStatus
+
+inductive OutcomeKind where
+  | freshAccepted
+  | freshRejectedInvalidQty
+  | freshRejectedInsufficient
+  | replayAccepted
+  | replayRejectedInvalidQty
+  | replayRejectedInsufficient
+  | conflict
+
+def decideAllocate (s : Stock) (qty : Nat) : Option PriorRecord → Decision
+  | some rec =>
+    if rec.qty == qty then
+      { stock := s, kind := replayOf rec.status }
+    else
+      { stock := s, kind := .conflict }
+  | none =>
+    if qty == 0 then
+      { stock := s, kind := .freshRejectedInvalidQty }
+    else if qty ≤ s.available then
+      { stock := { available := s.available - qty, reserved := s.reserved + qty }
+      , kind := .freshAccepted }
+    else
+      { stock := s, kind := .freshRejectedInsufficient }
+#+end_src
+
+さらに記録リスト =entries= を持つ状態マシン =step= を同じファイルに定義し、v1の保存則と非負性に加えて冪等性そのものを定理として証明しました。
+特に次の3つの定理はStage 1の反例と競合ケースをそのままLeanの仕様へ固定しています。
+
+- =step_idempotent=: 同一の =orderId= と =qty= を連続して2回適用すると、2回目は状態を変えず1回目と等価な再生結果を返す
+- =step_idempotent_after_other=: =id1= の適用後に別の注文 =id2= が割り込んでから =id1= が再送されても、状態を変えず再生結果を返す
+- =step_conflict_after_fresh=: 未適用の =orderId= へ =q1= を適用した後に別の数量 =q2= で再送されると、状態を変えず =conflict= を返す
+
+v2では計21本の定理を証明しました。
+記録リストに重複 =orderId= が生まれないことを示す =step_preserves_nodup= や具体例の証人定理も含めています。
+
+すべての生成関数を =lake -d audit build --wfail= で =leanassay= に掛けた結果は次のとおりです。
+
+| 関数 | 変異体 | 撃破 | 穴 | 未検証 | 等価 | タイムアウト | 型不通過 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| =v1.allocate= | 10 | 10 | 0 | 0 | 0 | 0 | 0 |
+| =v2.replayOf= | 13 | 13 | 0 | 0 | 0 | 0 | 0 |
+| =v2.freshStatus= | 17 | 17 | 0 | 0 | 0 | 0 | 0 |
+| =v2.decideAllocate= | 14 | 13 | 0 | 0 | 0 | 0 | 1 |
+| =v2.lookupEntry= | 6 | 5 | 0 | 0 | 0 | 0 | 1 |
+| =v2.step= | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
+| v2合計 | 52 | 49 | 0 | 0 | 0 | 0 | 3 |
+
+v2の全5関数で52個の変異体のうち49個が定理に撃破され、残り3個は型検査で弾かれたため、定理の穴は0件になりました。
+
+** Stage 3: Go接続とDETEST_REPLAYの罠、Sometimes付き再探索
+
+Go側の =AllocateV2= では =allocations= テーブルの主キーを =order_id text PRIMARY KEY= に変更しています。
+トランザクション内で =stock= の =FOR UPDATE= ロックを取った直後に =SELECT qty, status FROM allocations WHERE order_id = $1= で既存記録を引きます。
+
+その検索結果をLean生成の =v2.DecideAllocate= へ渡し、 =v2.FreshStatus= が新規適用を返したときだけ在庫更新と引き当て記録の =INSERT= を実行します。
+
+#+begin_src go
+	var prior *v2.PriorRecord
+	var priorQty int64
+	var priorStatusStr string
+	err = tx.QueryRowContext(
+		ctx,
+		`SELECT qty, status FROM allocations WHERE order_id = $1`,
+		orderID,
+	).Scan(&priorQty, &priorStatusStr)
+	if err == nil {
+		st, parseErr := appliedStatusFromDB(priorStatusStr)
+		if parseErr != nil {
+			return v2.OutcomeKind{}, parseErr
+		}
+		prior = &v2.PriorRecord{Qty: big.NewInt(priorQty), Status: st}
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return v2.OutcomeKind{}, err
+	}
+
+	dec, err := v2.DecideAllocate(
+		v2.Stock{Available: big.NewInt(avail), Reserved: big.NewInt(reserved)},
+		big.NewInt(qty),
+		prior,
+	)
+#+end_src
+
+ここで修正確認の落とし穴として、v1で出た反例スケジュール ~DETEST_REPLAY=0,0,0,0,0,0,1,0,0,1,1,1,0~ をそのままv2のテストへ流してみました。
+
+すると =AllocateV2= に記録参照のクエリが1本増えたためスケジュール番号の対応がずれます。
+v1では =o1= のACK喪失だった7番目の選択 =1= が =o2= の受信へ移ってしまいます。
+
+#+begin_src text
+--- replay
+    4  allocator#1  shop: select allocations where order_id = o1   (service.go:123)
+    5  allocator#1  shop: update stock set {available=3 reserved=2} where sku = apple   (service.go:162)
+    6  allocator#1  shop: insert allocations {order_id=o1 qty=2 sku=apple status=accepted}   (service.go:172)
+    7  allocator#2  receives msg2{order_id=o2 qty=3 sku=apple}
+    8  allocator#1  shop: commit   (service.go:181)
+   15  allocator#2  shop: commit   (service.go:181)
+   16  allocator#2  shop: commit applied, its acknowledgement is lost
+   ...
+detest: replayed schedule 0,0,0,0,0,0,1,0,0,1 without violation
+#+end_src
+
+13個あった選択のうち10個しか消費されていません。
+元の問題だった =o1= のACK喪失すら起きていません。
+
+コード修正でDB操作やyield pointが変わる以上、過去の =DETEST_REPLAY= が通っても修正の証拠にはならないので、同じ探索範囲を最初から再探索する必要があります。
+
+さらに再探索が「障害や冪等分岐を一度も踏まずに偶然通っただけ」にならないよう、 =detest= の =Sometimes= で到達証跡を併設しました。
+次の4つの実行が少なくとも1回は到達することを検査しています。
+
+- ACK喪失後に =v2.DecideAllocate= が =replayAccepted= を返した実行
+- =o1= のACK喪失と再送の間に =o2= がコミットした実行
+- 重複配送で =replayAccepted= が発火した実行
+- 同一 =order_id= の異数量リクエストで =conflict= が返る実行
+
+v2の4つの並行シナリオを全探索と =PartialOrder= の両方で完走させた実測結果は次のとおりです。
+
+| シナリオ | 探索範囲 | 全探索 runs | 全探索 時間 | PartialOrder runs | PartialOrder 時間 | 削減率 | Sometimes |
+|---|---|---:|---:|---:|---:|---:|---|
+| ACK喪失 | P=2, Lost=1, Redeliv=1 | 398 | 1251ms | 168 | 699ms | -57.8% | 2/2 達成 |
+| 重複配送 | P=2, Dup=1 | 1,730 | 8744ms | 736 | 6325ms | -57.5% | 1/1 達成 |
+| 複合障害 | P=1, Lost=1, Redeliv=1, Dup=1 | 1,682 | 15925ms | 1,122 | 10127ms | -33.3% | 2/2 達成 |
+| 2SKU構成 | P=1, Lost=1, Redeliv=1 | 1,122 | 8646ms | 752 | 5125ms | -33.0% | 1/1 達成 |
+
+すべての組み合わせで全探索と =PartialOrder= の双方が ~violated=false~ かつ ~complete=true~ になりました。
+設定した =Sometimes= も全件到達しています。
+
+また同一 =order_id= へ数量2の後に数量4を送る競合テストでも、 =OutcomeKindConflict= が返って在庫が3個と2個のまま不変であることを確認しています。
+
+[[./resources/public/img/9087ca-dpor-runs.svg]]
+
+=leanfran= で生成した純粋関数はプロセス外の共有状態を持ちません。
+ハンドラはPostgreSQLのテーブル操作だけで状態を変更し、観測フラグも書き込むだけにして他プロセスから読まないため、 =PartialOrder= の前提を崩さずに探索数を33%から57.8%削減できました。
+
+** このループで保証できた範囲と残る境界
+
+3つのツールを組み合わせた今回の検証では、保証できる層と外側に残る前提を次のように切り分けられます。
+
+| 層 | 担当ツール | 保証できたこと |
+|---|---|---|
+| 純粋ロジックの仕様 | Lean 4 + =leanfran= | 任意の自然数と記録リストに対する非負性、保存則、冪等性、競合検知、記録の一意性 |
+| 定理の強度 | =leanassay= | v1で10件、v2で49件の変異体をすべて定理が撃破し、仕様の穴が0件であること |
+| 並行実行と障害結合 | =k1LoW/detest= | 指定した割り込みと障害上限の範囲で全探索と =PartialOrder= が ~complete=true~ かつ全 =Sometimes= 到達 |
+
+もちろん、このループだけで実環境のすべてが証明されるわけではありません。
+=leanfran= のコード生成器の正しさ、実PostgreSQLサーバーと =detest= シミュレータの細部の挙動差、実ドライバが接続断で返すエラー型に対するリトライ判定、そして本番マイグレーションで =order_id= 主キーが張られていることは検証の外側の前提として残ります。
+
+それでも「Leanで純粋コアを証明し、 =leanassay= で定理の穴を塞ぎ、 =detest= の障害注入で見つけたモデル外の前提違反をLean仕様へ戻して =Sometimes= 付きで再探索する」という往復は1つのGoモジュール上で無理なく回せました。
+証明とシミュレーションテストは仕様の境界にある暗黙の前提を反例で洗い出して埋め直す相補的なループとして機能します。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

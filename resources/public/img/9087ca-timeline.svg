@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="632" viewBox="0 0 1100 632" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #334155; }
+      .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
+    </style>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="632" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">ACK喪失後の再配送におけるv1とv2の挙動比較</text>
+  <text x="28" y="84" class="sub">初期在庫 apple (available=5, reserved=0) へ注文 o1 (qty=2) と o2 (qty=3) が届くケース</text>
+
+  <!-- Left panel: v1 failure -->
+  <rect x="24" y="110" width="514" height="498" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="44" y="148" class="bad">v1: FOR UPDATE + 冪等キーなし</text>
+  <line x1="44" y1="166" x2="518" y2="166" stroke="#fecaca" stroke-width="1.5"/>
+
+  <rect x="44" y="184" width="474" height="90" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="60" y="216" class="t">1. o1 (qty=2) がコミット後にACK喪失</text>
+  <text x="60" y="250" class="d">DBは available=3, reserved=2 に確定</text>
+
+  <line x1="281" y1="274" x2="281" y2="306" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+
+  <rect x="44" y="312" width="474" height="114" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="60" y="344" class="amb">2. 再配送された o1 が再度 allocate を実行</text>
+  <text x="60" y="376" class="d">available=3 >= 2 なので2回目も受理</text>
+  <text x="60" y="408" class="bad">DBは available=1, reserved=4 へ更新</text>
+
+  <line x1="281" y1="426" x2="281" y2="458" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+
+  <rect x="44" y="464" width="474" height="122" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="60" y="496" class="bad">3. 後続 o2 (qty=3) が在庫不足で拒否</text>
+  <text x="60" y="528" class="d">available+reserved=5 の保存則は成立</text>
+  <text x="60" y="560" class="bad">結果: o1が2回引き当て、o2は失敗</text>
+
+  <!-- Right panel: v2 success -->
+  <rect x="562" y="110" width="514" height="498" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="582" y="148" class="ok">v2: FOR UPDATE + 冪等台帳 + decideAllocate</text>
+  <line x1="582" y1="166" x2="1056" y2="166" stroke="#bbf7d0" stroke-width="1.5"/>
+
+  <rect x="582" y="184" width="474" height="90" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="598" y="216" class="t">1. o1 (qty=2) がコミット後にACK喪失</text>
+  <text x="598" y="250" class="d">在庫 3/2 と台帳 o1 (accepted) が確定</text>
+
+  <line x1="819" y1="274" x2="819" y2="306" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <rect x="582" y="312" width="474" height="114" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="598" y="344" class="t">2. o2 (qty=3) が割り込んで正常受理</text>
+  <text x="598" y="376" class="d">台帳に o2 なし、available=3 >= 3 で受理</text>
+  <text x="598" y="408" class="ok">在庫 0/5 と台帳 o2 (accepted) が確定</text>
+
+  <line x1="819" y1="426" x2="819" y2="458" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <rect x="582" y="464" width="474" height="122" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="598" y="496" class="ok">3. 再配送された o1 が台帳に一致</text>
+  <text x="598" y="528" class="d">decideAllocateが replayAccepted を返す</text>
+  <text x="598" y="560" class="ok">結果: DB更新なし、o1とo2各1回で一致</text>
+</svg>
