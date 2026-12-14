@@ -45876,6 +45876,7 @@ Lean 4では扱いにくい並行実行とDBトランザクションの両方を
 すると3ルールSleep Setsや行ロック競合表、MVCCの版選択といったコア設計が成り立つことを、定理と全数検査で確かめられました。
 
 また2つの仕組みが接する境界条件でも5件の挙動差が見つかり、すべて実物の =detest= 上で =go test= による再現テストまで確認できました。
+これら5件は [[https://github.com/k1LoW/detest/issues/273][k1LoW/detest#273]] にまとめて報告しています。
 
 [[github:k1LoW/detest::Go][In-Process Deterministic Simulation Testing for Go Applications, based on Stateless Model Checking (SMC)]]
 
