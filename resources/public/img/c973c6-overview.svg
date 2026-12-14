@@ -8,19 +8,19 @@
       .t { font-size: 20px; font-weight: 700; fill: #0f172a; }
       .d { font-size: 20px; fill: #475569; }
       .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
-      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
-      .badd { font-size: 20px; fill: #7f1d1d; }
       .ok { font-size: 20px; font-weight: 700; fill: #166534; }
       .okd { font-size: 20px; fill: #15803d; }
-  text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
-  </style>
-    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
+      .ambd { font-size: 20px; fill: #7c2d12; }
+      text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+    </style>
     <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
   </defs>
 
   <rect x="0" y="0" width="1100" height="632" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">時系列を扱うdetestから静的な規則を切り出してLean 4で監査</text>
-  <text x="28" y="84" class="sub">並行実行そのものではなく枝刈りやロック計算をモデル化し、反例5件をgo test再現</text>
+  <text x="28" y="48" class="title">k1LoW/detestの静的な規則をLean 4でモデル化して確かめた結果</text>
+  <text x="28" y="84" class="sub">時系列探索を支える4領域を切り出し、コア設計の成立を証明しつつ境界条件5件を確認</text>
 
   <!-- Left entry: Lean 4 modeling -->
   <rect x="24" y="112" width="256" height="496" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.2"/>
@@ -42,47 +42,47 @@
 
   <text x="44" y="576" class="d">性質の証明と反例 26件</text>
 
-  <!-- Top arrow: counterexamples -> go test -->
-  <line x1="280" y1="248" x2="404" y2="248" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-r)"/>
-  <text x="342" y="220" class="bad" text-anchor="middle">反例を</text>
-  <text x="342" y="282" class="bad" text-anchor="middle">go test再現</text>
+  <!-- Top arrow: proven core design FIRST -->
+  <line x1="280" y1="210" x2="404" y2="210" stroke="#16a34a" stroke-width="3.5" marker-end="url(#arr-g)"/>
+  <text x="342" y="182" class="ok" text-anchor="middle">モデル上で</text>
+  <text x="342" y="244" class="ok" text-anchor="middle">性質を証明</text>
 
-  <!-- Top right box: 5 bugs reproduced in real detest -->
-  <rect x="410" y="112" width="666" height="278" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-  <text x="430" y="148" class="bad">実物のdetestで再現した5件の健全性バグ (境界の抜け)</text>
-  <line x1="430" y1="166" x2="1056" y2="166" stroke="#fecaca" stroke-width="1.5"/>
+  <!-- Top right box: Core design verified in Lean 4 (GREEN, FIRST!) -->
+  <rect x="410" y="112" width="666" height="198" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="430" y="148" class="ok">Lean 4モデル上で成立を確認したコア設計</text>
+  <line x1="430" y1="166" x2="1056" y2="166" stroke="#bbf7d0" stroke-width="1.5"/>
 
-  <text x="430" y="200" class="t">Sleep Sets × データ選択</text>
-  <text x="676" y="200" class="badd">枝0だけで枝刈り (偽陰性)</text>
+  <text x="430" y="200" class="t">3ルールSleep Sets</text>
+  <text x="632" y="200" class="okd">継続繰り上げで回数増えず、欠落で漏れ</text>
 
-  <text x="430" y="236" class="t">RWMutex × 読み取り記録</text>
-  <text x="676" y="236" class="badd">別goroutine解放panic見逃し (偽陰性)</text>
+  <text x="430" y="238" class="t">EagerStartとreads:</text>
+  <text x="632" y="238" class="okd">先行起動で費用増えず、再開対象が単調に縮小</text>
 
-  <text x="430" y="272" class="t">WHERE行キー × 型正規化</text>
-  <text x="676" y="272" class="badd">DPOR偽陰性とreads:偽陽性</text>
+  <text x="430" y="276" class="t">DBロックとMVCC</text>
+  <text x="632" y="276" class="okd">PG競合表16組一致、3ノード閉路と版選択一致</text>
 
-  <text x="430" y="316" class="t">一意等価検索 × LIMIT 1</text>
-  <text x="676" y="316" class="badd">不要なギャップロック (偽陽性)</text>
+  <!-- Bottom arrow: boundary cases -> go test -->
+  <line x1="280" y1="468" x2="404" y2="468" stroke="#d97706" stroke-width="3.5" marker-end="url(#arr-a)"/>
+  <text x="342" y="440" class="amb" text-anchor="middle">境界反例を</text>
+  <text x="342" y="502" class="amb" text-anchor="middle">go test再現</text>
 
-  <text x="430" y="352" class="t">複合B-tree境界 × NULL列</text>
-  <text x="676" y="352" class="badd">範囲外ブロック(偽陽性)、次行欠落(偽陰性)</text>
+  <!-- Bottom right box: 5 boundary corner cases reproduced in real detest (AMBER, SECOND) -->
+  <rect x="410" y="330" width="666" height="278" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="430" y="366" class="amb">境界条件で再現した5件の挙動差 (前提とのズレ)</text>
+  <line x1="430" y1="384" x2="1056" y2="384" stroke="#fde68a" stroke-width="1.5"/>
 
-  <!-- Bottom arrow: model proofs -->
-  <line x1="280" y1="498" x2="404" y2="498" stroke="#16a34a" stroke-width="3.5" marker-end="url(#arr-g)"/>
-  <text x="342" y="470" class="ok" text-anchor="middle">モデル上で</text>
-  <text x="342" y="532" class="ok" text-anchor="middle">性質を証明</text>
+  <text x="430" y="418" class="t">Sleep Sets × データ選択</text>
+  <text x="676" y="418" class="ambd">枝0だけで枝刈り (偽陰性)</text>
 
-  <!-- Bottom right box: Concrete properties proved on models -->
-  <rect x="410" y="410" width="666" height="198" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
-  <text x="430" y="446" class="ok">Lean 4モデル上で確認した具体的な性質</text>
-  <line x1="430" y1="464" x2="1056" y2="464" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="430" y="454" class="t">RWMutex × 読み取り記録</text>
+  <text x="676" y="454" class="ambd">別goroutine解放panic見逃し (偽陰性)</text>
 
-  <text x="430" y="498" class="t">3ルールSleep Sets</text>
-  <text x="632" y="498" class="okd">継続繰り上げで回数増えず、欠落で漏れ</text>
+  <text x="430" y="490" class="t">WHERE行キー × 型正規化</text>
+  <text x="676" y="490" class="ambd">DPOR偽陰性とreads:偽陽性</text>
 
-  <text x="430" y="536" class="t">EagerStartとreads:</text>
-  <text x="632" y="536" class="okd">先行起動で費用増えず、再開対象が単調に縮小</text>
+  <text x="430" y="534" class="t">一意等価検索 × LIMIT 1</text>
+  <text x="676" y="534" class="ambd">不要なギャップロック (偽陽性)</text>
 
-  <text x="430" y="574" class="t">DBロックとMVCC</text>
-  <text x="632" y="574" class="okd">PG競合表16組一致、3ノード閉路と版選択一致</text>
+  <text x="430" y="570" class="t">複合B-tree境界 × NULL列</text>
+  <text x="676" y="570" class="ambd">範囲外ブロック(偽陽性)、次行欠落(偽陰性)</text>
 </svg>
