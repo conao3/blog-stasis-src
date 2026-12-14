@@ -46093,6 +46093,28 @@ MCPサーバーやOAuth 2.1、Elicitation、RPC接続、x402のテストネッ�
 各プロダクトの無料枠は [[https://developers.cloudflare.com/workers/platform/pricing/][Workers]] が1日10万リクエスト、 [[https://developers.cloudflare.com/durable-objects/platform/pricing/][Durable Objects]] が1日10万リクエストと5GBストレージ、Workers AIが1日1万Neuronsです。
 さらに [[https://developers.cloudflare.com/workflows/reference/pricing/][Workflows]] は1日3,000ステップ、 [[https://developers.cloudflare.com/browser-run/pricing/][Browser Run]] は1日10分と同時3ブラウザまで使え、上限を超えた場合は課金されずリクエストがエラーで止まります。
 
+** 36本の中で特に面白かった4つのサンプル
+
+36本をひととおり組んで動かした中で、設計の面白さが際立った4つを紹介します。
+
+素の =DurableObject= へ機能を後付けする [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/lifecycle/src/index.ts][lifecycle]] では、従来の =Agent= クラスを継承しません。
+=Lifecycle.install(this).use(this.sessions).use(this.streams)= のように必要な機能だけを合成できます。
+
+=Sessions= は会話履歴を配列ではなく木構造で持つため、 =parentId= を指定した分岐と全文検索が組み込みで使えます。
+=Streams= もチャンクをSQLiteへ保存し、 =sseResponse= で途中カーソルから再接続しても取りこぼさずにライブ配信へ追いつけました。
+
+中断をまたいで処理を再開できるのが [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/queue-fiber/src/index.ts][queue-fiber]] です。
+Durable Objectはデプロイやアイドル時にメモリから退避されますが、ファイバの中で =ctx.stash= へ進捗を残しておけば、再起動時に =onFiberRecovered= が呼ばれて前回のステップから再開します。
+
+WebSocket越しに生きたオブジェクト参照を返す [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/capnweb/src/index.ts][capnweb]] では、サーバーの =tally= メソッドが =RpcTarget= のインスタンスを返します。
+通常のRPCのようにJSONの値で終わらず、クライアントから =capnweb= トランスポート経由で =increment= や =value= を直接呼べます。
+
+ステートレスなMCPサーバーを拡張する例として、 [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/mcp-elicitation/src/index.ts][mcp-elicitation]] と [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/samples/x402/src/index.ts][x402]] があります。
+=mcp-elicitation= は =createRequestStateCodec= で署名した途中状態をクライアント経由で受け渡し、ステートレスなまま注文入力と確認の2往復を完結させます。
+
+=x402= も =withX402= と =paidTool= を足すだけで、MCPツール1回の実行にBase SepoliaテストネットのUSDC 0.01ドル課金を載せられます。
+それぞれの実装と内部の仕組みは、個別の記事として順に書いていきます。
+
 ** 35本のWorkerを1ドメインで公開するservice binding構成
 
 Workerを分けると公開URLが35個に散らばり、管理やCORS設定が煩雑になります。
