@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
   <defs>
     <style>
       text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
@@ -12,66 +12,52 @@
       .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
     </style>
     <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
-    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
-    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
     <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="630" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Rust製LSPホストに自前DSTを入れて2件の並行バグを直す流れ</text>
-  <text x="28" y="84" class="sub">本番Sessionを単一スレッドで総当たり実行し、見つけた2件のバグをLeanモデルとホストへ反映する</text>
+  <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">RustでDSTを自作したときのコスト内訳と、反例を実機で裏取りする流れ</text>
+  <text x="28" y="84" class="sub">探索エンジンは284行と小さいが、相手モックとシナリオが本番コード規模になり実機検証が要る</text>
 
-  <!-- Row 1: Before -->
-  <rect x="24" y="112" width="296" height="164" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="44" y="148" class="blue">Lean純粋コア (修正前)</text>
-  <text x="44" y="182" class="d">7関数 29定理を証明済み</text>
-  <text x="44" y="214" class="d">leanassay 420変異体 見逃し0</text>
-  <text x="44" y="246" class="d">送信時のみrestartWorker</text>
+  <!-- Left: Cost breakdown -->
+  <rect x="24" y="114" width="330" height="220" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="44" y="150" class="blue">自作DST (src/dst.rs 2,571行)</text>
+  <text x="44" y="186" class="d">本番src/*.rs合計: 1,568行</text>
+  <text x="44" y="220" class="d">探索エンジン: 284行 (11%)</text>
+  <text x="44" y="254" class="amb">相手モック: 約490行</text>
+  <text x="44" y="288" class="d">状態とシナリオ: 約1,797行</text>
 
-  <line x1="320" y1="194" x2="362" y2="194" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-b)"/>
+  <line x1="354" y1="224" x2="398" y2="224" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-b)"/>
 
-  <rect x="368" y="112" width="300" height="164" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
-  <text x="388" y="148" class="h">Rust本番ホスト</text>
-  <text x="388" y="182" class="d">3スレッドと全二重パイプ</text>
-  <text x="388" y="214" class="ok">実SIGKILL 4件 通過済み</text>
-  <text x="388" y="246" class="d">Sessionを切り出しDST接続</text>
+  <!-- Middle: 2 findings from mock -->
+  <rect x="404" y="114" width="316" height="220" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="424" y="150" class="amb">モック上の反例 2件</text>
+  <text x="424" y="190" class="bad">1. hoverとfatalのすれ違い</text>
+  <text x="424" y="222" class="d">要求が永久ハング (9手)</text>
+  <text x="424" y="264" class="h">2. exitと早期終了の競合</text>
+  <text x="424" y="296" class="d">終了コード255 (12手)</text>
 
-  <line x1="668" y1="194" x2="710" y2="194" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <!-- Split arrows to verification -->
+  <path d="M720,196 L768,196" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#arr-g)"/>
+  <path d="M720,276 L768,276" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arr-s)"/>
 
-  <rect x="716" y="112" width="360" height="164" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
-  <text x="736" y="148" class="bad">自前DSTで2件検知</text>
-  <text x="736" y="182" class="d">hoverすれ違いで永久ハング</text>
-  <text x="736" y="214" class="d">exit競合で終了コード255</text>
-  <text x="736" y="246" class="amb">全探索とDPORで反例一致</text>
+  <!-- Right top: Real bug verified -->
+  <rect x="774" y="114" width="302" height="114" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
+  <text x="794" y="148" class="ok">本物のバグと確定</text>
+  <text x="794" y="180" class="d">Watchdog.leanと一致</text>
+  <text x="794" y="210" class="d">実機c2ea633で2/8ハング</text>
 
-  <!-- Return arrow -->
-  <path d="M896,276 L896,338 L172,338 L172,396" stroke="#d97706" stroke-width="3.5" stroke-dasharray="9 5" fill="none" marker-end="url(#arr-a)"/>
-  <rect x="240" y="310" width="620" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
-  <text x="550" y="344" class="amb" text-anchor="middle">反例からfatal受信判断をLeanへ追加し終了ガードを統一</text>
+  <!-- Right bottom: Synthetic fault -->
+  <rect x="774" y="242" width="302" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="794" y="276" class="h">仮想障害への防御</text>
+  <text x="794" y="308" class="d">upstreamでは未到達と判明</text>
 
-  <!-- Row 2: After -->
-  <rect x="24" y="402" width="296" height="196" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="44" y="438" class="blue">Lean純粋コア (修正後)</text>
-  <text x="44" y="472" class="d">fatalDecisionと4定理を追加</text>
-  <text x="44" y="504" class="d">8関数 33定理を証明済み</text>
-  <text x="44" y="536" class="d">leanassay 425変異体 見逃し0</text>
-  <text x="44" y="568" class="d">副作用なしでDPORも安全</text>
-
-  <line x1="320" y1="500" x2="362" y2="500" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-
-  <rect x="368" y="402" width="300" height="196" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
-  <text x="388" y="438" class="h">Rust本番ホスト (修正後)</text>
-  <text x="388" y="472" class="d">保留要求ありで即時再起動</text>
-  <text x="388" y="504" class="d">exit後の切断誤報を防止</text>
-  <text x="388" y="536" class="d">本番Sessionをそのまま検証</text>
-  <text x="388" y="568" class="d">全テストと適合試験を通過</text>
-
-  <line x1="668" y1="500" x2="710" y2="500" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
-
-  <rect x="716" y="402" width="360" height="196" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
-  <text x="736" y="438" class="ok">再探索とDPORで全経路確認</text>
-  <text x="736" y="472" class="d">全シナリオでcomplete=true</text>
-  <text x="736" y="504" class="d">Sometimesで危険窓を通過</text>
-  <text x="736" y="536" class="d">全探索とDPORの結果が一致</text>
-  <text x="736" y="568" class="ok">DPORで実行回数を最大99%削減</text>
+  <!-- Bottom banner: Fix and real-process proof -->
+  <rect x="24" y="368" width="1052" height="204" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="48" y="408" class="h">修正と実プロセスでの最終確認 (6e0bed6 / d2e645c)</text>
+  <text x="48" y="446" class="d">1. fatal受信時に現在版の保留要求が残っていれば、即座に空のdidChangeを送るよう修正</text>
+  <text x="48" y="482" class="d">2. SIGSTOPとSIGKILLによる実プロセス競合試験で、修正後は8/8すべて復旧 (ハング0)</text>
+  <text x="48" y="518" class="ok">3. Lean変異体425件見逃し0は真理値表の確認であり、すれ違い解消の裏づけは実機試験とDST</text>
 </svg>
