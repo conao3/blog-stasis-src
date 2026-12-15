@@ -28006,6 +28006,7 @@ I proved up to 32 bits that =clojure.core/mod= matches the floored remainder.
 
 Every property I proved in Lean holds for the model shown in this article.
 I checked that each model means the same thing as the Java code by comparing it with the source and with the reproduced behavior.
+If you want to run Lean 4 proofs directly from Clojure, TypeScript, Rust, or Python, see [[/blog/2026/21ebbd][leanfran]] and a browser demo built with it in [[/blog/2026/968559][Find Pekora]].
 
 * Lean 4で証明した関数をGoから呼べて、Goの関数をLeanで証明できるleanfranのGo版を作った
 :properties:
@@ -40935,6 +40936,7 @@ CUDパレットはMachadoらのシミュレーションを使い、一般色覚�
 
 ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
 Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
+変換に使った [[/blog/2026/23d62c][leanfranの全体解説]] や [[/blog/2026/62c78e][Cloudflare Workers無料プランでの静的配信構成]]、このほかの公開Webツールは [[/sites/][サイト一覧]] にもまとめています。
 
 * Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran
 :properties:
@@ -41089,6 +41091,7 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
+For the compiler behind it and the hosting setup, see the [[/blog/2026/21ebbd][leanfran overview]], [[/blog/2026/bb15df][static delivery on the Cloudflare Workers Free Plan]], and my [[/sites/][other web tools]].
 
 * ClojureのAIエージェント向けTree-sitter探索と常駐nREPL CLIのcljemberを作った
 :properties:
@@ -44842,6 +44845,7 @@ Missing pieces include =make-thread= and =calc=, and =require= paired with macro
 
 Rebuilding buffer marker structures or off-thread GUI rendering belongs to a clean-slate runtime like Rust, while many of the headline gaps shrink with targeted Emacs Lisp and default fixes in GNU Emacs.
 I will follow up on [[https://debbugs.gnu.org/82440][bug#82440]] and [[https://debbugs.gnu.org/82441][bug#82441]] and keep tackling practical speedups upstream.
+For more on recent GNU Emacs releases and packages, see [[/blog/2026/26ed0f][Seven fun new features in Emacs 31]] and [[https://elispore.conao3.com/][Elispore]].
 
 * Safari (JavaScriptCore) のTemporal実装をLean 4で形式化して仕様違反を見つけ、3大エンジンを比較した
 :properties:
@@ -45531,6 +45535,7 @@ public class Sha1PrngRepro {
 
 CDNやリバースプロキシを挟む構成では外から見えるエッジ証明書しか取得できないため、オリジン側の証明書が残っていないかはCTログ検索かローカルCLIで合わせて確認する必要があります。
 2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
+このほかに公開しているWebツールは [[/sites/][サイト一覧]] にまとめています。
 
 * Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the Dec 19 forced revocation
 :properties:
