@@ -18,8 +18,8 @@
   </defs>
 
   <rect x="0" y="0" width="1100" height="630" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Rust製LSPホストにIn-Process DSTとDPORを組み込んで直す流れ</text>
-  <text x="28" y="84" class="sub">本番Sessionを単一スレッドで直接動かし、見つけた2件の並行バグをLeanモデルとホストへ反映する</text>
+  <text x="28" y="48" class="title">Rust製LSPホストに自前DSTを入れて2件の並行バグを直す流れ</text>
+  <text x="28" y="84" class="sub">本番Sessionを単一スレッドで総当たり実行し、見つけた2件のバグをLeanモデルとホストへ反映する</text>
 
   <!-- Row 1: Before -->
   <rect x="24" y="112" width="296" height="164" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
@@ -39,7 +39,7 @@
   <line x1="668" y1="194" x2="710" y2="194" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
 
   <rect x="716" y="112" width="360" height="164" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
-  <text x="736" y="148" class="bad">In-Process DSTで2件検知</text>
+  <text x="736" y="148" class="bad">自前DSTで2件検知</text>
   <text x="736" y="182" class="d">hoverすれ違いで永久ハング</text>
   <text x="736" y="214" class="d">exit競合で終了コード255</text>
   <text x="736" y="246" class="amb">全探索とDPORで反例一致</text>
@@ -55,7 +55,7 @@
   <text x="44" y="472" class="d">fatalDecisionと4定理を追加</text>
   <text x="44" y="504" class="d">8関数 33定理を証明済み</text>
   <text x="44" y="536" class="d">leanassay 425変異体 見逃し0</text>
-  <text x="44" y="568" class="d">副作用なしでDPOR前提を維持</text>
+  <text x="44" y="568" class="d">副作用なしでDPORも安全</text>
 
   <line x1="320" y1="500" x2="362" y2="500" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-g)"/>
 
@@ -73,5 +73,5 @@
   <text x="736" y="472" class="d">全シナリオでcomplete=true</text>
   <text x="736" y="504" class="d">Sometimesで危険窓を通過</text>
   <text x="736" y="536" class="d">全探索とDPORの結果が一致</text>
-  <text x="736" y="568" class="ok">上限なしDPORで最大99.0%削減</text>
+  <text x="736" y="568" class="ok">DPORで実行回数を最大99%削減</text>
 </svg>

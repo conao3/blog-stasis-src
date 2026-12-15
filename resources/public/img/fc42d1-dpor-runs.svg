@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="550" viewBox="0 0 1100 550" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
   <defs>
     <style>
       text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
@@ -7,29 +7,26 @@
       .lbl { font-size: 20px; font-weight: 700; fill: #0f172a; }
       .val { font-size: 20px; font-weight: 700; fill: #1e293b; }
       .ok { font-size: 20px; font-weight: 700; fill: #166534; }
-      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
       .axis { font-size: 20px; fill: #475569; }
     </style>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="620" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="550" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">全探索とDPORの実行回数比較 (対数スケール)</text>
-  <text x="28" y="84" class="sub">上限なしDPORは87.4%から99.0%削減し、上限ありではRule 2によりfreeスイッチがスリープされない</text>
+  <text x="28" y="84" class="sub">独立な手順の入れ替えを省くことで、結果を完全に保ったまま実行回数を87.4%から99.0%削減できた</text>
 
   <!-- Legend -->
   <rect x="28" y="106" width="24" height="20" rx="4" fill="#64748b"/>
   <text x="62" y="124" class="lbl">全探索 (Full)</text>
   <rect x="236" y="106" width="24" height="20" rx="4" fill="#2563eb"/>
-  <text x="270" y="124" class="lbl">上限なしDPOR</text>
-  <rect x="430" y="106" width="24" height="20" rx="4" fill="#d97706"/>
-  <text x="464" y="124" class="lbl">上限ありDPOR (bound=2)</text>
+  <text x="270" y="124" class="lbl">DPOR (枝刈りあり)</text>
 
   <!-- Log10 plot area: x from 280 to 820 (width 540px => log10 from 1 to 5 => 135px per decade) -->
-  <line x1="280" y1="148" x2="280" y2="552" stroke="#94a3b8" stroke-width="1.5"/>
-  <line x1="415" y1="148" x2="415" y2="552" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="550" y1="148" x2="550" y2="552" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="685" y1="148" x2="685" y2="552" stroke="#e2e8f0" stroke-width="1"/>
-  <line x1="820" y1="148" x2="820" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="280" y1="148" x2="280" y2="486" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="415" y1="148" x2="415" y2="486" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="550" y1="148" x2="550" y2="486" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="685" y1="148" x2="685" y2="486" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="820" y1="148" x2="820" y2="486" stroke="#e2e8f0" stroke-width="1"/>
 
   <!-- Row 1: hover + fatal (537 vs 42) -->
   <text x="266" y="186" class="lbl" text-anchor="end">hoverとfatal競合</text>
@@ -38,8 +35,8 @@
   <rect x="280" y="184" width="84" height="24" rx="4" fill="#2563eb"/>
   <text x="374" y="204" class="ok">42 runs (-92.2%)</text>
 
-  <!-- Row 2: edit race unbounded (879 vs 111) -->
-  <text x="266" y="252" class="lbl" text-anchor="end">編集競合 (上限なし)</text>
+  <!-- Row 2: edit race (879 vs 111) -->
+  <text x="266" y="252" class="lbl" text-anchor="end">編集と応答の競合</text>
   <rect x="280" y="222" width="262" height="24" rx="4" fill="#64748b"/>
   <text x="552" y="242" class="val">879 runs</text>
   <rect x="280" y="250" width="141" height="24" rx="4" fill="#2563eb"/>
@@ -66,17 +63,10 @@
   <rect x="280" y="448" width="213" height="24" rx="4" fill="#2563eb"/>
   <text x="503" y="468" class="ok">378 runs (-99.0%)</text>
 
-  <!-- Row 6: edit race bound=2 (872 vs 834) -->
-  <text x="266" y="516" class="lbl" text-anchor="end">編集競合 (bound=2)</text>
-  <rect x="280" y="486" width="262" height="24" rx="4" fill="#64748b"/>
-  <text x="552" y="506" class="val">872 runs</text>
-  <rect x="280" y="514" width="259" height="24" rx="4" fill="#d97706"/>
-  <text x="549" y="534" class="amb">834 runs (-4.4% / Rule 2)</text>
-
   <!-- X axis labels -->
-  <text x="280" y="586" class="axis" text-anchor="middle">10</text>
-  <text x="415" y="586" class="axis" text-anchor="middle">100</text>
-  <text x="550" y="586" class="axis" text-anchor="middle">1,000</text>
-  <text x="685" y="586" class="axis" text-anchor="middle">10,000</text>
-  <text x="820" y="586" class="axis" text-anchor="middle">100,000 runs</text>
+  <text x="280" y="518" class="axis" text-anchor="middle">10</text>
+  <text x="415" y="518" class="axis" text-anchor="middle">100</text>
+  <text x="550" y="518" class="axis" text-anchor="middle">1,000</text>
+  <text x="685" y="518" class="axis" text-anchor="middle">10,000</text>
+  <text x="820" y="518" class="axis" text-anchor="middle">100,000 runs</text>
 </svg>

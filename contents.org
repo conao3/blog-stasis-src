@@ -47203,7 +47203,7 @@ The correctness of the =leanfran= Go code generator, subtle differences between 
 The division of labor is clear.
 Lean 4 proves the modeled properties across all inputs, =leanassay= checks that the model theorems leave no holes, and =detest= uncovers missing failure assumptions from outside the model through concrete counterexamples.
 
-* Lean 4とleanfranで検証したRust製LSPホストにIn-Process DSTとDPORを入れて並行バグを2件見つけた
+* Lean 4とleanfranで検証したRust製LSPホストに自前DSTを入れて並行バグを2件見つけた
 :properties:
 :export_file_name: generated/contents/blog/2026/fc42d1
 :export_date: 2026-12-14 12:56
@@ -47213,39 +47213,59 @@ Lean 4 proves the modeled properties across all inputs, =leanassay= checks that 
 :end:
 
 [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] はエディタとLean言語サーバーの間に入り、LSPメッセージを中継するRust製のホストです。
-セッションの状態遷移や古い応答の抑止、落ちたWorkerの再起動判定といった純粋な判断ロジックはLean 4でモデル化して定理を証明し、[[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードへ生成しています。
+セッションの状態遷移や古い応答の抑止、落ちたWorkerの再起動判定といった純粋な判断ロジックはLean 4でモデル化して定理を証明し、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードへ生成しています。
 
-さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で420個の変異体をすべて定理で検出し、見逃しが0件であることを確認しました。
-upstreamのLeanサーバーとの59項目適合テストや実プロセスへ =SIGKILL= を送る4件の復旧テストも通っていました。
+さらに [[https://github.com/conao3/lean-leanassay][leanassay]] で420個の変異体をすべて定理で検出し、見逃しが0件であることを確認していました。
+upstreamのLeanサーバーとの59項目適合テストや、実プロセスへ =SIGKILL= を送る4件の復旧テストも通っていました。
 
-それでも本番のイベントループへ決定論的シミュレーションテストとDPORを組み込むと、並行バグが2件出ました。
-既存テストでは見つかりませんでした。
+それでも本番のイベントループを1スレッドで総当たり実行する決定論的シミュレーションテストを自作して掛けてみると、並行バグが2件見つかりました。
+固定手順の実プロセス試験では一度も起きなかったすれ違いが、数ミリ秒で再現しました。
 
-[[/blog/2026/c973c6][1本目の記事]] では =k1LoW/detest= のDPORとSleep Setsの3ルールをLean 4で検証し、[[/blog/2026/9087ca][2本目の記事]] ではGoの在庫引き当てで反例をLeanモデルへ戻す流れを確かめました。
+[[/blog/2026/c973c6][1本目の記事]] では =k1LoW/detest= の検証アルゴリズムをLean 4で調べ、 [[/blog/2026/9087ca][2本目の記事]] ではGoの在庫引き当てで反例をLeanモデルへ戻す流れを確かめました。
 
-3本目となる記事ではOSスレッドとパイプで動くRustツールへ本番ロジックを複製せずにDSTとDPORを組み込んだ手順を説明します。
-そこで見つかった2件のバグと修正、純粋コアがDPORを安全にする理由も書きます。
+3本目となるこの記事ではOSスレッドとパイプで動くRustツールを1スレッドの総当たりテストへ載せる手順と、そこから見つかった2件のバグと修正を紹介します。
+純粋なLean関数が枝刈り探索を安全にする理由も扱います。
 
 [[github:conao3/rust-leansail::Rust][A Lean language server with a Rust host and Lean-verified lifecycle rules]]
 
 [[./resources/public/img/fc42d1-overview.svg]]
 
-** Rustのマルチスレッドホストを1プロセスのDSTへ載せる手順
+** 対象となるrust-leansailとLeanサーバーの仕組み
 
-=rust-leansail= の =src/host.rs= は起動時に子プロセスとして =lean --server= を立ち上げ、エディタ側の標準入出力とバックエンド側のパイプを中継します。
-内部では3本のOSスレッドと2本の =mpsc= チャネルが動き、メインのイベントループがメッセージを1件ずつ処理します。
+Lean 4の言語サーバーである =lean --server= は、親プロセスのWatchdogと、開いている =.lean= ファイルごとに立ち上がる子プロセスのFileWorkerという2層で動きます。
 
-- エディタ側の標準入力を読む =client_pump= とバックエンド側の標準出力を読む =server_pump= の2スレッドが、容量64の =events= チャネルへフレームを送ります
-- メインループが =events= チャネルからイベントを取り出し、状態遷移と復旧判定を通してエディタ側の標準出力や =writer= チャネルへ書き出します
-- =writer= スレッドが =writer= チャネルからフレームを取り出し、バックエンドの標準入力へ書き込みます
+FileWorkerが異常終了すると、Watchdogは次の順で振る舞います。
 
-このままではOSスレッドとOSパイプの実行順を制御できません。
-既存の =tests/recovery.py= でも実プロセスへ =SIGKILL= を送ったあとにクラッシュ通知を待ってから次の要求を送る固定手順しか書けていませんでした。
+- クラッシュ前にすでに受け取っていた要求へ =-32902= エラーを返します
+- エディタへ =$/lean/fileProgress= のfatal通知を送り、そのファイルを =Crashed= 状態にします
+- 次に =textDocument/didChange= が届くまでFileWorkerを再起動せず、その間に届いた要求は内部の =requestData= キューへ溜めて待ちます
+- =didChange= が届くと新しいFileWorkerを起動し、 =requestData= に溜まっていた要求を自動で再送します
 
-*** ステップ1: 本番コードを壊さずSessionとBackendSinkを切り出す
+この前段に入るのが =rust-leansail= の =src/host.rs= です。
+起動時に子プロセスとして =lean --server= を立ち上げ、3本のOSスレッドと2本の =mpsc= チャネルでエディタとWatchdogの間のLSPメッセージを中継します。
 
-テスト用に別実装を書き直すと本番コードとのずれが生まれます。
-そこで外部の並行テストクレートは入れずに =src/host.rs= のイベント処理本体だけを =Session= 構造体へ切り出し、バックエンドへの送信口を3つのメソッドを持つ =BackendSink= トレイトで抽象化しました。
+- =client_pump= と =server_pump= の2スレッドが、エディタとWatchdogそれぞれのパイプから1フレームずつ読んで =events= チャネルへ送ります
+- メインループが =events= チャネルから1件ずつ取り出し、状態遷移と復旧判定を通してエディタ側の標準出力や =writer= チャネルへ書き出します
+- =writer= スレッドが =writer= チャネルから取り出したフレームをWatchdogの標準入力へ書き込みます
+
+FileWorkerが落ちたあとにエディタから次の要求が来ると、 =rust-leansail= が空の =textDocument/didChange= を自動で挿入してFileWorkerを再起動させるのが復旧機能の役割です。
+ところが既存の =tests/recovery.py= では、 =SIGKILL= を送ってfatal通知が届くのを待ってから次の要求を送る固定手順しか書けず、スレッド同士のすれ違いは試せていませんでした。
+
+** OSスレッドとパイプを1スレッドで全通り試す仕組み
+
+実スレッドのままではOSのスケジューラ任せになり、珍しいすれ違いを確実に起こせません。
+そこで使うのが、すべての部品を1スレッドの中へ押し込んで実行順を総当たりするIn-Process DSTです。
+
+各スレッドの仕事は「エディタが1通送る」「 =client_pump= が1フレーム移す」「メインループが1イベント処理する」「 =writer= が1フレーム書く」「Watchdogが1フレーム処理する」「いまFileWorkerが落ちる」という細かい1手へ分解します。
+パイプやチャネルもすべてメモリ上の =Vec<u8>= や =VecDeque= へ置き換えます。
+
+「 =writer= が送る」と「FileWorkerが落ちる」のように動ける部品が複数ある場面では、状態構造体 =SimState= を =clone()= して片方を先に進めます。
+最後まで走り切ったら元の状態へ戻り、もう片方を先に進める経路も試すことで、あらゆる実行順とクラッシュのタイミングを1スレッドで網羅できます。
+
+*** ステップ1: 本番コードを複製せずSessionとBackendSinkだけ切り出す
+
+テスト用にロジックを書き直すと本番とのずれが生まれます。
+そこで外部の並行テストクレートは使わず、 =src/host.rs= のメインループ1回分の処理だけを =Session= 構造体へ切り出し、バックエンドへの送信口を3つのメソッドを持つ =BackendSink= トレイトにしました。
 
 #+begin_src rust
 pub(crate) trait BackendSink {
@@ -47273,164 +47293,81 @@ impl Session {
 #+end_src
 
 切り出しはこれだけです。
-本番の =host::run= はこれまでどおり =io::stdout().lock()= と =mpsc::Sender= を包んだ =ChannelSink= を =Session::handle= へ渡します。
+本番の =host::run= はこれまでどおり標準出力の =io::stdout().lock()= と =mpsc::Sender= を包んだ =ChannelSink= を =Session::handle= へ渡します。
 
-一方テスト側の =src/dst.rs= ではエディタ向け出力先へ =Vec<u8>= を、バックエンド向け送信先へ =VecDeque<Vec<u8>>= を持つ =SimBackendSink= を渡します。
-=Gate= 、 =Recovery= 、 =Capabilities= に加え、LSPフレームを扱う =framing= や =leanfran= が生成した純粋関数もすべて本番のまま1スレッド内で動きます。
+テスト側の =src/dst.rs= はエディタ向け出力先へ =Vec<u8>= を、バックエンド向け送信先へ =VecDeque<Vec<u8>>= を包んだ =SimBackendSink= を渡します。
+=Gate= 、 =Recovery= 、 =Capabilities= 、LSPフレームの読み書き、 =leanfran= が生成した純粋関数のすべてが本番のまま1スレッド内で動きます。
 
 [[./resources/public/img/fc42d1-arch.svg]]
 
-*** ステップ2: OSスレッドとWatchdogを単一スレッドのアクターへ写す
+*** ステップ2: 状態全体をCloneして再帰で1手ずつ進める
 
-=src/dst.rs= ではホストの3スレッドとメインループ、エディタ、Leanバックエンド、障害注入のそれぞれを =ActorId= 列挙型の1要素として表します。
-各パイプやチャネルも =SimState= の中の =Vec<u8>= と =VecDeque= へ置き換えるため、状態全体を =Clone= するだけで任意の時点から別スケジュールを分岐できます。
-
-#+begin_src rust
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-enum ActorId {
-    EditorSend,
-    EditorRecv,
-    ClientPump,
-    ServerPump,
-    HostLoop,
-    Writer,
-    Watchdog,
-    FileWorker(usize),
-    WorkerCrash(usize),
-    WatchdogCrash,
-    WatchdogEarlyExit,
-    ServerReqEmitter,
-}
-#+end_src
-
-メインループに対応する =step_host_loop= は、模擬チャネルの =events_queue= から1件取り出して本番の =self.session.handle= を呼び出し、そのステップで読み書きした共有資源の一覧を =StepMeta= として返します。
+テスト側の =SimState= は本番の =Session= と各バッファ、さらにupstreamの =Lean/Server/Watchdog.lean= と突き合わせて作った =WatchdogSim= を持ちます。
+メインループの1手にあたる =step_host_loop= は、模擬チャネルから1件取り出して本番の =self.session.handle= をそのまま呼び出すだけです。
 
 #+begin_src rust
 fn step_host_loop(&mut self) -> StepMeta {
     let ev = self.events_queue.pop_front().unwrap();
-    let before_client_len = self.host_to_client.len();
-    self.sink.touched = false;
-
     let res = self.session.handle(
         ev.into_host_event(),
         &mut self.host_to_client,
         &mut self.sink,
         &mut |_| Ok(()),
     );
-    // Flow::Stop や切断エラーを host_alive と host_exit_code へ反映
-
-    let mut accesses = vec![
-        Access::write(Resource::EventsQueue),
-        Access::write(Resource::HostState),
-    ];
-    if self.host_to_client.len() != before_client_len {
-        accesses.push(Access::write(Resource::HostToClient));
-    }
-    if self.sink.touched {
-        accesses.push(Access::write(Resource::WriterQueue));
-    }
-    StepMeta { actor: ActorId::HostLoop, accesses, global: false, has_data_choice: false, desc }
+    // 終了や切断エラーを host_alive と host_exit_code へ反映
+    ...
 }
 #+end_src
 
-バックエンド側の =WatchdogSim= は同梱のLean 4.35.0にある =Lean/Server/Watchdog.lean= と突き合わせて書きました。
-次の挙動をそのまま再現しています。
+探索ループは再帰の深さ優先探索です。
+毎ステップで不変条件を確かめ、動ける部品がなくなったら静止時の不変条件を確かめ、まだ動ける部品があれば1つずつ選んで =state.clone()= した先を再帰的に探索します。
 
-- FileWorkerが落ちたときに保留要求へ =-32902= エラーを返してから =$/lean/fileProgress= のfatal通知を出し、 =Crashed= 状態へ移ります
-- その後に届いた要求を =requestData= に積んで =didChange= まで再起動しません
-- 再起動時に =requestData= の要求を新Workerへ再送します
+#+begin_src rust
+fn dfs(spec: &Spec, state: SimState, ...) {
+    // 毎ステップの不変条件: 古い応答をエディタへ渡していないか等
+    if let Err(reason) = (spec.always)(&state) {
+        record_violation(reason);
+        return;
+    }
+
+    let enabled = state.enabled_actors();
+    if enabled.is_empty() {
+        // 静止時の不変条件: 未完了要求がハングしていないか、終了コードが正しいか
+        if let Err(reason) = (spec.at_quiescence)(&state) {
+            record_violation(reason);
+        }
+        return;
+    }
+
+    for actor in enabled {
+        let mut next_state = state.clone();
+        next_state.step(actor);
+        dfs(spec, next_state, ...);
+    }
+}
+#+end_src
 
 型検査そのものはバージョン番号付きのモック応答へ置き換え、Linuxの =PR_SET_PDEATHSIG= やディスク上の =.ilean= 読み書きは既存の実プロセス試験へ残しました。
-並行順序の結果を変える箇所は近似していません。
-
-*** ステップ3: 1本目の3ルールをそのままRustのDFSとSleep Setsへ実装する
-
-探索エンジンは再帰の深さ優先探索です。
-全探索とDPORを切り替えられ、同じ =Resource= への書き込みを含む操作同士を競合と判定し、独立な手順の入れ替えをSleep Setsで枝刈りします。
-
-#+begin_src rust
-fn conflicts(a: &StepMeta, b: &StepMeta) -> bool {
-    if a.actor == b.actor || a.global || b.global {
-        return true;
-    }
-    for x in &a.accesses {
-        for y in &b.accesses {
-            if x.res == y.res && (x.write || y.write) {
-                return true;
-            }
-        }
-    }
-    false
-}
-#+end_src
-
-探索ループ本体では1本目の記事で証明した3ルールをそのままコードに落とし、直前のアクター =cur= が実行可能なら先頭に置くRule 1を入れています。
-さらにプリエンプション上限があるときは =free= スイッチと =preempt= スイッチをスリープさせないRule 2とRule 3に加え、ステップ内にデータ選択がある操作もスリープ対象から外しました。
-
-#+begin_src rust
-// Rule 1: 継続アクター cur が実行可能なら先頭で試す
-if cur_enabled {
-    let c = cur.unwrap();
-    if let Some(pos) = enabled.iter().position(|&a| a == c) {
-        enabled.swap(0, pos);
-    }
-}
-
-for (choice_idx, &actor) in enabled.iter().enumerate() {
-    let is_free = !cur_enabled;
-    let is_preempt = cur_enabled && cur != Some(actor);
-    if is_preempt && spec.max_preemptions.is_some_and(|max| preemptions >= max) {
-        continue;
-    }
-    if mode == SearchMode::Dpor && sleep.iter().any(|s| s.actor == actor) {
-        report.sleep_pruned += 1;
-        continue;
-    }
-
-    let mut next_state = state.clone();
-    let meta = next_state.step(actor);
-    let next_sleep = if mode == SearchMode::Dpor {
-        sleep.iter().filter(|s| !conflicts(s, &meta)).cloned().collect()
-    } else {
-        Vec::new()
-    };
-
-    dfs(spec, mode, next_state, Some(actor), preemptions + usize::from(is_preempt), next_sleep, ...);
-
-    // Rule 2 & 3: 上限ありの探索では free と preempt をスリープさせない
-    if mode == SearchMode::Dpor && !meta.has_data_choice {
-        let allow_sleep = match spec.max_preemptions {
-            Some(_) => !is_free && !is_preempt,
-            None => true,
-        };
-        if allow_sleep {
-            sleep.push(meta);
-        }
-    }
-}
-#+end_src
-
-不変条件は毎ステップ検査する =always= と、全アクターが停止した静止状態で検査する =at_quiescence= の2種類にしました。
-あわせて「 =hover= とfatal通知がパイプ上ですれ違った」といった危険なタイミングを実際に踏んだか記録する =Sometimes= タグも入れ、空振り探索を防いでいます。
+さらに「 =hover= とfatal通知がパイプ上ですれ違った」といった狙った競合を本当に踏んだか記録する =Sometimes= タグを入れ、危険なタイミングを一度も通らずにテストが通ってしまう空振りを防いでいます。
 
 ** 420個の変異体をすべて検出した外側から見つかった並行バグ2件
 
-修正前のコミット =c2ea633= へこのDSTを掛けました。
-既存テストでは一度も起きなかった2件のバグが数ミリ秒で見つかりました。
+修正前の =c2ea633= へこのDSTを掛けました。
+すると既存テストでは一度も起きなかった2件のバグが、実行から数ミリ秒で見つかりました。
 
-*** バグ1: FileWorkerのfatal通知とhover要求がすれ違って永久ハングする
+*** バグ1: hover要求とFileWorkerのfatal通知がすれ違って永久ハングする
 
-修正前の =src/recovery.rs= では、落ちたWorkerを再起動するか決めるLean関数 =restartWorker= をクライアント送信経路の =Recovery::client= だけで呼んでいました。
+修正前の =src/recovery.rs= では、落ちたWorkerを再起動するか決めるLean関数 =restartWorker= をクライアントから要求を受け取る =Recovery::client= の中だけで呼んでいました。
 
 #+begin_src lean
 def restartWorker (crashed opened request : Bool) : Bool :=
   crashed && opened && request
 #+end_src
 
-この関数では8個の変異体をすべて定理が弾きます。
-しかしこの設計は「Workerが落ちたら先にfatal通知がホストへ届いて =crashed= が立ち、そのあとに次の要求が来る」という暗黙の前提を置いていました。
+8個の変異体はすべて定理が検出します。
+しかしこの設計は「FileWorkerが落ちたら先にfatal通知がホストへ届いて =crashed= が立ち、そのあとに次の要求が来る」という暗黙の前提を置いていました。
 
-ファイルを開いて =textDocument/hover= を送りつつFileWorkerのクラッシュを最大1回注入するシナリオを実行すると、全探索は13.7ms後の20回目、DPORは9.4ms後の13回目で「静止状態なのに未完了要求が残っている」という不変条件違反を検知しました。
+ファイルを開いて =textDocument/hover= を送りつつFileWorkerのクラッシュを最大1回注入するシナリオを実行すると、13.7ms後の20回目で「全アクターが止まったのに要求 =id=2= の応答が返っていない」という違反が見つかりました。
 
 [[./resources/public/img/fc42d1-seq-s3.svg]]
 
@@ -47448,13 +47385,14 @@ schedule=[0, 0, 0, 0, 1, 0, 0, 0, 0]
   08: Watchdog: textDocument/hover(id=2) STALLED on crashed worker file:///a.lean
 #+end_src
 
-ステップ02で =hover= がホストを通った時点ではまだfatal通知が届いていないため、ホストは =crashed= が偽のまま =hover= をバックエンドへ転送します。
-直後のステップ04でFileWorkerが落ちたとき、Watchdogはまだ =hover= を読んでいないためエラーを返さず、fatal通知だけを出して =Crashed= 状態へ入ります。
+次の順ですれ違いが起きています。
 
-ステップ06でホストがfatal通知を受け取っても =Recovery::server= はクラッシュを記録するだけで再起動を送りません。
-そのあとステップ08でWatchdogがパイプから =hover= を読むとすでに =Crashed= 状態なので、 =requestData= へ積んだまま =didChange= を待って止まります。
+1. ステップ02で =hover= がホストを通った時点ではまだfatal通知が届いていないため、ホストは通常どおりバックエンドへ転送します
+2. 直後のステップ04でWatchdogがパイプから =hover= を読む前にFileWorkerが落ち、処理中の要求が0件のWatchdogはエラーを返さずfatal通知だけを出して =Crashed= 状態へ入ります
+3. ステップ06でホストがfatal通知を受け取っても、 =Recovery::server= はクラッシュを記録するだけで再起動を送りません
+4. ステップ08でWatchdogがパイプから =hover= を読むとすでに =Crashed= 状態なので、 =requestData= へ積んだまま =didChange= を待って止まります
 
-エディタは =id=2= の応答を待ち、Watchdogは =didChange= が届くまで停止し、ホストも次のクライアント要求が来るまで動かないため要求が永久に返りません。
+これでエディタは =id=2= の応答を待ち、Watchdogは =didChange= が届くまで停止し、ホストも次のクライアント要求が来るまで動かないため要求が永久に返りません。
 しかもこの状態で =$/cancelRequest= を送ってもWatchdogは =Crashed= 中のキャンセル通知を破棄するため、キャンセルした要求までハングしました。
 
 *** バグ2: shutdown後のexit通知とバックエンド終了が競合して終了コード255になる
@@ -47473,7 +47411,7 @@ schedule=[0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0]
   11: Editor <- Host: notification window/showMessage
 #+end_src
 
-=src/lifecycle.rs= の =transition= では338変異体をすべて定理が弾いており、ステップ10で =gate.client(exit)= が正しく =Phase::Exited= へ遷移するところまでは問題ありませんでした。
+=src/lifecycle.rs= の =transition= では338変異体をすべて定理が検出しており、ステップ10で =gate.client(exit)= が正しく終了状態 =Phase::Exited= へ移るところまでは問題ありませんでした。
 原因はその外側にある =src/host.rs= のガード漏れです。
 
 =Event::ServerClosed= と =Event::WriteFailed= には「すでに終了済みなら切断エラーにしない」という =!self.gate.exited() && !self.closed= チェックが入っていました。
@@ -47481,10 +47419,14 @@ schedule=[0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0]
 
 そのため =exit= 自身の転送が =BrokenPipe= で失敗した瞬間に異常切断ハンドラの =backend_disconnected= が走り、正常終了したセッションで誤った =window/showMessage= エラー通知と終了コード255を返していました。
 
-** 反例をLeanモデルとRustホストへ戻して直し、Sometimes付きで再探索する
+** 反例をLeanモデルとRustホストへ戻して直し、再探索で確かめる
 
 バグ1はfatal通知を受け取った側の判断をLeanモデルに書いていなかったために起きました。
-そこで [[https://github.com/conao3/rust-leansail/commit/6e0bed6][コミット6e0bed6]] で =src/recovery.rs= の =leanfran::lean!= ブロックへ =FatalDecision= と =fatalDecision= および4本の定理を追加しました。
+
+Watchdogからの標準出力は1本のFIFOパイプなので、クラッシュ前にWatchdogへ届いていた要求への =-32902= エラーは必ずfatal通知より先にホストへ届いて =pending= から消えます。
+つまりfatal通知が着いた時点で現在リビジョンの保留要求がまだ =pending= に残っているなら、その要求は確実にfatal通知とパイプ上ですれ違ってWatchdogの =requestData= に滞留しています。
+
+そこで [[https://github.com/conao3/rust-leansail/commit/6e0bed6][コミット6e0bed6]] で =src/recovery.rs= の =leanfran::lean!= ブロックへ、fatal通知受信時の行動を決める =FatalDecision= と =fatalDecision= および4本の定理を追加しました。
 
 #+begin_src lean
 inductive FatalDecision where
@@ -47514,9 +47456,6 @@ theorem restart_now_requires_match_and_pending (matchesVersion hasPending : Bool
   cases matchesVersion <;> cases hasPending <;> simp_all [fatalDecision]
 #+end_src
 
-Watchdogからの標準出力は1本のFIFOパイプなので、クラッシュ前にWatchdogへ届いていた要求への =-32902= エラーは必ずfatal通知より先にホストへ届いて =pending= から消えます。
-つまりfatal通知が着いた時点で現在リビジョンの保留要求がまだ =pending= に残っているなら、その要求は確実にfatal通知とパイプ上ですれ違ってWatchdogの =requestData= に滞留しています。
-
 Rust側の =Recovery::server= では =leanfran --lang rust sync= で生成した =model::fatal_decision= を呼び、 =RestartNow= が返ったときだけ空文字を挿入する =textDocument/didChange= を即座に返すようにしました。
 
 #+begin_src rust
@@ -47536,33 +47475,38 @@ Watchdogへの標準入力もFIFOなので、すれ違った =hover= の直後�
 バグ2も =src/host.rs= で =forward= やサーバー要求への返信失敗、不正JSON受信の全経路に =!self.gate.exited() && !self.closed= ガードを揃えて修正しました。
 
 =make audit= を実行すると、 =fatalDecision= の5変異体を加えた8関数と33定理の計425変異体で見逃しは0件になりました。
-内訳は定理で390個、型検査で35個です。
+定理の検出が390個、型検査の拒否が35個です。
 
-修正後のコードで元の9ステップのスケジュールを再生すると、ステップ06で空の =didChange= が積まれたぶん全体が15ステップへ伸びて復旧します。
-実行経路の長さが変わるため2本目の記事と同様に元の条件で最初から探索し直し、 =complete=true= のもとで =Sometimes("hover_crossed_fatal_in_flight")= へ到達したことで解消を確認しました。
+修正後のコードで元の9ステップのスケジュールを再生すると、ステップ06で空の =didChange= が差し込まれたぶん全体が15ステップへ伸びて復旧します。
+実行経路の長さが変わるため2本目の記事と同様に元の条件で最初から探索し直し、全経路の探索が完了したうえで =Sometimes("hover_crossed_fatal_in_flight")= へ到達したことで解消を確認しました。
 
-** 純粋コアをLeanで書くとDPORが安全に効く理由と実測値
+** 純粋コアをLeanで書くとDPORの枝刈りも安全になる
 
-修正後の全テストを =cargo test -j 4 --release= で実行したところ、全探索とDPORを比較したすべてのシナリオで違反の有無、終端状態の集合、 =Sometimes= の到達結果が100%一致しました。
+単純な全探索では実行回数が急増します。
+たとえばサーバー要求の =refresh= 衝突シナリオでは39,458回、Watchdog異常終了のシナリオでは10万回を超えました。
+
+そこで探索エンジンへ、同じ資源にアクセスしない独立な手順の入れ替えを省くDPORを組み込みました。
+各ステップが読み書きしたバッファの一覧を =Resource= として申告しておき、2つの手順がまったく別の資源しか読み書きしないなら、順番を入れ替えただけの重複する枝をスキップします。
+
+修正後のシナリオを =cargo test -j 4 --release= で実行したところ、全探索とDPORを比較した対象すべてで違反の有無、終端状態の集合、 =Sometimes= の到達結果が100%一致しました。
+実行回数は87.4%から99.0%削減できています。
 
 [[./resources/public/img/fc42d1-dpor-runs.svg]]
 
-| シナリオ | 探索設定 | Full runs | Full 時間 | DPOR runs | DPOR 時間 | 削減率 |
-|---|---|---:|---:|---:|---:|---:|
-| =hover= と =fatal= のすれ違い | 上限なし | 537 | 83.7ms | 42 | 7.1ms | -92.2% |
-| 編集と応答の競合 | 上限なし | 879 | 101.6ms | 111 | 9.2ms | -87.4% |
-| 編集と応答の競合 | 上限2 | 872 | 99.5ms | 834 | 92.9ms | -4.4% |
-| 未対応 =registerCapability= の抑止 | 上限なし | 1,618 | 182.3ms | 79 | 8.2ms | -95.1% |
-| 2ファイルの独立処理 | 上限なし | 5,170 | 787.4ms | 307 | 49.2ms | -94.1% |
-| 再オープンと遅延 =fatal= | 上限なし | 17,377 | 2,286.1ms | 958 | 75.7ms | -94.5% |
-| =refresh= 要求と応答の衝突 | 上限なし | 39,458 | 3,983.7ms | 378 | 36.3ms | -99.0% |
-| Watchdog異常終了 | 上限なし | >100,000 | - | 4,632 | 240.5ms | >95.4% |
+| シナリオ | Full runs | Full 時間 | DPOR runs | DPOR 時間 | 削減率 |
+|---|---:|---:|---:|---:|---:|
+| =hover= と =fatal= のすれ違い | 537 | 83.7ms | 42 | 7.1ms | -92.2% |
+| 編集と応答の競合 | 879 | 101.6ms | 111 | 9.2ms | -87.4% |
+| 未対応 =registerCapability= の抑止 | 1,618 | 182.3ms | 79 | 8.2ms | -95.1% |
+| 2ファイルの独立処理 | 5,170 | 787.4ms | 307 | 49.2ms | -94.1% |
+| =refresh= 要求と応答の衝突 | 39,458 | 3,983.7ms | 378 | 36.3ms | -99.0% |
+| Watchdog異常終了 | >100,000 | - | 4,632 | 240.5ms | >95.4% |
 
-DPORは各ステップが宣言した =Resource= のアクセス集合の外側に隠れた共有状態がない前提で独立なステップの入れ替えを省きます。
-この前提の有無を比べる対照実験を2つ組み込みました。
+DPORは申告した =Resource= の外側に隠れた共有状態がないときに限り安全に動きます。
+この前提を確かめるため、対照実験を2つ組み込みました。
 
 - 純粋コアの判定ロジック自体へ意図的にバグを入れた実験では、全探索もDPORも1回目の実行で同じ違反を検知しました
-- 一方、 =a.lean= と =b.lean= の間に =Resource= アクセス集合へ申告しない隠れた共有フラグを1つ仕込むと、全探索は41回目で違反を検知したのに対し、DPORは両ファイルを独立とみなして24枝を枝刈りし =complete=true= のまま違反を見逃しました
+- 一方、 =a.lean= と =b.lean= の間に申告外の隠れた共有フラグを1つ仕込むと、全探索は41回目で違反を検知したのに対し、DPORは両ファイルを独立とみなして24枝を枝刈りし、違反ゼロのまま終了しました
 
 #+begin_src text
 [impure_hidden_state] Full: runs=41 complete=true violated=Some("impure core read untracked global flag while answering id=2")
@@ -47570,17 +47514,11 @@ DPORは各ステップが宣言した =Resource= のアクセス集合の外側�
 #+end_src
 
 手書きのRustコードにグローバルキャッシュや暗黙の共有フラグが紛れ込むと、DPORは違反を出さないままバグを見逃します。
-判定ロジックをLean 4の純粋関数として書いて =leanfran= で生成しておけば可変グローバルもI/O副作用も入り込めないため、アクター境界の =Resource= 集合だけで独立性を漏れなく判定できます。
+判定ロジックをLean 4の純粋関数として書いて =leanfran= で生成しておけば可変グローバルもI/O副作用も入り込めないため、証明のしやすさだけでなく外側のDPORを安全に動かす前提も満たせます。
 
-表からは1本目の記事で証明したRule 2の影響も読み取れます。
-編集競合のシナリオではプリエンプション上限なしの探索だと87.4%削減できたのに対し、 =bound=2= の上限あり探索では4.4%しか減りませんでした。
+** 残るプロトコル上の制約とまとめ
 
-=ClientPump= から =HostLoop= と =Writer= へ1件ずつ渡してブロックする構成では、切替の大半がプリエンプション回数0の =free= スイッチとなり、Rule 2がスリープを禁じる上限あり探索では枝刈りしにくくなります。
-一方、上限を外したSleep Setsなら独立な =free= スイッチも安全に省けるので、 =refresh= 衝突の39,458 runsが378 runsまで縮み、実行時間も3,983.7msから36.3msへ約110倍速くなりました。
-
-** 残るプロトコル境界とまとめ
-
-修正後も、ファイルを閉じて同じバージョン1で開き直した直後に旧FileWorkerの遅延fatal通知が届くと、1回だけ空の =textDocument/didChange= が新FileWorkerへ送られます。
+修正後もファイルを閉じて同じバージョン1で開き直した直後に旧FileWorkerの遅延fatal通知が届くと、1回だけ空の =textDocument/didChange= が新FileWorkerへ送られます。
 これはLSPとLeanの =$/lean/fileProgress= がURIとバージョン番号だけを運び、開き直し世代を区別する識別子を持たないプロトコル上の制約です。
 
 空文字を挿入する =didChange= なので文書内容は変わらず、全経路で後続の =hover= と終了処理が正常に完了します。
@@ -47590,10 +47528,10 @@ DPORは各ステップが宣言した =Resource= のアクセス集合の外側�
 |---|---|---|
 | 純粋コア | Lean 4と =leanfran= | 全入力に対する遷移の正しさを証明し、副作用のないRust関数を生成してDPORの前提を守る。モデルへ書き漏らした外部前提は防げない |
 | 定理監査 | =leanassay= | 変異体テストで定理の見落としを防ぐ。モデル外の並行バグは対象外 |
-| 並行I/O境界 | In-Process DSTとDPORと =Sometimes= | 本番のイベントループと障害モデルを全順序探索し、モデルの暗黙前提の見落としやホスト側のガード漏れを反例で見つける |
+| 並行I/O境界 | 自前DSTとDPORと =Sometimes= | 本番のイベントループと障害モデルを総当たり探索し、モデルの暗黙前提の見落としやホスト側のガード漏れを反例で見つける |
 
 Lean 4と =leanfran= で純粋コアの正しさと副作用のなさを確かめ、 =leanassay= で定理の抜けを検査します。
-そのうえで本番のイベントループへ最小の抽象化でIn-Process DSTとDPORを接続したことで、実在のRustツールにあった並行バグをモデルから解消できました。
+そのうえで本番のイベントループへ最小の抽象化で自前DSTとDPORを接続したことで、実在のRustツールにあった並行バグをモデルから解消できました。
 
 * COMMENT Local variables
 # Local Variables:
