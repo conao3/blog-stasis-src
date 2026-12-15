@@ -47444,7 +47444,7 @@ Leanの証明が確かめた範囲は渡されたフラグに対する分岐の�
 相手プロセスの挙動をソースコードから丁寧にモデル化し、見つかった反例を実プロセスで裏取りしてはじめて、自作DSTは本物のバグ修正につながります。
 
 
-* 2026年版モダンEmacs入門: Emacs 31標準機能と外部4パッケージの最小init.el
+* 2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el
 :properties:
 :export_file_name: generated/contents/blog/2026/a5ff01
 :export_date: 2026-12-15 15:52
@@ -47453,10 +47453,10 @@ Leanの証明が確かめた範囲は渡されたフラグに対する分岐の�
 :export_draft: t
 :end:
 
-2024年に公開した [[/blog/2024/d27077][2025年からを生きるためのEmacs入門]] では、言語固有のツールを除いても16個の外部パッケージとMELPAを前提に =init.el= を組みました。
+2024年に公開した [[/blog/2024/d27077][2025年からを生きるためのEmacs入門]] では、言語固有のツールを除いても16個の外部パッケージを前提に =init.el= を組みました。
 しかしEmacs 29から31.1にかけてキーバインド補助、インライン補完、EditorConfig、LSP、Tree-sitter、Git経由の導入まで本体へ入ったので、標準機能を中心に2026年のモダンなEmacs環境を組めます。
 
-この記事ではGNU Emacs 31.1の実機で検証した、標準機能だけで組む31行の =init.el= と、既定のGNU ELPAから外部4パッケージだけを足す65行の実用構成、起動時間の実測値を示します。
+この記事ではGNU Emacs 31.1の実機で検証した、標準機能だけで組む31行の =init.el= と、標準の =use-package= で =leaf= を1行導入して補完4パッケージを足す66行の実用構成、起動時間の実測値を示します。
 Emacs 31の新機能一覧は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] に、Tree-sitterの詳細は [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] にまとまっています。
 
 [[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
@@ -47468,26 +47468,26 @@ Emacs 31の新機能一覧は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記
 Emacs 29から31.1の3リリースで、かつて外部パッケージで補っていた開発支援機能の多くが標準で同梱されました。
 最初から外部パッケージを選ぶより、まず標準機能を有効にして不足する箇所だけを足すほうが =init.el= の保守コストを抑えられます。
 
-| 役割 | 2024年構成 | Emacs 31.1標準機能 | 同梱バージョン |
+| 役割 | 2024年構成 | Emacs 31.1構成 | 同梱バージョン |
 |---|---|---|---|
-| 設定管理とGit導入 | =leaf= と =leaf-keywords= と =blackout= | =use-package= と =package-vc= | Emacs 29と30 |
-| キーバインド補助 | 外部 =which-key= | =which-key-mode= | Emacs 30 |
-| インライン補完 | =corfu= と =cape= | =global-completion-preview-mode= | Emacs 30 |
-| 書式設定の自動適用 | 外部 =editorconfig= | =editorconfig-mode= | Emacs 30 |
-| LSPと診断 | =eglot= と =eglot-booster= | =eglot= と =flymake= | Emacs 29 |
-| Tree-sitter切替 | =treesit-auto= | =treesit-enabled-modes= | Emacs 31 |
-| 括弧入力とプロジェクト操作 | =puni= と =affe= | =electric-pair-mode= と =project= | Emacs 28以前 |
+| 設定管理とGit導入 | =leaf= と =leaf-keywords= と =blackout= | =use-package= で =leaf= を1行導入 | Emacs 29と30 |
+| キーバインド補助 | 外部 =which-key= | 標準 =which-key-mode= | Emacs 30 |
+| インライン補完 | =corfu= と =cape= | 標準 =global-completion-preview-mode= | Emacs 30 |
+| 書式設定の自動適用 | 外部 =editorconfig= | 標準 =editorconfig-mode= | Emacs 30 |
+| LSPと診断 | =eglot= と =eglot-booster= | 標準 =eglot= と =flymake= | Emacs 29 |
+| Tree-sitter切替 | =treesit-auto= | 標準 =treesit-enabled-modes= | Emacs 31 |
+| 括弧入力とプロジェクト操作 | =puni= と =affe= | 標準 =electric-pair-mode= と =project= | Emacs 28以前 |
 
 各機能の追加時期は公式リポジトリの [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29][NEWS.29]] と [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.30][NEWS.30]] と [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS][NEWS]] に記録されています。
 Emacs 29で =use-package= と =eglot= と =package-vc= が入り、Emacs 30で =which-key= と =completion-preview-mode= と =editorconfig= に加えて =use-package= の =:vc= キーワードが追加されました。
 
 さらにEmacs 31.1では =treesit-enabled-modes= による組み込みTree-sitterモードの一括切替と、自作の小さなElispを置くだけで自動読み込みできる =user-lisp-directory= が加わっています。
-既定の =~/.emacs.d/user-lisp/= にファイルを置けば、 =load-path= の設定や手動の =autoload= 宣言を書かずに自作コマンドを呼び出せます。
+既定の =~/.emacs.d/user-lisp/= にファイルを置けば =load-path= の設定や手動の =autoload= 宣言を書かずに自作コマンドを呼び出せます。
 
 ** 標準機能だけで組む31行のinit.el
 
 まずは外部パッケージを1つも入れない31行の =init.el= を示します。
-一般的なエディタの基本動作と、Emacs 30から31.1で標準になった補助機能をひと通り有効にしています。
+一般的なエディタの基本動作とEmacs 30から31.1で標準になった補助機能をひと通り有効にしています。
 
 #+begin_src elisp
 ;;; init-builtin.el --- Emacs 31 built-in minimal init.el -*- lexical-binding: t; -*-
@@ -47536,79 +47536,84 @@ emacs --init-directory=/tmp/emacs31-builtin
 
 [[./resources/public/img/a5ff01-builtin-ui.png]]
 
-入力位置のすぐ右に灰色の候補が出るので、 =TAB= を押すだけでシンボルを確定できます。
+入力位置のすぐ右に灰色の候補が出るので =TAB= を押すだけでシンボルを確定できます。
 また =C-x p= を押して少し待つと標準の =project.el= のキー一覧が下部に表示されるため、キーバインドを暗記していなくてもプロジェクト内の検索やファイル移動ができます。
 
 この31行で日常の編集に必要な機能は揃いますが、ミニバッファの絞り込みや検索機能には不足があります。
 標準の =fido-vertical-mode= を使えば候補を縦に並べられるものの、空白区切りで語順を問わずに絞り込むことや、プロジェクト全体を =ripgrep= で検索しながらリアルタイムに中身をプレビューすることには標準だけでは対応していません。
 
 また =completion-preview-mode= は1件の候補をカーソル位置に直接表示する設計なので、複数候補の型や説明をポップアップ一覧で見比べたい場面では機能が足りません。
-それでもコード補完の多くは =TAB= 確定で間に合うため、2026年の最小構成ではミニバッファ補完の4パッケージだけを先に足すほうが現実的です。
+それでもコード補完の多くは =TAB= 確定で間に合うため、2026年の最小構成ではミニバッファ補完と設定管理だけを外部パッケージで補うほうが現実的です。
 
-** 外部4パッケージだけを足す65行の実用init.el
+** leafと外部4パッケージで組む66行の実用init.el
 
-ミニバッファ補完と検索を使いやすくするため [[https://github.com/minad/vertico][vertico]] と [[https://github.com/oantolin/orderless][orderless]] と [[https://github.com/minad/marginalia][marginalia]] と [[https://github.com/minad/consult][consult]] の4つだけを追加します。
-Emacs 31.1の既定の =package-archives= にはGNU ELPAとNonGNU ELPAが最初から登録されており、この4パッケージはすべてGNU ELPAに収録されています。
+実用環境へ広げるときは標準の =use-package= を使い =(use-package leaf :ensure t)= の1行で [[https://github.com/conao3/leaf.el][leaf.el]] を導入し、ミニバッファ補完として [[https://github.com/minad/vertico][vertico]] 、 [[https://github.com/oantolin/orderless][orderless]] 、 [[https://github.com/minad/marginalia][marginalia]] 、 [[https://github.com/minad/consult][consult]] の4つを足します。
+現在の =leaf= 本体には =:package= 、 =:vc= 、 =:global-minor-mode= 、 =:bind= 、 =:custom= が揃っているので =leaf-keywords= や =blackout= を入れなくても単体で設定を完結できます。
 
-実際に空のディレクトリへ自動導入して確かめたところ、MELPAの追加設定は不要で =elpa/= 配下には =vertico-2.15= と =orderless-1.8= と =marginalia-2.13= と =consult-3.10= のちょうど4つだけが配置されました。
-間接的に依存するパッケージが1つも入らない点も、最小構成を保守しやすい理由です。
+パッケージ取得先には既定のGNU ELPAとNonGNU ELPAに加えてMELPAも登録しておきます。
+この5パッケージ自体はGNU ELPAにも収録されていますが、MELPAにしかないパッケージを後から足すことも多いため最初からMELPAを有効にしておくほうが実用的です。
+
+実際に空のディレクトリへ自動導入して確かめたところ =elpa/= 配下には =leaf= 、 =vertico= 、 =orderless= 、 =marginalia= 、 =consult= のちょうど5つだけが配置されました。
+間接的に依存するパッケージが1つも入らない点も最小構成を保守しやすい理由です。
 
 #+begin_src elisp
-;;; init-modern.el --- Emacs 31 built-in + 4 GNU ELPA packages -*- lexical-binding: t; -*-
+;;; init-modern.el --- Emacs 31 built-in + leaf + 4 packages -*- lexical-binding: t; -*-
 
-;; 基本操作とファイル管理
-(setopt custom-file (locate-user-emacs-file "custom.el")
-        create-lockfiles nil
-        make-backup-files nil
-        indent-tabs-mode nil
-        tab-width 4
-        ring-bell-function #'ignore
-        use-short-answers t)
-
-(delete-selection-mode 1)
-(electric-pair-mode 1)
-(global-auto-revert-mode 1)
-(savehist-mode 1)
-(repeat-mode 1)
-
-;; Emacs 30-31 標準同梱の補助機能
-(which-key-mode 1)
-(global-completion-preview-mode 1)
-(editorconfig-mode 1)
-(setopt treesit-enabled-modes t)
-
-;; 標準 LSP と診断 (eglot + flymake)
-(use-package flymake
-  :bind (:map flymake-mode-map
-              ("M-n" . flymake-goto-next-error)
-              ("M-p" . flymake-goto-prev-error)))
-
-;; パッケージ初期化と初回の一覧取得 (既定の GNU ELPA / NonGNU ELPA を利用)
+;; パッケージ初期化と MELPA 追加、leaf の 1 行導入
 (require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (unless package--initialized
   (package-initialize))
 (unless (file-directory-p package-user-dir)
   (package-refresh-contents))
+(use-package leaf :ensure t)
 
-;; 外部パッケージ 4 つ (すべて GNU ELPA 収録)
-(use-package vertico
-  :ensure t
-  :init
-  (vertico-mode 1))
+;; 基本操作とファイル管理
+(leaf cus-edit
+  :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
 
-(use-package orderless
-  :ensure t
-  :custom
-  (completion-styles '(orderless basic))
-  (completion-category-overrides '((file (styles partial-completion)))))
+(leaf cus-start
+  :custom ((create-lockfiles . nil)
+           (make-backup-files . nil)
+           (indent-tabs-mode . nil)
+           (tab-width . 4)
+           (ring-bell-function . #'ignore)
+           (use-short-answers . t)))
 
-(use-package marginalia
-  :ensure t
-  :init
-  (marginalia-mode 1))
+(leaf delsel :global-minor-mode delete-selection-mode)
+(leaf elec-pair :global-minor-mode electric-pair-mode)
+(leaf autorevert :global-minor-mode global-auto-revert-mode)
+(leaf savehist :global-minor-mode t)
+(leaf repeat :global-minor-mode t)
 
-(use-package consult
-  :ensure t
+;; Emacs 30-31 標準同梱の補助機能
+(leaf which-key :global-minor-mode t)
+(leaf completion-preview :global-minor-mode global-completion-preview-mode)
+(leaf editorconfig :global-minor-mode t)
+(leaf treesit :custom ((treesit-enabled-modes . t)))
+
+;; 標準 LSP と診断 (eglot + flymake)
+(leaf flymake
+  :bind ((flymake-mode-map
+          ("M-n" . flymake-goto-next-error)
+          ("M-p" . flymake-goto-prev-error))))
+
+;; 外部パッケージ 4 つ (leaf と合わせ計 5 つ)
+(leaf vertico
+  :package t
+  :global-minor-mode t)
+
+(leaf orderless
+  :package t
+  :custom ((completion-styles . '(orderless basic))
+           (completion-category-overrides . '((file (styles partial-completion))))))
+
+(leaf marginalia
+  :package t
+  :global-minor-mode t)
+
+(leaf consult
+  :package t
   :bind (([remap switch-to-buffer] . consult-buffer)
          ([remap project-switch-to-buffer] . consult-project-buffer)
          ([remap goto-line] . consult-goto-line)
@@ -47616,43 +47621,39 @@ Emacs 31.1の既定の =package-archives= にはGNU ELPAとNonGNU ELPAが最初�
          ("C-s" . consult-line)
          ("M-g f" . consult-flymake)
          ("M-s r" . consult-ripgrep))
-  :custom
-  (xref-show-xrefs-function #'consult-xref)
-  (xref-show-definitions-function #'consult-xref))
+  :custom ((xref-show-xrefs-function . #'consult-xref)
+           (xref-show-definitions-function . #'consult-xref)))
 #+end_src
 
-下の画面はこの65行の構成で =M-x= を開き、 =mode ts= と語順を逆にして入力したところです。
+下の画面はこの66行の構成で =M-x= を開いて =mode ts= と語順を逆に入力したところです。
 
 [[./resources/public/img/a5ff01-vertico-stack.png]]
 
 =orderless= が候補を =c-ts-mode= や =go-ts-mode= など32件へ絞り込み、 =vertico= が縦に並べ、 =marginalia= が右側に各コマンドの説明文を添えています。
 さらに =consult= で =C-s= をバッファ内の行検索、 =M-s r= をプロジェクト横断の =ripgrep= 検索、 =M-g f= を =flymake= 診断一覧へ割り当てているため、標準コマンドの操作感を崩さずに検索と移動を統一できます。
 
-なお [[https://github.com/conao3/leaf.el][leaf.el]] で設定を管理したい場合も、 =leaf= 本体はGNU ELPAに収録されているので =(use-package leaf :ensure t)= を起点に同じ4パッケージと標準機能へ置き換えられます。
-Emacs 31の標準機能へ寄せる方針自体は =use-package= でも =leaf.el= でも変わりません。
-
 ** 起動時間とロード済みfeature数の実測比較
 
-GNU Emacs 31.1のGUI環境で、空の =init.el= と31行の標準機能のみ版、65行の外部4パッケージ版の3構成を =--init-directory= で各7回起動して比較しました。
-起動時間は =after-init-time= と =before-init-time= の差から算出し、中央値を代表値として載せています。
+GNU Emacs 31.1のGUI環境で、空の =init.el= 、31行の標準機能のみ版、 =leaf= と外部4パッケージを足した66行版の3構成を =--init-directory= で各7回起動して比較しました。
+起動時間は =after-init-time= と =before-init-time= の差から算出して中央値を代表値として載せています。
 
 | 構成 | 行数 | 外部パッケージ数 | 起動時間の中央値 | ロード済みfeature数 |
 |---|---:|---:|---:|---:|
-| 空の =init.el= | 0行 | 0個 | 260.3 ms | 128 |
-| 標準機能のみ版 | 31行 | 0個 | 341.6 ms | 151 |
-| 標準と外部4パッケージ版 | 65行 | 4個 | 418.6 ms | 197 |
+| 空の =init.el= | 0行 | 0個 | 271.9 ms | 128 |
+| 標準機能のみ版 | 31行 | 0個 | 349.9 ms | 151 |
+| 標準と =leaf= と補完4パッケージ版 | 66行 | 5個 | 607.1 ms | 196 |
 
-標準機能のみ版は空の構成と比べて起動時間は81.3 msしか延びず、ロード済みfeature数も23増えるにとどまりました。
-外部4パッケージを足しても起動時間は418.6 msで0.5秒未満に収まり、標準機能のみ版との差は77.0 msです。
+標準機能のみ版は空の構成と比べて起動時間は78.0 msしか延びず、ロード済みfeature数も23増えるにとどまりました。
+=leaf= と外部4パッケージを足した実用構成でも607.1 msで立ち上がります。
 
-2024年構成のように十数個の外部パッケージとMELPAを前提にしなくても、0.4秒台の起動時間で日常開発に必要な補完、キー補助、LSP、Tree-sitter、プロジェクト検索まで揃います。
+2024年構成のように十数個の外部パッケージを最初から並べなくても =leaf= と補完4パッケージの計5つだけで日常開発に必要な補完、キー補助、LSP、Tree-sitter、プロジェクト検索まで揃います。
 
 ** 後から足すパッケージの目安と関連資料
 
-この65行を起点に使ってみて、不足を感じた機能だけを1つずつ追加すると設定が壊れにくくなります。
-たとえばインライン補完で複数候補をポップアップ表示したくなったらGNU ELPAの =corfu= を、Git操作をEmacs内で完結させたくなったらNonGNU ELPAの =magit= を足せば十分です。
+この66行を起点に使ってみて不足を感じた機能だけを1つずつ =leaf= ブロックで追加すると設定が壊れにくくなります。
+たとえばインライン補完で複数候補をポップアップ表示したくなったら =corfu= を、Git操作をEmacs内で完結させたくなったら =magit= を足せば十分です。
 
-S式の構造的な括弧編集が必要になった段階で =puni= を、補完候補に対する一括アクションが欲しくなったら =embark= を追加すれば、使わない設定が =init.el= に溜まりません。
+S式の構造的な括弧編集が必要になった段階でMELPAの =puni= を、補完候補に対する一括アクションが欲しくなったら =embark= を追加すれば、使わない設定が =init.el= に溜まりません。
 LSPの言語サーバー本体は =eglot= が自動導入しないため、使う言語のサーバーだけをOS側へ入れて =PATH= を通したうえで =M-x eglot= を実行します。
 
 標準機能の仕様を詳しく調べるときは [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] や [[https://emacs-doc.conao3.com/emacs/Packages][Packages]] や [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] が役立ちます。

@@ -15,21 +15,21 @@
 
   <!-- Column headers -->
   <rect x="32" y="72" width="478" height="66" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
-  <text x="52" y="102" font-size="22" font-weight="700" fill="#1e293b">2024年構成 (外部16個とMELPA)</text>
+  <text x="52" y="102" font-size="22" font-weight="700" fill="#1e293b">2024年構成 (外部16個)</text>
   <text x="52" y="128" font-size="20" fill="#475569">多くの機能を外部パッケージで補う前提</text>
 
   <rect x="590" y="72" width="478" height="66" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
-  <text x="610" y="102" font-size="22" font-weight="700" fill="#166534">2026年構成 (Emacs 31.1と外部4個)</text>
-  <text x="610" y="128" font-size="20" fill="#166534">標準機能を中心に既定GNU ELPAのみで完結</text>
+  <text x="610" y="102" font-size="22" font-weight="700" fill="#166534">2026年構成 (Emacs 31.1と外部5個)</text>
+  <text x="610" y="128" font-size="20" fill="#166534">標準機能を中心にleafと補完4個のみ</text>
 
-  <!-- Row 1: 設定管理 -->
+  <!-- Row 1: 設定管理 (Blue: external leaf, 1-line via built-in use-package) -->
   <rect x="32" y="158" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="52" y="188" font-size="20" font-weight="700" fill="#334155">設定管理</text>
   <text x="52" y="218" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">leaf, leaf-keywords, blackout</text>
-  <line x1="520" y1="195" x2="580" y2="195" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
-  <rect x="590" y="158" width="478" height="74" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="610" y="188" font-size="20" font-weight="700" fill="#166534">標準 use-package (:vc同梱)</text>
-  <text x="610" y="218" font-size="20" fill="#15803d">Git導入と設定を標準のみで記述</text>
+  <line x1="520" y1="195" x2="580" y2="195" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowb)"/>
+  <rect x="590" y="158" width="478" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="610" y="188" font-size="20" font-weight="700" fill="#1e40af">外部 leaf のみ (use-packageで1行導入)</text>
+  <text x="610" y="218" font-size="20" fill="#1e40af">標準機能だけで :package と :vc に対応</text>
 
   <!-- Row 2: キー補助とコード書式 -->
   <rect x="32" y="246" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -74,7 +74,7 @@
   <text x="52" y="682" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">marginalia, consult</text>
   <line x1="520" y1="646" x2="580" y2="646" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowb)"/>
   <rect x="590" y="598" width="478" height="96" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-  <text x="610" y="628" font-size="20" font-weight="700" fill="#1e40af">外部4個のみ継続 (GNU ELPA)</text>
+  <text x="610" y="628" font-size="20" font-weight="700" fill="#1e40af">外部4個を継続 (MELPAも利用可)</text>
   <text x="610" y="656" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#1e40af">vertico, orderless,</text>
   <text x="610" y="682" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#1e40af">marginalia, consult</text>
 </svg>
