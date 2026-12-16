@@ -66,6 +66,94 @@
     "inboundCount": 0
   },
   {
+    "url": "/blog/2026/6032e7",
+    "kind": "blog",
+    "id": "6032e7",
+    "lang": "ja",
+    "pair": "/blog/2026/b5eaae",
+    "date": "2026-12-15",
+    "datetime": "2026-12-15T23:25",
+    "updated": "2026-12-15",
+    "title": "「ぺこらを探せ」公開1週間で181万表示と43万PV: バズの実測データと配信キャッシュの落とし穴",
+    "tags": [
+      "cloudflare",
+      "cloudflare-workers",
+      "static-site",
+      "lean",
+      "lean-pekopuzzle",
+      "lean-leanfran",
+      "typescript",
+      "analytics",
+      "performance",
+      "puzzle",
+      "spa",
+      "mobile",
+      "seo",
+      "formal-verification"
+    ],
+    "summary": "2026-12-09に公開した9×9ロジックパズル ぺこらを探せ は、Xの初報ポストが約181万表示まで伸び、最初の1週間で約43万PVと累計約580万リクエストを集めました。",
+    "headings": [
+      "Xでの広がりと1週間のアクセス実測",
+      "反省と知見1: 580万リクエストの半分は再検証だった",
+      "問題1: 非ハッシュSVG2枚が304の72%を占めた",
+      "問題2: \\_headers不在でハッシュ付きJSとCSSも約82万件再検証された",
+      "問題3: SPAフォールバックとimmutableの衝突で未知URLが1年キャッシュHTMLになった",
+      "反省と知見2: 拡散のファネルと計測の限界",
+      "反省と知見3: クライアント完結アプリで押さえるべき3つの実装設計",
+      "設計1: 証明済みロジックの一本化とWorkerフォールバック"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/2ce74f",
+      "/blog/2026/62c78e"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/b5eaae",
+    "kind": "blog",
+    "id": "b5eaae",
+    "lang": "en",
+    "pair": "/blog/2026/6032e7",
+    "date": "2026-12-15",
+    "datetime": "2026-12-15T23:25",
+    "updated": "2026-12-15",
+    "title": "430K Views on Cloudflare Free: Traffic and Cache Pitfalls",
+    "tags": [
+      "cloudflare",
+      "cloudflare-workers",
+      "static-site",
+      "lean",
+      "lean-pekopuzzle",
+      "lean-leanfran",
+      "typescript",
+      "analytics",
+      "performance",
+      "puzzle",
+      "spa",
+      "mobile",
+      "seo",
+      "formal-verification"
+    ],
+    "summary": "On 2026-12-09 I launched Find Pekora, a 9x9 logic puzzle built with Lean 4 proofs compiled to browser TypeScript.",
+    "headings": [
+      "X Reach and First-Week Traffic Measurements",
+      "Lesson 1: Half of the 5.8M Requests Were HTTP 304 Revalidations",
+      "Problem 1: Two Unhashed SVGs Caused 72% of All 304 Responses",
+      "Problem 2: Missing \\_headers Revalidated 820K Hashed JS and CSS Requests",
+      "Problem 3: SPA Fallback and immutable Cached Missing URLs as HTML for a Year",
+      "Lesson 2: The Distribution Funnel and Analytics Limits",
+      "Lesson 3: Three Implementation Patterns for Browser-Only Apps",
+      "Design 1: One Proven Logic Path with Worker Fallback"
+    ],
+    "linksTo": [
+      "/blog/2026/21ebbd",
+      "/blog/2026/968559",
+      "/blog/2026/bb15df"
+    ],
+    "inboundCount": 0
+  },
+  {
     "url": "/blog/2026/7d0ba1",
     "kind": "blog",
     "id": "7d0ba1",
@@ -1640,7 +1728,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/62c78e"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/968559",
@@ -1679,7 +1767,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/dfce8d",
@@ -1758,7 +1846,7 @@
       "/blog/2026/881c64",
       "/blog/2026/97c448"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/62c78e",
@@ -1800,7 +1888,7 @@
       "/blog/2026/940f0e",
       "/blog/2026/a4d49c"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/baa5a7",
@@ -3601,7 +3689,7 @@
       "/blog/2026/968559",
       "/blog/2026/f29ae0"
     ],
-    "inboundCount": 22
+    "inboundCount": 23
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -4824,7 +4912,7 @@
       "/blog/2026/dc65bb",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 22
+    "inboundCount": 23
   },
   {
     "url": "/blog/2026/dc65bb",
