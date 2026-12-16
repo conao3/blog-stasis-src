@@ -1,4 +1,4 @@
-Title: Metaのcode-proofで証明したnginxのQUIC整数パーサ、実バグ2件は呼び出し側にあった
+Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザ無反応の実バグ2件を検出した
 Date: 2026-12-16 12:00
 Updated: 2026-12-16 12:00
 Draft: true
