@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1168" viewBox="0 0 1100 1168">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .phead { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .psub { font-size: 20px; fill: #475569; }
+      .row { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .val { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .axis { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1168" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="42" class="title">LLM SDK のサイズ増加を Go と TypeScript と Rust で実測比較</text>
+  <text x="28" y="74" class="sub">各言語内の構成変更による増減を、それぞれ独立した実数軸で並べて比較</text>
+  <rect x="28" y="100" width="1044" height="316" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="132" class="phead">Go Webサーバー (go1.27.4、上段: 通常 / 下段: -s -w)</text>
+  <text x="48" y="158" class="psub">親Clientがinterfaceへ渡ると html/template 共存時に +40 MB</text>
+  <line x1="408.0" y1="172" x2="408.0" y2="374" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="408.0" y="400" class="axis" text-anchor="middle">0 MB</text>
+  <line x1="605.9" y1="172" x2="605.9" y2="374" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="605.9" y="400" class="axis" text-anchor="middle">50 MB</text>
+  <line x1="803.8" y1="172" x2="803.8" y2="374" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="803.8" y="400" class="axis" text-anchor="middle">100 MB</text>
+  <text x="48" y="204" class="row">ServeHTTP (テンプレートなし)</text>
+  <rect x="408" y="182" width="129.6" height="18" rx="3" fill="#64748b"/>
+  <rect x="408" y="203" width="88.1" height="15" rx="3" fill="#94a3b8"/>
+  <text x="547.6" y="204" class="val">32.7 / 22.2 MB</text>
+  <text x="48" y="256" class="row">mux.HandleFunc (回避)</text>
+  <rect x="408" y="234" width="168.5" height="18" rx="3" fill="#0d9488"/>
+  <rect x="408" y="255" width="114.6" height="15" rx="3" fill="#5eead4"/>
+  <text x="586.5" y="256" class="val">42.6 / 29.0 MB</text>
+  <text x="48" y="308" class="row">ServeHTTP (http.Handler)</text>
+  <rect x="408" y="286" width="327.0" height="18" rx="3" fill="#dc2626"/>
+  <rect x="408" y="307" width="227.0" height="15" rx="3" fill="#fca5a5"/>
+  <text x="745.0" y="308" class="val">82.6 / 57.4 MB</text>
+  <text x="48" y="360" class="row">gin + c.HTML + c.Set</text>
+  <rect x="408" y="338" width="396.5" height="18" rx="3" fill="#991b1b"/>
+  <rect x="408" y="359" width="274.4" height="15" rx="3" fill="#f87171"/>
+  <text x="814.5" y="360" class="val">100.2 / 69.3 MB</text>
+  <rect x="28" y="436" width="1044" height="316" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="468" class="phead">TypeScript / Workers (wrangler 4.174、上段: 既定 / 下段: --minify)</text>
+  <text x="48" y="494" class="psub">親Clientの即時生成と内部zod同梱で残る (fetch棒は最小2px表示、上限64 MiB)</text>
+  <line x1="408.0" y1="508" x2="408.0" y2="710" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="408.0" y="736" class="axis" text-anchor="middle">0 KiB</text>
+  <line x1="571.8" y1="508" x2="571.8" y2="710" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="571.8" y="736" class="axis" text-anchor="middle">1,000 KiB</text>
+  <line x1="735.6" y1="508" x2="735.6" y2="710" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="735.6" y="736" class="axis" text-anchor="middle">2,000 KiB</text>
+  <text x="48" y="540" class="row">fetch 直書き (両社)</text>
+  <rect x="408" y="518" width="2.0" height="18" rx="3" fill="#64748b"/>
+  <rect x="408" y="539" width="2.0" height="15" rx="3" fill="#94a3b8"/>
+  <text x="420.0" y="540" class="val">1.8 / 1.2 KiB</text>
+  <text x="48" y="592" class="row">openai 公式 SDK</text>
+  <rect x="408" y="570" width="158.3" height="18" rx="3" fill="#2563eb"/>
+  <rect x="408" y="591" width="59.8" height="15" rx="3" fill="#93c5fd"/>
+  <text x="576.3" y="592" class="val">966.7 / 365.0 KiB</text>
+  <text x="48" y="644" class="row">@anthropic-ai/sdk</text>
+  <rect x="408" y="622" width="220.5" height="18" rx="3" fill="#2563eb"/>
+  <rect x="408" y="643" width="77.4" height="15" rx="3" fill="#93c5fd"/>
+  <text x="638.5" y="644" class="val">1,346.2 / 472.6 KiB</text>
+  <text x="48" y="696" class="row">Vercel ai (両社、zod直接importなし)</text>
+  <rect x="408" y="674" width="383.6" height="18" rx="3" fill="#d97706"/>
+  <rect x="408" y="695" width="205.8" height="15" rx="3" fill="#fcd34d"/>
+  <text x="801.6" y="696" class="val">2,342.2 / 1,256.5 KiB</text>
+  <rect x="28" y="772" width="1044" height="368" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="804" class="phead">Rust CLI (rustc 1.99.1、上段: --release / 下段: strip + thin LTO)</text>
+  <text x="48" y="830" class="psub">full feature でも strip + thin LTO で responses 単体と同サイズ (7.2 MB)</text>
+  <line x1="408.0" y1="844" x2="408.0" y2="1098" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="408.0" y="1124" class="axis" text-anchor="middle">0 MB</text>
+  <line x1="566.3" y1="844" x2="566.3" y2="1098" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="566.3" y="1124" class="axis" text-anchor="middle">5 MB</text>
+  <line x1="724.7" y1="844" x2="724.7" y2="1098" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="724.7" y="1124" class="axis" text-anchor="middle">10 MB</text>
+  <line x1="883.0" y1="844" x2="883.0" y2="1098" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="883.0" y="1124" class="axis" text-anchor="middle">15 MB</text>
+  <text x="48" y="876" class="row">ureq + serde_json</text>
+  <rect x="408" y="854" width="178.6" height="18" rx="3" fill="#64748b"/>
+  <rect x="408" y="875" width="145.0" height="15" rx="3" fill="#94a3b8"/>
+  <text x="596.6" y="876" class="val">5.6 / 4.6 MB</text>
+  <text x="48" y="928" class="row">reqwest + tokio</text>
+  <rect x="408" y="906" width="221.4" height="18" rx="3" fill="#64748b"/>
+  <rect x="408" y="927" width="165.9" height="15" rx="3" fill="#94a3b8"/>
+  <text x="639.4" y="928" class="val">7.0 / 5.2 MB</text>
+  <text x="48" y="980" class="row">async-openai (responses)</text>
+  <rect x="408" y="958" width="320.1" height="18" rx="3" fill="#0d9488"/>
+  <rect x="408" y="979" width="228.0" height="15" rx="3" fill="#5eead4"/>
+  <text x="738.1" y="980" class="val">10.1 / 7.2 MB</text>
+  <text x="48" y="1032" class="row">async-openai (full)</text>
+  <rect x="408" y="1010" width="326.2" height="18" rx="3" fill="#0d9488"/>
+  <rect x="408" y="1031" width="228.0" height="15" rx="3" fill="#5eead4"/>
+  <text x="744.2" y="1032" class="val">10.3 / 7.2 MB</text>
+  <text x="48" y="1084" class="row">rig-core (reqwest)</text>
+  <rect x="408" y="1062" width="408.5" height="18" rx="3" fill="#7c3aed"/>
+  <rect x="408" y="1083" width="304.0" height="15" rx="3" fill="#c4b5fd"/>
+  <text x="826.5" y="1084" class="val">12.9 / 9.6 MB</text>
+</svg>

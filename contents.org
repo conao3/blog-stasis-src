@@ -49648,10 +49648,9 @@ For day-to-day Emacs 31 setup and pre-release package checks, see [[/blog/2026/5
 * EFXを満たす配分が24通りから0通りへ消えるまで: 3人と8個のアイテムで試す公平分配の反例
 :properties:
 :export_file_name: generated/contents/blog/2026/8f510c
-:export_date: 2026-12-16 01:13
-:export_updated: 2026-12-16 01:13
-:export_draft: t
-:export_tags: math combinatorics fair-division efx game-theory algorithm sat-solver counterexample awk linux browser
+:export_date: 2026-12-17 04:25
+:export_updated: 2026-12-17 04:25
+:export_tags: math combinatorics fair-division efx game-theory algorithm sat-solver counterexample python linux browser
 :end:
 
 遺産や部屋の割り当てのように切り分けられないアイテムを分けるとき、2人とも欲しいものが1個だけあれば、誰も相手を羨まない分け方は成り立ちません。
@@ -49772,31 +49771,31 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 [[sanlab:efx-counterexample?theme=dark&lang=ja][ブラウザ上のLinux端末で6,561通りを総当たりする]]
 
-端末が開いたらまず =sh e= で先ほどの代表配分を確認し、続けて =sh e 555= で第1段階の全探索を走らせます。
-そのあとで3人の指定点を1人ずつ7点へ上げたとき次にどの形が消えてどの形が残るかを予想してから、 =sh e 755= 、 =sh e 775= 、 =sh e 777= を順に試してみてください。
+端末が開いたらまず =python3 efx.py= で先ほどの代表配分を確認し、続けて =python3 efx.py 555= で第1段階の全探索を走らせます。
+そのあとで3人の指定点を1人ずつ7点へ上げたとき次にどの形が消えてどの形が残るかを予想してから、 =python3 efx.py 755= 、 =python3 efx.py 775= 、 =python3 efx.py 777= を順に試してみてください。
 
 #+begin_src sh
 # 1. 代表配分でaの視点の4通りの1個除去を確認する
-sh e
+python3 efx.py
 
 # 2. 昇格なし(555)から1人ずつ7点へ上げ、24 -> 16 -> 8 -> 0 を確かめる
-sh e 555
-sh e 755
-sh e 775
-sh e 777
+python3 efx.py 555
+python3 efx.py 755
+python3 efx.py 775
+python3 efx.py 777
 
 # 3. 8個から1個外した7個の制限例を試す (A1..C2, x, y を指定可)
-sh e 777 x
-sh e 777 A1
+python3 efx.py 777 x
+python3 efx.py 777 A1
 
 # 4. 任意配分(A1 A2 B1 B2 C1 C2 x y の所有者列)の失格理由を見る
-sh e why acbcbbba
+python3 efx.py why acbcbbba
 #+end_src
 
 主な出力を抜粋すると次の結果が得られます。
 
 #+begin_example
-$ sh e
+$ python3 efx.py
 Representative allocation (triple = 777):
   a: A1 y         (v_a = 6)
   b: B1 C1 C2 x   (v_b = 4)
@@ -49809,40 +49808,40 @@ Check a's view of b's bundle (v_a(a) = 6, v_a(b) = 7):
   remove x  -> B1 C1 C2   : v_a = 5  [OK (<= 6)]
 Result (a -> b): EF1 = YES, EFX = NO (violations: 2)
 
-$ sh e 555
+$ python3 efx.py 555
 triple = 555 (a=5, b=5, c=5), drop = none
 checked = 6561, EFX = 24, EF1 = 1722
 shapes (6 unique type-patterns, showing up to 6):
-  a:Ay | b:BCCx | c:AB
+  a:ABBx | b:AC | c:Cy
   a:Ay | b:AC | c:BBCx
   a:ACCx | b:By | c:AB
-  a:BC | b:By | c:AACx
-  a:ABBx | b:AC | c:Cy
+  a:Ay | b:BCCx | c:AB
   a:BC | b:AABx | c:Cy
+  a:BC | b:By | c:AACx
 
-$ sh e 755
+$ python3 efx.py 755
 triple = 755 (a=7, b=5, c=5), drop = none
 checked = 6561, EFX = 16, EF1 = 1722
 
-$ sh e 775
+$ python3 efx.py 775
 triple = 775 (a=7, b=7, c=5), drop = none
 checked = 6561, EFX = 8, EF1 = 1722
 
-$ sh e 777
+$ python3 efx.py 777
 triple = 777 (a=7, b=7, c=7), drop = none
 checked = 6561, EFX = 0, EF1 = 1722
 shapes: (none)
 #+end_example
 
 昇格なしの =555= では6,561通りのうちEFXを満たす配分が24通り残りますが、 =a= だけを7点にした =755= で16通り、 =b= も上げた =775= で8通り、全員を上げた =777= で0通りになります。
-なお =sh e 666= とすると24通りが残りますが、これは =BCx= が6点になり =Ay= の6点と同点で残るだけで =u= とは別の評価関数です。
+なお =python3 efx.py 666= とすると24通りが残りますが、これは =BCx= が6点になり =Ay= の6点と同点で残るだけで =u= とは別の評価関数です。
 
 一方でEF1の合格数はどの設定でも1,722通り、全体の約26%のまま変わりません。
 
 [[./resources/public/img/8f510c-collapse.svg]]
 
 さらに =777= のまま8個からどれか1個を外して7個にすると、 =A1= から =C2= のどれを外しても2,187通り中36通り、 =y= を外すと66通り、 =x= を外すと96通りのEFX配分が現れます。
-任意の配分も =sh e why <8文字>= で試せます。
+任意の配分も =python3 efx.py why <8文字>= で試せます。
 
 端末内のスクリプトは各参加者の256通りの部分集合点数を先に計算したあと、次の手順で全所有者列を検査しています。
 
@@ -49941,6 +49940,31 @@ shapes: (none)
 
 [[./resources/public/img/8f510c-boundary-map.svg]]
 
+*** この反例が接続する4つの領域と論文の貢献
+
+3人と8個の反例は単なる組合せパズルではなく、公平分配を取り巻く4つの研究領域の前提を更新しました。
+
+[[./resources/public/img/8f510c-connections.svg]]
+
+第1に、遺産や部屋の割り当て、履修枠やスポーツドラフトなどを扱うアルゴリズム的ゲーム理論と計算社会選択論です。
+2016年以降、何百本もの論文がEFXの普遍的な存在を期待して研究を積み上げてきましたが、今回の論文は全員へ配りきる完全配分での一般的な保証を否定しました。
+
+同時に3人なら7個以下で必ず存在することを示したため、1個だけ保留すれば必ずEFXになるという既知の部分配分の結果と合わせ、3人における可否の境目が7個と8個の間へ確定しました。
+
+第2に、経済学の選好モデルと組合せ最適化です。
+現実的な好みではアイテムが増えるほど追加の価値が減る劣モジュラ性や、各アイテムが持つ特徴の重み和で決まる重み付き被覆関数がよく使われます。
+
+論文は一般の単調評価でEFXが存在することと、重み付き被覆関数でEFXが存在することが同値であると証明し、限界効用逓減を仮定してもEFXは救えないことを明らかにしました。
+
+第3に、厳密な公平が破れたあとにどこまで近づけるかを問う近似アルゴリズム論です。
+従来は劣加法や劣モジュラの評価で相手の0.5倍以上を保証する0.5-EFXが知られていましたが、上限は未解決でした。
+
+論文は反例の構造から、一般の単調評価ではどんな正の近似率も保証できず、劣加法では約0.891超、劣モジュラでは約0.958超の近似が不可能であるという初の定量的な限界を与えました。
+一方で3人のうち1人が劣加法なら、残り2人に厳密なEFX、劣加法の1人にも約0.794-EFXを保証できることも示し、既知の0.5から下界を大きく引き上げています。
+
+第4に、自動定理証明と計算機支援数学です。
+Lean 4で符号化の正しさを確かめたSAT探索で予想外の反例を見つけ、さらにZ3と生成AIの補助によって人間が手計算と6,561通りの総当たりで検証できる対称構造へ圧縮した手法そのものが、組合せ数学における新しい実例になりました。
+
 *** SATソルバーと対称化による発見の経緯
 
 Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、もともとEFXが存在することを証明するつもりで問題をSATソルバーへ落とし込み、Lean 4で符号化の正しさを検証したうえで探索を進めました。
@@ -49949,6 +49973,336 @@ Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、も�
 その後Mashbat SuzukiさんとSimon MackenzieさんによるZ3と生成AIを補助に用いた対称化と簡略化が合流し、この記事で追ったような手計算と6,561通りの総当たりで確かめられる形へ整理されました。
 
 10年越しに「存在するのでは」と信じられていた問いがわずか8個のアイテムと3人の対称な点数表で覆る様子を、ぜひ上の端末で数字を変えながら確かめてみてください。
+
+* EFX Counterexample: 3 Agents, 8 Items, and 6,561 Splits
+:properties:
+:export_file_name: generated/contents/blog/2026/25a11d
+:export_date: 2026-12-17 04:25
+:export_updated: 2026-12-17 04:25
+:export_lang: en
+:export_original: /blog/2026/8f510c
+:export_tags: math combinatorics fair-division efx game-theory algorithm sat-solver counterexample python linux browser
+:end:
+
+Fair division of indivisible items, such as estates or rooms, cannot avoid envy if two people want one single object.
+Researchers introduced EFX (Envy-Freeness up to any good) in 2016 to capture fairness in that setting.
+You do not take items away from anyone under EFX.
+Instead, you picture removing any single item from an envied person's bundle and check whether the remainder drops to your own value or below.
+
+For ten years, researchers asked whether an EFX allocation exists for all monotone valuations.
+The 2026 paper [[https://arxiv.org/abs/2604.18216v4][EFX Need Not Exist]] answered no with a counterexample using 3 agents and 8 indivisible items.
+The authors also proved that 3 agents and at most 7 items admit an EFX allocation under any monotone valuations, pinning the boundary between 7 and 8.
+
+In December 2026, a [[https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/][Quanta Magazine feature]] covered the result.
+
+Below, you start with a two-person, three-item example to separate EF1 from EFX.
+Then you brute-force all 6,561 allocations of the 3-agent, 8-item counterexample inside an embedded browser Linux terminal and watch the EFX solutions drop from 24 to 16, 8, and 0 as you raise each agent's special triple one by one.
+
+[[./resources/public/img/25a11d-overview.svg]]
+
+** EF1 vs EFX with a Watch, a Camera, and a Book
+
+Start without symbols and divide three items between two people.
+The pool holds a $10,000 watch, an $8,000 camera, and a $1,000 book.
+You cannot split any item, and you hand out all three.
+
+Suppose you receive the $8,000 camera while the other person receives the watch and the book for $11,000.
+You envy the other bundle.
+To measure whether that gap stays within one item's rounding error, you run a mental check: imagine dropping one item from the other person's bundle and compare the remainder with yours.
+
+You do not confiscate or set aside any item.
+The mental check measures whether an indivisible split leaves a surplus beyond one unavoidable object.
+
+EF1 (Envy-Freeness up to one good) passes if dropping some favorable item from the other bundle brings it down to your value or below.
+Dropping the $10,000 watch leaves the $1,000 book, which sits below your $8,000 camera, so this split passes EF1.
+
+Yet the other person beats your $8,000 with the $10,000 watch alone.
+Handing over the extra $1,000 book on top leaves an avoidable surplus, even though ignoring the watch hides it.
+
+EFX tightens the test: dropping any single item from the other bundle must bring its value to yours or below.
+If the other bundle still beats yours after you ignore the cheapest item, that split fails EFX.
+
+Dropping the $1,000 book still leaves the $10,000 watch, which exceeds your $8,000 camera, so this split fails EFX.
+
+Now swap the split so you take the $10,000 watch and the other person takes the camera and book for $9,000.
+You hold more value and feel no envy.
+The other person pictures dropping your watch, leaving $0 against their $9,000, so both sides pass EFX.
+
+[[./resources/public/img/25a11d-ef1-vs-efx.svg]]
+
+With two agents, an EFX split exists for any number of items and any monotone preferences.
+The first person partitions the items into two bundles that look EFX to them, and the second person picks their preferred bundle first; the picker feels zero envy, and the cutter keeps an EFX bundle.
+
+In 2020, Chaudhury, Garg, and Mehlhorn proved that 3 agents with additive valuations (where a bundle's score equals the sum of its item prices) admit an EFX split for any item count.
+
+The 2026 counterexample breaks that guarantee once combinations jump in value, like a left and right shoe or a camera body and lens.
+Assuming monotonicity (adding an item reduces no bundle's value), 3 agents and 8 items produce a valuation table where every complete allocation leaves envy.
+
+** The 3-Agent, 8-Item Score Table and 6,561 Splits in Your Browser
+
+The concrete counterexample comes from Section 3.1 of the paper.
+
+You distribute 8 indivisible items =A1= , =A2= , =B1= , =B2= , =C1= , =C2= , =x= , and =y= among 3 agents =a= , =b= , and =c= .
+Empty bundles count as valid, no item stays unallocated, and an EFX split must satisfy all 6 ordered agent pairs.
+
+The authors build the counterexample in two stages so that none of the 3^8 = 6,561 allocations survive.
+
+Bundle sizes dictate the design.
+Removing one item from a bundle of size 3 or less leaves at most a pair, so boosting triple scores cannot disqualify any =(2, 3, 3)= EFX split.
+
+In Stage 1, pair scores alone eliminate every split with a bundle of size 1 or less and every =(2, 3, 3)= split, leaving one =(2, 2, 4)= skeleton.
+In Stage 2, raising one special triple per agent to 7 points kills that lone remaining skeleton because removing one item from its 4-item bundle still leaves the special triple intact.
+
+[[./resources/public/img/25a11d-size-filter.svg]]
+
+In the Stage 1 valuation =u= , agent =a= owns type =A= , agent =b= owns =B= , and agent =c= owns =C= .
+Two copies of the same type carry identical scores, while exhaustive enumeration counts them as distinct items.
+
+An empty bundle scores 0, any single item scores 1, and any bundle of 2 or more items takes the highest pair score it contains.
+Write =T= for an agent's own type and =U= , =V= for the other two types.
+All three agents use this 6-tier table:
+
+| Pair type | Example for =a= | Score |
+|---|---|---|
+| =Ty= | =Ay= | 6 |
+| =UV= | =BC= | 5 |
+| =Tx= | =Ax= | 4 |
+| =Uy= or =Vy= | =By= and =Cy= | 3 |
+| =TU= or =TV= | =AB= and =AC= | 2 |
+| Same-type pair, =Ux= , =Vx= , =xy= | =AA= , =BB= , =CC= , =Bx= , =Cx= , =xy= | 1 |
+
+For agent =a= , =Ay= scores 6, =BC= scores 5, and =Ax= scores 4.
+Agents =b= and =c= apply the same rule by rotating =A= , =B= , and =C= .
+
+In Stage 2, the valuation =v= defines one special triple per agent combining the other two types with =x= : =BCx= for =a= , =ACx= for =b= , and =ABx= for =c= .
+
+For any bundle containing an agent's special triple, that agent scores it as the maximum of its Stage 1 pair score and a target score =t= .
+Setting ~t = 5~ matches =u= because =BC= already scores 5; raising =t= to 7 produces the paper's counterexample =v= .
+
+[[./resources/public/img/25a11d-items-and-scoring.svg]]
+
+Score one concrete split under =v= to see the trap.
+Give =a= the bundle =A1 y= , give =b= the bundle =B1 C1 C2 x= , and give =c= the bundle =A2 B2= .
+
+Agent =a= scores their own bundle =A1 y= at 6 and scores =b='s bundle =B1 C1 C2 x= at 7 because it contains =BCx= .
+Agent =a= envies =b= , so check all 4 single-item removals from =b='s bundle:
+
+- Drop =x= : =B1 C1 C2= holds best pair =BC= for 5 points, which sits at or below 6 (pass).
+- Drop =B1= : =C1 C2 x= scores 1 point, at or below 6 (pass).
+- Drop =C1= : =B1 C2 x= still contains =BCx= for 7 points, above 6 (fail).
+- Drop =C2= : =B1 C1 x= also contains =BCx= for 7 points, above 6 (fail).
+
+[[./resources/public/img/25a11d-rep-check.svg]]
+
+Check the other 5 directed pairs: removing an item from a 2-item bundle drops it to 1 point, and =c= values =b='s bundle at most 4 against =c='s own 5.
+This split satisfies EF1 because dropping =x= or =B1= clears =a='s envy, yet two copies of =C= sit inside =b='s bundle so removing either leaves 7 points and breaks EFX.
+
+Following Plaut and Roughgarden and the paper, this check tests every single-item removal, including zero-marginal-value items whose removal leaves the bundle score unchanged.
+Restricting the check to positive-marginal-value removals would let 1,308 splits pass on this integer table.
+Adding 0.01 per item to each bundle makes every item have positive marginal value without reversing any 1-point integer gap, keeping the EFX count at 0.
+
+Test the full 6,561-split search yourself in the browser Linux terminal below.
+All computation runs offline inside your browser once launched.
+
+[[sanlab:efx-counterexample-en?theme=dark&lang=en][Brute-force all 6,561 splits in a browser Linux terminal]]
+
+Run =python3 efx.py= to inspect the representative split, then run =python3 efx.py 555= for the Stage 1 exhaustive search.
+Before running =python3 efx.py 755= , =python3 efx.py 775= , and =python3 efx.py 777= , predict which shapes disappear at each step as you raise one agent's triple score to 7 at a time.
+
+#+begin_src sh
+# 1. Inspect a's 4 single-item removals on Ay | BCCx | AB
+python3 efx.py
+
+# 2. Lift triple scores one agent at a time: 24 -> 16 -> 8 -> 0
+python3 efx.py 555
+python3 efx.py 755
+python3 efx.py 775
+python3 efx.py 777
+
+# 3. Drop any 1 item to check the 7-item restriction (A1..C2, x, or y)
+python3 efx.py 777 x
+python3 efx.py 777 A1
+
+# 4. Explain why any 8-char owner string (A1 A2 B1 B2 C1 C2 x y) fails
+python3 efx.py why acbcbbba
+#+end_src
+
+The terminal prints these counts:
+
+#+begin_example
+$ python3 efx.py
+Representative allocation (triple = 777):
+  a: A1 y         (v_a = 6)
+  b: B1 C1 C2 x   (v_b = 4)
+  c: A2 B2        (v_c = 5)
+
+Check a's view of b's bundle (v_a(a) = 6, v_a(b) = 7):
+  remove B1 -> C1 C2 x    : v_a = 1  [OK (<= 6)]
+  remove C1 -> B1 C2 x    : v_a = 7  [FAIL (> 6)]
+  remove C2 -> B1 C1 x    : v_a = 7  [FAIL (> 6)]
+  remove x  -> B1 C1 C2   : v_a = 5  [OK (<= 6)]
+Result (a -> b): EF1 = YES, EFX = NO (violations: 2)
+
+$ python3 efx.py 555
+triple = 555 (a=5, b=5, c=5), drop = none
+checked = 6561, EFX = 24, EF1 = 1722
+shapes (6 unique type-patterns, showing up to 6):
+  a:ABBx | b:AC | c:Cy
+  a:Ay | b:AC | c:BBCx
+  a:ACCx | b:By | c:AB
+  a:Ay | b:BCCx | c:AB
+  a:BC | b:AABx | c:Cy
+  a:BC | b:By | c:AACx
+
+$ python3 efx.py 755
+triple = 755 (a=7, b=5, c=5), drop = none
+checked = 6561, EFX = 16, EF1 = 1722
+
+$ python3 efx.py 775
+triple = 775 (a=7, b=7, c=5), drop = none
+checked = 6561, EFX = 8, EF1 = 1722
+
+$ python3 efx.py 777
+triple = 777 (a=7, b=7, c=7), drop = none
+checked = 6561, EFX = 0, EF1 = 1722
+shapes: (none)
+#+end_example
+
+With =555= (no boost), 24 of 6,561 allocations pass EFX.
+Raising =a= alone (=755=) leaves 16, raising =b= (=775=) leaves 8, and raising all three (=777=) leaves 0.
+Running =python3 efx.py 666= keeps 24 solutions because =BCx= ties =Ay= at 6 points rather than reverting to =u= .
+
+Meanwhile, EF1 holds at 1,722 allocations (about 26%) across all four settings.
+
+[[./resources/public/img/25a11d-collapse.svg]]
+
+Keep =777= and drop any single item to test 7 items: dropping any of =A1= through =C2= yields 36 EFX allocations out of 2,187, dropping =y= yields 66, and dropping =x= yields 96.
+Run =python3 efx.py why <8chars>= to inspect any custom assignment.
+
+The script precomputes all 256 subset scores per agent and checks every assignment with this loop:
+
+#+begin_example
+For each assignment (3^8 = 6,561):
+  For each ordered pair (i, j) with i != j:
+    Try removing each item g from X_j to form X_j \ {g}
+    If v_i(X_i) < v_i(X_j \ {g}) for any g: fail EFX
+    If v_i(X_i) < v_i(X_j \ {g}) for all g and v_i(X_i) < v_i(X_j): fail EF1
+#+end_example
+
+** Why 24 Solutions Vanish 8 at a Time with Zero New Ones
+
+The exhaustive search raises two questions.
+First, why does Stage 1 leave the single pattern =Ay | BCCx | AB= and lose 8 solutions per agent boost?
+Second, raising an agent's special triple also lifts their own bundle score, so why does Stage 2 create zero new EFX solutions?
+
+*** Stage 1: Pair Scores Force One Skeleton
+
+First rule out any bundle of size 1 or less.
+An agent with at most 1 item scores at most 1 under =u= , while one of the other two agents holds at least 4 items.
+
+If that 4-item bundle contains two distinct types from =A= , =B= , =C= , drop an item outside that pair; if it holds one type, it has the shape =TTxy= so drop =x= .
+Either removal leaves a pair worth at least 2 points to every agent, failing EFX.
+Only =(2, 3, 3)= and =(2, 2, 4)= remain.
+
+Next, the paper applies a 6-item lemma twice: if two agents split =P, P, Q, Q, R, x= into bundles of size at least 2 that are EFX between them under =u= , any bundle of size 3 or more must contain =Px= or =QR= .
+Rename agents and their matching types so =a= holds =y= .
+Giving =a= three or more items forces a conflict over the remaining =A= and =x= while avoiding =By= and =Cy= , pinning =a= to 2 items.
+The lemma then rules out =xy= , =By= , and =Cy= , fixing =a='s bundle to =Ay= ; applying the lemma to the remaining 6 items and naming =b= and =c= fixes =Bx= and =AB= .
+Two items remain unassigned: =C1= and =C2= .
+
+[[./resources/public/img/25a11d-stage1.svg]]
+
+Adding a =C= to =a='s bundle =Ay= lets =c= drop =A= and see =Cy= worth 6 points.
+Since =c= lacks =y= , =c= scores at most 5, blocking =a= from taking =C= .
+
+Adding a =C= to =c='s bundle =AB= lets =b= drop =B= and see =AC= worth 5 points against =b='s 4 points, blocking =c= too.
+Both copies of =C= must go to =b= , locking the split to =a: Ay | b: BCCx | c: AB= .
+Checking the reverse confirms EFX under =u= : removing an item from a 2-item bundle leaves 1 point, and removing an item from =BCCx= leaves at most 5 for =a= (against 6) and at most 4 for =c= (against 5).
+
+Simultaneous relabeling of agents and matching types collapses all 6 shapes from the search into this single skeleton.
+Fix who holds =y= (3 choices); pick who gets =x= (2 choices) and assign the two copies of each split type (2 times 2 choices) for ~2 * 2 * 2 = 8~ allocations per =y=-holder, totaling 24.
+
+Inside the 4-item bundle, =x= pairs with the two types other than the =y=-holder's type.
+Only the =y=-holder sees their special triple survive a 1-item removal, so raising =a='s =BCx= to 7 eliminates the 8 allocations where =a= holds =Ay= and leaves the other 16 untouched.
+That symmetry produces the =24 -> 16 -> 8 -> 0= drop.
+
+*** Stage 2: A Contradiction on x and y Blocks New Solutions
+
+Raising =a='s =BCx= to 7 also boosts =a='s own score if =a= receives =BCx= , which might turn a Stage 1 non-solution into a new EFX split.
+A short contradiction rules that out.
+
+Assume some agent holds their special triple in an EFX allocation under =v= .
+By symmetry, let =a= hold =BCx= .
+Removing =C= from =a='s bundle leaves =Bx= and removing =B= leaves =Cx= , so both =b= and =c= need bundles worth at least 4 points.
+
+Because =a= already holds the single =x= , neither =b= nor =c= can use =x= .
+To reach 4 points or more, =b= must take =By= or =AC= , and =c= must take =Cy= or =AB= .
+
+Outside =a='s bundle, at most one =B= , one =C= , and one =y= remain.
+Giving =b= the pair =By= consumes both =y= (needed for =Cy= ) and the last =B= (needed for =AB= ), leaving =c= with zero options.
+
+[[./resources/public/img/25a11d-stage2.svg]]
+
+Symmetry rules out =Cy= for =c= as well, forcing =b= to take =AC= and =c= to take =AB= .
+That uses all 7 items except =y= .
+Placing the final item =y= breaks EFX everywhere:
+
+- Give =y= to =a= (=BCxy=): =b= drops =C= and sees =Bxy= (6 points) against =b='s 5.
+- Give =y= to =b= (=ACy=): =c= drops =A= and sees =Cy= (6 points) against =c='s 5.
+- Give =y= to =c= (=ABy=): =b= drops =A= and sees =By= (6 points) against =b='s 5.
+
+Every placement fails 5 against 6, so no EFX allocation gives any agent their special triple.
+Since no agent's own score rises above =u= while opponents' bundle scores stay at or above =u= , every EFX split under =v= must belong to Stage 1's 24 solutions.
+
+This proof never uses =b='s or =c='s special triple, so =755= and =775= also generate zero new solutions.
+
+** The 7-Item Wall, Submodular Valuations, and Open Problems
+
+Dropping any one of the 8 items in the terminal restored 36 to 96 EFX splits, confirming the 8 restrictions of this specific valuation.
+Theorem 2 of the paper proves the general statement: 3 agents and at most 7 items admit an EFX allocation for any monotone valuations.
+
+For 3 agents with monotone preferences, the exact threshold sits between 7 items (existence) and 8 items (counterexample).
+
+The integer table =v= is monotone, yet it violates submodularity (diminishing marginal returns).
+For =a= , adding =C= to =B= raises the score by 4 (from 1 to 5), while adding =C= to =Bx= raises it by 6 (from 1 to 7).
+
+EFX depends on bundle comparisons rather than raw cardinal gaps.
+In Section 3.2, the authors add a tiny tie-breaking term proportional to bundle size to =v= and map the strict bundle ordering onto a weighted coverage function that preserves every comparison.
+
+That construction extends the 3-agent, 8-item counterexample to submodular valuations.
+Cloning an agent along with a dedicated item spreads the counterexample to =n= agents and =n + 5= items, and padding with zero-value dummy items covers every larger item count.
+
+Open questions remain as of version 4 of the paper (November 2026).
+For general monotone valuations with ~n >= 4~ agents, =n + 4= items stays open; for additive valuations, 3 agents admit EFX for any item count, while 4 or more agents remain open.
+
+[[./resources/public/img/25a11d-boundary-map.svg]]
+
+*** Four Connected Fields and the Paper's Contributions
+
+The 3-agent, 8-item counterexample updates four research areas beyond combinatorics.
+
+[[./resources/public/img/25a11d-connections.svg]]
+
+First, in algorithmic game theory and computational social choice, hundreds of papers since 2016 sought a universal existence theorem for complete EFX allocations of indivisible resources like estates, rooms, course seats, and draft picks.
+This paper refutes universal complete EFX and, paired with Theorem 2 and known partial-allocation results that leave one item unassigned, pins the 3-agent boundary between 7 and 8 items.
+
+Second, in economic preference modeling and combinatorial optimization, submodular and weighted coverage functions capture diminishing marginal utility.
+The authors prove that EFX existence under general monotone valuations and under weighted coverage valuations are equivalent, showing that diminishing returns cannot rescue EFX.
+
+Third, in approximation algorithms, researchers knew 0.5-EFX guarantees for subadditive and submodular valuations with no nontrivial upper bound.
+From the counterexample structure, the authors establish the first quantitative limits: no positive approximation factor holds for general monotone valuations, and no factor above 0.891 (subadditive) or 0.958 (submodular) exists.
+On the positive side, if one of 3 agents is subadditive, the authors guarantee exact EFX for the other two and 0.794-EFX for the subadditive agent, lifting the lower bound from 0.5.
+
+Fourth, in automated theorem proving and computer-assisted mathematics, combining a Lean 4 verified SAT encoding to discover the counterexample with Z3 and generative AI to compress it into a symmetric, hand-checkable construction offers a reusable template for combinatorial proofs.
+
+*** How SAT Solvers and Symmetrization Found the Counterexample
+
+Kurt Mehlhorn, Christoph Weidenbach, and their collaborators encoded the EFX problem for a SAT solver intending to prove existence, verifying their encoding in Lean 4 before running the search.
+Extending clues from their 3-agent, 7-item existence proof to 8 items turned up an unexpected counterexample.
+
+Mashbat Suzuki and Simon Mackenzie then joined with Z3 and generative AI assistance to symmetrize and simplify the raw instance into the 8-item score table you can verify by hand and brute-force across all 6,561 allocations.
+
+Change the constants inside the embedded terminal above to see how a ten-year conjecture unravels with 8 items and a symmetric 3-agent table.
 
 * GuavaのコレクションテストをClojureに当てたら、ベクタの並列Streamが違う要素を返す不具合が落ちた
 :properties:
@@ -50775,12 +51129,12 @@ For a broader breakdown of how to pair Lean with existing languages, see [[/blog
 Regardless of workflow, the Lean 4 kernel certifies only what holds inside the model and its assumptions.
 CPython's one-line cast is a clear example of that boundary in practice: existing C requires pinned excerpts, review, or heavy differential testing to keep model and code aligned, while new components can shrink that boundary by generating code from Lean in the first place.
 
-* Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由と診断ツール
+* Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由
 :properties:
 :export_file_name: generated/contents/blog/2026/8d8953
 :export_date: 2026-12-16 11:53
-:export_updated: 2026-12-16 11:53
-:export_tags: codex ai-agent cli ci json typescript react cloudflare cloudflare-workers release ts-codex-jsonl jq
+:export_updated: 2026-12-16 13:24
+:export_tags: codex ai-agent cli ci json jq awk linux browser testing release-notes
 :export_draft: t
 :end:
 
@@ -50793,9 +51147,9 @@ OpenAIは2026-12-15にコーディングエージェントCLIのCodex CLI [[http
 反対に複数ターンにわたって追う目標であるgoalが有効なまま次ターンが30秒始まらない場合は、警告だけを出して終了コード1で終わる経路があります。
 この記事では =0.177.1= と =0.178.0= の実測ログとソースコードの差分を整理し、CLIの終了コードを保ちながら失敗や拒否や中断を記録するシェルと =jq= の書き方を示します。
 
-合わせて標準出力のJSONLとCLI終了コードから根拠行つきで状態を診断するブラウザ完結ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] をTypeScriptで作りました。
+記事の後半には、匿名化済みの実測ログと手元のJSONLをブラウザ内のLinux端末でそのまま診断できる埋め込み環境も置いています。
 
-[[github:conao3/ts-codex-jsonl::TypeScript][Browser-local diagnostic checker for Codex CLI exec JSONL streams and CI exit codes]]
+[[github:openai/codex::Rust][Coding agent that runs in your terminal]]
 
 [[./resources/public/img/8d8953-exec-json-ci-flow.svg]]
 
@@ -50812,15 +51166,15 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 
 | 実測ログ | バージョンと配置条件 | warning明示 | severityなしitem error | 最上位error | command_execution完了 | ターン終端と終了コード |
 |---+---+---+---+---+---+---|
-| live2-0.177.1 | 0.177.1 | 0 | 2 | 0 | 7行目 completed 終了コード0 | 13行目 turn.completed 終了コード0 |
-| live2-0.178.0 | 0.178.0とcode-mode-host同梱 | 2 | 0 | 3 | 15行目 failed 終了コードnull | 25行目 turn.completed 終了コード0 |
-| live-0.178.0 | 0.178.0単体 | 3 | 0 | 0 | 記録なし | 19行目 turn.completed 終了コード0 |
+| live-0.177.1 | 0.177.1 | 0 | 2 | 0 | 7行目 completed 終了コード0 | 13行目 turn.completed 終了コード0 |
+| live-0.178.0 | 0.178.0とcode-mode-host同梱 | 2 | 0 | 3 | 15行目 failed 終了コードnull | 25行目 turn.completed 終了コード0 |
+| live-0.178.0-missing-host | 0.178.0単体 | 3 | 0 | 0 | 記録なし | 19行目 turn.completed 終了コード0 |
 
-2本目の =live2-0.178.0= では5行目から7行目でWebSocketの403再接続通知が最上位の =error= として3件出ています。
+2本目の =live-0.178.0= では5行目から7行目でWebSocketの403再接続通知が最上位の =error= として3件出ています。
 続く15行目で =command_execution= が失敗し、24行目でモデルは実行できなかったと回答して25行目でターンが完了しました。
 
 =turn.completed= はターン自体の完了を示すイベントであり、個別のコマンド失敗だけではターン失敗やCLIの非0終了になりません。
-以下はツールの匿名化サンプルから抜粋した15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
+以下は埋め込み端末にも同梱している匿名化サンプルの15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
 
 #+begin_src json
 {"type":"item.completed","item":{"id":"item_6","type":"command_execution","command":"/bin/sh -lc 'uname -sr'","aggregated_output":"","exit_code":null,"status":"failed"}}
@@ -50874,7 +51228,7 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 
 [[/blog/2026/a2aa98][NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する記事]] のようにmusl静的バイナリを手動で束ねる環境では、 =codex-code-mode-host= を同じディレクトリへ同梱します。
 
-これら3点に加えて、 =live2-0.178.0= の17行目では ~"tool":"collaborationspawn_agent"~ という連結文字列も出ました。
+これら3点に加えて、 =live-0.178.0= の17行目では ~"tool":"collaborationspawn_agent"~ という連結文字列も出ました。
 [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/protocol/src/tool_name.rs#L54-L61][ToolNameの文字列化]] がツール名の接頭辞であるnamespaceを区切り文字なしで連結するため、パーサ側ではツール名を分割せずそのまま扱う方が安全です。
 
 ** CLIの終了コードを保ち失敗と拒否と中断を記録する
@@ -50895,49 +51249,427 @@ jq -c 'select(.type == "item.completed" and
 exit "$rc"
 #+end_src
 
-この =jq= 式を実測3本へ通すと =live2-0.178.0= からだけ =[15,"command_execution","failed",null]= が返り、残りの2本は0件になります。
+この =jq= 式を実測3本へ通すと =live-0.178.0= からだけ =[15,"command_execution","failed",null]= が返り、残りの2本は0件になります。
 このスクリプトは失敗操作を表示してもCLI終了コード0のまま成功終了するため、操作失敗でCIを止めたい場合は抽出結果を別ファイルへ書き出し、空でなければ非0で終了させます。
 
-また =live-0.178.0= のようにホスト起動失敗の警告が出て操作できなかったケースでも =failed= 項目自体は0件になります。
+また =live-0.178.0-missing-host= のようにホスト起動失敗の警告が出て操作できなかったケースでも =failed= 項目自体は0件になります。
 抽出結果が0件であってもタスク達成は保証されないため、コード変更後のテストやビルドはCIの別ステップで必ず検証します。
 
 なお [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/sdk/typescript/src/thread.ts#L106-L149][TypeScript SDKのrun関数]] は複数ターンにわたる =usage= を自動で合算します。
 ターンごとの消費量を追いたい場合や先頭の =turn.completed= のあとで起きるgoal待機タイムアウトを検知したい場合は、ストリームイベントを末尾まで読み切る必要があります。
 
-** ブラウザで根拠行を診断するCodex Exec JSONL Checker
+** ブラウザ上のLinux端末で実測JSONLを確かめる
 
-定型チェックは上の =jq= で足りますが、CIの失敗直後には数十行から数百行のJSONLを開くことになります。
-その中から「最上位のerrorのうちどれが再接続通知か」「どの操作が失敗したのにターンは完了したか」「完了記録のない開始項目が残っていないか」を一覧するのは手間がかかります。
+ここまで挙げた匿名化済みの実測3本とモック比較2本、さらにBusyBoxの =awk= で書いた5区分診断スクリプト =check= を記事内のブラウザ端末へ同梱しました。
+起動後はブラウザ内のオフラインVMだけで動くため、エディタタブの =custom.jsonl= へ手元のログを貼り付けても外部へ送信されません。
 
-既存のブラウザ向けツールには =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
-また =codex exec --json= 向けにも英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
+[[sanlab:codex-exec-jsonl?theme=dark&lang=ja][ブラウザ上のLinux端末で実測JSONLとCI判定を試す]]
 
-今回は =0.178.0= の新イベント型と任意のCLI終了コード入力に対応し、5区分の診断結果から原文の該当行へ直接飛べる日英両対応の静的ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] を作りました。
+端末が開いたら =sh check= で実測3本の比較表を出し、続けて =sh check --exit 0 live-0.178.0.jsonl= と =sh check show= で根拠行の原文を確かめられます。
 
-[[./resources/public/img/8d8953-checker.png]]
+#+begin_src sh
+# 1. 実測3本 (0.177.1、0.178.0、ホスト不在) を並べて比べる
+sh check
 
-画面へJSONLファイルをドロップするか本文を貼り付け、必要なら =run.exit= の終了コードを入力すると、ブラウザ内のメモリ上だけで解析して次の5区分を並べます。
+# 2. コマンド失敗後にturn.completedが出たログを終了コード0つきで診断する
+sh check --exit 0 live-0.178.0.jsonl
 
-- ターン終端とCLI終了コードの整合確認
-- =failed= と =declined= と =interrupted= になった操作の一覧
-- ~severity: "warning"~ と、重大度を持たない =error= 項目の分離
-- 再接続通知など最上位の =error= イベント
-- 同一スレッド内で開始のみの未完了項目、完了のみの項目、形式異常の行
+# 3. 15行目の失敗コマンドと5行目から7行目の再接続通知の原文を見る
+sh check show live-0.178.0.jsonl 15
+sh check show live-0.178.0.jsonl 5 7
 
-どの診断カードからでも行番号をクリックすると、下の原文インスペクタが該当行へ移動して強調表示します。
-匿名化済みの実測サンプルを開いた直後に5行目から7行目の再接続通知、15行目の失敗コマンド、25行目の =turn.completed= をそのまま辿れます。
+# 4. モック比較2本を比べる
+sh check mock-0.177.1.jsonl
+sh check mock-0.178.0.jsonl
+#+end_src
 
-入力したログは外部サーバーへ送信せず、URLや =localStorage= にも書き込まない設計です。
-また =timestamp= と =payload= を持つ =rollout-*.jsonl= が投入された場合は誤解析せず、rollout専用ビューアを使う案内を表示します。
+=sh check --exit 0 live-0.178.0.jsonl= の出力は次のとおりです。
 
-機密性の高いログや5MiBを超える大きなログには、画面下部に並べたローカル =jq= レシピを使う導線を置いています。
+#+begin_example
+=== live-0.178.0.jsonl (25 lines) ===
 
-** 限界と入口
+[1] Turn termination & CLI exit code
+  CLI exit code  : 0
+  turn.completed : 1 (L25)
+  turn.failed    : 0
+  NOTE: CLI exited 0, but the log records unsuccessful operation(s) or turn.failed.
+
+[2] Failed / declined / interrupted operations: 1
+  - L15: command_execution status=failed exit_code=null
+
+[3] Item warnings & unlabeled error items
+  severity=warning : 2 (L2, L3)
+  unlabeled error  : 0
+
+[4] Top-level stream errors: 3 (L5, L6, L7)
+
+[5] Lifecycle, items & format
+  no completion record : 0
+  completion only      : 5 (L2(error), L3(error), L8(agent_message), L17(tool_call), L24(agent_message))
+  malformed lines      : 0
+  tool calls / subagent: 7 / 1
+  tokens (in/cached/out): 81486 / 77123 / 257
+#+end_example
+
+なお既存のブラウザ向けGUIビューアとしては、 =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
+=codex exec --json= 向けには英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] もあります。
 
 今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
-手元のログや匿名化済みサンプルを見比べたいときは [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] からそのまま試せます。
 
-ソースコードは [[https://github.com/conao3/ts-codex-jsonl][conao3/ts-codex-jsonl]] に置いてあり、ほかの公開ツールは [[/sites/][サイト一覧]] にまとめています。
+* OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
+:properties:
+:export_file_name: generated/contents/blog/2026/9285ca
+:export_date: 2026-12-16 13:02
+:export_updated: 2026-12-16 13:02
+:export_draft: t
+:export_tags: go typescript rust cloudflare cloudflare-workers llm openai anthropic sdk performance compiler linker binary-size
+:end:
+
+2026-12-15にJoseph Liuさんが公開した記事 [[https://jo3-l.dev/posts/chonky-sdk/][The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB]] が [[https://news.ycombinator.com/item?id=50906767][Hacker News]] で話題になり、OpenAIとAnthropicはそれぞれGo SDKのサイズ削減パッチをリリースしました。
+両社のSDKはGoだけでなくTypeScriptでも単一の親クライアントへ全APIリソースをまとめる共通設計のため、修正後のGoに加えてTypeScriptのCloudflare WorkersとRustも各言語内で構成を変えたときの増減を実測しました。
+
+実測すると、言語ごとの未使用コード削除とSDK設計の噛み合わせで結果が3つに分かれます。
+Goは修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= でも =http.Handler= や =slog.Info= や =gin= の =c.Set= 経由で =html/template= と重なると約40MB膨らみます。
+
+TypeScriptは =sideEffects: false= でも直接呼ばないリソースや暗黙依存の =zod= が残ります。
+Rustでは =async-openai= のCargo =full= featureを有効にしても =strip= とthin LTOで7.2MBへ収まりました。
+
+[[github:openai/openai-go::Go][The official Go library for the OpenAI API]]
+
+[[github:anthropics/anthropic-sdk-go::Go][Access to Anthropic's safety-first language model APIs via Go]]
+
+[[./resources/public/img/9285ca-overview.svg]]
+
+** Go: 修正後もhttp.Handlerとslogとginで40MB膨らむ条件
+
+まず修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= を使い、実アプリに近いGo Webサーバーで複数パターンを比べました。
+
+どの構成も =openai.NewClient()= と =anthropic.NewClient()= で =/chat= から両APIを1回ずつ呼びます。
+テンプレートを使う構成では =/page= で文字列 ="hello"= を表示するHTMLを返し、それ以外のパスには404を返します。
+
+ビルド環境はGo 1.27.4の =linux/amd64= 、 =CGO_ENABLED=0= 、 =go build -trimpath -buildvcs=false= です。
+デバッグ情報とシンボル表を除く ~-ldflags="-s -w"~ 版も同時に測り、差と割合は丸め前のバイト数で計算しました。
+
+| 構成 | =html/template= | インターフェースに渡す値 | 通常ビルド | =-s -w= 版 | =HandleFunc= との差 |
+|------+-----------------+--------------------------+-----------+-----------+---------------------|
+| =ServeHTTP= でテンプレートなし | なし | =*App= | 32.7 MB | 22.2 MB | -9.8 MB |
+| =mux.HandleFunc= で登録 | あり | =http.HandlerFunc= | 42.6 MB | 29.0 MB | 基準 |
+| =chi= の =r.Get= で登録 | あり | =http.HandlerFunc= | 42.7 MB | 29.0 MB | +0.1 MB |
+| =context.WithValue= で注入 | あり | 両クライアントのポインタ | 82.6 MB | 57.4 MB | +40.0 MB |
+| =ServeHTTP= で =http.Handler= 実装 | あり | =*App= | 82.6 MB | 57.4 MB | +40.1 MB |
+| =mux.HandleFunc= と =slog.Info= | あり | =*App= | 82.8 MB | 57.5 MB | +40.3 MB |
+| =mux.HandleFunc= と =fmt.Printf= | あり | =*App= | 82.9 MB | 57.5 MB | +40.3 MB |
+| =gin= でクロージャ捕捉、HTMLなし | なし | なし | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= で =c.Set= あり、HTMLなし | なし | 両クライアントのポインタ | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= でクロージャ捕捉、 =c.HTML= あり | あり | なし | 59.9 MB | 40.8 MB | +17.4 MB |
+| =gin= で =c.Set= あり、 =c.HTML= あり | あり | 両クライアントのポインタ | 100.2 MB | 69.3 MB | +57.6 MB |
+
+ユーザーコードに =any= も =reflect= も書いていない =ServeHTTP= 実装は =mux.HandleFunc= より40.1MB大きくなりました。
+配布用の =-s -w= 版でも29.0MBから57.4MBへ28.4MB増えています。
+
+さらに =mux.HandleFunc= で回避しても、起動時に1行だけ =slog.Info("server ready", "app", app)= を書くと82.8MB、 =fmt.Printf("%T\n", app)= を書くと82.9MBへ戻ります。
+
+実務フレームワークの =gin= でも同じ境目がはっきり出ました。
+=gin= はパッケージ内部で =html/template= を参照していますが、 =c.HTML= を呼ばない構成ではクロージャ捕捉の44.0MBと両クライアントを =c.Set= で渡す構成の差がわずか9,038バイトです。
+
+ところが =SetHTMLTemplate= と =/page= の =c.HTML= を追加すると、クロージャ捕捉は59.9MBにとどまるのに対し、両社を =c.Set= で渡す構成は100.2MBへ40.2MB増えます。
+=chi= の =r.Get= は =net/http= の =mux.HandleFunc= とほぼ同じ42.7MBに収まりました。
+
+比較の基準となる =net/http= の2構成は、共通の =App= 構造体と2つのハンドラメソッドを使います。
+API呼び出しの中身は抜粋としてコメントに省略しています。
+
+#+begin_src go
+type App struct {
+	openai    *openai.Client
+	anthropic *anthropic.Client
+	tmpl      *template.Template
+}
+
+func (a *App) handlePage(w http.ResponseWriter, r *http.Request) {
+	_ = a.tmpl.Execute(w, "hello")
+}
+
+func (a *App) handleChat(w http.ResponseWriter, r *http.Request) {
+	// a.openai.Responses.New(...) と a.anthropic.Messages.New(...) を呼ぶ
+}
+#+end_src
+
+膨らむ82.6MB版は =*App= に =ServeHTTP= を定義して =http.ListenAndServe= へ直接渡します。
+
+#+begin_src go
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/page":
+		a.handlePage(w, r)
+	case "/chat":
+		a.handleChat(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func main() {
+	oc := openai.NewClient()
+	ac := anthropic.NewClient()
+	app := &App{
+		openai:    &oc,
+		anthropic: &ac,
+		tmpl:      template.Must(template.New("p").Parse("<p>{{.}}</p>")),
+	}
+	_ = http.ListenAndServe(":8080", app)
+}
+#+end_src
+
+回避版の42.6MBでは =ServeHTTP= を置かず、 =http.ServeMux= の =HandleFunc= へ2つのメソッド値を登録します。
+
+#+begin_src go
+	mux := http.NewServeMux()
+	mux.HandleFunc("/page", app.handlePage)
+	mux.HandleFunc("/chat", app.handleChat)
+	_ = http.ListenAndServe(":8080", mux)
+#+end_src
+
+=/page= の描画へ渡すのは文字列 ="hello"= だけで、テンプレートから両クライアントは参照しません。
+=/page= と =/chat= に対する振る舞いは同じですが、起動時に渡すハンドラの型だけで40.1MBの差が付きます。
+
+** Goリンカの仕組みとOpenAIとAnthropicの修正内容
+
+この膨張はGoリンカの未使用コード削除を担う [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go][cmd/link/internal/ld/deadcode.go]] で2つの条件が重なるためです。
+
+[[./resources/public/img/9285ca-deadcode-flow.svg]]
+
+1つ目の条件はインターフェースへ変換された型に付く =UsedInIface= 属性の伝播です。
+=http.ListenAndServe= の第2引数は =http.Handler= インターフェースなので、 =app= を渡すと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L211-L230][deadcode.goの211行目から230行目]] で =*App= 型に =UsedInIface= が付きます。
+
+続く [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L262-L277][262行目から277行目]] は =UsedInIface= が付いた型からたどれる子フィールド型へ再帰的に同じ印を広げます。
+
+非公開フィールドの =openai= と =anthropic= も対象です。
+そのため =*openai.Client= と =*anthropic.Client= 、さらに各親クライアントが持つ子サービス型へ =UsedInIface= が伝播します。
+
+2つ目の条件は、動的なメソッド探索がリンク対象に入ったときに [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L143][deadcode.goの143行目]] で立つ =reflectSeen= です。
+
+テンプレートの [[https://github.com/golang/go/blob/go1.27.4/src/html/template/template.go#L121-L125][html/template.Execute]] は内部で =text/template= へ委譲します。
+その先の [[https://github.com/golang/go/blob/go1.27.4/src/text/template/exec.go#L704][text/templateの704行目]] にある =MethodByName= 呼び出しがバイナリへ入るため、実行時に文字列しか描画しなくても =reflectSeen= が有効になります。
+
+この2つがそろうと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L462][deadcode.goの462行目]] の条件が成立し、 =UsedInIface= の付いた型の公開メソッドが削除対象から外れます。
+=gin= で =c.HTML= なしの構成が44.0MBにとどまったのも、 =Execute= 自体が到達せず =reflectSeen= が立たなかったためです。
+
+一方、 =mux.HandleFunc= を使う登録経路では =*App= へ印が伝わりません。
+
+=app.handleChat= は [[https://go.dev/ref/spec#Method_values][Go言語仕様のMethod values]] のとおりレシーバー =app= を内部に閉じた関数値になります。
+この関数値を [[https://github.com/golang/go/blob/go1.27.4/src/net/http/server.go#L2951-L2956][ServeMux.HandleFunc]] が =http.HandlerFunc= 型へ変換して登録します。
+
+関数値の型情報にはレシーバー型 =*App= が含まれず、起動時に渡す値も =*http.ServeMux= です。
+実際に42.6MB版のシンボル一覧でも =main.(*App).handleChat-fm= ラッパー経由で呼ばれており、この登録経路からは両クライアントへ =UsedInIface= が広がりません。
+
+=readelf -SW= で =mux.HandleFunc= 版と =http.Handler= 版の主要セクションを抜粋すると、増えた40.1MBの内訳が見えます。
+
+| 主要セクション | =mux.HandleFunc= | =http.Handler= | 増分 |
+|----------------+------------------+----------------+------|
+| =.gopclntab= | 13.0 MB | 25.2 MB | +12.2 MB |
+| =.text= | 11.3 MB | 21.2 MB | +9.9 MB |
+| =.go.type= | 3.6 MB | 9.7 MB | +6.1 MB |
+| =.rodata= | 0.6 MB | 0.8 MB | +0.2 MB |
+| シンボル表とDWARF一式 | 13.6 MB | 25.3 MB | +11.6 MB |
+
+=-s -w= で削れない28.4MBの増分のうち、実行位置から関数名やソース行を引く表である =.gopclntab= が+12.2MBで最大です。
+機械語の =.text= が+9.9MB、実行時型情報の =.go.type= が+6.1MBと続きます。
+
+未使用メソッドが残ると関数本体だけでなくランタイムメタデータと実行時型情報もあわせて増えます。
+
+ここで2026-12-15から12-16にかけて両社が出した修正の中身も実コードで確認しました。
+OpenAIは [[https://github.com/openai/openai-go/pull/1410][PR #1410]] を [[https://github.com/openai/openai-go/releases/tag/v4.9.0][v4.9.0]] へ、 [[https://github.com/openai/openai-go/pull/1411][PR #1411]] を [[https://github.com/openai/openai-go/releases/tag/v4.10.0][v4.10.0]] へ取り込んでいます。
+
+=#1410= では =MarshalWithExtras[T, R]= のうちJSON結合部分を、リクエスト型パラメータ =T= を外した =marshalExtraFields[R any]= へ切り出して値型 =R= 単位で共有しました。
+=#1411= ではリクエスト型の =MarshalJSON= が =param.MarshalObject= の第1引数へ共通の =r.paramObj= メタデータを渡し、第2引数へ本体を渡す形へ変えています。
+
+#+begin_src go
+// openai/openai-go #1410 (packages/param/encoder.go 抜粋)
+func marshalExtraFields[R any](underlying any, extras map[string]R) ([]byte, error)
+
+// openai/openai-go #1411 (adminorganization.go などの差分抜粋)
+- return param.MarshalObject(r, (*shadow)(&r))
++ return param.MarshalObject(r.paramObj, (*shadow)(&r))
+#+end_src
+
+Anthropicは [[https://github.com/anthropics/anthropic-sdk-go/commit/9bb6a048][コミット9bb6a048]] を [[https://github.com/anthropics/anthropic-sdk-go/releases/tag/v2.23.0][v2.23.0]] として公開しました。
+
+パッケージ初期化時の =func init()= で全union型を登録していた方式をやめ、構造体タグの =variant= と =discriminator= へ移しました。
+さらに =apijson.MarshalParam= の導入で、テストを除くGoソースの =type shadow= による重複型定義を699件から4件まで減らしています。
+
+#+begin_src go
+// anthropics/anthropic-sdk-go v2.23.0 (message.go と beta.go 抜粋)
+type ContentBlockSourceContentItemUnionParam struct {
+	OfText     *TextBlockParam  `json:",omitzero,inline" variant:"text"`
+	OfImage    *ImageBlockParam `json:",omitzero,inline" variant:"image"`
+	paramUnion `discriminator:"type"`
+}
+
+func (r BetaMonetaryAmountParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalParam(r.paramObj, &r)
+}
+#+end_src
+
+同じ最小プログラムで、修正前の =openai-go v4.8.0= および =anthropic-sdk-go v2.22.0= と、測定版の =v4.11.0= および =v2.23.0= をビルドした結果は次のとおりです。
+各タグの間にはサイズ削減以外の変更も含まれます。
+
+| 構成 | 修正前 =v4.8.0= と =v2.22.0= | 修正後 =v4.11.0= と =v2.23.0= | 削減幅 |
+|------+------------------------------+-------------------------------+--------|
+| OpenAI単体 | 38.6 MB | 28.4 MB | -10.2 MB |
+| Anthropic単体 | 18.5 MB | 13.3 MB | -5.2 MB |
+| 両SDKのみ | 50.9 MB | 32.0 MB | -18.9 MB |
+| 両ポインタのスライスをテンプレートへ描画 | 100.0 MB | 81.3 MB | -18.7 MB |
+
+テンプレートなしの最小構成ではOpenAI単体が26.3%減、Anthropic単体が27.8%減です。
+Anthropic単体の実測は18,493,545バイトから13,343,237バイトへ減り、生の応答本文を表示する =net/http= のPOST単体9,788,097バイトを基準にすると増分は59.2%減で、リリース記載の59%削減と近い水準です。
+
+一方で親クライアントに全サービス型を持たせる構造自体は変わっていないため、 =html/template= とインターフェース変換が重なる条件では修正後も81.3MBが残ります。
+
+** Goでの診断コマンドとサブサービス直生成の検証
+
+手元のGoバイナリで同じ現象が起きているか確かめるには、同じ依存バージョンとビルド条件のまま登録方法を変え、stripしていないバイナリの =T= シンボル総数と未使用サービスの個別メソッドを比べます。
+=T= シンボルは =go tool nm= がコード領域の関数や生成ラッパーとして出力する件数であり、公開API数や未使用メソッド数そのものではありません。
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | awk '$3=="T" && ($4 ~ /openai-go/ || $4 ~ /anthropic-sdk-go/) {n++; s+=$2} \
+         END {printf "SDK T symbols: %d, total: %.2f MB\n", n, s/1e6}'
+#+end_src
+
+今回の =net/http= 2構成で実行した出力は次のとおりです。
+
+#+begin_src text
+# mux.HandleFunc 版 (42.6 MB)
+SDK T symbols: 38623, total: 5.30 MB
+
+# http.Handler 版 (82.6 MB)
+SDK T symbols: 85500, total: 13.73 MB
+#+end_src
+
+あわせて未使用サービスの具体的なメソッド名で照合します。
+軽量版にもパラメーター型の =MarshalJSON= などに =Audio= という語自体は残るため、部分一致ではなく個別メソッド名を指定します。
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | grep -F -e '(*BetaDreamService).Archive' -e '(*AudioSpeechService).New'
+#+end_src
+
+=mux.HandleFunc= 版は出力0件ですが、 =http.Handler= 版では次の3行が出力されます。
+
+#+begin_src text
+  9bcfa0       2934 T github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive
+  c2a940        565 t github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive.func1
+ 1362bc0       1203 T github.com/openai/openai-go/v4.(*AudioSpeechService).New
+#+end_src
+
+DIコンテナや =gin= の =c.Set= のようにクライアントのインターフェース格納を避けにくい場合は、親の =NewClient()= を使わずサブサービスだけを直接生成する手もあります。
+
+=openai.DefaultClientOptions()= と =anthropic.DefaultClientOptions()= を渡して =responses.NewResponseService= と =anthropic.NewMessageService= を生成しました。
+そのうえで =httptest.NewTLSServer= に対して親の =NewClient()= とリクエストを比較しています。
+
+#+begin_src go
+opts := append(openai.DefaultClientOptions(), oopt.WithBaseURL(s.URL), oopt.WithHTTPClient(s.Client()))
+svc := responses.NewResponseService(opts...)
+#+end_src
+
+=CGO_ENABLED=0 go test -v -count=1= の検証では、この入力に対するHTTPメソッド、パス、 =Authorization= と =x-api-key= ヘッダー、 =anthropic-version= 、 =Content-Type= 、JSON本文が親 =NewClient()= と一致しました。
+別の最小プログラムで両サービスを =[]any= へ格納して =html/template= と併用した場合も81,324,897バイトから43,521,577バイトへ46.5%減るため、インターフェース変換を外せない構成では有効な代替になります。
+
+** TypeScriptとCloudflare Workers: sideEffects: falseでも消えない理由
+
+次にTypeScriptのCloudflare Workers向けに、公式SDK 3種とVercel AI SDKを計測しました。
+どのWorkerもOpenAI Responses APIかAnthropic Messages APIかGeminiの1回呼び出しを行い、直書きの =fetch= 版でもOpenAI応答の =output= 配列から =output_text= ブロックを連結してJSONで返します。
+
+アップロード量の表は =wrangler 4.174.0= のdry-runで測り、互換日付は =2026-12-01= にそろえました。
+=wrangler 4.174.0= が内部で使う =esbuild= は =0.28.2= で、後述の寄与分解図だけは単体の =esbuild 0.27.3= で別途計測しています。
+
+Cloudflare Workersのアップロードサイズ上限は2026-09-04に旧3MB無料と10MB有料のgzip制限が撤廃され、現在は無料と有料の共通上限である64MiB非圧縮になっています。
+詳しくは [[https://developers.cloudflare.com/workers/platform/limits/][Cloudflare Workers Limits]] に記載されています。
+
+| 構成 | 既定 Raw | 既定 gzip | =--minify= Raw | =--minify= gzip | 64MiB上限比 |
+|------+----------+-----------+----------------+-----------------+-------------|
+| =fetch= 直書き OpenAI単体 | 1.1 KiB | 0.6 KiB | 0.7 KiB | 0.5 KiB | 0.002% |
+| =fetch= 直書き 両社 | 1.8 KiB | 0.8 KiB | 1.2 KiB | 0.7 KiB | 0.003% |
+| =openai 7.76.0= | 966.7 KiB | 159.3 KiB | 365.0 KiB | 91.2 KiB | 1.48% |
+| =@anthropic-ai/sdk 1.21.0= | 1,346.2 KiB | 222.0 KiB | 472.6 KiB | 103.3 KiB | 2.05% |
+| =@google/genai 3.10.0= | 1,089.3 KiB | 140.7 KiB | 478.9 KiB | 92.7 KiB | 1.66% |
+| OpenAIとAnthropic公式 | 2,314.2 KiB | 380.5 KiB | 837.6 KiB | 193.5 KiB | 3.53% |
+| 公式3 SDKすべて | 3,404.0 KiB | 520.2 KiB | 1,317.3 KiB | 285.8 KiB | 5.19% |
+| Vercel =ai 7.1.8= とOpenAI | 1,953.3 KiB | 328.0 KiB | 1,068.2 KiB | 243.7 KiB | 2.98% |
+| Vercel =ai= とAnthropic | 1,750.0 KiB | 298.0 KiB | 961.6 KiB | 218.3 KiB | 2.67% |
+| Vercel =ai= 両社 =zod= 直接importなし | 2,342.2 KiB | 391.8 KiB | 1,256.5 KiB | 285.9 KiB | 3.57% |
+| Vercel =ai= 両社 =tool= と =zod= あり | 2,342.5 KiB | 391.9 KiB | 1,256.6 KiB | 286.0 KiB | 3.57% |
+
+公式3 SDKをすべて入れてもこのサンプルでは現行の64MiB上限に対して5.19%にとどまります。
+一方で =fetch= 直書き両社版の1.8KiBと比べると、OpenAIとAnthropic公式の両社版は既定で2,314.2KiBと約1,280倍になり、SDKを使う9構成すべてで =--minify= により非圧縮サイズが45.1%から64.9%縮みます。
+
+なぜ1つのメソッドしか呼ばないのに1MiB前後が残るのかを調べるため、単体 =esbuild 0.27.3= の =--metafile= でminify後の出力バイト寄与を分解しました。
+下の図はWranglerとは別ビルドの結果であり、単位はKBです。
+
+[[./resources/public/img/9285ca-ts-breakdown.svg]]
+
+=@anthropic-ai/sdk 1.21.0= は =package.json= に =sideEffects: false= を宣言しています。
+それでも単体 =esbuild= のminify後455.7KBのうち、実際に呼ぶ =resources/messages= はわずか6.7KBで全体の1.5%しかありません。
+
+使っていない =resources/beta= が171.9KBで37.7%、 =resources/organization= が39.7KBで8.7%を占めます。
+さらに =@opentelemetry/api= や =fast-sha256= などの依存も22.7KB残りました。
+
+原因はGoと同じ親クライアント構造です。
+=@anthropic-ai/sdk/client.mjs= の1166行目から1175行目では =Anthropic= クラスの初期化時に =this.messages= と並べて =this.beta= や =this.organization= や =this.skills= を即時生成しています。
+
+=openai/client.mjs= の116行目から180行目でも27個のリソースをコンストラクタで即時生成します。
+そのためES Moduleのtree-shakingでは未使用エンドポイントを切り離せず、しかも =openai= の =package.json= には =sideEffects= 指定自体がありません。
+
+Vercel AI SDKの =ai 7.1.8= と両プロバイダでは公式SDKと仕組みが異なり、ユーザーコードで =zod= を直接importしていなくても内部スキーマ経由で =zod= が単体 =esbuild= 出力の458.4KB、37.1%を占めます。
+加えて =@ai-sdk/gateway= も92.5KB同梱されます。
+
+実際、ユーザー側で =tool()= と =z.object(...)= を足してもWranglerのminify後サイズは1,256.47KiBから1,256.62KiBへ0.15KiBしか増えません。
+
+Workersのバンドルやフロントエンドで容量を抑えたい場面では、まず =--minify= を入れ、単発のPOSTなら =fetch= 直書きを検討する価値があります。
+Cloudflare Workersの無料プラン実運用で踏む制約については [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開した記事]] にもまとめています。
+
+** Rust: full featureでも7.2MBに収まる理由と増える要因
+
+最後にRustの =rustc 1.99.1= で、OpenAI向けCLIとして同期HTTPの =ureq= と非同期の =reqwest= をビルドしました。
+あわせてOpenAI向け型付きクレートの =async-openai= 、マルチプロバイダの =genai= 、エージェント基盤の =rig-core= も同じプロファイルで比べています。
+
+配布用プロファイルには ~strip = true~ 、 ~lto = "thin"~ 、 ~codegen-units = 1~ を指定しました。
+依存クレート数は =Cargo.lock= から自分自身のパッケージを除いた件数です。
+
+| 構成 | =--release= | =strip= とthin LTO | =.text= | =.rodata= | 依存クレート数 |
+|------+-------------+--------------------+---------+-----------+----------------|
+| =ureq 3.6.0= と =serde_json= | 5.6 MB | 4.6 MB | 3.2 MB | 0.7 MB | 102 |
+| =reqwest 0.13.5= と =tokio= | 7.0 MB | 5.2 MB | 3.7 MB | 0.8 MB | 154 |
+| =async-openai 0.43.0= の =responses= | 10.1 MB | 7.2 MB | 5.3 MB | 0.9 MB | 194 |
+| =async-openai 0.43.0= の =full= | 10.3 MB | 7.2 MB | 5.3 MB | 0.9 MB | 207 |
+| =genai 0.7.7= | 10.2 MB | 7.4 MB | 5.2 MB | 1.1 MB | 247 |
+| =rig-core 0.47.2= の =reqwest= | 12.9 MB | 9.6 MB | 5.9 MB | 2.4 MB | 240 |
+
+同じ呼び出しのまま =async-openai= の =responses= 単体からCargoの =full= featureへ広げてもサイズはほとんど増えません。
+素の =--release= でも10.1MBと10.3MBで0.2MB差にとどまり、 =strip= とthin LTOを掛けた結果はどちらも7,199,016バイト、7.2MBでファイル長が一致しました。
+
+両ファイルのSHA-256は異なりますが、 =readelf -SW= で見ると =.text= の差は1,920バイト、 =.rodata= は876,214バイトで一致しています。
+Goの実行時リフレクションによる公開メソッド保持やTypeScriptの即時リソース生成と異なり、呼び出しを増やさずfeatureだけを広げても最終バイナリの増加はわずかに抑えられます。
+
+一方、 =rig-core= の =strip= とthin LTO版は =async-openai= の =full= より2.4MB大きく、そのうち1.5MBは =.rodata= の増加分です。
+6構成すべてがTLS基盤の =aws-lc-sys= を含み =genai= も =encoding_rs= を持ちますが、未stripの =--release= 版 =rig-core= を =nm -S= で見ると、 =.rodata= の上位にはTLSの事前計算テーブルと、 =rig-reqwest= 経由で有効になる =encoding_rs= の文字コード変換表が並びます。
+
+なお =rig-core= の既定 =rustls= featureは =rig-reqwest= 経由で =reqwest/charset= を有効にするため、アプリ側の =Cargo.toml= で =reqwest= の既定機能を切っても =encoding_rs= は外れません。
+どの依存が文字コード表を引き込んでいるかは =cargo tree -e features -i encoding_rs= で確認できます。
+
+** 3言語を並べた判断基準
+
+同じLLM API呼び出しでも、言語内で何を変えるとサイズが増減するかは大きく異なります。
+
+- Goで =html/template= と併用しているときはSDKを捨てる前に、 =http.Handler= や =context.WithValue= や =slog.Info= や =gin= の =c.Set= でクライアントを含む型がインターフェースへ渡っていないかを確認します。別経路からの変換がなければ =mux.HandleFunc= や =chi= の =r.Get= へ変えるだけで約40MB削れ、インターフェース格納を避けられない場合も最小構成では =NewResponseService= などの直生成で46.5%減らせます。
+- TypeScriptのCloudflare Workersでは今回の公式3 SDKでも現行64MiB上限の5.19%に収まりますが、既定では非minifyの0.9MiBから3.32MiBがアップロードされます。まず =--minify= を有効にし、フロントエンドや軽量Workerでバンドル自体を抑えたい場合のみ =fetch= 直書きへ落とします。
+- Rustは =async-openai= のような型付きSDKを入れても最終バイナリは7MB台に収まります。さらに縮めたいときは =cargo tree -e features -i encoding_rs= などで重い依存経路を調べるか、同期HTTPの =ureq= を選ぶほうが直接サイズを下げられます。
+
+OpenAIとAnthropicのSDKが膨らむ現象は、単一言語のバグではなく生成SDKの設計と各言語の最適化の相性から起きています。
+まずは手元の言語で実際に何がリンクやバンドルに残っているかを =go tool nm= や =esbuild --metafile= や =readelf= で測ってから、書き換える箇所を絞るのが確実です。
+
+本記事の3言語すべての計測コード、ロックファイル、検証スクリプトは再現リポジトリ =conao3/llm-sdk-weight-bench= のコミット =161586f= にまとめています。
+公開承認の後にGitHubへ公開し、あわせてリンクを追加する予定です。
 
 * COMMENT Local variables
 # Local Variables:

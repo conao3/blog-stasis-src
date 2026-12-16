@@ -241,21 +241,28 @@
 (org-link-set-parameters "sanlab")
 
 (defun stasis-md-sanlab-embed (path desc)
-  (let* ((url (if (string-prefix-p "http" path)
-                  path
-                (format "https://sanlab.sancode.dev/embed/%s" path)))
+  (let* ((direct-url (if (string-prefix-p "http" path)
+                         path
+                       (format "https://sanlab.sancode.dev/embed/%s" path)))
+         (iframe-url (cond
+                      ((string-match-p "[?&]boot=" direct-url) direct-url)
+                      ((string-match-p "\\?" direct-url) (concat direct-url "&boot=click"))
+                      (t (concat direct-url "?boot=click"))))
+         (en-p (string-match-p "[?&]lang=en\\(?:&\\|\\'\\)" direct-url))
          (title (if (and desc (not (string-empty-p (string-trim desc))))
                     (string-trim desc)
-                  "ブラウザ内の実験環境"))
-         (enc-url (org-html-encode-plain-text url))
+                  (if en-p "Interactive browser Linux terminal" "ブラウザ内の実験環境")))
+         (open-label (if en-p "Open in new tab" "別タブで開く"))
+         (enc-iframe-url (org-html-encode-plain-text iframe-url))
+         (enc-direct-url (org-html-encode-plain-text direct-url))
          (enc-title (org-html-encode-plain-text title)))
     (concat
-     (format "<div class=\"sanlab-embed\" data-src=\"%s\" data-title=\"%s\">" enc-url enc-title)
-     (format "<a class=\"sanlab-embed-cover\" href=\"%s\">" enc-url)
-     (format "<span class=\"sanlab-embed-title\">%s</span>" enc-title)
-     "<span class=\"sanlab-embed-note\">クリックするとこの記事の中にブラウザ内のLinux端末が起動します</span>"
-     "<span class=\"sanlab-embed-action\">実験環境を起動する</span>"
-     "</a></div>")))
+     "<div class=\"sanlab-embed sanlab-embed-active\">"
+     (format "<iframe class=\"sanlab-embed-frame\" src=\"%s\" title=\"%s\" loading=\"lazy\" allow=\"clipboard-read; clipboard-write\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>"
+             enc-iframe-url enc-title)
+     (format "<div class=\"sanlab-embed-footer\"><a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">%s</a></div>"
+             enc-direct-url open-label)
+     "</div>")))
 
 (defun stasis-md-link (link desc info)
   (let ((type (org-element-property :type link)))
