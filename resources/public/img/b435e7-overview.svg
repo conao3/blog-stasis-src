@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .note { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="680" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">28 Proved Lines vs. Two Bugs in Their Caller Inside One File</text>
+  <text x="28" y="76" class="sub">Call hierarchy of src/event/quic/ngx_event_quic_transport.c across 3 nginx commits</text>
+
+  <!-- Layer 1: Caller defaults -->
+  <rect x="28" y="98" width="1044" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="44" y="114" width="190" height="36" rx="8" fill="#475569"/>
+  <text x="139" y="139" class="badge" text-anchor="middle">Caller Defaults</text>
+  <text x="254" y="139" class="node code">ngx_event_quic.c / ngx_event_quic_ssl.c</text>
+  <text x="44" y="176" class="desc">Initializes 4 RFC 9000 Section 18.2 defaults (65527, 3, 25, 2) before calling the parser</text>
+
+  <line x1="550" y1="190" x2="550" y2="218" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-slate)"/>
+
+  <!-- Layer 2: parse_transport_params -->
+  <rect x="28" y="220" width="1044" height="122" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <rect x="44" y="236" width="150" height="36" rx="8" fill="#2563eb"/>
+  <text x="119" y="261" class="badge" text-anchor="middle">Outer Loop</text>
+  <text x="214" y="261" class="node code">ngx_quic_parse_transport_params</text>
+  <text x="44" y="298" class="desc">Reads id and len, rejects 4 server-only IDs, checks remaining length &gt;= len</text>
+  <text x="44" y="328" class="desc">5bf4e6c24: drops trailing if (p != end) because the loop exits at p == end</text>
+
+  <line x1="550" y1="342" x2="550" y2="370" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
+
+  <!-- Layer 3: parse_transport_param (2 bugs) -->
+  <rect x="28" y="372" width="1044" height="148" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <rect x="44" y="388" width="212" height="36" rx="8" fill="#dc2626"/>
+  <text x="150" y="413" class="badge" text-anchor="middle">Site of Both Bugs</text>
+  <text x="276" y="413" class="node code">ngx_quic_parse_transport_param</text>
+  <text x="44" y="448" class="note">Fix 1 (75f572494): uint16_t id -&gt; uint64_t id (stops 16-bit ID truncation)</text>
+  <text x="44" y="478" class="note">Fix 2 (0dc51b3eb): if (p == NULL) -&gt; if (p != end) (rejects trailing bytes)</text>
+  <text x="44" y="508" class="desc">Neither bug causes out-of-bounds reads; ASan and UBSan report zero warnings</text>
+
+  <line x1="550" y1="520" x2="550" y2="548" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+
+  <!-- Layer 4: parse_int (proved & unchanged) -->
+  <rect x="28" y="550" width="1044" height="106" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <rect x="44" y="566" width="256" height="36" rx="8" fill="#059669"/>
+  <text x="172" y="591" class="badge" text-anchor="middle">Unchanged / Proved</text>
+  <text x="320" y="591" class="node code">ngx_quic_parse_int (28 lines)</text>
+  <text x="44" y="632" class="ok">Matches RFC 9000 Section 16 on all inputs; returns pos + width (not guaranteed to equal end)</text>
+</svg>

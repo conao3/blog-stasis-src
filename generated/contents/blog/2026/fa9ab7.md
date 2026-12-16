@@ -1,7 +1,6 @@
 Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
-Date: 2026-12-16 12:00
-Updated: 2026-12-16 12:00
-Draft: true
+Date: 2026-12-15 23:30
+Updated: 2026-12-15 23:30
 Tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
 
 

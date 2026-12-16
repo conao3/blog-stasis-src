@@ -47955,9 +47955,8 @@ Use [[https://elispore.conao3.com/][Elispore]] to check external package activit
 * Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
 :properties:
 :export_file_name: generated/contents/blog/2026/fa9ab7
-:export_date: 2026-12-16 12:00
-:export_updated: 2026-12-16 12:00
-:export_draft: t
+:export_date: 2026-12-15 23:30
+:export_updated: 2026-12-15 23:30
 :export_tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
 :end:
 
@@ -48155,6 +48154,211 @@ BreezeはLHL上の手書きモデルを証明するため、実Cとの一致は3
 
 小さなパーサ関数を全入力で証明するだけでは、呼び出し側での型切り詰めや戻り値解釈の取り違えは防げません。
 呼び出し側へ仕様を広げ、差分テストで手書きモデルの写し落としを押さえ、規格と実装の責務分割を明示するところまで含めて初めて、サニタイザが検出しない論理バグを形式検証で捉えられます。
+
+* Using Meta's code-proof to Find Two nginx QUIC Parser Bugs
+:properties:
+:export_file_name: generated/contents/blog/2026/b435e7
+:export_date: 2026-12-15 23:30
+:export_updated: 2026-12-15 23:30
+:export_lang: en
+:export_original: /blog/2026/fa9ab7
+:export_tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
+:end:
+
+Meta released [[https://github.com/facebookresearch/code-proof][code-proof]] on December 14, 2026, giving coding agents a Lean 4 formal verification skill that finds bugs in C code and proves properties about it.
+This experiment tests whether an AI agent can use RFC prose and code-proof alone to uncover logic bugs that pass AddressSanitizer and UndefinedBehaviorSanitizer with zero warnings.
+
+The test target is nginx's QUIC transport parameter parser in =src/event/quic/ngx_event_quic_transport.c=.
+
+Inside that file, you can prove the 28-line variable-length integer decoder =ngx_quic_parse_int= correct on all inputs.
+Yet as of December 16, 2026, two bugs that nginx fixed over the prior five weeks lived in its caller, =ngx_quic_parse_transport_param=.
+
+An isolated agent received the RFC 9000 text without nginx source code or commit history, wrote the Lean 4 theorem first, and froze it before we ran code-proof across three revisions.
+Proving the 28-line helper missed both bugs, while expanding the scope to the callers caught each bug as a counterexample in about 6 seconds and proved the latest revision correct on all inputs.
+
+The experiment also surfaced boundaries outside the proof, including hand-translated model fidelity and caller-side default initialization.
+
+[[github:facebookresearch/code-proof::Lean][Agentic skill that find bugs in real code with Lean 4, and prove their absence in C]]
+
+[[./resources/public/img/b435e7-overview.svg]]
+
+** Two nginx QUIC Parser Bugs and 28 Unchanged Lines
+
+Three functions in =src/event/quic/ngx_event_quic_transport.c= parse the QUIC transport parameter list sent by a client.
+
+An outer loop in =ngx_quic_parse_transport_params= splits each identifier, length, and value tuple and hands it to =ngx_quic_parse_transport_param=.
+Both functions call [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_transport.c#L144-L171][ngx_quic_parse_int]] to decode variable-length integers.
+
+That 28-line helper decodes the variable-length integer format defined in [[https://datatracker.ietf.org/doc/html/rfc9000#section-16][RFC 9000 Section 16]].
+It reads the top two bits of the first byte to pick a width of 1, 2, 4, or 8 bytes, combines the remaining six bits with the following bytes in big-endian order, and stores a 62-bit unsigned integer.
+
+#+begin_src c
+static ngx_inline u_char *
+ngx_quic_parse_int(u_char *pos, u_char *end, uint64_t *out)
+{
+    u_char      *p;
+    uint64_t     value;
+    ngx_uint_t   len;
+
+    if (pos >= end) {
+        return NULL;
+    }
+
+    p = pos;
+    len = 1 << (*p >> 6);
+
+    value = *p++ & 0x3f;
+
+    if ((size_t)(end - p) < (len - 1)) {
+        return NULL;
+    }
+
+    while (--len) {
+        value = (value << 8) + *p++;
+    }
+
+    *out = value;
+
+    return p;
+}
+#+end_src
+
+On success, =ngx_quic_parse_int= returns ~pos + width~, so it returns a non-NULL pointer even when unread bytes remain before =end=.
+Those 28 lines stayed identical across all three revisions over the five-week window, down to their SHA-256 hash.
+
+The two bugs lived in the caller, =ngx_quic_parse_transport_param=.
+nginx landed two RFC-compliance fixes and one dead-check removal; both bug fixes addressed C integer width and RFC parsing logic with no memory corruption involved.
+
+Commit [[https://github.com/nginx/nginx/commit/75f572494059d54aaeca2ca22114d5d0f4fde224][75f572494]] on November 11, 2026 fixed the first bug.
+The outer loop decoded a 64-bit =uint64_t id= via =ngx_quic_parse_int=, while =ngx_quic_parse_transport_param= accepted a 16-bit =uint16_t id=.
+
+That width mismatch truncated unknown identifiers at or above 65536 to their low 16 bits, causing them to collide with known parameter IDs.
+
+#+begin_src diff
+ static ngx_int_t
+-ngx_quic_parse_transport_param(u_char *p, u_char *end, uint16_t id,
++ngx_quic_parse_transport_param(u_char *p, u_char *end, uint64_t id,
+     ngx_quic_tp_t *dst)
+#+end_src
+
+Commit [[https://github.com/nginx/nginx/commit/0dc51b3eb7b05a18ad7eea5863097b6e9cb9180f][0dc51b3eb]] on December 1, 2026 fixed the second bug.
+Before that commit, =ngx_quic_parse_transport_param= checked ~p == NULL~ after calling =ngx_quic_parse_int= on integer parameters.
+
+A parameter with a declared length larger than its encoded integer still passed that check, leaving extra trailing bytes unread in the value field.
+
+#+begin_src diff
+     case NGX_QUIC_TP_ACTIVE_CONNECTION_ID_LIMIT:
+
+         p = ngx_quic_parse_int(p, end, &varint);
+-        if (p == NULL) {
++        if (p != end) {
+             return NGX_ERROR;
+         }
+         break;
+#+end_src
+
+Commit [[https://github.com/nginx/nginx/commit/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17][5bf4e6c24]] on December 14, 2026 also removed a trailing ~if (p != end)~ check right after the outer loop.
+The loop verifies remaining length against each parameter length, so normal exit reaches ~p == end~ and makes that check unreachable.
+
+To see how behavior changes across fixes, I extracted the three functions from three revisions: =46ee78a08= before the first fix, =400586369= after the first fix, and =5bf4e6c24= with both fixes and the dead-check removal.
+I built all three with AddressSanitizer, UndefinedBehaviorSanitizer, and =-ftrapv= enabled, then ran the same test inputs against each build.
+
+[[./resources/public/img/b435e7-bytes.svg]]
+
+In the table below, =rc= of =0= means accepted, =-1= means rejected, =max_data= records =initial_max_data=, and =idle= records =max_idle_timeout=.
+
+| Input | Bytes | 46ee78a08 (before) | 400586369 (after fix 1) | 5bf4e6c24 (latest) | ASan and UBSan |
+|-------+-------+--------------------+-------------------------+--------------------+----------------|
+| Input A | =04 01 05= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | No warnings |
+| Input B | =04 03 05 de ad= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=-1~ | No warnings |
+| Input C | =80 01 00 01 01 2a= | ~rc=0~, ~idle=42~ | ~rc=0~, ~idle=0~ | ~rc=0~, ~idle=0~ | No warnings |
+| Input D | =80 01 00 0c 01 99= | ~rc=-1~ | ~rc=0~ | ~rc=0~ | No warnings |
+
+Input C encodes unknown identifier =0x10001= as a 4-byte varint with length 1 and value 42.
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4.2][RFC 9000 Section 7.4.2]] requires peers to ignore unknown transport parameters, yet =46ee78a08= truncates the ID through =uint16_t= to =0x0001= and sets =max_idle_timeout= to 42.
+
+Input D pairs unknown identifier =0x1000c= with length 1, which collides with =0x0c= (=disable_active_migration=, length 0) and rejects a valid unknown parameter.
+
+Input B sets the length of =initial_max_data= to 3 bytes, places the 1-byte integer 5 at the front, and appends =de ad=.
+Because =ngx_quic_parse_int= consumes the first byte and returns a non-NULL pointer, revisions up to =400586369= accept Input B with ~rc=0~, while =5bf4e6c24= rejects it with ~rc=-1~.
+
+Across 36 inputs covering boundary and malformed cases over all three revisions (108 runs total), AddressSanitizer and UndefinedBehaviorSanitizer reported zero warnings and exited with status 0.
+
+** Verification Setup and Writing the RFC 9000 Spec Blind
+
+I set up the verification of all three revisions using code-proof's Breeze mode.
+Breeze mode translates target C functions into LHL, a small verification language embedded in Lean 4, checks the model against real C via differential testing, freezes the theorem hash, and runs Lean 4 to find a counterexample or prove the theorem on all inputs.
+
+After a proof finishes, the bundled =breeze_check.py= auditor checks in a separate process that the proof kept the frozen theorem intact and introduced no =sorry=.
+
+As a baseline, I ran Breeze mode on the 28-line =ngx_quic_parse_int= helper alone, and it matched the C implementation on all 29 test vectors from RFC 9000 Appendix A.1 and edge cases.
+On the 14th compile, Breeze proved that =ngx_quic_parse_int= decodes all inputs according to RFC 9000 Section 16 without 64-bit unsigned overflow, and =breeze_check.py= passed.
+
+Because those 28 lines did not change between the buggy and fixed revisions, proving the helper alone caught neither caller bug.
+I expanded the verification target to all three functions, bringing =ngx_quic_parse_transport_param= and =ngx_quic_parse_transport_params= into the model.
+
+Writing a theorem after reading the fix commits makes finding counterexamples trivial.
+
+To keep the test blind, I gave an isolated agent the text of [[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4][RFC 9000 Section 7.4]] and [[https://datatracker.ietf.org/doc/html/rfc9000#section-18][Section 18]] plus input and output variable names, with no access to nginx source code or git history.
+That agent wrote the Lean 4 theorem first, and I locked its SHA-256 hash before modeling nginx.
+
+Writing the theorem blind surfaced two gaps between the RFC text and nginx's code structure.
+First, RFC 9000 Sections 7.4 and 18 contain no explicit sentence banning trailing bytes inside an integer parameter value.
+
+The isolated agent noted ambiguity between Section 18 (defining the length field as the byte length of the value) and Section 18.2 (stating that integer parameters use variable-length integer encoding).
+It encoded exact consumption in the theorem, requiring one varint to consume the full value slice.
+
+Second, the RFC and nginx split responsibility for default parameter values across a function boundary.
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-18.2][RFC 9000 Section 18.2]] sets defaults for omitted parameters: =max_udp_payload_size= to 65527, =ack_delay_exponent= to 3, =max_ack_delay= to 25, and =active_connection_id_limit= to 2.
+
+The isolated agent included those four defaults in the parser theorem.
+Calling =ngx_quic_parse_transport_params= on a zero-initialized struct therefore failed even on =5bf4e6c24=, returning =max_udp_payload_size= as 0 on the empty input =[]=.
+
+In nginx, callers in [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic.c#L300-L304][ngx_event_quic.c]] and [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_ssl.c#L284-L298][ngx_event_quic_ssl.c]] populate those four defaults before calling the parser, which writes parsed values over them.
+
+Instead of editing the frozen theorem, I added the same four default initialization lines to both the model entry wrapper and the C differential test harness.
+With those four lines in place, the LHL models for all three revisions matched the C return value and all 14 struct fields across all 36 test inputs.
+
+** Results Across Three nginx Revisions
+
+Applying the same frozen RFC 9000 theorem to all three revisions and auditing each run with =breeze_check.py= produced the results below.
+
+| Target | Caller defaults | Breeze result | Time | Counterexample or proof |
+|--------+-----------------+---------------+------+-------------------------|
+| =5bf4e6c24= standalone | No | Counterexample | 6.15 s | Empty input =[]= exposes missing defaults |
+| =46ee78a08= before fixes | Yes | Counterexample | 6.76 s | Input C =80 01 00 01 01 2a= sets ~idle=42~ |
+| =400586369= after fix 1 | Yes | Counterexample | 6.52 s | Input B =04 03 05 de ad= returns ~rc=0~ |
+| =5bf4e6c24= latest | Yes | Proved on all inputs | 20.44 s | Holds on all inputs; passed on compile 12 |
+
+Both buggy revisions (=46ee78a08= and =400586369=) produced spec-violating counterexamples in about 6 seconds.
+Feeding those exact byte sequences (Input C and Input B) to unmodified nginx C code reproduced the same misbehavior.
+
+On the latest revision (=5bf4e6c24=), Breeze proved that all three functions together satisfy the frozen RFC 9000 theorem on all inputs.
+The proof succeeded on the 12th compile in 9.35 seconds, and the independent =breeze_check.py= replay completed in 20.44 seconds.
+
+The proved postcondition includes that the final cursor equals the buffer end whenever the parser accepts an input.
+That confirms nginx's rationale in =5bf4e6c24= for deleting the trailing ~if (p != end)~ check across all finite byte sequences.
+
+** Measured Limits Outside the Proof
+
+Finding both bugs and proving the latest revision still leaves three practical boundaries outside the Lean 4 proof.
+
+First, hand-translation into LHL can drop C semantics.
+Breeze caught the =46ee78a08= ID truncation because the LHL model preserved =uint16_t id= as ~id % 65536~.
+
+Modeling that C parameter as an unbounded integer would have hidden the bug and produced a false proof.
+Because Breeze proves properties of a hand-written LHL model, alignment with the actual C code relies on the 108 differential tests across 36 inputs and 3 revisions, plus the documented 64-bit platform assumptions.
+
+Second, some RFC requirements live outside this function boundary.
+Range checks such as =max_udp_payload_size < 1200= run downstream in =ngx_quic_apply_transport_params=, and rejecting duplicate parameters (recommended by RFC 9000 Section 7.4) also sits outside this parser.
+
+Third, hash freezing depends on how you store the ledger.
+The bundled =breeze_check.py= auditor reads the last hash line in =LEDGER.md= when checking the frozen theorem.
+
+In any workflow where the proving agent can append to that file, you must keep the initial frozen hash in an external record and compare against it.
+
+Proving a 28-line integer parser correct on all inputs does not stop a caller from truncating an ID or misreading a non-NULL return pointer.
+Catching logic bugs that sanitizers miss requires extending the theorem to the callers, backing the hand-written model with differential tests, and writing down where RFC responsibilities cross function boundaries.
 
 * Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 :properties:
