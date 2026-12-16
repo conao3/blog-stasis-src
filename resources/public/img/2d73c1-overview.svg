@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 21px; fill: #475569; }
+      .th { font-size: 21px; font-weight: 700; fill: #f8fafc; }
+      .row { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .ok { font-size: 21px; font-weight: 700; fill: #065f46; }
+      .bad { font-size: 21px; font-weight: 700; fill: #991b1b; }
+      .diff { font-size: 21px; font-weight: 700; fill: #475569; }
+      .note { font-size: 21px; fill: #334155; }
+      .badge { font-size: 21px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="660" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">JDK Contract Checks on Clojure Collections with guava-testlib (1.13.0-alpha12)</text>
+  <text x="28" y="76" class="sub">JDK reference views pass all checks. Clojure fails Spliterator tests and default suite contracts.</text>
+
+  <!-- Legend -->
+  <rect x="28" y="92" width="106" height="32" rx="6" fill="#16a34a"/>
+  <text x="81" y="115" class="badge" text-anchor="middle">Pass</text>
+  <rect x="148" y="92" width="210" height="32" rx="6" fill="#dc2626"/>
+  <text x="253" y="115" class="badge" text-anchor="middle">Contract Violation</text>
+  <rect x="372" y="92" width="356" height="32" rx="6" fill="#64748b"/>
+  <text x="550" y="115" class="badge" text-anchor="middle">Non-Contract Diff (toString etc.)</text>
+
+  <!-- Table Header -->
+  <rect x="28" y="138" width="1104" height="44" rx="8" fill="#1e293b"/>
+  <text x="44" y="167" class="th">Collection Under Test</text>
+  <text x="364" y="167" class="th">Spliterator (0..200)</text>
+  <text x="644" y="167" class="th">Collection / Map</text>
+  <text x="904" y="167" class="th">listIterator / Other</text>
+
+  <!-- Row 1: ArrayList -->
+  <rect x="28" y="186" width="1104" height="44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="215" class="row">ArrayList (JDK ref)</text>
+  <rect x="358" y="191" width="268" height="34" rx="6" fill="#dcfce7"/>
+  <text x="492" y="215" class="ok" text-anchor="middle">All 201 pass</text>
+  <rect x="638" y="191" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="215" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="191" width="224" height="34" rx="6" fill="#dcfce7"/>
+  <text x="1010" y="215" class="ok" text-anchor="middle">Pass (311 tests)</text>
+
+  <!-- Row 2: LinkedList / HashMap -->
+  <rect x="28" y="232" width="1104" height="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="261" class="row">LinkedList / HashMap (JDK)</text>
+  <rect x="358" y="237" width="268" height="34" rx="6" fill="#dcfce7"/>
+  <text x="492" y="261" class="ok" text-anchor="middle">All 201 pass</text>
+  <rect x="638" y="237" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="261" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="237" width="224" height="34" rx="6" fill="#dcfce7"/>
+  <text x="1010" y="261" class="ok" text-anchor="middle">Pass</text>
+
+  <!-- Row 3: PersistentVector -->
+  <rect x="28" y="278" width="1104" height="44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="307" class="row">PersistentVector</text>
+  <rect x="358" y="283" width="268" height="34" rx="6" fill="#fee2e2"/>
+  <text x="492" y="307" class="bad" text-anchor="middle">162 fail (size 35+)</text>
+  <rect x="638" y="283" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="307" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="283" width="224" height="34" rx="6" fill="#fee2e2"/>
+  <text x="1010" y="307" class="bad" text-anchor="middle">listIterator (6)</text>
+
+  <!-- Row 4: subvec -->
+  <rect x="28" y="324" width="1104" height="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="353" class="row">subvec (offset 5 / 29)</text>
+  <rect x="358" y="329" width="268" height="34" rx="6" fill="#fee2e2"/>
+  <text x="492" y="353" class="bad" text-anchor="middle">167, 194 fail (7+)</text>
+  <rect x="638" y="329" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="353" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="329" width="224" height="34" rx="6" fill="#fee2e2"/>
+  <text x="1010" y="353" class="bad" text-anchor="middle">listIterator (6)</text>
+
+  <!-- Row 5: PersistentList / HashSet -->
+  <rect x="28" y="370" width="1104" height="44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="399" class="row">PersistentList / HashSet</text>
+  <rect x="358" y="375" width="268" height="34" rx="6" fill="#dcfce7"/>
+  <text x="492" y="399" class="ok" text-anchor="middle">All 201 pass</text>
+  <rect x="638" y="375" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="399" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="375" width="224" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="1010" y="399" class="diff" text-anchor="middle">toString only</text>
+
+  <!-- Row 6: PersistentQueue -->
+  <rect x="28" y="416" width="1104" height="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="445" class="row">PersistentQueue</text>
+  <rect x="358" y="421" width="268" height="34" rx="6" fill="#dcfce7"/>
+  <text x="492" y="445" class="ok" text-anchor="middle">All 201 pass</text>
+  <rect x="638" y="421" width="248" height="34" rx="6" fill="#fee2e2"/>
+  <text x="762" y="445" class="bad" text-anchor="middle">containsAll (7)</text>
+  <rect x="898" y="421" width="224" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="1010" y="445" class="diff" text-anchor="middle">toString only</text>
+
+  <!-- Row 7: hash-map / array-map -->
+  <rect x="28" y="462" width="1104" height="44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="491" class="row">hash-map / array-map</text>
+  <rect x="358" y="467" width="268" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="492" y="491" class="diff" text-anchor="middle">N/A (Map)</text>
+  <rect x="638" y="467" width="248" height="34" rx="6" fill="#dcfce7"/>
+  <text x="762" y="491" class="ok" text-anchor="middle">Pass</text>
+  <rect x="898" y="467" width="224" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="1010" y="491" class="diff" text-anchor="middle">MapEntry / toString</text>
+
+  <!-- Row 8: defrecord -->
+  <rect x="28" y="508" width="1104" height="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="537" class="row">defrecord (java.util.Map)</text>
+  <rect x="358" y="513" width="268" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="492" y="537" class="diff" text-anchor="middle">N/A (Map)</text>
+  <rect x="638" y="513" width="248" height="34" rx="6" fill="#fee2e2"/>
+  <text x="762" y="537" class="bad" text-anchor="middle">containsValue / values</text>
+  <rect x="898" y="513" width="224" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="1010" y="537" class="diff" text-anchor="middle">entrySet / toString</text>
+
+  <!-- Row 9: subvec of vector-of -->
+  <rect x="28" y="554" width="1104" height="44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="583" class="row">subvec (vector-of :long)</text>
+  <rect x="358" y="559" width="268" height="34" rx="6" fill="#fee2e2"/>
+  <text x="492" y="583" class="bad" text-anchor="middle">200 fail (CLJ-3005)</text>
+  <rect x="638" y="559" width="248" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="762" y="583" class="diff" text-anchor="middle">Not run</text>
+  <rect x="898" y="559" width="224" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="1010" y="583" class="diff" text-anchor="middle">Not run</text>
+
+  <!-- Footer -->
+  <text x="28" y="634" class="note">Clojure 1.11.3 passes all 201 SpliteratorTester sizes. Adding 2 lines to trySplit makes 1.13 pass all 201 sizes.</text>
+</svg>
