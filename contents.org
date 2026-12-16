@@ -47279,13 +47279,13 @@ impl Session {
 }
 #+end_src
 
-本番の =host::run= はこれまでどおり =io::stdout().lock()= と =mpsc::Sender= を包んだ =ChannelSink= を渡し、テストの =src/dst.rs= はメモリ上の =Vec<u8>= と =VecDeque<Vec<u8>>= を渡します。
+本番の =host::run= は =io::stdout().lock()= と =mpsc::Sender= を包んだ =ChannelSink= を渡し、テストの =src/dst.rs= はメモリ上の =Vec<u8>= と =VecDeque<Vec<u8>>= を渡します。
 パイプやチャネルも含めた状態全体を =Clone= できる1つの構造体へまとめ、実行可能な処理を1つずつ選んで =clone()= し、再帰で全通りの実行順を探索します。
 
 [[./resources/public/img/fc42d1-arch.svg]]
 
-抽象化自体は小さなトレイト1つで済みました。
-それでも290行だった =src/host.rs= で212行を追加して92行を削除し、 =pump= や =writer= と終了処理はテスト側で書き直しています。
+本番とテストで共有できるのは =Session::handle= だけです。
+OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテスト側で模擬しています。
 
 テスト本体の =src/dst.rs= は2,571行です。
 =src/= 配下の本番Rustコード全体は1,568行なので、テストのほうが1.6倍大きくなっています。
