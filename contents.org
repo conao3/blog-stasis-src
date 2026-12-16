@@ -48290,6 +48290,157 @@ AIエージェントへ高速化を任せると、こうした「理論上は速
 以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ構造が見えましたが、低レイヤの高速化で成果を安定して積み上げるには、複雑な最適化を思いつくことよりも、正しさを素早く判定して効果のない仮説を機械的に捨てられる検証環境を先に作ることが重要です。
 まずは対象プロジェクトで一番時間がかかっている処理を1つ選び、基準出力との一致検査、端数と異常値の境界テスト、公開実データの交互ベンチの3点セットを用意すると、AIエージェントとの反復がそのまま再現可能な改善へつながります。
 
+
+* 「ぺこらを探せ」公開1週間で43万PVと580万リクエストをCloudflare無料プラン0円でさばいた構成と実測データ
+:properties:
+:export_file_name: generated/contents/blog/2026/6032e7
+:export_date: 2026-12-15 20:39
+:export_updated: 2026-12-15 20:39
+:export_tags: cloudflare cloudflare-workers static-site lean lean-pekopuzzle lean-leanfran typescript analytics performance puzzle spa mobile seo formal-verification
+:export_draft: t
+:end:
+2026-12-09に公開した9×9ロジックパズル「ぺこらを探せ」は、最初の1週間にCloudflare Web Analytics上で429,460PV、累計580万件を超えるHTTPリクエストを集めました。
+仕組みとLean 4の証明を紹介した前回の解説記事 [[/blog/2026/2ce74f][Lean 4で仮定法なし可解を証明し、TypeScriptへ変換して動かすロジックパズル「ぺこらを探せ」を作った]] は同じ期間に4,680PVだったので、動くWebツール本体は記事の約90倍開かれました。
+
+個人開発のサイトへアクセスが集中しましたが、Cloudflareの課金は0円で、レート制限の429やサーバーエラーの5xxは1件も発生しませんでした。
+
+公開1週間の実測トラフィックと推移に加え、無料プランのまま落ちずに耐えた静的アセット専用の配信構成を整理しています。
+SPAフォールバックで返した17万件超の無駄なHTML応答と、利用者の97.2%がモバイルという実態に合わせて1週間で75コミットを積んだ改修も振り返ります。
+
+[[github:conao3/lean-pekopuzzle::Lean][1-Star Star Battle / Queens logic puzzle with Lean 4 soundness & uniqueness proofs compiled to browser TypeScript via leanfran]]
+
+[[./resources/public/img/6032e7-traffic.svg]]
+
+** 公開1週間のアクセス実測とユニークユーザー規模
+
+集計対象は2026-12-09の公開からこの記事を書いた2026-12-16時点までの7日間で、 [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] のアクセス実測値をCloudflare GraphQL Analyticsから取得しました。
+
+- 開かれた回数: 429,460PV
+  - Cloudflare Web Analyticsでbotを除外した計測値で、Visitsは426,680回でした
+  - 日別の最大値は2026-12-10の121,770PVで、時間別の最大値は日本時間の同日22時に9,497回でした
+- 流入元: Xの =t.co= が54.5%で233,900PV、直接アクセスやアプリ内ブラウザなどが42.7%で183,300PV、 =flamelitt.com= が2.0%で8,400PVでした
+- 利用環境: モバイルが97.2%、デスクトップが2.5%、タブレットが0.3%で、日本からのアクセスが99.2%を占めました
+
+Cookieを使わない [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] はホスト単体の正確なユニークユーザー数を計測しないので、 =conao3.com= ゾーン全体の日跨ぎ重複を除いたユニークIP数を確認しました。
+
+公開前7日間となる2026-12-02から2026-12-08までのユニークIP数は20,063IPでした。
+対して公開後7日間の2026-12-09から2026-12-16までは252,576IPへ増え、公開前の基準値を差し引くと純増は約23.3万IPになります。
+
+この期間にゾーン全体へ届いたHTML応答のうち85.7%が =pekopuzzle.conao3.com= 宛てでした。
+
+モバイル比率が97.2%と高いため、携帯回線のIP共有で少なく出たりWi-Fiとの切り替えで多く出たりする誤差は含みます。
+そうした誤差はあるものの、約23万人の利用者が1人あたり平均2回開いた計算です。
+
+** 累計580万リクエストを無料プラン0円で耐えた配信構成
+
+ブラウザで計測スクリプトが動いた429,460PVに対し、同じ7日間にCloudflareエッジが処理した =pekopuzzle.conao3.com= 宛てのHTTPリクエストは5,805,414件、転送量は46.67GiBに達しました。
+日別の最大値だった2026-12-10だけで1,640,406リクエスト、転送量15.06GiBを処理しています。
+
+| 日付 (UTC) | Web Analytics PV | HTTPリクエスト数 | 転送量 (GiB) | ゾーン全体ユニークIP |
+|---|---:|---:|---:|---:|
+| 2026-12-09 | 34,090 | 381,376 | 3.93 | 33,221 |
+| 2026-12-10 | 121,770 | 1,640,406 | 15.06 | 88,268 |
+| 2026-12-11 | 100,670 | 1,367,331 | 10.40 | 63,183 |
+| 2026-12-12 | 59,530 | 805,117 | 5.16 | 40,339 |
+| 2026-12-13 | 41,680 | 582,714 | 4.20 | 31,947 |
+| 2026-12-14 | 46,340 | 677,881 | 5.57 | 38,210 |
+| 2026-12-15 | 24,750 | 339,515 | 2.26 | 24,241 |
+
+HTTPステータスコードの内訳を見ると、再訪問時のキャッシュ検証による304が2,875,775件、通常の200が2,156,370件、Web Analyticsの =/cdn-cgi/rum= ビーコン送信による204が772,112件でした。
+クライアント切断の499が847件あったほかは、レート制限の429もサーバーエラーの5xxも0件です。
+
+サーバー側でWorkerスクリプトを実行しない構成にしたので、無料プランのまま0円で処理できました。
+同じ [[https://developers.cloudflare.com/workers/platform/limits/][Cloudflare Workersの無料プラン]] でも、スクリプト実行は1日10万リクエストまでなので、もしAPIやSSR用のスクリプトを置いていれば公開初日の38万リクエストで上限に達して429エラーを返していました。
+
+一方、 [[https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/][Workers Static Assetsのドキュメント]] にあるとおり、スクリプトを持たず静的アセットだけを配信する構成ではリクエスト数が無料かつ無制限になります。
+「ぺこらを探せ」では [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/cloudflare.config.ts][web/cloudflare.config.ts]] に =main= を書かず =assets= だけを定義し、盤面生成やヒント計算はすべてブラウザ内のWeb Workerで完結させました。
+
+[[./resources/public/img/6032e7-architecture.svg]]
+
+#+begin_src typescript
+export default {
+  worker: {
+    name: "lean-pekopuzzle",
+    compatibilityDate: "2026-12-09",
+    workersDev: false,
+    previewUrls: false,
+    assets: {
+      htmlHandling: "auto-trailing-slash",
+      notFoundHandling: "single-page-application",
+    },
+    domains: ["pekopuzzle.conao3.com"],
+  },
+};
+#+end_src
+
+デプロイ時も =cf deploy dist= でビルド済みディレクトリを明示して、意図せずスクリプト付きWorkerにならないように運用しています。
+計算処理がクライアント側で完結できるツールなら、静的アセット専用に絞るだけで個人開発でも急なアクセス集中をサーバー費0円でさばけます。
+
+** SPAフォールバックで踏んだ17万件超の無駄なHTML応答と初期SEOの不足
+
+アクセスログをパス別に確認すると、配信設定の落とし穴も見つかりました。
+=cloudflare.config.ts= で [[https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/][notFoundHandling]] に =single-page-application= を指定していたため、存在しないファイルへのリクエストにもすべて =index.html= がHTTP 200で返っていました。
+
+ゲームのトップページである =/= へのHTML 200応答は7日間で586,236件でした。
+ところが公開時は =favicon.ico= や =apple-touch-icon.png= の実ファイルを置いていなかったため、次のアイコン要求にもすべて =index.html= が返されていました。
+
+- =/apple-touch-icon.png= : 57,967件
+- =/apple-touch-icon-precomposed.png= : 57,652件
+- =/favicon.ico= : 55,643件
+
+3パスだけで合計171,262件の無駄なHTMLを返しており、モバイルブラウザが多いサイトほどアイコン要求の割合が大きくなります。
+さらに公開直後はOGP画像や =robots.txt= や =sitemap.xml= も未整備のまま拡散が始まったため、SNSシェア時のカード表示や検索エンジンからの導線も取りこぼしていました。
+
+そこで2026-12-15の [[https://github.com/conao3/lean-pekopuzzle/commit/56ba104][SEOとアイコン整備のコミット]] で実ファイルのfavicon3点と1200×630のOGP画像を追加しました。
+あわせて =robots.txt= と =sitemap.xml= と =llms.txt= に加え、作者と公開ツール一覧への導線も用意しました。
+
+デプロイ後のログを確認すると、 =/favicon.ico= は =ico= として、 =/apple-touch-icon.png= は =png= として正常に配信されるようになり、HTMLへのフォールバックは止まりました。
+
+静的SPAを初回公開するときは、ツール本体だけでなく実ファイルのfaviconとOGPカードとクローラー向けファイルを最初から揃えておくと初動の無駄な配信と拡散ロスを防げます。
+
+** モバイル97%の実利用に合わせて1週間で積んだ75コミット
+
+公開直後から反応が届き、2026-12-09から2026-12-15までにリポジトリへ75コミットを積みました。
+変更は3つの領域に分かれます。
+
+*** 難易度と推論規則の再編とLean証明付き支援機能
+
+公開当初の推論規則はLv1からLv4の4段階でしたが、Lv3に共通競合、Lv4にHall理論、Lv5にMixed Hallを追加して人間が納得して追える5段階へ再編しました。
+初心者向けの「ぺこ」から最難関の「ぺこら」まで5段階の難易度を揃えています。
+
+一度は背理法に近いLv6のForcing Chainも実装しましたが、人間が盤面上で追いにくいため削除して仮定法なしの原則を守っています。
+
+あわせてプレイヤーが置いた直前の1手をLean証明済み規則で逆引き説明する「直前の根拠」を追加しました。
+1つの規則から除外できる全対象マスをまとめて示し、一度に適用しても正解を消さないと証明したヒントも用意しました。
+
+ヒントは上限レベルをLv1からLv5までカード内で選べるようにし、同じ盤面では計算結果と進行中の処理を共有して無駄な再計算を省いています。
+さらに複数選択の自動アシストとして、確定マスから同心円状に広がる「自動×」と、基本ルールLv1だけで連鎖配置して盤面タップで現ステップ完了後に止まる [[https://github.com/conao3/lean-pekopuzzle/commit/8beb411][自動ぺこら連鎖]] を入れました。
+
+*** モバイル操作と描画性能の立て直し
+
+利用者の97.2%がスマートフォンだったため、デスクトップでは気づきにくい操作の不具合が見つかりました。
+まず盤面の判定とヒント探索を [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][Web Workerへ退避]] し、計算中にタップ反応が止まらないようにしました。
+
+タッチ入力では [[https://github.com/conao3/lean-pekopuzzle/commit/02762b9][中断されたタッチからの復帰処理]] を入れ、 =pointerup= と =pointercancel= が届かない状態になっても次の主タッチで復帰できるようにしています。
+ダブルタップは1回目の指を離してから300ms以内に同じマスへ触れたときだけ反応させ、長押しや文字選択で誤ってライフが減らないように抑止しました。
+
+自動×の波紋と自動ぺこらの連鎖アニメーションも =requestAnimationFrame= の経過時間へ同期させ、各マスの寸法読み取りによる強制レイアウトを避けています。
+
+*** 公開後ユーザーの成績保護とバックアップ
+
+すでに公開版で遊んでいる端末にプレイ履歴が残っているため、機能追加で既存の成績を壊さない仕組みが必要になりました。
+成績保護の [[https://github.com/conao3/lean-pekopuzzle/commit/989cf39][バックアップ機能追加コミット]] では、難易度が4段階から5段階、一時的な6段階へ変化しても古い =localStorage= の =levelCounts= を読み込めるようにして初期値での上書きを防ぎました。
+
+あわせて設定と成績をJSONで書き出して復元できるバックアップ機能と、盤面をそのまま友達へ送れるパーマリンク共有を追加しています。
+
+** おわりに
+
+「ぺこらを探せ」の公開1週間を振り返ると、Lean 4の証明をクライアント完結のWebツールとして動かし、スクリプトを持たないCloudflare Workers静的アセットで配信する構成にしたことで、課金0円とエラー0件を両立できました。
+一方、SPAフォールバックで未配置のfaviconへ17万回以上HTMLを返していた挙動やスマホ97%でのタッチ中断、成績スキーマ保護は公開後の実アクセスで初めて表面化した課題です。
+
+個人開発で動くWebツールを公開するときは、サーバー処理を置かない静的構成を基本にしつつ、実ファイルのfaviconとOGP、タッチ操作の例外処理、 =localStorage= の後方互換を初版から組み込んでおくと、公開直後の急なアクセス増にも落ち着いて対応できます。
+ゲーム本体は引き続き [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で遊べ、コードとLean 4の証明は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
