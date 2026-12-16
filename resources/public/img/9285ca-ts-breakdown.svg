@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .head { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .leg { font-size: 20px; fill: #1e293b; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="520" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="42" class="title">esbuild --metafile で見た TypeScript SDK バンドル内訳 (minify 後)</text>
+  <text x="28" y="74" class="sub">単体 esbuild 0.27.3 minify 後のバイト割合 (1 KB = 1,000 B、直接呼ばない依存も含む)</text>
+  <text x="28" y="122" class="head">@anthropic-ai/sdk 1.21.0 (合計 455.7 KB、sideEffects: false でも未使用 beta が 37.7%)</text>
+  <rect x="28.0" y="138" width="466.0" height="44" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="494.0" y="138" width="393.7" height="44" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="887.7" y="138" width="91.0" height="44" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="978.7" y="138" width="52.1" height="44" fill="#8b5cf6" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="1030.8" y="138" width="25.8" height="44" fill="#94a3b8" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="1056.6" y="138" width="15.4" height="44" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="28" y="196" width="18" height="18" rx="4" fill="#3b82f6"/>
+  <text x="54" y="212" class="leg">core/lib: 203.4 KB (44.6%)</text>
+  <rect x="378" y="196" width="18" height="18" rx="4" fill="#dc2626"/>
+  <text x="404" y="212" class="leg">beta (未使用): 171.9 KB (37.7%)</text>
+  <rect x="728" y="196" width="18" height="18" rx="4" fill="#f97316"/>
+  <text x="754" y="212" class="leg">org (未使用): 39.7 KB (8.7%)</text>
+  <rect x="28" y="230" width="18" height="18" rx="4" fill="#8b5cf6"/>
+  <text x="54" y="246" class="leg">OTel等依存: 22.7 KB (5.0%)</text>
+  <rect x="378" y="230" width="18" height="18" rx="4" fill="#94a3b8"/>
+  <text x="404" y="246" class="leg">その他: 11.2 KB (2.5%)</text>
+  <rect x="728" y="230" width="18" height="18" rx="4" fill="#0d9488"/>
+  <text x="754" y="246" class="leg">messages (使用): 6.7 KB (1.5%)</text>
+  <text x="28" y="322" class="head">Vercel ai 7.1.8 + 両プロバイダ (合計 1,234.6 KB、ユーザー未import の zod が 37.1%)</text>
+  <rect x="28.0" y="338" width="387.7" height="44" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="415.7" y="338" width="237.9" height="44" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="653.6" y="338" width="135.9" height="44" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="789.5" y="338" width="98.6" height="44" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="888.0" y="338" width="94.6" height="44" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="982.6" y="338" width="89.4" height="44" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="28" y="396" width="18" height="18" rx="4" fill="#dc2626"/>
+  <text x="54" y="412" class="leg">zod (暗黙同梱): 458.4 KB (37.1%)</text>
+  <rect x="378" y="396" width="18" height="18" rx="4" fill="#2563eb"/>
+  <text x="404" y="412" class="leg">@ai-sdk/openai: 281.3 KB (22.8%)</text>
+  <rect x="728" y="396" width="18" height="18" rx="4" fill="#0284c7"/>
+  <text x="754" y="412" class="leg">@ai-sdk/anthropic: 160.7 KB (13.0%)</text>
+  <rect x="28" y="430" width="18" height="18" rx="4" fill="#64748b"/>
+  <text x="54" y="446" class="leg">provider-utils: 116.6 KB (9.4%)</text>
+  <rect x="378" y="430" width="18" height="18" rx="4" fill="#0d9488"/>
+  <text x="404" y="446" class="leg">ai 本体: 111.8 KB (9.1%)</text>
+  <rect x="728" y="430" width="18" height="18" rx="4" fill="#f59e0b"/>
+  <text x="754" y="446" class="leg">gateway等: 105.7 KB (8.6%)</text>
+</svg>

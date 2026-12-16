@@ -50987,32 +50987,36 @@ sh check mock-0.178.0.jsonl
 
 今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
 
-* OpenAIとAnthropicのGo SDK修正後も残る40MBの罠: http.Handlerとhtml/templateが引き起こすバイナリ膨張と回避策
+* OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
 :properties:
 :export_file_name: generated/contents/blog/2026/9285ca
 :export_date: 2026-12-16 13:02
 :export_updated: 2026-12-16 13:02
 :export_draft: t
-:export_tags: go llm openai anthropic sdk http performance compiler linker binary-size html-template reflection
+:export_tags: go typescript rust cloudflare cloudflare-workers llm openai anthropic sdk performance compiler linker binary-size
 :end:
 
 2026-12-15にJoseph Liuさんが公開した記事 [[https://jo3-l.dev/posts/chonky-sdk/][The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB]] が [[https://news.ycombinator.com/item?id=50906767][Hacker News]] で話題になり、OpenAIとAnthropicはそれぞれGo SDKのサイズ削減パッチをリリースしました。
-そこで修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= を選び、別ルートのHTML描画に =html/template= を使うGo Webサーバーでテンプレートへクライアントを渡さない構成を実測しました。
+両社のSDKはGoだけでなくTypeScriptでも単一の親クライアントへ全APIリソースをまとめる共通設計のため、修正後のGoに加えてTypeScriptのCloudflare WorkersとRustも各言語内で構成を変えたときの増減を実測しました。
 
-両クライアントを保持する =*App= 構造体を =http.Handler= として渡すと、各ルートへメソッド値を登録した場合よりバイナリが40.1MB大きく、 =-s -w= 版でも28.4MB増えます。
-SDKも =html/template= も残したまま、 =http.ServeMux= の =HandleFunc= で登録方法を変えるだけでこの40.1MBの増分を抑えられます。
+実測すると、言語ごとの未使用コード削除とSDK設計の噛み合わせで結果が3つに分かれます。
+Goは修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= でも =http.Handler= や =slog.Info= や =gin= の =c.Set= 経由で =html/template= と重なると約40MB膨らみます。
+
+TypeScriptは =sideEffects: false= でも直接呼ばないリソースや暗黙依存の =zod= が残ります。
+Rustでは =async-openai= のCargo =full= featureを有効にしても =strip= とthin LTOで7.2MBへ収まりました。
 
 [[github:openai/openai-go::Go][The official Go library for the OpenAI API]]
 
 [[github:anthropics/anthropic-sdk-go::Go][Access to Anthropic's safety-first language model APIs via Go]]
 
-#+ATTR_HTML: :alt html/template併用時のインターフェース渡しで約40.1MB増えるGo Webサーバー4構成の比較グラフ
 [[./resources/public/img/9285ca-overview.svg]]
 
-** 同じGo Webサーバーで40.1MBの差が出る4つの構成
+** Go: 修正後もhttp.Handlerとslogとginで40MB膨らむ条件
 
-実測に使ったGo Webサーバーは4構成とも同じ振る舞いです。
-いずれも =openai.NewClient()= と =anthropic.NewClient()= を使い、 =/page= で文字列 ="hello"= を表示するHTMLを返し、 =/chat= で両APIを1回ずつ呼び、その他のパスには404を返します。
+まず修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= を使い、実アプリに近いGo Webサーバーで複数パターンを比べました。
+
+どの構成も =openai.NewClient()= と =anthropic.NewClient()= で =/chat= から両APIを1回ずつ呼びます。
+テンプレートを使う構成では =/page= で文字列 ="hello"= を表示するHTMLを返し、それ以外のパスには404を返します。
 
 ビルド環境はGo 1.27.4の =linux/amd64= 、 =CGO_ENABLED=0= 、 =go build -trimpath -buildvcs=false= です。
 デバッグ情報とシンボル表を除く ~-ldflags="-s -w"~ 版も同時に測り、サイズは十進のMBへ丸め、差と割合は丸め前のバイト数で計算しました。
@@ -51021,13 +51025,28 @@ SDKも =html/template= も残したまま、 =http.ServeMux= の =HandleFunc= �
 |------+-----------------+--------------------------+-----------+-----------+---------------------|
 | =ServeHTTP= でテンプレートなし | なし | =*App= | 32.7 MB | 22.2 MB | -9.8 MB |
 | =mux.HandleFunc= で登録 | あり | =http.HandlerFunc= | 42.6 MB | 29.0 MB | 基準 |
+| =chi= の =r.Get= で登録 | あり | =http.HandlerFunc= | 42.7 MB | 29.0 MB | +0.1 MB |
 | =context.WithValue= で注入 | あり | 両クライアントのポインタ | 82.6 MB | 57.4 MB | +40.0 MB |
 | =ServeHTTP= で =http.Handler= 実装 | あり | =*App= | 82.6 MB | 57.4 MB | +40.1 MB |
+| =mux.HandleFunc= と =slog.Info= | あり | =*App= | 82.8 MB | 57.5 MB | +40.3 MB |
+| =mux.HandleFunc= と =fmt.Printf= | あり | =*App= | 82.9 MB | 57.5 MB | +40.3 MB |
+| =gin= でクロージャ捕捉、HTMLなし | なし | なし | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= で =c.Set= あり、HTMLなし | なし | 両クライアントのポインタ | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= でクロージャ捕捉、 =c.HTML= あり | あり | なし | 59.9 MB | 40.8 MB | +17.4 MB |
+| =gin= で =c.Set= あり、 =c.HTML= あり | あり | 両クライアントのポインタ | 100.2 MB | 69.3 MB | +57.6 MB |
 
-4行目の構成はユーザーコードに =any= も =reflect= も書いていません。
-それでも2行目の =mux.HandleFunc= より40.1MB大きく、 =-s -w= を付けた配布用バイナリでも29.0MBから57.4MBへ28.4MB増えています。
+ユーザーコードに =any= も =reflect= も書いていない =ServeHTTP= 実装は =mux.HandleFunc= より40.1MB大きくなりました。
+配布用の =-s -w= 版でも29.0MBから57.4MBへ28.4MB増えています。
 
-比較対象の2構成は、次の共通の =App= 構造体と2つのハンドラメソッドを使います。
+さらに =mux.HandleFunc= で回避しても、起動時に1行だけ =slog.Info("server ready", "app", app)= を書くと82.8MB、 =fmt.Printf("%T\n", app)= を書くと82.9MBへ戻ります。
+
+実務フレームワークの =gin= でも同じ境目がはっきり出ました。
+=gin= はパッケージ内部で =html/template= を参照していますが、 =c.HTML= を呼ばない構成ではクロージャ捕捉の44.0MBと両クライアントを =c.Set= で渡す構成の差がわずか9,038バイトです。
+
+ところが =SetHTMLTemplate= と =/page= の =c.HTML= を追加すると、クロージャ捕捉は59.9MBにとどまるのに対し、両社を =c.Set= で渡す構成は100.2MBへ40.2MB増えます。
+=chi= の =r.Get= は =net/http= の =mux.HandleFunc= とほぼ同じ42.7MBに収まりました。
+
+比較の基準となる =net/http= の2構成は、共通の =App= 構造体と2つのハンドラメソッドを使います。
 API呼び出しの中身は抜粋としてコメントに省略しています。
 
 #+begin_src go
@@ -51046,7 +51065,7 @@ func (a *App) handleChat(w http.ResponseWriter, r *http.Request) {
 }
 #+end_src
 
-膨らむ側の82.6MB版では、 =*App= に =ServeHTTP= を定義して =http.ListenAndServe= へ直接渡しています。
+膨らむ82.6MB版は =*App= に =ServeHTTP= を定義して =http.ListenAndServe= へ直接渡します。
 
 #+begin_src go
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -51072,7 +51091,7 @@ func main() {
 }
 #+end_src
 
-一方、42.6MBに収まる回避版では =ServeHTTP= を置かず、 =http.ServeMux= の =HandleFunc= へ2つのメソッド値を登録して =mux= を起動します。
+回避版の42.6MBでは =ServeHTTP= を置かず、 =http.ServeMux= の =HandleFunc= へ2つのメソッド値を登録します。
 
 #+begin_src go
 	mux := http.NewServeMux()
@@ -51081,48 +51100,40 @@ func main() {
 	_ = http.ListenAndServe(":8080", mux)
 #+end_src
 
-=/page= の描画へ渡すのは文字列 ="hello"= だけで、テンプレートから =a.openai= も =a.anthropic= も参照しません。
-ルーティングの挙動も両者で同じですが、起動時に渡すハンドラの型が変わるだけで40.1MBの差が付きます。
+=/page= の描画へ渡すのは文字列 ="hello"= だけで、テンプレートから両クライアントは参照しません。
+=/page= と =/chat= に対する振る舞いは同じですが、起動時に渡すハンドラの型だけで40.1MBの差が付きます。
 
-** Goリンカで何が起きているのか
+** Goリンカの仕組みとOpenAIとAnthropicの修正内容
 
 この膨張はGoリンカの未使用コード削除を担う [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go][cmd/link/internal/ld/deadcode.go]] で2つの条件が重なるためです。
 
-#+ATTR_HTML: :alt Goリンカのdeadcode.goでUsedInIfaceの伝播とreflectSeenが合流して85,500個のTシンボルが残る経路とHandleFuncによる回避経路の比較図
 [[./resources/public/img/9285ca-deadcode-flow.svg]]
 
-1つ目の条件は =UsedInIface= 属性の伝播です。
+1つ目の条件はインターフェースへ変換された型に付く =UsedInIface= 属性の伝播です。
 =http.ListenAndServe= の第2引数は =http.Handler= インターフェースなので、 =app= を渡すと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L211-L230][deadcode.goの211行目から230行目]] で =*App= 型に =UsedInIface= が付きます。
 
-続く [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L262-L277][262行目から277行目]] は、 =UsedInIface= が付いた型からたどれる子フィールドの型へ再帰的に同じ印を広げます。
-非公開フィールドの =openai= と =anthropic= も対象になるため、 =*openai.Client= と =*anthropic.Client= 、さらに各親クライアントが保持する子サービス型へ =UsedInIface= が伝播します。
+続く [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L262-L277][262行目から277行目]] は =UsedInIface= が付いた型からたどれる子フィールド型へ再帰的に同じ印を広げます。
+
+非公開フィールドの =openai= と =anthropic= も対象です。
+そのため =*openai.Client= と =*anthropic.Client= 、さらに各親クライアントが持つ子サービス型へ =UsedInIface= が伝播します。
 
 2つ目の条件は、動的なメソッド探索がリンク対象に入ったときに [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L143][deadcode.goの143行目]] で立つ =reflectSeen= です。
-[[https://github.com/golang/go/blob/go1.27.4/src/html/template/template.go#L121-L125][html/template.Execute]] は内部で =text/template= へ処理を委譲し、 [[https://github.com/golang/go/blob/go1.27.4/src/text/template/exec.go#L704][text/templateの704行目]] の =MethodByName= 呼び出しがバイナリへ入るので、実行時に文字列しか描画しなくても =reflectSeen= が有効になります。
+
+テンプレートの [[https://github.com/golang/go/blob/go1.27.4/src/html/template/template.go#L121-L125][html/template.Execute]] は内部で =text/template= へ委譲します。
+その先の [[https://github.com/golang/go/blob/go1.27.4/src/text/template/exec.go#L704][text/templateの704行目]] にある =MethodByName= 呼び出しがバイナリへ入るため、実行時に文字列しか描画しなくても =reflectSeen= が有効になります。
 
 この2つがそろうと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L462][deadcode.goの462行目]] の条件が成立し、 =UsedInIface= の付いた型の公開メソッドが削除対象から外れます。
-両SDKの親クライアントには多数のAPIサービス型が定義されているため、使っていないサービスの公開メソッドもリンク結果に残ります。
+=gin= で =c.HTML= なしの構成が44.0MBにとどまったのも、 =Execute= 自体が到達せず =reflectSeen= が立たなかったためです。
 
-対照的に =mux.HandleFunc= を使う登録経路では =*App= へ印が伝わりません。
-[[https://go.dev/ref/spec#Method_values][Go言語仕様のMethod values]] のとおり =app.handleChat= はレシーバー =app= を内部に保持する関数値になり、 [[https://github.com/golang/go/blob/go1.27.4/src/net/http/server.go#L2951-L2956][ServeMux.HandleFunc]] はそれを =http.HandlerFunc= 型へ変換して登録します。
+一方、 =mux.HandleFunc= を使う登録経路では =*App= へ印が伝わりません。
 
-関数値の型情報には内部に閉じたレシーバー型 =*App= が含まれず、起動時に渡す値も =*http.ServeMux= です。
-実際に42.6MB版のシンボル一覧でも =main.(*App).handleChat-fm= のラッパー経由で呼ばれており、この登録経路からは両クライアントへ =UsedInIface= が広がりません。
+=app.handleChat= は [[https://go.dev/ref/spec#Method_values][Go言語仕様のMethod values]] のとおりレシーバー =app= を内部に閉じた関数値になります。
+この関数値を [[https://github.com/golang/go/blob/go1.27.4/src/net/http/server.go#L2951-L2956][ServeMux.HandleFunc]] が =http.HandlerFunc= 型へ変換して登録します。
 
-テンプレートの引数ではなくインターフェースへの変換が条件であることは、 =html/template= に文字列 ="ok"= だけを渡す最小の対照実験でも確認できます。
-下の表にある =T= シンボル数は =go tool nm= がコード領域の関数や生成ラッパーとして出力する件数であり、公開API数や未使用メソッド数そのものではありません。
+関数値の型情報にはレシーバー型 =*App= が含まれず、起動時に渡す値も =*http.ServeMux= です。
+実際に42.6MB版のシンボル一覧でも =main.(*App).handleChat-fm= ラッパー経由で呼ばれており、この登録経路からは両クライアントへ =UsedInIface= が広がりません。
 
-| グローバル変数への格納 | 通常ビルド | =-s -w= 版 | 両SDKのTシンボル数 | 両SDKのTシンボル合計 |
-|------------------------+-----------+-----------+--------------------+----------------------|
-| 格納なし | 41.2 MB | 28.0 MB | 38,623 | 5.3 MB |
-| 型付きポインタ2つ | 41.3 MB | 28.1 MB | 38,623 | 5.3 MB |
-| 両ポインタを =[]any= に格納 | 81.3 MB | 56.5 MB | 85,499 | 13.7 MB |
-
-型付きポインタのまま保持した41.3MBと格納なしの41.2MBの差は約0.1MBです。
-両ポインタを =[]any= へ入れた場合だけ型付き比で40.0MB、格納なし比で40.1MB増え、両SDKの =T= シンボル数も38,623個から85,499個へ増えます。
-
-実測したWebサーバーの2構成でも =mux.HandleFunc= 版の38,623個から =http.Handler= 版の85,500個へ46,877個増えています。
-さらに =readelf -SW= で主要セクションの増分を抜粋すると、増えた40.1MBの内訳が見えてきます。
+=readelf -SW= で =mux.HandleFunc= 版と =http.Handler= 版の主要セクションを抜粋すると、増えた40.1MBの内訳が見えます。
 
 | 主要セクション | =mux.HandleFunc= | =http.Handler= | 増分 |
 |----------------+------------------+----------------+------|
@@ -51132,36 +51143,63 @@ func main() {
 | =.rodata= | 0.6 MB | 0.8 MB | +0.2 MB |
 | シンボル表とDWARF一式 | 13.6 MB | 25.3 MB | +11.6 MB |
 
-未使用メソッドが残ると、機械語本体だけでなくランタイムメタデータや実行時型情報も増えます。
-=-s -w= で削れない28.4MBの増分で最も大きいのは実行位置から関数名やソース行を引くための表である =.gopclntab= の+12.2MBで、機械語の =.text= が+9.9MB、実行時型情報の =.go.type= が+6.1MBと続きます。
+=-s -w= で削れない28.4MBの増分のうち、実行位置から関数名やソース行を引く表である =.gopclntab= が+12.2MBで最大です。
+機械語の =.text= が+9.9MB、実行時型情報の =.go.type= が+6.1MBと続きます。
 
-** OpenAIとAnthropicの修正で減った範囲と残る条件
+未使用メソッドが残ると関数本体だけでなくランタイムメタデータと実行時型情報もあわせて増えます。
 
-OpenAIは [[https://github.com/openai/openai-go/pull/1410][PR #1410]] を [[https://github.com/openai/openai-go/releases/tag/v4.9.0][v4.9.0]] へ、 [[https://github.com/openai/openai-go/pull/1411][PR #1411]] を [[https://github.com/openai/openai-go/releases/tag/v4.10.0][v4.10.0]] へ取り込んでJSONの追加フィールド結合処理とリクエストエンコーダを共通化しました。
-Anthropicは [[https://github.com/anthropics/anthropic-sdk-go/commit/9bb6a048][コミット9bb6a048]] を [[https://github.com/anthropics/anthropic-sdk-go/releases/tag/v2.23.0][v2.23.0]] として公開し、 =func init()= によるunionの一括登録をやめて構造体タグへ移し、重複する型定義を大幅に減らしました。
+ここで2026-12-15から12-16にかけて両社が出した修正の中身も実コードで確認しました。
+OpenAIは [[https://github.com/openai/openai-go/pull/1410][PR #1410]] を [[https://github.com/openai/openai-go/releases/tag/v4.9.0][v4.9.0]] へ、 [[https://github.com/openai/openai-go/pull/1411][PR #1411]] を [[https://github.com/openai/openai-go/releases/tag/v4.10.0][v4.10.0]] へ取り込んでいます。
 
-同じ最小プログラムで修正前と測定版の =v4.11.0= および =v2.23.0= をビルドした結果は次のとおりです。
+=#1410= では =MarshalWithExtras[T, R]= のうちJSON結合部分を、リクエスト型パラメータ =T= を外した =marshalExtraFields[R any]= へ切り出して値型 =R= 単位で共有しました。
+=#1411= ではリクエスト型の =MarshalJSON= が =param.MarshalObject= の第1引数へ共通の =r.paramObj= メタデータを渡し、第2引数へ本体を渡す形へ変えています。
 
-| 構成 | 修正前 | 修正後 | 削減幅 |
-|------+--------+--------+--------|
+#+begin_src go
+// openai/openai-go #1410 (packages/param/encoder.go 抜粋)
+func marshalExtraFields[R any](underlying any, extras map[string]R) ([]byte, error)
+
+// openai/openai-go #1411 (adminorganization.go などの差分抜粋)
+- return param.MarshalObject(r, (*shadow)(&r))
++ return param.MarshalObject(r.paramObj, (*shadow)(&r))
+#+end_src
+
+Anthropicは [[https://github.com/anthropics/anthropic-sdk-go/commit/9bb6a048][コミット9bb6a048]] を [[https://github.com/anthropics/anthropic-sdk-go/releases/tag/v2.23.0][v2.23.0]] として公開しました。
+
+パッケージ初期化時の =func init()= で全union型を登録していた方式をやめ、構造体タグの =variant= と =discriminator= へ移しました。
+さらに =apijson.MarshalParam= の導入で、テストを除くGoソースの =type shadow= による重複型定義を699件から4件まで減らしています。
+
+#+begin_src go
+// anthropics/anthropic-sdk-go v2.23.0 (message.go と beta.go 抜粋)
+type ContentBlockSourceContentItemUnionParam struct {
+	OfText     *TextBlockParam  `json:",omitzero,inline" variant:"text"`
+	OfImage    *ImageBlockParam `json:",omitzero,inline" variant:"image"`
+	paramUnion `discriminator:"type"`
+}
+
+func (r BetaMonetaryAmountParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalParam(r.paramObj, &r)
+}
+#+end_src
+
+同じ最小プログラムで、修正前の =openai-go v4.8.0= および =anthropic-sdk-go v2.22.0= と、測定版の =v4.11.0= および =v2.23.0= をビルドした結果は次のとおりです。
+各タグの間にはサイズ削減以外の変更も含まれます。
+
+| 構成 | 修正前 =v4.8.0= と =v2.22.0= | 修正後 =v4.11.0= と =v2.23.0= | 削減幅 |
+|------+------------------------------+-------------------------------+--------|
 | OpenAI単体 | 38.6 MB | 28.4 MB | -10.2 MB |
 | Anthropic単体 | 18.5 MB | 13.3 MB | -5.2 MB |
 | 両SDKのみ | 50.9 MB | 32.0 MB | -18.9 MB |
 | 両ポインタのスライスをテンプレートへ描画 | 100.0 MB | 81.3 MB | -18.7 MB |
 
-テンプレートなしの最小構成では =openai-go= が26.3%減、 =anthropic-sdk-go= が27.8%減、両SDK合計でも37.1%減っています。
-Anthropicのリリース記載にある59%削減は基本例におけるSDK増分比ですが、いずれの修正も親クライアントに全サービス型を持たせる構造は変えていないため、 =html/template= とインターフェース変換が重なる条件では依然として約40MBの差が残ります。
+テンプレートなしの最小構成ではOpenAI単体が26.3%減、Anthropic単体が27.8%減です。
+Anthropic単体の実測は18,493,545バイトから13,343,237バイトへ減り、生の応答本文を表示する =net/http= のPOST単体9,788,097バイトを基準にすると増分は59.2%減で、リリース記載の59%削減と近い水準です。
 
-** 手元のバイナリを確認して回避する手順
+一方で親クライアントに全サービス型を持たせる構造自体は変わっていないため、 =html/template= とインターフェース変換が重なる条件では修正後も81.3MBが残ります。
 
-この膨張を避けるには、両SDKのクライアントやそれを保持する構造体をインターフェースへ変換する経路をコードから外します。
+** Goでの診断コマンドとサブサービス直生成の検証
 
-1つ目は先に示したとおり、 =*App= へ =ServeHTTP= を実装する代わりに =mux.HandleFunc= へメソッド値を登録する変更です。
-2つ目は =context.WithValue= のような値引数が =any= のAPIや、 =[]any= や =map[string]any= 、ロガーの =fmt.Printf= や =slog.Any= 、DIコンテナへクライアントや =*App= を渡さないことです。
-
-なお今回の実測で82.6MBになったのは両クライアントのポインタをインターフェース経由で渡した構成であり、片方だけを渡す場合や別経路で既にインターフェースへ変換されている場合は増減幅が変わります。
-
-手元のGoバイナリで同じ現象が起きているか確かめるには、同じ依存バージョンとビルド条件のまま登録方法を変え、stripしていないバイナリの総数と未使用サービスの個別メソッドを比べます。
+手元のGoバイナリで同じ現象が起きているか確かめるには、同じ依存バージョンとビルド条件のまま登録方法を変え、stripしていないバイナリの =T= シンボル総数と未使用サービスの個別メソッドを比べます。
+=T= シンボルは =go tool nm= がコード領域の関数や生成ラッパーとして出力する件数であり、公開API数や未使用メソッド数そのものではありません。
 
 #+begin_src sh
 go tool nm -size ./your-binary \
@@ -51169,7 +51207,7 @@ go tool nm -size ./your-binary \
          END {printf "SDK T symbols: %d, total: %.2f MB\n", n, s/1e6}'
 #+end_src
 
-今回の2構成で実行した出力は次のとおりです。
+今回の =net/http= 2構成で実行した出力は次のとおりです。
 
 #+begin_src text
 # mux.HandleFunc 版 (42.6 MB)
@@ -51179,15 +51217,15 @@ SDK T symbols: 38623, total: 5.30 MB
 SDK T symbols: 85500, total: 13.73 MB
 #+end_src
 
-あわせて、実際に使っていないサービスの具体的なメソッドがバイナリへ残っているかも確認します。
-軽量版にもパラメーター型の =MarshalJSON= などに =Audio= という語自体は含まれるため、部分一致ではなく個別メソッド名で照合します。
+あわせて未使用サービスの具体的なメソッド名で照合します。
+軽量版にもパラメーター型の =MarshalJSON= などに =Audio= という語自体は残るため、部分一致ではなく個別メソッド名を指定します。
 
 #+begin_src sh
 go tool nm -size ./your-binary \
   | grep -F -e '(*BetaDreamService).Archive' -e '(*AudioSpeechService).New'
 #+end_src
 
-=mux.HandleFunc= 版では出力が0件ですが、 =http.Handler= 版では次の3行が出力されます。
+=mux.HandleFunc= 版は出力0件ですが、 =http.Handler= 版では次の3行が出力されます。
 
 #+begin_src text
   9bcfa0       2934 T github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive
@@ -51195,7 +51233,114 @@ go tool nm -size ./your-binary \
  1362bc0       1203 T github.com/openai/openai-go/v4.(*AudioSpeechService).New
 #+end_src
 
-OpenAIとAnthropicのGo SDKを修正版へ上げたのにバイナリがまだ80MB前後あるときは、SDKを書き直す前に、まずクライアントを保持する構造体が =http.Handler= や =context.WithValue= を通じてインターフェースへ渡っていないか確認してみてください。
+DIコンテナや =gin= の =c.Set= のようにクライアントのインターフェース格納を避けにくい場合は、親の =NewClient()= を使わずサブサービスだけを直接生成する手もあります。
+
+=openai.DefaultClientOptions()= と =anthropic.DefaultClientOptions()= を渡して =responses.NewResponseService= と =anthropic.NewMessageService= を生成しました。
+そのうえで =httptest.NewTLSServer= に対して親の =NewClient()= とリクエストを比較しています。
+
+#+begin_src go
+opts := append(openai.DefaultClientOptions(), oopt.WithBaseURL(s.URL), oopt.WithHTTPClient(s.Client()))
+svc := responses.NewResponseService(opts...)
+#+end_src
+
+=CGO_ENABLED=0 go test -v -count=1= の検証では、この入力に対するHTTPメソッド、パス、 =Authorization= と =x-api-key= ヘッダー、 =anthropic-version= 、 =Content-Type= 、JSON本文が親 =NewClient()= と一致しました。
+別の最小プログラムで両サービスを =[]any= へ格納して =html/template= と併用した場合も81,324,897バイトから43,521,577バイトへ46.5%減るため、インターフェース変換を外せない構成では有効な代替になります。
+
+** TypeScriptとCloudflare Workers: sideEffects: falseでも消えない理由
+
+次にTypeScriptのCloudflare Workers向けに、公式SDK 3種とVercel AI SDKを計測しました。
+どのWorkerもOpenAI Responses APIかAnthropic Messages APIかGeminiの1回呼び出しを行い、直書きの =fetch= 版でもOpenAI応答の =output= 配列から =output_text= ブロックを連結してJSONで返します。
+
+アップロード量の表は =wrangler 4.174.0= のdry-runで測り、互換日付は =2026-12-01= にそろえました。
+=wrangler 4.174.0= が内部で使う =esbuild= は =0.28.2= で、後述の寄与分解図だけは単体の =esbuild 0.27.3= で別途計測しています。
+
+Cloudflare Workersのアップロードサイズ上限は2026-09-04に旧3MB無料と10MB有料のgzip制限が撤廃され、現在は無料と有料の共通上限である64MiB非圧縮になっています。
+詳しくは [[https://developers.cloudflare.com/workers/platform/limits/][Cloudflare Workers Limits]] に記載されています。
+
+| 構成 | 既定 Raw | 既定 gzip | =--minify= Raw | =--minify= gzip | 64MiB上限比 |
+|------+----------+-----------+----------------+-----------------+-------------|
+| =fetch= 直書き OpenAI単体 | 1.1 KiB | 0.6 KiB | 0.7 KiB | 0.5 KiB | 0.002% |
+| =fetch= 直書き 両社 | 1.8 KiB | 0.8 KiB | 1.2 KiB | 0.7 KiB | 0.003% |
+| =openai 7.76.0= | 966.7 KiB | 159.3 KiB | 365.0 KiB | 91.2 KiB | 1.48% |
+| =@anthropic-ai/sdk 1.21.0= | 1,346.2 KiB | 222.0 KiB | 472.6 KiB | 103.3 KiB | 2.05% |
+| =@google/genai 3.10.0= | 1,089.3 KiB | 140.7 KiB | 478.9 KiB | 92.7 KiB | 1.66% |
+| OpenAIとAnthropic公式 | 2,314.2 KiB | 380.5 KiB | 837.6 KiB | 193.5 KiB | 3.53% |
+| 公式3 SDKすべて | 3,404.0 KiB | 520.2 KiB | 1,317.3 KiB | 285.8 KiB | 5.19% |
+| Vercel =ai 7.1.8= とOpenAI | 1,953.3 KiB | 328.0 KiB | 1,068.2 KiB | 243.7 KiB | 2.98% |
+| Vercel =ai= とAnthropic | 1,750.0 KiB | 298.0 KiB | 961.6 KiB | 218.3 KiB | 2.67% |
+| Vercel =ai= 両社 =zod= 直接importなし | 2,342.2 KiB | 391.8 KiB | 1,256.5 KiB | 285.9 KiB | 3.57% |
+| Vercel =ai= 両社 =tool= と =zod= あり | 2,342.5 KiB | 391.9 KiB | 1,256.6 KiB | 286.0 KiB | 3.57% |
+
+公式3 SDKをすべて入れてもこのサンプルでは現行の64MiB上限に対して5.19%にとどまります。
+一方で =fetch= 直書き両社版の1.8KiBと比べると、OpenAIとAnthropic公式の両社版は既定で2,314.2KiBと約1,280倍になり、SDKを使う9構成すべてで =--minify= により非圧縮サイズが45.1%から64.9%縮みます。
+
+なぜ1つのメソッドしか呼ばないのに1MiB前後が残るのかを調べるため、単体 =esbuild 0.27.3= の =--metafile= でminify後の出力バイト寄与を分解しました。
+下の図はWranglerとは別ビルドの結果であり、単位は1KBを1,000バイトとしています。
+
+[[./resources/public/img/9285ca-ts-breakdown.svg]]
+
+=@anthropic-ai/sdk 1.21.0= は =package.json= に =sideEffects: false= を宣言しています。
+それでも単体 =esbuild= のminify後455.7KBのうち、実際に呼ぶ =resources/messages= はわずか6.7KBで全体の1.5%しかありません。
+
+使っていない =resources/beta= が171.9KBで37.7%、 =resources/organization= が39.7KBで8.7%を占めます。
+さらに =@opentelemetry/api= や =fast-sha256= などの依存も22.7KB残りました。
+
+原因はGoと同じ親クライアント構造です。
+=@anthropic-ai/sdk/client.mjs= の1166行目から1175行目では =Anthropic= クラスの初期化時に =this.messages= と並べて =this.beta= や =this.organization= や =this.skills= を即時生成しています。
+
+=openai/client.mjs= の116行目から180行目でも27個のリソースをコンストラクタで即時生成します。
+そのためES Moduleのtree-shakingでは未使用エンドポイントを切り離せず、しかも =openai= の =package.json= には =sideEffects= 指定自体がありません。
+
+Vercel AI SDKの =ai 7.1.8= と両プロバイダでは公式SDKと仕組みが異なり、ユーザーコードで =zod= を直接importしていなくても内部スキーマ経由で =zod= が単体 =esbuild= 出力の458.4KB、37.1%を占めます。
+加えて =@ai-sdk/gateway= も92.5KB同梱されます。
+
+実際、ユーザー側で =tool()= と =z.object(...)= を足してもWranglerのminify後サイズは1,256.47KiBから1,256.62KiBへ0.15KiBしか増えません。
+
+Workersのバンドルやフロントエンドで容量を抑えたい場面では、まず =--minify= を入れ、単発のPOSTなら =fetch= 直書きを検討する価値があります。
+Cloudflare Workersの無料プラン実運用で踏む制約については [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開した記事]] にもまとめています。
+
+** Rust: full featureでも7.2MBに収まる理由と増える要因
+
+最後にRustの =rustc 1.99.1= で、OpenAI向けCLIとして同期HTTPの =ureq= と非同期の =reqwest= をビルドしました。
+あわせてOpenAI向け型付きクレートの =async-openai= 、マルチプロバイダの =genai= 、エージェント基盤の =rig-core= も同じプロファイルで比べています。
+
+配布用プロファイルには ~strip = true~ 、 ~lto = "thin"~ 、 ~codegen-units = 1~ を指定しました。
+依存クレート数は =Cargo.lock= から自分自身のパッケージを除いた件数です。
+
+| 構成 | =--release= | =strip= とthin LTO | =.text= | =.rodata= | 依存クレート数 |
+|------+-------------+--------------------+---------+-----------+----------------|
+| =ureq 3.6.0= と =serde_json= | 5.6 MB | 4.6 MB | 3.2 MB | 0.7 MB | 102 |
+| =reqwest 0.13.5= と =tokio= | 7.0 MB | 5.2 MB | 3.7 MB | 0.8 MB | 154 |
+| =async-openai 0.43.0= の =responses= | 10.1 MB | 7.2 MB | 5.3 MB | 0.9 MB | 194 |
+| =async-openai 0.43.0= の =full= | 10.3 MB | 7.2 MB | 5.3 MB | 0.9 MB | 207 |
+| =genai 0.7.7= | 10.2 MB | 7.4 MB | 5.2 MB | 1.1 MB | 247 |
+| =rig-core 0.47.2= の =reqwest= | 12.9 MB | 9.6 MB | 5.9 MB | 2.4 MB | 240 |
+
+同じ呼び出しのまま =async-openai= の =responses= 単体からCargoの =full= featureへ広げてもサイズはほとんど増えません。
+素の =--release= でも10.1MBと10.3MBで0.2MB差にとどまり、 =strip= とthin LTOを掛けた結果はどちらも7,199,016バイト、7.2MBでファイル長が一致しました。
+
+両ファイルのSHA-256は異なりますが、 =readelf -SW= で見ると =.text= の差は1,920バイト、 =.rodata= は876,214バイトで一致しています。
+Goの実行時リフレクションによる公開メソッド保持やTypeScriptの即時リソース生成と異なり、呼び出しを増やさずfeatureだけを広げても最終バイナリの増加はわずかに抑えられます。
+
+一方、 =rig-core= の =strip= とthin LTO版は =async-openai= の =full= より2.4MB大きく、そのうち1.5MBは =.rodata= の増加分です。
+6構成すべてがTLS基盤の =aws-lc-sys= を含み =genai= も =encoding_rs= を持ちますが、未stripの =--release= 版 =rig-core= を =nm -S= で見ると、 =.rodata= の上位にはTLSの事前計算テーブルと、 =rig-reqwest= 経由で有効になる =encoding_rs= の文字コード変換表が並びます。
+
+なお =rig-core= の既定 =rustls= featureは =rig-reqwest= 経由で =reqwest/charset= を有効にするため、アプリ側の =Cargo.toml= で =reqwest= の既定機能を切っても =encoding_rs= は外れません。
+どの依存が文字コード表を引き込んでいるかは =cargo tree -e features -i encoding_rs= で確認できます。
+
+** 3言語を並べた判断基準
+
+同じLLM API呼び出しでも、言語内で何を変えるとサイズが増減するかは大きく異なります。
+
+- Goで =html/template= と併用しているときはSDKを捨てる前に、 =http.Handler= や =context.WithValue= や =slog.Info= や =gin= の =c.Set= でクライアントを含む型がインターフェースへ渡っていないかを確認します。別経路からの変換がなければ =mux.HandleFunc= や =chi= の =r.Get= へ変えるだけで約40MB削れ、インターフェース格納を避けられない場合も最小構成では =NewResponseService= などの直生成で46.5%減らせます。
+- TypeScriptのCloudflare Workersでは今回の公式3 SDKでも現行64MiB上限の5.19%に収まりますが、既定では非minifyの0.9MiBから3.32MiBがアップロードされます。まず =--minify= を有効にし、フロントエンドや軽量Workerでバンドル自体を抑えたい場合のみ =fetch= 直書きへ落とします。
+- Rustは =async-openai= のような型付きSDKを入れても最終バイナリは7MB台に収まります。さらに縮めたいときは =cargo tree -e features -i encoding_rs= などで重い依存経路を調べるか、同期HTTPの =ureq= を選ぶほうが直接サイズを下げられます。
+
+OpenAIとAnthropicのSDKが膨らむ現象は、単一言語のバグではなく生成SDKの設計と各言語の最適化の相性から起きています。
+まずは手元の言語で実際に何がリンクやバンドルに残っているかを =go tool nm= や =esbuild --metafile= や =readelf= で測ってから、書き換える箇所を絞るのが確実です。
+
+本記事の3言語すべての計測コード、ロックファイル、検証スクリプトは再現リポジトリ =conao3/llm-sdk-weight-bench= のコミット =161586f= にまとめています。
+公開承認の後にGitHubへ公開し、あわせてリンクを追加する予定です。
 
 * COMMENT Local variables
 # Local Variables:
