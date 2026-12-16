@@ -50775,12 +50775,12 @@ For a broader breakdown of how to pair Lean with existing languages, see [[/blog
 Regardless of workflow, the Lean 4 kernel certifies only what holds inside the model and its assumptions.
 CPython's one-line cast is a clear example of that boundary in practice: existing C requires pinned excerpts, review, or heavy differential testing to keep model and code aligned, while new components can shrink that boundary by generating code from Lean in the first place.
 
-* Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由と診断ツール
+* Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由
 :properties:
 :export_file_name: generated/contents/blog/2026/8d8953
 :export_date: 2026-12-16 11:53
-:export_updated: 2026-12-16 11:53
-:export_tags: codex ai-agent cli ci json typescript react cloudflare cloudflare-workers release ts-codex-jsonl jq
+:export_updated: 2026-12-16 13:24
+:export_tags: codex ai-agent cli ci json jq awk linux browser testing release-notes
 :export_draft: t
 :end:
 
@@ -50793,9 +50793,9 @@ OpenAIは2026-12-15にコーディングエージェントCLIのCodex CLI [[http
 反対に複数ターンにわたって追う目標であるgoalが有効なまま次ターンが30秒始まらない場合は、警告だけを出して終了コード1で終わる経路があります。
 この記事では =0.177.1= と =0.178.0= の実測ログとソースコードの差分を整理し、CLIの終了コードを保ちながら失敗や拒否や中断を記録するシェルと =jq= の書き方を示します。
 
-合わせて標準出力のJSONLとCLI終了コードから根拠行つきで状態を診断するブラウザ完結ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] をTypeScriptで作りました。
+記事の後半には、匿名化済みの実測ログと手元のJSONLをブラウザ内のLinux端末でそのまま診断できる埋め込み環境も置いています。
 
-[[github:conao3/ts-codex-jsonl::TypeScript][Browser-local diagnostic checker for Codex CLI exec JSONL streams and CI exit codes]]
+[[github:openai/codex::Rust][Coding agent that runs in your terminal]]
 
 [[./resources/public/img/8d8953-exec-json-ci-flow.svg]]
 
@@ -50812,15 +50812,15 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 
 | 実測ログ | バージョンと配置条件 | warning明示 | severityなしitem error | 最上位error | command_execution完了 | ターン終端と終了コード |
 |---+---+---+---+---+---+---|
-| live2-0.177.1 | 0.177.1 | 0 | 2 | 0 | 7行目 completed 終了コード0 | 13行目 turn.completed 終了コード0 |
-| live2-0.178.0 | 0.178.0とcode-mode-host同梱 | 2 | 0 | 3 | 15行目 failed 終了コードnull | 25行目 turn.completed 終了コード0 |
-| live-0.178.0 | 0.178.0単体 | 3 | 0 | 0 | 記録なし | 19行目 turn.completed 終了コード0 |
+| live-0.177.1 | 0.177.1 | 0 | 2 | 0 | 7行目 completed 終了コード0 | 13行目 turn.completed 終了コード0 |
+| live-0.178.0 | 0.178.0とcode-mode-host同梱 | 2 | 0 | 3 | 15行目 failed 終了コードnull | 25行目 turn.completed 終了コード0 |
+| live-0.178.0-missing-host | 0.178.0単体 | 3 | 0 | 0 | 記録なし | 19行目 turn.completed 終了コード0 |
 
-2本目の =live2-0.178.0= では5行目から7行目でWebSocketの403再接続通知が最上位の =error= として3件出ています。
+2本目の =live-0.178.0= では5行目から7行目でWebSocketの403再接続通知が最上位の =error= として3件出ています。
 続く15行目で =command_execution= が失敗し、24行目でモデルは実行できなかったと回答して25行目でターンが完了しました。
 
 =turn.completed= はターン自体の完了を示すイベントであり、個別のコマンド失敗だけではターン失敗やCLIの非0終了になりません。
-以下はツールの匿名化サンプルから抜粋した15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
+以下は埋め込み端末にも同梱している匿名化サンプルの15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
 
 #+begin_src json
 {"type":"item.completed","item":{"id":"item_6","type":"command_execution","command":"/bin/sh -lc 'uname -sr'","aggregated_output":"","exit_code":null,"status":"failed"}}
@@ -50874,7 +50874,7 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 
 [[/blog/2026/a2aa98][NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する記事]] のようにmusl静的バイナリを手動で束ねる環境では、 =codex-code-mode-host= を同じディレクトリへ同梱します。
 
-これら3点に加えて、 =live2-0.178.0= の17行目では ~"tool":"collaborationspawn_agent"~ という連結文字列も出ました。
+これら3点に加えて、 =live-0.178.0= の17行目では ~"tool":"collaborationspawn_agent"~ という連結文字列も出ました。
 [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/protocol/src/tool_name.rs#L54-L61][ToolNameの文字列化]] がツール名の接頭辞であるnamespaceを区切り文字なしで連結するため、パーサ側ではツール名を分割せずそのまま扱う方が安全です。
 
 ** CLIの終了コードを保ち失敗と拒否と中断を記録する
@@ -50895,49 +50895,72 @@ jq -c 'select(.type == "item.completed" and
 exit "$rc"
 #+end_src
 
-この =jq= 式を実測3本へ通すと =live2-0.178.0= からだけ =[15,"command_execution","failed",null]= が返り、残りの2本は0件になります。
+この =jq= 式を実測3本へ通すと =live-0.178.0= からだけ =[15,"command_execution","failed",null]= が返り、残りの2本は0件になります。
 このスクリプトは失敗操作を表示してもCLI終了コード0のまま成功終了するため、操作失敗でCIを止めたい場合は抽出結果を別ファイルへ書き出し、空でなければ非0で終了させます。
 
-また =live-0.178.0= のようにホスト起動失敗の警告が出て操作できなかったケースでも =failed= 項目自体は0件になります。
+また =live-0.178.0-missing-host= のようにホスト起動失敗の警告が出て操作できなかったケースでも =failed= 項目自体は0件になります。
 抽出結果が0件であってもタスク達成は保証されないため、コード変更後のテストやビルドはCIの別ステップで必ず検証します。
 
 なお [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/sdk/typescript/src/thread.ts#L106-L149][TypeScript SDKのrun関数]] は複数ターンにわたる =usage= を自動で合算します。
 ターンごとの消費量を追いたい場合や先頭の =turn.completed= のあとで起きるgoal待機タイムアウトを検知したい場合は、ストリームイベントを末尾まで読み切る必要があります。
 
-** ブラウザで根拠行を診断するCodex Exec JSONL Checker
+** ブラウザ上のLinux端末で実測JSONLを確かめる
 
-定型チェックは上の =jq= で足りますが、CIの失敗直後には数十行から数百行のJSONLを開くことになります。
-その中から「最上位のerrorのうちどれが再接続通知か」「どの操作が失敗したのにターンは完了したか」「完了記録のない開始項目が残っていないか」を一覧するのは手間がかかります。
+ここまで挙げた匿名化済みの実測3本とモック比較2本、さらにBusyBoxの =awk= で書いた5区分診断スクリプト =check= を記事内のブラウザ端末へ同梱しました。
+起動後はブラウザ内のオフラインVMだけで動くため、エディタタブの =custom.jsonl= へ手元のログを貼り付けても外部へ送信されません。
 
-既存のブラウザ向けツールには =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
-また =codex exec --json= 向けにも英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
+[[sanlab:codex-exec-jsonl?theme=dark&lang=ja][ブラウザ上のLinux端末で実測JSONLとCI判定を試す]]
 
-今回は =0.178.0= の新イベント型と任意のCLI終了コード入力に対応し、5区分の診断結果から原文の該当行へ直接飛べる日英両対応の静的ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] を作りました。
+端末が開いたら =sh check= で実測3本の比較表を出し、続けて =sh check --exit 0 live-0.178.0.jsonl= と =sh check show= で根拠行の原文を確かめられます。
 
-[[./resources/public/img/8d8953-checker.png]]
+#+begin_src sh
+# 1. 実測3本 (0.177.1、0.178.0、ホスト不在) を並べて比べる
+sh check
 
-画面へJSONLファイルをドロップするか本文を貼り付け、必要なら =run.exit= の終了コードを入力すると、ブラウザ内のメモリ上だけで解析して次の5区分を並べます。
+# 2. コマンド失敗後にturn.completedが出たログを終了コード0つきで診断する
+sh check --exit 0 live-0.178.0.jsonl
 
-- ターン終端とCLI終了コードの整合確認
-- =failed= と =declined= と =interrupted= になった操作の一覧
-- ~severity: "warning"~ と、重大度を持たない =error= 項目の分離
-- 再接続通知など最上位の =error= イベント
-- 同一スレッド内で開始のみの未完了項目、完了のみの項目、形式異常の行
+# 3. 15行目の失敗コマンドと5行目から7行目の再接続通知の原文を見る
+sh check show live-0.178.0.jsonl 15
+sh check show live-0.178.0.jsonl 5 7
 
-どの診断カードからでも行番号をクリックすると、下の原文インスペクタが該当行へ移動して強調表示します。
-匿名化済みの実測サンプルを開いた直後に5行目から7行目の再接続通知、15行目の失敗コマンド、25行目の =turn.completed= をそのまま辿れます。
+# 4. モック比較2本を比べる
+sh check mock-0.177.1.jsonl
+sh check mock-0.178.0.jsonl
+#+end_src
 
-入力したログは外部サーバーへ送信せず、URLや =localStorage= にも書き込まない設計です。
-また =timestamp= と =payload= を持つ =rollout-*.jsonl= が投入された場合は誤解析せず、rollout専用ビューアを使う案内を表示します。
+=sh check --exit 0 live-0.178.0.jsonl= の出力は次のとおりです。
 
-機密性の高いログや5MiBを超える大きなログには、画面下部に並べたローカル =jq= レシピを使う導線を置いています。
+#+begin_example
+=== live-0.178.0.jsonl (25 lines) ===
 
-** 限界と入口
+[1] Turn termination & CLI exit code
+  CLI exit code  : 0
+  turn.completed : 1 (L25)
+  turn.failed    : 0
+  NOTE: CLI exited 0, but the log records unsuccessful operation(s) or turn.failed.
+
+[2] Failed / declined / interrupted operations: 1
+  - L15: command_execution status=failed exit_code=null
+
+[3] Item warnings & unlabeled error items
+  severity=warning : 2 (L2, L3)
+  unlabeled error  : 0
+
+[4] Top-level stream errors: 3 (L5, L6, L7)
+
+[5] Lifecycle, items & format
+  no completion record : 0
+  completion only      : 5 (L2(error), L3(error), L8(agent_message), L17(tool_call), L24(agent_message))
+  malformed lines      : 0
+  tool calls / subagent: 7 / 1
+  tokens (in/cached/out): 81486 / 77123 / 257
+#+end_example
+
+なお既存のブラウザ向けGUIビューアとしては、 =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
+=codex exec --json= 向けには英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] もあります。
 
 今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
-手元のログや匿名化済みサンプルを見比べたいときは [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] からそのまま試せます。
-
-ソースコードは [[https://github.com/conao3/ts-codex-jsonl][conao3/ts-codex-jsonl]] に置いてあり、ほかの公開ツールは [[/sites/][サイト一覧]] にまとめています。
 
 * OpenAIとAnthropicのGo SDK修正後も残る40MBの罠: http.Handlerとhtml/templateが引き起こすバイナリ膨張と回避策
 :properties:
