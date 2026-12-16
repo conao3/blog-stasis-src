@@ -682,6 +682,64 @@
       (str/replace "\"" "&quot;")))
 
 
+(defn absolutize-site-urls
+  [html]
+  (str/replace html #"(?i)\b(href|src)=\"/(?!/)" (str "$1=\"" site-url "/")))
+
+
+(defn simplify-feed-cards
+  [html]
+  (-> html
+      (str/replace #"(?s)<div class=\"github-card\" data-repo=\"([^\"]+)\"><a href=\"([^\"]+)\">.*?(?:<span class=\"github-card-description\">(.*?)</span>.*?)?</a></div>"
+                   (fn [[_ repo href description]]
+                     (str "<p><a href=\"" href "\">" (xml-escape repo) "</a>"
+                          (when (seq description) (str ": " description))
+                          "</p>")))
+      (str/replace #"(?s)<div class=\"(?:tweet|youtube)-card\"[^>]*><a href=\"([^\"]+)\">.*?</a></div>"
+                   (fn [[_ href]]
+                     (str "<p><a href=\"" href "\">" (xml-escape href) "</a></p>")))))
+
+
+(defn first-image-block
+  [html]
+  (or (second (re-find #"(?is)(<p>\s*(?:<a\b[^>]*>)?\s*<img\b[^>]*>\s*(?:</a>)?\s*</p>)" (or html "")))
+      (when-let [img (second (re-find #"(?is)(<img\b[^>]*>)" (or html "")))]
+        (str "<p>" img "</p>"))))
+
+
+(defn feed-content-html
+  [{:keys [raw-html url lang path title description]}]
+  (when (or (seq raw-html) (seq description))
+    (let [raw (or raw-html "")
+          parts (str/split raw #"(?i)<h2\b" 2)
+          has-h2? (> (count parts) 1)
+          lead-raw (simplify-feed-cards (str/trim (first parts)))
+          lead (if (and (not has-h2?) (> (count lead-raw) 1600))
+                 (let [ps (take 3 (re-seq #"(?is)<p\b[^>]*>.*?</p>" lead-raw))]
+                   (if (seq ps) (str/join "\n" ps) lead-raw))
+                 lead-raw)
+          lead (if (seq lead)
+                 lead
+                 (when (seq description)
+                   (str "<p>" (xml-escape description) "</p>")))
+          has-img? (boolean (re-find #"(?i)<img\b" (or lead "")))
+          extra-img (when-not has-img?
+                      (or (first-image-block raw)
+                          (when path
+                            (str "<p><a href=\"" (xml-escape url) "\"><img src=\""
+                                 (xml-escape (str site-url (og-image-path path)))
+                                 "\" alt=\"" (xml-escape (or title ""))
+                                 "\" width=\"1200\" height=\"630\"/></a></p>"))))
+          more-label (if (= lang "en")
+                       (str "Read the full post on " blog-name)
+                       (str "続きを " blog-name " で読む"))
+          more-link (str "<p><a href=\"" (xml-escape url) "\">" more-label "</a></p>")]
+      (->> [lead extra-img more-link]
+           (remove str/blank?)
+           (str/join "\n")
+           absolutize-site-urls))))
+
+
 (defn atom-feed
   ([posts]
    (atom-feed posts {:title blog-name
@@ -704,15 +762,17 @@
           "  <author><name>conao3</name><uri>" site-url (portfolio/urls :en) "</uri></author>\n"
           "  <icon>" site-url "/assets/icon.jpg</icon>\n"
           (->> entries
-               (map (fn [[_ {:keys [title url datetime updated-datetime description lang]}]]
-                      (str "  <entry>\n"
-                           "    <title>" (xml-escape title) "</title>\n"
-                           "    <id>" url "</id>\n"
-                           "    <link rel=\"alternate\" type=\"text/html\" href=\"" url "\"/>\n"
-                           "    <published>" (rfc3339 datetime) "</published>\n"
-                           "    <updated>" (rfc3339 (or updated-datetime datetime)) "</updated>\n"
-                           (when description (str "    <summary xml:lang=\"" (or lang "ja") "\">" (xml-escape description) "</summary>\n"))
-                           "  </entry>\n")))
+               (map (fn [[_ {:keys [title url datetime updated-datetime description lang] :as page}]]
+                      (let [content (feed-content-html page)]
+                        (str "  <entry>\n"
+                             "    <title>" (xml-escape title) "</title>\n"
+                             "    <id>" url "</id>\n"
+                             "    <link rel=\"alternate\" type=\"text/html\" href=\"" url "\"/>\n"
+                             "    <published>" (rfc3339 datetime) "</published>\n"
+                             "    <updated>" (rfc3339 (or updated-datetime datetime)) "</updated>\n"
+                             (when description (str "    <summary xml:lang=\"" (or lang "ja") "\">" (xml-escape description) "</summary>\n"))
+                             (when content (str "    <content type=\"html\" xml:lang=\"" (or lang "ja") "\">" (xml-escape content) "</content>\n"))
+                             "  </entry>\n"))))
                (apply str))
           "</feed>\n"))))
 
@@ -1774,6 +1834,7 @@
                                                    {:markdown-href (markdown-path path)
                                                     :org-href (org-path path)
                                                     :github-href (source-github-url revision file lines)})
+                                        :raw-html (:html p)
                                         :body (:html p)}
                                    obj (if article?
                                          (let [{:keys [canvas-map body]} (oss-map/extract-primary-canvas-map (:html p) (:lang (:metadata p)))]
