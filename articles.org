@@ -96,6 +96,8 @@ JVM Clojure向けのGraphQLエンジンである [[https://github.com/conao3/clo
 
 間違いやすい権限判定と結果の組み立て処理はLean 4で書いて性質を証明し、Clojureコードへ変換して組み込んでいます。
 
+設計と実測の詳細は [[/blog/2026/0e2216][Grafirの紹介記事]] に書いています。
+
 ** 4. これらを支える共通基盤
 
 *** leanfran
@@ -157,7 +159,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 | 処理系と標準ライブラリ | 数式チートシート | clojure.coreの入出力を数式で整理し実機検証 | [[/blog/2026/76293c][チートシート]] |
 | 実行時境界 | conao3/clojure-clantic | 素のマップ記法で型変換と検証を1回の呼び出しで実行 | [[https://github.com/conao3/clojure-clantic][GitHub]] / [[/blog/2026/dfce8d][紹介記事]] |
 | 静的型検査とLSP | conao3/rust-cljsound | Lean 4で証明したコアでMalliスキーマを静的に検査 | [[https://github.com/conao3/rust-cljsound][GitHub]] / [[/blog/2026/dfce8d][紹介記事]] |
-| 実用ライブラリ | conao3/clojure-grafir | EDNの実行計画とLean 4で証明したコアを持つGraphQLエンジン | [[https://github.com/conao3/clojure-grafir][GitHub]] |
+| 実用ライブラリ | conao3/clojure-grafir | EDNの実行計画とLean 4で証明したコアを持つGraphQLエンジン | [[https://github.com/conao3/clojure-grafir][GitHub]] / [[/blog/2026/0e2216][紹介記事]] |
 | 共通基盤 | conao3/lean-leanfran | Lean 4とClojureやRustをつなぐ双方向コンパイラ | [[https://github.com/conao3/lean-leanfran][GitHub]] / [[/blog/2026/23d62c][紹介記事]] |
 | 共通基盤 | conao3/lean-leanassay | 壊した実装でLean 4の定理の強さを調べる変異テスト | [[https://github.com/conao3/lean-leanassay][GitHub]] / [[/blog/2026/51d6b7][紹介記事]] |
 | 共通基盤 | conao3/rust-lsp-touchstone | LSPクライアントとサーバーの仕様検査 | [[https://github.com/conao3/rust-lsp-touchstone][GitHub]] / [[/blog/2026/ccc5ed][紹介記事]] |
@@ -165,6 +167,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 ** これからの更新
 
 今後はcljsoundで検査できる実コードの範囲を広げ、clanticやGrafirを含む実用ライブラリの検証事例も増やす予定です。
+AIエージェント向けのTree-sitter探索と常駐nREPLをまとめた [[/blog/2026/002908][cljemberの紹介記事]] も公開しています。
 
 対応範囲の拡大や新しいClojure向けツールの公開にあわせて、このページと [[/ja/portfolio/][ポートフォリオのOSS関係図]] も更新します。
 
@@ -262,6 +265,8 @@ Before running a query, =grafir/explain= returns the execution plan as EDN data,
 
 The error-prone authorization checks and result assembly logic are written and proved in Lean 4, then compiled to Clojure.
 
+Design details and query plans are in [[/blog/2026/05b32a][the Grafir post]].
+
 ** 4. Shared verification and code generation foundation
 
 *** leanfran
@@ -323,7 +328,7 @@ Here is how each project and post fits together.
 | Runtime and stdlib | Math cheat sheet | clojure.core input/output specs in math notation, tested on Clojure | [[/blog/2026/315a71][Cheat sheet]] |
 | Runtime boundary | conao3/clojure-clantic | Coerce and validate plain Clojure maps in one call | [[https://github.com/conao3/clojure-clantic][GitHub]] / [[/blog/2026/771955][Post]] |
 | Static typing and LSP | conao3/rust-cljsound | Static Malli schema checking with a Lean 4 verified core | [[https://github.com/conao3/rust-cljsound][GitHub]] / [[/blog/2026/771955][Post]] |
-| Practical library | conao3/clojure-grafir | GraphQL engine with EDN execution plans and a Lean 4 verified core | [[https://github.com/conao3/clojure-grafir][GitHub]] |
+| Practical library | conao3/clojure-grafir | GraphQL engine with EDN execution plans and a Lean 4 verified core | [[https://github.com/conao3/clojure-grafir][GitHub]] / [[/blog/2026/05b32a][Post]] |
 | Shared foundation | conao3/lean-leanfran | Bidirectional compiler between Lean 4 and Clojure, Rust, and more | [[https://github.com/conao3/lean-leanfran][GitHub]] / [[/blog/2026/21ebbd][Post]] |
 | Shared foundation | conao3/lean-leanassay | Mutation testing to measure Lean 4 theorem strength | [[https://github.com/conao3/lean-leanassay][GitHub]] / [[/blog/2026/e3d3ca][Post]] |
 | Shared foundation | conao3/rust-lsp-touchstone | Strict LSP client and server specification testing | [[https://github.com/conao3/rust-lsp-touchstone][GitHub]] / [[/blog/2026/45f8b5][Post]] |
@@ -331,6 +336,7 @@ Here is how each project and post fits together.
 ** Ongoing updates
 
 Going forward, I plan to widen cljsound's coverage of real-world Clojure idioms and add more verified-core examples across practical libraries including clantic and Grafir.
+For AI-agent development speed, I also published [[/blog/2026/f5300d][the cljember post]] covering Tree-sitter code slicing and warm nREPL management.
 
 As coverage grows and new Clojure projects are released, I will keep this map and the [[/en/portfolio/][portfolio OSS map]] up to date together.
 

@@ -316,4 +316,5 @@ vowはECMAScript 2027までのPromiseとasync関数の機能と、stage 3のAwai
 
 `vow-await` で待つ処理は本体の中で上から順に読めて、エラーも `condition-case` で受けられます。
 さらにEdebugでステップ実行もできるので、プロセスやタイマーを待つときにvowを使ってみてください。
+vowを使って非同期イベントを扱う実用パッケージの例として [bb-agent.elの紹介記事](/blog/2026/b3e7d9) もあります。
 

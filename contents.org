@@ -648,6 +648,8 @@ clean:
         @$(call ECHO_CYAN,"make job:clean completed!!","\n","\n")
 #+end_src
 
+翌年にディレクトリ構造とMakefileを改訂した続編は [[/blog/2019/183c16][Re: Makefileで.emacs.dの理想的なディレクトリ構造を生成する話]] に書いています。
+
 * EmacsのパッケージもTravis CIしてbuild:passingしたい！
 :properties:
 :export_file_name: generated/contents/blog/2018/48bb55
@@ -3652,6 +3654,8 @@ leafはEmacs標準添付を目指しているので、PRを採用する際には
 
 MELPAで公開されたので導入のハードルも極めて低くなりました。ぜひ =leaf= を使って、整然として編集しやすいinit.elを書きましょう!
 
+その後の入門記事や設計解説は [[/blog/2020/d22aed][Emacs入門から始めるleaf.el入門]] 、 [[/blog/2020/5fc05c][leaf-defaultsキーワードの追加]] 、 [[/blog/2023/32f60d][leafのつくりかた]] 、 [[/blog/2019/13c1f0][lispの同図像性とその周辺]] に続けて書いています。
+
 * COMMENT そうは言ってもちょっと気になる人のための、ゆるやかなEmacs再入門
 :properties:
 :export_file_name: generated/contents/blog/2019/3f8b40
@@ -4266,6 +4270,8 @@ init.elに下記のleafを書きます。
           ))
     (load-theme 'solarized-zenburn-dark 'no-confirm))
 #+end_src
+
+この仕組みを使って実際にIcebergカラーテーマを作る手順は [[/blog/2020/91b392][令和時代のEmacsカラーテーマの作り方]] に書いています。
 
 * [2019年アップデート] leaf.elで雑然としたEmacs設定ファイル「init.el」をクリーンにする
 :properties:
@@ -7338,7 +7344,7 @@ Solarizedも内部では基本となる10色を定義し、その色で =face= �
 
 では、基本となる10色を外部から指定できるようにしたらSolarizedの仕組みに乗った上で簡単にカラーテーマが作れるのではないか。
 
-それを提案したのがzk_phiさんの「[[https://qiita.com/zk_phi/items/35097fbb3dde4253d428][[Emacs] メタ・カラースキームとしてのsolarized]]」であり、私のパッチはそれを本家で実現したものです。
+それを提案したのがzk_phiさんの「[[https://qiita.com/zk_phi/items/35097fbb3dde4253d428][[Emacs] メタ・カラースキームとしてのsolarized]]」であり、 [[/blog/2019/b9700c][私のパッチ]] はそれを本家で実現したものです。
 
 *** Solarizedから作るカラーテーマ
 SolarizedのAPIで使いやすいのは =solarized-create-theme-file-with-palette= です。
@@ -7477,7 +7483,7 @@ yellow orange red magenta violet blue cyan green
 
 
 ** Intro
-celpa.conao3.com は私が契約している100GBの「さくらのレンタルサーバー」を向いているのだけど、その公開ディレクトリにGitHub Actionsからrsyncでデプロイしたい。
+[[/blog/2020/7b1dc7][celpa.conao3.com]] は私が契約している100GBの「さくらのレンタルサーバー」を向いているのだけど、その公開ディレクトリにGitHub Actionsからrsyncでデプロイしたい。
 
 もちろん、GitHubのワーカーに秘密鍵をアップロードすることになるので、その秘密鍵は上手い具合に制限を設ける必要があります。
 
@@ -11043,6 +11049,8 @@ conao3.comをNetlifyのDNSに置いて、そのままNetlifyを向くように�
 
 ひとまずスモールスタートとして直接マークダウンを書いたが、Emacsユーザーとしてはox-hugoと同じように一つのorgファイルから複数のページを生成できるようにしたい。
 
+その後のパッケージマネージャ移行や拡張は [[/blog/2023/916227][yarnからpnpmへの移行]] 、 [[/blog/2023/bb48a7][AstroでのReact Flow導入]] 、 [[/blog/2023/e4b3be][AstroでのKaTeX導入]] に続けて書いている。
+
 * 2023年のPython環境構築: pyenv + poetry
 :properties:
 :export_file_name: generated/contents/blog/2023/d76e1d
@@ -11311,6 +11319,8 @@ Pythonのインストーラに限らず、自分で制御できる方法でPCを
 
 やり直すのは悪いことではない。どうやったら簡単にやり直せるか考えて整備する。
 簡単にやり直せるようになったところで、もう世界をやり直さないと分からないところまで壊れることはほぼなくなっているが、そうやって学ぶのが結局早い。
+
+poetryを使った日々の試作環境と公開手順は [[/blog/2023/7a00d9][パッケージをささっと試すためのplayground]] と [[/blog/2023/7c1a85][poetryでPyPIにPublishする]] に続けている。
 
 * COMMENT Astroでbookが書きたい
 :properties:
@@ -11653,6 +11663,8 @@ print(user1.json())
 この記事はほとんど =dataclasses= と同じことをしているだけになってしまいましたが、
 次回はバリデーションの話をします。
 
+Pydantic V2を支えるRustバインディングの入門は [[/blog/2024/3ef28c][maturinで始めるRustのPythonバインディング]] に、PydanticとLean 4の証明を組み合わせる試みは [[/blog/2026/dc65bb][lean-pyの紹介記事]] に書いています。
+
 * 記事の依存関係を管理したいという話
 :properties:
 :export_file_name: generated/contents/blog/2023/2bff82
@@ -11871,6 +11883,7 @@ SSRに対応してないのかな？ということで =client:only= を指定�
 たしかにhugoよりもページ生成速度は少し遅いですが、十分速いですし、出来上がったページはhugoと遜色ないです。(ゼロjsなので)
 
 それでいてこんな感じにReactが普通に動くのは夢が広がります。みなさんも試してみてください。
+グラフ表示を試した動機である記事同士の依存関係については [[/blog/2023/2bff82][記事の依存関係を管理したいという話]] に書いています。
 
 * AstroでKaTeXを使いたいぞという話
 :properties:
@@ -11882,7 +11895,7 @@ SSRに対応してないのかな？ということで =client:only= を指定�
 
 ** はじめに
 Webで数式組版をしたい場合、MathJaxを使うというのが常識でしたが、前回のhugoブログを作った時点でKaTeXの方が速くて良いぞという話になっていました。
-今回のAstroブログでもどうにか数式を表示したいということで、さくっと調べてみたのですが、あまり情勢は変わってないようだったので、KaTeXを導入することにします。
+今回の [[/blog/2023/b81579][Astroブログ]] でもどうにか数式を表示したいということで、さくっと調べてみたのですが、あまり情勢は変わってないようだったので、KaTeXを導入することにします。
 
 [[github:KaTeX/KaTeX::TypeScript][Fast math typesetting for the web.]]
 
@@ -13202,7 +13215,7 @@ plistのソートは今回はこのように実装しました。 =push= して 
 PydanticがRustで [[https://blog.pydantic.dev/blog/2022/07/10/pydantic-v2-plan/][爆速になるぜ]] といって、実際に [[https://blog.pydantic.dev/blog/2023/06/30/pydantic-v2-is-here/][V2がリリース]] されました。
 本当に17倍速くなったかはあまり気にしていませんが、多分速くなっているんでしょう。私はAPIがきれいになったので実務的にはそちらの方が嬉しいと思っています。
 
-さて、Rust実装は [[https://github.com/pydantic/pydantic-core][pydantic/pydantic-core]] に置かれており、pydanticはこれを使っているようです。
+さて、Rust実装は [[https://github.com/pydantic/pydantic-core][pydantic/pydantic-core]] に置かれており、 [[/blog/2023/38d15e][pydantic]] はこれを使っているようです。
 プロジェクトはmaturinで管理されています。
 maturinに興味が出てきたので触ってみると意外と簡単に使えたので、そのメモです。
 
@@ -13825,7 +13838,7 @@ assert authorizer.is_authorized(request, policy_set) == True
 
 =leaf.el= を使ったモダンな =init.el= の設計、パッケージ管理、LSPと開発環境の基本構成をまとめたEmacs入門の資料です。
 Emacs 31標準機能と =leaf= を前提にした2026年版の最小構成は [[/blog/2026/a5ff01][2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el]] にまとめています。
-Emacs 31の新機能やTree-sitterの最新設定は [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]] と [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] もあわせて参照してください。
+Emacs 31の新機能やTree-sitterの最新設定は [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]] と [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] を、org-modeから入る経路は [[/blog/2025/f84aea][日本語レポートから始めるorg-modeとEmacs]] もあわせて参照してください。
 
 [[https://tokyo-emacs.connpass.com/event/321255/][東京Emacs勉強会 サマーフェスティバル2024]] の登壇資料です。
 
@@ -14925,8 +14938,8 @@ Clojureの標準モジュールであるclojure.coreを網羅的に解説しま�
 私はconao3.comを持っていて、どうせ何回ブログを作っても飽きるので初めからサブドメインで用意するようにしています。
 今までのブログはこんな感じ。
 
-- https://conao3.com :: 2020/05~ hugo製
-- https://a.conao3.com :: 2023/03~ astro製
+- https://conao3.com :: 2020/05~ [[/blog/2020/0a23fb][hugo製]]
+- https://a.conao3.com :: 2023/03~ [[/blog/2023/b81579][astro製]]
 - https://s.conao3.com :: 2024/12~ stasis製
 
 このブログは [[https://github.com/magnars/stasis][stasis]] から生成されています。
@@ -16820,6 +16833,9 @@ Nixを使う場合は =nix run github:conao3/lean-ritsuryo -- help= で実行で
 
 ライセンスはApache-2.0で、リポジトリは [[https://github.com/conao3/lean-ritsuryo]] です。
 条文の読み方の違いや計算の誤りに気づいたら、Issueで教えてください。
+
+このライブラリをRustのcrateとブラウザ版へ展開した [[/blog/2026/c4f11a][rust-ritsuryo]] や、英語論文をまとめた [[/blog/2026/bfc7fe][aiXivへの投稿記事]] もあります。
+証明の実行時間計測は [[/blog/2026/d8ac45][Leanwakeの紹介記事]] で取り上げています。
 * lean-ritsuryo: Japanese statutory deadline and tax calculations in Lean 4, with proofs
 :properties:
 :export_file_name: generated/contents/blog/2026/232531
@@ -17139,6 +17155,9 @@ With Nix, you can run it with =nix run github:conao3/lean-ritsuryo -- help=.
 
 The license is Apache-2.0, and the repository is [[https://github.com/conao3/lean-ritsuryo]].
 If you find a different reading of a provision or an error in a calculation, please tell me in an Issue.
+
+I also compiled this library into a Rust crate and browser tool in [[/blog/2026/c37a82][rust-ritsuryo]], and wrote up the English paper submission in [[/blog/2026/bec1c0][Publishing a Lean 4 paper on aiXiv]].
+For profiling slow proofs on this repository, see the [[/blog/2026/ca523a][Leanwake post]].
 
 * git fetch is Turing complete
 :properties:
@@ -18827,7 +18846,7 @@ Since 0.2.5, =--version=, the usage lines, the =awsr: [ERROR]:= prefix of error 
 
 The AWS CLI bundles botocore, the core of the AWS SDK for Python, and botocore describes the API of each service (its operations, arguments, and response shapes) as [[https://github.com/aws/aws-cli/tree/2.39.3/awscli/botocore/data][JSON models]].
 When I wrote this post, =awsr= carried the botocore models that AWS CLI 2.39.3 ships, and you can call any operation of any service in them as =awsr <service> <operation>=.
-A daily workflow now moves =awsr= to each new release of the AWS CLI ([[https://github.com/conao3/rust-awscli/blob/master/models/VERSION][models/VERSION]]).
+[[/blog/2026/0fe13b][A daily workflow]] now moves =awsr= to each new release of the AWS CLI ([[https://github.com/conao3/rust-awscli/blob/master/models/VERSION][models/VERSION]]).
 I also ported the high-level commands such as =s3 cp= and =s3 sync=, =configure=, and =sso login=.
 
 ** Speed
@@ -19315,7 +19334,7 @@ IssueやPRは大歓迎です。
 I wrote lean-clj, a library that lets you call functions written and proved in Lean 4 from Clojure, and prove properties of Clojure functions in Lean.
 The repository is [[https://github.com/conao3/lean-clj][conao3/lean-clj]], under Apache-2.0.
 You can get it from Clojars as =io.github.conao3/lean-clj=, and this post uses version 0.3.0.
-Development has moved to [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][conao3/lean-leanfran]].
+Development has moved to [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][conao3/lean-leanfran]], which I introduced in [[/blog/2026/21ebbd][the leanfran post]].
 
 lean-clj compiles the intermediate representation (IR) of the Lean compiler to Clojure source.
 The JVM runs the same program that Lean's C backend builds, with types and proofs erased.
@@ -22325,7 +22344,7 @@ Leanは定理も実装も実行できるので、Mutation TestをLeanに持ち�
 試しに自分で証明を書いたlsp-touchstoneの定理に当ててみたところ、仕様に反する状態機械やUTF-16の幅を間違えた変換でもすべての定理が成り立ってしまうことが分かりました。
 
 Leanで書いた関数をRustに変換して使っている自作のツール6つにも当ててみると監査した関数には2つのツールで合わせて56の穴が見つかったので、定理を足してすべて塞いであります。
-いま残っている穴は監査から外したleanwispの =fields= の2つです。
+いま残っている穴は監査から外した [[/blog/2026/d60a7d][leanwisp]] の =fields= の2つです。
 
 作った道具のleanassayは [[https://github.com/conao3/lean-leanassay][conao3/lean-leanassay]] に置いていて、ライセンスはApache-2.0です。
 この記事の結果はLean 4.35.0とleanassayのcommit [[https://github.com/conao3/lean-leanassay/commit/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb][ef054d7]] で動かしたもので、このcommitは0.2.0とLeanのコードが同じです。
@@ -22430,7 +22449,7 @@ lsp-touchstoneで証明している3つの部分に当ててみました。
 [[https://github.com/conao3/rust-lsp-touchstone/commit/f77cc2b][定理を足したcommit]] と、足す前と後の [[https://github.com/conao3/lean-leanassay/tree/master/AssayTest][監査の結果]] はリポジトリに置いてあります。
 
 ** 自作のツールに当てた結果
-lsp-touchstoneのほかにも、Leanで書いた関数を [[https://github.com/conao3/lean-leanfran][leanfran]] でRustに変換して使っている自作のツールが6つあります。
+lsp-touchstoneのほかにも、Leanで書いた関数を [[/blog/2026/23d62c][leanfran]] でRustに変換して使っている自作のツールが6つあります。
 Rustから呼んでいる関数に =#assay= を当てて、 =make check= で監査するようにしました。
 
 | ツール | 関数 | 壊し方 | 弾いた | 穴 |
@@ -22453,7 +22472,7 @@ leanwispの終了コードと行幅の下限と上限を返す4つの定数も�
 ritsuryoのコマンドの一覧を返す =describe= には定理がありません。
 ritsulintでは読替えの句が指す条項を求める =analyze= と位置で条文を指す参照を取り出す =relativeRefs= に定理がなく、この3つは出力をテストで確かめています。
 
-当てる前の穴はleanwispに17とleansailに39で、監査した関数のうち定理が1つも触れていないものもritsulintに7つ、ritsuryoに5つ、leanwispに3つ、leankeelに1つありました。
+当てる前の穴はleanwispに17と [[/blog/2026/060bea][leansail]] に39で、監査した関数のうち定理が1つも触れていないものも [[/blog/2026/2a0865][ritsulint]] に7つ、 [[/blog/2026/c4f11a][ritsuryo]] に5つ、leanwispに3つ、leankeelに1つありました。
 
 穴の多くは、上限だけや一方向だけを述べた定理のところに出ていました。
 たとえばleanwispの [[https://github.com/conao3/rust-leanwisp/blob/a1902d928cbcf106f0992bec23f9e7d12cc7017f/src/layout.rs#L54][softblockIndent]] は字下げの幅を =min indent.toNat (base + 2)= で決める関数で、定理は結果がどちらの値も超えないことしか述べていなかったのでいつも0を返すバージョンや =+= を =-= に替えたバージョンも通ってしまいました。
@@ -22508,7 +22527,7 @@ Lean can run both theorems and implementations, so I brought mutation testing in
 I tried it on the theorems I had proved myself for lsp-touchstone, and every theorem still held for a state machine that broke the spec and for a conversion with the wrong UTF-16 width.
 
 I also ran it on six of my tools that turn Lean functions into Rust, and in the functions I audited it found 56 holes in two of the tools, so I added theorems that close all 56.
-Two holes remain, in leanwisp's =fields=, which I left out of the audit.
+Two holes remain, in [[/blog/2026/184d80][leanwisp]]'s =fields=, which I left out of the audit.
 
 The tool, leanassay, is at [[https://github.com/conao3/lean-leanassay][conao3/lean-leanassay]] under the Apache-2.0 license.
 The results in this post come from Lean 4.35.0 and leanassay at commit [[https://github.com/conao3/lean-leanassay/commit/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb][ef054d7]], whose Lean code is the same as in 0.2.0.
@@ -22613,7 +22632,7 @@ With these theorems, none of the 19 progress mutations or the 72 position mutati
 The [[https://github.com/conao3/rust-lsp-touchstone/commit/f77cc2b][commit that adds the theorems]] and the [[https://github.com/conao3/lean-leanassay/tree/master/AssayTest][audit results]] from before and after are in the repositories.
 
 ** Results on my other tools
-Besides lsp-touchstone, I have six tools that use Lean functions turned into Rust with [[https://github.com/conao3/lean-leanfran][leanfran]].
+Besides lsp-touchstone, I have six tools that use Lean functions turned into Rust with [[/blog/2026/21ebbd][leanfran]].
 I put =#assay= on the functions that Rust calls, and made =make check= run the audit.
 
 | Tool | Functions | Mutations | Killed | Holes |
@@ -22636,7 +22655,7 @@ I left out leanwisp's four constants for the exit codes and the minimum and maxi
 ritsuryo's =describe=, which returns the list of commands, has no theorems.
 In ritsulint, =analyze=, which finds the provisions each read-as clause refers to, and =relativeRefs=, which finds references by position, have no theorems either, and I check the output of these three with tests.
 
-Before the audit, leanwisp had 17 holes and leansail had 39, and no theorem mentioned 7 of the audited functions in ritsulint, 5 in ritsuryo, 3 in leanwisp, and 1 in leankeel.
+Before the audit, leanwisp had 17 holes and [[/blog/2026/7fdcef][leansail]] had 39, and no theorem mentioned 7 of the audited functions in [[/blog/2026/28ac3e][ritsulint]], 5 in [[/blog/2026/c37a82][ritsuryo]], 3 in leanwisp, and 1 in leankeel.
 
 Most holes were in theorems that stated only an upper bound or only one direction.
 For example, leanwisp's [[https://github.com/conao3/rust-leanwisp/blob/a1902d928cbcf106f0992bec23f9e7d12cc7017f/src/layout.rs#L54][softblockIndent]] computes the indent width with =min indent.toNat (base + 2)=, and its theorem only said that the result exceeds neither value, so a version that always returns 0 and a version that turns =+= into =-= both passed.
@@ -23097,6 +23116,7 @@ leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言
 
 各バックエンドはLean 4.35.0を使い、同じバージョンでリリースしています。
 どのバックエンドにも、Leanのコードを別ファイルから読み込む方法と、利用先の言語のソースに埋め込む方法があります。
+その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] と [[/blog/2026/ad14a8][Go版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
 
 たとえばTypeScriptなら、次のコードを =src/arith.ts= に保存すれば、先ほどの関数と定理を埋め込めます。
 
@@ -23246,6 +23266,7 @@ Each package is on that language's registry.
 
 Every backend uses Lean 4.35.0, and I release all of them with the same version number.
 Each backend can load Lean code from a separate file or embed it in the source of the target language.
+Later additions are covered in the [[/blog/2026/88e5f5][PHP backend]] and [[/blog/2026/3b66b5][Go backend]] posts, alongside the earlier single-language posts on [[/blog/2026/1ff994][lean-rs]], [[/blog/2026/f29ae0][lean-py]], and [[/blog/2026/311be4][lean-clj]].
 
 In TypeScript, for example, saving the following code as =src/arith.ts= embeds the function and theorem from above.
 
@@ -25121,6 +25142,7 @@ HasuraにHTTPでクエリを送って15回測った時間の中央値は、次�
 
 ** 調べ方
 権限の式を入れたクエリも購読も、最後は1本のSQLになっていたので、Hasuraの動きで分からないところはExplain APIが返すSQLを読めば確かめられます。
+同じように実行前にSQLと権限チェックをEDNで確かめられるClojure製GraphQLエンジンを自作した記録は [[/blog/2026/0e2216][Grafirの紹介記事]] に書いています。
 
 * How Hasura compiles a GraphQL query into one SQL query for PostgreSQL
 :properties:
@@ -25312,6 +25334,7 @@ For page-sized queries that feed a screen, the length of the generated SQL had n
 
 ** How to find out
 Queries with permission expressions and subscriptions both ended up as one SQL query, so when you can't tell what Hasura does, you can find out by reading the SQL that the Explain API returns.
+For a Clojure GraphQL engine I built around inspecting SQL and authorization plans before execution, see [[/blog/2026/05b32a][the Grafir post]].
 
 * e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを44法令で出すritsulintを作った
 :properties:
@@ -25729,7 +25752,7 @@ tacticごとの時間を取る計測は証明そのものを遅くするので�
 
 ** 時間のかかっている証明を出す
 Lakeのプロジェクトのディレクトリで =list-hotspots= を実行します。
-ここではlean-ritsuryoのコミット =d79c7f5= で上位5件を出してみます。
+ここでは [[/blog/2026/5499a8][lean-ritsuryo]] のコミット =d79c7f5= で上位5件を出してみます。
 
 #+begin_src sh
 git clone https://github.com/conao3/lean-ritsuryo
@@ -25925,7 +25948,7 @@ I ran the results in this post with Lean 4.35.0 and Leanwake 0.2.0.
 
 ** Listing the slowest proofs
 Run =list-hotspots= in the directory of a Lake project.
-Here I list the top 5 at commit =d79c7f5= of lean-ritsuryo.
+Here I list the top 5 at commit =d79c7f5= of [[/blog/2026/232531][lean-ritsuryo]].
 
 #+begin_src sh
 git clone https://github.com/conao3/lean-ritsuryo
@@ -26290,7 +26313,7 @@ Symphonyがタスクごとに用意する作業場や冒頭のポストの図に
 エージェントがコードを書くようになったあとも、Brooksが難しいとした仕様と検査は人が担っていて、StrongDMのシナリオはその検査に人が時間をかけた結果に見えます。
 
 ** 手元で組んでみた形
-私も常時稼働させているデスクトップでVercel Boardを動かし、Tailscaleのネットワークを通じてノートPCと共有してみました。
+私も常時稼働させているデスクトップで [[/blog/2026/a80aa6][Vercel Board]] を動かし、Tailscaleのネットワークを通じてノートPCと共有してみました。
 
 私は指揮役のエージェントのスレッド1本だけに話しかけます。
 指揮役はワーカーが1ターンで終えられる単位に仕事を分けてBoardにタスクを登録します。
@@ -26305,6 +26328,7 @@ Symphonyがタスクごとに用意する作業場や冒頭のポストの図に
 ブラウザで依頼を書いて返事をするだけで仕事を進められます。
 
 数分おきに方針を変える企画の段階ではエージェントと直接話すほうが速く進みました。
+複数のスレッドへ直接話しかけながら1日で開発を進めた体験記は [[/blog/2026/bd0d48][20のAIスレッドと参加したMongoDBハッカソンの一日]] に書いています。
 方針が固まって切り出せる仕事は工場に向いています。
 
 仕事を渡す前の仕様と受け取った成果を確かめる仕組みを、私が用意できるかどうかで結果が変わります。
@@ -26506,7 +26530,7 @@ Both spent their effort on writing less code and on checking the code they wrote
 Even now that agents write the code, humans still handle the specifications and checks that Brooks called hard, and StrongDM's scenarios look to me like the result of humans spending time on those checks.
 
 ** The setup I built at home
-I also run Vercel Board on a desktop that stays on all the time, and share it with my laptop over a Tailscale network.
+I also run [[/blog/2026/048a8b][Vercel Board]] on a desktop that stays on all the time, and share it with my laptop over a Tailscale network.
 
 I talk to only one thread, the one with the orchestrator agent.
 The orchestrator splits the work into units that a worker can finish in one turn and registers them as tasks on Board.
@@ -26521,6 +26545,7 @@ When I reply in the thread of a task, the same worker continues the work, and if
 I can move the work forward by writing a request in the browser and replying.
 
 In the planning stage, when the direction changed every few minutes, talking to an agent directly went faster.
+For a field report on talking directly across many parallel threads in one day, see [[/blog/2026/2baf8e][A day at a MongoDB hackathon with 20 AI threads]].
 Work that I can cut out after the direction settles suits the factory.
 
 The results depend on whether I can prepare the specification before handing over the work and a way to check what comes back.
@@ -26677,7 +26702,7 @@ heliosのT3 Codeで動いていたワーカーが「redかblueか」と質問し
 ** 使ってみて
 この記事を書いた時点までの2日弱で78件のタスクを積み、そのうち67件が完了しました。
 
-私のEmacsのパッケージ20個を、パッケージ集のMELPAの決まりに沿っているかを調べる [[https://github.com/conao3/ts-elispore][ts-elispore]] の検査にかける仕事では、指揮役がパッケージごとのタスク20件を76秒で積みました。
+私のEmacsのパッケージ20個を、パッケージ集の [[/blog/2026/28f423][MELPAの決まり]] に沿っているかを調べる [[https://github.com/conao3/ts-elispore][ts-elispore]] の検査にかける仕事では、指揮役がパッケージごとのタスク20件を76秒で積みました。
 同時に動かすタスクを4件までにしたところ、最初のタスクを積んでから54分ですべて完了しました。
 
 1件ごとの作業時間の合計は105分で、並行して動かしたぶんその半分ほどの時間で終わりました。
@@ -26842,7 +26867,7 @@ That means I can apply the NixOS configuration at any time, even while tasks are
 ** Using it
 In a little under two days up to the time of writing, I put 78 tasks on the Board, and 67 of them were completed.
 
-In one job, I ran 20 of my Emacs packages through the checks of [[https://github.com/conao3/ts-elispore][ts-elispore]], which tests whether a package follows the rules of the MELPA package archive, and the conductor put 20 tasks on the Board, one per package, in 76 seconds.
+In one job, I ran 20 of my Emacs packages through the checks of [[https://github.com/conao3/ts-elispore][ts-elispore]], which tests whether a package follows [[/blog/2026/972250][the rules of the MELPA package archive]], and the conductor put 20 tasks on the Board, one per package, in 76 seconds.
 With at most 4 tasks running at once, all of them finished 54 minutes after the first task went on the Board.
 
 The work times of the tasks added up to 105 minutes, and because they ran in parallel, the job finished in about half that time.
@@ -27768,6 +27793,7 @@ vectorの木の境界の前後でも =ArrayList= との食い違いは出ませ�
 
 Leanで証明した性質はどれも記事に書いたモデルの上で成り立つものです。
 モデルが実際のJavaのコードと同じ意味かは、ソースと再現の結果を突き合わせて確かめています。
+ClojureやTypeScriptやRustやPythonからLean 4の証明済み関数を直接呼び出したい場合は [[/blog/2026/23d62c][leanfran]] や、それを使ってブラウザで動く例を作った [[/blog/2026/2ce74f][ぺこらを探せ]] の記事も参照してください。
 
 * I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of
 :properties:
@@ -30161,6 +30187,7 @@ vowはECMAScript 2027までのPromiseとasync関数の機能と、stage 3のAwai
 
 =vow-await= で待つ処理は本体の中で上から順に読めて、エラーも =condition-case= で受けられます。
 さらにEdebugでステップ実行もできるので、プロセスやタイマーを待つときにvowを使ってみてください。
+vowを使って非同期イベントを扱う実用パッケージの例として [[/blog/2026/b3e7d9][bb-agent.elの紹介記事]] もあります。
 * vow: async/await for Emacs Lisp that you can step through in Edebug
 :properties:
 :export_file_name: generated/contents/blog/2026/aeda19
@@ -30413,6 +30440,7 @@ The full list is in [[https://github.com/conao3/vow.el/blob/afb6269/README.org#e
 
 With =vow-await=, you read the waiting code from top to bottom in the body, and you handle its errors with =condition-case=.
 Edebug steps through that code, so give vow a try the next time you wait for a process or a timer.
+For a real package built on vow's async workflow, see [[/blog/2026/3c93a5][the bb-agent.el post]].
 
 * Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する
 :properties:
@@ -30428,7 +30456,8 @@ NEWSは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS][etc/NE
 全部を並べるより手元で試したくなるものを選んで1つずつ動かしてみました。
 
 画面はすべて =emacs -Q= で起動したEmacs 31.1で撮っていて、設定が要るものはその式を添えています。
-Emacs 31のTree-sitter最小設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]]、パッケージ公開の検査は [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]]、GNU EmacsとRomacsの実測比較は [[/blog/2026/3f1dca][Romacsの実測ベンチマーク]] にまとめています。
+Emacs 31のTree-sitter最小限の設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]]、パッケージ公開の検査は [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]]、GNU EmacsとRomacsの実測比較は [[/blog/2026/3f1dca][Romacsの実測ベンチマーク]] にまとめています。
+Emacs 31.1の標準機能と =leaf= で組む2026年版の最小 =init.el= は [[/blog/2026/a5ff01][2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el]] を参照してください。
 
 [[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
@@ -31046,6 +31075,7 @@ Emacs 29は [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29#
 
 上が =python-ts-mode= で開いたapp.pyで =path= のような引数にも色が付いています。
 下は =M-x treesit-explore-mode= で出した構文木で、 =module= の下に =function_definition= や =parameters= が並んでいます。
+Emacs 31で簡略化されたTree-sitterの設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] にまとめています。
 
 ** Eglotで言語サーバーにつなぐ
 
@@ -31158,6 +31188,7 @@ Each language needs its own grammar library.
 
 The top window shows app.py in =python-ts-mode=, where parameters such as =path= get a color too.
 The bottom window is the syntax tree from =M-x treesit-explore-mode=, with =function_definition= and =parameters= under =module=.
+For the streamlined setup added later, see [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]].
 
 ** Connect to a language server with Eglot
 
@@ -36561,7 +36592,7 @@ EmacsでLean 4を書くためのメジャーモードleaner-ts-modeを作り、V
 ゴールやメッセージから部分式の型、trace、 =conv?= や =rw??= のwidgetまでを、JavaScriptを動かさずにEmacsの文字と画像で描きます。
 
 リポジトリは [[https://github.com/conao3/leaner-ts-mode.el][conao3/leaner-ts-mode.el]] で、ライセンスは [[https://github.com/conao3/leaner-ts-mode.el/blob/1965c77/LICENSE][GPL-3.0]] です。
-この記事ではmasterの [[https://github.com/conao3/leaner-ts-mode.el/commit/1965c77][1965c77]] と、Emacs 31.1とLean 4.35.0を使いました。
+この記事ではmasterの [[https://github.com/conao3/leaner-ts-mode.el/commit/1965c77][1965c77]] と、 [[/blog/2026/a0c17f][Emacs 31.1]] とLean 4.35.0を使いました。
 
 [[github:conao3/leaner-ts-mode.el::Emacs Lisp][Lean 4 major mode using tree-sitter]]
 
@@ -36660,6 +36691,7 @@ Mathlibの [[https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathl
 ** Eglotでもlsp-modeでも同じinfoviewを使う
 
 infoviewはEglotにも =lsp-mode= にも依存しない作りにしているので、どちらでつないでも同じinfoviewが出ます。
+Emacs 31のTree-sitter設定は [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] に、Lean 4の言語サーバー高速化は [[/blog/2026/060bea][Leansailの紹介記事]] にまとめています。
 
 * leaner-ts-mode: the VS Code Lean 4 infoview in Emacs
 :properties:
@@ -36674,7 +36706,7 @@ I wrote leaner-ts-mode, an Emacs major mode for Lean 4 that shows the same infov
 It draws goals, messages, the types of subexpressions, traces and widgets such as =conv?= and =rw??= with Emacs text and images, without running JavaScript.
 
 The repository is [[https://github.com/conao3/leaner-ts-mode.el][conao3/leaner-ts-mode.el]] and the license is [[https://github.com/conao3/leaner-ts-mode.el/blob/1965c77/LICENSE][GPL-3.0]].
-For this post I used commit [[https://github.com/conao3/leaner-ts-mode.el/commit/1965c77][1965c77]] on master with Emacs 31.1 and Lean 4.35.0.
+For this post I used commit [[https://github.com/conao3/leaner-ts-mode.el/commit/1965c77][1965c77]] on master with [[/blog/2026/26ed0f][Emacs 31.1]] and Lean 4.35.0.
 
 [[github:conao3/leaner-ts-mode.el::Emacs Lisp][Lean 4 major mode using tree-sitter]]
 
@@ -36774,6 +36806,7 @@ The function returns a tree of ProofWidgets HTML, and leaner-ts-mode draws parag
 ** Use the same infoview with Eglot or lsp-mode
 
 The infoview depends on neither Eglot nor =lsp-mode=, so you get the same infoview with either client.
+For Emacs 31 Tree-sitter configuration, see [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]], and for a faster Lean 4 language server, see [[/blog/2026/7fdcef][Leansail]].
 
 * EmacsでbbのGUIと同じようにClaude CodeとCodexのスレッドを動かせるbb-agent.elを作った
 :properties:
@@ -36819,7 +36852,7 @@ bbにはデスクトップアプリとブラウザの画面のほかに、どの
 
 ** bb-agent.elを入れる
 
-bb-agent.elはEmacs 31.1と、私が作った非同期処理のライブラリの [[/blog/2026/7d9eba][vow]] を使います。
+bb-agent.elは [[/blog/2026/a0c17f][Emacs 31.1]] と、私が作った非同期処理のライブラリの [[/blog/2026/7d9eba][vow]] を使います。
 ほかにbbのサーバーにつながった =bb= のCLIとbb-eventsが要ります。
 
 bb-eventsはNixで入れられます。
@@ -36963,7 +36996,7 @@ I took the screenshots with a script that returns made-up data in place of the b
 
 ** Installing bb-agent.el
 
-bb-agent.el needs Emacs 31.1 and [[/blog/2026/aeda19][vow]], my library for asynchronous code.
+bb-agent.el needs [[/blog/2026/26ed0f][Emacs 31.1]] and [[/blog/2026/aeda19][vow]], my library for asynchronous code.
 You also need the =bb= CLI connected to a bb server, and bb-events.
 
 You can install bb-events with Nix.
@@ -37129,7 +37162,7 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 VS CodeやVimやHelix、EmacsのEglotとlsp-modeの設定例は [[https://github.com/conao3/rust-elsmith#editor-setup][READMEのEditor setup]] にまとめています。
 
 ** RustとEmacsの役割分担
-GNU Emacs 31.1で =emacs -Q --batch= を起動する時間を測ってみると中央値で62.1 msかかり、補完やhoverのたびにEmacsを呼ぶと操作がもたつきます。
+GNU [[/blog/2026/a0c17f][Emacs 31.1]] で =emacs -Q --batch= を起動する時間を測ってみると中央値で62.1 msかかり、補完やhoverのたびにEmacsを呼ぶと操作がもたつきます。
 一方で28 KBほどのファイルをバイトコンパイルする時間は中央値で132.9 msだったので、保存したときだけ裏で使い捨てのEmacsを動かすなら実用になります。
 
 毎回新しいプロセスで走らせれば、前の状態がEmacs内に残って動きがぶれる問題も避けられます。
@@ -37274,7 +37307,7 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 Setup examples for VS Code, Vim, Helix, Eglot, and lsp-mode live in [[https://github.com/conao3/rust-elsmith#editor-setup][Editor setup in the README]].
 
 ** Splitting work between Rust and Emacs
-Starting =emacs -Q --batch= on GNU Emacs 31.1 takes a median of 62.1 ms, so spawning Emacs on completion or hover makes typing feel sluggish.
+Starting =emacs -Q --batch= on GNU [[/blog/2026/26ed0f][Emacs 31.1]] takes a median of 62.1 ms, so spawning Emacs on completion or hover makes typing feel sluggish.
 Byte-compiling a 28 KB file took a median of 132.9 ms, which works well for a disposable background run on save.
 
 Spawning a fresh process per save also prevents stale Emacs state from skewing later checks.
@@ -37462,7 +37495,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-GitHub ActionsのWebhook通知を中継する[[https://lookout.conao3.com/][gh-lookout]]のイベント状態機械には =lean!= マクロを、日本の法令XMLを検査する[[https://ritsulint.conao3.com/][ritsulint]]の条文パーサと読み替え意味論には =lake= プロジェクトからの =leanfran generate= を使っています。
+GitHub ActionsのWebhook通知を中継する [[https://lookout.conao3.com/][gh-lookout]] の [[/blog/2026/bc0993][イベント状態機械]] には =lean!= マクロを、日本の法令XMLを検査する [[https://ritsulint.conao3.com/][ritsulint]] の [[/blog/2026/2a0865][条文パーサと読み替え意味論]] には =lake= プロジェクトからの =leanfran generate= を使っています。
 いずれの方式も生成済みファイルをcommitしてしまえばLeanの入っていない環境で =cargo test= が通り、手元の検証では =rustc= と =cargo= だけの環境で =step-02-theorems= 、 =step-09-lake-project= 、 =step-10-ensures= の全テストが10秒で完了しました。
 
 ** 既存のRust関数をLeanで検証する
@@ -37515,7 +37548,7 @@ Leanのカーネルが保証するのは「Leanの定義に対して定理の証
 Lean 4をRustプロジェクトへ取り入れるときは、既存コード全体を一度に検証しようとせず境界が明確な純粋計算やパーサを =lean!= マクロや =leanfran generate= で切り出すと導入しやすくなります。
 既存のRust実装に仕様を後付けしたい場合は、 =#[leanfran::model]= で =proptest= のランダムテストから始めて重要な関数だけLeanで証明します。
 
-型変換やハンドル、17段階のサンプルコードの詳細は[[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]]と[[/blog/2026/b43a06][旧称lean-rsの紹介記事]]を参照してください。
+型変換やハンドル、17段階のサンプルコードの詳細は [[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfranのRustガイド]] と [[/blog/2026/b43a06][旧称lean-rsの紹介記事]] を、PostgreSQLのDDL差分判定へ組み込んだ実例は [[/blog/2026/48a0c3][migraftの紹介記事]] を参照してください。
 
 * Three Ways to Combine Lean 4 and Rust
 :properties:
@@ -37633,7 +37666,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-I use the =lean!= macro for the event state machine in [[https://lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the Japanese legal XML parser and statutory reading rules in [[https://ritsulint.conao3.com/][ritsulint]].
+I use the =lean!= macro for the [[/blog/2026/abbc02][event state machine]] in [[https://lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the [[/blog/2026/28ac3e][Japanese legal XML parser and statutory reading rules]] in [[https://ritsulint.conao3.com/][ritsulint]].
 In both workflows, committing the generated files lets =cargo test= pass without Lean on the machine.
 In my local check with =rustc= and =cargo= alone, the full test suites for =step-02-theorems=, =step-09-lake-project=, and =step-10-ensures= finished in 10 seconds.
 
@@ -37689,7 +37722,7 @@ If you want to check whether your theorems leave holes in coverage, pair them wi
 Start small when bringing Lean 4 into a Rust project: extract pure calculations or parsers with clear boundaries using =lean!= or =leanfran generate= instead of verifying an entire codebase at once.
 If you are adding specs to existing Rust code, begin with =#[leanfran::model]= and =proptest= random tests, then prove the critical functions in Lean.
 
-For type conversions, thread handles, and all 17 walkthrough steps, see the [[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfran Rust guide]] and the [[/blog/2026/1ff994][earlier lean-rs post]].
+For type conversions, thread handles, and all 17 walkthrough steps, see the [[https://github.com/conao3/lean-leanfran/blob/v0.15.0/docs/rust-guide.md][leanfran Rust guide]] and the [[/blog/2026/1ff994][earlier lean-rs post]]; for a real PostgreSQL DDL diffing tool built this way, see the [[/blog/2026/537ee1][migraft post]].
 
 * Nixの上に独自の環境マネージャvugを16日間作って見えた3つの壁
 :properties:
@@ -37698,7 +37731,7 @@ For type conversions, thread handles, and all 17 walkthrough steps, see the [[ht
 :export_updated: 2026-12-06 09:55
 :export_tags: rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran home-manager
 :end:
-NixやHome Managerを毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。
+Nixや [[/blog/2026/a2aa98][Home Manager]] を毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。
 そこでNixpkgsと公式キャッシュは活かしつつ、Home Managerと例外パッケージの更新を置き換える道具として =vug= をRustで作りました。
 
 16日間で3つのリポジトリに合計1,620コミットを積み、Rustで約18,800行を書いて自分のNixOSマシン2台で動かしました。
@@ -37725,7 +37758,7 @@ Nixpkgsの更新を待てない例外パッケージだけを別レジストリ�
 
 3つのリポジトリの役割は次のとおりです。
 
-- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: =vug.star= から署名付きロックを作り、端末の環境を切り替えるCLIです。バージョン比較とマージ判定はLean 4で証明し [[https://github.com/conao3/lean-leanfran][leanfran]] でRustを生成しています。
+- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: =vug.star= から署名付きロックを作り、端末の環境を切り替えるCLIです。バージョン比較とマージ判定はLean 4で証明し [[/blog/2026/23d62c][leanfran]] でRustを生成しています。
 - [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]]: 例外パッケージのレジストリです。オーナー承認が要るレシピの下に、URLとSHA-256だけを書いたバージョンファイルを置きます。
 - [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]]: PRを8段階で検査して自動でマージし、Ed25519で署名したキャッシュをCloudflare R2へ公開する仕組みです。
 
@@ -37823,7 +37856,7 @@ NixやHome Managerだけでは足りない部分として、次の3点は実機�
 :export_original: /blog/2026/1c4c27
 :export_tags: rust nix linux package-management starlark rust-vug vug-packages ts-vug-gate cloudflare lean lean-leanfran home-manager
 :end:
-I listed the pain points from my day-to-day Nix and Home Manager setup and ended up with 101 issues.
+I listed the pain points from my day-to-day Nix and [[/blog/2026/baa5a7][Home Manager]] setup and ended up with 101 issues.
 To tackle them, I built =vug= in Rust to replace Home Manager and exception package updates while keeping Nixpkgs and the official binary cache.
 
 Over 16 days, I pushed 1,620 commits across 3 repositories, wrote around 18,800 lines of Rust, and deployed it on my 2 NixOS machines.
@@ -37849,7 +37882,7 @@ Exception packages that can't wait for Nixpkgs live in a separate registry and s
 
 The 3 repositories split the work like this:
 
-- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: The CLI that builds signed locks from =vug.star= and switches user environments. I proved version comparison and merge decisions in Lean 4 and generated the Rust with [[https://github.com/conao3/lean-leanfran][leanfran]].
+- [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]]: The CLI that builds signed locks from =vug.star= and switches user environments. I proved version comparison and merge decisions in Lean 4 and generated the Rust with [[/blog/2026/21ebbd][leanfran]].
 - [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]]: The exception package registry. Under recipes that require owner approval, contributors add version files containing a URL and a SHA-256 hash.
 - [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]]: The gate that runs an 8-stage check on PRs, merges them without human review, signs the closures with Ed25519, and publishes them to Cloudflare R2.
 
@@ -38041,6 +38074,7 @@ upstreamのGitHub Actionsの計測では圧縮201.7 MiB/s、復号447.7 MiB/s、
 
 今回の作業を振り返ると、人間側でやったことは制約条件を添えて課題を渡し、Web版のスウォームで案を広げたあとに別系統のモデルへ実測検証を振り分けることだけでした。
 提案ブランチで実際にどのデータ構造やループ分割を採用し、どの案をアブレーションで除外したのかは [[/blog/2026/315c2e][技術要素を解説した記事]] に詳しく書いています。
+同じ検証環境を先に組んで仮説を反復する進め方をFFmpegフォークの実測と50コミットから整理した記事は [[/blog/2026/9bfffd][Deckard FFmpegの実測と検証手順]] に書いています。
 
 * Speeding Up zstd-rs Without Writing Code by Pairing Local and Web Gemini 4 Neon
 :properties:
@@ -38153,6 +38187,7 @@ Shiguredo also shipped this improvement in their browser storage engine [[https:
 
 My work came down to stating constraints, widening ideas with the web swarm, and sending each candidate to separate model families for measured verification.
 The companion post [[/blog/2026/c35660][explaining the technical optimizations]] breaks down the exact data structures, loop splits, and rejected ablations in the proposal branch.
+For the same harness-first optimization workflow extracted from 50 commits of an FFmpeg fork, see the [[/blog/2026/7d0ba1][Deckard FFmpeg benchmark and optimization guide]].
 
 * unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素
 :properties:
@@ -38563,7 +38598,7 @@ Markdownで使うなら次のように1行足す必要があり、[[/blog/2026/1
 Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけで、26組のモード切り替え、各言語の固定コミット付きレシピ、未導入文法の自動ビルド導入まで標準機能で完結します。
 手元の環境が一般的なデスクトップなら =ask= か =always= に任せ、NixOSなど事前配布環境なら =never= と導入済みモードのリスト指定を組み合わせると設定を最小限に保てます。
 
-各オプションの定義と変更点の詳細は[[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]]および[[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]]を参照してください。
+各オプションの定義と変更点の詳細は [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1054][Emacs 31.1のetc/NEWS]] および [[https://emacs-doc.conao3.com/elisp/Parsing-Program-Source][emacs-docのParsing Program Source]] を、Tree-sitterを使ったメジャーモード実装の仕組みは [[/blog/2024/5d087f][Clojureで始めるTree-sitter]] を参照してください。
 
 * Minimal Tree-sitter Setup in Emacs 31
 :properties:
@@ -39593,7 +39628,7 @@ Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and
 Cloudflareの [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] はPro以上の有料プラン向け機能で、無料プランのゾーンでは使えません。
 Workerスクリプトで ~Accept: text/markdown~ を振り分ける方法もありますが、無料プランでは1日100,000リクエストの上限を超えると429エラーになります。
 
-私はこのブログをWorkerスクリプトなしの静的アセットとして配信し、Transform Rulesと =_headers= とビルド時に生成したファイルを組み合わせてAgent-Readyに対応しています。
+私は [[/blog/2024/5a7fcc][このブログ]] をWorkerスクリプトなしの静的アセットとして配信し、Transform Rulesと =_headers= とビルド時に生成したファイルを組み合わせてAgent-Readyに対応しています。
 この記事では [[https://github.com/conao3/blog-stasis-src][conao3/blog-stasis-src]] の設定と本番への =curl= 応答をもとに、無料枠を消費しない構成、Transform Rulesと =_headers= の書き方、Workers Buildsによるデプロイの流れをまとめます。
 
 [[github:conao3/blog-stasis-src::Clojure]]
@@ -39794,6 +39829,7 @@ Workerスクリプトを使わない静的配信には次の制約がありま�
 
 無料プランのCloudflare WorkersではMarkdown for Agentsを使えませんが、ビルド時に出力した =.md= と2つのTransform Rulesと =_headers= を組み合わせれば、Workerの実行枠を消費せずに ~Accept: text/markdown~ へ対応できます。
 静的サイトをAIエージェント向けに整えるときは、まずWorkerスクリプトを書かずに静的アセットとTransform Rulesだけで収まる範囲から試してみてください。
+同じWorkers無料プランで静的アセットとソケットを組み合わせた実例は [[/blog/2026/a4d49c][jprs-secom-revokeの紹介記事]] に、Agents SDKの無料枠の境界は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプル検証記事]] にまとめています。
 
 * Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan
 :properties:
@@ -40013,6 +40049,7 @@ Serving static assets without a Worker script comes with four constraints.
 
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time =.md= files, two Transform Rules, and =_headers= cover ~Accept: text/markdown~ with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
+For other apps on the same Workers Free Plan, see [[/blog/2026/97c448][jprs-secom-revoke]] for static asset shards with raw TCP sockets and [[/blog/2026/300455][Cloudflare Agents SDK on the Workers Free Plan]] for Durable Objects and AI agents.
 
 * 実行計画をEDNで確かめられ、コアをLean 4で証明したClojureのGraphQLエンジンGrafirを作った
 :properties:
@@ -40255,11 +40292,13 @@ Clojarsへはバージョン =0.1.2= として2つのパッケージを公開し
 
 GraphQLの強みは欲しいデータを宣言的に書けることです。
 ただ現場では実行前にSQLと権限の安全性を確認できる点が一番助かります。
+同じGraphQLから1本のSQLへコンパイルしてExplainで確かめる仕組みは [[/blog/2026/360ae9][HasuraのSQL生成を調べた記事]] でも取り上げています。
 
 実行計画をEDNとして読めてコアの判定をLean 4と =leanassay= で検証したGrafirが、ClojureでGraphQLを書く新しい選択肢になれば嬉しいです。
 
 まずは =grafir/explain= で手元のクエリの実行計画を試してみてください。
 フィードバックやIssueをお待ちしています。
+Clojure向けの関連ツール全体のつながりは [[/article/clojure-ecosystem][ClojureエコシステムにLean 4とRustで貢献するための全体地図]] にまとめています。
 
 * Grafir: a Clojure GraphQL engine with EDN execution plans and a Lean 4 verified kernel
 :properties:
@@ -40503,11 +40542,13 @@ If you need JavaScript or edge runtimes later, =leanfran= can emit TypeScript fr
 
 GraphQL shines when clients describe the exact shape of data they want.
 In production, inspecting SQL and authorization safety before execution helps even more.
+For another take on compiling GraphQL queries into a single SQL statement and inspecting them with Explain, see [[/blog/2026/2c4407][How Hasura compiles a GraphQL query into one SQL query for PostgreSQL]].
 
 I hope Grafir, with readable EDN plans and a core verified by Lean 4 and =leanassay=, offers a useful option for GraphQL in Clojure.
 
 Try =grafir/explain= on one of your own queries first.
 Feedback and issues are welcome.
+To see how Grafir connects with my other Clojure libraries and verification tools, see [[/article/en/clojure-ecosystem][A Map of My Clojure Ecosystem Work with Lean 4 and Rust]].
 
 * MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った
 :properties:
@@ -40594,7 +40635,7 @@ clanticはClojureとPydanticを組み合わせた名前で、素のClojureマッ
 ** JVMなしでMalli契約を静的に検査するcljsound
 
 cljsoundはClojureとsoundnessを組み合わせた静的型チェッカー兼LSPサーバーです。
-型検査のコアをLean 4で実装して健全性を証明し、自作コンパイラの [[https://github.com/conao3/lean-leanfran][leanfran]] でネイティブRustへ変換しています。
+型検査のコアをLean 4で実装して健全性を証明し、自作コンパイラの [[/blog/2026/23d62c][leanfran]] でネイティブRustへ変換しています。
 
 たとえば次の2つの関数はclj-kondoで警告が0件ですが、実行するとどちらもNullPointerExceptionを投げます。
 
@@ -40647,6 +40688,7 @@ Tree-sitterによる構文解析とRust側でのファイル探索やLSP通信�
 
 HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljsoundで早めに止める構成は、既存のMalli中心のClojureプロジェクトへ段階的に導入できます。
 まずは手元で試してみてください。
+Clojure向けの関連ツール全体の位置づけは [[/article/clojure-ecosystem][ClojureエコシステムにLean 4とRustで貢献するための全体地図]] にまとめています。
 
 * Connecting Runtime Validation and Static Type Checking in Clojure with Malli: clantic and cljsound
 :properties:
@@ -40735,7 +40777,7 @@ You can pass the resulting schema straight into =malli.json-schema= , =malli.gen
 ** Static Malli contract checks with no JVM in cljsound
 
 Named after Clojure and soundness, cljsound is a static type checker and LSP server.
-I wrote the core type checker and soundness proofs in Lean 4, then compiled them to native Rust with [[https://github.com/conao3/lean-leanfran][leanfran]].
+I wrote the core type checker and soundness proofs in Lean 4, then compiled them to native Rust with [[/blog/2026/21ebbd][leanfran]].
 
 These two functions pass clj-kondo with zero warnings, yet both throw NullPointerException at runtime.
 
@@ -40788,6 +40830,7 @@ Tree-sitter parsing, Rust file discovery and LSP transport, and exact equivalenc
 
 Validating HTTP and JSON boundaries with clantic while catching internal contract bugs with cljsound fits into existing Malli-based Clojure projects one namespace at a time.
 Try them on a local codebase to see what they catch.
+For the full map of my Clojure tools and proofs, see [[/article/en/clojure-ecosystem][A Map of My Clojure Ecosystem Work with Lean 4 and Rust]].
 
 * Lean 4で仮定法なし可解を証明し、TypeScriptへ変換して動かすロジックパズル「ぺこらを探せ」を作った
 :properties:
@@ -41228,9 +41271,9 @@ Claude Code向けには =cljember agent init-config --target claude= で3種類�
 再読み込みでは =.cljc= のリーダー条件分岐から =:clj= と =:default= だけを展開して依存グラフを組み、前回の構文木との差分から削除関数や変更された =defmulti= を =ns-unmap= してから読み直します。
 
 依存グラフに =A -> B -> B-test= があるとき、中間の =B= を飛ばして =B-test= だけ読み直すと =B= 側のマクロ展開が古いまま残ります。
-間接的な逆依存もすべてトポロジカル順で含まれることを保証するため、計画器はLean 4で仕様と定理を書き、自作の [[https://github.com/conao3/lean-leanfran][leanfran]] でRustへ変換しました。
+間接的な逆依存もすべてトポロジカル順で含まれることを保証するため、計画器はLean 4で仕様と定理を書き、自作の [[/blog/2026/23d62c][leanfran]] でRustへ変換しました。
 
-さらに変異テストツールの [[https://github.com/conao3/lean-leanassay][leanassay]] で計画器へ21件の変異を注入し、全21件を検出しています。
+さらに変異テストツールの [[/blog/2026/51d6b7][leanassay]] で計画器へ21件の変異を注入し、全21件を検出しています。
 Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= 実行は実JVMの結合テストを含む43件のテストで検証しています。
 
 ** 実在OSSリポジトリでのベンチマーク
@@ -41330,6 +41373,7 @@ Tree-sitterの解析、Bencode通信、JVM上の =require= と =clojure.test= �
 
 =project.clj= や =tests.edn= の対応とルート名前空間の安全な再読み込み方式は [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together向けの提案の下書き]] にまとめています。
 手元の =deps.edn= リポジトリでまずは =cljember test run-changed --output table= を試してみてください。
+Clojureエコシステム向けの他のツールや記事の全体像は [[/article/clojure-ecosystem][ClojureエコシステムにLean 4とRustで貢献するための全体地図]] にまとめています。
 
 * Building cljember: A Zero-Config Warm nREPL and Tree-sitter CLI for Clojure AI Agents
 :properties:
@@ -41466,9 +41510,9 @@ Incremental reloads on a warm JVM must handle deleted definitions and macro depe
 cljember expands only the =:clj= and =:default= branches of =.cljc= reader conditionals to build the dependency graph, then diffs the syntax tree against the previous snapshot to =ns-unmap= deleted vars and changed =defmulti= definitions before reloading.
 
 In a dependency chain =A -> B -> B-test=, skipping =B= and reloading only =B-test= leaves stale macro expansions inside =B=.
-To guarantee that indirect reverse dependents appear in topological order, I wrote the planner spec and theorems in Lean 4 and generated the Rust code with [[https://github.com/conao3/lean-leanfran][leanfran]].
+To guarantee that indirect reverse dependents appear in topological order, I wrote the planner spec and theorems in Lean 4 and generated the Rust code with [[/blog/2026/21ebbd][leanfran]].
 
-I then injected 21 mutations into the planner with [[https://github.com/conao3/lean-leanassay][leanassay]] and caught all 21.
+I then injected 21 mutations into the planner with [[/blog/2026/e3d3ca][leanassay]] and caught all 21.
 A suite of 43 tests, including live JVM integration runs, covers Tree-sitter parsing, Bencode transport, =require= reloads, and =clojure.test= execution.
 
 ** Benchmarks on Real-World OSS Repositories
@@ -41568,6 +41612,7 @@ Editing a root namespace with =defprotocol= or global instrumentation such as =m
 
 I outlined =project.clj= and =tests.edn= support alongside safer root-namespace reload strategies in the [[https://github.com/conao3/rust-cljember/blob/master/docs/clojurists-together-proposal.md][Clojurists Together draft proposal]].
 Try =cljember test run-changed --output table= in a local =deps.edn= repository to measure the difference on your own codebase.
+For how this fits alongside my other Clojure tools, see [[/article/en/clojure-ecosystem][A Map of My Clojure Ecosystem Work with Lean 4 and Rust]].
 
 * DockerなしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを作った
 :properties:
@@ -41731,6 +41776,7 @@ Windows上の9Pマウントはファイルに実行権限ビットが付かな�
 初回実行時に =unkernel-rs= がSHA-256を検証しながらユーザーのローカルキャッシュへ取得する構成にしています。
 
 手元のRustプロジェクトで =cargo binstall cargo-unkernel= と =cargo unkernel test= を試してみてください。
+同じunkernel基盤を応用したツールとして、ネットワーク障害を検証する [[/blog/2026/d5f6da][wirebench]] 、CLIやTUIをブラウザ実機デモに変える [[/blog/2026/e2ac11][cli2web]] 、AIエージェント向けLinuxシェルの [[/blog/2026/f8e42f][cloaksh]] の記事もあります。
 
 * cargo-unkernel: run Rust Linux tests on a real Linux 7.x kernel without Docker or VMs
 :properties:
@@ -41896,6 +41942,7 @@ For licensing, cargo-unkernel itself uses MIT or Apache-2.0 and bundles neither 
 On first run, =unkernel-rs= downloads those upstream artifacts with SHA-256 verification into the user's local cache.
 
 Try =cargo binstall cargo-unkernel= followed by =cargo unkernel test= on a Rust repository.
+Tools built on the same unkernel foundation are covered in the posts on [[/blog/2026/b7c044][wirebench]] for network fault testing, [[/blog/2026/e41dd6][cli2web]] for browser CLI and TUI demos, and [[/blog/2026/22b43f][cloaksh]] for an AI-agent Linux shell.
 
 
 * 秘密鍵をVM外に隔離しつつ最大330倍速でツールを合成できるAIエージェント向けLinuxシェルcloakshを作った
@@ -42703,10 +42750,10 @@ unkernelの本体である =unkernel.wasm= はLinuxカーネルとBusyBoxを含�
 
 生成物には =THIRD-PARTY.md= と =licenses/GPL-2.0.txt= を自動で書き出し、ブラウザ画面のフッターからもライセンス本文とupstreamリポジトリへ直接たどれるようにしています。
 
-5つの純粋関数は [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] 内でLean 4として定義・証明し、 [[https://github.com/conao3/lean-leanfran][leanfran]] でRustコードを生成しています。
+5つの純粋関数は [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] 内でLean 4として定義・証明し、 [[/blog/2026/23d62c][leanfran]] でRustコードを生成しています。
 対象は入力値解決の =locate= 、HTTP Range範囲計算の =resolveRange= 、ext4イメージ容量計算の =ext4SizeKib= 、Worker/COI実行計画の =resolveWorker= 、AArch64 ELFヘッダー判定の =isAarch64Elf= です。
 
-境界条件や64 KiBアライメントなどの定理を [[https://github.com/conao3/lean-leanassay][leanassay]] の変異体監査 (=make audit=) にかけたところ、5関数合計117個の変異体のうち69個を検出し、残り48個は出力が変わらない等価変異体で、見逃し (=hole=) は0件でした (変換器やHTTP/ファイルI/O、ブラウザ側JavaScriptの動作は証明対象外です) 。
+境界条件や64 KiBアライメントなどの定理を [[/blog/2026/51d6b7][leanassay]] の変異体監査 (=make audit=) にかけたところ、5関数合計117個の変異体のうち69個を検出し、残り48個は出力が変わらない等価変異体で、見逃し (=hole=) は0件でした (変換器やHTTP/ファイルI/O、ブラウザ側JavaScriptの動作は証明対象外です) 。
 
 ** 現在の制限と今後
 
@@ -42817,10 +42864,10 @@ During =bundle build-bundle=, cli2web fetches pinned npm packages (=unkernel=, =
 
 Each generated bundle includes =THIRD-PARTY.md= and =licenses/GPL-2.0.txt=, and the page footer links to both the license text and upstream repositories.
 
-I defined and proved five pure functions in Lean 4 inside [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] and generated the Rust implementations with [[https://github.com/conao3/lean-leanfran][leanfran]].
+I defined and proved five pure functions in Lean 4 inside [[https://github.com/conao3/rust-cli2web/blob/3d03b0adadb6aabc6ea90812b9f80272278b871c/src/policy.rs][src/policy.rs]] and generated the Rust implementations with [[/blog/2026/21ebbd][leanfran]].
 Those five functions cover input source resolution (=locate=), HTTP Range bounds (=resolveRange=), ext4 image sizing (=ext4SizeKib=), Worker/COI execution planning (=resolveWorker=), and AArch64 ELF header validation (=isAarch64Elf=).
 
-Auditing the boundary and 64 KiB alignment theorems with [[https://github.com/conao3/lean-leanassay][leanassay]] (=make audit=) checked 117 mutants across the five functions: theorems killed 69, the other 48 proved equivalent with identical outputs, and 0 holes (=hole=) remained (the transpiler, HTTP and file I/O, and browser JavaScript sit outside the proof scope).
+Auditing the boundary and 64 KiB alignment theorems with [[/blog/2026/e3d3ca][leanassay]] (=make audit=) checked 117 mutants across the five functions: theorems killed 69, the other 48 proved equivalent with identical outputs, and 0 holes (=hole=) remained (the transpiler, HTTP and file I/O, and browser JavaScript sit outside the proof scope).
 
 ** Current Limitations and Next Steps
 
@@ -43346,6 +43393,7 @@ MELPAへの登録準備は規約を暗記するより、必須項目を揃えた
 特にGitHub公開時点で違反が多いライセンス表示、接頭辞、シャープクォート、1行目の書式を先に解消しておけば、レビューでは設計や使い勝手の議論へ集中できます。
 
 各規約の原文出典と既存パッケージの検査結果は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://elispore.conao3.com/][パッケージ検索画面]] で確認できます。
+Emacs Lisp自体の補完や保存時の検査をLSPで回したいときは [[/blog/2026/27ed9e][Emacs LispのLSPサーバーのelsmith]] も使えます。
 
 * Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package
 :properties:
@@ -43507,6 +43555,7 @@ Starting from a compliant minimal template, scanning with =elispore-check=, and 
 Clearing license headers, prefixes, sharp-quotes, and line-1 headers upfront lets reviewers focus on design and usability.
 
 Browse the full rule citations on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://elispore.conao3.com/][Elispore directory]].
+For LSP completion and on-save diagnostics while writing Emacs Lisp packages, see [[/blog/2026/68dcf3][elsmith: an Emacs Lisp LSP server written in Rust]].
 
 * V8のTemporal実装をLean 4で形式化して4件の仕様違反を見つけた
 :properties:
@@ -43789,6 +43838,7 @@ C++の =double= から =int64_t= への暗黙変換、Rustの0方向切り捨て
 
 既存の単体テストやTest262は各層の内側を手厚く守っていますが、1970年以前や =2^63= 付近のような極端な入力を境界越しに通すと抜けが残ります。
 仕様の式と固定幅の実装をLean 4へ並べて検証すると、目視で見落としやすい境界バグを反例付きで見つけ出せました。
+同じ手法で他の主要エンジンも検証した結果は [[/blog/2026/fd8f47][FirefoxのSpiderMonkeyの記事]] と [[/blog/2026/253ef6][SafariのJavaScriptCoreの記事]] に続けて書いています。
 
 * Formalizing V8 Temporal in Lean 4 Found 4 Spec Violations
 :properties:
@@ -44075,6 +44125,7 @@ Implicit =double= to =int64_t= truncation in C++, Rust truncating division vs sp
 
 Unit tests and Test262 guard the interior of each layer well, yet extreme values such as pre-1970 timestamps or durations above =2^63= nanoseconds still slip across FFI boundaries.
 Putting the spec equations next to fixed-width models in Lean 4 makes those boundary mismatches surface with concrete counterexamples.
+Follow-up audits using the same method on the other major engines are in the [[/blog/2026/41d947][Firefox (SpiderMonkey) post]] and the [[/blog/2026/e0a60d][Safari (JavaScriptCore) post]].
 
 * Firefox (SpiderMonkey) のTemporal実装をLean 4で形式化して3件の仕様違反を見つけた
 :properties:
@@ -44323,6 +44374,7 @@ C++とRustの2層で組まれたV8では、暗黙の =double= から =int64_t= �
 
 バグが残っていたのは非ISOカレンダーの仕様改訂が入った =NonISOMonthDayToISOReferenceDate= のフィールド引き継ぎ漏れや年上限チェックの取り違えと、下位単位0の高速経路が厳密文字列化をバイパスする =DurationFormat= の早期リターンです。
 算術コアの境界処理が徹底したエンジンであっても、仕様の条件分岐と最適化のための早期リターンをLean 4で並べて突き合わせると、既存テストをすり抜ける仕様違反を反例付きで拾い上げられました。
+同じ手法をWebKitへ適用した続編は [[/blog/2026/253ef6][SafariのJavaScriptCoreのTemporal検証記事]] に書いています。
 
 * Formalizing Firefox (SpiderMonkey) Temporal in Lean 4 Found 3 Spec Violations
 :properties:
@@ -44573,6 +44625,7 @@ In pure-C++ SpiderMonkey, arithmetic guards held across =Int96=, all 9 rounding 
 
 The 3 remaining bugs sat in =NonISOMonthDayToISOReferenceDate='s post-constrain field handling and year-limit check, plus =DurationFormat='s zero-sub-unit fast path bypassing exact decimal string formatting.
 Even when an engine's arithmetic core is well guarded, placing spec branches and fast-path early returns side by side in Lean 4 turns up spec violations that slip past existing tests.
+For the next engine in the series, see [[/blog/2026/e0a60d][Formalizing Safari (JavaScriptCore) Temporal in Lean 4]].
 
 * 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
 :properties:
@@ -44709,6 +44762,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
 提出した [[https://debbugs.gnu.org/82440][bug#82440]] と [[https://debbugs.gnu.org/82441][bug#82441]] の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
+最新のGNU Emacs本体とパッケージ動向は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[https://elispore.conao3.com/][Elispore]] でも確認できます。
 
 * Benchmarking Romacs ("up to 181x"): Where GNU Emacs (.eln) Is 7.5x Faster, Plus 16.6x and 2x Patches
 :properties:
@@ -46072,6 +46126,7 @@ Goの実装とLean 4のモデルの対応づけは手作業で行い、見つか
 並行モデル検査器でもアルゴリズム本体は仕様どおりに動いており、見えた課題はすべて2つの仕組みが接する境界に集まっていました。
 
 時系列の証明が書きづらいLean 4でも、静的な規則へ切り出せばDSTの仕組みを確かめて改善点を見つける道具として使えます。
+逆にLean 4で証明してGoへ生成した在庫引き当てを =detest= のACK喪失で検証した続編は [[/blog/2026/9087ca][Lean 4で証明したGoの在庫引き当てをk1LoW/detestのACK喪失で壊して直してみた]] に書いています。
 
 * Modeling k1LoW/detest's DPOR Scheduler and In-Memory DB Locks in Lean 4
 :properties:
@@ -46274,6 +46329,7 @@ In my earlier [[/blog/2026/09b9a4][V8 Temporal verification]], specification gap
 I saw the same split in this concurrent model checker: the core algorithms held, and all 5 issues sat where 2 subsystems met.
 
 If full timeline proofs are awkward in Lean 4, you can extract static rules and use Lean to check and improve a DST engine.
+In the follow-up post, [[/blog/2026/7c9712][Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs]], I flip the setup and test a Lean 4-proved Go allocator under =detest= fault injection.
 
 * Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲
 :properties:
@@ -46607,7 +46663,7 @@ Lean 4で業務ロジックをモデル化して定理を証明し、そのま�
 壊れた原因は実装のミスでも証明の不備でもありません。
 現実の仕様には「コミット成功後にACKが失われて同じ注文が再送される」ケースがあるのに、その前提をLeanモデルへ書き漏らしていたためです。
 
-前回の [[/blog/2026/c973c6][検証記事]] では =k1LoW/detest= 自身の設計をLean 4で検証しましたが、今回は逆にLean 4で証明して [[https://github.com/conao3/lean-leanfran][leanfran]] でGoへ生成した在庫引き当てを =detest= に掛けました。
+前回の [[/blog/2026/c973c6][検証記事]] では =k1LoW/detest= 自身の設計をLean 4で検証しましたが、今回は逆にLean 4で証明して [[/blog/2026/23d62c][leanfran]] で [[/blog/2026/ad14a8][Goへ生成]] した在庫引き当てを =detest= に掛けました。
 この記事では、証明済みのコードが保存則を守ったまま壊れる仕組み、DBの一意制約だけでは足りずLeanモデル自体を書き直す理由、そして修正後に踏みがちな =DETEST_REPLAY= と空振り探索の2つの罠を実測ログとあわせて書きます。
 
 [[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
@@ -46898,7 +46954,7 @@ v1の壊れるテストへ =PartialOrder= を付けた場合も、ACK喪失は15
 =leanfran= のコード生成器の正しさ、実PostgreSQLサーバーと =detest= シミュレータの細部の挙動差、実ドライバの接続断エラーに対するリトライ判定、そして本番マイグレーションで =order_id= 主キーが適用されていることは検証の外側の前提として残ります。
 
 それでも役割の境界ははっきり見えました。
-Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 =leanassay= はそのモデルの定理に見落としがないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
+Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 [[/blog/2026/51d6b7][leanassay]] はそのモデルの定理に見落としがないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
 
 * Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs
 :properties:
@@ -46918,7 +46974,7 @@ Both the Go handler and the Lean proofs worked as written.
 The real specification includes a lost ACK after commit, which causes the queue to redeliver the same order, and I omitted that assumption from the Lean model.
 
 In my [[/blog/2026/978d10][previous verification post]], I checked the design of =k1LoW/detest= in Lean 4.
-This time I flipped the setup: I proved an inventory allocator in Lean 4, generated Go code with [[https://github.com/conao3/lean-leanfran][leanfran]], and ran the handler under =detest=.
+This time I flipped the setup: I proved an inventory allocator in Lean 4, generated [[/blog/2026/3b66b5][Go code]] with [[/blog/2026/21ebbd][leanfran]], and ran the handler under =detest=.
 I used the resulting traces to diagnose how proved code fails without breaking the stock sum, why a database unique constraint leaves retry rules undecided, and how =DETEST_REPLAY= drift and vacuous searches hide bugs after a fix.
 
 [[github:conao3/lean-leanfran::Lean][Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Clojure, PHP, Go and C code from them]]
@@ -47208,7 +47264,7 @@ This stack leaves parts of production outside the proof.
 The correctness of the =leanfran= Go code generator, subtle differences between a live PostgreSQL server and the =detest= simulator, real driver retry handling on connection drops, and applying the =order_id= primary key migration in production all remain external assumptions.
 
 The division of labor is clear.
-Lean 4 proves the modeled properties across all inputs, =leanassay= checks that the model theorems leave no holes, and =detest= uncovers missing failure assumptions from outside the model through concrete counterexamples.
+Lean 4 proves the modeled properties across all inputs, [[/blog/2026/e3d3ca][leanassay]] checks that the model theorems leave no holes, and =detest= uncovers missing failure assumptions from outside the model through concrete counterexamples.
 
 * 本番コードの1.6倍書いたRustの決定論的テストで見つけたLeanサーバーとの永久ハング
 :properties:
@@ -47455,7 +47511,7 @@ Leanの証明が確かめた範囲は渡されたフラグに対する分岐の�
 :end:
 
 2024年に公開した [[/blog/2024/d27077][2025年からを生きるためのEmacs入門]] では、言語固有のツールを除いても16個の外部パッケージを前提に =init.el= を組みました。
-しかしEmacs 29から31.1にかけてキーバインド補助、インライン補完、EditorConfig、LSP、Tree-sitter、Git経由の導入まで本体へ入ったので、標準機能を中心に2026年のモダンなEmacs環境を組めます。
+しかし [[/blog/2026/43487f][Emacs 29]] から31.1にかけてキーバインド補助、インライン補完、EditorConfig、LSP、Tree-sitter、Git経由の導入まで本体へ入ったので、標準機能を中心に2026年のモダンなEmacs環境を組めます。
 
 この記事ではGNU Emacs 31.1の実機で検証した、標準機能だけで組む31行の =init.el= と、標準の =use-package= で =leaf= 基盤を導入して補完4パッケージを足す73行の実用構成、起動時間の実測値を示します。
 Emacs 31の新機能一覧は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] に、Tree-sitterの詳細は [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] にまとまっています。
@@ -47680,7 +47736,7 @@ LSPの言語サーバー本体は =eglot= が自動導入しないため、使�
 :end:
 
 My 2024 guide, [[/blog/2024/d27077][Getting Started with Emacs for 2025]] (Japanese), depended on 16 external packages outside language-specific tools.
-Emacs 29 through 31.1 pulled keybinding guides, inline completion preview, EditorConfig, LSP, Tree-sitter mode remapping, and Git package installs into core, so a modern 2026 setup starts from built-in features.
+[[/blog/2026/9e936f][Emacs 29]] through 31.1 pulled keybinding guides, inline completion preview, EditorConfig, LSP, Tree-sitter mode remapping, and Git package installs into core, so a modern 2026 setup starts from built-in features.
 
 This guide tests two minimal configurations on GNU Emacs 31.1: a 31-line built-in =init.el= with zero external packages, and a 73-line daily setup that adds =leaf= plus four completion packages.
 See [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] for broader release highlights and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for grammar configuration details.

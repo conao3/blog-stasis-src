@@ -250,7 +250,7 @@ Even now that agents write the code, humans still handle the specifications and 
 
 # The setup I built at home
 
-I also run Vercel Board on a desktop that stays on all the time, and share it with my laptop over a Tailscale network.
+I also run [Vercel Board](/blog/2026/048a8b) on a desktop that stays on all the time, and share it with my laptop over a Tailscale network.
 
 I talk to only one thread, the one with the orchestrator agent.
 The orchestrator splits the work into units that a worker can finish in one turn and registers them as tasks on Board.
@@ -265,6 +265,7 @@ When I reply in the thread of a task, the same worker continues the work, and if
 I can move the work forward by writing a request in the browser and replying.
 
 In the planning stage, when the direction changed every few minutes, talking to an agent directly went faster.
+For a field report on talking directly across many parallel threads in one day, see [A day at a MongoDB hackathon with 20 AI threads](/blog/2026/2baf8e).
 Work that I can cut out after the direction settles suits the factory.
 
 The results depend on whether I can prepare the specification before handing over the work and a way to check what comes back.

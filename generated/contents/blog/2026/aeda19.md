@@ -319,4 +319,5 @@ The full list is in ["ECMAScript correspondence" in the README](https://github.c
 
 With `vow-await`, you read the waiting code from top to bottom in the body, and you handle its errors with `condition-case`.
 Edebug steps through that code, so give vow a try the next time you wait for a process or a timer.
+For a real package built on vow's async workflow, see [the bb-agent.el post](/blog/2026/3c93a5).
 

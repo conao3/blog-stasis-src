@@ -98,6 +98,8 @@ Before running a query, `grafir/explain` returns the execution plan as EDN data,
 
 The error-prone authorization checks and result assembly logic are written and proved in Lean 4, then compiled to Clojure.
 
+Design details and query plans are in [the Grafir post](/blog/2026/05b32a).
+
 
 # 4. Shared verification and code generation foundation
 
@@ -221,7 +223,7 @@ Here is how each project and post fits together.
 <td class="org-left">Practical library</td>
 <td class="org-left">conao3/clojure-grafir</td>
 <td class="org-left">GraphQL engine with EDN execution plans and a Lean 4 verified core</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="file:///blog/2026/05b32a">Post</a></td>
 </tr>
 
 <tr>
@@ -251,6 +253,7 @@ Here is how each project and post fits together.
 # Ongoing updates
 
 Going forward, I plan to widen cljsound's coverage of real-world Clojure idioms and add more verified-core examples across practical libraries including clantic and Grafir.
+For AI-agent development speed, I also published [the cljember post](/blog/2026/f5300d) covering Tree-sitter code slicing and warm nREPL management.
 
 As coverage grows and new Clojure projects are released, I will keep this map and the [portfolio OSS map](/en/portfolio/) up to date together.
 

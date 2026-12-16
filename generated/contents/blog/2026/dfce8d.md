@@ -85,7 +85,7 @@ clanticはClojureとPydanticを組み合わせた名前で、素のClojureマッ
 # JVMなしでMalli契約を静的に検査するcljsound
 
 cljsoundはClojureとsoundnessを組み合わせた静的型チェッカー兼LSPサーバーです。
-型検査のコアをLean 4で実装して健全性を証明し、自作コンパイラの [leanfran](https://github.com/conao3/lean-leanfran) でネイティブRustへ変換しています。
+型検査のコアをLean 4で実装して健全性を証明し、自作コンパイラの [leanfran](/blog/2026/23d62c) でネイティブRustへ変換しています。
 
 たとえば次の2つの関数はclj-kondoで警告が0件ですが、実行するとどちらもNullPointerExceptionを投げます。
 
@@ -184,4 +184,5 @@ Tree-sitterによる構文解析とRust側でのファイル探索やLSP通信�
 
 HTTPやJSONの検証をclanticで揃えてコード内部の契約違反をcljsoundで早めに止める構成は、既存のMalli中心のClojureプロジェクトへ段階的に導入できます。
 まずは手元で試してみてください。
+Clojure向けの関連ツール全体の位置づけは [ClojureエコシステムにLean 4とRustで貢献するための全体地図](/article/clojure-ecosystem) にまとめています。
 

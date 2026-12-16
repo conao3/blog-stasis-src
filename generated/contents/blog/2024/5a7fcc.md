@@ -7,8 +7,8 @@ Tags: clojure blog stasis release blog-stasis-src static-site hugo astro history
 私はconao3.comを持っていて、どうせ何回ブログを作っても飽きるので初めからサブドメインで用意するようにしています。
 今までのブログはこんな感じ。
 
--   **<https://conao3.com>:** 2020/05~ hugo製
--   **<https://a.conao3.com>:** 2023/03~ astro製
+-   **<https://conao3.com>:** 2020/05~ [hugo製](/blog/2020/0a23fb)
+-   **<https://a.conao3.com>:** 2023/03~ [astro製](/blog/2023/b81579)
 -   **<https://s.conao3.com>:** 2024/12~ stasis製
 
 このブログは [stasis](https://github.com/magnars/stasis) から生成されています。

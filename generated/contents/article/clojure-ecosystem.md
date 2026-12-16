@@ -95,6 +95,8 @@ JVM Clojure向けのGraphQLエンジンである [conao3/clojure-grafir](https:/
 
 間違いやすい権限判定と結果の組み立て処理はLean 4で書いて性質を証明し、Clojureコードへ変換して組み込んでいます。
 
+設計と実測の詳細は [Grafirの紹介記事](/blog/2026/0e2216) に書いています。
+
 
 # 4. これらを支える共通基盤
 
@@ -218,7 +220,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <td class="org-left">実用ライブラリ</td>
 <td class="org-left">conao3/clojure-grafir</td>
 <td class="org-left">EDNの実行計画とLean 4で証明したコアを持つGraphQLエンジン</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="file:///blog/2026/0e2216">紹介記事</a></td>
 </tr>
 
 <tr>
@@ -248,6 +250,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 # これからの更新
 
 今後はcljsoundで検査できる実コードの範囲を広げ、clanticやGrafirを含む実用ライブラリの検証事例も増やす予定です。
+AIエージェント向けのTree-sitter探索と常駐nREPLをまとめた [cljemberの紹介記事](/blog/2026/002908) も公開しています。
 
 対応範囲の拡大や新しいClojure向けツールの公開にあわせて、このページと [ポートフォリオのOSS関係図](/ja/portfolio/) も更新します。
 

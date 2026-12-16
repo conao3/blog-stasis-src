@@ -339,4 +339,5 @@ GNU Emacsのマーカー管理 `BUF_MARKERS` は単方向リストになって�
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
 提出した [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
+最新のGNU Emacs本体とパッケージ動向は [Emacs 31の新機能紹介記事](/blog/2026/a0c17f) と [Elispore](https://elispore.conao3.com/) でも確認できます。
 
