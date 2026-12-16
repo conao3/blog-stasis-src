@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="576" viewBox="0 0 1100 576" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .muted { font-size: 20px; fill: #64748b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amber { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .num { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .tok { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+    </style>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+
+  </defs>
+  <rect x="0" y="0" width="1100" height="576" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="28" y="46" class="title">第1段階で残る24通りの内訳と、1人ずつ8通り消える仕組み</text>
+  <text x="28" y="78" class="sub">y の持ち主ごとに8通りずつの3組へ分かれ、例外3個組を7点へ上げるたびに1組ずつ丸ごと消える</text>
+
+  <rect x="28" y="102" width="320" height="234" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="188" y="136" class="node" text-anchor="middle">組1: a が Ay を持つ (8通り)</text>
+  <rect x="44" y="152" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="188" y="181" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:Ay | b:BCCx | c:AB</text>
+  <rect x="44" y="206" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="188" y="235" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:Ay | b:AC | c:BBCx</text>
+  <text x="188" y="276" class="muted" text-anchor="middle">各形4通り (コピー2×2)</text>
+  <rect x="44" y="288" width="288" height="34" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="188" y="312" class="warn" text-anchor="middle">a の BCx=7 で全滅 (-8)</text>
+  <rect x="390" y="102" width="320" height="234" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="550" y="136" class="node" text-anchor="middle">組2: b が By を持つ (8通り)</text>
+  <rect x="406" y="152" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="550" y="181" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:ACCx | b:By | c:AB</text>
+  <rect x="406" y="206" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="550" y="235" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:BC | b:By | c:AACx</text>
+  <text x="550" y="276" class="muted" text-anchor="middle">各形4通り (コピー2×2)</text>
+  <rect x="406" y="288" width="288" height="34" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="550" y="312" class="warn" text-anchor="middle">b の ACx=7 で全滅 (-8)</text>
+  <rect x="752" y="102" width="320" height="234" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="912" y="136" class="node" text-anchor="middle">組3: c が Cy を持つ (8通り)</text>
+  <rect x="768" y="152" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="912" y="181" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:ABBx | b:AC | c:Cy</text>
+  <rect x="768" y="206" width="288" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="912" y="235" class="code" style="font-size:20px;fill:#0f172a;" text-anchor="middle">a:BC | b:AABx | c:Cy</text>
+  <text x="912" y="276" class="muted" text-anchor="middle">各形4通り (コピー2×2)</text>
+  <rect x="768" y="288" width="288" height="34" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="912" y="312" class="warn" text-anchor="middle">c の ABx=7 で全滅 (-8)</text>
+  <text x="28" y="372" class="node">端末コマンドごとの残り方 (毎回ちょうど8通り減り、新しい解は増えない)</text>
+
+  <rect x="28" y="388" width="243" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="58" y="402" width="183" height="32" rx="6" fill="#1e293b"/>
+  <text x="149" y="425" class="code" style="font-size:20px;font-weight:700;fill:#ffffff;" text-anchor="middle">sh e 555</text>
+
+  <rect x="42" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="75" y="474" class="node" style="fill:#166534;" text-anchor="middle">組1</text>
+  <rect x="116" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="149" y="474" class="node" style="fill:#166534;" text-anchor="middle">組2</text>
+  <rect x="190" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="223" y="474" class="node" style="fill:#166534;" text-anchor="middle">組3</text>
+  <text x="149" y="530" class="num" style="font-size:23px;fill:#059669;" text-anchor="middle">24通り</text>  <line x1="273" y1="469" x2="291" y2="469" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+  <rect x="295" y="388" width="243" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="325" y="402" width="183" height="32" rx="6" fill="#1e293b"/>
+  <text x="416" y="425" class="code" style="font-size:20px;font-weight:700;fill:#ffffff;" text-anchor="middle">sh e 755</text>
+
+  <rect x="309" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="342" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組1</text>  <line x1="317" y1="482" x2="367" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <rect x="383" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="416" y="474" class="node" style="fill:#166534;" text-anchor="middle">組2</text>
+  <rect x="457" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="490" y="474" class="node" style="fill:#166534;" text-anchor="middle">組3</text>
+  <text x="416" y="530" class="num" style="font-size:23px;fill:#0d9488;" text-anchor="middle">16通り</text>  <line x1="540" y1="469" x2="558" y2="469" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+  <rect x="562" y="388" width="243" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="592" y="402" width="183" height="32" rx="6" fill="#1e293b"/>
+  <text x="683" y="425" class="code" style="font-size:20px;font-weight:700;fill:#ffffff;" text-anchor="middle">sh e 775</text>
+
+  <rect x="576" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="609" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組1</text>  <line x1="584" y1="482" x2="634" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <rect x="650" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="683" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組2</text>  <line x1="658" y1="482" x2="708" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <rect x="724" y="446" width="66" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="757" y="474" class="node" style="fill:#166534;" text-anchor="middle">組3</text>
+  <text x="683" y="530" class="num" style="font-size:23px;fill:#d97706;" text-anchor="middle">8通り</text>  <line x1="807" y1="469" x2="825" y2="469" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+  <rect x="829" y="388" width="243" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="859" y="402" width="183" height="32" rx="6" fill="#1e293b"/>
+  <text x="950" y="425" class="code" style="font-size:20px;font-weight:700;fill:#ffffff;" text-anchor="middle">sh e 777</text>
+
+  <rect x="843" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="876" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組1</text>  <line x1="851" y1="482" x2="901" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <rect x="917" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="950" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組2</text>  <line x1="925" y1="482" x2="975" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <rect x="991" y="446" width="66" height="42" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="1024" y="474" class="node" style="fill:#991b1b;" text-anchor="middle">組3</text>  <line x1="999" y1="482" x2="1049" y2="452" stroke="#dc2626" stroke-width="2.4"/>
+  <text x="950" y="530" class="num" style="font-size:23px;fill:#dc2626;" text-anchor="middle">0通り</text>
+
+</svg>
