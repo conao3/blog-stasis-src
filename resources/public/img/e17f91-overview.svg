@@ -11,43 +11,33 @@
       .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
       .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
     </style>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
-    </marker>
-    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
-    </marker>
   </defs>
 
   <rect x="0" y="0" width="1100" height="580" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="44" class="title">JDK 契約のブラックボックス検証と盲検 code-proof の 2 段パイプライン</text>
-  <text x="28" y="76" class="sub">ソースを読まずに契約違反を自動抽出し、Javadoc 原文の仕様で反例と修正条件を全入力証明する</text>
+  <text x="28" y="44" class="title">Clojure コレクションの JDK 契約検証と形式証明の役割分担</text>
+  <text x="28" y="76" class="sub">ソース未読の高速な契約差分テストで破綻を検出し、Javadoc 盲検の Lean 4 証明で修正条件を保証する</text>
 
-  <!-- Stage 1 -->
-  <rect x="28" y="102" width="1044" height="132" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
-  <rect x="44" y="118" width="212" height="36" rx="8" fill="#2563eb"/>
-  <text x="150" y="143" class="badge" text-anchor="middle">第 1 段: 自動検出</text>
-  <text x="276" y="143" class="sec">ブラックボックス JDK 契約差分テスト (177 ms)</text>
-  <text x="44" y="182" class="desc">JDK 参照実装 (ArrayList、LinkedList、HashMap) と Clojure コレクションへ同一の操作列を実行</text>
-  <text x="44" y="214" class="ok">JDK ベースライン誤検出 0 件 / Clojure 1.12.7 と 1.13.0-alpha12 で未報告バグ 5 種 (77 件の契約違反) を検出</text>
+  <!-- Layer 1: Bug -->
+  <rect x="28" y="102" width="1044" height="132" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <rect x="44" y="118" width="212" height="36" rx="8" fill="#dc2626"/>
+  <text x="150" y="143" class="badge" text-anchor="middle">検出された主要バグ</text>
+  <text x="276" y="143" class="sec">PersistentVector / SubVector の並列 Stream 破損 (1.12 以降)</text>
+  <text x="44" y="182" class="bad">並列 limit、findFirst、anyMatch が別要素を返し、8 要素 subvec では背後ベクタの -1 が漏れる</text>
+  <text x="44" y="214" class="desc">Clojure 本体の tryAdvance テストは遅延 for のため実行時 0 アサーションで通過する</text>
 
-  <line x1="550" y1="234" x2="550" y2="262" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <!-- Layer 2: Black-box contract test -->
+  <rect x="28" y="256" width="1044" height="140" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <rect x="44" y="272" width="212" height="36" rx="8" fill="#2563eb"/>
+  <text x="150" y="297" class="badge" text-anchor="middle">検出層: 契約テスト</text>
+  <text x="276" y="297" class="sec">ブラックボックス JDK 契約差分テスト (177 ms)</text>
+  <text x="44" y="336" class="desc">ArrayList、LinkedList、HashMap と同じ操作列を流し、公開契約との食い違いを自動検出する</text>
+  <text x="44" y="370" class="ok">JDK ベースライン誤検出 0 件 / Clojure 1.12.7 と 1.13.0-alpha12 で未報告バグ 5 種 (77 件) を検出</text>
 
-  <!-- Stage 2 -->
-  <rect x="28" y="264" width="1044" height="126" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
-  <rect x="44" y="280" width="212" height="36" rx="8" fill="#dc2626"/>
-  <text x="150" y="305" class="badge" text-anchor="middle">最大の検出結果</text>
-  <text x="276" y="305" class="sec">ベクタの並列 Stream 破損と 8 要素 subvec の範囲外読み取り</text>
-  <text x="44" y="342" class="bad">並列 limit、findFirst、anyMatch が別要素を返し、subvec では背後ベクタの -1 まで漏洩</text>
-  <text x="44" y="372" class="desc">Clojure 本体の tryAdvance テストは遅延 for のため 0 アサーションで通過していた</text>
-
-  <line x1="550" y1="390" x2="550" y2="418" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
-
-  <!-- Stage 3 -->
-  <rect x="28" y="420" width="1044" height="132" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
-  <rect x="44" y="436" width="212" height="36" rx="8" fill="#059669"/>
-  <text x="150" y="461" class="badge" text-anchor="middle">第 2 段: 盲検証明</text>
-  <text x="276" y="461" class="sec">JDK 21 Javadoc 原文だけで固定した仕様に対する code-proof 検証</text>
-  <text x="44" y="498" class="desc">未修正モデル: 8 要素 subvec の -1 漏洩を反例として自動確定 (breeze-check PASS)</text>
-  <text x="44" y="530" class="ok">修正版モデル: trySplit でチャンクキャッシュを更新すると全有効入力で成立を証明 (16 秒)</text>
+  <!-- Layer 3: Blind code-proof -->
+  <rect x="28" y="418" width="1044" height="136" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <rect x="44" y="434" width="212" height="36" rx="8" fill="#059669"/>
+  <text x="150" y="459" class="badge" text-anchor="middle">保証層: 形式証明</text>
+  <text x="276" y="459" class="sec">JDK 21 Javadoc 原文だけの盲検 code-proof (Lean 4 / Breeze)</text>
+  <text x="44" y="498" class="desc">現行モデルで 8 要素 subvec の -1 漏洩を反例として確定 (breeze-check PASS)</text>
+  <text x="44" y="530" class="ok">修正版モデル (trySplit でチャンクキャッシュ更新) が全有効入力で成立することを 16 秒で証明</text>
 </svg>

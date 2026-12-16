@@ -49664,55 +49664,22 @@ Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、も�
 :export_tags: lean formal-verification clojure java jvm spliterator stream code-proof differential-testing testing collection reducers
 :end:
 
-ClojureのコレクションやレコードはJava標準の =Collection= や =Map= 、 =Spliterator= を実装していますが、実装コードを目視で読むだけではClojure本体のテストの隙間にある契約違反を見落とします。
-そこでClojureのソースを一切読まず、JDKの標準参照実装である =ArrayList= や =LinkedList= 、 =HashMap= と同じ操作列を流すブラックボックス契約テストを作成し、未修正のClojure 1.13.0-alpha12と1.12.7へ当てました。
+Clojure 1.12以降でベクタに対して並列Java Streamの =limit= や =findFirst= を呼ぶと、例外が出ないまま誤った要素が返ります。
+8要素の =subvec= では範囲外にある背後ベクタの要素まで漏れ出し、10万要素ベクタの並列検索では探索対象の約半数を見逃します。
 
-テストの実行時間は177ミリ秒で、JDK参照実装に対する誤検出は0件でした。
-一方のClojure側では5種類の未報告バグと計77件の契約違反が自動で検出され、最大の発見はClojure 1.12で追加されたベクタの並列Java Streamで別要素が返るデータ破損でした。
+この不具合を含め、 =PersistentQueue= や =defrecord= 、 =clojure.core.reducers= の未報告バグ5種類は、Clojureのソースコードを読まずにJDKの公開契約を参照実装と突合する177ミリ秒のブラックボックス差分テストだけで機械的に検出できます。
+さらに =java.util.Spliterator= のJavadoc原文だけから固定したLean 4の命題をMetaの [[/blog/2026/fa9ab7][code-proof]] へ掛けると、修正条件がすべての有効入力で成り立つことまで証明できます。
 
-並列Streamの =limit= や =findFirst= が例外なしで誤った要素を返すだけでなく、8要素の =subvec= に対して分割後に要素を取り出すと、範囲外にある背後ベクタの要素 =-1= まで漏れ出します。
-Clojure本体のテストを確認したところ、この経路を検証するはずのテスト本体が遅延 =for= で書かれており実行時のアサーション数が0件になっていました。
-
-続けて =java.util.Spliterator= のJavadoc原文だけをソース非閲覧の独立エージェントへ渡してLean 4の命題を盲検で固定し、Metaが公開した [[/blog/2026/fa9ab7][code-proof]] のBreezeモードで現行モデルの反例証明と修正版モデルの全入力証明を通過させました。
+この記事ではClojure 1.13.0-alpha12と1.12.7で再現するベクタ並列Stream破損の仕組みと本体テストが通っていた理由を解説し、ソース未読で5種類のバグを自動検出する契約テストの設計と盲検形式証明による保証をまとめます。
 
 [[github:clojure/clojure::Clojure][The Clojure programming language]]
 
 [[./resources/public/img/e17f91-overview.svg]]
 
-** 177ミリ秒のブラックボックスJDK契約テストと自動検出結果
+** ベクタ並列Streamで起きるデータ破損と本体テストの見落とし
 
-前回の調査記事 [[/blog/2026/8bda7e][Clojure本体をLeanと差分テストで調べて、HAMTとvector-ofに未報告の不具合を見つけた]] で取り上げた既知18件は対象から外し、公開されているJDK契約とClojureコアの契約だけを検査対象に絞りました。
-今回用意した約200行のテストハーネスはClojureの内部クラスを参照せず、次の4つの公開契約だけを参照実装と突合します。
-
-- =Spliterator= と並列 =Stream= の契約: 再帰的な =trySplit= 後の =tryAdvance= と =forEachRemaining= の混在、および並列 =limit= と =findFirst= と =anyMatch= の結果を =ArrayList= と比較する
-- =Collection= の契約: =size= と =isEmpty= と =contains= と =containsAll= を空要素や =nil= や =false= を含む組で =ArrayList= と比較する
-- =Map= の契約: =size= と =containsKey= と =get= と =containsValue= を =nil= や =false= を値に持つマップで =HashMap= と比較する
-- =clojure.core.reducers= の契約: =r/fold= における =reduced= の早期終了と =r/take= の要素評価回数を、 =reduce-kv= および =take= transducerと比較する
-
-まず妥当性を確かめるため、JDKの =ArrayList= と =LinkedList= と =HashMap= を同じハーネスへ流したところ、失敗はいずれも0件でした。
-続けて未修正のClojure 1.13.0-alpha12と1.12.7の公式JARへそのまま当てると、177ミリ秒と115ミリ秒で同一の5種類77件の契約違反が出力されました。
-
-#+begin_src text
-Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
-  FAIL spliterator | PersistentVector      | trySplit-tryAdvance-d1            | count=4  | sample={:n 66, :first-mismatch {:idx 33, :actual 1, :expected 33}}
-  FAIL spliterator | SubVector (offset 5)  | trySplit-tryAdvance-d3            | count=8  | sample={:n 32, :first-mismatch {:idx 28, :actual -1, :expected 28}}
-  FAIL spliterator | PersistentVector      | parallel-stream-limit             | count=3  | sample={:n 100, :limit 70, :actual-tail [65 66 67 36 37], :expected-tail [65 66 67 68 69]}
-  FAIL spliterator | PersistentVector      | parallel-stream-findFirst         | count=4  | sample={:n 66, :needle 65, :actual :none, :expected 65}
-  FAIL collection  | PersistentQueue       | containsAll                       | count=11 | sample={:xs [], :arg [], :actual false, :expected true}
-  FAIL map         | defrecord SampleRec   | containsValue                     | count=4  | sample={:m {:a nil, :b 2}, :val nil, :actual false, :expected true}
-  FAIL reducers    | clojure.core.reducers | fold-reduced                      | count=2  | sample={:coll "PersistentHashMap(1)", :actual {:reduced? true}, :expected 1}
-  FAIL reducers    | clojure.core.reducers | take-short-circuit-error          | count=1  | sample={:actual {:threw "ArithmeticException: Divide by zero"}, :expected [1]}
-#+end_src
-
-同じハーネス上で =PersistentList= や =PersistentHashSet= 、 =PersistentArrayMap= 、 =PersistentTreeMap= はすべて0件で通過しました。
-検出された5種類はいずれもClojure JIRAのREST APIと =ask.clojure.org= のサイト内検索の双方で既存報告がないことを確認しています。
-
-** ベクタ並列Stream破損と8要素subvecの範囲外読み取り
-
-検出された5種類の中で最も影響が大きいのは、Clojure 1.12の [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]] で導入された [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L324-L371][PersistentVector.rangedSpliterator]] です。
-[[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/APersistentVector.java#L641-L643][SubVector.spliterator]] も同じメソッドを呼ぶため、通常のベクタと =subvec= の両方に影響します。
-
-未修正のClojure 1.13.0-alpha12で並列Streamの短絡系操作を呼ぶと、例外を出さないまま誤った結果が返ります。
+Clojure 1.12の [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]] で導入された [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L324-L371][PersistentVector.rangedSpliterator]] は、通常のベクタと [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/APersistentVector.java#L641-L643][SubVector.spliterator]] の双方で使われています。
+未修正のClojure 1.13.0-alpha12と1.12.7で並列Streamの短絡系操作を実行すると、例外なしで違う要素が返ります。
 
 #+begin_src clojure
 ;; 先頭70件を取り出すと末尾の 68, 69 が 36, 37 に化ける
@@ -49726,8 +49693,8 @@ Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
 ;; => :none  (期待: 99999)
 #+end_src
 
-10万要素のベクタで101個の探索対象をサンプリングしたところ、並列の =findFirst= と =findAny= と =anyMatch= と =noneMatch= はいずれも101件中50件で誤答しました。
-さらに契約テストの実行中に、オフセット付きの =subvec= ではわずか8要素でも範囲外の背後ベクタ要素が漏れることが分かりました。
+10万要素ベクタから101個の探索対象をサンプリングすると、並列の =findFirst= と =findAny= と =anyMatch= と =noneMatch= はいずれも101件中50件で誤答します。
+オフセット付きの =subvec= ではわずか8要素でも、範囲外にある背後ベクタの要素 =-1= が返ります。
 
 #+begin_src clojure
 (let [backing (into (vec (repeat 29 -1)) (range 29 37))
@@ -49742,12 +49709,10 @@ Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
 ;; => [-1 -1]  (期待: [33 34])
 #+end_src
 
-=sv= には =-1= が1個も含まれていないにもかかわらず、分割後の =tryAdvance= は背後ベクタの先頭チャンクに眠っている =-1= をそのまま返します。
-
 [[./resources/public/img/e17f91-spliterator.svg]]
 
-原因は [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][tryAdvanceとtrySplit]] の状態キャッシュのズレにあります。
-=PersistentVector= は要素を32個単位の配列チャンクで保持しており、 =rangedSpliterator= は現在の読み位置 =i= 、キャッシュ中チャンクの先頭位置 =base= 、その配列参照 =array= の3フィールドを持ちます。
+原因は [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][tryAdvanceとtrySplit]] で32要素チャンクのキャッシュが更新されない点にあります。
+=rangedSpliterator= は現在の読み位置 =i= 、キャッシュ中チャンクの先頭位置 =base= 、配列参照 =array= の3つを保持します。
 
 #+begin_src java
 public boolean tryAdvance(Consumer action) {
@@ -49774,26 +49739,21 @@ public Spliterator trySplit() {
 }
 #+end_src
 
-=trySplit= は =i = mid= で読み位置だけを進め、 =base= と =array= を更新しません。
-8要素の =subvec= の例では =ctor= が =i = 29= と =base = 0= とチャンク0をセットしたあと、 =trySplit= が =i= を33へ飛ばします。
+=trySplit= は =i = mid= でカーソルだけを飛ばし、 =base= と =array= を書き換えません。
+8要素の =subvec= では生成時に =i = 29= と =base = 0= とチャンク0が設定され、 =trySplit= で =i= が33へ移ります。
 
-直後の =tryAdvance= は ~i - base == 32~ を検査しますが、 ~33 - 0 = 33~ なのでチャンク再読込が発火しません。
-その結果、チャンク0のまま ~array[33 & 0x01f]~ すなわち ~array[1]~ を読み出し、 =subvec= の範囲外にある =-1= を返します。
+直後の =tryAdvance= は ~i - base == 32~ だけを判定するため ~33 - 0 = 33~ で再読込が発火せず、チャンク0のまま ~array[33 & 0x01f]~ すなわち ~array[1]~ の =-1= を返します。
 
-一方、 [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] はキャッシュ済みの =this.array= を使わず、毎回 =arrayFor(x)= を呼び直して走査します。
-このため =forEachRemaining= を使う並列の =toArray= や =forEach= 、 =Collectors/counting= 、および逐次Streamは正常に動きます。
-一方、分割後に =tryAdvance= を使う並列の =limit= や =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= 、 =takeWhile= は誤った要素を返します。
+一方、 [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] はキャッシュを使わず毎回 =arrayFor(x)= を呼び直します。
+そのため =forEachRemaining= を通る並列の =toArray= や =forEach= 、 =Collectors/counting= 、および逐次Streamは正常に動作し、分割後に =tryAdvance= を使う並列の =limit= や =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= 、 =takeWhile= だけが誤った要素を返します。
 
-現行のClojure 1.12や1.13で並列短絡Streamを使う必要がある場合は、 =ArrayList.= でコピーしてから並列化するか、逐次Streamへ切り替えると回避できます。
+現行のClojure 1.12や1.13で並列の短絡Streamが必要な場面では、 =ArrayList.= へコピーしてから並列化するか逐次Streamを使うと回避できます。
 
-** なぜClojure本体のテストを素通りしたか
+Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L476-L525][vectors.clj]] にはスプリッテレータのテストが4本ありますが、次の3つの条件が重なりこの経路は検査されていません。
 
-Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L476-L525][vectors.clj]] にはスプリッテレータ用のテストが4本入っています。
-それにもかかわらずこのバグが素通りした理由は、3つのテストそれぞれに重なった抜けにあります。
-
-1. =test-spliterator-trySplit= は再帰的に =trySplit= を呼んだあと、すべての断片を =forEachRemaining= だけで読み切っているため、キャッシュを使う =tryAdvance= を1度も通らない
-2. =test-vector-parallel-stream= は並列Streamに対して =Collectors/counting= で要素数だけを検証しており、要素の値や短絡系操作を見ていない
-3. =tryAdvance= をテストするはずの [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L486-L499][test-spliterator-tryadvance-then-forEach]] は本体が遅延シーケンスの =for= で書かれており、返り値が評価されないままテストが終了する
+- =test-spliterator-trySplit= は分割後の読み出しに =forEachRemaining= だけを使っており、キャッシュを読む =tryAdvance= を1度も通らない
+- =test-vector-parallel-stream= は並列Streamの結果を =Collectors/counting= の要素数だけで比較しており、要素の値や短絡操作を見ていない
+- [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L486-L499][test-spliterator-tryadvance-then-forEach]] は本体が遅延シーケンスの =for= で書かれており、評価されないまま終了する
 
 #+begin_src clojure
 (deftest test-spliterator-tryadvance-then-forEach
@@ -49804,30 +49764,38 @@ Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/
         ...))))
 #+end_src
 
-実際にClojure 1.13.0-alpha12で本体の =vectors.clj= を読み込み、 =clojure.test/test-var= でこのテスト単体を実行したところ、結果は ~{:test 1, :pass 0, :fail 0, :error 0}~ でした。
-しかもループ内部では33要素の =subvec= に対しても =up-to= を66まで回して =tryAdvance= が =true= を返すことを検証しているため、もし =for= を =doseq= に書き換えて評価すればそもそも失敗します。
+Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単体を実行すると、結果は ~{:test 1, :pass 0, :fail 0, :error 0}~ になります。
+ループ内部では33要素の =subvec= に対しても =up-to= を66まで回して =tryAdvance= が =true= を返す前提で書かれているため、 =for= を =doseq= へ変えて評価するとテスト自体が失敗します。
 
-つまりこのテストは =CLJ-2791= で追加された時点から、一度もアサーションを実行しないまま通り続けていたことになります。
+** ソース未読で5種類のバグを自動検出するブラックボックスJDK契約テスト
 
-** Javadoc原文だけの盲検code-proofによる反例証明と修正版の全入力証明
+こうした既存テストの見落としを実装コードの目視に頼らず検出する方法として、JDK標準の参照実装と同一の操作列を流す約200行のブラックボックス契約テストが有効です。
+対象コレクションの内部構造やソースコードには一切触れず、公開されている4つの契約だけを比較します。
 
-バグの発見自体は177ミリ秒のブラックボックス契約テストで十分でしたが、修正条件がすべての有効な範囲とチャンク境界跨ぎで壊れないことを確かめるため、 [[/blog/2026/fa9ab7][前回のnginx記事]] と同じ盲検 =code-proof= のBreezeモードを適用しました。
+- =Spliterator= と並列 =Stream= の契約: 再帰的な =trySplit= 後の =tryAdvance= と =forEachRemaining= の混在、および並列 =limit= と =findFirst= と =anyMatch= を =ArrayList= と比較する
+- =Collection= の契約: =size= と =isEmpty= と =contains= と =containsAll= を空要素や =nil= や =false= を含む組で =ArrayList= と比較する
+- =Map= の契約: =size= と =containsKey= と =get= と =containsValue= を =nil= や =false= を値に含むマップで =HashMap= と比較する
+- =clojure.core.reducers= の契約: =r/fold= における =reduced= の早期終了と =r/take= の要素評価回数を、 =reduce-kv= および =take= transducerと比較する
 
-まずClojureのソースコードもバグ内容も一切見せない独立エージェントへ、 [[https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Spliterator.html][JDK 21のjava.util.Spliterator Javadoc]] の契約と入出力の変数名だけを渡しました。
-独立エージェントは特定の分割式に依存せず、「 =trySplit= が分割したなら ~start < mid < stop~ であり、続く2回の =tryAdvance= が順番どおりに ~v[mid]~ と ~v[mid + 1]~ を返す」という命題を書き起こし、そのSHA-256ハッシュを固定しました。
+JDKの参照実装である =ArrayList= と =LinkedList= と =HashMap= を同じハーネスへ流すと誤検出は0件です。
+同じハーネスを未修正のClojure 1.13.0-alpha12と1.12.7の公式JARへそのまま当てると、177ミリ秒と115ミリ秒で同一の5種類77件の契約違反が自動出力されます。
 
-この同一の盲検仕様に対し、未修正の =rangedSpliterator= モデルと、 =trySplit= 内で =base= と =array= も =mid= のチャンクへ再計算する修正版モデルを =breeze_check.py= の独立監査へ通しました。
+#+begin_src text
+Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
+  FAIL spliterator | PersistentVector      | trySplit-tryAdvance-d1            | count=4  | sample={:n 66, :first-mismatch {:idx 33, :actual 1, :expected 33}}
+  FAIL spliterator | SubVector (offset 5)  | trySplit-tryAdvance-d3            | count=8  | sample={:n 32, :first-mismatch {:idx 28, :actual -1, :expected 28}}
+  FAIL spliterator | PersistentVector      | parallel-stream-limit             | count=3  | sample={:n 100, :limit 70, :actual-tail [65 66 67 36 37], :expected-tail [65 66 67 68 69]}
+  FAIL spliterator | PersistentVector      | parallel-stream-findFirst         | count=4  | sample={:n 66, :needle 65, :actual :none, :expected 65}
+  FAIL collection  | PersistentQueue       | containsAll                       | count=11 | sample={:xs [], :arg [], :actual false, :expected true}
+  FAIL map         | defrecord SampleRec   | containsValue                     | count=4  | sample={:m {:a nil, :b 2}, :val nil, :actual false, :expected true}
+  FAIL reducers    | clojure.core.reducers | fold-reduced                      | count=2  | sample={:coll "PersistentHashMap(1)", :actual {:reduced? true}, :expected 1}
+  FAIL reducers    | clojure.core.reducers | take-short-circuit-error          | count=1  | sample={:actual {:threw "ArithmeticException: Divide by zero"}, :expected [1]}
+#+end_src
 
-| 対象モデル | 盲検仕様ハッシュ | Breezeの結果 | 確認内容 |
-|------------+------------------+--------------+----------|
-| 未修正モデル (Clojure 1.13.0-alpha12) | 共通のJavadoc仕様 | 反例を検出 | 8要素 =subvec= で ~out1 = -1~ の範囲外漏洩を確定 |
-| 修正版モデル ( =trySplit= で =base= と =array= 更新) | 共通のJavadoc仕様 | 全入力を証明 | チャンク境界跨ぎを含む全有効範囲で成立 (16秒) |
+=PersistentList= や =PersistentHashSet= 、 =PersistentArrayMap= 、 =PersistentTreeMap= はすべて0件で通過します。
+検出された5種類はいずれもClojure JIRAのREST APIと =ask.clojure.org= のサイト内検索で既存報告がない未報告バグであり、 [[/blog/2026/8bda7e][過去の調査記事]] で扱った17件とも重複しません。
 
-修正版モデルの証明では、1回目の =tryAdvance= がチャンク末尾を読み終えて2回目の =tryAdvance= で ~i - base == 32~ の再読込分岐へ入るケースも含め、 ~0 <= start <= stop <= cnt <= 2147483647~ のすべての入力でJavadoc契約を満たすことが確認できました。
-
-** 契約テストで同時に検出された残り4種と検証の射程
-
-同じ177ミリ秒のブラックボックス契約テストで同時に落ちた残り4種のバグも、いずれも未修正のClojure 1.13.0-alpha12と1.12.7で数行のまま再現します。
+ベクタの並列Stream以外に検出された4種類の最小再現は次のとおりです。
 
 | 対象 | 箇所 | 最小再現と実際の結果 | 期待される結果 |
 |------+------+----------------------+----------------|
@@ -49836,17 +49804,40 @@ Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/
 | =r/fold= on =PersistentHashMap= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentHashMap.java#L250-L258][PersistentHashMap.java]] | =(r/fold (fn ([] nil) ([a b] b)) (fn [_ _ v] (reduced v)) (hash-map :a 1))= が生の =Reduced= を返す | =1= を返す |
 | =r/take= の先読み | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/clj/clojure/core/reducers.clj#L201-L213][reducers.clj]] | =(into [] (r/take 1 (r/map #(/ 1 %) [1 0])))= がゼロ除算例外 | =[1]= を返す |
 
-=PersistentQueue.containsAll= はループ内で1件でも見つかると即座に =true= を返しています。
+=PersistentQueue.containsAll= はループ内で1件でも一致すると即座に =true= を返しており、全一致ではなく部分一致の実装になっています。
 =defrecord= の =containsValue= は ~(boolean (some #{v} (vals this)))~ がセット検索の返り値である =nil= と =false= を偽とみなす落とし穴を踏んでいます。
 
-=PersistentHashMap.fold= は各ノードで =Reduced= を剥がさず =combinef= へ渡すため、100件マップの =(r/fold + ...)= では =ClassCastException= になります。
-=r/take= はカウンタが負になるn+1件目を読んでから止まるため、無限列のフィルタと組むと終了しません。
+=PersistentHashMap.fold= は各ノードの =fold= で =Reduced= を剥がさず =combinef= へ渡すため、100件マップの =(r/fold + ...)= では =ClassCastException= になります。
+=r/take= はカウンタが負になるn+1件目を読んでから停止するため、無限列のフィルタと組み合わせると終了しません。
 
-もちろん、ブラックボックス契約テストで検出できるのは参照実装や明確な契約が存在する領域に限られます。
-JDK標準コレクションとの比較だけでは =cl-format= の複数パラメータ逆順や =Ratio= の二重丸めといった固有領域は検出できないため、そこは仕様書ベースの個別テストやコード読解が必要になります。
+** Javadoc原文の盲検仕様とcode-proofによる修正条件の全入力証明
 
-それでも「参照実装と突合する177ミリ秒のブラックボックス契約テストで候補を機械的に見つけ、Javadoc原文だけの盲検 =code-proof= で反例と修正条件を全入力証明する」という2段構成は、ソースを読まずに既存の単体テストが素通りした見落としを突き止める再現可能な手法として機能しました。
+ブラックボックス契約テストは有限個の入力で破綻を素早く見つけますが、修正案がすべての有効範囲とチャンク境界の跨ぎ方で壊れないことは有限テストだけでは保証できません。
+そこで修正条件の全入力保証には [[/blog/2026/fa9ab7][nginxの検証記事]] で用いたMetaの =code-proof= のBreezeモードを盲検仕様で適用します。
 
+Clojureのソースコードもバグ内容も渡していない独立エージェントへ、 [[https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Spliterator.html][JDK 21のjava.util.Spliterator Javadoc]] の契約と入出力変数名だけを提示します。
+独立エージェントは特定の分割式に依存せず、「 =trySplit= が分割したなら ~start < mid < stop~ であり、続く2回の =tryAdvance= が順番どおりに ~v[mid]~ と ~v[mid + 1]~ を返す」というLean 4の命題を書き起こし、そのSHA-256ハッシュを固定します。
+
+この同一の盲検仕様に対し、未修正モデルと =trySplit= 内で =base= と =array= も =mid= のチャンクへ再計算する修正版モデルを独立監査スクリプト =breeze_check.py= へ通した結果は次のとおりです。
+
+| 対象モデル | 盲検仕様 | Breezeの結果 | 確認内容 |
+|------------+----------+--------------+----------|
+| 未修正モデル (Clojure 1.13.0-alpha12) | 共通のJavadoc仕様 | 反例を検出 | 8要素 =subvec= で ~out1 = -1~ の範囲外漏洩を確定 |
+| 修正版モデル ( =trySplit= で =base= と =array= 更新) | 共通のJavadoc仕様 | 全入力を証明 | チャンク境界跨ぎを含む全有効範囲で成立 (16秒) |
+
+修正版モデルの証明では、1回目の =tryAdvance= がチャンク末尾を読み終えて2回目の =tryAdvance= で ~i - base == 32~ の再読込分岐へ入る境界条件も含め、 ~0 <= start <= stop <= cnt <= 2147483647~ のすべての入力でJavadoc契約を満たすことを確認しています。
+
+** ブラックボックス契約テストと形式検証の使い分け
+
+ブラックボックス契約テストと盲検の形式検証は、役割を分けると相補的に機能します。
+参照実装や公開契約が存在する領域は177ミリ秒のブラックボックス差分テストで広く安く検査し、既存の単体テストが抜けていた箇所をソース未読のまま自動検出します。
+
+そのうえで状態キャッシュやカーソル更新のように境界条件が多い箇所では、Javadocなどの公開仕様原文だけから独立して命題を固定し、Lean 4で反例を裏取りして修正条件を全入力で証明します。
+
+もちろん、この契約テストで検出できるのは参照実装や明確な比較対象がある領域に限られます。
+書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を単純に並べにくい固有機能は、仕様書に基づく個別テストや形式仕様の直接記述が別途必要になります。
+
+それでも「公開契約の差分テストで自動検出し、盲検の形式検証で修正条件を全入力証明する」という2層構成は、Clojure本体の将来のリリースや自作コレクションの品質検査へそのまま流用できる再現可能な検証手順になります。
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
