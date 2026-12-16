@@ -47494,15 +47494,12 @@ match model::fatal_decision(matches_version, has_pending) {
 425変異体で見逃し0件という結果自体はこの競合の解消を測っていません。
 Leanの証明が確かめた範囲は渡されたフラグに対する分岐の正しさまでで、すれ違いの発見と解消の裏づけは相手モデル付きのDSTと実プロセスの =SIGSTOP= 競合テストで行いました。
 
-** まとめ
+** おわりに
 
-得られた知見は次の3点です。
+探索エンジン自体は286行で書けたのに、相手モックとシナリオが本番コードの1.6倍まで膨らみ、しかも出た反例2件のうち1件は自作モック側の勘違いでした。
+それでもLeanの証明と425変異体検査では拾えなかった =hover= とfatal通知のすれ違いを実プロセスで再現でき、修正までたどり着けたので書いた甲斐はありました。
 
-1. 探索エンジン本体は286行と小さい一方、外部プロセス相手のDSTでは相手モックとシナリオが本番コードと同規模以上になる
-2. 自作モックで見つかった反例には本物のバグも仮想障害も混ざるため、相手サーバーのソース照合と実プロセスでの再現確認が欠かせない
-3. 純粋関数のLean証明と変異体検査は「関数が何を返すか」を確かめるにとどまり、「プロトコル上のどのタイミングで呼ぶか」は実プロセスのテストやDSTで検証する必要がある
-
-相手プロセスの挙動をソースコードから丁寧にモデル化し、見つかった反例を実プロセスで裏取りしてはじめて、自作DSTは本物のバグ修正につながります。
+自作DSTと実プロセスの競合テストは [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] で公開しています。
 
 
 * 2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el
@@ -48152,8 +48149,8 @@ BreezeはLHL上の手書きモデルを証明するため、実Cとの一致は3
 
 証明を進める側が同じファイルへ追記できる環境では、最初に固定したハッシュを別の不変な記録へ控えて照合する必要があります。
 
-小さなパーサ関数を全入力で証明するだけでは、呼び出し側での型切り詰めや戻り値解釈の取り違えは防げません。
-呼び出し側へ仕様を広げ、差分テストで手書きモデルの写し落としを押さえ、規格と実装の責務分割を明示するところまで含めて初めて、サニタイザが検出しない論理バグを形式検証で捉えられます。
+今回のnginxでは下位の =ngx_quic_parse_int= の28行に問題はなく、呼び出し側での型切り詰めと戻り値解釈のズレにバグが集まっていました。
+RFC 9000の原文から書いた命題を呼び出し側へ広げて反例を実Cコードへ当ててみたことで、code-proofで拾える範囲と差分テストや責務確認に委ねる境目が手元で確かめられました。
 
 * Using Meta's code-proof to Find Two nginx QUIC Parser Bugs
 :properties:
@@ -48357,8 +48354,8 @@ The bundled =breeze_check.py= auditor reads the last hash line in =LEDGER.md= wh
 
 In any workflow where the proving agent can append to that file, you must keep the initial frozen hash in an external record and compare against it.
 
-Proving a 28-line integer parser correct on all inputs does not stop a caller from truncating an ID or misreading a non-NULL return pointer.
-Catching logic bugs that sanitizers miss requires extending the theorem to the callers, backing the hand-written model with differential tests, and writing down where RFC responsibilities cross function boundaries.
+In nginx, the 28 lines of =ngx_quic_parse_int= were clean, while both bugs sat in the caller's ID cast and return-pointer check.
+Running the RFC 9000 theorem across those callers and replaying the counterexamples on unmodified C showed where code-proof catches logic bugs and where differential tests and RFC boundary checks remain separate work.
 
 * Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 :properties:
@@ -48540,18 +48537,12 @@ AIエージェントへ高速化を任せると、こうした「理論上は速
 書き終わったローカル動画ファイルを再生する専用プレイヤーでは不要な =fstat= を省けますが、録画中や追記中のファイルを扱う汎用ライブラリでは挙動が変わります。
 他のソフトウェアで最適化するときも、アプリ固有の前提に依存する変更と汎用的に安全な変更は別コミットへ分けておくと、upstreamへのパッチ提出や将来の保守で切り戻しやすくなります。
 
-** 自分のリポジトリへ持ち込む1仮説ごとの完了条件
+** おわりに
 
-ここまでをまとめると、自分のプロジェクトでAIエージェントと一緒に高速化を回すときは、実装指示より先に次の5点を1コミットの完了条件として渡すのが実用的です。
+=deckard-ffmpeg= の50コミットと =RESEARCH.md= を並べて追ってみると、目立つAVX2カーネルの裏でバイト一致検査や番兵バイト、却下した仮説の1行ログが毎回結果を支えていました。
+以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ傾向があり、凝った最適化案を増やすより、外れた案をすぐ測って捨てられる検証環境を先に置くほうが結果につながりました。
 
-- 基準実装と最適化版の出力が対象コーパスすべてでバイト単位まで一致していること
-- 空入力、端数、極端な値の境界テストが通り、Cや =unsafe= ではASanや番兵検査で境界外アクセスがないこと
-- 公開または本番に近い実データを使い、単体計測とE2Eの両方を交互5回測って中央値で改善していること
-- LTOやPGOを触る場合はバイナリサイズとスタックフレーム上限も同時に確認していること
-- 悪化または同等だった仮説はコードを残さず破棄し、理由を1行ログへ記録すること
-
-以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ構造が見えましたが、低レイヤの高速化で成果を安定して積み上げるには、複雑な最適化を思いつくことよりも、正しさを素早く判定して効果のない仮説を機械的に捨てられる検証環境を先に作ることが重要です。
-まずは対象プロジェクトで一番時間がかかっている処理を1つ選び、基準出力との一致検査、端数と異常値の境界テスト、公開実データの交互ベンチの3点セットを用意すると、AIエージェントとの反復がそのまま再現可能な改善へつながります。
+Linux環境でも =deckard-ffmpeg= とFFmpeg 9.1本体を同じGCC条件でビルドすれば、今回の比較や =libswscale= の番兵テストを手元で確かめられます。
 
 * Deckard FFmpeg Linux Benchmark & 4-Step Optimization Guide
 :properties:
@@ -48742,18 +48733,12 @@ Upstream FFmpeg 9.1 updated from 4,096 to 8,192 bytes, while =deckard-9.1-p4= st
 That trade-off fits a local player reading finished video files, whereas a library reading active recordings needs live size updates.
 In your own repository, keep assumption-narrowing commits separate from general-purpose wins so you can upstream safe patches and revert app-only shortcuts without tangling the diff.
 
-** A 5-Point Per-Commit Checklist for Your Own Repo
+** Closing
 
-When you run an optimization loop with coding agents on your own project, hand them these five completion criteria before asking for code:
+Reading all 50 commits of =deckard-ffmpeg= alongside =RESEARCH.md= showed that the headline AVX2 gains rested on plain scaffolding: byte-exact parity checks, sentinel padding, and a one-line log of dropped hypotheses.
+I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]], where building a harness that measures and discards bad ideas mattered more than inventing clever tricks.
 
-- Output matches the reference implementation byte for byte across the full corpus.
-- Boundary tests covering empty inputs, odd sizes, and extreme values pass, with ASan or sentinel checks reporting zero out-of-bounds accesses in C or =unsafe= code.
-- Both microbenchmarks and end-to-end runs on public or production-like real data improve on a 5-run interleaved median.
-- Any LTO or PGO change checks binary size and stack-frame limits alongside throughput.
-- Revert regressing or flat hypotheses instead of merging them, and add a one-line entry to a rejected-ideas log.
-
-I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]]: steady low-level gains depend on a fast test harness that proves correctness and drops losing hypotheses on every run.
-Pick the single slowest hot path in your codebase, wire up reference output hashing, boundary tests, and a 5-run interleaved benchmark on real data, and require every optimization commit to pass those checks.
+You can reproduce these Linux comparisons and the =libswscale= sentinel check on your own machine by building =deckard-ffmpeg= and upstream FFmpeg 9.1 with the same GCC flags.
 
 * 「ぺこらを探せ」公開1週間で181万表示と43万PV: バズの実測データと配信キャッシュの落とし穴
 :properties:
@@ -48962,14 +48947,10 @@ Leanのビルド、公理監査、Viteビルド、Nodeテストを1コマンド�
 
 ** おわりに
 
-個人開発でクライアント完結の静的Webツールを公開するときは、公開前に次の5点を点検しておくと拡散後の手戻りを減らせます。
+1週間で約43万PVと580万リクエストが集中してもCloudflare無料プランのまま一度も止まらず動き続けました。
+一方で非ハッシュSVGの大量304や =_headers= 不在、スマホでのタッチ取りこぼしは実際に多くの人に遊ばれて初めて気づいた部分です。
 
-- 頻繁に描画する画像も含めハッシュ付きパスで配信し、 =/assets/*= へ =immutable= を付けているか
-- パスでルーティングしないアプリでSPAフォールバックを有効にしていないか
-- 記事やコードへのリンクを初報本文かツール画面内へ置いているか
-- =localStorage= のデータが読めないとき、初期値で上書きせず原本を残す設計か
-- Workerの読み込み失敗やタッチ終了イベントの欠落が起きても、フォールバックと次の入力で回復するか
-
+残っているWorkerの1本化にも手を入れ、初回読み込みの重複コードを減らしておく予定です。
 ゲーム本体は引き続き [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で遊べ、コードとLean 4の証明は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 
 * 430K Views on Cloudflare Free: Traffic and Cache Pitfalls
@@ -49188,16 +49169,12 @@ Hints pick the rule that eliminates the most new cells, and [[https://github.com
 Having =make check= run the Lean build, axiom audit, Vite build, and Node tests in one command sped up live fixes.
 After an X reply suggested a common-conflict rule, I added about 100 lines of Lean code and proofs in the [[https://github.com/conao3/lean-pekopuzzle/commit/f731a29][common conflict commit]], passed verification in 15 minutes, and deployed 30 minutes later.
 
-** Summary
+** Closing
 
-Check five items before launching a browser-only static web tool to avoid rework during a traffic spike.
+Cloudflare's free plan handled 430K page views and 5.8M edge requests in a week with zero downtime.
+The unhashed SVG 304 storm, missing =_headers= rules, and dropped mobile touch events stayed invisible in local testing until real traffic hit the site.
 
-- Hash UI images alongside JS and CSS under =/assets/*= and attach =immutable= cache headers.
-- Disable SPA fallback on apps that use query parameters for state.
-- Place write-up and repository links in the launch post body or inside the app UI.
-- Refuse to overwrite unreadable =localStorage= data with defaults and keep an original backup copy.
-- Pair Web Workers with a synchronous fallback and reset mobile touch state on each new primary =pointerdown=.
-
+Next, I plan to merge the two Web Workers to trim that duplicated Lean bundle.
 You can play the game at [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] and read the source and Lean 4 proofs in [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
 
@@ -49426,15 +49403,15 @@ infoマニュアル =Invisible Text= にある通り、 =buffer-invisibility-spe
 再発を防ぐテスト =richmd-mode-restores-buffer-state= は有効化前のバッファ文字列とテキスト属性、他パッケージのoverlayに加え、 =buffer-invisibility-spec= と =line-spacing= を記録します。
 そのうえで有効化とナローイング下での再描画、解除を経た後に =equal-including-properties= で完全一致を確かめています。
 
-** まとめとベンチマークの再現
+** ベンチマークの再現とおわりに
 
 再描画の計測スクリプトは [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]] としてリポジトリへ入れ、現行HEADの数値は =make bench= で再現できます。
 過去コミットや1か所置換の比較は同スクリプトを対象リビジョンへ持ち込んで実行しており、現在の [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] では39個のテスト定義に120件の =cort= 表明が並んでいます。
 
-overlayを使うminor modeを自作するときは、自前リストでの =delq= を避けて =mapc= か =remove-overlays= に統一し、長さ0の =evaporate= を弾くのが安全です。
-さらにフック登録を初回描画より前に置き、有効化前後のバッファ状態を =equal-including-properties= で照合しておくと同じ罠を回避できます。
+40件のテストとbyte-compile警告0件だけでは大きな文書での再描画遅延や解除後の状態変化まで気づけず、実測ベンチマークと前後比較テストを入れてようやく3つの罠を出し切れました。
+手元のEmacsでMarkdownを開く機会があれば、修正後の =richmd-mode.el= や =make bench= を試してみてください。
 
-Emacsの設定やパッケージ整備全般については [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] や [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]] もあわせて参照してください。
+Emacs 31の普段の設定や自作パッケージの公開前確認については [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] や [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]] にも書いています。
 
 
 * 0.26s to Enable, Seconds to Redraw: Quadratic Emacs Overlay Bugs and Minor-Mode Traps
@@ -49653,15 +49630,15 @@ The same commit restores text properties including =rear-nonsticky=, which =10e3
 To prevent regressions, =richmd-mode-restores-buffer-state= snapshots buffer text with properties, foreign overlays, =buffer-invisibility-spec=, and =line-spacing= before activation.
 After enabling the mode, redrawing under narrowing, and disabling it, the test asserts exact equality with =equal-including-properties=.
 
-** Summary and Reproducing the Benchmarks
+** Reproducing the Benchmarks
 
 The benchmark script lives at [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]], and running =make bench= reproduces the HEAD numbers.
 Comparisons against older commits and one-site patches run the same script against those checkouts; current HEAD [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] runs 120 =cort= assertions across 39 test definitions.
 
-Building an overlay minor mode stays safe if you clear overlays in bulk with =mapc= or =remove-overlays= instead of per-item =delq= and guard =evaporate= against zero-length spans.
-Registering hooks ahead of initial rendering and testing full enable/disable round-trips with =equal-including-properties= catches the rest before release.
+Passing 40 unit assertions with 0 byte-compile warnings left both the large-buffer redraw stall and the teardown state leak hidden until I added real-size benchmarks and full round-trip checks.
+Try the updated =richmd-mode.el= on a long Markdown file or run =make bench= in your own Emacs.
 
-For broader Emacs setup and packaging practices, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026]] and [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package]].
+For day-to-day Emacs 31 setup and pre-release package checks, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026]] and [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package]].
 
 
 * EFXを満たす配分が24通りから0通りへ消えるまで: 3人と8個の品で試す公平分配の反例
@@ -49682,55 +49659,55 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 2026年12月には [[https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/][Quanta Magazineの特集記事]] でもこの結果が紹介されました。
 
-この記事では代表配分1つでEFXの仕組みをつかみ、記事内に埋め込んだブラウザ上のLinux端末で全6,561通りを総当たりします。
+この記事ではまず2人と3つの品の身近な例でEFXの仕組みをつかみ、次に3人と8個の品の反例を記事内のブラウザ端末で全6,561通り総当たりします。
 3人の採点を1人ずつ変えるたびに解が24通りから16通り、8通り、0通りへ消えていく構造を追います。
 
 [[./resources/public/img/8f510c-overview.svg]]
 
-** 代表配分1つで見えるEF1とEFXの違い
+** 時計、カメラ、本でわかるEF1とEFXの違い
 
-まずこの記事で扱う公平分配では3人の参加者 =a= 、 =b= 、 =c= が切り分けられない8個の品 =A1= 、 =A2= 、 =B1= 、 =B2= 、 =C1= 、 =C2= 、 =x= 、 =y= をすべて誰か1人に配りきります。
-空の取り分も許しますがどの品も余らせません。
+まずは記号を一切使わず、2人で3つの品を分ける場面を考えます。
+分ける品は100万円の時計、80万円のカメラ、10万円の本で、どれも切り分けられず、余らせずに2人へ配りきります。
 
-各参加者は品の束に対して0以上の点数をつけ、品を追加したときに点数が下がらない単調性だけを満たします。
+もしあなたが80万円のカメラを、相手が時計と本の計110万円を受け取ったら、当然相手を羨みます。
+このとき「相手の持ち物から何か1個を外して自分以下になれば納得する」という基準がEF1で、一番高い時計を外せば10万円の本しか残らないため合格します。
 
-不可分財の公平基準にはEF1とEFXがあり、3人のうち誰から誰を見ても、つまり全6通りの組み合わせすべてで次の条件を満たす必要があります。
-羨む本人の採点で相手の束から何か1個を外して自分の束以下の点数になればEF1を満たし、どの1個を外しても自分の束以下になるならEFXを満たします。
-相手が空の束を持つ場合や同点の場合はどちらも合格です。
+しかし「安い本を1冊外されたくらいでは納得できない」と感じるのが自然です。
 
-2016年の当初の定義では品ごとの点数を足し合わせる加法的評価が念頭にあり、外す対象は正の価値を持つ品でした。
-しかし本稿と原論文ではPlautさんとRoughgardenさんの規約に従い、外しても点数が変わらない限界価値0の品も含めてすべての1品除去を検査します。
+そこで「相手の持ち物からどの1個を外しても自分以下になる」と強めた基準がEFXです。
+本を外しても100万円の時計が残るため、この分け方はEFXでは失格になります。
 
-よくEFXは「一番安い1個を外せば納得する」と説明されますが、今回の反例では全品が単品で同じ1点なのでその言い換えでは肝心のからくりが見えにくくなります。
+一方であなたが100万円の時計を、相手がカメラと本の計90万円を受け取れば状況が変わります。
+あなたは相手より多いので羨まず、相手もあなたの時計を外せば0円になって納得できるため、この分け方はEFXを満たします。
 
-具体的な配分を1つ取り上げ、あとで使う評価関数 =v= のもとで =a= が =A1 y= 、 =b= が =B1 C1 C2 x= 、 =c= が =A2 B2= を受け取った場面を考えます。
+[[./resources/public/img/8f510c-ef1-vs-efx.svg]]
 
-=a= の目から見ると自分の束 =A1 y= は6点、 =b= の束 =B1 C1 C2 x= は7点なので =a= は =b= を羨みます。
-そこで =b= の束から品を1個ずつ外して残った束を =a= の目で採点します。
+実は参加者が2人だけなら、品が何個あっても、2人の好みが違っていても、EFXを満たす分け方は必ず存在します。
+1人目が自分から見てEFXになるよう2つの山へ分け、もう1人が好きな方の山を先に選べば、選んだ側は一切羨まず、残った側もEFXを満たすからです。
 
-- =x= を外すと =B1 C1 C2= で5点になり、6点以下なので合格します。
-- =B1= を外すと =C1 C2 x= で1点になり、6点以下なので合格します。
-- =C1= を外すと =B1 C2 x= で7点のまま残り、6点を上回るので失格します。
-- =C2= を外すと =B1 C1 x= で7点のまま残り、6点を上回るので失格します。
+さらに3人に増えても、品ごとの値段をそのまま足し合わせる加法的評価なら必ず存在することが2020年に証明されました。
 
-残りの5組も確かめます。
-2品の束から1個外すと単品になりどの視点でも1点以下で収まり、 =c= の目から =b= の4品束を見てもどの1品を外しても高々4点で自分の5点以下になります。
+ではなぜ2026年の論文で反例が見つかったのでしょうか。
 
-したがってこの配分で問題になるのは =a= から =b= を見る向きだけで、 =x= や =B1= を外せば6点以下になるため配分全体はEF1を満たします。
-しかし =b= の束には =C1= と =C2= のように同じ種類が2個入っているため、片方を外しても点数が7点のまま下がらずEFXが破れます。
-
-試しにこの整数表で、外すと点数が下がる品だけを検査対象に変えると、全6,561通りのうち1,308通りが合格してしまいます。
-ただ外しても点数が変わらない品があるから反例が作れるわけではなく、各束へ1個あたり0.01点だけ足して全品の価値を少しずつ増やしても元の1点差は逆転せず、EFX配分は0通りのまま残ります。
+鍵は「靴の右と左」や「カメラ本体とレンズ」のように、組み合わせで価値が跳ねる好みです。
+品を増やしたときに価値が下がらない単調性だけを仮定すると、3人でも品が8個になった瞬間に、どの分け方でも誰かが相手を羨む反例が現れます。
 
 ** 3人と8個の点数表と、ブラウザで試す全6,561通り
 
-8個の品で6,561通りすべてを失格にできる原論文Section 3.1の反例は、2段階で組み立てられています。
+ここから原論文Section 3.1の反例へ入ります。
+
+切り分けられない8個の品 =A1= 、 =A2= 、 =B1= 、 =B2= 、 =C1= 、 =C2= 、 =x= 、 =y= を3人の参加者 =a= 、 =b= 、 =c= へすべて配りきります。
+空の取り分も許しますがどの品も余らせず、3人のうち誰から誰を見る全6通りすべてでEFXを満たす配分を探します。
+
+8個の品で6,561通りすべてを失格にできる反例は、2段階で組み立てられています。
 
 設計の出発点は束の個数です。
 3個以下の束から1個を外すと残るのは2個以下のペアまでになるため、3個組の点数をどれだけ上げても個数パターンが =(2, 3, 3)= のEFX配分は失格にできません。
 
 そこで第1段階ではペアの点数だけで個数1以下と =(2, 3, 3)= をすべて排除し、 =(2, 2, 4)= の唯一の形だけを残します。
 そのうえで第2段階として4個の束から1個外したあとに残る特定の3個組だけを7点へ引き上げ、残っていた唯一の配分形を失格にします。
+
+[[./resources/public/img/8f510c-size-filter.svg]]
 
 まず第1段階の評価関数 =u= では =a= に対応する種類を =A= 、 =b= を =B= 、 =c= を =C= と呼びます。
 同じ種類の2個は採点では区別せず同じ扱いとしますが、配分を数え上げるときは別の品として数えます。
@@ -49755,6 +49732,27 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 この例外3個組を含むすべての束についてもとのペア点数と指定点 =t= の大きい方を採ります。
 =t= が5なら元の =BC= が5点なので =u= と一致し、 =t= を7にすると論文の反例 =v= になります。
+
+[[./resources/public/img/8f510c-items-and-scoring.svg]]
+
+この点数表 =v= で実際に1つの配分を採点してみると、反例のからくりが見えてきます。
+=a= が =A1 y= 、 =b= が =B1 C1 C2 x= 、 =c= が =A2 B2= を受け取った場面を考えます。
+
+=a= の目から見ると自分の束 =A1 y= は6点、 =b= の束 =B1 C1 C2 x= は例外3個組 =BCx= を含むため7点になり、 =a= は =b= を羨みます。
+そこで =b= の束から1個ずつ外して =a= の目で採点し直します。
+
+- =x= を外すと =B1 C1 C2= で最強ペア =BC= の5点になり、6点以下なので合格します。
+- =B1= を外すと =C1 C2 x= で1点になり、6点以下なので合格します。
+- =C1= を外すと =B1 C2 x= で =BCx= が残り7点のまま、6点を上回るので失格します。
+- =C2= を外すと =B1 C1 x= で同じく =BCx= が残り7点のまま、失格します。
+
+[[./resources/public/img/8f510c-rep-check.svg]]
+
+残りの5向きも確かめると、2品の束は1個外せば単品1点になり、 =c= から =b= の束を見ても高々4点で自分の5点以下に収まります。
+つまりこの配分は =x= や =B1= を外せば納得できるためEF1を満たしますが、 =b= の束に同じ種類 =C= が2個入っているせいで片方を外しても7点が下がらずEFXが破れます。
+
+なお本稿と原論文ではPlautさんとRoughgardenさんの規約に従い、このように外しても点数が変わらない限界価値0の品も含めてすべての1品除去を検査します。
+この整数表で点数が下がる品だけを検査対象に変えると1,308通りが合格しますが、各束へ1個あたり0.01点だけ足して全品の価値を少しずつ増やしても元の1点差は逆転せず、EFX配分は0通りのまま残ります。
 
 ここで記事の中に埋め込んだブラウザ上のLinux端末を使って手元で確かめてみてください。
 起動後の計算はすべてブラウザ内で完結します。
@@ -49827,6 +49825,8 @@ shapes: (none)
 なお =sh e 666= とすると24通りが残りますが、これは =BCx= が6点になり =Ay= の6点と同点で残るだけで =u= とは別の評価関数です。
 
 一方でEF1の合格数はどの設定でも1,722通り、全体の約26%のまま変わりません。
+
+[[./resources/public/img/8f510c-collapse.svg]]
 
 さらに =777= のまま8個からどれか1個を外して7個にすると、 =A1= から =C2= のどれを外しても2,187通り中36通り、 =y= を外すと66通り、 =x= を外すと96通りのEFX配分が現れます。
 任意の配分も =sh e why <8文字>= で試せます。
@@ -49926,6 +49926,8 @@ shapes: (none)
 2026年11月の原論文v4の時点でも未解決の問題が残っています。
 一般の単調評価では4人以上で品数が人数プラス4のケースが未解決であり、各品の点数を単純に足し合わせる加法的評価では3人の存在は既知である一方、4人以上で常にEFXが存在するかはまだ未解決です。
 
+[[./resources/public/img/8f510c-boundary-map.svg]]
+
 *** SATソルバーと対称化による発見の経緯
 
 Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、もともとEFXが存在することを証明するつもりで問題をSATソルバーへ落とし込み、Lean 4で符号化の正しさを検証したうえで探索を進めました。
@@ -49935,7 +49937,7 @@ Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、も�
 
 10年越しに「存在するのでは」と信じられていた問いがわずか8個の品と3人の対称な点数表で覆る様子を、ぜひ上の端末で数字を変えながら確かめてみてください。
 
-* JDK契約のブラックボックス検証と盲検code-proofで、Clojure 1.12以降のベクタ並列Stream破損を見つけた
+* JDK契約のブラックボックス検証とcode-proofで、Clojure 1.12以降のベクタ並列Stream破損を見つけた
 :properties:
 :export_file_name: generated/contents/blog/2026/e17f91
 :export_date: 2026-12-16 01:51
@@ -49950,7 +49952,7 @@ Clojure 1.12以降でベクタに対して並列Java Streamの =limit= や =find
 この不具合を含め、 =PersistentQueue= や =defrecord= 、 =clojure.core.reducers= の未報告バグ5種類は、Clojureのソースコードを読まずにJDKの公開契約を参照実装と突合する177ミリ秒のブラックボックス差分テストだけで機械的に検出できます。
 さらに =java.util.Spliterator= のJavadoc原文だけから固定したLean 4の命題をMetaの [[/blog/2026/fa9ab7][code-proof]] へ掛けると、修正条件がすべての有効入力で成り立つことまで証明できます。
 
-この記事ではClojure 1.13.0-alpha12と1.12.7で再現するベクタ並列Stream破損の仕組みと本体テストが通っていた理由を解説し、ソース未読で5種類のバグを自動検出する契約テストの設計と盲検形式証明による保証をまとめます。
+この記事ではClojure 1.13.0-alpha12と1.12.7で再現するベクタ並列Stream破損の仕組みと本体テストが通っていた理由を解説し、ソース未読で5種類のバグを自動検出する契約テストの設計と、実装を見ずに書いたJavadoc仕様による形式証明をまとめます。
 
 [[github:clojure/clojure::Clojure][The Clojure programming language]]
 
@@ -50090,34 +50092,30 @@ Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
 =PersistentHashMap.fold= は各ノードの =fold= で =Reduced= を剥がさず =combinef= へ渡すため、100件マップの =(r/fold + ...)= では =ClassCastException= になります。
 =r/take= はカウンタが負になるn+1件目を読んでから停止するため、無限列のフィルタと組み合わせると終了しません。
 
-** Javadoc原文の盲検仕様とcode-proofによる修正条件の全入力証明
+** 実装を見ずに書いたJavadoc仕様とcode-proofによる修正条件の全入力証明
 
 ブラックボックス契約テストは有限個の入力で破綻を素早く見つけますが、修正案がすべての有効範囲とチャンク境界の跨ぎ方で壊れないことは有限テストだけでは保証できません。
-そこで修正条件の全入力保証には [[/blog/2026/fa9ab7][nginxの検証記事]] で用いたMetaの =code-proof= のBreezeモードを盲検仕様で適用します。
+そこで修正条件の全入力保証には [[/blog/2026/fa9ab7][nginxの検証記事]] で用いたMetaの =code-proof= のBreezeモードを使い、実装を見ずに書いた仕様で検証します。
 
 Clojureのソースコードもバグ内容も渡していない独立エージェントへ、 [[https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Spliterator.html][JDK 21のjava.util.Spliterator Javadoc]] の契約と入出力変数名だけを提示します。
 独立エージェントは特定の分割式に依存せず、「 =trySplit= が分割したなら ~start < mid < stop~ であり、続く2回の =tryAdvance= が順番どおりに ~v[mid]~ と ~v[mid + 1]~ を返す」というLean 4の命題を書き起こし、そのSHA-256ハッシュを固定します。
 
-この同一の盲検仕様に対し、未修正モデルと =trySplit= 内で =base= と =array= も =mid= のチャンクへ再計算する修正版モデルを独立監査スクリプト =breeze_check.py= へ通した結果は次のとおりです。
+この同一のJavadoc仕様に対し、未修正モデルと =trySplit= 内で =base= と =array= も =mid= のチャンクへ再計算する修正版モデルを独立監査スクリプト =breeze_check.py= へ通した結果は次のとおりです。
 
-| 対象モデル | 盲検仕様 | Breezeの結果 | 確認内容 |
+| 対象モデル | 仕様 | Breezeの結果 | 確認内容 |
 |------------+----------+--------------+----------|
 | 未修正モデル (Clojure 1.13.0-alpha12) | 共通のJavadoc仕様 | 反例を検出 | 8要素 =subvec= で ~out1 = -1~ の範囲外漏洩を確定 |
 | 修正版モデル ( =trySplit= で =base= と =array= 更新) | 共通のJavadoc仕様 | 全入力を証明 | チャンク境界跨ぎを含む全有効範囲で成立 (16秒) |
 
 修正版モデルの証明では、1回目の =tryAdvance= がチャンク末尾を読み終えて2回目の =tryAdvance= で ~i - base == 32~ の再読込分岐へ入る境界条件も含め、 ~0 <= start <= stop <= cnt <= 2147483647~ のすべての入力でJavadoc契約を満たすことを確認しています。
 
-** ブラックボックス契約テストと形式検証の使い分け
+** 契約テストの限界とおわりに
 
-ブラックボックス契約テストと盲検の形式検証は、役割を分けると相補的に機能します。
-参照実装や公開契約が存在する領域は177ミリ秒のブラックボックス差分テストで広く安く検査し、既存の単体テストが抜けていた箇所をソース未読のまま自動検出します。
+もちろん、今回のブラックボックス契約テストで検出できるのはJDKの参照実装や明確な比較対象がある領域に限られます。
+書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を並べにくいClojure固有の機能では、仕様書に沿った個別テストや形式モデルの直接記述が別に要ります。
 
-そのうえで状態キャッシュやカーソル更新のように境界条件が多い箇所では、Javadocなどの公開仕様原文だけから独立して命題を固定し、Lean 4で反例を裏取りして修正条件を全入力で証明します。
-
-もちろん、この契約テストで検出できるのは参照実装や明確な比較対象がある領域に限られます。
-書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を単純に並べにくい固有機能は、仕様書に基づく個別テストや形式仕様の直接記述が別途必要になります。
-
-それでも「公開契約の差分テストで自動検出し、盲検の形式検証で修正条件を全入力証明する」という2層構成は、Clojure本体の将来のリリースや自作コレクションの品質検査へそのまま流用できる再現可能な検証手順になります。
+一方でJDKの公開契約があるコレクションやStream周りでは、ソースを読まずに回した177ミリ秒の差分テストだけで5種類の未報告バグが見つかり、 =subvec= の修正条件もJavadoc原文だけのLean 4命題で全入力まで確かめられました。
+同じやり方で他のClojureコア型や今後のalpha版にも差分テストを当ててみるつもりです。
 
 * CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行
 :properties:
@@ -50128,14 +50126,14 @@ Clojureのソースコードもバグ内容も渡していない独立エージ�
 :export_tags: lean formal-verification python cpython c atlas-lean powersort sorting undefined-behavior sanitizer code-review lean-leanfran code-proof
 :end:
 
-Python 3.15.0の =list.sort()= に、ビットシフトの型キャストを1行だけ足す修正 [[https://github.com/python/cpython/pull/158487][python/cpython#158487]] が入りました。
+Python 3.15.0の =list.sort()= にあったビットシフトの未定義動作に対し、型キャストを1行だけ足す修正 [[https://github.com/python/cpython/pull/158487][python/cpython#158487]] が入りました。
 格納先の変数もシフト量も64ビットの =Py_ssize_t= なのに、型を指定しない整数定数 =1= が32ビットの =int= として評価されるため、要素数が2の36乗以上でCの未定義動作になる問題です。
 
 この修正につながったMetaの [[https://github.com/facebookresearch/atlas-lean/pull/8][facebookresearch/atlas-lean#8]] を読むと、Lean 4の証明器が自動で不具合を見つけたわけではありません。
 初版のLeanモデルは同じ式を64ビットシフトで書いており、Cとの評価幅の違いは定理の対象外だったため、固定済みのC抜粋とLeanモデルを照合したレビュアーの指摘が修正のきっかけになりました。
 
-前回の [[/blog/2026/fa9ab7][Metaのcode-proofでnginxのQUICパーサを検証した記事]] では部品の証明と呼び出し側の境界を確かめましたが、今回はCPythonの実コードとUBSanの手元検算から「証明が保証する範囲と実装との一致をどこまで確かめたか」を追います。
-以下は =int= が32ビット、 =Py_ssize_t= が64ビットの環境を前提とします。
+前回の [[/blog/2026/fa9ab7][Metaのcode-proofでnginxのQUICパーサを検証した記事]] では部品の証明と呼び出し側の境界を確かめました。
+今回は =int= が32ビット、 =Py_ssize_t= が64ビットの環境を前提に、CPythonの実コードとUBSanの手元検算を通じて証明の保証範囲と実装との境目を追います。
 
 [[github:facebookresearch/atlas-lean::Lean][The Graph of Mathematics to accelerate Science and Engineering]]
 
@@ -50143,10 +50141,8 @@ Python 3.15.0の =list.sort()= に、ビットシフトの型キャストを1行
 
 ** CPythonのlist.sort()に入った1行修正と評価幅の境界
 
-CPythonの =list.sort()= はPython 3.11の [[https://github.com/python/cpython/commit/5cb4c672d8][bpo-34561]] で整列済み区間の結合順を決めるPowerSort戦略を採用しました。
-さらにPython 3.15の [[https://github.com/python/cpython/commit/2fc68e180f][gh-135551]] では、短い整列済み区間を挿入ソートで伸ばす目標長 =minrun= をStefan Pochmannさん案の式で適応的に決める仕組みを導入しています。
-
-今回の不具合はそのPowerSortのマージ順ではなく、 =Objects/listobject.c= の [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2261-L2267][merge_init]] にある =minrun= 用のビットマスク初期化にありました。
+CPythonの =list.sort()= はPython 3.11の [[https://github.com/python/cpython/commit/5cb4c672d8][bpo-34561]] で整列済み区間の結合順を決めるPowerSort戦略を採用し、Python 3.15の [[https://github.com/python/cpython/commit/2fc68e180f][gh-135551]] でStefan Pochmannさん案の適応的な最小ラン長 =minrun= の計算を導入しました。
+短い整列済み区間を挿入ソートで何要素まで伸ばすかを決めるのが =minrun= で、今回の不具合はPowerSortのマージ順ではなく、 =Objects/listobject.c= の [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2261-L2267][merge_init]] にあるビットマスク初期化にありました。
 
 #+begin_src diff
      ms->mr_e = 0;
@@ -50162,6 +50158,7 @@ CPythonの =list.sort()= はPython 3.11の [[https://github.com/python/cpython/c
 しかしC11規格の6.5.7節では、シフト演算の結果型は整数昇格後の左オペランドの型で決まるため、 =mr_e= と =mr_mask= が64ビットでも左辺の =1= は32ビット符号付き =int= として計算します。
 
 =MAX_MINRUN= は64なので、2の36乗を30ビット右へずらすとちょうど64になり、ループがもう1回回って =mr_e= が31になります。
+
 報告された [[https://github.com/python/cpython/issues/158486][python/cpython#158486]] を経て修正コミット [[https://github.com/python/cpython/commit/14641b0badff11e2f90a4e8839287d8c2872bad8][14641b0bad]] は2026-10-05にマージされ、 [[https://github.com/python/cpython/pull/158869][3.15へのバックポート]] によりPython 3.15.1と3.15.2へ入りました。
 Python 3.14以前は適応的な =minrun= 計算を持たないため影響を受けません。
 
@@ -50205,14 +50202,14 @@ for n in 68719476735 68719476736 137438953472; do ./check "$n"; done
 マスクが崩れた影響は [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2747-L2754][minrun_next]] の計算で確認できます。
 この関数は毎回累計 =x= に要素数 =n= を加え、 =x >> mr_e= の商を目標長として返したあと、 ~x &= mr_mask~ で下位 =mr_e= ビットの余りだけを次回へ繰り越します。
 
-ちょうど2の37乗では余りが0で正しいマスクと =0= の差が見えないため、商の元が32.5になる ~n = 2^37 + 2^31~ と ~mr_e = 32~ で先頭6回を計算するとマスクの仮定ごとに次の差が出ます。
+ちょうど2の37乗では余りが0で正しいマスクと =0= の差が見えないため、 ~n / 2^32~ が32.5になる ~n = 2^37 + 2^31~ と ~mr_e = 32~ で先頭6回を計算するとマスクの仮定ごとに次の差が出ます。
 
 - 正しい64ビットマスク =4294967295= では余りの繰り越しにより =32, 33, 32, 33, 32, 33= と均等に交互出力します
 - マスクが =0= になる仮定では余りが毎回消えるため =32, 32, 32, 32, 32, 32= へ張り付き、均等配分が崩れます
 - Issueで言及されたようにマスクが =-1= になる仮定では商のビットまで残り累計を毎回割ることになるため、 =32, 65, 97, 130, 162, 195= と増え続けます
 
 マスクが =-1= になると2回目で =MAX_MINRUN= の64を超えます。
-入力にもともとある整列済み区間が目標長より短く残り要素数が足りる場合、デバッグビルドでは [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L1813-L1823][binarysort]] の =assert= に含まれる ~n <= MAX_MINRUN~ に反し、リリースビルドでは挿入ソートが扱う区間長が伸びてデータ移動量が増え得ます。
+入力にもともとある整列済み区間が目標長より短く、残りの要素数も十分にある場合、デバッグビルドでは [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L1813-L1823][binarysort]] の =assert= に含まれる ~n <= MAX_MINRUN~ に反し、リリースビルドでは挿入ソートが扱う区間長が伸びてデータ移動量が増え得ます。
 
 ** 証明器ではなくレビューで見つかった境界とLeanが大きなシフトに与えた値
 
@@ -50229,7 +50226,9 @@ mr_mask := (1 <<< exponentResult.1) - 1
 初版のREADMEは主要定理をカーネル検査済みと説明していますが、Leanのカーネルが検査するのは与えたモデルと前提から定理が成り立つかどうかだけで、Cコードとモデルの同値性は定理の対象外です。
 
 2026-09-27にレビュアーのzibo-yangさんが固定済みC抜粋とLeanモデルを照合し、 [[https://github.com/facebookresearch/atlas-lean/pull/8#pullrequestreview-5330503042][PRレビュー]] でREADMEの保証範囲であるClaim boundaryへ追記すべき差を2点指摘しました。
-1点目がCの =(1 << ms->mr_e) - 1= は32ビットの =int= であり2の36乗要素以上で未定義動作になる点、2点目が長さ128未満のキー付きソートではCが同じ =ms.temparray= 配列の別領域を使うのに対しLeanは別配列として扱うため、領域が重ならないこと自体は未証明である点です。
+
+1点目は、Cの =(1 << ms->mr_e) - 1= が32ビットの =int= であり、2の36乗要素以上で未定義動作になる点です。
+2点目は、長さ128未満のキー付きソートではCが同じ =ms.temparray= 配列の別領域を使うのに対しLeanは別配列として扱うため、領域が重ならないこと自体は未証明である点です。
 
 レビュアーが求めたのはREADMEへの保証範囲の明記だけで、Leanの変更は不要としていました。
 しかしSomaniさんは [[https://github.com/facebookresearch/atlas-lean/commit/c0bba549debb27bd5f45a13c205084d0decad328][c0bba549]] でモデルの式も書き換え、zibo-yangさんとのやり取りを経て両者でREADMEに条件を追記しました。
@@ -50239,59 +50238,63 @@ mr_mask := ((((1 : BitVec 32) <<< exponentResult.1) - 1).zeroExtend 64)
 #+end_src
 
 変更後の式は現行の =main= ブランチにある [[https://github.com/facebookresearch/atlas-lean/blob/main/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/Transcription/Minrun.lean][Minrun.lean]] にも残っています。
-Leanの =BitVec 32= は幅以上のシフトで =0= を返すため、32ビット内で減算してから64ビットへゼロ拡張すると、 ~e = 0~ から ~32~ までは修正後Cと一致する一方、32以上では常に =4294967295= に固定され ~e = 33~ で修正後Cの =8589934591= と初めて食い違います。
 
-ここで証明が保証する範囲がはっきり見えます。
+Leanの =BitVec 32= は幅以上のシフトで =0= を返すため、32ビット内で減算してから64ビットへゼロ拡張すると ~e = 32~ 以上は常に =4294967295= に固定されます。
+そのため ~e = 0~ から ~32~ までは修正後Cと同じ値になりますが、 ~e = 33~ で修正後Cの =8589934591= と初めて食い違います。
+
 変更後のモデルでは [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/Code/Equivalence/MinrunResults.lean#L292-L305][minrunNextN_output_bounds]] により、長さが1から =PY_LIST_MAX= までなら何回呼んでも =minrun_next= の返り値が1から64に収まると証明されています。
+先ほどの ~n = 2^37 + 2^31~ の例ではこのLeanモデルの2回目が33になる一方、旧Cでマスクが =-1= になると仮定した場合の65はこの証明の対象外です。
 
-先ほどの ~n = 2^37 + 2^31~ の例では、このLeanモデルの2回目は33になります。
-一方、旧Cでマスクが =-1= になると仮定した場合の65はこの証明の対象外です。
-その前提は [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/README.md][PR #8のREADME]] でも明記されており、32ビット結果のゼロ拡張はISO Cの未定義動作に対する主張ではなくモデル独自の規約で、余りを繰り越して目標長を均等に配る計算との厳密な一致を保証するのは ~mr_e < 32~ の範囲としています。
+その前提は [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/README.md][PR #8のREADME]] にも明記されています。
+32ビット結果のゼロ拡張はISO Cの未定義動作に対する主張ではなくモデル独自の規約であり、余りを繰り越して目標長を均等に配る計算との厳密な一致を保証するのは ~mr_e < 32~ の範囲に限られます。
 
 ** Metaのatlas-leanが証明の外側を扱う仕組み
 
 このPRの母体である [[https://github.com/facebookresearch/atlas-lean][facebookresearch/atlas-lean]] は、Metaが公開している大規模なLean 4形式化リポジトリです。
 2026-12-16時点でPRは5万件を超え、ツールチェーンはLean v4.36.0、ライセンスは [[https://github.com/facebookresearch/atlas-lean/blob/main/LICENSE][Apache License 2.0]] の冒頭にMLモデルの開発用途を意図しない旨の注意書きを添えています。
 
-リポジトリ全体は依存グラフ =graph/= で管理され、各ノードは分割待ちの =To break down= 、依存先のLean命題が未記述な =Waiting= 、依存先が命題になった =Ready to state= 、証明に必要な結果が証明済みの =Ready to prove= 、検査済みの =Proved= の5状態を取ります。
-成果物は数学の =MathlibExt= 、計算機科学の =CSLibExt= 、物理学の =PhyslibExt= 、応用分野の =Domains= 、目標命題の =WantedExt= の主要5ライブラリに分かれ、PR #8のソート検証は現在 =CSLibExt/Algorithms/Lean/Sort/CPythonListsort/= に収まっています。
+リポジトリ全体は依存グラフ =graph/= で管理され、各ノードは =To break down= 、 =Waiting= 、 =Ready to state= 、 =Ready to prove= 、 =Proved= の5状態を取り、分割から命題化と証明完了までを段階的に進めます。
+
+成果物は数学の =MathlibExt= 、計算機科学の =CSLibExt= 、物理学の =PhyslibExt= 、応用分野の =Domains= 、目標命題の =WantedExt= の主要5ライブラリに分かれます。
+PR #8のソート検証は現在 =CSLibExt/Algorithms/Lean/Sort/CPythonListsort/= に収まっています。
 
 運用方針として [[https://github.com/facebookresearch/atlas-lean/blob/main/README.md][README]] と [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/reviewing.md][reviewing.md]] は、Leanが証明を検査し、レビュアーが命題と出典の一致を検査する役割分担を定めています。
-今回のCコードとの照合はその具体例にあたり、PR #8当時の =Atlas/CPythonListsort/verify/= には次の2本の補助スクリプトが置かれていました。
+今回のCPython検証でも、機械検査で固める範囲と人が目視する範囲を分けています。
 
-- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] は固定コミットのrawファイルから抜粋Markdownを再生成し、保存版とのバイト一致を検証する
-- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] は =Code= 配下などで =native_decide= を含む行を直前の宣言へ対応付けて許可リスト12件と照合し、各宣言名が対象ソースに1回だけ現れることを確認する
+- PR #8では [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] で固定コミットから抜粋したCコードのバイト一致を確かめ、 [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] で =native_decide= を使う12件の回帰テストを本体の定理から隔離していました
+- 現行の =main= ではリポジトリ全体の [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/infra/github-ci.md][GitHub CI]] がビルドと証明の健全性を一括検査し、CPythonソートの回帰テストも =CSLibExtTest= の [[https://github.com/facebookresearch/atlas-lean/blob/main/CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean][KernelRegressionsTests.lean]] でカーネル簡約の =decide +kernel= へ移っています
 
-現行の =CSLibExt= 配下にはこれら2本の同名スクリプトは見当たりません。
-また =verify_trust_boundary.py= は文字列と正規表現による検査のため =decide +native= のような別表記や宣言の誤帰属を見逃し得ますし、2本ともCとLeanの型幅一致までは確かめません。
-抜粋のバイト一致を自動化しても、式どうしの意味の照合は人のレビューに残ります。
+しかし自動検査が確かめる範囲は、引用したC抜粋が改変されていないこととLean側の証明が通ることまでです。
+Cの式とLeanの式の意味が一致しているかは自動判定できないため、評価幅の食い違いのような問題は人のレビューで照合する設計になっています。
 
-** 既存コードの形式検証とコード生成の使い分け
+** モデルと実装のズレをどう埋めるか、4つのアプローチの使い分け
 
-今回の事例を「実装との一致をどこまで確かめたか」という軸で見ると、Lean 4を実務コードへ使う4つの手法の違いがはっきりします。
+今回の事例が示しているとおり、既存のCコードをLeanへ書き直す限り「モデルと実コードが同じ意味か」という境目は必ず残ります。
+その境目をどう埋めるかという視点で並べると、Lean 4を実務のコードへ適用する4つの手法の性格がはっきり分かれます。
 
-| 手法と代表例 | 対象粒度 | 何を照合するか | 向く場面 |
-|--------------+----------+----------------+----------|
-| AIエージェントによる行ごとのモデル化と差分比較 Formalizing CPython | レビュー通過の4,071関数 | 各5万入力以上の実処理系比較と別エージェントレビュー | 既存実装の欠陥を広く洗い出す調査 |
+| 手法と代表例 | 対象粒度 | ズレをどう埋めるか | 向く場面 |
+|--------------+----------+--------------------+----------|
 | 単一機能の詳細なモデル化 ATLAS #8の例 | 1機能に約9.4万行 | 固定抜粋のバイト一致と人手レビューと保証範囲の明記 | 重要なコアアルゴリズムの性質保証 |
+| AIエージェントによる行ごとのモデル化 Formalizing CPython | レビュー通過の4,071関数 | 各5万入力以上の実処理系比較と別エージェントレビュー | 既存実装の欠陥を広く洗い出す調査 |
 | 局所関数の仕様先書き検証 code-proof | 数十行から1機能 | RFCから仕様を起こしモデルと実Cを108ケースで比較 | パーサや境界判定のピンポイント検証 |
 | Leanから本番コード生成 leanfran | 新規のコアロジック | 手書きの二重実装をなくし生成器と実行時の出力を差分テスト | これから書く業務ロジックや判定器 |
 
-たとえば [[https://discuss.python.org/t/formalizing-cpython-in-lean-findings-from-a-machine-checked-model-and-how-youd-like-them/109978][Formalizing CPython]] はPython 3.15.2で4,071関数をモデル化し、著者が再現した報告418件のうち投稿時点で6件を起票しています。
-ATLAS #8由来のCPython PRは提出から約5日後にマージされました。
+今回のATLAS #8は1機能へ絞って深く証明し、モデルとCの境目を人が照合して保証範囲をREADMEへ書き出すアプローチです。
+人手の照合を前提にしているため、今回のように =1 << mr_e= の評価幅のズレまで拾い上げて、CPython側へ最小の1行PRを出して約5日でマージまで進められました。
 
-既存コードの局所検証は [[/blog/2026/fa9ab7][code-proofによるnginxの検証記事]] 、新規コアの生成は [[/blog/2026/23d62c][leanfranの記事]] で詳しく書いています。
-変換器自体の正しさは未証明でも、生成型なら手で二重実装するズレを減らせます。
-組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+同じCPythonを対象にしていても、 [[https://discuss.python.org/t/formalizing-cpython-in-lean-findings-from-a-machine-checked-model-and-how-youd-like-them/109978][Formalizing CPython]] は逆の振り切り方をしています。
+Python 3.15.2の4,071関数をAIエージェントで行ごとにモデル化し、人手の全行照合だけに頼らず各5万入力以上の実処理系との差分比較と別エージェントレビューでズレを見つける形で、著者が再現した報告418件のうち投稿時点で6件を起票しています。
 
-既存CコードをLeanへ書き直してレビューするときは、次の3点を固定抜粋と並べて確認するのが有効です。
+対象を数十行から1機能へ絞って仕様と実コードを突き合わせるなら、同じMetaが公開したcode-proofでRFCから先に命題を起こして差分テストと組み合わせる方法もあります。
+この手順でnginxのQUICパーサを検証した結果は [[/blog/2026/fa9ab7][Metaのcode-proofでnginxのQUICパーサを検証した記事]] に書いています。
 
-- シフト演算の左辺がどの型で評価されるか
-- ビット幅の境界である31と32でそれぞれ何が起きるか
-- 32ビットの全ビットが1になったとき、64ビットへ広げた値が =-1= か =4294967295= か
+一方で、既存Cコードの調査ではなくこれから新しいコアロジックを書く場面なら、別言語へ書き直さず [[/blog/2026/23d62c][leanfran]] でLeanから本番コードを生成する選択が取れます。
+変換器自体の正しさは未証明で生成器と実行時の差分テストは残りますが、今回の =1 << mr_e= のようにCへ手で書き直した拍子に型幅を取り違える余地そのものを減らせます。
 
-証明器が確かめるのは、モデルと仮定の内側で定理が成り立つことだけです。
-レビューでは証明に使った仮定と、その仮定が実装で成り立たなくなる最初の入力を記録しておくと、保証範囲のズレを見落としにくくなります。
+Leanと既存言語の組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+
+どの手法を選んでも、Lean 4の証明器が保証するのはモデルと仮定の内側です。
+既存のCコードを扱うときは固定抜粋と人手レビューや差分テストでモデルとの境目を確かめ、新しく書くコードなら生成で二重実装の境目自体を減らすという使い分けが、今回のCPythonの1行修正からもよく見えてきます。
 
 * COMMENT Local variables
 # Local Variables:

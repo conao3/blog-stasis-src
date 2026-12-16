@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="574" viewBox="0 0 1100 574" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
   <defs>
     <style>
       text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
@@ -8,65 +8,88 @@
       .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
       .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
       .desc { font-size: 20px; fill: #334155; }
+      .muted { font-size: 20px; fill: #64748b; }
       .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
       .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amber { font-size: 20px; font-weight: 700; fill: #92400e; }
       .num { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .tok { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
     </style>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+
   </defs>
+  <rect x="0" y="0" width="1100" height="574" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
 
-  <rect x="0" y="0" width="1100" height="560" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="46" class="title">3人と8個の品でEFX配分が24通りから0通りへ消える仕組み</text>
-  <text x="28" y="78" class="sub">重複するCを外しても点数が下がらない1手と、3人の例外を順に有効にしたときの推移</text>
+  <text x="28" y="46" class="title">3人と8個の品で起きる「公平な分け方ゼロ」の全体像</text>
+  <text x="28" y="78" class="sub">7個以下なら必ず存在するEFX配分が、8個になると2段階の仕組みで0通りまで消える</text>
 
-  <!-- Left panel: Representative allocation check -->
-  <rect x="28" y="102" width="522" height="430" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="48" y="120" width="320" height="38" rx="8" fill="#1e293b"/>
-  <text x="208" y="146" class="badge" text-anchor="middle">aの視点で見る代表配分</text>
+  <!-- Left panel: Boundary + Cast of 8 items -->
+  <rect x="28" y="102" width="510" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="120" width="330" height="38" rx="8" fill="#1e293b"/>
+  <text x="213" y="146" class="badge" text-anchor="middle">結論: 7個と8個の間にある壁</text>
 
-  <rect x="48" y="172" width="482" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="66" y="200" class="node">a: <tspan class="code">A1 y</tspan> (6点)   b: <tspan class="code">B1 C1 C2 x</tspan> (aから7点)</text>
-  <text x="66" y="226" class="desc">bの束から1個ずつ外し、aの持ち点6以下になるか</text>
+  <rect x="48" y="174" width="470" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="68" y="210" class="ok">3人と7個以下の品 → 必ず存在</text>
+  <text x="68" y="246" class="desc">どんな単調な好みでもEFX配分が見つかる</text>
 
-  <!-- 4 removal rows -->
-  <rect x="48" y="248" width="482" height="56" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
-  <text x="66" y="283" class="desc"><tspan class="code">x</tspan> を外す → <tspan class="code">B1 C1 C2</tspan> は 5点</text>
-  <text x="514" y="283" class="ok" text-anchor="end">6以下 OK</text>
+  <rect x="48" y="286" width="470" height="96" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="68" y="322" class="warn">3人と8個の品 → 反例あり (0通り)</text>
+  <text x="68" y="358" class="desc">全6,561通りのどれを選んでも誰かが羨む</text>
 
-  <rect x="48" y="314" width="482" height="56" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
-  <text x="66" y="349" class="desc"><tspan class="code">B1</tspan> を外す → <tspan class="code">C1 C2 x</tspan> は 1点</text>
-  <text x="514" y="349" class="ok" text-anchor="end">6以下 OK</text>
+  <rect x="48" y="398" width="470" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="68" y="424" class="node">反例に使う8個の品 (3人共通の記号)</text>
+  <rect x="58.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="81.0" y="463.9" class="tok" fill="#1e40af" text-anchor="middle">A1</text>
+  <rect x="112.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="135.0" y="463.9" class="tok" fill="#1e40af" text-anchor="middle">A2</text>
+  <rect x="166.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="189.0" y="463.9" class="tok" fill="#166534" text-anchor="middle">B1</text>
+  <rect x="220.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="243.0" y="463.9" class="tok" fill="#166534" text-anchor="middle">B2</text>
+  <rect x="274.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#ffedd5" stroke="#f97316" stroke-width="1.8"/>
+  <text x="297.0" y="463.9" class="tok" fill="#9a3412" text-anchor="middle">C1</text>
+  <rect x="328.0" y="438.0" width="46.0" height="36.0" rx="8" fill="#ffedd5" stroke="#f97316" stroke-width="1.8"/>
+  <text x="351.0" y="463.9" class="tok" fill="#9a3412" text-anchor="middle">C2</text>
+  <rect x="382.0" y="438.0" width="34.0" height="36.0" rx="8" fill="#f3e8ff" stroke="#a855f7" stroke-width="1.8"/>
+  <text x="399.0" y="463.9" class="tok" fill="#6b21a8" text-anchor="middle">x</text>
+  <rect x="424.0" y="438.0" width="34.0" height="36.0" rx="8" fill="#fef9c3" stroke="#eab308" stroke-width="1.8"/>
+  <text x="441.0" y="463.9" class="tok" fill="#854d0e" text-anchor="middle">y</text>
+  <text x="68" y="512" class="muted">A、B、C が2個ずつ ＋ 特別な2品 x と y</text>
 
-  <rect x="48" y="380" width="482" height="56" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
-  <text x="66" y="415" class="desc"><tspan class="code">C1</tspan> を外す → <tspan class="code">B1 C2 x</tspan> は 7点</text>
-  <text x="514" y="415" class="warn" text-anchor="end">6超 失格</text>
+  <!-- Right panel: 24 -> 16 -> 8 -> 0 -->
+  <rect x="562" y="102" width="510" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="582" y="120" width="380" height="38" rx="8" fill="#0f766e"/>
+  <text x="772" y="146" class="badge" text-anchor="middle">全6,561通りのEFX合格数の推移</text>
 
-  <rect x="48" y="446" width="482" height="56" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
-  <text x="66" y="481" class="desc"><tspan class="code">C2</tspan> を外す → <tspan class="code">B1 C1 x</tspan> は 7点</text>
-  <text x="514" y="481" class="warn" text-anchor="end">6超 失格</text>
+  <text x="582" y="194" class="desc">ペア採点で24通りに絞り、例外を1人ずつ有効化</text>
 
-  <!-- Right panel: 24 -> 16 -> 8 -> 0 bar chart -->
-  <rect x="572" y="102" width="500" height="430" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="592" y="120" width="380" height="38" rx="8" fill="#0f766e"/>
-  <text x="782" y="146" class="badge" text-anchor="middle">全6,561通りのEFX合格数</text>
+  <!-- Bar 1: 24 -->
+  <text x="582" y="240" class="node">基本のペア採点 (例外なし)</text>
+  <rect x="582" y="252" width="324" height="34" rx="6" fill="#059669"/>
+  <text x="920" y="277" class="num">24通り</text>
 
-  <text x="592" y="196" class="desc">3人の例外3個組を順に7点へ上げる</text>
+  <!-- Bar 2: 16 -->
+  <text x="582" y="320" class="node">1人目 (a) の例外だけ有効</text>
+  <rect x="582" y="332" width="216" height="34" rx="6" fill="#0d9488"/>
+  <text x="812" y="357" class="num">16通り (-8)</text>
 
-  <!-- Bar 1: 555 -> 24 -->
-  <text x="592" y="246" class="node"><tspan class="code">555</tspan> 昇格なし</text>
-  <rect x="592" y="258" width="336" height="32" rx="6" fill="#059669"/>
-  <text x="942" y="282" class="num">24通り</text>
+  <!-- Bar 3: 8 -->
+  <text x="582" y="400" class="node">2人目 (b) の例外も有効</text>
+  <rect x="582" y="412" width="108" height="34" rx="6" fill="#d97706"/>
+  <text x="704" y="437" class="num">8通り (-8)</text>
 
-  <!-- Bar 2: 755 -> 16 -->
-  <text x="592" y="324" class="node"><tspan class="code">755</tspan> aのみ7点</text>
-  <rect x="592" y="336" width="224" height="32" rx="6" fill="#0d9488"/>
-  <text x="830" y="360" class="num">16通り</text>
+  <!-- Bar 4: 0 -->
+  <text x="582" y="480" class="node">3人全員の例外を有効</text>
+  <rect x="582" y="492" width="186" height="36" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="675" y="517" class="warn" text-anchor="middle">EFX 0通り</text>
+  <text x="784" y="517" class="muted">(EF1は1,722通り)</text>
 
-  <!-- Bar 3: 775 -> 8 -->
-  <text x="592" y="402" class="node"><tspan class="code">775</tspan> aとbが7点</text>
-  <rect x="592" y="414" width="112" height="32" rx="6" fill="#d97706"/>
-  <text x="718" y="438" class="num">8通り</text>
-
-  <!-- Bar 4: 777 -> 0 -->
-  <text x="592" y="480" class="node"><tspan class="code">777</tspan> 全員7点</text>
-  <text x="592" y="516" class="warn">0通り (EF1は1,722通り)</text>
 </svg>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="622" viewBox="0 0 1100 622" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .muted { font-size: 20px; fill: #64748b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amber { font-size: 20px; font-weight: 700; fill: #92400e; }
+      .num { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .tok { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+    </style>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+
+  </defs>
+  <rect x="0" y="0" width="1100" height="622" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="28" y="46" class="title">2人と3つの品でわかる EF1 (どれか1個) と EFX (どの1個でも) の違い</text>
+  <text x="28" y="78" class="sub">時計100万円、カメラ80万円、本10万円を2人で分ける例。EFXは安い本を外しても納得できる分け方しか許さない</text>
+
+  <!-- Top strip: 3 everyday items -->
+  <rect x="28" y="100" width="1044" height="72" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="52" y="143" class="node">分ける3つの品:</text>
+
+  <rect x="232" y="114" width="248" height="44" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+  <text x="356" y="143" class="node" style="fill:#854d0e;" text-anchor="middle">時計: 100万円</text>
+
+  <rect x="504" y="114" width="256" height="44" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="632" y="143" class="node" style="fill:#1e40af;" text-anchor="middle">カメラ: 80万円</text>
+
+  <rect x="784" y="114" width="236" height="44" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+  <text x="902" y="143" class="node" style="fill:#166534;" text-anchor="middle">本: 10万円</text>
+
+  <!-- Left panel: Allocation A (EF1 OK, EFX FAIL) -->
+  <rect x="28" y="192" width="510" height="404" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="210" width="380" height="38" rx="8" fill="#991b1b"/>
+  <text x="238" y="236" class="badge" text-anchor="middle">分け方 A: EF1は合格、EFXは失格</text>
+
+  <rect x="48" y="262" width="224" height="76" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="160" y="294" class="node" text-anchor="middle">あなた (80万円)</text>
+  <text x="160" y="324" class="desc" text-anchor="middle">カメラ</text>
+
+  <rect x="294" y="262" width="224" height="76" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="406" y="294" class="node" text-anchor="middle">相手 (110万円)</text>
+  <text x="406" y="324" class="desc" text-anchor="middle">時計 ＋ 本</text>
+
+  <text x="48" y="370" class="desc">相手を羨む (80万 &lt; 110万)。相手の束から1個外す:</text>
+
+  <rect x="48" y="386" width="470" height="52" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/>
+  <text x="64" y="419" class="desc">時計を外す → 残り 本 (10万円)</text>
+  <text x="502" y="419" class="ok" text-anchor="end">80万以下 OK</text>
+
+  <rect x="48" y="448" width="470" height="52" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.6"/>
+  <text x="64" y="481" class="desc">本を外す → 残り 時計 (100万円)</text>
+  <text x="502" y="481" class="warn" text-anchor="end">80万超 失格</text>
+
+  <rect x="48" y="514" width="224" height="64" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="160" y="542" class="ok" text-anchor="middle">EF1: 合格</text>
+  <text x="160" y="568" class="muted" text-anchor="middle">時計を外せばOK</text>
+
+  <rect x="294" y="514" width="224" height="64" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="406" y="542" class="warn" text-anchor="middle">EFX: 失格</text>
+  <text x="406" y="568" class="muted" text-anchor="middle">本を外すとダメ</text>
+
+  <!-- Right panel: Allocation B (Both EF1 & EFX OK) -->
+  <rect x="562" y="192" width="510" height="404" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="582" y="210" width="380" height="38" rx="8" fill="#0f766e"/>
+  <text x="772" y="236" class="badge" text-anchor="middle">分け方 B: EFXまで文句なしに合格</text>
+
+  <rect x="582" y="262" width="224" height="76" rx="10" fill="#ffffff" stroke="#eab308" stroke-width="1.8"/>
+  <text x="694" y="294" class="node" text-anchor="middle">あなた (100万円)</text>
+  <text x="694" y="324" class="desc" text-anchor="middle">時計</text>
+
+  <rect x="828" y="262" width="224" height="76" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+  <text x="940" y="294" class="node" text-anchor="middle">相手 (90万円)</text>
+  <text x="940" y="324" class="desc" text-anchor="middle">カメラ ＋ 本</text>
+
+  <text x="582" y="370" class="desc">2人の視線を両方チェックする:</text>
+
+  <rect x="582" y="386" width="470" height="52" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/>
+  <text x="598" y="419" class="desc">あなた → 相手: 100万円 ≧ 90万円</text>
+  <text x="1036" y="419" class="ok" text-anchor="end">羨まない OK</text>
+
+  <rect x="582" y="448" width="470" height="52" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/>
+  <text x="598" y="481" class="desc">相手 → あなた: 時計を外せば 0円</text>
+  <text x="1036" y="481" class="ok" text-anchor="end">90万以下 OK</text>
+
+  <rect x="582" y="514" width="470" height="64" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <text x="817" y="544" class="ok" text-anchor="middle">EF1 も EFX も合格</text>
+  <text x="817" y="569" class="desc" text-anchor="middle">どちらから見ても、どの1個を外しても納得</text>
+
+</svg>
