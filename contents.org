@@ -50257,14 +50257,13 @@ Leanの =BitVec 32= は幅以上のシフトで =0= を返すため、32ビッ�
 成果物は数学の =MathlibExt= 、計算機科学の =CSLibExt= 、物理学の =PhyslibExt= 、応用分野の =Domains= 、目標命題の =WantedExt= の主要5ライブラリに分かれ、PR #8のソート検証は現在 =CSLibExt/Algorithms/Lean/Sort/CPythonListsort/= に収まっています。
 
 運用方針として [[https://github.com/facebookresearch/atlas-lean/blob/main/README.md][README]] と [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/reviewing.md][reviewing.md]] は、Leanが証明を検査し、レビュアーが命題と出典の一致を検査する役割分担を定めています。
-今回のCコードとの照合はその具体例にあたり、PR #8当時の =Atlas/CPythonListsort/verify/= には次の2本の補助スクリプトが置かれていました。
+今回のCPython検証でも、機械検査で固める範囲と人が目視する範囲を分けています。
 
-- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] は固定コミットのrawファイルから抜粋Markdownを再生成し、保存版とのバイト一致を検証する
-- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] は =Code= 配下などで =native_decide= を含む行を直前の宣言へ対応付けて許可リスト12件と照合し、各宣言名が対象ソースに1回だけ現れることを確認する
+- PR #8では [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] で固定コミットから抜粋したCコードのバイト一致を確かめ、 [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] で =native_decide= を使う12件の回帰テストを本体の定理から隔離していました
+- 現行の =main= ではリポジトリ全体の [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/infra/github-ci.md][GitHub CI]] がビルドと証明の健全性を一括検査し、CPythonソートの回帰テストも =CSLibExtTest= の [[https://github.com/facebookresearch/atlas-lean/blob/main/CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean][KernelRegressionsTests.lean]] でカーネル簡約の =decide +kernel= へ移っています
 
-現行の =CSLibExt= 配下にはこれら2本の同名スクリプトは見当たりません。
-また =verify_trust_boundary.py= は文字列と正規表現による検査のため =decide +native= のような別表記や宣言の誤帰属を見逃し得ますし、2本ともCとLeanの型幅一致までは確かめません。
-抜粋のバイト一致を自動化しても、式どうしの意味の照合は人のレビューに残ります。
+しかし自動検査が確かめる範囲は、引用したC抜粋が改変されていないこととLean側の証明が通ることまでです。
+Cの式とLeanの式の意味が一致しているかは自動判定できないため、評価幅の食い違いのような問題は人のレビューで照合する設計になっています。
 
 ** 既存コードの形式検証とコード生成の使い分け
 
