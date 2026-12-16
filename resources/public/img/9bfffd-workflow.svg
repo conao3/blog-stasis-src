@@ -33,21 +33,21 @@
 
   <rect x="44" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text x="60" y="194" class="blue">1. 不要な仕事削除</text>
-  <text x="60" y="226" class="body">起動時スキップ / O(log N)</text>
+  <text x="60" y="226" class="body">起動スキップ / 二分探索</text>
   <text x="60" y="252" class="body">例: Cold Open 9.5倍</text>
 
   <line x1="276" y1="211" x2="304" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
 
   <rect x="312" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text x="328" y="194" class="blue">2. メモリと同期</text>
-  <text x="328" y="226" class="body">ゼロ埋め削除 / ロック削減</text>
+  <text x="328" y="226" class="body">ゼロ埋め / ロック削減</text>
   <text x="328" y="252" class="body">例: 12.2 MB/f 削減</text>
 
   <line x1="544" y1="211" x2="572" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
 
   <rect x="580" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text x="596" y="194" class="blue">3. SIMD 広幅化</text>
-  <text x="596" y="226" class="body">AVX2とNEON / 融合処理</text>
+  <text x="596" y="226" class="body">AVX2 / NEON 融合</text>
   <text x="596" y="252" class="body">例: swscale 2.7倍</text>
 
   <line x1="812" y1="211" x2="840" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -101,5 +101,5 @@
   <!-- Bottom note inside loop -->
   <rect x="44" y="576" width="594" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="62" y="612" class="h">ハーネス自体の計測バグも途中で直す</text>
-  <text x="62" y="646" class="body">非同期待ち漏れ修正、合成データ廃止、40 ケース拡張を反復中に実施</text>
+  <text x="62" y="646" class="body">非同期待ち漏れ、合成データ廃止、40件拡張を途中で修正</text>
 </svg>
