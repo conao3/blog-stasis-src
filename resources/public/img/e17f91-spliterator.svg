@@ -51,5 +51,5 @@
   <text x="48" y="480" class="sec">3. tryAdvance() で再読込判定がすり抜けて誤読する</text>
   <text x="48" y="516" class="bad code">if (i - base == 32)  =&gt;  33 - 0 == 33 != 32  (再読込が発火しない!)</text>
   <text x="48" y="550" class="bad code">array[33 &amp; 0x01f], array[34 &amp; 0x01f]  =&gt;  チャンク 0 の [1, 2] を返却 (期待: [33, 34])</text>
-  <text x="48" y="586" class="ok">2 行の修正 (base = mid - (mid % 32); array = arrayFor(mid);) で SpliteratorTester は 0 / 201</text>
+  <text x="48" y="586" class="ok">2 行の修正 (base = mid - (mid % 32); array = arrayFor(mid);) で SpliteratorTester は全 201 通り通過</text>
 </svg>

@@ -50010,20 +50010,20 @@ Clojure側の類似ツールである [[https://github.com/ztellman/collection-c
 =guava-testlib 33.4.0-jre= と =junit 4.13.2= をOpenJDK 21で実行すると、JVM起動込みで約3.2秒で全対象の結果が出ます。
 同じコードをJDKの参照実装とClojure 1.11.3、1.12.0、1.12.8、1.13.0-alpha12の公式JARへ当てた結果は次のとおりです。
 
-| 対象 | Spliterator (1.11.3) | Spliterator (1.12.0〜1.13) | 標準スイートの契約違反 |
-|------+----------------------+----------------------------+------------------------|
-| =ArrayList= / =LinkedList= / =HashMap= | 0 / 201 | 0 / 201 | なし (全通過) |
-| =PersistentVector= | 0 / 201 | 162 / 201 (35要素〜) | =listIterator(int)= 6件 |
-| =subvec= オフセット5 | 0 / 201 | 167 / 201 (29要素〜) | =listIterator(int)= 6件 |
-| =subvec= オフセット29 | 0 / 201 | 194 / 201 (7要素〜) | =listIterator(int)= 6件 |
-| =PersistentList= / =PersistentHashSet= | 0 / 201 | 0 / 201 | なし ( =toString= 差のみ) |
-| =PersistentQueue= | 0 / 201 | 0 / 201 | =containsAll= 7件 |
+| 対象 | Spliterator 1.11.3 (0〜200要素) | Spliterator 1.12.0〜1.13 (0〜200要素) | 標準スイートの契約違反 |
+|------+---------------------------------+---------------------------------------+------------------------|
+| =ArrayList= / =LinkedList= / =HashMap= | 全通過 | 全通過 | なし (全通過) |
+| =PersistentVector= | 全通過 | 162通り失敗 (35要素〜) | =listIterator(int)= 6件 |
+| =subvec= オフセット5 | 全通過 | 167通り失敗 (29要素〜) | =listIterator(int)= 6件 |
+| =subvec= オフセット29 | 全通過 | 194通り失敗 (7要素〜) | =listIterator(int)= 6件 |
+| =PersistentList= / =PersistentHashSet= | 全通過 | 全通過 | なし ( =toString= 差のみ) |
+| =PersistentQueue= | 全通過 | 全通過 | =containsAll= 7件 |
 | =PersistentHashMap= / =PersistentArrayMap= | 対象外 | 対象外 | なし ( =MapEntry= と =toString= 差のみ) |
 | =defrecord= | 対象外 | 対象外 | =containsValue(null)= と空 =.values()= |
-| =subvec= of =vector-of :long= | 未実行 | 200 / 201 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
+| =subvec= of =vector-of :long= | 未実行 | 200通り失敗 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
 
 対照に置いたJDKの不変ビュー3種は =SpliteratorTester= も標準スイートも失敗0件です。
-=PersistentList= 、 =PersistentQueue= 、 =vector-of :long= 本体、 =range= 、 =seq= 、 =sorted-set= も =SpliteratorTester= は0 / 201で通過しました。
+=PersistentList= 、 =PersistentQueue= 、 =vector-of :long= 本体、 =range= 、 =seq= 、 =sorted-set= も =SpliteratorTester= は全201通りを通過しました。
 
 Clojure 1.11.3ではベクタと =subvec= の =SpliteratorTester= もすべて通過するため、スプリッテレータの破損はClojure 1.12で入った回帰だと版比較だけで分かります。
 なお =subvec= of =vector-of :long= が1要素以上で =ClassCastException= になる挙動は、2026-12-07に起票された [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] と一致します。
@@ -50139,11 +50139,11 @@ Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単
 
 この変更を入れた =PersistentVector.java= を =javac= でコンパイルし、クラスパスの先頭へ置いて同じ =guava-testlib= を再実行すると、ベクタと =subvec= の失敗はすべて0になります。
 
-| 対象 | 修正前 (失敗した要素数) | 2行の修正後 |
-|------+-------------------------+-------------|
-| =PersistentVector= | 162 / 201 | 0 / 201 |
-| =subvec= オフセット5 | 167 / 201 | 0 / 201 |
-| =subvec= オフセット29 | 194 / 201 | 0 / 201 |
+| 対象 | 修正前 (0〜200要素の201通り中) | 2行の修正後 |
+|------+--------------------------------+-------------|
+| =PersistentVector= | 162通り失敗 | 全通過 |
+| =subvec= オフセット5 | 167通り失敗 | 全通過 |
+| =subvec= オフセット29 | 194通り失敗 | 全通過 |
 
 なお本体テスト =test-spliterator-tryadvance-then-forEach= の =for= を =doseq= へ書き換えると、この修正を当てた後でも59,994件成功に対し17,424件失敗します。
 33要素の =subvec= に対してもループ上限 =up-to= を66まで回して =tryAdvance= が =true= を返す前提で書かれているためで、テスト側にも修正が必要です。
