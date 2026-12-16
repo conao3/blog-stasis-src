@@ -51132,19 +51132,18 @@ CPython's one-line cast is a clear example of that boundary in practice: existin
 * Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由
 :properties:
 :export_file_name: generated/contents/blog/2026/8d8953
-:export_date: 2026-12-16 11:53
-:export_updated: 2026-12-16 14:29
+:export_date: 2026-12-16 14:45
+:export_updated: 2026-12-16 14:45
 :export_tags: codex ai-agent cli ci json jq shell linux testing release-notes
-:export_draft: t
 :end:
 
-OpenAIは2026-12-15にコーディングエージェントCLIのCodex CLI [[https://github.com/openai/codex/releases/tag/rust-v0.178.0][rust-v0.178.0]] を公開しました。
-非対話実行の =codex exec --json= はこれまで未記録だったツール呼び出しやサブエージェントの活動、警告の ~severity: "warning"~ を出力します。
+GitHub ActionsなどのCIや自動実行スクリプトからCodex CLIを非対話で動かすときは、 =codex exec --json= で実行ログを受け取り、終了コードやログ内容から成否を判定します。
+OpenAIが2026-12-15に公開したCodex CLI [[https://github.com/openai/codex/releases/tag/rust-v0.178.0][rust-v0.178.0]] では、ツール呼び出しやサブエージェントの活動に加え、設定警告を見分ける ~severity: "warning"~ がJSONLへ加わりました。
 
-ところが操作の成否、ターンの完了、CLIの終了コードは別々に決まります。
-実機の =0.178.0= では5行目から7行目の再接続通知3件と15行目のシェルコマンド失敗があっても、25行目に =turn.completed= が出て終了コード0で終わります。
+ただし警告を見分けやすくなっても、終了コードや =turn.completed= だけでCIの成否を判定すると誤判定が起きます。
+実機の =0.178.0= では途中のシェルコマンド実行が失敗してもターン自体は =turn.completed= で終わり、CLIは終了コード0を返します。
 
-反対に複数ターンにわたって追う目標であるgoalが有効なまま次ターンが30秒始まらない場合は、警告だけを出して終了コード1で終わる経路があります。
+反対に、終了コード1で終わったのにエラーではなく警告だけが残る経路もソースコード上にあります。
 この記事では =0.177.1= と =0.178.0= の実測ログとソースコードの差分を整理し、CLIの終了コードを保ちながら失敗や拒否や中断を記録するシェルと =jq= の書き方を示します。
 
 [[github:openai/codex::Rust][Coding agent that runs in your terminal]]
@@ -51179,7 +51178,7 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 {"type":"turn.completed","usage":{"input_tokens":81486,"cached_input_tokens":77123,"cache_write_input_tokens":0,"output_tokens":257,"reasoning_output_tokens":0}}
 #+end_src
 
-さらに [[https://github.com/openai/codex/pull/66928][PR #66928]] で追加されたgoalの自動継続待機では逆方向の食い違いも起きます。
+さらに複数ターンにわたって目標を追うgoal機能では、 [[https://github.com/openai/codex/pull/66928][PR #66928]] で追加された自動継続待機で逆方向の食い違いが起きます。
 [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1772-L1776][30秒待機の開始]] と [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1653-L1656][タイムアウト処理]] 、 [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1821-L1828][終了判定]] を見ると、1ターン目が =turn.completed= で終わったあとに次のgoalターンが30秒以内に始まらない場合があります。
 
 このとき =codex exec= は =turn.failed= を出さず、 ~severity: "warning"~ の項目を出して終了コード1で終わります。
@@ -51262,6 +51261,142 @@ exit "$rc"
 =codex exec --json= の =ThreadEvent= 形式をそのまま開けるブラウザ向けビューアとしては、英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
 
 なお今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
+
+* Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed
+:properties:
+:export_file_name: generated/contents/blog/2026/d1eb2e
+:export_date: 2026-12-16 14:45
+:export_updated: 2026-12-16 14:45
+:export_lang: en
+:export_original: /blog/2026/8d8953
+:export_tags: codex ai-agent cli ci json jq shell linux testing release-notes
+:end:
+
+CI pipelines such as GitHub Actions and automation scripts run Codex CLI non-interactively with =codex exec --json= and judge each run from its JSONL stream and exit code.
+On 2026-12-15, OpenAI released Codex CLI [[https://github.com/openai/codex/releases/tag/rust-v0.178.0][rust-v0.178.0]], adding tool calls, subagent activity, and ~severity: "warning"~ for configuration warnings to that JSONL stream.
+
+Separating warnings from errors helps, yet checking the exit code or =turn.completed= alone still misclassifies failed runs in CI.
+In a live =0.178.0= run, a shell command fails mid-run, yet the turn finishes with =turn.completed= and the CLI exits 0.
+
+The source code also contains the reverse path, where the CLI exits 1 while logging a warning instead of a turn error.
+I compared live traces and source code between =0.177.1= and =0.178.0= and wrote a shell and =jq= wrapper that keeps the CLI exit code while reporting failed, declined, and interrupted operations.
+
+[[github:openai/codex::Rust][Coding agent that runs in your terminal]]
+
+[[./resources/public/img/d1eb2e-exec-json-ci-flow.svg]]
+
+** Filtering Out Warnings Does Not Decide CI Status
+
+=codex exec --json= streams one JSON object per line to standard output for a single run.
+Interactive sessions save =rollout-*.jsonl= files under =~/.codex/sessions/= with timestamps and a =payload= wrapper, whereas =codex exec --json= outputs timestamp-free =ThreadEvent= records.
+
+In =0.178.0=, [[https://github.com/openai/codex/pull/66906][PR #66906]] attaches ~severity: "warning"~ to configuration warnings and deprecation notices.
+The event type itself stays =error= so existing parsers keep working.
+
+Distinguishing warnings from errors helps, yet dropping warnings does not settle CI status.
+On NixOS (Linux 6.18.65), I gave =0.177.1= and =0.178.0= the same prompt against the live API, captured three JSONL traces, and recorded the CLI exit code for each run.
+
+| Trace | Version and layout | Explicit warnings | Unlabeled item errors | Top-level errors | command_execution result | Turn end and exit code |
+|---+---+---+---+---+---+---|
+| live-0.177.1 | 0.177.1 | 0 | 2 | 0 | L7 completed, exit 0 | L13 turn.completed, exit 0 |
+| live-0.178.0 | 0.178.0 with code-mode-host | 2 | 0 | 3 | L15 failed, exit null | L25 turn.completed, exit 0 |
+| live-0.178.0-missing-host | 0.178.0 binary alone | 3 | 0 | 0 | None recorded | L19 turn.completed, exit 0 |
+
+In =live-0.178.0=, lines 5 through 7 emit three top-level =error= events reporting WebSocket 403 reconnects.
+Line 15 records a failed =command_execution=, line 24 reports that the model could not run the command, and line 25 closes the turn.
+
+=turn.completed= marks the end of the turn itself, so a single failed command triggers neither =turn.failed= nor a non-zero CLI exit code.
+Lines 15 and 25 of =live-0.178.0= show that sequence, with the shell path anonymized to =/bin/sh=:
+
+#+begin_src json
+{"type":"item.completed","item":{"id":"item_6","type":"command_execution","command":"/bin/sh -lc 'uname -sr'","aggregated_output":"","exit_code":null,"status":"failed"}}
+{"type":"turn.completed","usage":{"input_tokens":81486,"cached_input_tokens":77123,"cache_write_input_tokens":0,"output_tokens":257,"reasoning_output_tokens":0}}
+#+end_src
+
+The reverse mismatch appears in the multi-turn goal feature, where [[https://github.com/openai/codex/pull/66928][PR #66928]] waits for follow-up turns to start.
+Looking at [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1772-L1776][the 30-second wait start]], [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1653-L1656][the timeout handler]], and [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1821-L1828][the exit decision]], a second goal turn can fail to start within 30 seconds after the first turn emits =turn.completed=.
+
+In that timeout path, =codex exec= skips =turn.failed=, writes an item with ~severity: "warning"~, and exits with status 1.
+A script that drops warnings loses the reason for the failure.
+
+Passing =--output-schema= to enforce a final JSON shape or resuming from Plan mode disables automatic goal continuation.
+In the interactive TUI, =0.178.0= adds standalone =/goal= input and a =/persistent= toggle for eligible chats, separate from non-interactive =codex exec=.
+
+** New 0.178.0 Events and What They Omit
+
+Comparing [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/exec_events.rs#L117-L155][exec_events.rs]] between =0.177.1= and =0.178.0= shows four new item types and two expanded types.
+I pointed both versions at a local mock server returning the same response sequence, requesting an image read via =view_image= and a failing =exec_command= that exits with code 7.
+
+| Item type | 0.177.1 behavior | 0.178.0 behavior | Included and omitted fields |
+|---+---+---+---+
+| tool_call | Not emitted | Added | Emits tool name; omits arguments and output |
+| function_call_output | Not emitted | Added | Emits name; omitted for new calls |
+| hook_prompt | Not emitted | Added | Marks occurrence; omits prompt body |
+| sub_agent_activity | Not emitted | Added | Emits activity kind; omits child thread ID |
+| collab_tool_call | 4 tools, 3 statuses | 8 tools, adds interrupted | Emits sender and receiver thread IDs and agent states |
+| error item | No severity field | Adds warning severity | Distinguishes warnings from model rerouted notices |
+
+In the mock comparison, =view_image= produced zero JSONL lines in =0.177.1= and two =tool_call= lines (started and completed) in =0.178.0=.
+For =exec_command=, =0.177.1= emitted a failed =command_execution= with exit code 7, whereas =0.178.0= emitted a single completed =tool_call= line that hid both the failure and exit code 7.
+
+Across the three live traces, I observed =tool_call=, =sub_agent_activity=, and ~severity: "warning"~.
+Coverage of =hook_prompt= and =function_call_output= rests on reading the =0.178.0= source code and tests.
+
+Three details matter when you write a parser for these logs.
+
+First, started and completed events do not always form pairs.
+Dedicated internal events such as =view_image= produce both =item.started= and =item.completed= for =tool_call=.
+
+Raw tool calls outside dedicated events split across [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L387-L478][raw_tool_event]] and [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L712-L720][end-of-turn flushing]].
+Code Mode's =exec= invokes other tools from inside =exec= and emits both started and completed events.
+Other raw calls can emit a single completed line when output arrives, or a single =item.started= line at turn end if no output arrives.
+
+Because =ThreadEvent= carries neither timestamps nor parent call IDs, line order alone cannot reconstruct call trees or elapsed durations.
+
+Second, sensitive data exposure varies by item type.
+Generic =tool_call= items omit arguments and output, while =command_execution= commands and aggregated output, =mcp_tool_call= arguments and results, and =web_search= queries and results can appear in the JSONL stream.
+
+Third, packaging layout affects runtime behavior.
+Running the standalone =codex-x86_64-unknown-linux-musl= binary without a sibling =codex-code-mode-host= binary disables Code Mode and emits a warning event.
+
+In setups that bundle static musl binaries by hand, such as [[/blog/2026/baa5a7][my NixOS and Home Manager setup for Claude Code and Codex CLI]], place =codex-code-mode-host= in the same directory as =codex=.
+
+Line 17 of =live-0.178.0= also contained the joined string ~"tool":"collaborationspawn_agent"~.
+[[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/protocol/src/tool_name.rs#L54-L61][ToolName's Display implementation]] concatenates the namespace prefix and tool name without a separator, so parsers should treat tool names as opaque strings instead of splitting them.
+
+** Preserving the CLI Exit Code and Extracting Failed Operations
+
+The JSONL stream omits the CLI exit code.
+In CI, save standard output and standard error, write the CLI exit code to a separate file, and run =jq= to extract failed, declined, and interrupted operations with line numbers.
+
+#+begin_src bash
+rc=0
+codex exec --json "$prompt" >run.jsonl 2>run.stderr || rc=$?
+printf '%s\n' "$rc" >run.exit
+jq -c 'select(.type == "item.completed" and
+              (.item.type | IN("command_execution", "file_change",
+                              "mcp_tool_call", "collab_tool_call")) and
+              (.item.status | IN("failed", "declined", "interrupted")))
+       | [input_line_number, .item.type, .item.status, .item.exit_code]' \
+  run.jsonl || exit 2
+exit "$rc"
+#+end_src
+
+Running this =jq= filter across the three live traces returns =[15,"command_execution","failed",null]= from =live-0.178.0= and zero lines from the other two.
+This wrapper prints failed operations and still exits with the CLI exit code (0 in that trace), so if you want CI to fail on any failed operation, write the =jq= output to a file and exit non-zero when that file is non-empty.
+
+Cases such as =live-0.178.0-missing-host=, where a host startup warning prevents commands from running, also produce zero =failed= items.
+Zero matches do not confirm task completion, so run your own test and build steps in CI after =codex exec= finishes.
+
+In addition, [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/sdk/typescript/src/thread.ts#L106-L149][the TypeScript SDK's run method]] sums =usage= across multiple turns.
+To track per-turn token usage or catch a goal wait timeout after the first =turn.completed=, consume the event stream through to the end.
+
+** Existing Viewers and Verification Scope
+
+If you want a browser GUI for local JSONL files, [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]], [[https://github.com/nogataka/codex-viewer][codex-viewer]], [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]], and [[https://tools.simonwillison.net/codex-timeline][Simon Willison's Timeline Viewer]] handle =rollout-*.jsonl= session logs.
+For =ThreadEvent= streams from =codex exec --json=, [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] opens the format in the browser.
+
+The three live traces did not trigger =hook_prompt= or =function_call_output= against the live API, so the behavior of those two items comes from reading the =0.178.0= source code and tests.
 
 * OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
 :properties:
