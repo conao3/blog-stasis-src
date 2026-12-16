@@ -48107,7 +48107,6 @@ Breezeは任意言語の小さな関数を数分で調べる初動調査に向�
 :export_file_name: generated/contents/blog/2026/9bfffd
 :export_date: 2026-12-15 20:17
 :export_updated: 2026-12-15 20:17
-:export_draft: t
 :export_tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
 :end:
 
@@ -48295,6 +48294,208 @@ AIエージェントへ高速化を任せると、こうした「理論上は速
 
 以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ構造が見えましたが、低レイヤの高速化で成果を安定して積み上げるには、複雑な最適化を思いつくことよりも、正しさを素早く判定して効果のない仮説を機械的に捨てられる検証環境を先に作ることが重要です。
 まずは対象プロジェクトで一番時間がかかっている処理を1つ選び、基準出力との一致検査、端数と異常値の境界テスト、公開実データの交互ベンチの3点セットを用意すると、AIエージェントとの反復がそのまま再現可能な改善へつながります。
+
+* Deckard FFmpeg Linux Benchmark & 4-Step Optimization Guide
+:properties:
+:export_file_name: generated/contents/blog/2026/7d0ba1
+:export_date: 2026-12-15 20:17
+:export_updated: 2026-12-15 20:17
+:export_lang: en
+:export_original: /blog/2026/9bfffd
+:export_tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
+:end:
+
+On December 14, 2026, Tim Soret released [[https://github.com/timsoret/deckard-ffmpeg][deckard-ffmpeg]], an LGPL-2.1+ fork of FFmpeg 9.1 tuned for his video player Deckard Player.
+The [[https://deckardplayer.com/ffmpeg/][project page]] reports 33.5x faster 4K cold opens, 5.45x faster 4K 10-bit Lanczos scaling, and +57.4% higher throughput on 8K ProRes 4444.
+His launch post on X passed 350,000 views within a day.
+
+[[tweet:timsoret/2132552968234779038::America/Toronto::Tim Soret][To build @DeckardPlayer, the fastest video player in the world, I had to go to the metal and try the impossible: improving FFmpeg.
+FFmpeg is one of the most battle-hardened, heavily optimized codebases in software history, used for every video platform, supporting hundreds of millions of people every day.
+Yet it turns out, it could still be pushed dramatically further across demuxers, hardware pools, AV1 seeking, 8K ProRes, and 10/12-bit libswscale, beating even official BtbN GCC 16.2 builds 9 for 9 on libswscale while staying bit-exact.
+In a few days, we made FFmpeg 9.1:
+– Up to 28× faster to open 4K video
+– Up to 2.8× faster to seek 4K & 8K AV1
+– +50% to 2.5× faster on 8K 12-bit ProRes 4444 (the heavier the film grain, the bigger the win)
+– Up to 5× faster on 4K 10-bit scaling
+– Plus 3 real bugs caught & fixed in official FFmpeg 9.1 (including silent chroma corruption & a memory overrun)
+Bit-exact. Zero regressions. Open source today, with a 1-command benchmark on real public footage so you can verify it on your own CPU. This is what's possible now.
+This is Deckard FFmpeg, our optimized version, and definitive proof that human code is not the gold standard anymore.
+https://deckardplayer.com/ffmpeg/]]
+
+When you read speedups and bug fixes like these, the practical question is how to reproduce this workflow on your own software.
+I built upstream FFmpeg 9.1 and =deckard-9.1-p4= under identical Linux x86_64 GCC settings without PGO to separate real code wins from toolchain effects, then extracted a 4-step workflow from the 50-commit history and the rejected hypotheses in [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]].
+
+[[github:timsoret/deckard-ffmpeg::C][Performance-optimized, strictly LGPL-2.1+ fork of FFmpeg built for instant cold open, fast 4K AV1 scrubbing, and 8K ProRes playback.]]
+
+[[./resources/public/img/7d0ba1-overview.svg]]
+
+** Measuring Code Gains vs. Toolchain Differences on Linux
+
+The official tables compare a Windows MSVC build with LTO and footage-trained PGO against generic BtbN GCC builds.
+To isolate code changes from compiler flags, I built upstream FFmpeg 9.1 commit [[https://github.com/timsoret/deckard-ffmpeg/commit/0cad0744d7][0cad0744d7]] and [[https://github.com/timsoret/deckard-ffmpeg/releases/tag/deckard-9.1-p4][deckard-9.1-p4]] commit [[https://github.com/timsoret/deckard-ffmpeg/commit/e9e2b0291d][e9e2b0291d]] side by side on an isolated Linux x86_64 VM with 4 Intel Xeon 2.10 GHz cores and 15 GiB of RAM.
+
+Both builds used the exact =--disable-everything= configure flags from the =linux-x86_64= job in [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/.github/workflows/ci.yml][ci.yml]], compiled with GCC 13.3.0 and NASM 2.16.01 without PGO.
+Upstream compiled in 113 seconds, and =deckard-9.1-p4= compiled in 112 seconds.
+
+For inputs, I downloaded the same public footage used by [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/run_public_bench.sh][run_public_bench.sh]]: Jellyfin 1080p AVC MP4, Jellyfin 4K HEVC HDR10 MP4, FFmpeg FATE 12-bit DNxHR MOV, plus a 4K raw frame and a 48-frame 4K ProRes 422 HQ clip derived from the HEVC footage.
+Each workload ran one warmup followed by five interleaved trials alternating upstream and =deckard-9.1-p4=, taking the median.
+
+[[./resources/public/img/7d0ba1-bench-compare.svg]]
+
+Even without PGO on Linux GCC, cold opens sped up by up to 9.5x, 4K 10-bit =libswscale= conversions ran 2.3x to 2.7x faster, DNxHR decode gained 1.6x, and ProRes decode gained 1.1x to 1.2x.
+Decoded rawvideo SHA-256 hashes matched upstream bit for bit across ProRes, HEVC, and DNxHR.
+
+| Workload | FFmpeg 9.1 | deckard-9.1-p4 | Speedup |
+|----------+------------+----------------+---------|
+| Cold Open H.264 1080p MP4 | 12.1 ms | 1.5 ms | 8.0x |
+| Cold Open DNxHR 12-bit MOV | 10.7 ms | 1.1 ms | 9.5x |
+| Cold Open 4K HEVC HDR10 MP4 | 0.9 ms | 0.8 ms | 1.1x |
+| 4K 10-bit to 1080p NV12 bilinear (30 frames) | 641.5 ms | 250.9 ms | 2.6x |
+| 4K 10-bit to 1080p BGRA bicubic full-chroma (30 frames) | 742.3 ms | 281.0 ms | 2.6x |
+| 4K 10-bit to 1080p BGRA bicubic half-chroma (30 frames) | 649.2 ms | 259.0 ms | 2.5x |
+| 4K 10-bit to 1080p BGRA Lanczos full-chroma (30 frames) | 715.6 ms | 305.3 ms | 2.3x |
+| 4K 10-bit to 1080p P010LE bicubic (30 frames) | 726.7 ms | 270.7 ms | 2.7x |
+| DNxHR 12-bit MOV decode | 34.0 ms | 21.0 ms | 1.6x |
+| 4K ProRes 422 HQ 48-frame decode (MT) | 692.2 ms | 607.9 ms | 1.1x |
+| 4K ProRes 422 HQ 48-frame decode (1T) | 1,287.6 ms | 1,052.0 ms | 1.2x |
+| 4K HEVC HDR10 120-frame decode (MT) | 1,767.1 ms | 1,825.0 ms | 1.0x |
+| 4K HEVC HDR10 120-frame decode (1T) | 4,896.6 ms | 4,904.7 ms | 1.0x |
+
+Running FFmpeg's =checkasm= suite on the same machine passed all 8,583 upstream tests and all 8,673 tests in =deckard-9.1-p4=, including the new AVX2 kernels.
+Every rewritten or added kernel used fewer cycles than the fastest upstream path.
+
+| checkasm Kernel | Fastest FFmpeg 9.1 | deckard-9.1-p4 AVX2 | Speedup |
+|-----------------+--------------------+---------------------+---------|
+| =yuv2nv12cX_4_512_approximate= | 1,096.1 cycles (AVX2) | 297.2 cycles | 3.7x |
+| =yuv2yuvX_8_4_0_512_accurate= | 324.1 cycles (SSE4) | 152.4 cycles | 2.1x |
+| =hevc_idct_16x16_10= | 521.3 cycles (AVX) | 259.5 cycles | 2.0x |
+| =hevc_idct_32x32_10= | 3,347.4 cycles (AVX) | 1,904.3 cycles | 1.8x |
+
+Software 4K HEVC HDR10 decode tells a different story.
+The AVX2 =hevc_idct= kernel from [[https://github.com/timsoret/deckard-ffmpeg/commit/921b7a65ca][921b7a65ca]] runs 1.8x to 2.0x faster in =checkasm=, yet end-to-end 120-frame decode stayed flat at 4,896.6 ms vs 4,904.7 ms single-threaded.
+
+On Windows, MSVC disables GNU inline assembly and drops HEVC CABAC decoding to a C fallback, so the reciprocal LUT in [[https://github.com/timsoret/deckard-ffmpeg/commit/4b83a9b0a7][4b83a9b0a7]] plus PGO delivers a large gain.
+Linux GCC already compiles inline CABAC assembly, so cutting IDCT cycles alone leaves total decode time unchanged.
+
+** A 4-Step Optimization Workflow for Other Software
+
+Reading the commit log alongside [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]] shows a repeatable engineering loop: build the verification harness first, then accept or reject one hypothesis at a time against real data.
+
+[[./resources/public/img/7d0ba1-workflow.svg]]
+
+*** Step 1: Build Output-Parity and Boundary Tests Before Optimizing
+
+Before editing hot paths, write a harness that compares your optimized output byte for byte against a slow, trusted reference implementation.
+Feed it empty inputs, extreme values, and sizes that break chunk or SIMD alignment.
+
+When your code uses C or =unsafe= blocks, combine those boundary cases with ASan or sentinel bytes padded past the end of every output buffer to catch out-of-bounds writes on every run.
+
+Following [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/bench_swscale.cpp][bench_swscale.cpp]], I wrote a small C harness linking both builds with 64 bytes of =0xA5= sentinel padding past each destination row and compared pure C (=-cpuflags 0=) against active AVX2.
+The test reproduced the upstream bug in FFmpeg 9.1's =ff_yuv2nv12cX_avx2= on the first run.
+
+#+begin_src text
+upstream FFmpeg 9.1 (0cad0744d7):
+  68x32->34x16 const514 BILINEAR      Ydiff=0 UVdiff=112    OOB_Y=84 OOB_UV=98
+  68x32->34x16 ramp     BILINEAR      Ydiff=0 UVdiff=56     OOB_Y=84 OOB_UV=98
+  3840x2160->1920x1080 const514 BITEX Ydiff=0 UVdiff=517440 OOB_Y=0  OOB_UV=0
+
+deckard-9.1-p4 (e9e2b0291d):
+  68x32->34x16 const514 BILINEAR      Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
+  68x32->34x16 ramp     BILINEAR      Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
+  3840x2160->1920x1080 const514 BITEX Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
+#+end_src
+
+On a =34x16= chroma width that is not a multiple of 8, upstream FFmpeg 9.1 drifted by 112 UV bytes and overwrote 182 sentinel bytes past the row ends (84 in Y and 98 in UV).
+Upstream applied an uninterleaved dither vector after interleaving U and V with =punpcklwd=, and its loop wrote full 16-byte chunks past odd row widths.
+
+On a real 4K HDR10 frame, upstream AVX2 output diverged from pure C in both NV12 bilinear and BGRA bicubic half-chroma pipelines.
+=deckard-9.1-p4= matched pure C with zero byte differences and zero out-of-bounds writes across every case.
+
+You can set up the same check in a C or Rust codebase with a minimal harness like this:
+
+#+begin_src c
+enum { PAD = 64 };
+const uint8_t CANARY = 0xA5;
+
+void verify_kernel(const uint8_t *in, size_t n) {
+    uint8_t ref[MAX_OUT + PAD], opt[MAX_OUT + PAD];
+    memset(ref, CANARY, sizeof(ref));
+    memset(opt, CANARY, sizeof(opt));
+
+    run_reference(in, n, ref);   /* existing simple path or -cpuflags 0 */
+    run_optimized(in, n, opt);   /* optimized path */
+
+    assert(memcmp(ref, opt, n) == 0);
+    for (size_t i = n; i < n + PAD; i++) {
+        assert(opt[i] == CANARY); /* catch out-of-bounds writes on odd sizes */
+    }
+}
+#+end_src
+
+Keeping the same language and ABI inside the original repository kept test setup cheap for =deckard-ffmpeg=.
+All 8,583 existing =checkasm= tests ran without porting, and the new verification code took 302 lines in =bench_swscale.cpp=, 1,104 lines in [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/bench_ffmpeg.cpp][bench_ffmpeg.cpp]], and 72 lines in [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/tests/checkasm/proresdsp.c][tests/checkasm/proresdsp.c]].
+
+Even in those custom harnesses, nobody hand-wrote expected output tables: unit tests generate inputs from deterministic hashes across odd sizes, end-to-end tests stream public footage, and the reference commit or pure C path supplies the exact ground truth.
+If you rewrite a component in another language, diffing outputs between the old and new binaries over CLI or FFI gives you the same oracle without writing expected values by hand.
+
+*** Step 2: Fix Benchmark Bugs Mid-Loop Using Real Public Data
+
+Measurement bugs mislead optimizations faster than bad code, and =deckard-ffmpeg='s commit history alternates between optimization work and harness repairs.
+
+Commit [[https://github.com/timsoret/deckard-ffmpeg/commit/c1a3df193e][c1a3df193e]] added target-frame GPU synchronization after async D3D11VA queues hid real latency, and [[https://github.com/timsoret/deckard-ffmpeg/commit/096819f2d8][096819f2d8]] filtered stale pre-flush frames while expanding =swscale= parity to 40 cases.
+Commit [[https://github.com/timsoret/deckard-ffmpeg/commit/a6fba76156][a6fba76156]] then removed synthetic test clips and moved the entire suite to public real footage.
+
+Synthetic inputs distort entropy and branch behavior, which lets optimizations win in a lab and lose on production data.
+Pair microbenchmarks with end-to-end runs on real corpora, and alternate baseline and candidate across five interleaved trials to take the median.
+
+*** Step 3: Attack in Priority Order and Drop Losing Hypotheses
+
+Sorting =deckard-ffmpeg='s wins by payoff produces a priority order that transfers to other systems:
+
+1. Skip wasted work and syscalls first: adding =FF_CODEC_CAP_SKIP_FRAME_FILL_PARAM= in [[https://github.com/timsoret/deckard-ffmpeg/commit/f22117c895][f22117c895]] and [[https://github.com/timsoret/deckard-ffmpeg/commit/bbd3c87b16][bbd3c87b16]] cut cold opens by 8.0x on H.264 and 9.5x on DNxHR, while [[https://github.com/timsoret/deckard-ffmpeg/commit/8f98b7baed][8f98b7baed]] stopped VP9 from running Vulkan-only bitstream parsing on non-Vulkan paths.
+2. Cut allocations, zeroing, and lock contention next: [[https://github.com/timsoret/deckard-ffmpeg/commit/95c4162d67][95c4162d67]] reused an 8 KB L1-resident scratch buffer to remove 12.2 MB per frame of =memset= in 8K ProRes 4444, and [[https://github.com/timsoret/deckard-ffmpeg/commit/229328f473][229328f473]] eliminated zero-waiter mutex and wakeup storms.
+3. Widen and fuse hot SIMD kernels after clearing overhead: [[https://github.com/timsoret/deckard-ffmpeg/commit/2e5de03bcb][2e5de03bcb]] and [[https://github.com/timsoret/deckard-ffmpeg/commit/037a1aa19c][037a1aa19c]] targeted dominant scaling and IDCT loops with AVX2 and NEON.
+4. Apply LTO and PGO last, and check compiler side effects alongside speed.
+
+In [[https://github.com/timsoret/deckard-ffmpeg/commit/cc960e6463][cc960e6463]], aggressive MSVC PGO inlined 54 =av_always_inline= sites into one VP9 function without sharing stack slots, inflating its stack frame to 1.01 MB and triggering a stack overflow.
+Adding =av_noinline= eliminated the crash and shrank =avcodec-63.dll= by 294 KB.
+
+The rejected-hypotheses log in [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]] is also instructive.
+Tim Soret dropped ideas that looked strong on paper once they lost on real footage, logging a one-line reason for each.
+
+| Hypothesis | Goal | Measured Result | Outcome |
+|------------+------+-----------------+---------|
+| 9-bit fused ProRes AC LUT | Collapse 2-step decode into one L1 lookup | High-entropy footage dropped hit rate to 50% to 60%, raising branch misses (-15%) | Rejected |
+| Non-temporal =vmovntdq= in ProRes IDCT | Avoid L3 cache pollution on 8K frames | Half-cache-line strided writes thrashed write-combining buffers (-27% to -34%) | Rejected |
+| 128 KiB read buffer in =file.c= | Reduce syscalls on large files | Wasted read-ahead added +0.9 ms on random header seeks | Rejected |
+| AVX2 256-bit H.264 10-bit 16x16 copy | Copy 512 bytes with 32-byte YMM loads | =vzeroupper= cost pushed cycles from 11.0 to 13.4 | Rejected |
+
+Coding agents generate plausible micro-optimizations in minutes.
+Without per-hypothesis A/B gating and a short log of rejected ideas, those changes add complexity while making real workloads slower, and future sessions repeat the same dead ends.
+
+*** Step 4: Separate App-Specific Assumptions from Library Guarantees
+
+Deep optimizations often rely on narrower assumptions than a general-purpose library can accept.
+In [[https://github.com/timsoret/deckard-ffmpeg/commit/96f7671f9b][96f7671f9b]], =libavformat/file.c= adds a =fast_ro= path that caches =fstat()= file size on open so subsequent =AVSEEK_SIZE= and =SEEK_END= calls require zero syscalls.
+
+To check the trade-off, I opened a 4,096-byte file with =avio_open=, appended another 4,096 bytes from a second handle, and queried =avio_size= again.
+Upstream FFmpeg 9.1 updated from 4,096 to 8,192 bytes, while =deckard-9.1-p4= stayed at 4,096 bytes.
+
+That trade-off fits a local player reading finished video files, whereas a library reading active recordings needs live size updates.
+In your own repository, keep assumption-narrowing commits separate from general-purpose wins so you can upstream safe patches and revert app-only shortcuts without tangling the diff.
+
+** A 5-Point Per-Commit Checklist for Your Own Repo
+
+When you run an optimization loop with coding agents on your own project, hand them these five completion criteria before asking for code:
+
+- Output matches the reference implementation byte for byte across the full corpus.
+- Boundary tests covering empty inputs, odd sizes, and extreme values pass, with ASan or sentinel checks reporting zero out-of-bounds accesses in C or =unsafe= code.
+- Both microbenchmarks and end-to-end runs on public or production-like real data improve on a 5-run interleaved median.
+- Any LTO or PGO change checks binary size and stack-frame limits alongside throughput.
+- Revert regressing or flat hypotheses instead of merging them, and add a one-line entry to a rejected-ideas log.
+
+I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]]: steady low-level gains depend on a fast test harness that proves correctness and drops losing hypotheses on every run.
+Pick the single slowest hot path in your codebase, wire up reference output hashing, boundary tests, and a 5-run interleaved benchmark on real data, and require every optimization commit to pass those checks.
 
 * 「ぺこらを探せ」公開1週間で43万PVと580万リクエストをCloudflare無料プラン0円でさばいた構成と実測データ
 :properties:

@@ -1,7 +1,6 @@
 Title: Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 Date: 2026-12-15 20:17
 Updated: 2026-12-15 20:17
-Draft: true
 Tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
 
 
