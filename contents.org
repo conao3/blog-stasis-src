@@ -47961,15 +47961,18 @@ Use [[https://elispore.conao3.com/][Elispore]] to check external package activit
 :export_tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
 :end:
 
-Metaが公開したLean 4形式検証スキル [[https://github.com/facebookresearch/code-proof][code-proof]] のBreezeレーンを使うと、nginxのQUIC可変長整数パーサ =ngx_quic_parse_int= がすべての入力で境界外読み取りや桁あふれを起こさず、RFC 9000どおりに復号できることを証明できます。
+Metaが2026年12月14日に公開した [[https://github.com/facebookresearch/code-proof][code-proof]] は、コーディングエージェントがLean 4でCコードなどのバグ検出や正しさの証明を行う形式検証スキルです。
 
+このスキルを実在のCコードで試す題材として、nginxのQUIC可変長整数パーサ =ngx_quic_parse_int= を選びました。
+仕様がRFC 9000で明文化されており、実装も28行と小さいためです。
+
+code-proofで手書きモデルを検証するBreezeレーンをこの関数へ適用すると、すべての入力で境界外読み取りや桁あふれを起こさずRFC 9000どおりに復号できることを証明できます。
 ところが同じCファイル =src/event/quic/ngx_event_quic_transport.c= の履歴を追うと、nginxは直近5週間で呼び出し側 =ngx_quic_parse_transport_param= に2件のRFC準拠修正を入れています。
+
 どちらのバグもAddressSanitizerやUndefinedBehaviorSanitizerを付けて実行しても無反応のまま通過します。
 
-この記事では28行の整数パーサ自体が3リビジョンを通じて1バイトも変わっていない点を確認します。
-そのうえで修正内容を見せずにRFC 9000の原文から命題を書き起こし、それを修正前後の各版へ当てた実験結果を整理します。
-
-部品関数を全入力で証明できた後に呼び出し側の境界で何が壊れ、仕様を規格から起こしたときにどこまで検出できて何が外側に残るかを実測値で追います。
+この記事では修正前後の3リビジョンで28行の整数パーサ自体が1バイトも変わっていないことを確認します。
+そのうえで修正内容を見せずにRFC 9000の原文から書き起こした命題で各版を検証し、呼び出し側の境界で何が検出でき何が外側に残るかを実測します。
 
 [[github:facebookresearch/code-proof::Lean][Agentic skill that find bugs in real code with Lean 4, and prove their absence in C]]
 
