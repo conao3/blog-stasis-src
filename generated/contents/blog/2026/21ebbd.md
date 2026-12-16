@@ -92,6 +92,7 @@ Each package is on that language's registry.
 
 Every backend uses Lean 4.35.0, and I release all of them with the same version number.
 Each backend can load Lean code from a separate file or embed it in the source of the target language.
+Later additions are covered in the [PHP backend](/blog/2026/88e5f5) and [Go backend](/blog/2026/3b66b5) posts, alongside the earlier single-language posts on [lean-rs](/blog/2026/1ff994), [lean-py](/blog/2026/f29ae0), and [lean-clj](/blog/2026/311be4).
 
 In TypeScript, for example, saving the following code as `src/arith.ts` embeds the function and theorem from above.
 

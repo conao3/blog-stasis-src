@@ -1,5 +1,85 @@
 [
   {
+    "url": "/blog/2026/7d0ba1",
+    "kind": "blog",
+    "id": "7d0ba1",
+    "lang": "en",
+    "pair": "/blog/2026/9bfffd",
+    "date": "2026-12-15",
+    "datetime": "2026-12-15T20:17",
+    "updated": "2026-12-15",
+    "title": "Deckard FFmpeg Linux Benchmark & 4-Step Optimization Guide",
+    "tags": [
+      "ffmpeg",
+      "deckard-ffmpeg",
+      "c",
+      "assembly",
+      "avx2",
+      "simd",
+      "performance",
+      "benchmark",
+      "differential-testing",
+      "testing",
+      "linux",
+      "video"
+    ],
+    "summary": "On December 14, 2026, Tim Soret released deckard-ffmpeg, an LGPL-2.1+ fork of FFmpeg 9.1 tuned for his video player Deckard Player.",
+    "headings": [
+      "Measuring Code Gains vs. Toolchain Differences on Linux",
+      "A 4-Step Optimization Workflow for Other Software",
+      "Step 1: Build Output-Parity and Boundary Tests Before Optimizing",
+      "Step 2: Fix Benchmark Bugs Mid-Loop Using Real Public Data",
+      "Step 3: Attack in Priority Order and Drop Losing Hypotheses",
+      "Step 4: Separate App-Specific Assumptions from Library Guarantees",
+      "A 5-Point Per-Commit Checklist for Your Own Repo"
+    ],
+    "linksTo": [
+      "/blog/2026/60f065",
+      "/blog/2026/c947fe"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/9bfffd",
+    "kind": "blog",
+    "id": "9bfffd",
+    "lang": "ja",
+    "pair": "/blog/2026/7d0ba1",
+    "date": "2026-12-15",
+    "datetime": "2026-12-15T20:17",
+    "updated": "2026-12-15",
+    "title": "Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順",
+    "tags": [
+      "ffmpeg",
+      "deckard-ffmpeg",
+      "c",
+      "assembly",
+      "avx2",
+      "simd",
+      "performance",
+      "benchmark",
+      "differential-testing",
+      "testing",
+      "linux",
+      "video"
+    ],
+    "summary": "2026年12月14日、Tim Soretさんが自作の動画プレイヤーDeckard Player向けに最適化したFFmpeg 9.1のLGPL-2.1+フォーク deckard-ffmpeg を公開しました。",
+    "headings": [
+      "同一GCCと非PGOで確かめる実装差と環境差",
+      "他のソフトウェアへ応用する4段階の最適化手順",
+      "手順1 最適化の前に基準実装との一致検査と境界条件テストを組む",
+      "手順2 公開実データと交互計測でハーネス自体の誤りを直す",
+      "手順3 不要な仕事削除からPGOの順で回し、負けた仮説は即座に捨てる",
+      "手順4 アプリ専用の割り切りと汎用ライブラリの前提を分ける",
+      "自分のリポジトリへ持ち込む1仮説ごとの完了条件"
+    ],
+    "linksTo": [
+      "/blog/2026/3f1dca",
+      "/blog/2026/587a92"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/5aa352",
     "kind": "blog",
     "id": "5aa352",
@@ -36,7 +116,8 @@
     "linksTo": [
       "/blog/2024/d27077",
       "/blog/2026/092152",
-      "/blog/2026/26ed0f"
+      "/blog/2026/26ed0f",
+      "/blog/2026/9e936f"
     ],
     "inboundCount": 1
   },
@@ -76,10 +157,11 @@
     ],
     "linksTo": [
       "/blog/2024/d27077",
+      "/blog/2026/43487f",
       "/blog/2026/64079b",
       "/blog/2026/a0c17f"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/7c9712",
@@ -114,9 +196,12 @@
       "Pure core, PartialOrder, and verification boundaries"
     ],
     "linksTo": [
-      "/blog/2026/978d10"
+      "/blog/2026/21ebbd",
+      "/blog/2026/3b66b5",
+      "/blog/2026/978d10",
+      "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/9087ca",
@@ -151,9 +236,12 @@
       "純粋コアとPartialOrderの相性、そして保証できる境界"
     ],
     "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/51d6b7",
+      "/blog/2026/ad14a8",
       "/blog/2026/c973c6"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/978d10",
@@ -189,6 +277,7 @@
     "linksTo": [
       "/blog/2026/09b9a4",
       "/blog/2026/41d947",
+      "/blog/2026/7c9712",
       "/blog/2026/e0a60d"
     ],
     "inboundCount": 1
@@ -229,7 +318,7 @@
     "linksTo": [
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/940f0e",
@@ -267,7 +356,7 @@
     "linksTo": [
       "/blog/2026/62c78e"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/c973c6",
@@ -303,6 +392,7 @@
     "linksTo": [
       "/blog/2026/253ef6",
       "/blog/2026/82365f",
+      "/blog/2026/9087ca",
       "/blog/2026/fd8f47"
     ],
     "inboundCount": 1
@@ -341,7 +431,7 @@
     "linksTo": [
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/a4d49c",
@@ -377,7 +467,7 @@
     "linksTo": [
       "/blog/2026/62c78e"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/253ef6",
@@ -417,7 +507,7 @@
       "/blog/2026/82365f",
       "/blog/2026/fd8f47"
     ],
-    "inboundCount": 1
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/e0a60d",
@@ -457,7 +547,7 @@
       "/blog/2026/09b9a4",
       "/blog/2026/41d947"
     ],
-    "inboundCount": 1
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/3f1dca",
@@ -495,9 +585,10 @@
       "Romacsの互換性と見えてきた住み分け"
     ],
     "linksTo": [
-      "/blog/2026/64079b"
+      "/blog/2026/64079b",
+      "/blog/2026/a0c17f"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/60f065",
@@ -538,7 +629,7 @@
       "/blog/2026/092152",
       "/blog/2026/26ed0f"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/41d947",
@@ -573,9 +664,10 @@
       "V8 vs SpiderMonkey: Where the Bugs Landed"
     ],
     "linksTo": [
-      "/blog/2026/09b9a4"
+      "/blog/2026/09b9a4",
+      "/blog/2026/e0a60d"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/fd8f47",
@@ -610,9 +702,10 @@
       "V8とSpiderMonkeyを並べて見えたバグの出方の違い"
     ],
     "linksTo": [
+      "/blog/2026/253ef6",
       "/blog/2026/82365f"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/002908",
@@ -651,8 +744,12 @@
       "4段階の人間レビュー反復での効果",
       "高難度4課題での4アーム比較とeffort別パレート最適化"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/article/clojure-ecosystem",
+      "/blog/2026/23d62c",
+      "/blog/2026/51d6b7"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/f5300d",
@@ -691,8 +788,12 @@
       "Gains in 4-Turn Human-Review Iteration",
       "4-Arm Comparison and Effort Pareto on 4 Hard Tasks"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/article/en/clojure-ecosystem",
+      "/blog/2026/21ebbd",
+      "/blog/2026/e3d3ca"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/09b9a4",
@@ -728,7 +829,10 @@
       "A Latent Bug and the Verified Core",
       "Where the Bugs Clustered"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/41d947",
+      "/blog/2026/e0a60d"
+    ],
     "inboundCount": 3
   },
   {
@@ -765,7 +869,10 @@
       "潜在バグと全称定理で安全性を確かめた処理",
       "形式化で見えたバグの偏り"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/253ef6",
+      "/blog/2026/fd8f47"
+    ],
     "inboundCount": 3
   },
   {
@@ -800,8 +907,10 @@
       "検査を通すときに気を付ける4つの点",
       "おわりに"
     ],
-    "linksTo": [],
-    "inboundCount": 1
+    "linksTo": [
+      "/blog/2026/27ed9e"
+    ],
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/972250",
@@ -835,8 +944,10 @@
       "Four lessons from checking 20 packages",
       "Closing"
     ],
-    "linksTo": [],
-    "inboundCount": 1
+    "linksTo": [
+      "/blog/2026/68dcf3"
+    ],
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/48a0c3",
@@ -872,7 +983,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/51d6b7"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/537ee1",
@@ -908,7 +1019,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/e2ac11",
@@ -944,9 +1055,11 @@
       "現在の制限と今後"
     ],
     "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/51d6b7",
       "/blog/2026/820c48"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/e41dd6",
@@ -982,9 +1095,11 @@
       "Current Limitations and Next Steps"
     ],
     "linksTo": [
-      "/blog/2026/d2c999"
+      "/blog/2026/21ebbd",
+      "/blog/2026/d2c999",
+      "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/b7c044",
@@ -1024,7 +1139,7 @@
     "linksTo": [
       "/blog/2026/d2c999"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/d5f6da",
@@ -1064,7 +1179,7 @@
     "linksTo": [
       "/blog/2026/820c48"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/article/clojure-ecosystem",
@@ -1089,6 +1204,8 @@
       "3. 検証済みコアを持つ実用ライブラリ"
     ],
     "linksTo": [
+      "/blog/2026/002908",
+      "/blog/2026/0e2216",
       "/blog/2026/23d62c",
       "/blog/2026/4e5aa2",
       "/blog/2026/51d6b7",
@@ -1097,7 +1214,7 @@
       "/blog/2026/ccc5ed",
       "/blog/2026/dfce8d"
     ],
-    "inboundCount": 0
+    "inboundCount": 3
   },
   {
     "url": "/article/en/clojure-ecosystem",
@@ -1122,15 +1239,17 @@
       "3. Practical libraries with verified cores"
     ],
     "linksTo": [
+      "/blog/2026/05b32a",
       "/blog/2026/21ebbd",
       "/blog/2026/311be4",
       "/blog/2026/315a71",
       "/blog/2026/45f8b5",
       "/blog/2026/771955",
       "/blog/2026/e3d3ca",
-      "/blog/2026/e4f733"
+      "/blog/2026/e4f733",
+      "/blog/2026/f5300d"
     ],
-    "inboundCount": 0
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/22b43f",
@@ -1171,7 +1290,7 @@
     "linksTo": [
       "/blog/2026/d2c999"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/f8e42f",
@@ -1212,7 +1331,7 @@
     "linksTo": [
       "/blog/2026/820c48"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/05b32a",
@@ -1249,10 +1368,12 @@
       "Proof boundary vs. test coverage"
     ],
     "linksTo": [
+      "/article/en/clojure-ecosystem",
       "/blog/2026/21ebbd",
+      "/blog/2026/2c4407",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/0e2216",
@@ -1289,10 +1410,12 @@
       "Lean 4で証明する範囲とテストで確かめる範囲"
     ],
     "linksTo": [
+      "/article/clojure-ecosystem",
       "/blog/2026/23d62c",
+      "/blog/2026/360ae9",
       "/blog/2026/51d6b7"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/820c48",
@@ -1328,7 +1451,11 @@
       "既存の実行手段との比較と使いどころ",
       "現在の制約と設計上の割り切り"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/d5f6da",
+      "/blog/2026/e2ac11",
+      "/blog/2026/f8e42f"
+    ],
     "inboundCount": 3
   },
   {
@@ -1365,7 +1492,11 @@
       "Comparison with existing options and where it fits",
       "Current limits and trade-offs"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/22b43f",
+      "/blog/2026/b7c044",
+      "/blog/2026/e41dd6"
+    ],
     "inboundCount": 3
   },
   {
@@ -1400,7 +1531,10 @@
       "Benchmarks on real Clojure OSS repositories",
       "Limitations and proof scope"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/article/en/clojure-ecosystem",
+      "/blog/2026/21ebbd"
+    ],
     "inboundCount": 1
   },
   {
@@ -1440,7 +1574,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/62c78e"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/968559",
@@ -1513,7 +1647,10 @@
       "実在するClojure OSSでの計測結果",
       "限界と証明の範囲"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/article/clojure-ecosystem",
+      "/blog/2026/23d62c"
+    ],
     "inboundCount": 1
   },
   {
@@ -1551,7 +1688,9 @@
       "Closing"
     ],
     "linksTo": [
-      "/blog/2026/881c64"
+      "/blog/2026/300455",
+      "/blog/2026/881c64",
+      "/blog/2026/97c448"
     ],
     "inboundCount": 4
   },
@@ -1590,7 +1729,10 @@
       "おわりに"
     ],
     "linksTo": [
-      "/blog/2026/12e5f6"
+      "/blog/2024/5a7fcc",
+      "/blog/2026/12e5f6",
+      "/blog/2026/940f0e",
+      "/blog/2026/a4d49c"
     ],
     "inboundCount": 4
   },
@@ -1633,7 +1775,7 @@
       "/blog/2026/126d56",
       "/blog/2026/7d3afe"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/a2aa98",
@@ -1674,7 +1816,7 @@
       "/blog/2026/1c4c27",
       "/blog/2026/26583e"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/126d56",
@@ -1709,7 +1851,10 @@
       "What Paid Off Anyway",
       "Closing Thoughts"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/21ebbd",
+      "/blog/2026/baa5a7"
+    ],
     "inboundCount": 1
   },
   {
@@ -1736,7 +1881,7 @@
       "lean-leanfran",
       "home-manager"
     ],
-    "summary": "NixやHome Managerを毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。",
+    "summary": "Nixや Home Manager を毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。",
     "headings": [
       "何を作って、どこまで動いたか",
       "1つ目の壁: Nixpkgsと公式キャッシュに乗る限り、Nixの悩みは減らない",
@@ -1745,7 +1890,10 @@
       "それでも役に立った仕組み",
       "おわりに"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/a2aa98"
+    ],
     "inboundCount": 1
   },
   {
@@ -1784,7 +1932,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/bc0993",
@@ -1822,7 +1970,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/51d6b7"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/092152",
@@ -1858,7 +2006,7 @@
       "/blog/2026/26ed0f",
       "/blog/2026/7a84c4"
     ],
-    "inboundCount": 3
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/64079b",
@@ -1891,10 +2039,11 @@
       "おわりに"
     ],
     "linksTo": [
+      "/blog/2024/5d087f",
       "/blog/2026/15007e",
       "/blog/2026/a0c17f"
     ],
-    "inboundCount": 5
+    "inboundCount": 7
   },
   {
     "url": "/blog/2026/315c2e",
@@ -2010,9 +2159,10 @@
       "おわりに"
     ],
     "linksTo": [
-      "/blog/2026/315c2e"
+      "/blog/2026/315c2e",
+      "/blog/2026/9bfffd"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/c947fe",
@@ -2048,9 +2198,10 @@
       "Closing"
     ],
     "linksTo": [
+      "/blog/2026/7d0ba1",
       "/blog/2026/c35660"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/339dac",
@@ -2088,8 +2239,11 @@
     ],
     "linksTo": [
       "/blog/2026/23d62c",
+      "/blog/2026/2a0865",
+      "/blog/2026/48a0c3",
       "/blog/2026/51d6b7",
-      "/blog/2026/b43a06"
+      "/blog/2026/b43a06",
+      "/blog/2026/bc0993"
     ],
     "inboundCount": 2
   },
@@ -2130,6 +2284,9 @@
     "linksTo": [
       "/blog/2026/1ff994",
       "/blog/2026/21ebbd",
+      "/blog/2026/28ac3e",
+      "/blog/2026/537ee1",
+      "/blog/2026/abbc02",
       "/blog/2026/e3d3ca"
     ],
     "inboundCount": 2
@@ -2170,9 +2327,10 @@
     "linksTo": [
       "/blog/2026/23d62c",
       "/blog/2026/51d6b7",
+      "/blog/2026/a0c17f",
       "/blog/2026/ccc5ed"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/68dcf3",
@@ -2209,10 +2367,11 @@
     ],
     "linksTo": [
       "/blog/2026/21ebbd",
+      "/blog/2026/26ed0f",
       "/blog/2026/45f8b5",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/3c93a5",
@@ -2248,9 +2407,10 @@
       "Building the GUI on the CLI and bb-events"
     ],
     "linksTo": [
+      "/blog/2026/26ed0f",
       "/blog/2026/aeda19"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/b3e7d9",
@@ -2286,9 +2446,10 @@
       "CLIとbb-eventsでGUIを作る"
     ],
     "linksTo": [
-      "/blog/2026/7d9eba"
+      "/blog/2026/7d9eba",
+      "/blog/2026/a0c17f"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/7a84c4",
@@ -2323,7 +2484,11 @@
       "How leaner-ts-mode draws widgets without JavaScript",
       "Use the same infoview with Eglot or lsp-mode"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/092152",
+      "/blog/2026/26ed0f",
+      "/blog/2026/7fdcef"
+    ],
     "inboundCount": 1
   },
   {
@@ -2359,7 +2524,11 @@
       "JavaScriptを動かさずにwidgetを描く仕組み",
       "Eglotでもlsp-modeでも同じinfoviewを使う"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/060bea",
+      "/blog/2026/64079b",
+      "/blog/2026/a0c17f"
+    ],
     "inboundCount": 1
   },
   {
@@ -2660,13 +2829,14 @@
       "ほかに目についたもの"
     ],
     "linksTo": [
+      "/blog/2026/64079b",
       "/blog/2026/664e4a",
       "/blog/2026/771a69",
       "/blog/2026/92689a",
       "/blog/2026/a0c17f",
       "/blog/2026/d711ab"
     ],
-    "inboundCount": 5
+    "inboundCount": 6
   },
   {
     "url": "/blog/2026/9e936f",
@@ -2704,13 +2874,14 @@
       "Other changes worth a look"
     ],
     "linksTo": [
+      "/blog/2026/092152",
       "/blog/2026/26ed0f",
       "/blog/2026/4d4a52",
       "/blog/2026/516114",
       "/blog/2026/5265b1",
       "/blog/2026/5e8afb"
     ],
-    "inboundCount": 5
+    "inboundCount": 6
   },
   {
     "url": "/blog/2026/516114",
@@ -2846,7 +3017,7 @@
       "/blog/2026/972250",
       "/blog/2026/9e936f"
     ],
-    "inboundCount": 8
+    "inboundCount": 11
   },
   {
     "url": "/blog/2026/a0c17f",
@@ -2891,9 +3062,10 @@
       "/blog/2026/664e4a",
       "/blog/2026/771a69",
       "/blog/2026/92689a",
+      "/blog/2026/a5ff01",
       "/blog/2026/d711ab"
     ],
-    "inboundCount": 8
+    "inboundCount": 12
   },
   {
     "url": "/blog/2026/76293c",
@@ -3008,7 +3180,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/88e5f5"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/048a8b",
@@ -3045,9 +3217,10 @@
       "Using it"
     ],
     "linksTo": [
-      "/blog/2026/5e0ecc"
+      "/blog/2026/5e0ecc",
+      "/blog/2026/972250"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/88e5f5",
@@ -3085,7 +3258,7 @@
     "linksTo": [
       "/blog/2026/21ebbd"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/5e0ecc",
@@ -3122,7 +3295,10 @@
       "Where humans talk",
       "Combining the two"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/048a8b",
+      "/blog/2026/2baf8e"
+    ],
     "inboundCount": 1
   },
   {
@@ -3160,9 +3336,10 @@
       "What Leanwake cannot tell you"
     ],
     "linksTo": [
-      "/blog/2026/21ebbd"
+      "/blog/2026/21ebbd",
+      "/blog/2026/232531"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/28ac3e",
@@ -3202,7 +3379,7 @@
     "linksTo": [
       "/blog/2026/21ebbd"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/2c4407",
@@ -3237,8 +3414,10 @@
       "How fast the single SQL query is",
       "How to find out"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2026/05b32a"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/184d80",
@@ -3276,7 +3455,7 @@
       "What the checks don't cover"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/7fdcef",
@@ -3312,7 +3491,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/45f8b5"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/21ebbd",
@@ -3348,10 +3527,15 @@
       "Lean as a lingua franca"
     ],
     "linksTo": [
+      "/blog/2026/1ff994",
+      "/blog/2026/311be4",
+      "/blog/2026/3b66b5",
       "/blog/2026/7a37d0",
-      "/blog/2026/968559"
+      "/blog/2026/88e5f5",
+      "/blog/2026/968559",
+      "/blog/2026/f29ae0"
     ],
-    "inboundCount": 15
+    "inboundCount": 22
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -3390,9 +3574,14 @@
       "What it cannot check"
     ],
     "linksTo": [
-      "/blog/2026/45f8b5"
+      "/blog/2026/184d80",
+      "/blog/2026/21ebbd",
+      "/blog/2026/28ac3e",
+      "/blog/2026/45f8b5",
+      "/blog/2026/7fdcef",
+      "/blog/2026/c37a82"
     ],
-    "inboundCount": 6
+    "inboundCount": 9
   },
   {
     "url": "/blog/2026/7d3afe",
@@ -3545,7 +3734,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/311be4"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/1ff994",
@@ -3587,7 +3776,7 @@
       "/blog/2026/311be4",
       "/blog/2026/7a37d0"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/c37a82",
@@ -3623,7 +3812,7 @@
       "/blog/2026/1ff994",
       "/blog/2026/232531"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/c5f673",
@@ -3697,7 +3886,7 @@
     "linksTo": [
       "/blog/2026/87e5cb"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/232531",
@@ -3734,8 +3923,12 @@
       "When the specification states conditions on the result",
       "Errors Lean catches"
     ],
-    "linksTo": [],
-    "inboundCount": 3
+    "linksTo": [
+      "/blog/2026/bec1c0",
+      "/blog/2026/c37a82",
+      "/blog/2026/ca523a"
+    ],
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/bec1c0",
@@ -3774,7 +3967,7 @@
     "linksTo": [
       "/blog/2026/232531"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/881c64",
@@ -3852,7 +4045,9 @@
       "Correspondence with JavaScript",
       "Conclusion"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/3c93a5"
+    ],
     "inboundCount": 1
   },
   {
@@ -3890,7 +4085,9 @@
       "JavaScriptとの対応",
       "おわりに"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/b3e7d9"
+    ],
     "inboundCount": 1
   },
   {
@@ -3931,7 +4128,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/315a71",
@@ -4004,7 +4201,10 @@
       "そのほかの候補",
       "見つからなかったところ"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/2ce74f"
+    ],
     "inboundCount": 1
   },
   {
@@ -4083,7 +4283,7 @@
     "linksTo": [
       "/blog/2026/23d62c"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/a80aa6",
@@ -4120,9 +4320,10 @@
       "使ってみて"
     ],
     "linksTo": [
+      "/blog/2026/28f423",
       "/blog/2026/bab1ba"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/bab1ba",
@@ -4159,7 +4360,10 @@
       "人が話す場所",
       "2つを1つにまとめる"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/a80aa6",
+      "/blog/2026/bd0d48"
+    ],
     "inboundCount": 1
   },
   {
@@ -4197,9 +4401,10 @@
       "確かめられないこと"
     ],
     "linksTo": [
-      "/blog/2026/23d62c"
+      "/blog/2026/23d62c",
+      "/blog/2026/5499a8"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/2a0865",
@@ -4239,7 +4444,7 @@
     "linksTo": [
       "/blog/2026/23d62c"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/060bea",
@@ -4275,7 +4480,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/ccc5ed"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/51d6b7",
@@ -4314,9 +4519,14 @@
       "確かめられないこと"
     ],
     "linksTo": [
-      "/blog/2026/ccc5ed"
+      "/blog/2026/060bea",
+      "/blog/2026/23d62c",
+      "/blog/2026/2a0865",
+      "/blog/2026/c4f11a",
+      "/blog/2026/ccc5ed",
+      "/blog/2026/d60a7d"
     ],
-    "inboundCount": 6
+    "inboundCount": 9
   },
   {
     "url": "/blog/2026/d60a7d",
@@ -4354,7 +4564,7 @@
       "確かめられないこと"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/360ae9",
@@ -4389,8 +4599,10 @@
       "1本のSQLの速さ",
       "調べ方"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2026/0e2216"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/f4154e",
@@ -4464,7 +4676,7 @@
       "12:53 The architecture diagram and voice"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/bd0d48",
@@ -4502,7 +4714,7 @@
       "12:53 構成図と音声機能"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/23d62c",
@@ -4539,9 +4751,14 @@
     ],
     "linksTo": [
       "/blog/2026/2ce74f",
-      "/blog/2026/339dac"
+      "/blog/2026/339dac",
+      "/blog/2026/4e5aa2",
+      "/blog/2026/ad14a8",
+      "/blog/2026/b43a06",
+      "/blog/2026/dc65bb",
+      "/blog/2026/ec8faf"
     ],
-    "inboundCount": 15
+    "inboundCount": 22
   },
   {
     "url": "/blog/2026/dc65bb",
@@ -4579,7 +4796,7 @@
       "/blog/2026/4e5aa2",
       "/blog/2026/b43a06"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/ccc5ed",
@@ -4655,7 +4872,7 @@
       "/blog/2026/5499a8",
       "/blog/2026/b43a06"
     ],
-    "inboundCount": 0
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/b43a06",
@@ -4697,7 +4914,7 @@
       "/blog/2026/339dac",
       "/blog/2026/4e5aa2"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/7fe084",
@@ -4773,9 +4990,10 @@
       "Other errors"
     ],
     "linksTo": [
+      "/blog/2026/21ebbd",
       "/blog/2026/232531"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/4e5aa2",
@@ -4816,7 +5034,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/5499a8"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/87e5cb",
@@ -4853,7 +5071,9 @@
       "Differential testing",
       "The help pages"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2026/0fe13b"
+    ],
     "inboundCount": 1
   },
   {
@@ -5010,7 +5230,7 @@
     "linksTo": [
       "/blog/2026/5499a8"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/1e0718",
@@ -5085,8 +5305,12 @@
       "仕様が手順ではなく結果の条件を定めるとき",
       "Leanで防げる誤り"
     ],
-    "linksTo": [],
-    "inboundCount": 3
+    "linksTo": [
+      "/blog/2026/bfc7fe",
+      "/blog/2026/c4f11a",
+      "/blog/2026/d8ac45"
+    ],
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/26583e",
@@ -5195,7 +5419,7 @@
     "linksTo": [
       "/blog/2020/6dae6b"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2024/4d880f",
@@ -5251,8 +5475,11 @@
     ],
     "summary": "私はconao3.comを持っていて、どうせ何回ブログを作っても飽きるので初めからサブドメインで用意するようにしています。",
     "headings": [],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2020/0a23fb",
+      "/blog/2023/b81579"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2024/5d087f",
@@ -5292,7 +5519,7 @@
     "linksTo": [
       "/blog/2026/64079b"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2024/d27077",
@@ -5330,6 +5557,7 @@
       "Build Emacs"
     ],
     "linksTo": [
+      "/blog/2025/f84aea",
       "/blog/2026/64079b",
       "/blog/2026/a0c17f",
       "/blog/2026/a5ff01"
@@ -5372,9 +5600,10 @@
       "pythonレイヤーの追加"
     ],
     "linksTo": [
+      "/blog/2023/38d15e",
       "/blog/2023/d76e1d"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/32f60d",
@@ -5411,7 +5640,7 @@
       "キーワードのソート機能の実装"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/7c1a85",
@@ -5450,7 +5679,7 @@
     "linksTo": [
       "/blog/2023/d76e1d"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/085ed2",
@@ -5588,8 +5817,10 @@
       "動作確認",
       "まとめ"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2023/b81579"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/bb48a7",
@@ -5623,9 +5854,10 @@
       "まとめ"
     ],
     "linksTo": [
+      "/blog/2023/2bff82",
       "/blog/2023/b81579"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/916227",
@@ -5665,7 +5897,7 @@
     "linksTo": [
       "/blog/2023/b81579"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/2bff82",
@@ -5697,7 +5929,7 @@
       "まとめ"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/38d15e",
@@ -5730,8 +5962,11 @@
       "pydanticオブジェクトから取り出し",
       "まとめ"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2024/3ef28c",
+      "/blog/2026/dc65bb"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/7a00d9",
@@ -5769,7 +6004,7 @@
     "linksTo": [
       "/blog/2023/d76e1d"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2023/d76e1d",
@@ -5805,7 +6040,10 @@
       "運用方法",
       "まとめ"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2023/7a00d9",
+      "/blog/2023/7c1a85"
+    ],
     "inboundCount": 3
   },
   {
@@ -5844,9 +6082,12 @@
       "まとめ"
     ],
     "linksTo": [
-      "/blog/2020/0a23fb"
+      "/blog/2020/0a23fb",
+      "/blog/2023/916227",
+      "/blog/2023/bb48a7",
+      "/blog/2023/e4b3be"
     ],
-    "inboundCount": 2
+    "inboundCount": 4
   },
   {
     "url": "/blog/2022/6b4afc",
@@ -5920,7 +6161,7 @@
       "まとめ"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2020/6dae6b",
@@ -6400,7 +6641,7 @@
     "linksTo": [
       "/blog/2020/55bf86"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2020/33dbfa",
@@ -6502,7 +6743,9 @@
       "使ってみる",
       "GitHub Actionsから使う"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2020/7b1dc7"
+    ],
     "inboundCount": 1
   },
   {
@@ -6540,8 +6783,10 @@
       "Solarizedのface定義",
       "Solarizedから作るカラーテーマ"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2019/b9700c"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2020/9383f3",
@@ -6695,7 +6940,7 @@
       "ローカルサーバーの起動"
     ],
     "linksTo": [],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2020/d22aed",
@@ -6737,7 +6982,7 @@
       "/blog/2019/2b6cbf",
       "/blog/2019/3279ec"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2019/183c16",
@@ -6778,7 +7023,7 @@
       "/blog/2019/3279ec",
       "/blog/2019/6c5374"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2019/6c5374",
@@ -6898,9 +7143,10 @@
       "init.elの編集"
     ],
     "linksTo": [
-      "/blog/2019/3279ec"
+      "/blog/2019/3279ec",
+      "/blog/2020/91b392"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2019/a95917",
@@ -6976,7 +7222,11 @@
       "使い方"
     ],
     "linksTo": [
-      "/blog/2018/8aa938"
+      "/blog/2018/8aa938",
+      "/blog/2019/13c1f0",
+      "/blog/2020/5fc05c",
+      "/blog/2020/d22aed",
+      "/blog/2023/32f60d"
     ],
     "inboundCount": 4
   },
@@ -7016,7 +7266,7 @@
     "linksTo": [
       "/blog/2018/8aa938"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2018/8aa938",
@@ -7174,7 +7424,9 @@
       "Emacs実践入門 - id:tomoya",
       "jwiegley/dot-emacs"
     ],
-    "linksTo": [],
+    "linksTo": [
+      "/blog/2019/183c16"
+    ],
     "inboundCount": 4
   }
 ]

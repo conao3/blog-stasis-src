@@ -287,4 +287,5 @@ Serving static assets without a Worker script comes with four constraints.
 
 Markdown for Agents is unavailable on the Cloudflare Workers Free Plan, yet build-time `.md` files, two Transform Rules, and `_headers` cover `Accept: text/markdown` with zero Worker invocations.
 If you are preparing a static site for AI agents, start with what Static Assets and Transform Rules cover before adding a Worker script.
+For other apps on the same Workers Free Plan, see [jprs-secom-revoke](/blog/2026/97c448) for static asset shards with raw TCP sockets and [Cloudflare Agents SDK on the Workers Free Plan](/blog/2026/300455) for Durable Objects and AI agents.
 

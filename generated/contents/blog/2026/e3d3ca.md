@@ -18,7 +18,7 @@ Lean can run both theorems and implementations, so I brought mutation testing in
 I tried it on the theorems I had proved myself for lsp-touchstone, and every theorem still held for a state machine that broke the spec and for a conversion with the wrong UTF-16 width.
 
 I also ran it on six of my tools that turn Lean functions into Rust, and in the functions I audited it found 56 holes in two of the tools, so I added theorems that close all 56.
-Two holes remain, in leanwisp's `fields`, which I left out of the audit.
+Two holes remain, in [leanwisp](/blog/2026/184d80)'s `fields`, which I left out of the audit.
 
 The tool, leanassay, is at [conao3/lean-leanassay](https://github.com/conao3/lean-leanassay) under the Apache-2.0 license.
 The results in this post come from Lean 4.35.0 and leanassay at commit [ef054d7](https://github.com/conao3/lean-leanassay/commit/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb), whose Lean code is the same as in 0.2.0.
@@ -171,7 +171,7 @@ The [commit that adds the theorems](https://github.com/conao3/rust-lsp-touchston
 
 # Results on my other tools
 
-Besides lsp-touchstone, I have six tools that use Lean functions turned into Rust with [leanfran](https://github.com/conao3/lean-leanfran).
+Besides lsp-touchstone, I have six tools that use Lean functions turned into Rust with [leanfran](/blog/2026/21ebbd).
 I put `#assay` on the functions that Rust calls, and made `make check` run the audit.
 
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
@@ -266,7 +266,7 @@ I left out leanwisp's four constants for the exit codes and the minimum and maxi
 ritsuryo's `describe`, which returns the list of commands, has no theorems.
 In ritsulint, `analyze`, which finds the provisions each read-as clause refers to, and `relativeRefs`, which finds references by position, have no theorems either, and I check the output of these three with tests.
 
-Before the audit, leanwisp had 17 holes and leansail had 39, and no theorem mentioned 7 of the audited functions in ritsulint, 5 in ritsuryo, 3 in leanwisp, and 1 in leankeel.
+Before the audit, leanwisp had 17 holes and [leansail](/blog/2026/7fdcef) had 39, and no theorem mentioned 7 of the audited functions in [ritsulint](/blog/2026/28ac3e), 5 in [ritsuryo](/blog/2026/c37a82), 3 in leanwisp, and 1 in leankeel.
 
 Most holes were in theorems that stated only an upper bound or only one direction.
 For example, leanwisp's [softblockIndent](https://github.com/conao3/rust-leanwisp/blob/a1902d928cbcf106f0992bec23f9e7d12cc7017f/src/layout.rs#L54) computes the indent width with `min indent.toNat (base + 2)`, and its theorem only said that the result exceeds neither value, so a version that always returns 0 and a version that turns `+` into `-` both passed.
