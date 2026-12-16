@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 490" width="1100" height="490">
+<style>
+  text {
+    font-family: 'Inter', 'Helvetica Neue', 'Arial', 'Noto Sans', sans-serif;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0;
+    text-rendering: geometricPrecision;
+  }
+</style>
+<rect x="0" y="0" width="1100" height="490" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="36" y="46" font-size="25" font-weight="700" fill="#0F172A">5.8M Edge Requests and HTTP 304 Revalidation Breakdown</text>
+
+<!-- Legend -->
+<rect x="36" y="68" width="18" height="18" rx="4" fill="#EA580C"/>
+<text x="62" y="84" font-size="20" font-weight="600" fill="#1E293B">304 (2 SVGs)</text>
+<rect x="220" y="68" width="18" height="18" rx="4" fill="#FB923C"/>
+<text x="246" y="84" font-size="20" font-weight="600" fill="#1E293B">304 (/assets/*)</text>
+<rect x="424" y="68" width="18" height="18" rx="4" fill="#2563EB"/>
+<text x="450" y="84" font-size="20" font-weight="600" fill="#1E293B">200 OK</text>
+<rect x="562" y="68" width="18" height="18" rx="4" fill="#94A3B8"/>
+<text x="588" y="84" font-size="20" font-weight="600" fill="#1E293B">204 RUM</text>
+
+<!-- Section 1: 7-day breakdown -->
+<text x="36" y="130" font-size="21" font-weight="700" fill="#334155">7-Day Total: ~5.8M Requests (50% HTTP 304)</text>
+
+<rect x="36.0" y="148" width="364.8" height="64" rx="4" fill="#EA580C"/>
+<rect x="400.8" y="148" width="145.1" height="64" fill="#FB923C"/>
+<rect x="545.9" y="148" width="381.5" height="64" fill="#2563EB"/>
+<rect x="927.4" y="148" width="136.6" height="64" rx="4" fill="#94A3B8"/>
+
+<text x="218.4" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">~2.06M (35%)</text>
+<text x="473.4" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">~820k</text>
+<text x="736.7" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">~2.2M (37%)</text>
+<text x="995.7" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">~770k</text>
+
+<!-- Callout bracket under 304 segments -->
+<line x1="40.0" y1="222" x2="396.8" y2="222" stroke="#EA580C" stroke-width="2.5"/>
+<text x="218.4" y="248" text-anchor="middle" font-size="20" font-weight="600" fill="#C2410C">Unhashed SVGs in public/</text>
+<line x1="404.8" y1="222" x2="541.9" y2="222" stroke="#FB923C" stroke-width="2.5"/>
+<text x="473.4" y="248" text-anchor="middle" font-size="20" font-weight="600" fill="#C2410C">Cut via immutable</text>
+
+<!-- Divider -->
+<line x1="36" y1="280" x2="1064" y2="280" stroke="#E2E8F0" stroke-width="1.5"/>
+
+<!-- Section 2: Before vs After _headers -->
+<text x="36" y="320" font-size="21" font-weight="700" fill="#334155">HTTP 304 Share Before and After _headers (12/16 Deploy)</text>
+
+<text x="36" y="376" font-size="20" font-weight="600" fill="#334155">Before (12/15)</text>
+<rect x="224.0" y="346" width="464.4" height="44" rx="4" fill="#EA580C"/>
+<rect x="688.4" y="346" width="264.4" height="44" fill="#2563EB"/>
+<rect x="952.7" y="346" width="111.3" height="44" rx="4" fill="#94A3B8"/>
+<text x="456.2" y="375" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">304: 55%</text>
+<text x="820.6" y="375" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">200: 31%</text>
+<text x="1008.4" y="375" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">13%</text>
+
+<text x="36" y="440" font-size="20" font-weight="600" fill="#334155">After (12/16)</text>
+<rect x="224.0" y="410" width="362.3" height="44" rx="4" fill="#EA580C"/>
+<rect x="586.3" y="410" width="352.6" height="44" fill="#2563EB"/>
+<rect x="938.9" y="410" width="125.1" height="44" rx="4" fill="#94A3B8"/>
+<text x="405.2" y="439" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">304: 43% (SVGs remain)</text>
+<text x="762.6" y="439" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">200: 42%</text>
+<text x="1001.4" y="439" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">15%</text>
+</svg>

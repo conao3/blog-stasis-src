@@ -48758,10 +48758,9 @@ Pick the single slowest hot path in your codebase, wire up reference output hash
 * 「ぺこらを探せ」公開1週間で181万表示と43万PV: バズの実測データと配信キャッシュの落とし穴
 :properties:
 :export_file_name: generated/contents/blog/2026/6032e7
-:export_date: 2026-12-15 22:20
-:export_updated: 2026-12-15 22:20
+:export_date: 2026-12-15 23:25
+:export_updated: 2026-12-15 23:25
 :export_tags: cloudflare cloudflare-workers static-site lean lean-pekopuzzle lean-leanfran typescript analytics performance puzzle spa mobile seo formal-verification
-:export_draft: t
 :end:
 2026-12-09に公開した9×9ロジックパズル [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] は、Xの初報ポストが約181万表示まで伸び、最初の1週間で約43万PVと累計約580万リクエストを集めました。
 仕組みとLean 4の証明は前回の [[/blog/2026/2ce74f][公開記事]] で紹介していますが、Cloudflare無料プランのまま課金0円でレート制限やサーバーエラーは1件も起きませんでした。
@@ -48972,6 +48971,234 @@ Leanのビルド、公理監査、Viteビルド、Nodeテストを1コマンド�
 - Workerの読み込み失敗やタッチ終了イベントの欠落が起きても、フォールバックと次の入力で回復するか
 
 ゲーム本体は引き続き [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で遊べ、コードとLean 4の証明は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
+
+* 430K Views on Cloudflare Free: Traffic and Cache Pitfalls
+:properties:
+:export_file_name: generated/contents/blog/2026/b5eaae
+:export_date: 2026-12-15 23:25
+:export_updated: 2026-12-15 23:25
+:export_lang: en
+:export_original: /blog/2026/6032e7
+:export_tags: cloudflare cloudflare-workers static-site lean lean-pekopuzzle lean-leanfran typescript analytics performance puzzle spa mobile seo formal-verification
+:end:
+On 2026-12-09 I launched [[https://pekopuzzle.conao3.com/][Find Pekora]], a 9x9 logic puzzle built with Lean 4 proofs compiled to browser TypeScript.
+The launch post on X reached 1.81M impressions, bringing 430K page views and 5.8M edge requests to Cloudflare Workers Static Assets in the first week at $0 cost with zero rate limits or server errors.
+I covered the solver design and Lean 4 proofs in the [[/blog/2026/968559][launch post]].
+
+The first half of this report presents the X reach and seven-day Cloudflare traffic data.
+The second half documents three static-cache pitfalls exposed under load and three engineering practices for browser-only web apps.
+
+[[github:conao3/lean-pekopuzzle::Lean][1-Star Star Battle / Queens logic puzzle with Lean 4 soundness & uniqueness proofs compiled to browser TypeScript via leanfran]]
+
+[[./resources/public/img/b5eaae-traffic.svg]]
+
+** X Reach and First-Week Traffic Measurements
+
+At 16:33 JST on 2026-12-09, I quoted the post for the fan-made puzzle "Raden o Sagase" and stated one difference: Lean 4 proofs remove guessing moves from the board.
+That launch post reached 1.81M impressions, 8,400 bookmarks, 3,500 likes, 460 quote posts, and 510 reposts.
+
+[[tweet:conao_3/2130566401643405705::Asia/Tokyo][めっちゃおもしろい！
+運ゲー部分になっちゃうところが気になったのでLeanで証明して、そういう盤面に絶対にならないようにしたものを作った。
+ヒント機能とかも実装できてゲームとしてもより楽しくなったかも。
+https://pekopuzzle.conao3.com]]
+
+Bookmarks outpaced likes by 2.4x, and quote posts matched reposts.
+Players save a puzzle link to open later and share clear results as quote posts, which matches this engagement ratio.
+
+Cloudflare recorded these metrics for [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] during the seven days through 2026-12-16 JST.
+
+- Page views: about 430K total, peaking at about 120K on 2026-12-10 and about 9,500 in the 22:00 JST hour that night.
+- Referrers: 55% (about 230K) from X via =t.co=, 43% (about 180K) from direct visits and in-app browsers, and 2% (about 8,400) from =flamelitt.com=.
+- Devices and region: 97% mobile, 2.5% desktop, 0.3% tablet, with 99% of traffic from Japan.
+- Edge load: about 5.8M HTTP requests and about 47 GiB transferred, with zero 429 or 5xx responses.
+- Reach estimate: unique IPs across the =conao3.com= zone rose from about 20K in the prior week to about 250K, a +230K gain that matches dividing 47 GiB by the 225 KB initial load (about 220K loads).
+
+I shipped updates throughout the week in response to X feedback.
+At 17:45 JST on 2026-12-14, I quoted the launch post in a standalone post announcing "Auto Pekora", which reached 81K impressions and drove a second traffic spike to about 5,400 page views at 19:00 JST.
+
+[[tweet:conao_3/2132396556997259615::Asia/Tokyo][まじでこんなことやってる場合じゃないんだが無限に時間溶けるこれ。
+「自動ぺこら」追加しました。基本ルールで確定できるぺこらをシステムが見つけてくれます。]]
+
+Out of 75 commits during the week, I pushed 27 before the launch post and 48 after it.
+The table lists the visible UI and gameplay updates by date in JST.
+
+| Date | Visible UI and Gameplay Updates |
+|---|---|
+| 2026-12-09 | Launched 9x9 board with Pastel and CUD color themes, Pekora SVG icons, logic guide, and Japanese and English toggle |
+| 2026-12-10 | Added batch hint display and apply, top "Pekora" tier with Lv5 Mixed Hall, "Why that worked" explanation, board permalink sharing, and clear timer |
+| 2026-12-11 | Added Lv3 common conflict and introductory "Peko" tier for five tiers total, Pekora-only and X-only clear stamps, and Auto X ripple animation |
+| 2026-12-13 | Added JSON backup for progress and settings, hint-cap selector inside the hint card, 300ms double-tap timing, touch-interruption recovery, and dashed answer frames on game over |
+| 2026-12-14 | Added "Auto Pekora" feature |
+| 2026-12-16 | Added OGP card image, real favicon files, and author plus tool-directory links in the footer and About modal |
+
+** Lesson 1: Half of the 5.8M Requests Were HTTP 304 Revalidations
+
+Moving all computation into the browser and serving static files through a scriptless Cloudflare Workers Static Assets deployment keeps load and billing at zero during a viral spike.
+I documented the conditions for free unlimited static hosting in my [[/blog/2026/bb15df][Agent-Ready static site guide]].
+Running board generation or hint search behind a Worker script would have crossed the [[https://developers.cloudflare.com/workers/platform/limits/][100K daily free request limit]] on 2026-12-10 at 120K page views.
+
+Across the 5.8M edge requests, HTTP 304 revalidations accounted for about 2.9M requests, or 50% of total traffic.
+The remaining responses consisted of about 2.2M HTTP 200 responses, about 770K HTTP 204 responses from Cloudflare Web Analytics =/cdn-cgi/rum= beacons, and about 850 client disconnects with status 499.
+
+[[./resources/public/img/b5eaae-requests.svg]]
+
+In an HTTP 304 revalidation, a browser asks the server whether a cached image or script has changed and receives an empty confirmation when the file matches.
+Revalidations add no payload bandwidth, yet each check consumes an HTTP round trip.
+Three caching and routing mistakes caused the 304 volume and extra HTML responses.
+
+*** Problem 1: Two Unhashed SVGs Caused 72% of All 304 Responses
+
+Splitting the 2.9M HTTP 304 responses by path showed about 1.7M for =/pekora.svg= and about 360K for =/pekora-clear.svg=, making two icon files responsible for 72% of all revalidations.
+During that week, =web/src/icons.ts= loaded both files from fixed paths under =web/public/=, so Vite emitted no content hash and Cloudflare served its default ~Cache-Control: public, max-age=0, must-revalidate~ header on each render.
+
+Place any image rendered across the UI under =src/assets/= so the bundler hashes it into =/assets/*= for long-term caching.
+In the [[https://github.com/conao3/lean-pekopuzzle/commit/573da63][SVG hashing and SPA disable commit]], I moved both SVGs to =web/src/assets/=, imported them from [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/src/icons.ts][web/src/icons.ts]], and switched them to one-year =immutable= delivery.
+
+*** Problem 2: Missing _headers Revalidated 820K Hashed JS and CSS Requests
+
+The remaining 28% of HTTP 304 responses (about 820K requests) hit hashed JS and CSS files under =/assets/*=.
+Because [[https://developers.cloudflare.com/workers/static-assets/headers/][Cloudflare Workers Static Assets default headers]] attach ~max-age=0, must-revalidate~ to all files, browsers revalidate hashed bundles unless you deploy =web/public/_headers=.
+
+Adding a long-term cache rule to [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/public/_headers][web/public/_headers]] in the [[https://github.com/conao3/lean-pekopuzzle/commit/56ba104][headers setup commit]] cut the 304 share from 55% to 43%.
+The two unhashed SVGs from Problem 1 accounted for the bulk of the remaining 43%.
+
+#+begin_src text
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+#+end_src
+
+*** Problem 3: SPA Fallback and immutable Cached Missing URLs as HTML for a Year
+
+During the measured week, [[https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/][notFoundHandling]] used =single-page-application=, so Cloudflare returned =index.html= with HTTP 200 for missing paths.
+Missing icon files alone generated about 170K HTML responses across three paths: about 58K each for =/apple-touch-icon.png= and =/apple-touch-icon-precomposed.png=, plus about 56K for =/favicon.ico=.
+
+Combining SPA fallback with the =/assets/*= =immutable= rule from Problem 2 creates a worse failure mode: a request to a missing =/assets/nope-12345678.js= or an outdated bundle hash receives =index.html= as HTTP 200 cacheable for one year.
+Because this app uses query parameters ~?b=~ and ~?lang=~ with no path routing, I changed =notFoundHandling= in [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/cloudflare.config.ts][web/cloudflare.config.ts]] to =none= so missing paths return HTTP 404.
+
+#+begin_src typescript
+export default {
+  worker: {
+    name: "lean-pekopuzzle",
+    compatibilityDate: "2026-12-09",
+    workersDev: false,
+    previewUrls: false,
+    assets: {
+      htmlHandling: "auto-trailing-slash",
+      notFoundHandling: "none",
+    },
+    domains: ["pekopuzzle.conao3.com"],
+  },
+};
+#+end_src
+
+** Lesson 2: The Distribution Funnel and Analytics Limits
+
+Comparing metrics from the launch post down to the game, technical write-up, and GitHub repository highlights how distribution behaves on X.
+
+| Stage | Measured Value | Notes |
+|---|---|---|
+| Launch post | 1.81M views, 8,400 bookmarks, 3,500 likes, 460 quotes, 510 reposts | Game URL placed in main post |
+| Reply 1 | 62K views, 51 likes, 43 bookmarks | 3.4% of main post views, write-up URL |
+| Reply 2 | 25K views, 0 engagements | 1.4% of main post views, GitHub URL |
+| Puzzle app | 430K page views in 7 days (230K =t.co=, 180K direct and in-app) | Includes links shared by other users |
+| Write-up post | 4,700 page views in 7 days | Up to 7.6% of Reply 1 views |
+| GitHub repo | 2,100 views, 1,600 uniques, 6 stars in 14 days | 12 referrals from =t.co= |
+
+Three distribution and analytics lessons stand out from those numbers.
+
+- Moving a link into a reply cuts reach by about 30x: Reply 1 received 3.4% of the launch post's views, and feature updates posted as replies drew 130 to 1,100 views compared to 81K views for a standalone quote post.
+- Players and developers form separate audiences: 1.81M views and 430K page views yielded 6 GitHub stars, while the write-up's 4,700 views reflect developer reach.
+- Static hosting hides gameplay telemetry: cookie-free [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] reports [[https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/][Visits]] near page views on a single-screen app and gives zero visibility into puzzles solved, difficulty mix, or hint usage.
+
+** Lesson 3: Three Implementation Patterns for Browser-Only Apps
+
+Static delivery removes server load, shifting operational risk into browser-side logic execution, on-device storage, and mobile touch handling.
+
+*** Design 1: One Proven Logic Path with Worker Fallback
+
+Compiling Lean 4 source to TypeScript with [[/blog/2026/21ebbd][leanfran]] lets one proven implementation run inside Web Workers, in the synchronous main-thread fallback, and in Node unit tests without rewriting logic.
+Earlier TypeScript code kept about 410 lines of handwritten deduction rules for move scoring, which drifted from the Lean engine: placing a Pekora over an X lowered earned points, and scoring disagreed with "Why that worked" on the same move.
+I deleted that handwritten solver in the [[https://github.com/conao3/lean-pekopuzzle/commit/266e2e1][Lean deduction unification commit]] so all paths share one engine.
+
+In [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/logicDispatch.ts][web/src/logicDispatch.ts]], both the Worker and the main thread invoke the same =dispatchLogicRequest= function.
+
+#+begin_src typescript
+export function dispatchLogicRequest(req: LogicWorkerRequest): LogicWorkerResponse {
+  switch (req.kind) {
+    case "classify": {
+      const level = Number(
+        Pekopuzzle.classifyMoveFlat(SIZE, req.flatRegions, req.prevFlat, req.r, req.c, req.mark),
+      );
+      return { id: req.id, kind: req.kind, level };
+    }
+    case "explain":
+      return { id: req.id, kind: req.kind, explanation: explainPlayerMove(...) };
+    case "hint":
+      return { id: req.id, kind: req.kind, hint: findHumanHint(...) };
+    case "loadShared":
+      return { id: req.id, kind: req.kind, puzzle: loadSharedPuzzle(req.code) };
+  }
+}
+#+end_src
+
+The client in [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/logicClient.ts][web/src/logicClient.ts]] prioritizes interactive hint and explanation requests ahead of queued scoring and drains pending work onto the main thread if Worker startup fails.
+The pool in [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/puzzlePool.ts][web/src/puzzlePool.ts]] caps puzzle search at 2.5 seconds and falls back to pre-verified backup boards, so open tabs avoid blank screens even after a deploy replaces hashed Worker URLs.
+
+This setup carries a bundle tradeoff: =leanfran= emits a 1.2 MB =Api.ts=, and Vite bundles copies of it into =index=, =logicWorker=, and =puzzleWorker=.
+About 110 KB of the 225 KB initial transfer goes to shipping that generated code three times, leaving room to merge the two Workers into one.
+
+*** Design 2: Refuse to Overwrite Unreadable localStorage
+
+Once an app goes live, =localStorage= acts as a production database that you cannot migrate from the server.
+I shipped Lv6 bifurcation chains in a [[https://github.com/conao3/lean-pekopuzzle/commit/3ebf86a][production deploy]] and [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][removed]] them 48 minutes later due to tap lag and readability issues, yet any player who cleared a board during those 48 minutes holds a 6-element =levelCounts= array on disk.
+
+Catching =JSON.parse= or storage errors and returning default zeros wipes a player's history on the next point award after a transient read failure.
+In [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/progress.ts][web/src/progress.ts]], split out in the [[https://github.com/conao3/lean-pekopuzzle/commit/989cf39][progress protection commit]], =decode= throws on unrecognized data and trips an in-memory latch that blocks further writes.
+
+#+begin_src typescript
+function decode(raw: string): PlayerProgress {
+  const data = JSON.parse(raw);
+  if (
+    !data ||
+    ![data.totalPoints, data.clearedCount, data.streak, data.bestStreak].every(validCount) ||
+    !Array.isArray(data.levelCounts) ||
+    data.levelCounts.length < 4 ||
+    !data.levelCounts.every(validCount)
+  ) {
+    throw new Error("Unrecognized progress data");
+  }
+  if (data.levelCounts.length === 4) data.levelCounts.push(0);
+  return data;
+}
+#+end_src
+
+The store also saves an untouched backup under =pekopuzzle_progress_v1.original= before the first write, rejects decreasing scores or clear counts, and uses =navigator.locks= to merge cross-tab updates.
+Unit tests in =web/progress.test.ts= cover 4-element, 5-element, and 6-element records alongside read-error recovery.
+
+*** Design 3: Touch Recovery for 97% Mobile Traffic Beyond the Proof
+
+With 97% of sessions on phones, long-press context menus and app switches drop =pointerup= and =pointercancel= events.
+Waiting for the previous gesture to finish freezes the board, so the [[https://github.com/conao3/lean-pekopuzzle/commit/02762b9][touch recovery fix]] resets gesture state on each new primary =pointerdown= and clears state on =lostpointercapture= and =blur=.
+
+Double-tap detection measures the 300ms window from the first finger lift to the second touch, absorbing finger-speed variance.
+
+Proof soundness and playability solve different problems.
+Hints pick the rule that eliminates the most new cells, and [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/autoAssist.ts][web/src/autoAssist.ts]] checks Auto Pekora placements against the verified solution so a player's mistaken X cannot trigger a wrong placement.
+
+Having =make check= run the Lean build, axiom audit, Vite build, and Node tests in one command sped up live fixes.
+After an X reply suggested a common-conflict rule, I added about 100 lines of Lean code and proofs in the [[https://github.com/conao3/lean-pekopuzzle/commit/f731a29][common conflict commit]], passed verification in 15 minutes, and deployed 30 minutes later.
+
+** Summary
+
+Check five items before launching a browser-only static web tool to avoid rework during a traffic spike.
+
+- Hash UI images alongside JS and CSS under =/assets/*= and attach =immutable= cache headers.
+- Disable SPA fallback on apps that use query parameters for state.
+- Place write-up and repository links in the launch post body or inside the app UI.
+- Refuse to overwrite unreadable =localStorage= data with defaults and keep an original backup copy.
+- Pair Web Workers with a synchronous fallback and reset mobile touch state on each new primary =pointerdown=.
+
+You can play the game at [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] and read the source and Lean 4 proofs in [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
 
 * COMMENT Local variables
