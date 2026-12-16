@@ -305,15 +305,11 @@ Having `make check` run the Lean build, axiom audit, Vite build, and Node tests 
 After an X reply suggested a common-conflict rule, I added about 100 lines of Lean code and proofs in the [common conflict commit](https://github.com/conao3/lean-pekopuzzle/commit/f731a29), passed verification in 15 minutes, and deployed 30 minutes later.
 
 
-# Summary
+# Closing
 
-Check five items before launching a browser-only static web tool to avoid rework during a traffic spike.
+Cloudflare's free plan handled 430K page views and 5.8M edge requests in a week with zero downtime.
+The unhashed SVG 304 storm, missing `_headers` rules, and dropped mobile touch events stayed invisible in local testing until real traffic hit the site.
 
--   Hash UI images alongside JS and CSS under `/assets/*` and attach `immutable` cache headers.
--   Disable SPA fallback on apps that use query parameters for state.
--   Place write-up and repository links in the launch post body or inside the app UI.
--   Refuse to overwrite unreadable `localStorage` data with defaults and keep an original backup copy.
--   Pair Web Workers with a synchronous fallback and reset mobile touch state on each new primary `pointerdown`.
-
+Next, I plan to merge the two Web Workers to trim that duplicated Lean bundle.
 You can play the game at [pekopuzzle.conao3.com](https://pekopuzzle.conao3.com/) and read the source and Lean 4 proofs in [conao3/lean-pekopuzzle](https://github.com/conao3/lean-pekopuzzle).
 

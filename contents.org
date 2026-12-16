@@ -47494,15 +47494,12 @@ match model::fatal_decision(matches_version, has_pending) {
 425変異体で見逃し0件という結果自体はこの競合の解消を測っていません。
 Leanの証明が確かめた範囲は渡されたフラグに対する分岐の正しさまでで、すれ違いの発見と解消の裏づけは相手モデル付きのDSTと実プロセスの =SIGSTOP= 競合テストで行いました。
 
-** まとめ
+** おわりに
 
-得られた知見は次の3点です。
+探索エンジン自体は286行で書けたのに、相手モックとシナリオが本番コードの1.6倍まで膨らみ、しかも出た反例2件のうち1件は自作モック側の勘違いでした。
+それでもLeanの証明と425変異体検査では拾えなかった =hover= とfatal通知のすれ違いを実プロセスで再現でき、修正までたどり着けたので書いた甲斐はありました。
 
-1. 探索エンジン本体は286行と小さい一方、外部プロセス相手のDSTでは相手モックとシナリオが本番コードと同規模以上になる
-2. 自作モックで見つかった反例には本物のバグも仮想障害も混ざるため、相手サーバーのソース照合と実プロセスでの再現確認が欠かせない
-3. 純粋関数のLean証明と変異体検査は「関数が何を返すか」を確かめるにとどまり、「プロトコル上のどのタイミングで呼ぶか」は実プロセスのテストやDSTで検証する必要がある
-
-相手プロセスの挙動をソースコードから丁寧にモデル化し、見つかった反例を実プロセスで裏取りしてはじめて、自作DSTは本物のバグ修正につながります。
+自作DSTと実プロセスの競合テストは [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] で公開しています。
 
 
 * 2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el
@@ -48152,8 +48149,8 @@ BreezeはLHL上の手書きモデルを証明するため、実Cとの一致は3
 
 証明を進める側が同じファイルへ追記できる環境では、最初に固定したハッシュを別の不変な記録へ控えて照合する必要があります。
 
-小さなパーサ関数を全入力で証明するだけでは、呼び出し側での型切り詰めや戻り値解釈の取り違えは防げません。
-呼び出し側へ仕様を広げ、差分テストで手書きモデルの写し落としを押さえ、規格と実装の責務分割を明示するところまで含めて初めて、サニタイザが検出しない論理バグを形式検証で捉えられます。
+今回のnginxでは下位の =ngx_quic_parse_int= の28行に問題はなく、呼び出し側での型切り詰めと戻り値解釈のズレにバグが集まっていました。
+RFC 9000の原文から書いた命題を呼び出し側へ広げて反例を実Cコードへ当ててみたことで、code-proofで拾える範囲と差分テストや責務確認に委ねる境目が手元で確かめられました。
 
 * Using Meta's code-proof to Find Two nginx QUIC Parser Bugs
 :properties:
@@ -48357,8 +48354,8 @@ The bundled =breeze_check.py= auditor reads the last hash line in =LEDGER.md= wh
 
 In any workflow where the proving agent can append to that file, you must keep the initial frozen hash in an external record and compare against it.
 
-Proving a 28-line integer parser correct on all inputs does not stop a caller from truncating an ID or misreading a non-NULL return pointer.
-Catching logic bugs that sanitizers miss requires extending the theorem to the callers, backing the hand-written model with differential tests, and writing down where RFC responsibilities cross function boundaries.
+In nginx, the 28 lines of =ngx_quic_parse_int= were clean, while both bugs sat in the caller's ID cast and return-pointer check.
+Running the RFC 9000 theorem across those callers and replaying the counterexamples on unmodified C showed where code-proof catches logic bugs and where differential tests and RFC boundary checks remain separate work.
 
 * Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 :properties:
@@ -48540,18 +48537,12 @@ AIエージェントへ高速化を任せると、こうした「理論上は速
 書き終わったローカル動画ファイルを再生する専用プレイヤーでは不要な =fstat= を省けますが、録画中や追記中のファイルを扱う汎用ライブラリでは挙動が変わります。
 他のソフトウェアで最適化するときも、アプリ固有の前提に依存する変更と汎用的に安全な変更は別コミットへ分けておくと、upstreamへのパッチ提出や将来の保守で切り戻しやすくなります。
 
-** 自分のリポジトリへ持ち込む1仮説ごとの完了条件
+** おわりに
 
-ここまでをまとめると、自分のプロジェクトでAIエージェントと一緒に高速化を回すときは、実装指示より先に次の5点を1コミットの完了条件として渡すのが実用的です。
+=deckard-ffmpeg= の50コミットと =RESEARCH.md= を並べて追ってみると、目立つAVX2カーネルの裏でバイト一致検査や番兵バイト、却下した仮説の1行ログが毎回結果を支えていました。
+以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ傾向があり、凝った最適化案を増やすより、外れた案をすぐ測って捨てられる検証環境を先に置くほうが結果につながりました。
 
-- 基準実装と最適化版の出力が対象コーパスすべてでバイト単位まで一致していること
-- 空入力、端数、極端な値の境界テストが通り、Cや =unsafe= ではASanや番兵検査で境界外アクセスがないこと
-- 公開または本番に近い実データを使い、単体計測とE2Eの両方を交互5回測って中央値で改善していること
-- LTOやPGOを触る場合はバイナリサイズとスタックフレーム上限も同時に確認していること
-- 悪化または同等だった仮説はコードを残さず破棄し、理由を1行ログへ記録すること
-
-以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ構造が見えましたが、低レイヤの高速化で成果を安定して積み上げるには、複雑な最適化を思いつくことよりも、正しさを素早く判定して効果のない仮説を機械的に捨てられる検証環境を先に作ることが重要です。
-まずは対象プロジェクトで一番時間がかかっている処理を1つ選び、基準出力との一致検査、端数と異常値の境界テスト、公開実データの交互ベンチの3点セットを用意すると、AIエージェントとの反復がそのまま再現可能な改善へつながります。
+Linux環境でも =deckard-ffmpeg= とFFmpeg 9.1本体を同じGCC条件でビルドすれば、今回の比較や =libswscale= の番兵テストを手元で確かめられます。
 
 * Deckard FFmpeg Linux Benchmark & 4-Step Optimization Guide
 :properties:
@@ -48742,18 +48733,12 @@ Upstream FFmpeg 9.1 updated from 4,096 to 8,192 bytes, while =deckard-9.1-p4= st
 That trade-off fits a local player reading finished video files, whereas a library reading active recordings needs live size updates.
 In your own repository, keep assumption-narrowing commits separate from general-purpose wins so you can upstream safe patches and revert app-only shortcuts without tangling the diff.
 
-** A 5-Point Per-Commit Checklist for Your Own Repo
+** Closing
 
-When you run an optimization loop with coding agents on your own project, hand them these five completion criteria before asking for code:
+Reading all 50 commits of =deckard-ffmpeg= alongside =RESEARCH.md= showed that the headline AVX2 gains rested on plain scaffolding: byte-exact parity checks, sentinel padding, and a one-line log of dropped hypotheses.
+I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]], where building a harness that measures and discards bad ideas mattered more than inventing clever tricks.
 
-- Output matches the reference implementation byte for byte across the full corpus.
-- Boundary tests covering empty inputs, odd sizes, and extreme values pass, with ASan or sentinel checks reporting zero out-of-bounds accesses in C or =unsafe= code.
-- Both microbenchmarks and end-to-end runs on public or production-like real data improve on a 5-run interleaved median.
-- Any LTO or PGO change checks binary size and stack-frame limits alongside throughput.
-- Revert regressing or flat hypotheses instead of merging them, and add a one-line entry to a rejected-ideas log.
-
-I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]]: steady low-level gains depend on a fast test harness that proves correctness and drops losing hypotheses on every run.
-Pick the single slowest hot path in your codebase, wire up reference output hashing, boundary tests, and a 5-run interleaved benchmark on real data, and require every optimization commit to pass those checks.
+You can reproduce these Linux comparisons and the =libswscale= sentinel check on your own machine by building =deckard-ffmpeg= and upstream FFmpeg 9.1 with the same GCC flags.
 
 * 「ぺこらを探せ」公開1週間で181万表示と43万PV: バズの実測データと配信キャッシュの落とし穴
 :properties:
@@ -48962,14 +48947,10 @@ Leanのビルド、公理監査、Viteビルド、Nodeテストを1コマンド�
 
 ** おわりに
 
-個人開発でクライアント完結の静的Webツールを公開するときは、公開前に次の5点を点検しておくと拡散後の手戻りを減らせます。
+1週間で約43万PVと580万リクエストが集中してもCloudflare無料プランのまま一度も止まらず動き続けました。
+一方で非ハッシュSVGの大量304や =_headers= 不在、スマホでのタッチ取りこぼしは実際に多くの人に遊ばれて初めて気づいた部分です。
 
-- 頻繁に描画する画像も含めハッシュ付きパスで配信し、 =/assets/*= へ =immutable= を付けているか
-- パスでルーティングしないアプリでSPAフォールバックを有効にしていないか
-- 記事やコードへのリンクを初報本文かツール画面内へ置いているか
-- =localStorage= のデータが読めないとき、初期値で上書きせず原本を残す設計か
-- Workerの読み込み失敗やタッチ終了イベントの欠落が起きても、フォールバックと次の入力で回復するか
-
+残っているWorkerの1本化にも手を入れ、初回読み込みの重複コードを減らしておく予定です。
 ゲーム本体は引き続き [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で遊べ、コードとLean 4の証明は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 
 * 430K Views on Cloudflare Free: Traffic and Cache Pitfalls
@@ -49188,16 +49169,12 @@ Hints pick the rule that eliminates the most new cells, and [[https://github.com
 Having =make check= run the Lean build, axiom audit, Vite build, and Node tests in one command sped up live fixes.
 After an X reply suggested a common-conflict rule, I added about 100 lines of Lean code and proofs in the [[https://github.com/conao3/lean-pekopuzzle/commit/f731a29][common conflict commit]], passed verification in 15 minutes, and deployed 30 minutes later.
 
-** Summary
+** Closing
 
-Check five items before launching a browser-only static web tool to avoid rework during a traffic spike.
+Cloudflare's free plan handled 430K page views and 5.8M edge requests in a week with zero downtime.
+The unhashed SVG 304 storm, missing =_headers= rules, and dropped mobile touch events stayed invisible in local testing until real traffic hit the site.
 
-- Hash UI images alongside JS and CSS under =/assets/*= and attach =immutable= cache headers.
-- Disable SPA fallback on apps that use query parameters for state.
-- Place write-up and repository links in the launch post body or inside the app UI.
-- Refuse to overwrite unreadable =localStorage= data with defaults and keep an original backup copy.
-- Pair Web Workers with a synchronous fallback and reset mobile touch state on each new primary =pointerdown=.
-
+Next, I plan to merge the two Web Workers to trim that duplicated Lean bundle.
 You can play the game at [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] and read the source and Lean 4 proofs in [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
 
@@ -49426,15 +49403,15 @@ infoマニュアル =Invisible Text= にある通り、 =buffer-invisibility-spe
 再発を防ぐテスト =richmd-mode-restores-buffer-state= は有効化前のバッファ文字列とテキスト属性、他パッケージのoverlayに加え、 =buffer-invisibility-spec= と =line-spacing= を記録します。
 そのうえで有効化とナローイング下での再描画、解除を経た後に =equal-including-properties= で完全一致を確かめています。
 
-** まとめとベンチマークの再現
+** ベンチマークの再現とおわりに
 
 再描画の計測スクリプトは [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]] としてリポジトリへ入れ、現行HEADの数値は =make bench= で再現できます。
 過去コミットや1か所置換の比較は同スクリプトを対象リビジョンへ持ち込んで実行しており、現在の [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] では39個のテスト定義に120件の =cort= 表明が並んでいます。
 
-overlayを使うminor modeを自作するときは、自前リストでの =delq= を避けて =mapc= か =remove-overlays= に統一し、長さ0の =evaporate= を弾くのが安全です。
-さらにフック登録を初回描画より前に置き、有効化前後のバッファ状態を =equal-including-properties= で照合しておくと同じ罠を回避できます。
+40件のテストとbyte-compile警告0件だけでは大きな文書での再描画遅延や解除後の状態変化まで気づけず、実測ベンチマークと前後比較テストを入れてようやく3つの罠を出し切れました。
+手元のEmacsでMarkdownを開く機会があれば、修正後の =richmd-mode.el= や =make bench= を試してみてください。
 
-Emacsの設定やパッケージ整備全般については [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] や [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]] もあわせて参照してください。
+Emacs 31の普段の設定や自作パッケージの公開前確認については [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] や [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]] にも書いています。
 
 
 * 0.26s to Enable, Seconds to Redraw: Quadratic Emacs Overlay Bugs and Minor-Mode Traps
@@ -49653,15 +49630,15 @@ The same commit restores text properties including =rear-nonsticky=, which =10e3
 To prevent regressions, =richmd-mode-restores-buffer-state= snapshots buffer text with properties, foreign overlays, =buffer-invisibility-spec=, and =line-spacing= before activation.
 After enabling the mode, redrawing under narrowing, and disabling it, the test asserts exact equality with =equal-including-properties=.
 
-** Summary and Reproducing the Benchmarks
+** Reproducing the Benchmarks
 
 The benchmark script lives at [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]], and running =make bench= reproduces the HEAD numbers.
 Comparisons against older commits and one-site patches run the same script against those checkouts; current HEAD [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] runs 120 =cort= assertions across 39 test definitions.
 
-Building an overlay minor mode stays safe if you clear overlays in bulk with =mapc= or =remove-overlays= instead of per-item =delq= and guard =evaporate= against zero-length spans.
-Registering hooks ahead of initial rendering and testing full enable/disable round-trips with =equal-including-properties= catches the rest before release.
+Passing 40 unit assertions with 0 byte-compile warnings left both the large-buffer redraw stall and the teardown state leak hidden until I added real-size benchmarks and full round-trip checks.
+Try the updated =richmd-mode.el= on a long Markdown file or run =make bench= in your own Emacs.
 
-For broader Emacs setup and packaging practices, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026]] and [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package]].
+For day-to-day Emacs 31 setup and pre-release package checks, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026]] and [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package]].
 
 
 * EFXを満たす配分が24通りから0通りへ消えるまで: 3人と8個の品で試す公平分配の反例
@@ -50117,17 +50094,13 @@ Clojureのソースコードもバグ内容も渡していない独立エージ�
 
 修正版モデルの証明では、1回目の =tryAdvance= がチャンク末尾を読み終えて2回目の =tryAdvance= で ~i - base == 32~ の再読込分岐へ入る境界条件も含め、 ~0 <= start <= stop <= cnt <= 2147483647~ のすべての入力でJavadoc契約を満たすことを確認しています。
 
-** ブラックボックス契約テストと形式検証の使い分け
+** 契約テストの限界とおわりに
 
-ブラックボックス契約テストと公開仕様に基づく形式検証は、役割を分けると相補的に機能します。
-参照実装や公開契約が存在する領域は177ミリ秒のブラックボックス差分テストで広く安く検査し、既存の単体テストが抜けていた箇所をソース未読のまま自動検出します。
+もちろん、今回のブラックボックス契約テストで検出できるのはJDKの参照実装や明確な比較対象がある領域に限られます。
+書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を並べにくいClojure固有の機能では、仕様書に沿った個別テストや形式モデルの直接記述が別に要ります。
 
-そのうえで状態キャッシュやカーソル更新のように境界条件が多い箇所では、Javadocなどの公開仕様原文だけから独立して命題を固定し、Lean 4で反例を裏取りして修正条件を全入力で証明します。
-
-もちろん、この契約テストで検出できるのは参照実装や明確な比較対象がある領域に限られます。
-書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を単純に並べにくい固有機能は、仕様書に基づく個別テストや形式仕様の直接記述が別途必要になります。
-
-それでも「公開契約の差分テストで自動検出し、公開仕様だけの形式検証で修正条件を全入力証明する」という2層構成は、Clojure本体の将来のリリースや自作コレクションの品質検査へそのまま流用できる再現可能な検証手順になります。
+一方でJDKの公開契約があるコレクションやStream周りでは、ソースを読まずに回した177ミリ秒の差分テストだけで5種類の未報告バグが見つかり、 =subvec= の修正条件もJavadoc原文だけのLean 4命題で全入力まで確かめられました。
+同じやり方で他のClojureコア型や今後のalpha版にも差分テストを当ててみるつもりです。
 
 * CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行
 :properties:

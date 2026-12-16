@@ -1,5 +1,91 @@
 [
   {
+    "url": "/blog/2026/3bbd37",
+    "kind": "blog",
+    "id": "3bbd37",
+    "lang": "en",
+    "pair": "/blog/2026/c4143e",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T00:24",
+    "updated": "2026-12-16",
+    "title": "0.26s to Enable, Seconds to Redraw: Quadratic Emacs Overlay Bugs and Minor-Mode Traps",
+    "tags": [
+      "emacs",
+      "emacs-lisp",
+      "emacs-31",
+      "markdown",
+      "performance",
+      "benchmark",
+      "testing",
+      "richmd-mode-el",
+      "cort-el",
+      "overlay",
+      "minor-mode",
+      "byte-compile",
+      "data-structure"
+    ],
+    "summary": "I tested richmd-mode.el, my Emacs package that renders Markdown with overlays, on a 4,080-line document.",
+    "headings": [
+      "How richmd-mode.el Renders Markdown",
+      "Trap 1: Quadratic Overlay Tracking and Zero-Length Evaporation",
+      "Quadratic delq and a 23x Heap-Locality Swing",
+      "Controlled Benchmarks: One-Site Patch and get-char-property",
+      "Removing the Remaining Quadratic Scan with Emacs's Overlay Tree",
+      "Zero-Length Overlays Vanish on evaporate",
+      "Trap 2: Exceptions Mid-Activation Leave Auto-Refresh Dead",
+      "Trap 3: remove-from-invisibility-spec Asymmetry and State-Restore Tests"
+    ],
+    "linksTo": [
+      "/blog/2026/5aa352",
+      "/blog/2026/60f065",
+      "/blog/2026/972250"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/c4143e",
+    "kind": "blog",
+    "id": "c4143e",
+    "lang": "ja",
+    "pair": "/blog/2026/3bbd37",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T00:24",
+    "updated": "2026-12-16",
+    "title": "初回0.3秒なのに再描画で数秒固まる: Emacsのoverlay二重管理で踏んだ2乗とminor modeの罠",
+    "tags": [
+      "emacs",
+      "emacs-lisp",
+      "emacs-31",
+      "markdown",
+      "performance",
+      "benchmark",
+      "testing",
+      "richmd-mode-el",
+      "cort-el",
+      "overlay",
+      "minor-mode",
+      "byte-compile",
+      "data-structure"
+    ],
+    "summary": "Emacsの overlay でMarkdownをリッチ描画する自作パッケージ richmd-mode.el を大きな文書で動かしたところ、初回有効化は約0.26秒で終わるのに、編集後の再描画だけ約2.8秒から9秒も固まる現象にぶつかりました。",
+    "headings": [
+      "richmd-mode.elの仕組みと描画対象",
+      "罠1: overlay二重管理の2乗劣化とevaporateの即削除",
+      "delqによる2乗とヒープ配置による23倍の揺れ",
+      "1か所置換とget-char-propertyによる対照計測",
+      "残った2乗をC側のoverlay木で消す",
+      "長さ0のoverlayにevaporateを付けると即消える",
+      "罠2: define-minor-modeの有効化途中で例外が出ると自動更新だけ止まる",
+      "罠3: remove-from-invisibility-specの非対称と状態復元テスト"
+    ],
+    "linksTo": [
+      "/blog/2026/28f423",
+      "/blog/2026/3f1dca",
+      "/blog/2026/a5ff01"
+    ],
+    "inboundCount": 0
+  },
+  {
     "url": "/blog/2026/b435e7",
     "kind": "blog",
     "id": "b435e7",
@@ -185,7 +271,7 @@
       "Step 2: Fix Benchmark Bugs Mid-Loop Using Real Public Data",
       "Step 3: Attack in Priority Order and Drop Losing Hypotheses",
       "Step 4: Separate App-Specific Assumptions from Library Guarantees",
-      "A 5-Point Per-Commit Checklist for Your Own Repo"
+      "Closing"
     ],
     "linksTo": [
       "/blog/2026/60f065",
@@ -225,7 +311,7 @@
       "手順2 公開実データと交互計測でハーネス自体の誤りを直す",
       "手順3 不要な仕事削除からPGOの順で回し、負けた仮説は即座に捨てる",
       "手順4 アプリ専用の割り切りと汎用ライブラリの前提を分ける",
-      "自分のリポジトリへ持ち込む1仮説ごとの完了条件"
+      "おわりに"
     ],
     "linksTo": [
       "/blog/2026/3f1dca",
@@ -273,7 +359,7 @@
       "/blog/2026/26ed0f",
       "/blog/2026/9e936f"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/a5ff01",
@@ -315,7 +401,7 @@
       "/blog/2026/64079b",
       "/blog/2026/a0c17f"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/7c9712",
@@ -742,7 +828,7 @@
       "/blog/2026/64079b",
       "/blog/2026/a0c17f"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/60f065",
@@ -783,7 +869,7 @@
       "/blog/2026/092152",
       "/blog/2026/26ed0f"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/41d947",
@@ -1064,7 +1150,7 @@
     "linksTo": [
       "/blog/2026/27ed9e"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/972250",
@@ -1101,7 +1187,7 @@
     "linksTo": [
       "/blog/2026/68dcf3"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/48a0c3",
