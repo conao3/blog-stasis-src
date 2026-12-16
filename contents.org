@@ -48646,6 +48646,9 @@ export default {
 ブラウザ完結のパズル自体はTypeScriptで手書きしても作れます。
 自作の [[/blog/2026/23d62c][leanfran]] でLean 4の実装をそのままTypeScriptへ変換していた利点は、証明済みの同じロジックをWeb Workerとメインスレッドの同期フォールバックとNodeの自動テストの3か所で書き直さずに共有できた点にあります。
 
+実際公開初期は採点と盤面選別のための手書き推論エンジン約410行がTypeScript側に残っており、×の上へ置くと獲得ポイントが下がったり、採点と「直前の根拠」が同じ1手を別レベルで判定したりするズレが起きていました。
+2026-12-13の [[https://github.com/conao3/lean-pekopuzzle/commit/266e2e1][Lean推論への一本化コミット]] でこの手書き部分を廃止して =leanfran= が生成したコードへ集約したことで、採点とヒントと根拠表示の判定を完全に揃えられました。
+
 現在の [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/logicDispatch.ts][web/src/logicDispatch.ts]] は [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][Web Workerへの退避]] と統合を進めた結果、1つの =dispatchLogicRequest= 関数をWorker側とメインスレッド側の両方から呼ぶ構造になっています。
 
 #+begin_src typescript
@@ -48680,7 +48683,10 @@ export function dispatchLogicRequest(req: LogicWorkerRequest): LogicWorkerRespon
 
 公開直後から利用者の端末へプレイ履歴が保存され始めると、 =localStorage= はサーバーから一括マイグレーションできない本番データベースになります。
 
-初期の実装は =JSON.parse= の失敗や読み取り例外を =catch= で握りつぶして初期値を返し、数値でない値を0へ丸め、難易度配列を先頭5要素へ切り詰めていました。
+実際2026-12-10の4時37分に最難関向けのLv6の場合分け連鎖を追加した [[https://github.com/conao3/lean-pekopuzzle/commit/3ebf86a][本番デプロイ]] を行いましたが、クリック時の遅延と「直前の根拠で出されても人間が追いにくい」という理由から48分後の [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][Web Worker退避コミット]] で削除しました。
+わずか48分でも本番へ出た以上、長さ6の難易度配列 =levelCounts= を持つ端末が実在しえます。
+
+ところが初期の実装は =JSON.parse= の失敗や読み取り例外を =catch= で握りつぶして初期値を返し、数値でない値を0へ丸め、難易度配列を先頭5要素へ切り詰めていました。
 そのまま次の加点で書き戻せば、一時的な読み取りエラーだけで利用者の全成績が0へ上書きされる実装でした。
 
 そこで [[https://github.com/conao3/lean-pekopuzzle/commit/989cf39][成績保護とバックアップのコミット]] で [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/progress.ts][web/src/progress.ts]] を分離し、読めないデータを決して初期値で上書きしない設計へ切り替えました。
@@ -48723,6 +48729,9 @@ Leanの証明が保証する正しさと、利用者にとっての使いやす�
 ヒント機能では易しい規則を優先すると1マスしか消えないLv3が6マス消えるLv4より先に出てしまうため、新たに除外できるマス数が最大の規則を優先する順位へ改めました。
 
 自動ぺこらもLean側では基本規則の健全性を証明していますが、利用者が盤面へ誤った×を置くと定理の前提を満たさなくなるため、 [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/autoAssist.ts][web/src/autoAssist.ts]] で正解マスと一致するときだけ配置する防御を重ねています。
+
+Leanの証明と自動テストを1コマンドの =make check= で回せる基盤は、X上の反応をその場で取り込む場面でも役立ちました。
+2026-12-11の未明にXで「残り少ない色のどこへ置いても競合するマスを除外できないか」という疑問が上がった際、AIエージェントと一緒に共通干渉の規則と健全性証明をLeanへ約100行追加し、15分で [[https://github.com/conao3/lean-pekopuzzle/commit/f731a29][共通干渉のコミット]] を作り、約30分後には本番へ反映できました。
 
 また、機能追加の告知方法も数字にはっきり差が出ました。
 Xのリプライで機能追加を伝えたポストは約130から約1,100表示にとどまったのに対し、2026-12-14の17時45分に初報を引用して単独ポストした「自動ぺこら」の告知は約8.1万表示まで伸び、同日19時に約5,400PVの再上昇を生みました。
