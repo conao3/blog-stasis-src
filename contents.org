@@ -47284,7 +47284,7 @@ PostgreSQLやキューの環境モデルを =detest= が用意していたため
 探索エンジン自体は286行で収まりました。
 一方で相手プロセス =lean --server= のモックとシナリオの実装が大半を占め、テストファイル1本が本番の全Rustコードを上回る2,571行になりました。
 
-このモックで反例が2件出たあとLean 4本体のソースと実プロセスで突き合わせると、1件は本物の永久ハングバグで、もう1件は自作モックだけで起きる仮想障害だと分かりました。
+このモックで反例が2件出たあと =lean --server= のソースと実プロセスで突き合わせると、1件は本物の永久ハングバグで、もう1件は自作モックだけで起きる仮想障害だと分かりました。
 この記事では自作DSTの実装コストの内訳、モックの反例を実プロセスで裏取りする手順、Leanの証明や変異体検査が測っていた範囲をまとめます。
 
 [[github:conao3/rust-leansail::Rust][A Lean language server with a Rust host and Lean-verified lifecycle rules]]
@@ -47361,7 +47361,7 @@ OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテ
 
 相手側の =WatchdogSim= は同梱のLean 4.35.0にある =Lean/Server/Watchdog.lean= を1行ずつ読んで作りました。
 
-| =WatchdogSim= で再現した挙動 | Lean 4本体 =Watchdog.lean= の対応箇所 |
+| =WatchdogSim= で再現した挙動 | =Watchdog.lean= の対応箇所 |
 |---|---|
 | Worker異常終了時に保留要求へ =-32902= を返し、fatal通知後に =.crashed= へ遷移 | 1539〜1548行 =WorkerEvent.crashed= |
 | =.crashed= 中に届いた要求を =requestData= へ積み、 =didChange= 以外は再起動せず戻る | 915〜934行 =tryWriteMessage= |
@@ -47369,7 +47369,7 @@ OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテ
 | =didChange= で新Workerを起動したとき、 =requestData= の保留要求を再送する | 887〜893行 =startFileWorker= |
 
 このモックへ修正前のロジックを掛けると反例が2件出ました。
-Lean 4本体のコードと照合した結果、本物のバグは1件目だけで、2件目は自作モックだけで起きる仮想障害でした。
+=Watchdog.lean= と照合した結果、本物のバグは1件目だけで、2件目は自作モックだけで起きる仮想障害でした。
 
 *** 反例1: hoverとfatal通知がすれ違って永久ハングする
 
@@ -47410,15 +47410,15 @@ schedule=[0, 0, 0, 0, 1, 0, 0, 0, 0]
 これでエディタとホストとWatchdogが互いに待ち合い、要求が永久に返らなくなります。
 さらに =Watchdog.lean= の1310〜1314行にあるとおり =$/cancelRequest= も =.crashed= 中は破棄されるため、キャンセルを送ってもハングが解けません。
 
-この一連の挙動はすべてLean 4本体の =Watchdog.lean= と一致しています。
+この一連の挙動はすべて =Watchdog.lean= の実装と一致しています。
 実プロセスでも起きる可能性が高い反例でした。
 
-*** 反例2: shutdown後の早期終了はLean 4本体では起きない
+*** 反例2: shutdown後の早期終了はLeanサーバーでは起きない
 
 もう1件の反例では、 =shutdown= 後にWatchdogが =exit= を読む前にコード0で終了し、 =exit= 転送時の =BrokenPipe= を受けたホストが誤ったエラー通知と終了コード255を返しました。
 =src/host.rs= の =forward= 失敗経路に =!self.gate.exited() && !self.closed= のガードを入れていなかったためです。
 
-ところがLean 4本体の =Watchdog.lean= 1638〜1661行を読み直すと、 =shutdown= 後のループは =exit= 通知を受け取るか標準入力の読み取りが失敗するまで抜けません。
+ところが =Watchdog.lean= の1638〜1661行を読み直すと、 =shutdown= 後のループは =exit= 通知を受け取るか標準入力の読み取りが失敗するまで抜けません。
 ホストの =writer= スレッドが標準入力を開いたままにしている間、この早期終了は本物の =lean --server= では起きませんでした。
 
 ガード漏れ自体は [[https://github.com/conao3/rust-leansail/commit/6e0bed6][コミット6e0bed6]] で直しましたが、本物のバグ修正ではなく自作モック上の仮想障害に対する防御でした。
