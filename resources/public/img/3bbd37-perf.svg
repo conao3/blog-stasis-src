@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" font-family="'Helvetica Neue', Arial, 'Noto Sans', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .axis { font-size: 20px; fill: #334155; }
+      .legend { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .val-red { font-size: 20px; font-weight: 700; fill: #dc2626; }
+      .val-amber { font-size: 20px; font-weight: 700; fill: #b45309; }
+      .val-blue { font-size: 20px; font-weight: 700; fill: #1d4ed8; }
+      .val-green { font-size: 20px; font-weight: 700; fill: #059669; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="620" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">Full-Redraw CPU Time vs. Line Count (Log-Log)</text>
+  <text x="28" y="76" class="sub">Median of 5 runs on 255 to 4,080 lines (Emacs 31.1, byte-compiled)</text>
+  <line x1="28" y1="114" x2="62" y2="114" stroke="#dc2626" stroke-width="4"/>
+  <circle cx="45" cy="114" r="5" fill="#dc2626"/>
+  <text x="72" y="121" class="legend">10e3e55 redraw (delq)</text>
+  <line x1="420" y1="114" x2="454" y2="114" stroke="#d97706" stroke-width="4" stroke-dasharray="10 6"/>
+  <circle cx="437" cy="114" r="5" fill="#d97706"/>
+  <text x="464" y="121" class="legend">10e3e55 + mapc (1-site patch)</text>
+  <line x1="28" y1="148" x2="62" y2="148" stroke="#2563eb" stroke-width="4" stroke-dasharray="4 4"/>
+  <circle cx="45" cy="148" r="5" fill="#2563eb"/>
+  <text x="72" y="155" class="legend">37bd88a (get-char-property)</text>
+  <line x1="420" y1="148" x2="454" y2="148" stroke="#059669" stroke-width="4"/>
+  <circle cx="437" cy="148" r="5" fill="#059669"/>
+  <text x="464" y="155" class="legend">866284c (HEAD)</text>
+  <line x1="132" y1="464.6" x2="835" y2="464.6" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="471.6" class="axis code" text-anchor="end">10ms</text>
+  <line x1="132" y1="364.3" x2="835" y2="364.3" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="371.3" class="axis code" text-anchor="end">100ms</text>
+  <line x1="132" y1="264.0" x2="835" y2="264.0" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="271.0" class="axis code" text-anchor="end">1s</text>
+  <line x1="132.0" y1="186" x2="132.0" y2="525" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="132.0" y="557" class="axis code" text-anchor="middle">255</text>
+  <line x1="307.8" y1="186" x2="307.8" y2="525" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="307.8" y="557" class="axis code" text-anchor="middle">510</text>
+  <line x1="483.5" y1="186" x2="483.5" y2="525" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="483.5" y="557" class="axis code" text-anchor="middle">1,020</text>
+  <line x1="659.2" y1="186" x2="659.2" y2="525" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="659.2" y="557" class="axis code" text-anchor="middle">2,040</text>
+  <line x1="835.0" y1="186" x2="835.0" y2="525" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="835.0" y="557" class="axis code" text-anchor="middle">4,080</text>
+  <line x1="132" y1="186" x2="132" y2="525" stroke="#64748b" stroke-width="2"/>
+  <line x1="132" y1="525" x2="835" y2="525" stroke="#64748b" stroke-width="2"/>
+  <text x="483.5" y="593" class="axis" text-anchor="middle">Document length (lines)</text>
+  <line x1="835.0" y1="207.5" x2="835.0" y2="222.0" stroke="#dc2626" stroke-width="3"/>
+  <line x1="827.0" y1="207.5" x2="843.0" y2="207.5" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="827.0" y1="222.0" x2="843.0" y2="222.0" stroke="#dc2626" stroke-width="2.5"/>
+  <polyline fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="132.0,474.3 307.8,411.2 483.5,348.0 659.2,285.1 835.0,219.8"/>
+  <circle cx="132.0" cy="474.3" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="307.8" cy="411.2" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="483.5" cy="348.0" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="659.2" cy="285.1" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="835.0" cy="219.8" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <text x="851.0" y="220.0" class="val-red">2.8s</text>
+  <polyline fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" points="132.0,505.6 307.8,467.3 483.5,424.9 659.2,376.3 835.0,323.1"/>
+  <circle cx="132.0" cy="505.6" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="307.8" cy="467.3" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="483.5" cy="424.9" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="659.2" cy="376.3" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="835.0" cy="323.1" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <text x="851.0" y="324.0" class="val-amber">257.8ms</text>
+  <polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4" points="132.0,483.4 307.8,453.2 483.5,421.7 659.2,391.4 835.0,359.3"/>
+  <circle cx="132.0" cy="483.4" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="307.8" cy="453.2" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="483.5" cy="421.7" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="659.2" cy="391.4" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="835.0" cy="359.3" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+  <text x="851.0" y="386.0" class="val-blue">112.3ms</text>
+  <polyline fill="none" stroke="#059669" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="132.0,477.7 307.8,447.5 483.5,414.9 659.2,385.2 835.0,354.5"/>
+  <circle cx="132.0" cy="477.7" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="307.8" cy="447.5" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="483.5" cy="414.9" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="659.2" cy="385.2" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="835.0" cy="354.5" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <text x="851.0" y="356.0" class="val-green">125.4ms</text>
+  <text x="851.0" y="246.0" class="sub">(2.6-3.7s)</text>
+</svg>

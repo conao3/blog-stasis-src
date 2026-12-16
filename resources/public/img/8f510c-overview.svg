@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .num { font-size: 21px; font-weight: 700; fill: #0f172a; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="560" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="46" class="title">3人と8個の品でEFX配分が24通りから0通りへ消える仕組み</text>
+  <text x="28" y="78" class="sub">重複するCを外しても点数が下がらない1手と、3人の例外を順に有効にしたときの推移</text>
+
+  <!-- Left panel: Representative allocation check -->
+  <rect x="28" y="102" width="522" height="430" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="120" width="320" height="38" rx="8" fill="#1e293b"/>
+  <text x="208" y="146" class="badge" text-anchor="middle">aの視点で見る代表配分</text>
+
+  <rect x="48" y="172" width="482" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="66" y="200" class="node">a: <tspan class="code">A1 y</tspan> (6点)   b: <tspan class="code">B1 C1 C2 x</tspan> (aから7点)</text>
+  <text x="66" y="226" class="desc">bの束から1個ずつ外し、aの持ち点6以下になるか</text>
+
+  <!-- 4 removal rows -->
+  <rect x="48" y="248" width="482" height="56" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="66" y="283" class="desc"><tspan class="code">x</tspan> を外す → <tspan class="code">B1 C1 C2</tspan> は 5点</text>
+  <text x="514" y="283" class="ok" text-anchor="end">6以下 OK</text>
+
+  <rect x="48" y="314" width="482" height="56" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="66" y="349" class="desc"><tspan class="code">B1</tspan> を外す → <tspan class="code">C1 C2 x</tspan> は 1点</text>
+  <text x="514" y="349" class="ok" text-anchor="end">6以下 OK</text>
+
+  <rect x="48" y="380" width="482" height="56" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="66" y="415" class="desc"><tspan class="code">C1</tspan> を外す → <tspan class="code">B1 C2 x</tspan> は 7点</text>
+  <text x="514" y="415" class="warn" text-anchor="end">6超 失格</text>
+
+  <rect x="48" y="446" width="482" height="56" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="66" y="481" class="desc"><tspan class="code">C2</tspan> を外す → <tspan class="code">B1 C1 x</tspan> は 7点</text>
+  <text x="514" y="481" class="warn" text-anchor="end">6超 失格</text>
+
+  <!-- Right panel: 24 -> 16 -> 8 -> 0 bar chart -->
+  <rect x="572" y="102" width="500" height="430" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="592" y="120" width="380" height="38" rx="8" fill="#0f766e"/>
+  <text x="782" y="146" class="badge" text-anchor="middle">全6,561通りのEFX合格数</text>
+
+  <text x="592" y="196" class="desc">3人の例外3個組を順に7点へ上げる</text>
+
+  <!-- Bar 1: 555 -> 24 -->
+  <text x="592" y="246" class="node"><tspan class="code">555</tspan> 昇格なし</text>
+  <rect x="592" y="258" width="336" height="32" rx="6" fill="#059669"/>
+  <text x="942" y="282" class="num">24通り</text>
+
+  <!-- Bar 2: 755 -> 16 -->
+  <text x="592" y="324" class="node"><tspan class="code">755</tspan> aのみ7点</text>
+  <rect x="592" y="336" width="224" height="32" rx="6" fill="#0d9488"/>
+  <text x="830" y="360" class="num">16通り</text>
+
+  <!-- Bar 3: 775 -> 8 -->
+  <text x="592" y="402" class="node"><tspan class="code">775</tspan> aとbが7点</text>
+  <rect x="592" y="414" width="112" height="32" rx="6" fill="#d97706"/>
+  <text x="718" y="438" class="num">8通り</text>
+
+  <!-- Bar 4: 777 -> 0 -->
+  <text x="592" y="480" class="node"><tspan class="code">777</tspan> 全員7点</text>
+  <text x="592" y="516" class="warn">0通り (EF1は1,722通り)</text>
+</svg>

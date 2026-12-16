@@ -49201,6 +49201,1098 @@ Check five items before launching a browser-only static web tool to avoid rework
 You can play the game at [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] and read the source and Lean 4 proofs in [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 
 
+* 初回0.3秒なのに再描画で数秒固まる: Emacsのoverlay二重管理で踏んだ2乗とminor modeの罠
+:properties:
+:export_file_name: generated/contents/blog/2026/c4143e
+:export_date: 2026-12-16 00:24
+:export_updated: 2026-12-16 00:24
+:export_tags: emacs emacs-lisp emacs-31 markdown performance benchmark testing richmd-mode-el cort-el overlay minor-mode byte-compile data-structure
+:end:
+
+Emacsの [[https://emacs-doc.conao3.com/elisp/Overlays.html][overlay]] でMarkdownをリッチ描画する自作パッケージ [[https://github.com/conao3/richmd-mode.el][richmd-mode.el]] を大きな文書で動かしたところ、初回有効化は約0.26秒で終わるのに、編集後の再描画だけ約2.8秒から9秒も固まる現象にぶつかりました。
+原因を追うと、overlayの二重管理、有効化途中の例外処理、解除後の後片付けというライフサイクル上の3つの罠が重なっていました。
+
+修正前の [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] は1,472行あり、テストフレームワーク =cort= の表明40件とbyte-compile警告0件を通っていました。
+それでもoverlayの削除、有効化順序、解除後の不可視設定にEmacs Lisp特有の落とし穴が残っていました。
+
+[[github:conao3/richmd-mode.el::Emacs Lisp][A minor mode that shows Markdown in Emacs the way GitHub renders it]]
+
+[[./resources/public/img/c4143e-overview.svg]]
+
+** richmd-mode.elの仕組みと描画対象
+
+=richmd-mode= はMarkdownバッファの文字列を書き換えずに、overlayと一部のテキスト属性を重ねてGitHub風に表示するminor modeです。
+見出しのフォント拡大や水平線、GFMテーブルの罫線、コードブロックの背景色、GitHubのアラート、タスクリストのチェックボックスをその場で描画します。
+
+[[./resources/public/img/c4143e-demo.png]]
+
+記号部分だけを [[https://emacs-doc.conao3.com/elisp/Invisible-Text.html][invisible]] にして元テキストを残すので、カーソルを置けばモードを切らずにそのまま編集できます。
+実装や周辺パッケージのコードは [[https://elispore.conao3.com/?q=repo:conao3/richmd-mode.el][elispore]] からも検索できます。
+
+** 罠1: overlay二重管理の2乗劣化とevaporateの即削除
+
+最大のボトルネックは、Emacs内部が管理するoverlayとは別に、バッファローカル変数 =richmd-mode--overlays= でも同じoverlayを追跡していた点でした。
+この二重管理から、性能劣化と装飾消失の2つの不具合が同時に生まれました。
+
+*** delqによる2乗とヒープ配置による23倍の揺れ
+
+コミット [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] では、全再描画の前に古いoverlayを消す関数が次の実装になっていました。
+
+#+begin_src emacs-lisp
+(defun richmd-mode--clear-overlays (beg end)
+  "Remove all `richmd-mode' overlays between BEG and END."
+  (dolist (ov (overlays-in beg end))
+    (when (overlay-get ov 'richmd-mode)
+      (setq richmd-mode--overlays (delq ov richmd-mode--overlays))
+      (delete-overlay ov))))
+#+end_src
+
+初回有効化のときは消すべきoverlayが0件なので、このループは1回も回りません。
+ところが2回目以降の再描画では、数千個から約2万個のoverlayを1つ消すたびに =delq= が線形リストを先頭からたどります。
+
+しかも =delq= の実行時間はヒープ上のメモリ配置に強く左右されます。
+新規プロセスで4,080行の文書を開き、生成された19,440個の生存overlayと死骸を含む自前リストに対して =delete-overlay= を呼ばず =delq= だけを回す実験をGNU Emacs 31.1で行いました。
+
+生成直後の分散したコンスセルをたどると約8.5秒かかった一方、直前に =copy-sequence= で連続配置へ詰め直すと0.37秒まで縮まり、同じ計算量でも約23倍の差が出ました。
+実際、同じ新規プロセスで4,080行だけを単独計測した =10e3e55= の再描画は中央値8.7秒、最小8.3秒、最大8.7秒まで跳ね上がります。
+
+一方で小さい文書から順に同一プロセスで測るとヒープ状態が変わり、下の表の通り中央値2.8秒へ落ちます。
+実行条件によって再描画の実測が数秒単位でぶれる原因は、このキャッシュ局所性にあります。
+
+*** 1か所置換とget-char-propertyによる対照計測
+
+修正効果を要素ごとに切り分けるため、見出し、太字やリンクを含む段落、3列の表、コードブロック、タスクリストを含む17行のMarkdown節を繰り返した文書で計測しました。
+条件はGNU Emacs 31.1のbyte-compile済み、GCしきい値256MB、各試行前の明示GC、 =get-internal-run-time= によるCPU時間の5回中央値で、同一プロセス内で255行から順に測っています。
+
+| 対象実装 | 255行 | 510行 | 1,020行 | 2,040行 | 4,080行 | 16倍での倍率 |
+|---+---+---+---+---+---+---|
+| 10e3e55 初回有効化 | 3.7ms | 8.8ms | 24.1ms | 74.9ms | 259.4ms | 70倍 |
+| 10e3e55 再描画 | 8.0ms | 34.1ms | 145.6ms | 616.8ms | 2.8秒 | 345倍 |
+| 10e3e55 + mapc 1か所置換 | 3.9ms | 9.4ms | 24.9ms | 75.9ms | 257.8ms | 66倍 |
+| 10e3e55 + remove-overlays | 4.5ms | 10.5ms | 27.4ms | 81.1ms | 273.3ms | 61倍 |
+| 37bd88a get-char-property化 再描画 | 6.5ms | 13.0ms | 26.8ms | 53.7ms | 112.3ms | 17倍 |
+| 866284c 現行HEAD 再描画 | 7.4ms | 14.8ms | 31.3ms | 62.0ms | 125.4ms | 17倍 |
+
+=10e3e55= の4,080行再描画は小さいサイズから順に測った5回の中央値が2.8秒、最小2.6秒、最大3.7秒でした。
+ここで =clear-overlays= の1か所だけを =mapc #'delete-overlay= に差し替えると、再描画は257.8msまで下がり、初回有効化の259.4msとほぼ一致します。
+
+自前リスト自体を持たずに組み込みの =remove-overlays= へ置き換える手も試しました。
+4,080行で273.3msと =mapc= に近い速度で、 =save-restriction= と =widen= を併用すればナローイング中でも一掃できます。
+
+=richmd-mode.el= の [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] では自前リスト自体は残しつつ1件ずつの =delq= をやめ、死骸を含めリスト側も同時に空にできる =mapc= での一括削除を採りました。
+
+#+begin_src emacs-lisp
+(defun richmd-mode--clear-overlays ()
+  "Delete every overlay owned by the current buffer's renderer."
+  (mapc #'delete-overlay richmd-mode--overlays)
+  (setq richmd-mode--overlays nil))
+#+end_src
+
+[[./resources/public/img/c4143e-perf.svg]]
+
+*** 残った2乗をC側のoverlay木で消す
+
+=delq= を外しても、行数を16倍にすると処理時間はまだ66倍に増えていました。
+残りの原因はインライン要素を走査するたびに呼ばれる =richmd-mode--in-code-block-p= にありました。
+
+#+begin_src emacs-lisp
+(defun richmd-mode--in-code-block-p (pos)
+  (cl-some (lambda (region)
+             (and (>= pos (car region)) (< pos (cdr region))))
+           (append richmd-mode--code-block-regions
+                   richmd-mode--table-regions)))
+#+end_src
+
+領域リストを毎回 =append= で連結してから先頭から線形探索しているため、要素数が増えるほど2乗で重くなります。
+そこで [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]] ではコードブロックや表のoverlayに独自属性を付け、自前の領域リスト探索を =get-char-property= へ置き換えました。
+
+#+begin_src emacs-lisp
+(defun richmd-mode--in-code-block-p (pos)
+  "Return non-nil if POS lies in a protected block or rendered table."
+  (or (get-char-property pos 'richmd-mode-verbatim)
+      (richmd-mode--in-table-p pos)))
+#+end_src
+
+GNU Emacs 29.1の =NEWS.29= で高速化が告知された通り、現行Emacsのoverlay探索はC側の木構造で処理されます。
+EmacsのC実装の改善については [[/blog/2026/3f1dca][Romacs vs GNU Emacs 31.1の比較記事]] でも触れました。
+
+機能追加で255行の定数倍は増えたものの、直前の [[https://github.com/conao3/richmd-mode.el/commit/a610987][a610987]] では255行の6.3msから4,080行の423.9msへ67倍に膨らんでいました。
+位置判定を =get-char-property= に委ねた [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]] では4,080行が112.3ms、行数16倍に対する増加が17倍となり、理論上は =O(N log N)= ながら計測上はほぼ線形へ落ち着きました。
+
+なお、 =richmd-mode= は =jit-lock= による可視範囲の差分描画ではなく、0.1秒のアイドルタイマーでバッファ全体を再描画しています。
+GFMの表やコードフェンス、参照リンク定義、setext見出しは複数行にまたがるため、設計を単純に保つ代わりに全描画を選びました。
+
+4,080行の現行HEAD [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] は125.4msで、大きめのMarkdownでも0.1秒強に収まるため日常の編集では十分実用的な範囲です。
+Xvfb上のGUI実測でも1,020行の描画処理に33.1msかかった一方、 =redisplay= 自体は4.3msで、大半の時間はEmacs Lisp側の再構成に費やされていました。
+
+*** 長さ0のoverlayにevaporateを付けると即消える
+
+二重管理が引き起こしたもう1つの不具合が、 =evaporate= 属性の扱いです。
+Emacsのinfoマニュアル =Overlay Properties= に明記されている通り、 =evaporate= が非nilのoverlayは長さが0になった瞬間に自動削除されます。
+
+開始位置と終了位置が同じまま作った場合も同様で、 =overlay-put= で =evaporate t= を付けた直後にバッファから消えます。
+
+当時の [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] にある =richmd-mode--make-overlay= は、すべてのoverlayに無条件で =evaporate t= を付けたうえで、自前リスト =richmd-mode--overlays= へ積んでいました。
+一方で、見出しの背景帯を行末まで右へ伸ばす処理は =eol= から =eol= の長さ0のoverlayを作っていました。
+
+#+begin_src emacs-lisp
+(richmd-mode--make-overlay
+ eol eol
+ 'after-string
+ (propertize " "
+             'face face
+             'display '(space :align-to right)))
+#+end_src
+
+この結果、見出しの右延長帯は作った瞬間に消えて画面に一度も出ませんでした。
+さらに削除済みのoverlayは =overlays-in= から返らないため、 =clear-overlays= でリストから外れず死骸だけが溜まり続けました。
+
+見出し2つと太字1行の5行バッファで50回再描画すると、 =10e3e55= ではリスト上に116件が溜まり、生存しているoverlayは14件だけでした。
+
+対策は2段階です。
+まず [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] で不要な長さ0の見出しoverlayを削除し、さらに [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]] では再発防止として =(< beg end)= のときだけ =evaporate t= を付ける防御を入れました。
+
+=3dbe218= 以降の同じ50回再描画では見出しの =cursor-intangible= 2件が増えて生存数が16件になり、リスト16件と一致して死骸は残らなくなりました。
+
+** 罠2: define-minor-modeの有効化途中で例外が出ると自動更新だけ止まる
+
+2つ目の罠は =define-minor-mode= の実行順序です。
+
+=define-minor-mode= は本体を実行する前にモード変数を =t= へ書き換えます。
+そのため本体の中で初回描画をフック登録より先に呼ぶと、描画が例外で中断したときに半端な状態が残ります。
+
+修正前の [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] の本体は初回描画が先でした。
+
+#+begin_src emacs-lisp
+(if richmd-mode
+    (progn
+      (richmd-mode--enter-display)
+      (richmd-mode-fontify-buffer)
+      (add-hook 'after-change-functions #'richmd-mode--schedule-refresh nil t)
+      (add-hook 'post-command-hook #'richmd-mode--reveal-at-point nil t))
+  ...)
+#+end_src
+
+この例外は、ヘッダ2列に対してデータ行が3列あるような列数超過のGFMテーブルで起きます。
+列幅リストへ =nth= で範囲外アクセスして =nil= が返り、 =wrong-type-argument number-or-marker-p nil= で描画が途中で止まります。
+
+見出し、列数超過の表、太字を含むバッファで =10e3e55= を有効化すると、例外後も =richmd-mode= は =t= のままでモードラインに =RichMd= と表示されました。
+バッファには表の途中までのoverlayが21個残り、表より後の段階で処理される見出しや太字には装飾が付きません。
+
+しかも =after-change-functions= に再描画フックが登録されないため、ユーザーが表を直して編集を続けてもモードを入れ直すまで画面が更新されませんでした。
+
+続く [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] では、列数超過の表を例外なく描画できるよう直したうえで、フック登録を初回描画より前へ移しました。
+
+#+begin_src emacs-lisp
+((and richmd-mode (not richmd-mode--body-cookie))
+ (richmd-mode--enter-display)
+ (add-hook 'after-change-functions #'richmd-mode--schedule-refresh nil t)
+ (add-hook 'post-command-hook #'richmd-mode--reveal-at-point nil t)
+ (add-hook 'change-major-mode-hook #'richmd-mode--disable nil t)
+ (richmd-mode-fontify-buffer))
+#+end_src
+
+現行コードでも初回描画の例外時に =richmd-mode= 自体を =nil= へ巻き戻す処理までは入れていません。
+それでもフックを先に登録しておくだけで、万一例外が起きても原因を編集で直せば次の自動再描画から回復します。
+
+** 罠3: remove-from-invisibility-specの非対称と状態復元テスト
+
+3つ目の罠はモード解除後のバッファ状態です。
+Emacsの =buffer-invisibility-spec= の既定値はシンボル =t= で、非nilの =invisible= 属性を持つ文字をすべて隠す指定です。
+
+infoマニュアル =Invisible Text= にある通り、 =buffer-invisibility-spec= が =t= のバッファで =add-to-invisibility-spec= を呼ぶと値はリストへ変わり、実測では =(richmd-mode t)= になります。
+ところがモード解除時に =remove-from-invisibility-spec= を呼んでも、値は元の =t= には戻らず =(t)= のまま残ります。
+
+この違いは =invisible-p= の判定にそのまま跳ね返ります。
+
+値が =t= のときは、 =invisible= 属性が =t= でも任意のシンボル =other= でも文字が隠れる仕組みです。
+一方、値が =(t)= に変わると、 =invisible t= は隠れたままですが、リストに登録されていない別のシンボルを付けた文字は隠れなくなります。
+
+=markdown-mode= は自身の初期化で =buffer-invisibility-spec= を =((outline . t) t)= のようなリストへ変えるため、通常のMarkdown編集では表面化しにくいです。
+しかし =fundamental-mode= や =text-mode= のように既定値 =t= のままのバッファで =richmd-mode= を開閉すると、未登録シンボルで文字を隠す別パッケージの挙動が変わってしまいます。
+
+対処として [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] では、 =buffer-invisibility-spec= が =t= または既に登録済みのときは追加しないガードを入れました。
+
+#+begin_src emacs-lisp
+(unless (or (eq buffer-invisibility-spec t)
+            (memq 'richmd-mode buffer-invisibility-spec)
+            (assq 'richmd-mode buffer-invisibility-spec))
+  (add-to-invisibility-spec 'richmd-mode)
+  (setq richmd-mode--added-invisibility t))
+#+end_src
+
+あわせて、 =10e3e55= で漏れていた =rear-nonsticky= を含むテキスト属性の退避と復元も整えました。
+
+再発を防ぐテスト =richmd-mode-restores-buffer-state= は有効化前のバッファ文字列とテキスト属性、他パッケージのoverlayに加え、 =buffer-invisibility-spec= と =line-spacing= を記録します。
+そのうえで有効化とナローイング下での再描画、解除を経た後に =equal-including-properties= で完全一致を確かめています。
+
+** まとめとベンチマークの再現
+
+再描画の計測スクリプトは [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]] としてリポジトリへ入れ、現行HEADの数値は =make bench= で再現できます。
+過去コミットや1か所置換の比較は同スクリプトを対象リビジョンへ持ち込んで実行しており、現在の [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] では39個のテスト定義に120件の =cort= 表明が並んでいます。
+
+overlayを使うminor modeを自作するときは、自前リストでの =delq= を避けて =mapc= か =remove-overlays= に統一し、長さ0の =evaporate= を弾くのが安全です。
+さらにフック登録を初回描画より前に置き、有効化前後のバッファ状態を =equal-including-properties= で照合しておくと同じ罠を回避できます。
+
+Emacsの設定やパッケージ整備全般については [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] や [[/blog/2026/28f423][自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト]] もあわせて参照してください。
+
+
+* 0.26s to Enable, Seconds to Redraw: Quadratic Emacs Overlay Bugs and Minor-Mode Traps
+:properties:
+:export_file_name: generated/contents/blog/2026/3bbd37
+:export_date: 2026-12-16 00:24
+:export_updated: 2026-12-16 00:24
+:export_lang: en
+:export_original: /blog/2026/c4143e
+:export_tags: emacs emacs-lisp emacs-31 markdown performance benchmark testing richmd-mode-el cort-el overlay minor-mode byte-compile data-structure
+:end:
+
+I tested [[https://github.com/conao3/richmd-mode.el][richmd-mode.el]], my Emacs package that renders Markdown with [[https://emacs-doc.conao3.com/elisp/Overlays.html][overlays]], on a 4,080-line document.
+Initial activation took 0.26s, yet redrawing after an edit froze Emacs for 2.8s to 9s.
+
+Three lifecycle traps caused that stall: double-tracking overlays, running initial rendering before registering hooks, and leaving =buffer-invisibility-spec= altered on teardown.
+Before the fix, commit [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] spanned 1,472 lines, passed all 40 =cort= assertions, and built with 0 byte-compile warnings, yet all three Emacs Lisp pitfalls sat intact in the code.
+
+[[github:conao3/richmd-mode.el::Emacs Lisp][A minor mode that shows Markdown in Emacs the way GitHub renders it]]
+
+[[./resources/public/img/3bbd37-overview.svg]]
+
+** How richmd-mode.el Renders Markdown
+
+=richmd-mode= overlays GitHub-style formatting and select text properties onto a Markdown buffer without altering its text.
+It draws scaled headings with rules, box-drawn GFM tables, shaded code blocks, GitHub alerts, and task-list checkboxes in place.
+
+[[./resources/public/img/c4143e-demo.png]]
+
+The mode hides syntax markers via [[https://emacs-doc.conao3.com/elisp/Invisible-Text.html][invisible]] properties while keeping the source text intact, so you can move point and edit without turning the mode off.
+You can browse the source and related packages on [[https://elispore.conao3.com/?q=repo:conao3/richmd-mode.el][elispore]].
+
+** Trap 1: Quadratic Overlay Tracking and Zero-Length Evaporation
+
+Emacs tracks overlays inside each buffer, and =richmd-mode= kept a second buffer-local list in =richmd-mode--overlays=.
+That duplicate bookkeeping triggered two bugs at once: quadratic redraw latency and vanished heading decorations.
+
+*** Quadratic delq and a 23x Heap-Locality Swing
+
+In commit [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]], the pre-redraw cleanup function removed overlays one by one.
+
+#+begin_src emacs-lisp
+(defun richmd-mode--clear-overlays (beg end)
+  "Remove all `richmd-mode' overlays between BEG and END."
+  (dolist (ov (overlays-in beg end))
+    (when (overlay-get ov 'richmd-mode)
+      (setq richmd-mode--overlays (delq ov richmd-mode--overlays))
+      (delete-overlay ov))))
+#+end_src
+
+On first activation, the buffer holds 0 overlays, so the loop skips work.
+On redraws, =delq= scans the linked list from the head for each of the thousands to 20,000 overlays.
+
+Heap layout amplifies that =O(N^2)= scan.
+I ran a standalone GNU Emacs 31.1 test on a 4,080-line document, looping =delq= over the tracking list (19,440 live overlays plus dead entries) without calling =delete-overlay=.
+
+Walking the scattered cons cells right after creation took 8.5s, whereas compacting the same list with =copy-sequence= first cut the time to 0.37s, a 23x gap at the same algorithmic complexity.
+In a fresh process measuring 4,080 lines alone, a full =10e3e55= redraw hit a median of 8.7s (min 8.3s, max 8.7s).
+
+Running sizes from 255 lines up to 4,080 lines inside one process alters the heap layout and drops that same 4,080-line median to 2.8s.
+Cache locality explains why redraw timings swing by several seconds across runs.
+
+*** Controlled Benchmarks: One-Site Patch and get-char-property
+
+To isolate each change, I repeated a 17-line Markdown section containing a heading, a paragraph with bold text and a link, a 3-column table, a fenced code block, and a task list.
+Each row reports the median CPU time over 5 runs on byte-compiled GNU Emacs 31.1 (=get-internal-run-time=, 256MB =gc-cons-threshold=, explicit GC before each trial), stepping from 255 to 4,080 lines in one process.
+
+| Implementation | 255 lines | 510 lines | 1,020 lines | 2,040 lines | 4,080 lines | 16x growth |
+|---+---+---+---+---+---+---|
+| 10e3e55 initial enable | 3.7ms | 8.8ms | 24.1ms | 74.9ms | 259.4ms | 70x |
+| 10e3e55 redraw | 8.0ms | 34.1ms | 145.6ms | 616.8ms | 2.8s | 345x |
+| 10e3e55 + mapc (1-site patch) | 3.9ms | 9.4ms | 24.9ms | 75.9ms | 257.8ms | 66x |
+| 10e3e55 + remove-overlays | 4.5ms | 10.5ms | 27.4ms | 81.1ms | 273.3ms | 61x |
+| 37bd88a get-char-property redraw | 6.5ms | 13.0ms | 26.8ms | 53.7ms | 112.3ms | 17x |
+| 866284c HEAD redraw | 7.4ms | 14.8ms | 31.3ms | 62.0ms | 125.4ms | 17x |
+
+On =10e3e55=, the ascending 5-run median at 4,080 lines was 2.8s (min 2.6s, max 3.7s).
+Swapping the single =clear-overlays= body to =mapc #'delete-overlay= cut redraw time to 257.8ms, matching the 259.4ms initial enable.
+
+Dropping the tracking list for built-in =remove-overlays= gave 273.3ms at 4,080 lines, and wrapping it in =save-restriction= with =widen= clears narrowed buffers too.
+In [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]], I kept the list, dropped per-item =delq=, and cleared all tracked overlays (dead entries included) in one pass via =mapc=.
+
+#+begin_src emacs-lisp
+(defun richmd-mode--clear-overlays ()
+  "Delete every overlay owned by the current buffer's renderer."
+  (mapc #'delete-overlay richmd-mode--overlays)
+  (setq richmd-mode--overlays nil))
+#+end_src
+
+[[./resources/public/img/3bbd37-perf.svg]]
+
+*** Removing the Remaining Quadratic Scan with Emacs's Overlay Tree
+
+Removing =delq= still left a 66x slowdown over a 16x increase in lines.
+The culprit was =richmd-mode--in-code-block-p=, called during each inline fontification step.
+
+#+begin_src emacs-lisp
+(defun richmd-mode--in-code-block-p (pos)
+  (cl-some (lambda (region)
+             (and (>= pos (car region)) (< pos (cdr region))))
+           (append richmd-mode--code-block-regions
+                   richmd-mode--table-regions)))
+#+end_src
+
+Concatenating the region lists with =append= and scanning from the front grew at =O(N^2)= with document size.
+In [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]], I attached custom properties to code-block and table overlays and switched the check to =get-char-property=.
+
+#+begin_src emacs-lisp
+(defun richmd-mode--in-code-block-p (pos)
+  "Return non-nil if POS lies in a protected block or rendered table."
+  (or (get-char-property pos 'richmd-mode-verbatim)
+      (richmd-mode--in-table-p pos)))
+#+end_src
+
+GNU Emacs 29.1 announced faster overlays in =NEWS.29=, and current Emacs looks up overlays through a C-level tree structure.
+I covered GNU Emacs C internals and performance in [[/blog/2026/60f065][Benchmarking Romacs vs. GNU Emacs 31.1]].
+
+New features raised the 255-line baseline, yet the parent commit [[https://github.com/conao3/richmd-mode.el/commit/a610987][a610987]] still grew 67x from 6.3ms at 255 lines to 423.9ms at 4,080 lines.
+Delegating position checks to =get-char-property= in [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]] brought 4,080 lines down to 112.3ms (17x growth over 16x lines), scaling close to linear in practice despite the =O(N log N)= bound.
+
+=richmd-mode= redraws the full buffer on a 0.1s idle timer instead of incremental =jit-lock= fontification.
+Multi-line constructs such as GFM tables, fenced code blocks, reference link definitions, and setext headings span arbitrary lines, so full redraws keep the parser simple.
+
+Current HEAD [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] finishes 4,080 lines in 125.4ms, fast enough for interactive editing on large Markdown files.
+In a GUI measurement under Xvfb at 1,020 lines, Lisp-side redraw took 33.1ms while Emacs =redisplay= itself took 4.3ms, confirming that Lisp reconstruction dominated runtime.
+
+*** Zero-Length Overlays Vanish on evaporate
+
+The =evaporate= property caused a second bug alongside duplicate tracking.
+As Emacs Info (=Overlay Properties=) states, Emacs deletes an overlay with a non-nil =evaporate= property the instant its length becomes 0.
+
+Creating an overlay with equal start and end positions triggers the same deletion as soon as =overlay-put= sets =evaporate t=.
+In [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]], =richmd-mode--make-overlay= set =evaporate t= on all overlays and pushed them onto =richmd-mode--overlays=, while heading rendering created a zero-length overlay from =eol= to =eol= to extend the heading background to the right margin.
+
+#+begin_src emacs-lisp
+(richmd-mode--make-overlay
+ eol eol
+ 'after-string
+ (propertize " "
+             'face face
+             'display '(space :align-to right)))
+#+end_src
+
+That heading extension vanished on creation and stayed absent from the screen.
+Because =overlays-in= skips deleted overlays, =clear-overlays= left dead references inside =richmd-mode--overlays= on each redraw.
+
+Redrawing a 5-line buffer with two headings and one bold line 50 times on =10e3e55= left 116 tracked entries in the list while 14 overlays remained alive.
+The fix took two commits: [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] removed the unused zero-length heading overlay, and [[https://github.com/conao3/richmd-mode.el/commit/37bd88a][37bd88a]] guarded =evaporate t= with =(< beg end)= against future regressions.
+
+From =3dbe218= onward, the same 50-redraw check holds 16 live overlays (including 2 =cursor-intangible= overlays on headings) and 16 tracked entries, with 0 dead leftovers.
+
+** Trap 2: Exceptions Mid-Activation Leave Auto-Refresh Dead
+
+The second trap comes from execution order inside =define-minor-mode=.
+=define-minor-mode= sets the mode variable to =t= before running its body, so calling initial fontification before registering hooks leaves the buffer half-enabled if rendering signals an error.
+
+Commit [[https://github.com/conao3/richmd-mode.el/commit/10e3e55][10e3e55]] ran initial rendering first.
+
+#+begin_src emacs-lisp
+(if richmd-mode
+    (progn
+      (richmd-mode--enter-display)
+      (richmd-mode-fontify-buffer)
+      (add-hook 'after-change-functions #'richmd-mode--schedule-refresh nil t)
+      (add-hook 'post-command-hook #'richmd-mode--reveal-at-point nil t))
+  ...)
+#+end_src
+
+A ragged GFM table with 2 header columns and a 3-column data row triggered this path.
+Indexing past the column-width list with =nth= returned =nil= and signaled =wrong-type-argument number-or-marker-p nil= mid-render.
+
+Enabling =10e3e55= on a buffer containing a heading, that ragged table, and bold text left =richmd-mode= set to =t= with =RichMd= visible in the mode line.
+21 partial table overlays stayed in the buffer, while headings and bold spans processed in later passes remained unstyled.
+
+Because =after-change-functions= lacked the refresh hook, fixing the table and continuing to edit stopped updating the display until you toggled the mode off and back on.
+Commit [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] fixed ragged tables and moved hook registration ahead of initial fontification.
+
+#+begin_src emacs-lisp
+((and richmd-mode (not richmd-mode--body-cookie))
+ (richmd-mode--enter-display)
+ (add-hook 'after-change-functions #'richmd-mode--schedule-refresh nil t)
+ (add-hook 'post-command-hook #'richmd-mode--reveal-at-point nil t)
+ (add-hook 'change-major-mode-hook #'richmd-mode--disable nil t)
+ (richmd-mode-fontify-buffer))
+#+end_src
+
+Current code doesn't roll =richmd-mode= back to =nil= if initial rendering throws.
+Registering hooks first still ensures that once you edit away the offending syntax, the next idle redraw recovers.
+
+** Trap 3: remove-from-invisibility-spec Asymmetry and State-Restore Tests
+
+The third trap hits buffer state after disabling the mode.
+Emacs defaults =buffer-invisibility-spec= to the symbol =t=, which hides characters carrying any non-nil =invisible= property.
+
+As Emacs Info (=Invisible Text=) notes, calling =add-to-invisibility-spec= on a buffer whose spec is =t= converts the value to a list; in practice it becomes =(richmd-mode t)=.
+Calling =remove-from-invisibility-spec= on teardown leaves =(t)= and won't restore =t=.
+
+That single-element list changes how =invisible-p= evaluates properties.
+Under =t=, both =invisible t= and an arbitrary symbol such as =other= hide text.
+Under =(t)=, =invisible t= stays hidden, whereas unregistered symbols stop hiding text.
+
+=markdown-mode= sets =buffer-invisibility-spec= to a list like =((outline . t) t)= during setup, masking this issue in normal Markdown buffers.
+Toggling =richmd-mode= inside a =fundamental-mode= or =text-mode= buffer with the default =t= alters other packages that rely on unregistered invisibility symbols.
+
+Commit [[https://github.com/conao3/richmd-mode.el/commit/3dbe218][3dbe218]] skips =add-to-invisibility-spec= whenever =buffer-invisibility-spec= is =t= or holds =richmd-mode=.
+
+#+begin_src emacs-lisp
+(unless (or (eq buffer-invisibility-spec t)
+            (memq 'richmd-mode buffer-invisibility-spec)
+            (assq 'richmd-mode buffer-invisibility-spec))
+  (add-to-invisibility-spec 'richmd-mode)
+  (setq richmd-mode--added-invisibility t))
+#+end_src
+
+The same commit restores text properties including =rear-nonsticky=, which =10e3e55= left behind.
+To prevent regressions, =richmd-mode-restores-buffer-state= snapshots buffer text with properties, foreign overlays, =buffer-invisibility-spec=, and =line-spacing= before activation.
+After enabling the mode, redrawing under narrowing, and disabling it, the test asserts exact equality with =equal-including-properties=.
+
+** Summary and Reproducing the Benchmarks
+
+The benchmark script lives at [[https://github.com/conao3/richmd-mode.el/blob/master/bench/redraw-bench.el][bench/redraw-bench.el]], and running =make bench= reproduces the HEAD numbers.
+Comparisons against older commits and one-site patches run the same script against those checkouts; current HEAD [[https://github.com/conao3/richmd-mode.el/commit/866284c][866284c]] runs 120 =cort= assertions across 39 test definitions.
+
+Building an overlay minor mode stays safe if you clear overlays in bulk with =mapc= or =remove-overlays= instead of per-item =delq= and guard =evaporate= against zero-length spans.
+Registering hooks ahead of initial rendering and testing full enable/disable round-trips with =equal-including-properties= catches the rest before release.
+
+For broader Emacs setup and packaging practices, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026]] and [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package]].
+
+
+* EFXを満たす配分が24通りから0通りへ消えるまで: 3人と8個の品で試す公平分配の反例
+:properties:
+:export_file_name: generated/contents/blog/2026/8f510c
+:export_date: 2026-12-16 01:13
+:export_updated: 2026-12-16 01:13
+:export_draft: t
+:export_tags: math combinatorics fair-division efx game-theory algorithm sat-solver counterexample awk linux browser
+:end:
+
+遺産や部屋の割り当てのように切り分けられない品を分けるとき、2人とも欲しい品が1個だけあれば、誰も相手を羨まない分け方は成り立ちません。
+そこで2016年に提案された基準がEFXです。
+これはEnvy-Freeness up to any goodの略であり、不可分財における最も強い公平基準の1つで、羨む相手の持ち物からどの1個を除いても自分の持ち物以下の評価なら納得する、という条件です。
+
+EFXを満たす分け方が常に存在するのかという問いは10年間未解決でしたが、2026年の論文 [[https://arxiv.org/abs/2604.18216v4][EFX Need Not Exist]] が3人と8個の品で反例を構成しました。
+さらに3人と7個以下ではどんな単調な好みでも必ず存在することを証明し、境界を確定させました。
+
+2026年12月には [[https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/][Quanta Magazineの特集記事]] でもこの結果が紹介されました。
+
+この記事では代表配分1つでEFXの仕組みをつかみ、記事内に埋め込んだブラウザ上のLinux端末で全6,561通りを総当たりします。
+3人の採点を1人ずつ変えるたびに解が24通りから16通り、8通り、0通りへ消えていく構造を追います。
+
+[[./resources/public/img/8f510c-overview.svg]]
+
+** 代表配分1つで見えるEF1とEFXの違い
+
+まずこの記事で扱う公平分配では3人の参加者 =a= 、 =b= 、 =c= が切り分けられない8個の品 =A1= 、 =A2= 、 =B1= 、 =B2= 、 =C1= 、 =C2= 、 =x= 、 =y= をすべて誰か1人に配りきります。
+空の取り分も許しますがどの品も余らせません。
+
+各参加者は品の束に対して0以上の点数をつけ、品を追加したときに点数が下がらない単調性だけを満たします。
+
+不可分財の公平基準にはEF1とEFXがあり、3人のうち誰から誰を見ても、つまり全6通りの組み合わせすべてで次の条件を満たす必要があります。
+羨む本人の採点で相手の束から何か1個を外して自分の束以下の点数になればEF1を満たし、どの1個を外しても自分の束以下になるならEFXを満たします。
+相手が空の束を持つ場合や同点の場合はどちらも合格です。
+
+2016年の当初の定義では品ごとの点数を足し合わせる加法的評価が念頭にあり、外す対象は正の価値を持つ品でした。
+しかし本稿と原論文ではPlautさんとRoughgardenさんの規約に従い、外しても点数が変わらない限界価値0の品も含めてすべての1品除去を検査します。
+
+よくEFXは「一番安い1個を外せば納得する」と説明されますが、今回の反例では全品が単品で同じ1点なのでその言い換えでは肝心のからくりが見えにくくなります。
+
+具体的な配分を1つ取り上げ、あとで使う評価関数 =v= のもとで =a= が =A1 y= 、 =b= が =B1 C1 C2 x= 、 =c= が =A2 B2= を受け取った場面を考えます。
+
+=a= の目から見ると自分の束 =A1 y= は6点、 =b= の束 =B1 C1 C2 x= は7点なので =a= は =b= を羨みます。
+そこで =b= の束から品を1個ずつ外して残った束を =a= の目で採点します。
+
+- =x= を外すと =B1 C1 C2= で5点になり、6点以下なので合格します。
+- =B1= を外すと =C1 C2 x= で1点になり、6点以下なので合格します。
+- =C1= を外すと =B1 C2 x= で7点のまま残り、6点を上回るので失格します。
+- =C2= を外すと =B1 C1 x= で7点のまま残り、6点を上回るので失格します。
+
+残りの5組も確かめます。
+2品の束から1個外すと単品になりどの視点でも1点以下で収まり、 =c= の目から =b= の4品束を見てもどの1品を外しても高々4点で自分の5点以下になります。
+
+したがってこの配分で問題になるのは =a= から =b= を見る向きだけで、 =x= や =B1= を外せば6点以下になるため配分全体はEF1を満たします。
+しかし =b= の束には =C1= と =C2= のように同じ種類が2個入っているため、片方を外しても点数が7点のまま下がらずEFXが破れます。
+
+試しにこの整数表で、外すと点数が下がる品だけを検査対象に変えると、全6,561通りのうち1,308通りが合格してしまいます。
+ただ外しても点数が変わらない品があるから反例が作れるわけではなく、各束へ1個あたり0.01点だけ足して全品の価値を少しずつ増やしても元の1点差は逆転せず、EFX配分は0通りのまま残ります。
+
+** 3人と8個の点数表と、ブラウザで試す全6,561通り
+
+8個の品で6,561通りすべてを失格にできる原論文Section 3.1の反例は、2段階で組み立てられています。
+
+設計の出発点は束の個数です。
+3個以下の束から1個を外すと残るのは2個以下のペアまでになるため、3個組の点数をどれだけ上げても個数パターンが =(2, 3, 3)= のEFX配分は失格にできません。
+
+そこで第1段階ではペアの点数だけで個数1以下と =(2, 3, 3)= をすべて排除し、 =(2, 2, 4)= の唯一の形だけを残します。
+そのうえで第2段階として4個の束から1個外したあとに残る特定の3個組だけを7点へ引き上げ、残っていた唯一の配分形を失格にします。
+
+まず第1段階の評価関数 =u= では =a= に対応する種類を =A= 、 =b= を =B= 、 =c= を =C= と呼びます。
+同じ種類の2個は採点では区別せず同じ扱いとしますが、配分を数え上げるときは別の品として数えます。
+
+空の束は0点で単品はどの品でも1点とし、2個以上の束は含まれるペアのうち最も高い点数で採点します。
+自分の種類を =T= 、残りの2種類を =U= と =V= と置くと全6段のペア点数は次の表になります。
+
+| ペアの種類 | =a= の例 | 点数 |
+|---|---|---|
+| =Ty= | =Ay= | 6 |
+| =UV= | =BC= | 5 |
+| =Tx= | =Ax= | 4 |
+| =Uy= または =Vy= | =By= と =Cy= | 3 |
+| =TU= または =TV= | =AB= と =AC= | 2 |
+| 同種ペア、 =Ux= 、 =Vx= 、 =xy= | =AA= 、 =BB= 、 =CC= 、 =Bx= 、 =Cx= 、 =xy= | 1 |
+
+たとえば =a= にとって =Ay= は6点、 =BC= は5点、 =Ax= は4点です。
+この表だけで3人全員が同じ規則で採点します。
+
+次に第2段階の評価関数 =v= では各人に自分の種類以外の2種類と =x= を揃えた例外3個組を定めます。
+具体的には =a= が =BCx= 、 =b= が =ACx= 、 =c= が =ABx= です。
+
+この例外3個組を含むすべての束についてもとのペア点数と指定点 =t= の大きい方を採ります。
+=t= が5なら元の =BC= が5点なので =u= と一致し、 =t= を7にすると論文の反例 =v= になります。
+
+ここで記事の中に埋め込んだブラウザ上のLinux端末を使って手元で確かめてみてください。
+起動後の計算はすべてブラウザ内で完結します。
+
+[[sanlab:efx-counterexample?theme=dark&lang=ja][ブラウザ上のLinux端末で6,561通りを総当たりする]]
+
+端末が開いたらまず =sh e= で先ほどの代表配分を確認し、続けて =sh e 555= で第1段階の全探索を走らせます。
+そのあとで3人の指定点を1人ずつ7点へ上げたとき次にどの形が消えてどの形が残るかを予想してから、 =sh e 755= 、 =sh e 775= 、 =sh e 777= を順に試してみてください。
+
+#+begin_src sh
+# 1. 代表配分でaの視点の4通りの1品除去を確認する
+sh e
+
+# 2. 昇格なし(555)から1人ずつ7点へ上げ、24 -> 16 -> 8 -> 0 を確かめる
+sh e 555
+sh e 755
+sh e 775
+sh e 777
+
+# 3. 8個から1個外した7個の制限例を試す (A1..C2, x, y を指定可)
+sh e 777 x
+sh e 777 A1
+
+# 4. 任意配分(A1 A2 B1 B2 C1 C2 x y の所有者列)の失格理由を見る
+sh e why acbcbbba
+#+end_src
+
+主な出力を抜粋すると次の結果が得られます。
+
+#+begin_example
+$ sh e
+Representative allocation (triple = 777):
+  a: A1 y         (v_a = 6)
+  b: B1 C1 C2 x   (v_b = 4)
+  c: A2 B2        (v_c = 5)
+
+Check a's view of b's bundle (v_a(a) = 6, v_a(b) = 7):
+  remove B1 -> C1 C2 x    : v_a = 1  [OK (<= 6)]
+  remove C1 -> B1 C2 x    : v_a = 7  [FAIL (> 6)]
+  remove C2 -> B1 C1 x    : v_a = 7  [FAIL (> 6)]
+  remove x  -> B1 C1 C2   : v_a = 5  [OK (<= 6)]
+Result (a -> b): EF1 = YES, EFX = NO (violations: 2)
+
+$ sh e 555
+triple = 555 (a=5, b=5, c=5), drop = none
+checked = 6561, EFX = 24, EF1 = 1722
+shapes (6 unique type-patterns, showing up to 6):
+  a:Ay | b:BCCx | c:AB
+  a:Ay | b:AC | c:BBCx
+  a:ACCx | b:By | c:AB
+  a:BC | b:By | c:AACx
+  a:ABBx | b:AC | c:Cy
+  a:BC | b:AABx | c:Cy
+
+$ sh e 755
+triple = 755 (a=7, b=5, c=5), drop = none
+checked = 6561, EFX = 16, EF1 = 1722
+
+$ sh e 775
+triple = 775 (a=7, b=7, c=5), drop = none
+checked = 6561, EFX = 8, EF1 = 1722
+
+$ sh e 777
+triple = 777 (a=7, b=7, c=7), drop = none
+checked = 6561, EFX = 0, EF1 = 1722
+shapes: (none)
+#+end_example
+
+昇格なしの =555= では6,561通りのうちEFXを満たす配分が24通り残りますが、 =a= だけを7点にした =755= で16通り、 =b= も上げた =775= で8通り、全員を上げた =777= で0通りになります。
+なお =sh e 666= とすると24通りが残りますが、これは =BCx= が6点になり =Ay= の6点と同点で残るだけで =u= とは別の評価関数です。
+
+一方でEF1の合格数はどの設定でも1,722通り、全体の約26%のまま変わりません。
+
+さらに =777= のまま8個からどれか1個を外して7個にすると、 =A1= から =C2= のどれを外しても2,187通り中36通り、 =y= を外すと66通り、 =x= を外すと96通りのEFX配分が現れます。
+任意の配分も =sh e why <8文字>= で試せます。
+
+端末内のスクリプトは各参加者の256通りの部分集合点数を先に計算したあと、次の手順で全所有者列を検査しています。
+
+#+begin_example
+各所有者列 (3^8 = 6,561 通り) について:
+  各人 i と相手 j (i != j) について:
+    j の束 X_j から 1 品 g を抜いた X_j \ {g} をすべて試す
+    1 つでも v_i(X_i) < v_i(X_j \ {g}) があれば EFX 失格
+    すべて v_i(X_i) < v_i(X_j \ {g}) かつ v_i(X_i) < v_i(X_j) なら EF1 失格
+#+end_example
+
+** なぜ24通りが8通りずつ消え、新しい解が1つも生まれないのか
+
+総当たりの結果には2つの疑問があり、1つは第1段階 =u= でなぜ =Ay | BCCx | AB= の形しか残らずしかも1人昇格するたびにきれいに8通りずつ消えるのかという点です。
+もう1つは例外3個組を7点へ上げると自分の束も強くなるはずなのに、なぜ新しいEFX配分が1つも生まれないのかという点です。
+
+*** 第1段階: ペア採点が唯一の骨格を強制する
+
+まずは1個以下を排除します。
+誰かが1個以下しか受け取らない配分は =u= でEFXになりません。
+1個以下なら自分の点数は高々1点ですが、残りの2人のうち少なくとも1人は4個以上の束を持ちます。
+
+4個以上の束に =A= 、 =B= 、 =C= のうち異なる2種類があればそのペア以外の1個を抜き、1種類だけなら =TTxy= の形なので =x= を抜くと、いずれも全員が2点以上と見るペアを残せます。
+これで全員が2個以上を持つ =(2, 3, 3)= と =(2, 2, 4)= だけが残ります。
+
+ここから原論文では、6個の品 =P, P, Q, Q, R, x= を2人で2個以上ずつ分け、その2人の間で =u= のもとでEFXが成り立つなら3個以上の束へ =Px= か =QR= が必ず入る補題を2回使います。
+人と対応する種類を同時に改名して =y= の持ち主を =a= と呼ぶと、 =a= の束が3個以上ある場合は =By= や =Cy= を避けつつ残りの =A= と =x= を取り合って破綻するため、 =a= の束は2個に絞られます。
+さらに2個でも =xy= 、 =By= 、 =Cy= は補題により除外されて =a= の束が =Ay= に決まり、残り6品にも補題を当てて =b= と =c= の名前を調整すれば =Bx= と =AB= が揃います。
+この時点で未割当の品は =C1= と =C2= の2個だけです。
+
+[[./resources/public/img/8f510c-stage1.svg]]
+
+図のとおり余った =C= を =a= の =Ay= に足して3個にすると =A= を抜いたあとに =c= にとって6点の =Cy= が残ります。
+=y= を持たない =c= の持ち点は最大5点のため、 =C= は =Ay= に入れられません。
+
+また =c= の =AB= に =C= を足すと =B= を抜いたあとに =AC= が残り、4点しか持たない =b= が5点の =AC= を羨むため =c= の束にも入れられません。
+結果として2個の =C= はどちらも =b= の束へ入り =a: Ay | b: BCCx | c: AB= が確定します。
+逆にこの配分は =u= のもとでEFXを満たします。
+2品の束から1品抜けば単品1点、 =BCCx= から1品抜いても =a= にとっては高々5点、 =c= にとっては高々4点でそれぞれの持ち点6点と5点以下に収まるためです。
+
+人と対応する種類を同時に改名すれば、全探索に出た6つの形はすべてこの1種類に重なります。
+この骨格で =y= の持ち主を1人固定すると =x= を持つ相手が2通り、2人に分かれる2種類のコピーの振り分けが各2通りあるので ~2 * 2 * 2 = 8~ 通りの配分ができます。
+=y= の持ち主は3人います。
+そのため全部で24通りになります。
+
+ここで4品の束に =x= と一緒に入るのは =y= の持ち主以外の2種類だけです。
+したがって1品除去のあとに例外3個組が残り得るのは =y= の持ち主の視点に限られ、 =a= の =BCx= だけを7点へ上げると =a= が =Ay= を持つ8通りだけが失格して残り16通りがそのまま生き残ります。
+これが =24 -> 16 -> 8 -> 0= と8通りずつ減る理由です。
+
+*** 第2段階: 新しい解を塞ぐxとyの背理法
+
+=a= の =BCx= を7点へ上げたとき =a= 自身が =BCx= を含む束をもらえば自分の持ち点も7点へ上がるため、もともと =u= では失格だった配分が新しくEFXになる可能性が残ります。
+新しいEFX配分が生まれない理由は背理法で示せます。
+
+仮に =v= のもとで誰かが自分の例外3個組を含む束を受け取りEFXが成り立ったとすると、対称性からその人を =a= として =a= の束が =BCx= を含むと置けます。
+=a= の束から =C= を抜けば =Bx= が残り、 =B= を抜けば =Cx= が残るので =b= と =c= はどちらも4点以上の束を持たなければなりません。
+
+ここで =x= は1個しかなくすでに =a= の束に入っているので =b= と =c= はどちらも =x= を使えず、4点以上を取る手は =b= なら =By= か =AC= 、 =c= なら =Cy= か =AB= の2択に限られます。
+
+ところが =a= の束の外に残っている =B= 、 =C= 、 =y= はそれぞれ高々1個しかありません。
+もし =b= に =By= を渡すと =c= が =Cy= を作るための =y= と =AB= を作るための最後の =B= が同時に消え、 =c= の選択肢が両方ともなくなります。
+
+[[./resources/public/img/8f510c-stage2.svg]]
+
+対称に =c= へ =Cy= を渡す手も消えるため =b= は =AC= 、 =c= は =AB= を取るしかなく、これで =y= 以外の7個を使い切ります。
+残る品は =y= だけです。
+この =y= を3人のどこへ入れても次のようにEFXが破れます。
+
+- =a= へ入れて =BCxy= にすると =b= が =C= を抜いたあとに =Bxy= の6点が残り、 =b= の5点を上回ります。
+- =b= へ入れて =ACy= にすると =c= が =A= を抜いたあとに =Cy= の6点が残り、 =c= の5点を上回ります。
+- =c= へ入れて =ABy= にすると =b= が =A= を抜いたあとに =By= の6点が残り、 =b= の5点を上回ります。
+
+どの置き方も5点対6点で矛盾するためEFX配分で自分の例外3個組を持てる人は1人もいません。
+つまり自分の点数は =u= から上がらず相手の束の点数は下がらないので、 =v= のEFX配分は必ず元の =u= のEFX配分に限られます。
+
+この背理法では =b= と =c= の例外3個組を使っていないので、 =755= や =775= のように1人や2人だけ昇格させた設定でも新しい解が1つも生まれないことまで同時に分かります。
+
+** 7個の壁、劣モジュラへの橋渡し、そして残る未解決問題
+
+先の端末実験で8個からどれか1個を外すと必ず36通りから96通りのEFX配分が現れましたが、確かめたのは今回の評価関数を制限した8例にすぎません。
+原論文Theorem 2はそこからさらに踏み込み、3人と7個以下の品であればどんな単調な好みでもEFX配分が必ず存在することを証明しています。
+
+したがって3人の単調評価では7個以下なら必ず存在し、8個以上では反例があるという厳密な境界が確定しました。
+
+またこの記事で扱った整数表 =v= 自体は単調ですが、品が増えるほど増分が小さくなる劣モジュラ性までは満たしていません。
+=a= にとって =B= に =C= を足すと1点から5点へ4点増えるのに対し、 =Bx= に =C= を足すと1点から7点へ6点増えるからです。
+
+それでもEFXの成否は束同士の大小比較だけで決まります。
+原論文Section 3.2では =v= に束の個数に比例するごく小さな項を足して包含関係での同点を崩したあと、大小順序を保つ重み付き被覆関数へ写します。
+
+その変換によって劣モジュラな評価関数でも同じ3人と8個の反例が成り立ちます。
+さらに参加者のコピーとそのコピー群だけが高く評価する品を1対1で追加すれば品数が人数プラス5の組へ広がり、誰の評価も変えない品を追加すればそれ以上の品数すべてへ反例が広がります。
+
+2026年11月の原論文v4の時点でも未解決の問題が残っています。
+一般の単調評価では4人以上で品数が人数プラス4のケースが未解決であり、各品の点数を単純に足し合わせる加法的評価では3人の存在は既知である一方、4人以上で常にEFXが存在するかはまだ未解決です。
+
+*** SATソルバーと対称化による発見の経緯
+
+Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、もともとEFXが存在することを証明するつもりで問題をSATソルバーへ落とし込み、Lean 4で符号化の正しさを検証したうえで探索を進めました。
+3人と7個での存在証明から抜き出した手がかりで8個へ進んだところ、予想に反して反例が見つかりました。
+
+その後Mashbat SuzukiさんとSimon MackenzieさんによるZ3と生成AIを補助に用いた対称化と簡略化が合流し、この記事で追ったような手計算と6,561通りの総当たりで確かめられる形へ整理されました。
+
+10年越しに「存在するのでは」と信じられていた問いがわずか8個の品と3人の対称な点数表で覆る様子を、ぜひ上の端末で数字を変えながら確かめてみてください。
+
+* JDK契約のブラックボックス検証と盲検code-proofで、Clojure 1.12以降のベクタ並列Stream破損を見つけた
+:properties:
+:export_file_name: generated/contents/blog/2026/e17f91
+:export_date: 2026-12-16 01:51
+:export_updated: 2026-12-16 01:51
+:export_draft: t
+:export_tags: lean formal-verification clojure java jvm spliterator stream code-proof differential-testing testing collection reducers
+:end:
+
+Clojure 1.12以降でベクタに対して並列Java Streamの =limit= や =findFirst= を呼ぶと、例外が出ないまま誤った要素が返ります。
+8要素の =subvec= では範囲外にある背後ベクタの要素まで漏れ出し、10万要素ベクタの並列検索では探索対象の約半数を見逃します。
+
+この不具合を含め、 =PersistentQueue= や =defrecord= 、 =clojure.core.reducers= の未報告バグ5種類は、Clojureのソースコードを読まずにJDKの公開契約を参照実装と突合する177ミリ秒のブラックボックス差分テストだけで機械的に検出できます。
+さらに =java.util.Spliterator= のJavadoc原文だけから固定したLean 4の命題をMetaの [[/blog/2026/fa9ab7][code-proof]] へ掛けると、修正条件がすべての有効入力で成り立つことまで証明できます。
+
+この記事ではClojure 1.13.0-alpha12と1.12.7で再現するベクタ並列Stream破損の仕組みと本体テストが通っていた理由を解説し、ソース未読で5種類のバグを自動検出する契約テストの設計と盲検形式証明による保証をまとめます。
+
+[[github:clojure/clojure::Clojure][The Clojure programming language]]
+
+[[./resources/public/img/e17f91-overview.svg]]
+
+** ベクタ並列Streamで起きるデータ破損と本体テストの見落とし
+
+Clojure 1.12の [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]] で導入された [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L324-L371][PersistentVector.rangedSpliterator]] は、通常のベクタと [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/APersistentVector.java#L641-L643][SubVector.spliterator]] の双方で使われています。
+未修正のClojure 1.13.0-alpha12と1.12.7で並列Streamの短絡系操作を実行すると、例外なしで違う要素が返ります。
+
+#+begin_src clojure
+;; 先頭70件を取り出すと末尾の 68, 69 が 36, 37 に化ける
+(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
+;; => (65 66 67 36 37)  (期待: (65 66 67 68 69))
+
+;; 10万要素のベクタから末尾の 99999 を並列検索すると見つからない
+(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
+           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
+         :none)
+;; => :none  (期待: 99999)
+#+end_src
+
+10万要素ベクタから101個の探索対象をサンプリングすると、並列の =findFirst= と =findAny= と =anyMatch= と =noneMatch= はいずれも101件中50件で誤答します。
+オフセット付きの =subvec= ではわずか8要素でも、範囲外にある背後ベクタの要素 =-1= が返ります。
+
+#+begin_src clojure
+(let [backing (into (vec (repeat 29 -1)) (range 29 37))
+      sv (subvec backing 29 37) ; => [29 30 31 32 33 34 35 36]
+      s (.spliterator ^java.util.Collection sv)
+      _ (.trySplit s)
+      o1 (atom nil)
+      o2 (atom nil)]
+  (.tryAdvance s (reify java.util.function.Consumer (accept [_ x] (reset! o1 x))))
+  (.tryAdvance s (reify java.util.function.Consumer (accept [_ x] (reset! o2 x))))
+  [@o1 @o2])
+;; => [-1 -1]  (期待: [33 34])
+#+end_src
+
+[[./resources/public/img/e17f91-spliterator.svg]]
+
+原因は [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][tryAdvanceとtrySplit]] で32要素チャンクのキャッシュが更新されない点にあります。
+=rangedSpliterator= は現在の読み位置 =i= 、キャッシュ中チャンクの先頭位置 =base= 、配列参照 =array= の3つを保持します。
+
+#+begin_src java
+public boolean tryAdvance(Consumer action) {
+    if(i < end) {
+        if(i-base == 32){
+            array = arrayFor(i);
+            base += 32;
+        }
+        action.accept(array[i++ & 0x01f]);
+        return true;
+    }
+    return false;
+}
+
+public Spliterator trySplit() {
+    int lo = i;
+    int mid = (lo + end) >>> 1; // avoid overflow
+    if(lo >= mid) {
+        return null;
+    } else {
+        i = mid;
+        return rangedSpliterator(lo, mid);
+    }
+}
+#+end_src
+
+=trySplit= は =i = mid= でカーソルだけを飛ばし、 =base= と =array= を書き換えません。
+8要素の =subvec= では生成時に =i = 29= と =base = 0= とチャンク0が設定され、 =trySplit= で =i= が33へ移ります。
+
+直後の =tryAdvance= は ~i - base == 32~ だけを判定するため ~33 - 0 = 33~ で再読込が発火せず、チャンク0のまま ~array[33 & 0x01f]~ すなわち ~array[1]~ の =-1= を返します。
+
+一方、 [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] はキャッシュを使わず毎回 =arrayFor(x)= を呼び直します。
+そのため =forEachRemaining= を通る並列の =toArray= や =forEach= 、 =Collectors/counting= 、および逐次Streamは正常に動作し、分割後に =tryAdvance= を使う並列の =limit= や =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= 、 =takeWhile= だけが誤った要素を返します。
+
+現行のClojure 1.12や1.13で並列の短絡Streamが必要な場面では、 =ArrayList.= へコピーしてから並列化するか逐次Streamを使うと回避できます。
+
+Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L476-L525][vectors.clj]] にはスプリッテレータのテストが4本ありますが、次の3つの条件が重なりこの経路は検査されていません。
+
+- =test-spliterator-trySplit= は分割後の読み出しに =forEachRemaining= だけを使っており、キャッシュを読む =tryAdvance= を1度も通らない
+- =test-vector-parallel-stream= は並列Streamの結果を =Collectors/counting= の要素数だけで比較しており、要素の値や短絡操作を見ていない
+- [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L486-L499][test-spliterator-tryadvance-then-forEach]] は本体が遅延シーケンスの =for= で書かれており、評価されないまま終了する
+
+#+begin_src clojure
+(deftest test-spliterator-tryadvance-then-forEach
+  (let [n 66
+        source-vec (vec (range n))]
+    (for [v (into [(vec (range n))] (map #(subvec source-vec % (+ % 33)) (range 33)))]
+      (dotimes [up-to n]
+        ...))))
+#+end_src
+
+Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単体を実行すると、結果は ~{:test 1, :pass 0, :fail 0, :error 0}~ になります。
+ループ内部では33要素の =subvec= に対しても =up-to= を66まで回して =tryAdvance= が =true= を返す前提で書かれているため、 =for= を =doseq= へ変えて評価するとテスト自体が失敗します。
+
+** ソース未読で5種類のバグを自動検出するブラックボックスJDK契約テスト
+
+こうした既存テストの見落としを実装コードの目視に頼らず検出する方法として、JDK標準の参照実装と同一の操作列を流す約200行のブラックボックス契約テストが有効です。
+対象コレクションの内部構造やソースコードには一切触れず、公開されている4つの契約だけを比較します。
+
+- =Spliterator= と並列 =Stream= の契約: 再帰的な =trySplit= 後の =tryAdvance= と =forEachRemaining= の混在、および並列 =limit= と =findFirst= と =anyMatch= を =ArrayList= と比較する
+- =Collection= の契約: =size= と =isEmpty= と =contains= と =containsAll= を空要素や =nil= や =false= を含む組で =ArrayList= と比較する
+- =Map= の契約: =size= と =containsKey= と =get= と =containsValue= を =nil= や =false= を値に含むマップで =HashMap= と比較する
+- =clojure.core.reducers= の契約: =r/fold= における =reduced= の早期終了と =r/take= の要素評価回数を、 =reduce-kv= および =take= transducerと比較する
+
+JDKの参照実装である =ArrayList= と =LinkedList= と =HashMap= を同じハーネスへ流すと誤検出は0件です。
+同じハーネスを未修正のClojure 1.13.0-alpha12と1.12.7の公式JARへそのまま当てると、177ミリ秒と115ミリ秒で同一の5種類77件の契約違反が自動出力されます。
+
+#+begin_src text
+Clojure 1.13.0-alpha12 | total failures: 77 | elapsed: 177.0 ms
+  FAIL spliterator | PersistentVector      | trySplit-tryAdvance-d1            | count=4  | sample={:n 66, :first-mismatch {:idx 33, :actual 1, :expected 33}}
+  FAIL spliterator | SubVector (offset 5)  | trySplit-tryAdvance-d3            | count=8  | sample={:n 32, :first-mismatch {:idx 28, :actual -1, :expected 28}}
+  FAIL spliterator | PersistentVector      | parallel-stream-limit             | count=3  | sample={:n 100, :limit 70, :actual-tail [65 66 67 36 37], :expected-tail [65 66 67 68 69]}
+  FAIL spliterator | PersistentVector      | parallel-stream-findFirst         | count=4  | sample={:n 66, :needle 65, :actual :none, :expected 65}
+  FAIL collection  | PersistentQueue       | containsAll                       | count=11 | sample={:xs [], :arg [], :actual false, :expected true}
+  FAIL map         | defrecord SampleRec   | containsValue                     | count=4  | sample={:m {:a nil, :b 2}, :val nil, :actual false, :expected true}
+  FAIL reducers    | clojure.core.reducers | fold-reduced                      | count=2  | sample={:coll "PersistentHashMap(1)", :actual {:reduced? true}, :expected 1}
+  FAIL reducers    | clojure.core.reducers | take-short-circuit-error          | count=1  | sample={:actual {:threw "ArithmeticException: Divide by zero"}, :expected [1]}
+#+end_src
+
+=PersistentList= や =PersistentHashSet= 、 =PersistentArrayMap= 、 =PersistentTreeMap= はすべて0件で通過します。
+検出された5種類はいずれもClojure JIRAのREST APIと =ask.clojure.org= のサイト内検索で既存報告がない未報告バグであり、 [[/blog/2026/8bda7e][過去の調査記事]] で扱った17件とも重複しません。
+
+ベクタの並列Stream以外に検出された4種類の最小再現は次のとおりです。
+
+| 対象 | 箇所 | 最小再現と実際の結果 | 期待される結果 |
+|------+------+----------------------+----------------|
+| =PersistentQueue.containsAll= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentQueue.java#L221-L228][PersistentQueue.java]] | =(.containsAll (into clojure.lang.PersistentQueue/EMPTY [1 2 3]) [1 99])= が =true= 、空の =[]= で =false= | それぞれ =false= と =true= |
+| =defrecord= の =containsValue= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/clj/clojure/core_deftype.clj#L262][core_deftype.clj]] | =(.containsValue (->SampleRec nil 2) nil)= と =false= がどちらも =false= | いずれも =true= |
+| =r/fold= on =PersistentHashMap= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentHashMap.java#L250-L258][PersistentHashMap.java]] | =(r/fold (fn ([] nil) ([a b] b)) (fn [_ _ v] (reduced v)) (hash-map :a 1))= が生の =Reduced= を返す | =1= を返す |
+| =r/take= の先読み | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/clj/clojure/core/reducers.clj#L201-L213][reducers.clj]] | =(into [] (r/take 1 (r/map #(/ 1 %) [1 0])))= がゼロ除算例外 | =[1]= を返す |
+
+=PersistentQueue.containsAll= はループ内で1件でも一致すると即座に =true= を返しており、全一致ではなく部分一致の実装になっています。
+=defrecord= の =containsValue= は ~(boolean (some #{v} (vals this)))~ がセット検索の返り値である =nil= と =false= を偽とみなす落とし穴を踏んでいます。
+
+=PersistentHashMap.fold= は各ノードの =fold= で =Reduced= を剥がさず =combinef= へ渡すため、100件マップの =(r/fold + ...)= では =ClassCastException= になります。
+=r/take= はカウンタが負になるn+1件目を読んでから停止するため、無限列のフィルタと組み合わせると終了しません。
+
+** Javadoc原文の盲検仕様とcode-proofによる修正条件の全入力証明
+
+ブラックボックス契約テストは有限個の入力で破綻を素早く見つけますが、修正案がすべての有効範囲とチャンク境界の跨ぎ方で壊れないことは有限テストだけでは保証できません。
+そこで修正条件の全入力保証には [[/blog/2026/fa9ab7][nginxの検証記事]] で用いたMetaの =code-proof= のBreezeモードを盲検仕様で適用します。
+
+Clojureのソースコードもバグ内容も渡していない独立エージェントへ、 [[https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Spliterator.html][JDK 21のjava.util.Spliterator Javadoc]] の契約と入出力変数名だけを提示します。
+独立エージェントは特定の分割式に依存せず、「 =trySplit= が分割したなら ~start < mid < stop~ であり、続く2回の =tryAdvance= が順番どおりに ~v[mid]~ と ~v[mid + 1]~ を返す」というLean 4の命題を書き起こし、そのSHA-256ハッシュを固定します。
+
+この同一の盲検仕様に対し、未修正モデルと =trySplit= 内で =base= と =array= も =mid= のチャンクへ再計算する修正版モデルを独立監査スクリプト =breeze_check.py= へ通した結果は次のとおりです。
+
+| 対象モデル | 盲検仕様 | Breezeの結果 | 確認内容 |
+|------------+----------+--------------+----------|
+| 未修正モデル (Clojure 1.13.0-alpha12) | 共通のJavadoc仕様 | 反例を検出 | 8要素 =subvec= で ~out1 = -1~ の範囲外漏洩を確定 |
+| 修正版モデル ( =trySplit= で =base= と =array= 更新) | 共通のJavadoc仕様 | 全入力を証明 | チャンク境界跨ぎを含む全有効範囲で成立 (16秒) |
+
+修正版モデルの証明では、1回目の =tryAdvance= がチャンク末尾を読み終えて2回目の =tryAdvance= で ~i - base == 32~ の再読込分岐へ入る境界条件も含め、 ~0 <= start <= stop <= cnt <= 2147483647~ のすべての入力でJavadoc契約を満たすことを確認しています。
+
+** ブラックボックス契約テストと形式検証の使い分け
+
+ブラックボックス契約テストと盲検の形式検証は、役割を分けると相補的に機能します。
+参照実装や公開契約が存在する領域は177ミリ秒のブラックボックス差分テストで広く安く検査し、既存の単体テストが抜けていた箇所をソース未読のまま自動検出します。
+
+そのうえで状態キャッシュやカーソル更新のように境界条件が多い箇所では、Javadocなどの公開仕様原文だけから独立して命題を固定し、Lean 4で反例を裏取りして修正条件を全入力で証明します。
+
+もちろん、この契約テストで検出できるのは参照実装や明確な比較対象がある領域に限られます。
+書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を単純に並べにくい固有機能は、仕様書に基づく個別テストや形式仕様の直接記述が別途必要になります。
+
+それでも「公開契約の差分テストで自動検出し、盲検の形式検証で修正条件を全入力証明する」という2層構成は、Clojure本体の将来のリリースや自作コレクションの品質検査へそのまま流用できる再現可能な検証手順になります。
+
+* CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行
+:properties:
+:export_file_name: generated/contents/blog/2026/eb246d
+:export_date: 2026-12-16 02:07
+:export_updated: 2026-12-16 02:07
+:export_draft: t
+:export_tags: lean formal-verification python cpython c atlas-lean powersort sorting undefined-behavior sanitizer code-review lean-leanfran code-proof
+:end:
+
+Python 3.15.0の =list.sort()= に、ビットシフトの型キャストを1行だけ足す修正 [[https://github.com/python/cpython/pull/158487][python/cpython#158487]] が入りました。
+格納先の変数もシフト量も64ビットの =Py_ssize_t= なのに、型を指定しない整数定数 =1= が32ビットの =int= として評価されるため、要素数が2の36乗以上でCの未定義動作になる問題です。
+
+この修正につながったMetaの [[https://github.com/facebookresearch/atlas-lean/pull/8][facebookresearch/atlas-lean#8]] を読むと、Lean 4の証明器が自動で不具合を見つけたわけではありません。
+初版のLeanモデルは同じ式を64ビットシフトで書いており、Cとの評価幅の違いは定理の対象外だったため、固定済みのC抜粋とLeanモデルを照合したレビュアーの指摘が修正のきっかけになりました。
+
+前回の [[/blog/2026/fa9ab7][Metaのcode-proofでnginxのQUICパーサを検証した記事]] では部品の証明と呼び出し側の境界を確かめましたが、今回はCPythonの実コードとUBSanの手元検算から「証明が保証する範囲と実装との一致をどこまで確かめたか」を追います。
+以下は =int= が32ビット、 =Py_ssize_t= が64ビットの環境を前提とします。
+
+[[github:facebookresearch/atlas-lean::Lean][The Graph of Mathematics to accelerate Science and Engineering]]
+
+[[./resources/public/img/eb246d-overview.svg]]
+
+** CPythonのlist.sort()に入った1行修正と評価幅の境界
+
+CPythonの =list.sort()= はPython 3.11の [[https://github.com/python/cpython/commit/5cb4c672d8][bpo-34561]] で整列済み区間の結合順を決めるPowerSort戦略を採用しました。
+さらにPython 3.15の [[https://github.com/python/cpython/commit/2fc68e180f][gh-135551]] では、短い整列済み区間を挿入ソートで伸ばす目標長 =minrun= をStefan Pochmannさん案の式で適応的に決める仕組みを導入しています。
+
+今回の不具合はそのPowerSortのマージ順ではなく、 =Objects/listobject.c= の [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2261-L2267][merge_init]] にある =minrun= 用のビットマスク初期化にありました。
+
+#+begin_src diff
+     ms->mr_e = 0;
+     while (list_size >> ms->mr_e >= MAX_MINRUN) {
+         ++ms->mr_e;
+     }
+-    ms->mr_mask = (1 << ms->mr_e) - 1;
++    ms->mr_mask = ((Py_ssize_t)1 << ms->mr_e) - 1;
+     ms->mr_current = 0;
+#+end_src
+
+この式は設計文書 [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listsort.txt#L910-L920][Objects/listsort.txt]] にあるPython擬似コード ~mr_mask = (1 << mr_e) - 1~ と同じ見た目です。
+しかしC11規格の6.5.7節では、シフト演算の結果型は整数昇格後の左オペランドの型で決まるため、 =mr_e= と =mr_mask= が64ビットでも左辺の =1= は32ビット符号付き =int= として計算します。
+
+=MAX_MINRUN= は64なので、2の36乗を30ビット右へずらすとちょうど64になり、ループがもう1回回って =mr_e= が31になります。
+報告された [[https://github.com/python/cpython/issues/158486][python/cpython#158486]] を経て修正コミット [[https://github.com/python/cpython/commit/14641b0badff11e2f90a4e8839287d8c2872bad8][14641b0bad]] は2026-10-05にマージされ、 [[https://github.com/python/cpython/pull/158869][3.15へのバックポート]] によりPython 3.15.1と3.15.2へ入りました。
+Python 3.14以前は適応的な =minrun= 計算を持たないため影響を受けません。
+
+要素数2の36乗のリストは8バイトのポインタ配列だけで512 GiB、2の37乗で1 TiBに達するため、 =merge_init= の式だけを抜き出して手元で境界を確かめました。
+x86-64 Linux上のGCC 16.2.0で =-std=c11 -O2 -fsanitize=undefined= を使い、さらにCPythonの [[https://github.com/python/cpython/blob/main/configure.ac][configure.ac]] が対応環境で既定にする =-fno-strict-overflow= を足した2条件で、入力ごとに別プロセスで実行しました。
+
+#+begin_src sh
+gcc -std=c11 -O2 -fsanitize=undefined -x c - -o check <<'C'
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_MINRUN 64
+
+int main(int argc, char **argv) {
+    long n = strtol(argv[1], NULL, 10);
+    long mr_e = 0;
+    while ((n >> mr_e) >= MAX_MINRUN) {
+        ++mr_e;
+    }
+    long old_mask = (1 << mr_e) - 1;
+    long new_mask = ((long)1 << mr_e) - 1;
+    printf("n=%ld mr_e=%ld old=%ld new=%ld\n", n, mr_e, old_mask, new_mask);
+    return 0;
+}
+C
+for n in 68719476735 68719476736 137438953472; do ./check "$n"; done
+#+end_src
+
+2条件目の確認では上記の =gcc= 行へ =-fno-strict-overflow= を追加しました。
+なお旧式に未定義動作を含むため、修正式を単独で試す場合は =old_mask= の行を外して実行します。
+
+| 要素数 | mr_e | UBSanのみ | -fno-strict-overflow併用 | 旧式の観測値 / 修正式 |
+|--------+------+-----------+--------------------------+-----------------------|
+| 2^36 - 1 | 30 | 診断なし | 診断なし | 1073741823 / 1073741823 |
+| 2^36 | 31 | 左シフト表現不能と減算あふれ | 診断なし | 2147483647 / 2147483647 |
+| 2^37 | 32 | シフト数過大 | シフト数過大 | 0 / 4294967295 |
+
+=mr_e= が31では符号付き左シフトが32ビット =int= に収まらず、実行が続行した結果として =-2147483648 - 1= の減算あふれの診断も出ます。
+=-fno-strict-overflow= を足すと =mr_e= 31の診断は2件とも消えて32のシフト数過大だけが残りますが、ISO C上の未定義動作が消えたわけではなく、規格は31でも32以上でも格納値を定めません。
+
+マスクが崩れた影響は [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2747-L2754][minrun_next]] の計算で確認できます。
+この関数は毎回累計 =x= に要素数 =n= を加え、 =x >> mr_e= の商を目標長として返したあと、 ~x &= mr_mask~ で下位 =mr_e= ビットの余りだけを次回へ繰り越します。
+
+ちょうど2の37乗では余りが0で正しいマスクと =0= の差が見えないため、商の元が32.5になる ~n = 2^37 + 2^31~ と ~mr_e = 32~ で先頭6回を計算するとマスクの仮定ごとに次の差が出ます。
+
+- 正しい64ビットマスク =4294967295= では余りの繰り越しにより =32, 33, 32, 33, 32, 33= と均等に交互出力します
+- マスクが =0= になる仮定では余りが毎回消えるため =32, 32, 32, 32, 32, 32= へ張り付き、均等配分が崩れます
+- Issueで言及されたようにマスクが =-1= になる仮定では商のビットまで残り累計を毎回割ることになるため、 =32, 65, 97, 130, 162, 195= と増え続けます
+
+マスクが =-1= になると2回目で =MAX_MINRUN= の64を超えます。
+入力にもともとある整列済み区間が目標長より短く残り要素数が足りる場合、デバッグビルドでは [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L1813-L1823][binarysort]] の =assert= に含まれる ~n <= MAX_MINRUN~ に反し、リリースビルドでは挿入ソートが扱う区間長が伸びてデータ移動量が増え得ます。
+
+** 証明器ではなくレビューで見つかった境界とLeanが大きなシフトに与えた値
+
+修正の起点になった [[https://github.com/facebookresearch/atlas-lean/pull/8][facebookresearch/atlas-lean#8]] は、Neel Somaniさんが固定コミット [[https://github.com/python/cpython/commit/67e6be72be9c0b75a31795ed42f9afb5eb431d47][67e6be72be9c]] のPowerSortをLean 4へ書き直し、安全性や安定性やマージコスト上界の主要5定理をまとめたPRです。
+資料や検査スクリプトを含めて241ファイル、94,534行が追加されています。
+
+ところが初版コミット [[https://github.com/facebookresearch/atlas-lean/blob/2e9323b6/Atlas/CPythonListsort/Code/Transcription/Minrun.lean#L40-L50][2e9323b6]] の =Minrun.lean= では、マスク初期化が次のように書かれていました。
+
+#+begin_src lean
+mr_mask := (1 <<< exponentResult.1) - 1
+#+end_src
+
+この式は64ビットの =PySSize= としてシフトを実行します。
+初版のREADMEは主要定理をカーネル検査済みと説明していますが、Leanのカーネルが検査するのは与えたモデルと前提から定理が成り立つかどうかだけで、Cコードとモデルの同値性は定理の対象外です。
+
+2026-09-27にレビュアーのzibo-yangさんが固定済みC抜粋とLeanモデルを照合し、 [[https://github.com/facebookresearch/atlas-lean/pull/8#pullrequestreview-5330503042][PRレビュー]] でREADMEの保証範囲であるClaim boundaryへ追記すべき差を2点指摘しました。
+1点目がCの =(1 << ms->mr_e) - 1= は32ビットの =int= であり2の36乗要素以上で未定義動作になる点、2点目が長さ128未満のキー付きソートではCが同じ =ms.temparray= 配列の別領域を使うのに対しLeanは別配列として扱うため、領域が重ならないこと自体は未証明である点です。
+
+レビュアーが求めたのはREADMEへの保証範囲の明記だけで、Leanの変更は不要としていました。
+しかしSomaniさんは [[https://github.com/facebookresearch/atlas-lean/commit/c0bba549debb27bd5f45a13c205084d0decad328][c0bba549]] でモデルの式も書き換え、zibo-yangさんとのやり取りを経て両者でREADMEに条件を追記しました。
+
+#+begin_src lean
+mr_mask := ((((1 : BitVec 32) <<< exponentResult.1) - 1).zeroExtend 64)
+#+end_src
+
+変更後の式は現行の =main= ブランチにある [[https://github.com/facebookresearch/atlas-lean/blob/main/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/Transcription/Minrun.lean][Minrun.lean]] にも残っています。
+Leanの =BitVec 32= は幅以上のシフトで =0= を返すため、32ビット内で減算してから64ビットへゼロ拡張すると、 ~e = 0~ から ~32~ までは修正後Cと一致する一方、32以上では常に =4294967295= に固定され ~e = 33~ で修正後Cの =8589934591= と初めて食い違います。
+
+ここで証明が保証する範囲がはっきり見えます。
+変更後のモデルでは [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/Code/Equivalence/MinrunResults.lean#L292-L305][minrunNextN_output_bounds]] により、長さが1から =PY_LIST_MAX= までなら何回呼んでも =minrun_next= の返り値が1から64に収まると証明されています。
+
+先ほどの ~n = 2^37 + 2^31~ の例では、このLeanモデルの2回目は33になります。
+一方、旧Cでマスクが =-1= になると仮定した場合の65はこの証明の対象外です。
+その前提は [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/README.md][PR #8のREADME]] でも明記されており、32ビット結果のゼロ拡張はISO Cの未定義動作に対する主張ではなくモデル独自の規約で、余りを繰り越して目標長を均等に配る計算との厳密な一致を保証するのは ~mr_e < 32~ の範囲としています。
+
+** Metaのatlas-leanが証明の外側を扱う仕組み
+
+このPRの母体である [[https://github.com/facebookresearch/atlas-lean][facebookresearch/atlas-lean]] は、Metaが公開している大規模なLean 4形式化リポジトリです。
+2026-12-16時点でPRは5万件を超え、ツールチェーンはLean v4.36.0、ライセンスは [[https://github.com/facebookresearch/atlas-lean/blob/main/LICENSE][Apache License 2.0]] の冒頭にMLモデルの開発用途を意図しない旨の注意書きを添えています。
+
+リポジトリ全体は依存グラフ =graph/= で管理され、各ノードは分割待ちの =To break down= 、依存先のLean命題が未記述な =Waiting= 、依存先が命題になった =Ready to state= 、証明に必要な結果が証明済みの =Ready to prove= 、検査済みの =Proved= の5状態を取ります。
+成果物は数学の =MathlibExt= 、計算機科学の =CSLibExt= 、物理学の =PhyslibExt= 、応用分野の =Domains= 、目標命題の =WantedExt= の主要5ライブラリに分かれ、PR #8のソート検証は現在 =CSLibExt/Algorithms/Lean/Sort/CPythonListsort/= に収まっています。
+
+運用方針として [[https://github.com/facebookresearch/atlas-lean/blob/main/README.md][README]] と [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/reviewing.md][reviewing.md]] は、Leanが証明を検査し、レビュアーが命題と出典の一致を検査する役割分担を定めています。
+今回のCコードとの照合はその具体例にあたり、PR #8当時の =Atlas/CPythonListsort/verify/= には次の2本の補助スクリプトが置かれていました。
+
+- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] は固定コミットのrawファイルから抜粋Markdownを再生成し、保存版とのバイト一致を検証する
+- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] は =Code= 配下などで =native_decide= を含む行を直前の宣言へ対応付けて許可リスト12件と照合し、各宣言名が対象ソースに1回だけ現れることを確認する
+
+現行の =CSLibExt= 配下にはこれら2本の同名スクリプトは見当たりません。
+また =verify_trust_boundary.py= は文字列と正規表現による検査のため =decide +native= のような別表記や宣言の誤帰属を見逃し得ますし、2本ともCとLeanの型幅一致までは確かめません。
+抜粋のバイト一致を自動化しても、式どうしの意味の照合は人のレビューに残ります。
+
+** 既存コードの形式検証とコード生成の使い分け
+
+今回の事例を「実装との一致をどこまで確かめたか」という軸で見ると、Lean 4を実務コードへ使う4つの手法の違いがはっきりします。
+
+| 手法と代表例 | 対象粒度 | 何を照合するか | 向く場面 |
+|--------------+----------+----------------+----------|
+| AIエージェントによる行ごとのモデル化と差分比較 Formalizing CPython | レビュー通過の4,071関数 | 各5万入力以上の実処理系比較と別エージェントレビュー | 既存実装の欠陥を広く洗い出す調査 |
+| 単一機能の詳細なモデル化 ATLAS #8の例 | 1機能に約9.4万行 | 固定抜粋のバイト一致と人手レビューと保証範囲の明記 | 重要なコアアルゴリズムの性質保証 |
+| 局所関数の仕様先書き検証 code-proof | 数十行から1機能 | RFCから仕様を起こしモデルと実Cを108ケースで比較 | パーサや境界判定のピンポイント検証 |
+| Leanから本番コード生成 leanfran | 新規のコアロジック | 手書きの二重実装をなくし生成器と実行時の出力を差分テスト | これから書く業務ロジックや判定器 |
+
+たとえば [[https://discuss.python.org/t/formalizing-cpython-in-lean-findings-from-a-machine-checked-model-and-how-youd-like-them/109978][Formalizing CPython]] はPython 3.15.2で4,071関数をモデル化し、著者が再現した報告418件のうち投稿時点で6件を起票しています。
+ATLAS #8由来のCPython PRは提出から約5日後にマージされました。
+
+既存コードの局所検証は [[/blog/2026/fa9ab7][code-proofによるnginxの検証記事]] 、新規コアの生成は [[/blog/2026/23d62c][leanfranの記事]] で詳しく書いています。
+変換器自体の正しさは未証明でも、生成型なら手で二重実装するズレを減らせます。
+組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+
+既存CコードをLeanへ書き直してレビューするときは、次の3点を固定抜粋と並べて確認するのが有効です。
+
+- シフト演算の左辺がどの型で評価されるか
+- ビット幅の境界である31と32でそれぞれ何が起きるか
+- 32ビットの全ビットが1になったとき、64ビットへ広げた値が =-1= か =4294967295= か
+
+証明器が確かめるのは、モデルと仮定の内側で定理が成り立つことだけです。
+レビューでは証明に使った仮定と、その仮定が実装で成り立たなくなる最初の入力を記録しておくと、保証範囲のズレを見落としにくくなります。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580" font-family="'Helvetica Neue', Arial, 'Noto Sans', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .phase { font-size: 21px; font-weight: 700; fill: #ffffff; }
+      .desc { font-size: 20px; fill: #334155; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="580" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="24" y="46" class="title">Lifecycle of an Overlay Minor Mode and Three Traps</text>
+  <text x="24" y="78" class="sub">Bugs and fixes across activation, edit redraws, and mode teardown</text>
+
+  <!-- Phase 1: Enable -->
+  <rect x="20" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="32" y="124" width="308" height="42" rx="8" fill="#2563eb"/>
+  <text x="186" y="152" class="phase" text-anchor="middle">1. Enable (mode 1)</text>
+
+  <rect x="32" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="44" y="214" class="warn">Trap: Half-enabled state</text>
+  <text x="44" y="248" class="desc">Initial draw throws before</text>
+  <text x="44" y="276" class="desc">hooks register: mode stays</text>
+  <text x="44" y="304" class="desc">t, auto-refresh stops, and</text>
+  <text x="44" y="336" class="desc">0 clears hide slow redraws</text>
+
+  <rect x="32" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="44" y="406" class="ok">Fix (3dbe218)</text>
+  <text x="44" y="440" class="desc">Register hooks before first</text>
+  <text x="44" y="468" class="desc">draw and handle ragged</text>
+  <text x="44" y="496" class="desc">GFM table rows cleanly</text>
+
+  <line x1="352" y1="145" x2="380" y2="145" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Phase 2: Redraw -->
+  <rect x="384" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="396" y="124" width="308" height="42" rx="8" fill="#dc2626"/>
+  <text x="550" y="152" class="phase" text-anchor="middle">2. Redraw on Edit</text>
+
+  <rect x="396" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="408" y="214" class="warn">Trap: O(N^2) and vanish</text>
+  <text x="408" y="248" class="desc">delq and linear scan turn</text>
+  <text x="408" y="276" class="desc">0.26s enable into 2.8s</text>
+  <text x="408" y="308" class="desc">redraw; 0-len evaporate</text>
+  <text x="408" y="336" class="desc">vanishes and leaks list</text>
+
+  <rect x="396" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="408" y="406" class="ok">Fix (3dbe218 / 37bd88a)</text>
+  <text x="408" y="440" class="desc">mapc clear (258ms) and</text>
+  <text x="408" y="468" class="desc">get-char-property (112ms)</text>
+  <text x="408" y="496" class="desc">scale linearly; skip len 0</text>
+
+  <line x1="716" y1="145" x2="744" y2="145" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Phase 3: Disable -->
+  <rect x="748" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="760" y="124" width="308" height="42" rx="8" fill="#0f766e"/>
+  <text x="914" y="152" class="phase" text-anchor="middle">3. Disable (mode -1)</text>
+
+  <rect x="760" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="772" y="214" class="warn">Trap: Spec not restored</text>
+  <text x="772" y="248" class="desc">When buffer spec is t,</text>
+  <text x="772" y="276" class="desc">remove leaves (t), so</text>
+  <text x="772" y="304" class="desc">unregistered invisible</text>
+  <text x="772" y="332" class="desc">symbols stop hiding</text>
+
+  <rect x="760" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="772" y="406" class="ok">Fix (3dbe218)</text>
+  <text x="772" y="440" class="desc">Skip add when spec is t</text>
+  <text x="772" y="468" class="desc">and assert exact buffer</text>
+  <text x="772" y="496" class="desc">restore in unit tests</text>
+</svg>

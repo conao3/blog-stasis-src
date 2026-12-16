@@ -238,11 +238,32 @@
     (user-error "Invalid canvas map name: %s (use [a-z0-9-]+)" name))
   (format "<div class=\"canvas-map-embed\" data-map=\"%s\"></div>" name))
 
+(org-link-set-parameters "sanlab")
+
+(defun stasis-md-sanlab-embed (path desc)
+  (let* ((url (if (string-prefix-p "http" path)
+                  path
+                (format "https://sanlab.sancode.dev/embed/%s" path)))
+         (title (if (and desc (not (string-empty-p (string-trim desc))))
+                    (string-trim desc)
+                  "ブラウザ内の実験環境"))
+         (enc-url (org-html-encode-plain-text url))
+         (enc-title (org-html-encode-plain-text title)))
+    (concat
+     (format "<div class=\"sanlab-embed\" data-src=\"%s\" data-title=\"%s\">" enc-url enc-title)
+     (format "<a class=\"sanlab-embed-cover\" href=\"%s\">" enc-url)
+     (format "<span class=\"sanlab-embed-title\">%s</span>" enc-title)
+     "<span class=\"sanlab-embed-note\">クリックするとこの記事の中にブラウザ内のLinux端末が起動します</span>"
+     "<span class=\"sanlab-embed-action\">実験環境を起動する</span>"
+     "</a></div>")))
+
 (defun stasis-md-link (link desc info)
   (let ((type (org-element-property :type link)))
     (cond
      ((string= type "canvas-map")
       (stasis-md-canvas-map (org-element-property :path link)))
+     ((string= type "sanlab")
+      (stasis-md-sanlab-embed (org-element-property :path link) desc))
      ((string= type "github")
       (stasis-md-github-card (org-element-property :path link) desc))
      ((string= type "tweet")
