@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="712" viewBox="0 0 1100 712" font-family="'Helvetica Neue', Arial, 'Liberation Sans', sans-serif">
+  <style>text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="712" rx="16" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="32" y="48" font-size="24" font-weight="700" fill="#0f172a">Replacing the 2024 Setup with a Minimal Emacs 31.1 init.el</text>
+
+  <!-- Column headers -->
+  <rect x="32" y="72" width="478" height="66" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="52" y="102" font-size="22" font-weight="700" fill="#1e293b">2024 Setup (16 External Packages)</text>
+  <text x="52" y="128" font-size="20" fill="#475569">Relied on external packages for core IDE features</text>
+
+  <rect x="590" y="72" width="478" height="66" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="610" y="102" font-size="22" font-weight="700" fill="#166534">2026 Setup (Emacs 31.1 + 7 External)</text>
+  <text x="610" y="128" font-size="20" fill="#166534">Built-ins plus 3 leaf base and 4 completion</text>
+
+  <!-- Row 1: Config management -->
+  <rect x="32" y="158" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="188" font-size="20" font-weight="700" fill="#334155">Config Management</text>
+  <text x="52" y="218" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">leaf, leaf-keywords, blackout</text>
+  <line x1="520" y1="195" x2="580" y2="195" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowb)"/>
+  <rect x="590" y="158" width="478" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="610" y="188" font-size="20" font-weight="700" fill="#1e40af">Keep 3 External (1-line use-package)</text>
+  <text x="610" y="218" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#1e40af">leaf, leaf-keywords, blackout</text>
+
+  <!-- Row 2: Key guide & formatting -->
+  <rect x="32" y="246" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="276" font-size="20" font-weight="700" fill="#334155">Key Guide and Formatting</text>
+  <text x="52" y="306" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">which-key, editorconfig</text>
+  <line x1="520" y1="283" x2="580" y2="283" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="590" y="246" width="478" height="74" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="276" font-size="20" font-weight="700" fill="#166534">Built-in which-key and editorconfig</text>
+  <text x="610" y="306" font-size="20" fill="#15803d">Shipped in Emacs 30, 1 line each</text>
+
+  <!-- Row 3: Inline completion -->
+  <rect x="32" y="334" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="364" font-size="20" font-weight="700" fill="#334155">Inline Completion</text>
+  <text x="52" y="394" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">corfu, cape</text>
+  <line x1="520" y1="371" x2="580" y2="371" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="590" y="334" width="478" height="74" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="364" font-size="20" font-weight="700" fill="#166534">Built-in completion-preview-mode</text>
+  <text x="610" y="394" font-size="20" fill="#15803d">Shows inline ghost text at point</text>
+
+  <!-- Row 4: Tree-sitter and LSP -->
+  <rect x="32" y="422" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="452" font-size="20" font-weight="700" fill="#334155">Parsing and LSP</text>
+  <text x="52" y="482" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">treesit-auto, eglot-booster</text>
+  <line x1="520" y1="459" x2="580" y2="459" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="590" y="422" width="478" height="74" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="452" font-size="20" font-weight="700" fill="#166534">Built-in treesit, eglot, flymake</text>
+  <text x="610" y="482" font-size="20" fill="#15803d">Enable modes with 1 treesit option</text>
+
+  <!-- Row 5: Pairing and project tools -->
+  <rect x="32" y="510" width="478" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="540" font-size="20" font-weight="700" fill="#334155">Structural Edit and Extras</text>
+  <text x="52" y="570" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">puni, affe, embark</text>
+  <line x1="520" y1="547" x2="580" y2="547" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="590" y="510" width="478" height="74" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="540" font-size="20" font-weight="700" fill="#166534">Built-in electric-pair and project</text>
+  <text x="610" y="570" font-size="20" fill="#15803d">Add extra packages only as needed</text>
+
+  <!-- Row 6: Minibuffer completion -->
+  <rect x="32" y="598" width="478" height="96" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="52" y="628" font-size="20" font-weight="700" fill="#334155">Minibuffer Completion</text>
+  <text x="52" y="656" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">vertico, orderless,</text>
+  <text x="52" y="682" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#475569">marginalia, consult</text>
+  <line x1="520" y1="646" x2="580" y2="646" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowb)"/>
+  <rect x="590" y="598" width="478" height="96" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="610" y="628" font-size="20" font-weight="700" fill="#1e40af">Keep 4 External (with MELPA)</text>
+  <text x="610" y="656" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#1e40af">vertico, orderless,</text>
+  <text x="610" y="682" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" fill="#1e40af">marginalia, consult</text>
+</svg>

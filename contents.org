@@ -13824,6 +13824,7 @@ assert authorizer.is_authorized(request, policy_set) == True
 :end:
 
 =leaf.el= を使ったモダンな =init.el= の設計、パッケージ管理、LSPと開発環境の基本構成をまとめたEmacs入門の資料です。
+Emacs 31標準機能と =leaf= を前提にした2026年版の最小構成は [[/blog/2026/a5ff01][2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el]] にまとめています。
 Emacs 31の新機能やTree-sitterの最新設定は [[/blog/2026/a0c17f][Emacs 31の新機能から、動かして楽しいものを7つ画面つきで紹介する]] と [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] もあわせて参照してください。
 
 [[https://tokyo-emacs.connpass.com/event/321255/][東京Emacs勉強会 サマーフェスティバル2024]] の登壇資料です。
@@ -30592,6 +30593,7 @@ Instead of listing everything, I chose the features I wanted to try at once and 
 
 I took every screenshot in Emacs 31.1 started with =emacs -Q=, and I include the code for each feature that needs a setting.
 For Tree-sitter configuration in Emacs 31, see [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]]; for package publishing and runtime benchmarks, see [[/blog/2026/972250][Checklist for Passing MELPA Rules and melpazoid]] and [[/blog/2026/60f065][Benchmarking Romacs vs. GNU Emacs]].
+For a minimal 2026 =init.el= built on Emacs 31.1 built-ins and =leaf=, see [[/blog/2026/5aa352][Modern Emacs 31 init.el in 2026: Built-ins, leaf, 4 Packages]].
 
 [[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
 
@@ -47447,10 +47449,9 @@ Leanの証明が確かめた範囲は渡されたフラグに対する分岐の�
 * 2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el
 :properties:
 :export_file_name: generated/contents/blog/2026/a5ff01
-:export_date: 2026-12-15 15:52
-:export_updated: 2026-12-15 15:52
+:export_date: 2026-12-15 20:11
+:export_updated: 2026-12-15 20:11
 :export_tags: emacs emacs-31 init-el tutorial emacs-lisp use-package package-management completion lsp tree-sitter dotfiles leaf-el leaf-keywords-el elpa
-:export_draft: t
 :end:
 
 2024年に公開した [[/blog/2024/d27077][2025年からを生きるためのEmacs入門]] では、言語固有のツールを除いても16個の外部パッケージを前提に =init.el= を組みました。
@@ -47667,6 +47668,230 @@ LSPの言語サーバー本体は =eglot= が自動導入しないため、使�
 
 標準機能の仕様を詳しく調べるときは [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] や [[https://emacs-doc.conao3.com/emacs/Packages][Packages]] や [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] が役立ちます。
 外部パッケージを探すときは [[https://elispore.conao3.com/][Elispore]] で更新状況と対応バージョンを確認でき、Emacs 31の個別機能は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] で詳しく扱っています。
+
+* Modern Emacs 31 init.el in 2026: Built-ins, leaf, 4 Packages
+:properties:
+:export_file_name: generated/contents/blog/2026/5aa352
+:export_date: 2026-12-15 20:11
+:export_updated: 2026-12-15 20:11
+:export_lang: en
+:export_original: /blog/2026/a5ff01
+:export_tags: emacs emacs-31 init-el tutorial emacs-lisp use-package package-management completion lsp tree-sitter dotfiles leaf-el leaf-keywords-el elpa
+:end:
+
+My 2024 guide, [[/blog/2024/d27077][Getting Started with Emacs for 2025]] (Japanese), depended on 16 external packages outside language-specific tools.
+Emacs 29 through 31.1 pulled keybinding guides, inline completion preview, EditorConfig, LSP, Tree-sitter mode remapping, and Git package installs into core, so a modern 2026 setup starts from built-in features.
+
+This guide tests two minimal configurations on GNU Emacs 31.1: a 31-line built-in =init.el= with zero external packages, and a 73-line daily setup that adds =leaf= plus four completion packages.
+See [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] for broader release highlights and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for grammar configuration details.
+
+[[github:emacs-mirror/emacs::Emacs Lisp][Mirror of GNU Emacs]]
+
+[[./resources/public/img/5aa352-overview.svg]]
+
+** External Packages Replaced by Emacs 31.1 Built-ins
+
+Three releases from Emacs 29 to 31.1 merged most developer tools that once required third-party packages.
+Enabling built-ins first and adding external packages only where gaps remain keeps =init.el= small and easier to maintain.
+
+| Role | 2024 Setup | Emacs 31.1 Setup | Merged Version |
+|---|---|---|---|
+| Config and Git installs | =leaf=, =leaf-keywords=, =blackout= | 1-line =use-package= bootstrap for =leaf= base | Emacs 29 and 30 |
+| Keybinding guide | external =which-key= | built-in =which-key-mode= | Emacs 30 |
+| Inline completion | =corfu= and =cape= | built-in =global-completion-preview-mode= | Emacs 30 |
+| Code formatting rules | external =editorconfig= | built-in =editorconfig-mode= | Emacs 30 |
+| LSP and diagnostics | =eglot= and =eglot-booster= | built-in =eglot= and =flymake= | Emacs 29 |
+| Tree-sitter modes | =treesit-auto= | built-in =treesit-enabled-modes= | Emacs 31 |
+| Pairing and projects | =puni= and =affe= | built-in =electric-pair-mode= and =project= | Emacs 28 and earlier |
+
+Upstream release notes document each addition in [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.29][NEWS.29]], [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS.30][NEWS.30]], and [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS][NEWS]].
+Emacs 29 bundled =use-package=, =eglot=, and =package-vc=, and Emacs 30 added =which-key=, =completion-preview-mode=, =editorconfig=, and the =:vc= keyword in =use-package=.
+
+Emacs 31.1 adds =treesit-enabled-modes= for one-line Tree-sitter remapping and =user-lisp-directory= for automatic local Elisp loading.
+Drop small helper files into =~/.emacs.d/user-lisp/= to run custom commands without maintaining =load-path= entries or manual autoloads.
+
+** A 31-Line Built-in Only init.el
+
+Start with 31 lines of pure built-in Emacs Lisp and zero external packages.
+This file enables standard editor behavior alongside the core helpers added in Emacs 30 and 31.1.
+
+#+begin_src elisp
+;;; init-builtin.el --- Emacs 31 built-in minimal init.el -*- lexical-binding: t; -*-
+
+;; Basic editing and file defaults
+(setopt custom-file (locate-user-emacs-file "custom.el")
+        create-lockfiles nil
+        make-backup-files nil
+        indent-tabs-mode nil
+        tab-width 4
+        ring-bell-function #'ignore
+        use-short-answers t
+        completions-detailed t)
+
+(delete-selection-mode 1)
+(electric-pair-mode 1)
+(global-auto-revert-mode 1)
+(savehist-mode 1)
+(repeat-mode 1)
+
+;; Emacs 30-31 built-in helpers
+(which-key-mode 1)
+(global-completion-preview-mode 1)
+(editorconfig-mode 1)
+(setopt treesit-enabled-modes t)
+
+;; Built-in vertical minibuffer completion
+(fido-vertical-mode 1)
+
+;; Built-in LSP and diagnostics (eglot + flymake)
+(with-eval-after-load 'flymake
+  (define-key flymake-mode-map (kbd "M-n") #'flymake-goto-next-error)
+  (define-key flymake-mode-map (kbd "M-p") #'flymake-goto-prev-error))
+#+end_src
+
+Test this file without touching =~/.emacs.d= by saving it as =init.el= inside a temporary folder and passing =--init-directory=.
+Or launch the standalone file with =-Q -l=.
+
+#+begin_src bash
+mkdir -p /tmp/emacs31-builtin
+cp init-builtin.el /tmp/emacs31-builtin/init.el
+emacs --init-directory=/tmp/emacs31-builtin
+#+end_src
+
+The screenshot below shows GNU Emacs 31.1 running only these 31 lines, displaying =completion-preview-mode= ghost text in the buffer while =which-key-mode= lists =C-x p= project commands at the bottom.
+
+[[./resources/public/img/a5ff01-builtin-ui.png]]
+
+Press =TAB= to accept the gray inline suggestion right after point.
+Pause after =C-x p= to see the built-in =project.el= bindings and navigate project files without memorizing keys.
+
+These 31 lines cover everyday editing, yet minibuffer narrowing and search fall short.
+Built-in =fido-vertical-mode= lists candidates in a vertical stack, but it lacks orderless multi-term filtering and live-preview =ripgrep= search across a repository.
+
+Built-in =completion-preview-mode= shows one inline candidate at point and skips multi-candidate popups with types or docstrings.
+Single-candidate =TAB= completion handles most typing, so adding minibuffer completion and declarative config tooling gives you orderless filtering and project-wide search right away.
+
+** A 73-Line Practical init.el with leaf and Four Completion Packages
+
+For daily development, bootstrap [[https://github.com/conao3/leaf.el][leaf.el]] in one line via built-in =use-package= using =(use-package leaf :ensure t)=, then load [[https://github.com/conao3/leaf-keywords.el][leaf-keywords]] and =blackout=.
+On top of that base, add four minibuffer packages: [[https://github.com/minad/vertico][vertico]], [[https://github.com/oantolin/orderless][orderless]], [[https://github.com/minad/marginalia][marginalia]], and [[https://github.com/minad/consult][consult]].
+
+Core =leaf= supports =:ensure= and =:vc= on its own, while =leaf-keywords= and =blackout= let you hide noisy minor-mode lighters with =:blackout t= and unlock extension keywords when you need them.
+
+Keep MELPA registered alongside the default GNU ELPA and NonGNU ELPA archives.
+Many Emacs packages publish only on MELPA, so enabling it from day one saves friction later.
+
+Running this configuration in an empty directory installs those seven packages under =elpa/= with zero extra dependencies.
+
+#+begin_src elisp
+;;; init-modern.el --- Emacs 31 built-in + leaf + 4 packages -*- lexical-binding: t; -*-
+
+;; Package setup, MELPA, and 1-line leaf bootstrap
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(unless package--initialized
+  (package-initialize))
+(unless (file-directory-p package-user-dir)
+  (package-refresh-contents))
+(use-package leaf :ensure t)
+
+(leaf leaf-keywords
+  :ensure t
+  :init
+  (leaf blackout :ensure t)
+  :config
+  (leaf-keywords-init))
+
+;; Basic editing and file defaults
+(leaf cus-edit
+  :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
+
+(leaf cus-start
+  :custom ((create-lockfiles . nil)
+           (make-backup-files . nil)
+           (indent-tabs-mode . nil)
+           (tab-width . 4)
+           (ring-bell-function . #'ignore)
+           (use-short-answers . t)))
+
+(leaf delsel :global-minor-mode delete-selection-mode)
+(leaf elec-pair :global-minor-mode electric-pair-mode)
+(leaf autorevert :blackout auto-revert-mode :global-minor-mode global-auto-revert-mode)
+(leaf savehist :global-minor-mode t)
+(leaf repeat :global-minor-mode t)
+
+;; Emacs 30-31 built-in helpers
+(leaf which-key :blackout t :global-minor-mode t)
+(leaf completion-preview :blackout t :global-minor-mode global-completion-preview-mode)
+(leaf editorconfig :blackout t :global-minor-mode t)
+(leaf treesit :custom ((treesit-enabled-modes . t)))
+
+;; Built-in LSP and diagnostics (eglot + flymake)
+(leaf flymake
+  :bind ((flymake-mode-map
+          ("M-n" . flymake-goto-next-error)
+          ("M-p" . flymake-goto-prev-error))))
+
+;; Four completion packages
+(leaf vertico
+  :ensure t
+  :global-minor-mode t)
+
+(leaf orderless
+  :ensure t
+  :custom ((completion-styles . '(orderless basic))
+           (completion-category-overrides . '((file (styles partial-completion))))))
+
+(leaf marginalia
+  :ensure t
+  :global-minor-mode t)
+
+(leaf consult
+  :ensure t
+  :bind (([remap switch-to-buffer] . consult-buffer)
+         ([remap project-switch-to-buffer] . consult-project-buffer)
+         ([remap goto-line] . consult-goto-line)
+         ([remap imenu] . consult-imenu)
+         ("C-s" . consult-line)
+         ("M-g f" . consult-flymake)
+         ("M-s r" . consult-ripgrep))
+  :custom ((xref-show-xrefs-function . #'consult-xref)
+           (xref-show-definitions-function . #'consult-xref)))
+#+end_src
+
+Below is =M-x= running on this 73-line setup after typing =mode ts= in reverse word order.
+
+[[./resources/public/img/a5ff01-vertico-stack.png]]
+
+=orderless= narrows the list to 32 matches such as =c-ts-mode= and =go-ts-mode=, =vertico= shows them in a vertical list, and =marginalia= prints each command description on the right.
+=consult= binds =C-s= to line search, =M-s r= to project =ripgrep=, and =M-g f= to =flymake= diagnostics, while =blackout= clears =CP= and =WK= from the mode line.
+
+** Startup Time and Loaded Feature Count Benchmarks
+
+I launched three GNU Emacs 31.1 GUI configurations seven times each with =--init-directory=: an empty =init.el=, the 31-line built-in setup, and the 73-line setup with =leaf= plus four completion packages.
+Startup time measures =after-init-time= minus =before-init-time=, reported as the median across seven runs.
+
+| Configuration | Lines | External Packages | Median Startup | Loaded Features |
+|---|---:|---:|---:|---:|
+| Empty =init.el= | 0 | 0 | 263.1 ms | 128 |
+| Built-in only | 31 | 0 | 320.1 ms | 151 |
+| Built-ins + =leaf= base + 4 completion | 73 | 7 | 616.9 ms | 200 |
+
+The built-in configuration adds 57.0 ms and 23 features over an empty startup.
+Adding the three =leaf= base packages and four completion packages brings median startup to 616.9 ms.
+
+You get completion, key guides, LSP, Tree-sitter, and project search with seven external packages instead of the 16-package stack from 2024.
+
+** Packages to Add Next and Reference Links
+
+Start with these 73 lines and add one =leaf= block at a time when you hit a specific missing feature.
+Add =corfu= if you want a multi-candidate inline completion popup, or =magit= when you want full Git workflows inside Emacs.
+
+Install =puni= from MELPA if you write Lisp and want structural parenthesis editing, or =embark= for contextual actions on minibuffer candidates.
+Because =eglot= does not install language servers on its own, install the language server for your target language on =PATH= and run =M-x eglot=.
+
+For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
+Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
 
 * MetaのLean 4形式検証スキルcode-proofをnginxのQUICパーサで試す
 :properties:
