@@ -15,7 +15,7 @@
 
   <rect x="0" y="0" width="1100" height="580" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="44" class="title">Clojure コレクションの JDK 契約検証と形式証明の役割分担</text>
-  <text x="28" y="76" class="sub">ソース未読の高速な契約差分テストで破綻を検出し、Javadoc 盲検の Lean 4 証明で修正条件を保証する</text>
+  <text x="28" y="76" class="sub">ソース未読の契約差分テストで破綻を検出し、Javadoc だけの Lean 4 証明で修正条件を保証する</text>
 
   <!-- Layer 1: Bug -->
   <rect x="28" y="102" width="1044" height="132" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
@@ -37,7 +37,7 @@
   <rect x="28" y="418" width="1044" height="136" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
   <rect x="44" y="434" width="212" height="36" rx="8" fill="#059669"/>
   <text x="150" y="459" class="badge" text-anchor="middle">保証層: 形式証明</text>
-  <text x="276" y="459" class="sec">JDK 21 Javadoc 原文だけの盲検 code-proof (Lean 4 / Breeze)</text>
+  <text x="276" y="459" class="sec">JDK 21 Javadoc 原文だけの code-proof (Lean 4 / Breeze)</text>
   <text x="44" y="498" class="desc">現行モデルで 8 要素 subvec の -1 漏洩を反例として確定 (breeze-check PASS)</text>
   <text x="44" y="530" class="ok">修正版モデル (trySplit でチャンクキャッシュ更新) が全有効入力で成立することを 16 秒で証明</text>
 </svg>
