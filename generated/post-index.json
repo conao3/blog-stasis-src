@@ -1,5 +1,83 @@
 [
   {
+    "url": "/blog/2026/bd9d78",
+    "kind": "blog",
+    "id": "bd9d78",
+    "lang": "en",
+    "pair": "/blog/2026/eb246d",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T11:40",
+    "updated": "2026-12-16",
+    "title": "How Review Caught CPython's PowerSort Shift UB in atlas-lean",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "python",
+      "cpython",
+      "c",
+      "atlas-lean",
+      "powersort",
+      "sorting",
+      "undefined-behavior",
+      "sanitizer",
+      "code-review",
+      "lean-leanfran",
+      "code-proof"
+    ],
+    "summary": "CPython landed a one-line cast in python/cpython#158487 to fix a bit-shift undefined behavior bug in Python 3.15.0's list.sort() implementation.",
+    "headings": [
+      "The one-line fix in CPython list.sort() and its shift width boundaries",
+      "What the review caught and the value Lean gave large shifts",
+      "How Meta's atlas-lean handles what sits outside the prover",
+      "Four ways to bridge the gap between model and implementation"
+    ],
+    "linksTo": [
+      "/blog/2026/21ebbd",
+      "/blog/2026/7a37d0",
+      "/blog/2026/b435e7"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/eb246d",
+    "kind": "blog",
+    "id": "eb246d",
+    "lang": "ja",
+    "pair": "/blog/2026/bd9d78",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T11:40",
+    "updated": "2026-12-16",
+    "title": "CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "python",
+      "cpython",
+      "c",
+      "atlas-lean",
+      "powersort",
+      "sorting",
+      "undefined-behavior",
+      "sanitizer",
+      "code-review",
+      "lean-leanfran",
+      "code-proof"
+    ],
+    "summary": "Python 3.15.0の list.sort() にあったビットシフトの未定義動作に対し、型キャストを1行だけ足す修正 python/cpython#158487 が入りました。",
+    "headings": [
+      "CPythonのlist.sort()に入った1行修正と評価幅の境界",
+      "証明器ではなくレビューで見つかった境界とLeanが大きなシフトに与えた値",
+      "Metaのatlas-leanが証明の外側を扱う仕組み",
+      "モデルと実装のズレをどう埋めるか、4つのアプローチの使い分け"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/339dac",
+      "/blog/2026/fa9ab7"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/3bbd37",
     "kind": "blog",
     "id": "3bbd37",
@@ -115,8 +193,10 @@
       "Results Across Three nginx Revisions",
       "Measured Limits Outside the Proof"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2026/bd9d78"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/fa9ab7",
@@ -148,8 +228,10 @@
       "3リビジョンへの実測結果",
       "実測から見えた限界と証明の外側に残るもの"
     ],
-    "linksTo": [],
-    "inboundCount": 0
+    "linksTo": [
+      "/blog/2026/eb246d"
+    ],
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/6032e7",
@@ -2485,7 +2567,7 @@
       "/blog/2026/b43a06",
       "/blog/2026/bc0993"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/7a37d0",
@@ -2529,7 +2611,7 @@
       "/blog/2026/abbc02",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/27ed9e",
@@ -3775,7 +3857,7 @@
       "/blog/2026/968559",
       "/blog/2026/f29ae0"
     ],
-    "inboundCount": 23
+    "inboundCount": 24
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -4998,7 +5080,7 @@
       "/blog/2026/dc65bb",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 23
+    "inboundCount": 24
   },
   {
     "url": "/blog/2026/dc65bb",
