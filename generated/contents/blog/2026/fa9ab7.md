@@ -1,4 +1,4 @@
-Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザ無反応の実バグ2件を検出した
+Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できない実バグ2件を見つけた
 Date: 2026-12-16 12:00
 Updated: 2026-12-16 12:00
 Draft: true
@@ -6,7 +6,7 @@ Tags: lean formal-verification c nginx quic code-proof differential-testing test
 
 
 Metaが2026年12月14日に公開した [code-proof](https://github.com/facebookresearch/code-proof) は、コーディングエージェントがLean 4を使ってCコードのバグ検出や正しさの証明を行う形式検証スキルです。
-この記事ではAddressSanitizerやUndefinedBehaviorSanitizerが無反応のまま通してしまう実在の論理バグを、AIエージェントがRFCの原文とcode-proofだけで見つけられるかを検証します。
+この記事ではAddressSanitizerやUndefinedBehaviorSanitizerでは検出できない実在の論理バグを、AIエージェントがRFCの原文とcode-proofだけで見つけられるかを検証します。
 
 実験の題材はnginxのQUICトランスポートパラメータ解析コード `src/event/quic/ngx_event_quic_transport.c` です。
 
@@ -141,7 +141,7 @@ nginxは2件のRFC準拠修正と1件の不要チェック削除を入れてお�
 <td class="org-left"><code>rc=0</code>, <code>max_data=5</code></td>
 <td class="org-left"><code>rc=0</code>, <code>max_data=5</code></td>
 <td class="org-left"><code>rc=0</code>, <code>max_data=5</code></td>
-<td class="org-left">無反応</td>
+<td class="org-left">警告なし</td>
 </tr>
 
 <tr>
@@ -150,7 +150,7 @@ nginxは2件のRFC準拠修正と1件の不要チェック削除を入れてお�
 <td class="org-left"><code>rc=0</code>, <code>max_data=5</code></td>
 <td class="org-left"><code>rc=0</code>, <code>max_data=5</code></td>
 <td class="org-left"><code>rc=-1</code></td>
-<td class="org-left">無反応</td>
+<td class="org-left">警告なし</td>
 </tr>
 
 <tr>
@@ -159,7 +159,7 @@ nginxは2件のRFC準拠修正と1件の不要チェック削除を入れてお�
 <td class="org-left"><code>rc=0</code>, <code>idle=42</code></td>
 <td class="org-left"><code>rc=0</code>, <code>idle=0</code></td>
 <td class="org-left"><code>rc=0</code>, <code>idle=0</code></td>
-<td class="org-left">無反応</td>
+<td class="org-left">警告なし</td>
 </tr>
 
 <tr>
@@ -168,7 +168,7 @@ nginxは2件のRFC準拠修正と1件の不要チェック削除を入れてお�
 <td class="org-left"><code>rc=-1</code></td>
 <td class="org-left"><code>rc=0</code></td>
 <td class="org-left"><code>rc=0</code></td>
-<td class="org-left">無反応</td>
+<td class="org-left">警告なし</td>
 </tr>
 </tbody>
 </table>

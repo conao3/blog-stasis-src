@@ -15,7 +15,7 @@
 
   <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="44" class="title">反例となる 2 つのバイト列と、修正前後で結果が割れる位置</text>
-  <text x="28" y="76" class="sub">どちらも整形式の可変長整数を含むため ngx_quic_parse_int は成功し、ASan と UBSan は無反応</text>
+  <text x="28" y="76" class="sub">どちらも整形式の可変長整数を含むため ngx_quic_parse_int は成功し、ASan と UBSan は警告なし</text>
 
   <!-- Input C panel -->
   <rect x="28" y="100" width="1044" height="224" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>

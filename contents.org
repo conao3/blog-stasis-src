@@ -47952,7 +47952,7 @@ Because =eglot= does not install language servers on its own, install the langua
 For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
 Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
 
-* Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザ無反応の実バグ2件を検出した
+* Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できない実バグ2件を見つけた
 :properties:
 :export_file_name: generated/contents/blog/2026/fa9ab7
 :export_date: 2026-12-16 12:00
@@ -47962,7 +47962,7 @@ Use [[https://elispore.conao3.com/][Elispore]] to check external package activit
 :end:
 
 Metaが2026年12月14日に公開した [[https://github.com/facebookresearch/code-proof][code-proof]] は、コーディングエージェントがLean 4を使ってCコードのバグ検出や正しさの証明を行う形式検証スキルです。
-この記事ではAddressSanitizerやUndefinedBehaviorSanitizerが無反応のまま通してしまう実在の論理バグを、AIエージェントがRFCの原文とcode-proofだけで見つけられるかを検証します。
+この記事ではAddressSanitizerやUndefinedBehaviorSanitizerでは検出できない実在の論理バグを、AIエージェントがRFCの原文とcode-proofだけで見つけられるかを検証します。
 
 実験の題材はnginxのQUICトランスポートパラメータ解析コード =src/event/quic/ngx_event_quic_transport.c= です。
 
@@ -48065,10 +48065,10 @@ nginxは2件のRFC準拠修正と1件の不要チェック削除を入れてお�
 
 | 入力 | バイト列 | 46ee78a08 修正前 | 400586369 1件目後 | 5bf4e6c24 最新版 | ASanとUBSan |
 |------+----------+------------------+-------------------+------------------+-------------|
-| 入力A | =04 01 05= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | 無反応 |
-| 入力B | =04 03 05 de ad= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=-1~ | 無反応 |
-| 入力C | =80 01 00 01 01 2a= | ~rc=0~, ~idle=42~ | ~rc=0~, ~idle=0~ | ~rc=0~, ~idle=0~ | 無反応 |
-| 入力D | =80 01 00 0c 01 99= | ~rc=-1~ | ~rc=0~ | ~rc=0~ | 無反応 |
+| 入力A | =04 01 05= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | 警告なし |
+| 入力B | =04 03 05 de ad= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=-1~ | 警告なし |
+| 入力C | =80 01 00 01 01 2a= | ~rc=0~, ~idle=42~ | ~rc=0~, ~idle=0~ | ~rc=0~, ~idle=0~ | 警告なし |
+| 入力D | =80 01 00 0c 01 99= | ~rc=-1~ | ~rc=0~ | ~rc=0~ | 警告なし |
 
 入力Cは4バイト可変長整数で表現した未知の識別子 =0x10001= に長さ1と値42を付けたバイト列です。
 [[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4.2][RFC 9000第7.4.2節]] は未対応のトランスポートパラメータを無視するよう定めていますが、 =46ee78a08= では =uint16_t= への暗黙変換で =0x0001= に切り詰められ、 =max_idle_timeout= が42へ書き換わります。
