@@ -1,82 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="540" viewBox="0 0 1100 540" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
   <defs>
     <style>
       text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
       .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
       .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .lane { font-size: 21px; font-weight: 700; fill: #ffffff; }
-      .node { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
       .desc { font-size: 20px; fill: #334155; }
-      .edge { font-size: 20px; font-weight: 700; fill: #475569; }
+      .note { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
     </style>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
     </marker>
     <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="540" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="46" class="title">同じ nginx の C パーサに対する code-proof 2 レーンの検証経路</text>
-  <text x="28" y="80" class="sub">手書きモデルで素早く探索する Breeze と、CompCert へ機械抽出して C を直接扱う Cert の対比</text>
+  <rect x="0" y="0" width="1100" height="680" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">同じファイル内で証明済みの 28 行と、実バグ 2 件が起きた呼び出し側</text>
+  <text x="28" y="76" class="sub">src/event/quic/ngx_event_quic_transport.c の呼び出し階層と 3 コミットの変化点</text>
 
-  <!-- Left source box -->
-  <rect x="28" y="216" width="188" height="148" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
-  <text x="122" y="264" class="node" text-anchor="middle">nginx の C 関数</text>
-  <text x="122" y="298" class="desc" text-anchor="middle">QUIC 可変長</text>
-  <text x="122" y="328" class="desc" text-anchor="middle">整数パーサ</text>
+  <!-- Layer 1: Caller defaults -->
+  <rect x="28" y="98" width="1044" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="44" y="114" width="212" height="36" rx="8" fill="#475569"/>
+  <text x="150" y="139" class="badge" text-anchor="middle">呼び出し元の既定値</text>
+  <text x="276" y="139" class="node code">ngx_event_quic.c / ngx_event_quic_ssl.c</text>
+  <text x="44" y="176" class="desc">RFC 9000 第 18.2 節の既定値 4 件 (65527, 3, 25, 2) を構造体へ詰めてからパーサを呼ぶ</text>
 
-  <!-- Top lane: Breeze -->
-  <rect x="272" y="108" width="800" height="184" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
-  <rect x="272" y="108" width="154" height="38" rx="10" fill="#2563eb"/>
-  <text x="349" y="135" class="lane" text-anchor="middle">Breeze</text>
-  <text x="444" y="135" class="sub">初回ビルド 11 秒 / モデル上で全入力を証明</text>
+  <line x1="550" y1="190" x2="550" y2="218" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-slate)"/>
 
-  <rect x="292" y="164" width="218" height="108" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="401" y="200" class="node" text-anchor="middle">手書きモデル化</text>
-  <text x="401" y="230" class="desc" text-anchor="middle">while 言語へ翻訳</text>
-  <text x="401" y="256" class="desc" text-anchor="middle">近似を台帳へ記録</text>
+  <!-- Layer 2: parse_transport_params -->
+  <rect x="28" y="220" width="1044" height="122" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <rect x="44" y="236" width="170" height="36" rx="8" fill="#2563eb"/>
+  <text x="129" y="261" class="badge" text-anchor="middle">外側のループ</text>
+  <text x="234" y="261" class="node code">ngx_quic_parse_transport_params</text>
+  <text x="44" y="298" class="desc">id と len を読み、サーバ専用 ID 4 件を拒否、残り長 &lt; len を検査して単一解析へ渡す</text>
+  <text x="44" y="328" class="desc">5bf4e6c24: ループ終了時は常に p == end のため、後ろの if (p != end) を削除</text>
 
-  <rect x="556" y="164" width="232" height="108" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="672" y="200" class="node" text-anchor="middle">差分テストと固定</text>
-  <text x="672" y="230" class="desc" text-anchor="middle">実 C と 29 件一致</text>
-  <text x="672" y="256" class="desc" text-anchor="middle">命題をハッシュ固定</text>
+  <line x1="550" y1="342" x2="550" y2="370" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
 
-  <rect x="834" y="164" width="218" height="108" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-  <text x="943" y="200" class="node" text-anchor="middle">証明と独立監査</text>
-  <text x="943" y="230" class="desc" text-anchor="middle">境界と値を証明</text>
-  <text x="943" y="256" class="desc" text-anchor="middle">別プロセスで PASS</text>
+  <!-- Layer 3: parse_transport_param (2 bugs) -->
+  <rect x="28" y="372" width="1044" height="148" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <rect x="44" y="388" width="236" height="36" rx="8" fill="#dc2626"/>
+  <text x="162" y="413" class="badge" text-anchor="middle">実バグ 2 件の発生点</text>
+  <text x="298" y="413" class="node code">ngx_quic_parse_transport_param</text>
+  <text x="44" y="454" class="note">修正 1 (75f572494): 引数 uint16_t id を uint64_t id へ変更 (上位ビットの切り詰めを解消)</text>
+  <text x="44" y="486" class="note">修正 2 (0dc51b3eb): 戻り値検査を if (p == NULL) から if (p != end) へ変更 (末尾バイトを拒否)</text>
+  <text x="44" y="512" class="desc">どちらも境界外アクセスは起きず、ASan と UBSan を付けて実行しても正常終了する</text>
 
-  <!-- Bottom lane: Cert -->
-  <rect x="272" y="320" width="800" height="192" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
-  <rect x="272" y="320" width="206" height="38" rx="10" fill="#059669"/>
-  <text x="375" y="347" class="lane" text-anchor="middle">Cert (proofcert)</text>
-  <text x="496" y="347" class="sub">初回ビルド 97 秒 / 抽出 2 秒</text>
+  <line x1="550" y1="520" x2="550" y2="548" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
 
-  <rect x="292" y="376" width="218" height="114" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
-  <text x="401" y="412" class="node" text-anchor="middle">Rust で機械抽出</text>
-  <text x="401" y="442" class="desc" text-anchor="middle">CompCert AST 出力</text>
-  <text x="401" y="468" class="desc" text-anchor="middle">OCaml / Coq 不要</text>
-
-  <rect x="556" y="376" width="232" height="114" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
-  <text x="672" y="412" class="node" text-anchor="middle">SafeC 適合検査</text>
-  <text x="672" y="442" class="desc" text-anchor="middle">副作用の混在を検出</text>
-  <text x="672" y="468" class="desc" text-anchor="middle">1 行分離で検査通過</text>
-
-  <rect x="834" y="376" width="218" height="114" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-  <text x="943" y="412" class="node" text-anchor="middle">Csem 実行と再検証</text>
-  <text x="943" y="442" class="desc" text-anchor="middle">カーネル実行 1.2 秒</text>
-  <text x="943" y="468" class="desc" text-anchor="middle">独立リプレイ 1.7 秒</text>
-
-  <!-- Branch arrows from source -->
-  <path d="M 216 260 C 244 260, 244 218, 290 218" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
-  <path d="M 216 320 C 244 320, 244 432, 290 432" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
-
-  <!-- Intra-lane arrows -->
-  <line x1="510" y1="218" x2="554" y2="218" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
-  <line x1="788" y1="218" x2="832" y2="218" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
-  <line x1="510" y1="432" x2="554" y2="432" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
-  <line x1="788" y1="432" x2="832" y2="432" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+  <!-- Layer 4: parse_int (proved & unchanged) -->
+  <rect x="28" y="550" width="1044" height="106" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <rect x="44" y="566" width="236" height="36" rx="8" fill="#059669"/>
+  <text x="162" y="591" class="badge" text-anchor="middle">3 版で不変 / 証明済み</text>
+  <text x="298" y="591" class="node code">ngx_quic_parse_int (28 行)</text>
+  <text x="44" y="632" class="ok">全入力で RFC 9000 第 16 節どおりに復号し、返すポインタは pos + 符号長 (end とは限らない)</text>
 </svg>
