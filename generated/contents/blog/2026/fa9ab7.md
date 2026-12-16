@@ -1,4 +1,4 @@
-Title: nginxのQUIC整数パーサは全入力で正しかったのに、実バグ2件は呼び出し側にあった
+Title: Metaのcode-proofで証明したnginxのQUIC整数パーサ、実バグ2件は呼び出し側にあった
 Date: 2026-12-16 12:00
 Updated: 2026-12-16 12:00
 Draft: true
