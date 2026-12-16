@@ -5,54 +5,75 @@
       .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
       .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
       .sub { font-size: 20px; fill: #475569; }
-      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
-      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .phase { font-size: 21px; font-weight: 700; fill: #ffffff; }
       .desc { font-size: 20px; fill: #334155; }
-      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
       .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
     </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
   </defs>
 
   <rect x="0" y="0" width="1100" height="580" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="46" class="title">テスト40件通過の裏で見落としていた3つの観点</text>
-  <text x="28" y="78" class="sub">richmd-mode.el の初期テストが確認していた範囲と、修正前に残っていた4件の不具合</text>
+  <text x="24" y="46" class="title">overlay描画minor modeのライフサイクルと3つの罠</text>
+  <text x="24" y="78" class="sub">有効化、編集ごとの再描画、モード解除のそれぞれの段階で起きた不具合と対策</text>
 
-  <!-- Left panel: Tested -->
-  <rect x="28" y="104" width="440" height="446" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
-  <rect x="48" y="124" width="290" height="38" rx="8" fill="#059669"/>
-  <text x="193" y="150" class="badge" text-anchor="middle">既存テストが見ていた範囲</text>
+  <!-- Phase 1: Enable -->
+  <rect x="20" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="32" y="124" width="308" height="42" rx="8" fill="#2563eb"/>
+  <text x="186" y="152" class="phase" text-anchor="middle">1. 有効化 (mode 1)</text>
 
-  <rect x="48" y="182" width="400" height="106" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
-  <text x="66" y="216" class="node">正常な短い文書の描画</text>
-  <text x="66" y="248" class="desc">見出し、太字、リンク、表、コードが</text>
-  <text x="66" y="274" class="desc">意図どおりの装飾になるか</text>
+  <rect x="32" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="44" y="214" class="warn">罠: 途中例外で半端に有効</text>
+  <text x="44" y="248" class="desc">初回描画がhook登録より先に</text>
+  <text x="44" y="276" class="desc">落ちるとモード変数はtのまま</text>
+  <text x="44" y="304" class="desc">自動更新だけ動かない</text>
+  <text x="44" y="336" class="desc">初回は削除0件で遅延も隠れる</text>
 
-  <rect x="48" y="304" width="400" height="106" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
-  <text x="66" y="338" class="node">解除後のoverlay件数</text>
-  <text x="66" y="370" class="desc">モードを切ったあとに自作overlayが</text>
-  <text x="66" y="396" class="desc">0件になることだけを確認</text>
+  <rect x="32" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="44" y="406" class="ok">対策 (3dbe218)</text>
+  <text x="44" y="440" class="desc">add-hookを初回描画より前へ</text>
+  <text x="44" y="468" class="desc">移し、列数超過の表でも</text>
+  <text x="44" y="496" class="desc">例外を出さずに描くよう修正</text>
 
-  <rect x="48" y="426" width="400" height="104" rx="10" fill="#d1fae5" stroke="#34d399" stroke-width="1.5"/>
-  <text x="66" y="464" class="ok">結果: 40件すべて通過</text>
-  <text x="66" y="498" class="desc">byte-compile警告も0件でCI通過</text>
+  <line x1="352" y1="145" x2="380" y2="145" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
 
-  <!-- Right panel: Missed -->
-  <rect x="492" y="104" width="580" height="446" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
-  <rect x="512" y="124" width="320" height="38" rx="8" fill="#dc2626"/>
-  <text x="672" y="150" class="badge" text-anchor="middle">抜けていた3観点と4件の不具合</text>
+  <!-- Phase 2: Redraw -->
+  <rect x="384" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="396" y="124" width="308" height="42" rx="8" fill="#dc2626"/>
+  <text x="550" y="152" class="phase" text-anchor="middle">2. 編集ごとの再描画</text>
 
-  <rect x="512" y="182" width="540" height="106" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
-  <text x="530" y="216" class="warn">1. 入力の大きさ (再描画の計算量)</text>
-  <text x="530" y="248" class="desc">1件ごとに全体を走査するため、</text>
-  <text x="530" y="274" class="desc">4,080行の再描画が約10秒まで増加</text>
+  <rect x="396" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="408" y="214" class="warn">罠: 二重管理の2乗と即削除</text>
+  <text x="408" y="248" class="desc">delqと線形走査で4,080行が</text>
+  <text x="408" y="276" class="desc">初回0.26秒から再描画2.8秒へ</text>
+  <text x="408" y="308" class="desc">長さ0のevaporateは即消えて</text>
+  <text x="408" y="336" class="desc">装飾が出ずリストにだけ残留</text>
 
-  <rect x="512" y="304" width="540" height="106" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
-  <text x="530" y="338" class="warn">2. 崩れた入力 (GFM許容の列超過)</text>
-  <text x="530" y="370" class="desc">列が多い表1行で例外終了し、</text>
-  <text x="530" y="396" class="desc">コードブロック以外の装飾が付かなくなる</text>
+  <rect x="396" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="408" y="406" class="ok">対策 (3dbe218 / 37bd88a)</text>
+  <text x="408" y="440" class="desc">mapc削除 (258ms) と</text>
+  <text x="408" y="468" class="desc">get-char-property (112ms) で</text>
+  <text x="408" y="496" class="desc">ほぼ線形化、長さ0を除外</text>
 
-  <rect x="512" y="426" width="540" height="104" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
-  <text x="530" y="460" class="warn">3. 後片付けと管理状態 (2件の漏れ)</text>
-  <text x="530" y="490" class="desc">解除後に不可視設定と属性が残留し、</text>
-  <text x="530" y="516" class="desc">長さ0のoverlayは即消えて追跡リストだけ増加</text>
+  <line x1="716" y1="145" x2="744" y2="145" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Phase 3: Disable -->
+  <rect x="748" y="108" width="332" height="442" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="760" y="124" width="308" height="42" rx="8" fill="#0f766e"/>
+  <text x="914" y="152" class="phase" text-anchor="middle">3. 解除 (mode -1)</text>
+
+  <rect x="760" y="182" width="308" height="174" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="772" y="214" class="warn">罠: 不可視設定が戻らない</text>
+  <text x="772" y="248" class="desc">既定値tのバッファでは</text>
+  <text x="772" y="276" class="desc">remove後も(t)が残留し、</text>
+  <text x="772" y="304" class="desc">未登録シンボルの非表示が</text>
+  <text x="772" y="332" class="desc">効かなくなる (属性漏れも)</text>
+
+  <rect x="760" y="374" width="308" height="158" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="772" y="406" class="ok">対策 (3dbe218)</text>
+  <text x="772" y="440" class="desc">tのときは追加せず、有効化</text>
+  <text x="772" y="468" class="desc">前後のバッファ状態を比較し</text>
+  <text x="772" y="496" class="desc">完全一致させて回帰を防ぐ</text>
 </svg>
