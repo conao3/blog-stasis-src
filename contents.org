@@ -50939,6 +50939,216 @@ exit "$rc"
 
 ソースコードは [[https://github.com/conao3/ts-codex-jsonl][conao3/ts-codex-jsonl]] に置いてあり、ほかの公開ツールは [[/sites/][サイト一覧]] にまとめています。
 
+* OpenAIとAnthropicのGo SDK修正後も残る40MBの罠: http.Handlerとhtml/templateが引き起こすバイナリ膨張と回避策
+:properties:
+:export_file_name: generated/contents/blog/2026/9285ca
+:export_date: 2026-12-16 13:02
+:export_updated: 2026-12-16 13:02
+:export_draft: t
+:export_tags: go llm openai anthropic sdk http performance compiler linker binary-size html-template reflection
+:end:
+
+2026-12-15にJoseph Liuさんが公開した記事 [[https://jo3-l.dev/posts/chonky-sdk/][The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB]] が [[https://news.ycombinator.com/item?id=50906767][Hacker News]] で話題になり、OpenAIとAnthropicはそれぞれGo SDKのサイズ削減パッチをリリースしました。
+そこで修正後の =openai-go v4.11.0= と =anthropic-sdk-go v2.23.0= を選び、別ルートのHTML描画に =html/template= を使うGo Webサーバーでテンプレートへクライアントを渡さない構成を実測しました。
+
+両クライアントを保持する =*App= 構造体を =http.Handler= として渡すと、各ルートへメソッド値を登録した場合よりバイナリが40.1MB大きく、 =-s -w= 版でも28.4MB増えます。
+SDKも =html/template= も残したまま、 =http.ServeMux= の =HandleFunc= で登録方法を変えるだけでこの40.1MBの増分を抑えられます。
+
+[[github:openai/openai-go::Go][The official Go library for the OpenAI API]]
+
+[[github:anthropics/anthropic-sdk-go::Go][Access to Anthropic's safety-first language model APIs via Go]]
+
+#+ATTR_HTML: :alt html/template併用時のインターフェース渡しで約40.1MB増えるGo Webサーバー4構成の比較グラフ
+[[./resources/public/img/9285ca-overview.svg]]
+
+** 同じGo Webサーバーで40.1MBの差が出る4つの構成
+
+実測に使ったGo Webサーバーは4構成とも同じ振る舞いです。
+いずれも =openai.NewClient()= と =anthropic.NewClient()= を使い、 =/page= で文字列 ="hello"= を表示するHTMLを返し、 =/chat= で両APIを1回ずつ呼び、その他のパスには404を返します。
+
+ビルド環境はGo 1.27.4の =linux/amd64= 、 =CGO_ENABLED=0= 、 =go build -trimpath -buildvcs=false= です。
+デバッグ情報とシンボル表を除く ~-ldflags="-s -w"~ 版も同時に測り、サイズは十進のMBへ丸め、差と割合は丸め前のバイト数で計算しました。
+
+| 構成 | =html/template= | インターフェースに渡す値 | 通常ビルド | =-s -w= 版 | =HandleFunc= との差 |
+|------+-----------------+--------------------------+-----------+-----------+---------------------|
+| =ServeHTTP= でテンプレートなし | なし | =*App= | 32.7 MB | 22.2 MB | -9.8 MB |
+| =mux.HandleFunc= で登録 | あり | =http.HandlerFunc= | 42.6 MB | 29.0 MB | 基準 |
+| =context.WithValue= で注入 | あり | 両クライアントのポインタ | 82.6 MB | 57.4 MB | +40.0 MB |
+| =ServeHTTP= で =http.Handler= 実装 | あり | =*App= | 82.6 MB | 57.4 MB | +40.1 MB |
+
+4行目の構成はユーザーコードに =any= も =reflect= も書いていません。
+それでも2行目の =mux.HandleFunc= より40.1MB大きく、 =-s -w= を付けた配布用バイナリでも29.0MBから57.4MBへ28.4MB増えています。
+
+比較対象の2構成は、次の共通の =App= 構造体と2つのハンドラメソッドを使います。
+API呼び出しの中身は抜粋としてコメントに省略しています。
+
+#+begin_src go
+type App struct {
+	openai    *openai.Client
+	anthropic *anthropic.Client
+	tmpl      *template.Template
+}
+
+func (a *App) handlePage(w http.ResponseWriter, r *http.Request) {
+	_ = a.tmpl.Execute(w, "hello")
+}
+
+func (a *App) handleChat(w http.ResponseWriter, r *http.Request) {
+	// a.openai.Responses.New(...) と a.anthropic.Messages.New(...) を呼ぶ
+}
+#+end_src
+
+膨らむ側の82.6MB版では、 =*App= に =ServeHTTP= を定義して =http.ListenAndServe= へ直接渡しています。
+
+#+begin_src go
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/page":
+		a.handlePage(w, r)
+	case "/chat":
+		a.handleChat(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func main() {
+	oc := openai.NewClient()
+	ac := anthropic.NewClient()
+	app := &App{
+		openai:    &oc,
+		anthropic: &ac,
+		tmpl:      template.Must(template.New("p").Parse("<p>{{.}}</p>")),
+	}
+	_ = http.ListenAndServe(":8080", app)
+}
+#+end_src
+
+一方、42.6MBに収まる回避版では =ServeHTTP= を置かず、 =http.ServeMux= の =HandleFunc= へ2つのメソッド値を登録して =mux= を起動します。
+
+#+begin_src go
+	mux := http.NewServeMux()
+	mux.HandleFunc("/page", app.handlePage)
+	mux.HandleFunc("/chat", app.handleChat)
+	_ = http.ListenAndServe(":8080", mux)
+#+end_src
+
+=/page= の描画へ渡すのは文字列 ="hello"= だけで、テンプレートから =a.openai= も =a.anthropic= も参照しません。
+ルーティングの挙動も両者で同じですが、起動時に渡すハンドラの型が変わるだけで40.1MBの差が付きます。
+
+** Goリンカで何が起きているのか
+
+この膨張はGoリンカの未使用コード削除を担う [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go][cmd/link/internal/ld/deadcode.go]] で2つの条件が重なるためです。
+
+#+ATTR_HTML: :alt Goリンカのdeadcode.goでUsedInIfaceの伝播とreflectSeenが合流して85,500個のTシンボルが残る経路とHandleFuncによる回避経路の比較図
+[[./resources/public/img/9285ca-deadcode-flow.svg]]
+
+1つ目の条件は =UsedInIface= 属性の伝播です。
+=http.ListenAndServe= の第2引数は =http.Handler= インターフェースなので、 =app= を渡すと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L211-L230][deadcode.goの211行目から230行目]] で =*App= 型に =UsedInIface= が付きます。
+
+続く [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L262-L277][262行目から277行目]] は、 =UsedInIface= が付いた型からたどれる子フィールドの型へ再帰的に同じ印を広げます。
+非公開フィールドの =openai= と =anthropic= も対象になるため、 =*openai.Client= と =*anthropic.Client= 、さらに各親クライアントが保持する子サービス型へ =UsedInIface= が伝播します。
+
+2つ目の条件は、動的なメソッド探索がリンク対象に入ったときに [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L143][deadcode.goの143行目]] で立つ =reflectSeen= です。
+[[https://github.com/golang/go/blob/go1.27.4/src/html/template/template.go#L121-L125][html/template.Execute]] は内部で =text/template= へ処理を委譲し、 [[https://github.com/golang/go/blob/go1.27.4/src/text/template/exec.go#L704][text/templateの704行目]] の =MethodByName= 呼び出しがバイナリへ入るので、実行時に文字列しか描画しなくても =reflectSeen= が有効になります。
+
+この2つがそろうと [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L462][deadcode.goの462行目]] の条件が成立し、 =UsedInIface= の付いた型の公開メソッドが削除対象から外れます。
+両SDKの親クライアントには多数のAPIサービス型が定義されているため、使っていないサービスの公開メソッドもリンク結果に残ります。
+
+対照的に =mux.HandleFunc= を使う登録経路では =*App= へ印が伝わりません。
+[[https://go.dev/ref/spec#Method_values][Go言語仕様のMethod values]] のとおり =app.handleChat= はレシーバー =app= を内部に保持する関数値になり、 [[https://github.com/golang/go/blob/go1.27.4/src/net/http/server.go#L2951-L2956][ServeMux.HandleFunc]] はそれを =http.HandlerFunc= 型へ変換して登録します。
+
+関数値の型情報には内部に閉じたレシーバー型 =*App= が含まれず、起動時に渡す値も =*http.ServeMux= です。
+実際に42.6MB版のシンボル一覧でも =main.(*App).handleChat-fm= のラッパー経由で呼ばれており、この登録経路からは両クライアントへ =UsedInIface= が広がりません。
+
+テンプレートの引数ではなくインターフェースへの変換が条件であることは、 =html/template= に文字列 ="ok"= だけを渡す最小の対照実験でも確認できます。
+下の表にある =T= シンボル数は =go tool nm= がコード領域の関数や生成ラッパーとして出力する件数であり、公開API数や未使用メソッド数そのものではありません。
+
+| グローバル変数への格納 | 通常ビルド | =-s -w= 版 | 両SDKのTシンボル数 | 両SDKのTシンボル合計 |
+|------------------------+-----------+-----------+--------------------+----------------------|
+| 格納なし | 41.2 MB | 28.0 MB | 38,623 | 5.3 MB |
+| 型付きポインタ2つ | 41.3 MB | 28.1 MB | 38,623 | 5.3 MB |
+| 両ポインタを =[]any= に格納 | 81.3 MB | 56.5 MB | 85,499 | 13.7 MB |
+
+型付きポインタのまま保持した41.3MBと格納なしの41.2MBの差は約0.1MBです。
+両ポインタを =[]any= へ入れた場合だけ型付き比で40.0MB、格納なし比で40.1MB増え、両SDKの =T= シンボル数も38,623個から85,499個へ増えます。
+
+実測したWebサーバーの2構成でも =mux.HandleFunc= 版の38,623個から =http.Handler= 版の85,500個へ46,877個増えています。
+さらに =readelf -SW= で主要セクションの増分を抜粋すると、増えた40.1MBの内訳が見えてきます。
+
+| 主要セクション | =mux.HandleFunc= | =http.Handler= | 増分 |
+|----------------+------------------+----------------+------|
+| =.gopclntab= | 13.0 MB | 25.2 MB | +12.2 MB |
+| =.text= | 11.3 MB | 21.2 MB | +9.9 MB |
+| =.go.type= | 3.6 MB | 9.7 MB | +6.1 MB |
+| =.rodata= | 0.6 MB | 0.8 MB | +0.2 MB |
+| シンボル表とDWARF一式 | 13.6 MB | 25.3 MB | +11.6 MB |
+
+未使用メソッドが残ると、機械語本体だけでなくランタイムメタデータや実行時型情報も増えます。
+=-s -w= で削れない28.4MBの増分で最も大きいのは実行位置から関数名やソース行を引くための表である =.gopclntab= の+12.2MBで、機械語の =.text= が+9.9MB、実行時型情報の =.go.type= が+6.1MBと続きます。
+
+** OpenAIとAnthropicの修正で減った範囲と残る条件
+
+OpenAIは [[https://github.com/openai/openai-go/pull/1410][PR #1410]] を [[https://github.com/openai/openai-go/releases/tag/v4.9.0][v4.9.0]] へ、 [[https://github.com/openai/openai-go/pull/1411][PR #1411]] を [[https://github.com/openai/openai-go/releases/tag/v4.10.0][v4.10.0]] へ取り込んでJSONの追加フィールド結合処理とリクエストエンコーダを共通化しました。
+Anthropicは [[https://github.com/anthropics/anthropic-sdk-go/commit/9bb6a048][コミット9bb6a048]] を [[https://github.com/anthropics/anthropic-sdk-go/releases/tag/v2.23.0][v2.23.0]] として公開し、 =func init()= によるunionの一括登録をやめて構造体タグへ移し、重複する型定義を大幅に減らしました。
+
+同じ最小プログラムで修正前と測定版の =v4.11.0= および =v2.23.0= をビルドした結果は次のとおりです。
+
+| 構成 | 修正前 | 修正後 | 削減幅 |
+|------+--------+--------+--------|
+| OpenAI単体 | 38.6 MB | 28.4 MB | -10.2 MB |
+| Anthropic単体 | 18.5 MB | 13.3 MB | -5.2 MB |
+| 両SDKのみ | 50.9 MB | 32.0 MB | -18.9 MB |
+| 両ポインタのスライスをテンプレートへ描画 | 100.0 MB | 81.3 MB | -18.7 MB |
+
+テンプレートなしの最小構成では =openai-go= が26.3%減、 =anthropic-sdk-go= が27.8%減、両SDK合計でも37.1%減っています。
+Anthropicのリリース記載にある59%削減は基本例におけるSDK増分比ですが、いずれの修正も親クライアントに全サービス型を持たせる構造は変えていないため、 =html/template= とインターフェース変換が重なる条件では依然として約40MBの差が残ります。
+
+** 手元のバイナリを確認して回避する手順
+
+この膨張を避けるには、両SDKのクライアントやそれを保持する構造体をインターフェースへ変換する経路をコードから外します。
+
+1つ目は先に示したとおり、 =*App= へ =ServeHTTP= を実装する代わりに =mux.HandleFunc= へメソッド値を登録する変更です。
+2つ目は =context.WithValue= のような値引数が =any= のAPIや、 =[]any= や =map[string]any= 、ロガーの =fmt.Printf= や =slog.Any= 、DIコンテナへクライアントや =*App= を渡さないことです。
+
+なお今回の実測で82.6MBになったのは両クライアントのポインタをインターフェース経由で渡した構成であり、片方だけを渡す場合や別経路で既にインターフェースへ変換されている場合は増減幅が変わります。
+
+手元のGoバイナリで同じ現象が起きているか確かめるには、同じ依存バージョンとビルド条件のまま登録方法を変え、stripしていないバイナリの総数と未使用サービスの個別メソッドを比べます。
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | awk '$3=="T" && ($4 ~ /openai-go/ || $4 ~ /anthropic-sdk-go/) {n++; s+=$2} \
+         END {printf "SDK T symbols: %d, total: %.2f MB\n", n, s/1e6}'
+#+end_src
+
+今回の2構成で実行した出力は次のとおりです。
+
+#+begin_src text
+# mux.HandleFunc 版 (42.6 MB)
+SDK T symbols: 38623, total: 5.30 MB
+
+# http.Handler 版 (82.6 MB)
+SDK T symbols: 85500, total: 13.73 MB
+#+end_src
+
+あわせて、実際に使っていないサービスの具体的なメソッドがバイナリへ残っているかも確認します。
+軽量版にもパラメーター型の =MarshalJSON= などに =Audio= という語自体は含まれるため、部分一致ではなく個別メソッド名で照合します。
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | grep -F -e '(*BetaDreamService).Archive' -e '(*AudioSpeechService).New'
+#+end_src
+
+=mux.HandleFunc= 版では出力が0件ですが、 =http.Handler= 版では次の3行が出力されます。
+
+#+begin_src text
+  9bcfa0       2934 T github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive
+  c2a940        565 t github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive.func1
+ 1362bc0       1203 T github.com/openai/openai-go/v4.(*AudioSpeechService).New
+#+end_src
+
+OpenAIとAnthropicのGo SDKを修正版へ上げたのにバイナリがまだ80MB前後あるときは、SDKを書き直す前に、まずクライアントを保持する構造体が =http.Handler= や =context.WithValue= を通じてインターフェースへ渡っていないか確認してみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
