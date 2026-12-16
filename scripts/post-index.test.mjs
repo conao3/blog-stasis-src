@@ -107,6 +107,16 @@ test("buildIndex resolves pairs both ways, counts inbound links and excludes dra
   assert.equal(buildIndex(files, { includeDrafts: true }).find((e) => e.url === "/blog/2026/eeeeee").draft, true)
 })
 
+test("buildIndex resolves pairs when English is the original and Japanese is the translation", () => {
+  const enFirst = [
+    { rel: "blog/2026/111111.md", text: post({ title: "English original", date: "2026-03-01 10:00", lang: "en" }) },
+    { rel: "blog/2026/222222.md", text: post({ title: "日本語訳", date: "2026-03-02 10:00", original: "/blog/2026/111111" }) },
+  ]
+  const by = Object.fromEntries(buildIndex(enFirst).map((e) => [e.url, e]))
+  assert.equal(by["/blog/2026/111111"].pair, "/blog/2026/222222")
+  assert.equal(by["/blog/2026/222222"].pair, "/blog/2026/111111")
+})
+
 test("queryIndex filters by lang, tag, text and orphans", () => {
   const entries = buildIndex(files)
   assert.deepEqual(queryIndex(entries, parseArgs(["--lang", "en"])).map((e) => e.url), ["/blog/2026/bbbbbb", "/blog/2026/dddddd"])

@@ -26,7 +26,8 @@
     (footnote-reference . stasis-md-footnote-reference)
     (src-block . stasis-md-src-block)
     (line-break . stasis-md-line-break)
-    (paragraph . stasis-md-paragraph)))
+    (paragraph . stasis-md-paragraph)
+    (table . stasis-md-table)))
 
 (defconst stasis-md-paragraph-break "\nSTASIS-MD-PARAGRAPH-BREAK\n")
 
@@ -35,6 +36,11 @@
 
 (defun stasis-md-paragraph (paragraph contents info)
   (string-replace stasis-md-paragraph-break "\n\n" (org-md-paragraph paragraph contents info)))
+
+(defun stasis-md-table (table contents info)
+  "Export TABLE via `org-md--convert-to-html' and normalize root-relative hrefs."
+  (string-replace "href=\"file:///" "href=\"/"
+                  (org-md--convert-to-html table contents info)))
 
 (defun stasis-md-template (contents info)
   (concat
