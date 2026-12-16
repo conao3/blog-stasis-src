@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .axis { font-size: 20px; fill: #334155; }
+      .legend { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .val-red { font-size: 20px; font-weight: 700; fill: #dc2626; }
+      .val-amber { font-size: 20px; font-weight: 700; fill: #b45309; }
+      .val-green { font-size: 20px; font-weight: 700; fill: #059669; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">行数に対する全再描画のCPU時間 (両対数グラフ)</text>
+  <text x="28" y="76" class="sub">17行のMarkdown節を繰り返した255行〜4,080行の中央値 (Emacs 31.1、byte-compile済み)</text>
+  <line x1="28" y1="112" x2="62" y2="112" stroke="#dc2626" stroke-width="4"/>
+  <circle cx="45" cy="112" r="5" fill="#dc2626"/>
+  <text x="72" y="119" class="legend">10e3e55 (5月時点)</text>
+  <line x1="323" y1="112" x2="357" y2="112" stroke="#d97706" stroke-width="4" stroke-dasharray="10 6"/>
+  <circle cx="340" cy="112" r="5" fill="#d97706"/>
+  <text x="367" y="119" class="legend">3dbe218 (削除処理を修正)</text>
+  <line x1="658" y1="112" x2="692" y2="112" stroke="#059669" stroke-width="4"/>
+  <circle cx="675" cy="112" r="5" fill="#059669"/>
+  <text x="702" y="119" class="legend">866284c (現行)</text>
+  <line x1="132" y1="456.1" x2="855" y2="456.1" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="463.1" class="axis code" text-anchor="end">10ms</text>
+  <line x1="132" y1="362.7" x2="855" y2="362.7" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="369.7" class="axis code" text-anchor="end">100ms</text>
+  <line x1="132" y1="269.3" x2="855" y2="269.3" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="276.3" class="axis code" text-anchor="end">1秒</text>
+  <line x1="132" y1="175.9" x2="855" y2="175.9" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="118" y="182.9" class="axis code" text-anchor="end">10秒</text>
+  <line x1="132.0" y1="152" x2="132.0" y2="505" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="132.0" y="537" class="axis code" text-anchor="middle">255</text>
+  <line x1="312.8" y1="152" x2="312.8" y2="505" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="312.8" y="537" class="axis code" text-anchor="middle">510</text>
+  <line x1="493.5" y1="152" x2="493.5" y2="505" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="493.5" y="537" class="axis code" text-anchor="middle">1,020</text>
+  <line x1="674.2" y1="152" x2="674.2" y2="505" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="674.2" y="537" class="axis code" text-anchor="middle">2,040</text>
+  <line x1="855.0" y1="152" x2="855.0" y2="505" stroke="#f1f5f9" stroke-width="1.5"/>
+  <text x="855.0" y="537" class="axis code" text-anchor="middle">4,080</text>
+  <line x1="132" y1="152" x2="132" y2="505" stroke="#64748b" stroke-width="2"/>
+  <line x1="132" y1="505" x2="855" y2="505" stroke="#64748b" stroke-width="2"/>
+  <text x="493.5" y="573" class="axis" text-anchor="middle">文書の行数 (行)</text>
+  <polyline fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="132.0,457.8 312.8,402.3 493.5,345.3 674.2,265.2 855.0,175.2"/>
+  <circle cx="132.0" cy="457.8" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="312.8" cy="402.3" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="493.5" cy="345.3" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="674.2" cy="265.2" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="855.0" cy="175.2" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <text x="869.0" y="182.2" class="val-red">約10秒</text>
+  <polyline fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" points="132.0,485.9 312.8,448.4 493.5,405.5 674.2,360.2 855.0,310.4"/>
+  <circle cx="132.0" cy="485.9" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="312.8" cy="448.4" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="493.5" cy="405.5" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="674.2" cy="360.2" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="855.0" cy="310.4" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <text x="869.0" y="317.4" class="val-amber">362.8ms</text>
+  <polyline fill="none" stroke="#059669" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="132.0,464.7 312.8,439.7 493.5,410.6 674.2,381.1 855.0,353.0"/>
+  <circle cx="132.0" cy="464.7" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="312.8" cy="439.7" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="493.5" cy="410.6" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="674.2" cy="381.1" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="855.0" cy="353.0" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <text x="869.0" y="360.0" class="val-green">127.2ms</text>
+  <line x1="979.0" y1="175.2" x2="979.0" y2="353.0" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="991.0" y="271.1" class="legend">約80倍</text>
+</svg>

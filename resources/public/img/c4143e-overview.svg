@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="580" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="46" class="title">テスト40件通過の裏で見落としていた3つの観点</text>
+  <text x="28" y="78" class="sub">richmd-mode.el の初期テストが確認していた範囲と、修正前に残っていた4件の不具合</text>
+
+  <!-- Left panel: Tested -->
+  <rect x="28" y="104" width="440" height="446" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <rect x="48" y="124" width="290" height="38" rx="8" fill="#059669"/>
+  <text x="193" y="150" class="badge" text-anchor="middle">既存テストが見ていた範囲</text>
+
+  <rect x="48" y="182" width="400" height="106" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="66" y="216" class="node">正常な短い文書の描画</text>
+  <text x="66" y="248" class="desc">見出し、太字、リンク、表、コードが</text>
+  <text x="66" y="274" class="desc">意図どおりの装飾になるか</text>
+
+  <rect x="48" y="304" width="400" height="106" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="66" y="338" class="node">解除後のoverlay件数</text>
+  <text x="66" y="370" class="desc">モードを切ったあとに自作overlayが</text>
+  <text x="66" y="396" class="desc">0件になることだけを確認</text>
+
+  <rect x="48" y="426" width="400" height="104" rx="10" fill="#d1fae5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="66" y="464" class="ok">結果: 40件すべて通過</text>
+  <text x="66" y="498" class="desc">byte-compile警告も0件でCI通過</text>
+
+  <!-- Right panel: Missed -->
+  <rect x="492" y="104" width="580" height="446" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <rect x="512" y="124" width="320" height="38" rx="8" fill="#dc2626"/>
+  <text x="672" y="150" class="badge" text-anchor="middle">抜けていた3観点と4件の不具合</text>
+
+  <rect x="512" y="182" width="540" height="106" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="530" y="216" class="warn">1. 入力の大きさ (再描画の計算量)</text>
+  <text x="530" y="248" class="desc">1件ごとに全体を走査するため、</text>
+  <text x="530" y="274" class="desc">4,080行の再描画が約10秒まで増加</text>
+
+  <rect x="512" y="304" width="540" height="106" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="530" y="338" class="warn">2. 崩れた入力 (GFM許容の列超過)</text>
+  <text x="530" y="370" class="desc">列が多い表1行で例外終了し、</text>
+  <text x="530" y="396" class="desc">コードブロック以外の装飾が付かなくなる</text>
+
+  <rect x="512" y="426" width="540" height="104" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="530" y="460" class="warn">3. 後片付けと管理状態 (2件の漏れ)</text>
+  <text x="530" y="490" class="desc">解除後に不可視設定と属性が残留し、</text>
+  <text x="530" y="516" class="desc">長さ0のoverlayは即消えて追跡リストだけ増加</text>
+</svg>
