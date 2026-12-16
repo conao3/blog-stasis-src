@@ -260,6 +260,12 @@ void verify_kernel(const uint8_t *in, size_t n) {
 }
 ```
 
+`deckard-ffmpeg` では実装言語とABIを変えずに同じリポジトリ内で処理を差し替えたため、テストケースをゼロから用意する手間を抑えられました。
+FFmpeg既存の `checkasm` 8,583件を移植なしでそのまま動かせたうえ、追加した検証コードも `bench_swscale.cpp` の302行、 [bench\_ffmpeg.cpp](https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/bench_ffmpeg.cpp) の1,104行、 [tests/checkasm/proresdsp.c](https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/tests/checkasm/proresdsp.c) の72行にとどまりました。
+
+自前ハーネスでも単体テストは決定論的ハッシュと端数サイズのループで入力を作り、E2Eは公開実映像を使い、正解はすべて変更前リビジョンや純C実装の出力から自動生成しています。
+別言語へ書き換える場合でも、CLIやFFI経由で旧実装と新実装の出力を突き合わせる差分テストにすれば、期待値を手書きせずに同じ検証を組めます。
+
 
 ## 手順2 公開実データと交互計測でハーネス自体の誤りを直す
 
