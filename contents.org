@@ -48102,11 +48102,11 @@ Breezeは任意言語の小さな関数を数分で調べる初動調査に向�
 手元にLean 4.35.0とGCCがあれば、Breezeは11秒、Certも初回97秒で動き始めます。
 既存のCパーサや境界処理をAIエージェントと点検する場面で、まずBreezeで確認し、必要なC関数だけ =proofcert= へ進める流れは現実的な選択肢になります。
 
-* FFmpeg 9.1フォークのDeckard FFmpegをLinuxで同一条件ビルドして実測比較する
+* Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 :properties:
 :export_file_name: generated/contents/blog/2026/9bfffd
-:export_date: 2026-12-15 16:58
-:export_updated: 2026-12-15 16:58
+:export_date: 2026-12-15 20:17
+:export_updated: 2026-12-15 20:17
 :export_draft: t
 :export_tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
 :end:
@@ -48127,27 +48127,26 @@ Bit-exact. Zero regressions. Open source today, with a 1-command benchmark on re
 This is Deckard FFmpeg, our optimized version, and definitive proof that human code is not the gold standard anymore.
 https://deckardplayer.com/ffmpeg/]]
 
-公式ベンチマークはWindows上でLTOと実映像学習PGOを有効にしたMSVCビルドと汎用のBtbN GCCビルドの比較が中心です。
-コンパイラやビルド条件を除いた実装差を確かめるため、Linux x86_64の独立環境でFFmpeg 9.1本体と並べて実測しました。
-
-同一GCCと非PGOで比較すると、 =libswscale= の4K 10-bit変換は2.3倍から2.7倍、ファイルを開く処理は最大9.5倍速くなる一方、4K HEVCのソフトウェアデコードは同等にとどまりました。
-あわせて最適化時の差分テストと番兵検査で再現できるupstream側のNV12不具合も確認できました。
+こうした高速化と不具合発見の報告を見ると、同じ進め方を自分のソフトウェアへ応用するには何から手を付ければよいかが気になります。
+そこで同一GCCと非PGOのLinux x86_64環境でFFmpeg 9.1本体と並べて実装差を確かめたうえで、50コミットの履歴と公開された [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]] の却下済み仮説ログから他のプロジェクトへ持ち帰れる4段階の進め方を整理しました。
 
 [[github:timsoret/deckard-ffmpeg::C][Performance-optimized, strictly LGPL-2.1+ fork of FFmpeg built for instant cold open, fast 4K AV1 scrubbing, and 8K ProRes playback.]]
 
 [[./resources/public/img/9bfffd-overview.svg]]
 
-** 同一GCCと非PGOでの実測比較
+** 同一GCCと非PGOで確かめる実装差と環境差
 
-比較対象にはFFmpeg 9.1のupstreamベース [[https://github.com/timsoret/deckard-ffmpeg/commit/0cad0744d7][0cad0744d7]] と [[https://github.com/timsoret/deckard-ffmpeg/releases/tag/deckard-9.1-p4][deckard-9.1-p4]] の [[https://github.com/timsoret/deckard-ffmpeg/commit/e9e2b0291d][e9e2b0291d]] を選び、Intel Xeon 2.10 GHz 4コアとメモリ15 GiBの独立したLinux x86_64クラウド環境で計測しました。
+公式ベンチマークはWindows上でLTOと実映像学習PGOを有効にしたMSVCビルドと汎用のBtbN GCCビルドの比較が中心です。
+まずビルド条件の影響を取り除くため、FFmpeg 9.1のupstreamベース [[https://github.com/timsoret/deckard-ffmpeg/commit/0cad0744d7][0cad0744d7]] と [[https://github.com/timsoret/deckard-ffmpeg/releases/tag/deckard-9.1-p4][deckard-9.1-p4]] の [[https://github.com/timsoret/deckard-ffmpeg/commit/e9e2b0291d][e9e2b0291d]] をIntel Xeon 2.10 GHz 4コアとメモリ15 GiBの独立したLinux x86_64環境で同一条件でビルドしました。
+
 両ビルドとも [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/.github/workflows/ci.yml][ci.yml]] の =linux-x86_64= と同じ =--disable-everything= 構成を使い、GCC 13.3.0とNASM 2.16.01でPGOなしのままビルドしたところ、所要時間はFFmpeg 9.1本体が113秒、 =deckard-9.1-p4= が112秒でした。
 
 入力には [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/run_public_bench.sh][run_public_bench.sh]] と同じ公開実映像からJellyfinの1080p AVC MP4と4K HEVC HDR10 MP4、FFmpeg FATEのDNxHR 12-bit MOV、および4K HEVCから切り出した実フレームと4K ProRes 422 HQを使いました。
-各入力で1回のウォームアップ後に両ビルドを交互に5回測って中央値を取りました。
+各入力で1回のウォームアップ後に両ビルドを交互に5回測り、中央値を取りました。
 
 [[./resources/public/img/9bfffd-bench-compare.svg]]
 
-結果を並べると、ファイルを開く処理と =libswscale= の4K 10-bit変換、DNxHRとProResのデコードでは非PGOのLinux GCCでも処理時間の短縮が確認できました。
+非PGOのLinux GCCでもファイルを開く処理は最大9.5倍、 =libswscale= の4K 10-bit変換は2.3倍から2.7倍、DNxHRは1.6倍、ProResは1.1倍から1.2倍と短縮が確認できました。
 デコード出力のSHA-256ハッシュはProRes、HEVC、DNxHRの3種すべてでFFmpeg 9.1本体と完全に一致しています。
 
 | 処理 | FFmpeg 9.1 | deckard-9.1-p4 | 倍率 |
@@ -48166,8 +48165,7 @@ https://deckardplayer.com/ffmpeg/]]
 | 4K HEVC HDR10 120フレーム デコード 並列 | 1,767.1 ms | 1,825.0 ms | 1.0倍 |
 | 4K HEVC HDR10 120フレーム デコード 1スレッド | 4,896.6 ms | 4,904.7 ms | 1.0倍 |
 
-同じ環境でFFmpeg付属のアセンブリ検証ツール =checkasm= を動かすと、FFmpeg 9.1本体で8,583件、 =deckard-9.1-p4= で追加したAVX2カーネル分を含む8,673件がすべて通過しました。
-カーネル単体のサイクル計測でも、新設および書き換え対象のAVX2実装はすべて本体の最速経路を上回っています。
+同じ環境でFFmpeg付属の =checkasm= を動かすと、FFmpeg 9.1本体で8,583件、 =deckard-9.1-p4= で追加したAVX2カーネル分を含む8,673件がすべて通過し、カーネル単体のサイクル数もすべて本体の最速経路を下回りました。
 
 | checkasm カーネル | FFmpeg 9.1 最速 | deckard-9.1-p4 AVX2 | 倍率 |
 |-------------------+-----------------+---------------------+------|
@@ -48176,77 +48174,119 @@ https://deckardplayer.com/ffmpeg/]]
 | =hevc_idct_16x16_10= | 521.3 cycles AVX | 259.5 cycles | 2.0倍 |
 | =hevc_idct_32x32_10= | 3,347.4 cycles AVX | 1,904.3 cycles | 1.8倍 |
 
-** 速くなる仕組みと4K HEVCで差が出ない理由
+4K HEVC HDR10のソフトウェアデコードでは、 [[https://github.com/timsoret/deckard-ffmpeg/commit/921b7a65ca][921b7a65ca]] の =hevc_idct= が単体で1.8倍から2.0倍速いのに、120フレーム全体では4,896.6 ms対4,904.7 msと差が出ませんでした。
 
-H.264 MP4のCold Openが12.1 msから1.5 ms、DNxHR MOVが10.7 msから1.1 msまで縮んだ主因は、 [[https://github.com/timsoret/deckard-ffmpeg/commit/f22117c895][f22117c895]] と [[https://github.com/timsoret/deckard-ffmpeg/commit/bbd3c87b16][bbd3c87b16]] で各デコーダへ =FF_CODEC_CAP_SKIP_FRAME_FILL_PARAM= を導入した点にあります。
-通常の =avformat_find_stream_info= は画素フォーマットや解像度を確定させるために先頭フレームを実際にデコードするのですが、 =deckard-ffmpeg= ではSPSとPPSのヘッダ解析だけでストリーム情報を埋めて本体のデコードを省いています。
+Windows計測ではMSVCでCフォールバックしていたCABAC復号を [[https://github.com/timsoret/deckard-ffmpeg/commit/4b83a9b0a7][4b83a9b0a7]] の逆数テーブルで置き換えた分とPGOの寄与が大きく、HEVCが伸びています。
+一方、もともとインラインアセンブリ版CABACが動くLinux GCCでは、IDCT短縮だけでは全体の中央値が動きませんでした。
 
-実測の内訳を見ても、 =avformat_open_input= 単体はほぼ変わらないまま =avformat_find_stream_info= がH.264で11.5 msから0.9 ms、DNxHRで10.2 msから0.7 msへ減りました。
-取得できた幅、高さ、画素フォーマット、フレームレートも両ビルドで一致しています。
+** 他のソフトウェアへ応用する4段階の最適化手順
 
-4K HEVC MP4はコンテナヘッダ時点で必要な情報がそろっており =find_stream_info= の負荷がもともと小さいため、0.9 ms対0.8 msと差はほとんど出ませんでした。
+=deckard-ffmpeg= のコミット履歴と [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]] を通して読むと、再現できる成果は検証ハーネスを先に置いて1仮説ずつ採否を決める反復手順から生まれています。
 
-=libswscale= が2.3倍から2.7倍速くなったのは、 =sws_scale= のマルチスレッド処理に [[https://github.com/timsoret/deckard-ffmpeg/commit/2e5de03bcb][2e5de03bcb]] や [[https://github.com/timsoret/deckard-ffmpeg/commit/9b8b05a89b][9b8b05a89b]] で追加された10-bitと12-bit向けのAVX2水平スケーリングと半クロマRGB32の融合カーネルが組み合わさったためです。
-DNxHRの1.6倍とProResの1.1倍から1.2倍についても、 [[https://github.com/timsoret/deckard-ffmpeg/commit/037a1aa19c][037a1aa19c]] の2ブロック同時IDCTと [[https://github.com/timsoret/deckard-ffmpeg/commit/95c4162d67][95c4162d67]] のインプレースゼロ化IDCTが処理時間を短縮しています。
+[[./resources/public/img/9bfffd-workflow.svg]]
 
-4K HEVC HDR10のソフトウェアデコードでは、 [[https://github.com/timsoret/deckard-ffmpeg/commit/921b7a65ca][921b7a65ca]] で導入した256-bit AVX2の =hevc_idct= が単体で1.8倍から2.0倍速くなっています。
-しかし120フレームの全体時間では1スレッドが4,896.6 ms対4,904.7 ms、並列が1,767.1 ms対1,825.0 msとなり、差が出ませんでした。
+*** 手順1 最適化の前に基準実装との一致検査と番兵テストを組む
 
-Windowsの公式計測でHEVCが伸びている背景には、PGOの寄与に加えて [[https://github.com/timsoret/deckard-ffmpeg/commit/4b83a9b0a7][4b83a9b0a7]] の逆数テーブルによるCABAC復号の高速化があります。
-MSVCではGNUインラインアセンブリが無効になり、CABAC復号がCフォールバックしていたためです。
+コードへ手を入れる前に、遅くても正しい基準実装の出力と最適化後の出力を1バイト単位で突き合わせるテストハーネスを用意します。
+さらに出力バッファの末尾へ固定値の番兵バイトを敷き、アラインメントに合わない端数サイズや極端な入力値を通すと、SIMDやポインタ演算の境界外書き込みを機械的に検出できます。
 
-Linux GCCビルドはもともとインラインアセンブリ版のCABACが有効なため、IDCTの短縮分だけではデコード全体の中央値に差が表れにくい結果になりました。
-
-** 差分テストと番兵検査で再現できたFFmpeg 9.1の不具合
-
-=deckard-ffmpeg= が公開している [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/patches/upstream/0001-swscale-x86-fix-yuv2nv12cX-avx2-dither-and-overrun.patch][NV12向けの独立パッチ]] は、FFmpeg 9.1本体の =ff_yuv2nv12cX_avx2= にあるクロマ値のずれと行末の境界外書き込みを指摘しています。
-実際に両ビルドの =libswscale= へリンクする小さなCプログラムを書き、出力行の末尾64バイトへ =0xA5= の番兵バイトを敷いたうえで、純Cの =-cpuflags 0= とAVX2有効時の出力を比べました。
+実際に =deckard-ffmpeg= の [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/bench_swscale.cpp][bench_swscale.cpp]] にならい、出力行の末尾64バイトへ =0xA5= を埋めた小さなCハーネスで両ビルドの =libswscale= を比較すると、FFmpeg 9.1本体の =ff_yuv2nv12cX_avx2= にある既存不具合がそのまま再現しました。
 
 #+begin_src text
 upstream FFmpeg 9.1 (0cad0744d7):
   68x32->34x16 const514 BILINEAR      Ydiff=0 UVdiff=112    OOB_Y=84 OOB_UV=98
   68x32->34x16 ramp     BILINEAR      Ydiff=0 UVdiff=56     OOB_Y=84 OOB_UV=98
   3840x2160->1920x1080 const514 BITEX Ydiff=0 UVdiff=517440 OOB_Y=0  OOB_UV=0
-  3840x2160->1920x1080 ramp     BITEX Ydiff=0 UVdiff=258481 OOB_Y=0  OOB_UV=0
 
 deckard-9.1-p4 (e9e2b0291d):
   68x32->34x16 const514 BILINEAR      Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
   68x32->34x16 ramp     BILINEAR      Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
   3840x2160->1920x1080 const514 BITEX Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
-  3840x2160->1920x1080 ramp     BITEX Ydiff=0 UVdiff=0      OOB_Y=0  OOB_UV=0
 #+end_src
 
-FFmpeg 9.1本体では、クロマ幅が8の倍数にならない =68x32= から =34x16= への変換でUV面に最大112バイトの差分が生じ、行末の番兵領域にもY面で84バイト、UV面で98バイトの合計182バイトが書き込まれました。
-4Kから1080pへの縮小でも、厳密一致を求める =SWS_BITEXACT= を指定した状態でUV面に最大517,440バイトの差分が残ります。
+FFmpeg 9.1本体ではクロマ幅が8の倍数でない =34x16= の出力でUV面に112バイトの差分が生じ、行末の番兵領域にもY面84バイトとUV面98バイトの合計182バイトがはみ出しました。
+本体のアセンブリが =punpcklwd= でUとVを交互に並べたあとに非インターリーブ順のディザを加えていた点と、端数を考慮せず16バイト単位で書き込んでいた点が原因でした。
 
-差分を確認すると、FFmpeg 9.1本体のアセンブリは =punpcklwd= でUとVを交互に並べたあとに非インターリーブ順のディザベクトルを加えており、C実装とディザの対応がずれていました。
-さらにループ末尾で幅の端数を考慮せず16バイト単位で書き込んでいたため、クロマ幅が8の倍数でない行で末尾をはみ出します。
+公開実映像の4K 1フレームでも、本体はNV12 bilinearとBGRA bicubic半クロマの2種でAVX2と純CのSHA-256が食い違いましたが、 =deckard-9.1-p4= は全ケースで純Cと一致しました。
 
-公開実映像の4K 1フレームを =ffmpeg= コマンドで変換してSHA-256を比較したところ、FFmpeg 9.1本体はNV12 bilinearとBGRA bicubic半クロマの2種でAVX2出力が純Cと食い違いました。
-対する =deckard-9.1-p4= は番兵テスト8件すべてで差分0バイトかつ境界外書き込み0バイトになり、実映像5種もすべて純CとSHA-256が完全に一致しました。
+別のCやRustのプロジェクトへ持ち込む場合も、次のような最小構造を最初に1本書いておけば、以降の全変更でビット一致とメモリ境界を同じコマンドで確認できます。
 
-** 再生専用フォークとしての前提の違い
+#+begin_src c
+enum { PAD = 64 };
+const uint8_t CANARY = 0xA5;
 
-=deckard-ffmpeg= はローカル動画プレイヤーの応答速度を最優先に設計されており、汎用ライブラリとしてのFFmpegとは前提の置き方が異なります。
-その違いがコード上に表れている例が、 [[https://github.com/timsoret/deckard-ffmpeg/commit/96f7671f9b][96f7671f9b]] で追加された =libavformat/file.c= の =fast_ro= 経路です。
+void verify_kernel(const uint8_t *in, size_t n) {
+    uint8_t ref[MAX_OUT + PAD], opt[MAX_OUT + PAD];
+    memset(ref, CANARY, sizeof(ref));
+    memset(opt, CANARY, sizeof(opt));
 
-通常ファイルを読み取り専用で開くとき、 =fast_ro= はその時点の =fstat()= で得たファイルサイズを保持し、以降の =AVSEEK_SIZE= と =SEEK_END= をシステムコールなしで返します。
+    run_reference(in, n, ref);   /* 既存の単純な実装や -cpuflags 0 */
+    run_optimized(in, n, opt);   /* 最適化版 */
+
+    assert(memcmp(ref, opt, n) == 0);
+    for (size_t i = n; i < n + PAD; i++) {
+        assert(opt[i] == CANARY); /* 端数サイズでの境界外書き込みを検出 */
+    }
+}
+#+end_src
+
+*** 手順2 公開実データと交互計測でハーネス自体の誤りを直す
+
+最適化で意外と見落としやすいのがベンチマーク自身のバグで、 =deckard-ffmpeg= の履歴でも実装と交互に計測側の修正が何度も入っています。
+
+[[https://github.com/timsoret/deckard-ffmpeg/commit/c1a3df193e][c1a3df193e]] では非同期GPUキューの完了を待たずに測っていた見かけの短縮を修正し、 [[https://github.com/timsoret/deckard-ffmpeg/commit/096819f2d8][096819f2d8]] ではフラッシュ前の古いフレームが混ざる問題を取り除いてパリティを40ケースへ広げました。
+さらに [[https://github.com/timsoret/deckard-ffmpeg/commit/a6fba76156][a6fba76156]] では合成クリップを廃止し、100%公開実映像へ差し替えています。
+
+合成データや単純な乱数はエントロピーや分岐の偏りが実データと異なるため、実運用で負ける最適化を通してしまう恐れがあります。
+あわせて今回のLinux HEVC実測のようにカーネル単体では2.0倍速くてもE2Eでは1.0倍にとどまる例もあるため、単体マイクロベンチと実データE2Eを必ず対で用意し、比較対象と最適化版を交互に5回測って中央値で判断する運用がぶれを防ぎます。
+
+*** 手順3 不要な仕事削除からPGOの順で回し、負けた仮説は即座に捨てる
+
+=deckard-ffmpeg= で大きな倍率が出た順を整理すると、他のソフトウェアでも共通する着手順序が見えてきます。
+
+1. 不要な仕事とシステムコールの削除では、 [[https://github.com/timsoret/deckard-ffmpeg/commit/f22117c895][f22117c895]] と [[https://github.com/timsoret/deckard-ffmpeg/commit/bbd3c87b16][bbd3c87b16]] で先頭フレームのデコードを省く =FF_CODEC_CAP_SKIP_FRAME_FILL_PARAM= を導入したCold OpenがH.264で8.0倍、DNxHRで9.5倍縮み、 [[https://github.com/timsoret/deckard-ffmpeg/commit/8f98b7baed][8f98b7baed]] はVP9でVulkan非使用時の不要なビットストリーム解析を止めています。
+2. メモリ確保、ゼロ埋め、ロック競合の削減では [[https://github.com/timsoret/deckard-ffmpeg/commit/95c4162d67][95c4162d67]] が8 KBのL1常駐スクラッチを再利用して8K ProRes 4444で1フレームあたり12.2 MBの =memset= を消し、 [[https://github.com/timsoret/deckard-ffmpeg/commit/229328f473][229328f473]] が待機スレッドがないときのロックと再開通知を省きました。
+3. ホットカーネルのSIMD広幅化と融合では、アルゴリズムと同期の無駄を削ったあとに [[https://github.com/timsoret/deckard-ffmpeg/commit/2e5de03bcb][2e5de03bcb]] や [[https://github.com/timsoret/deckard-ffmpeg/commit/037a1aa19c][037a1aa19c]] のように支配的な変換とIDCTへAVX2やNEONを投入します。
+4. 最後のLTOとPGOのビルド最適化では、コード変更が落ち着いた段階でコンパイラの自動最適化を適用し、副作用も検査します。
+
+実際 [[https://github.com/timsoret/deckard-ffmpeg/commit/cc960e6463][cc960e6463]] ではMSVCの積極PGOが54箇所の =av_always_inline= を展開して1関数のスタックフレームが1.01 MBへ膨らみスタックオーバーフローを起こしており、 =av_noinline= を付けて防いだ結果バイナリも294 KB縮みました。
+
+もう1つ参考になるのが、 [[https://github.com/timsoret/deckard-ffmpeg/blob/da19b2f4c9/RESEARCH.md][RESEARCH.md]] に記録された「実測で却下した仮説」の一覧です。
+机上では速く見える案でも、実映像と実CPUで負けたものは採用せず理由ごと捨てています。
+
+| 試した仮説 | 狙い | 実測で起きた結果 | 判断 |
+|------------+------+------------------+------|
+| ProRes ACの9-bit統合LUT | 2段階復号を1回のL1テーブル引きへ短縮 | 実映像の高エントロピーでヒット率50%から60%にとどまり分岐予測ミス増、15%悪化 | 却下 |
+| ProRes IDCTの非時間ストア =vmovntdq= | 8K出力でのL3キャッシュ汚染を回避 | 半キャッシュライン幅の書込がWrite Combining Bufferを圧迫、27%から34%悪化 | 却下 |
+| =file.c= の読込バッファ128 KiB化 | 大容量ファイルのシステムコール削減 | ランダムヘッダシークで先読みが無駄になり0.9 ms悪化 | 却下 |
+| H.264 10-bit 16x16コピーのAVX2化 | 32バイト単位のYMM転送で高速化 | 小さな512バイト転送で =vzeroupper= 負荷が上回り11.0から13.4 cyclesへ悪化 | 却下 |
+
+AIエージェントへ高速化を任せると、こうした「理論上は速そうな案」を短時間で何本も書いてくれます。
+そのまま積み上げるとコードが複雑になるだけで逆に遅くなるため、1仮説ごとにA/B計測して悪化した案を即座に捨て、負けた理由を1行残して同じ失敗案の再試行を防ぐ仕組みが欠かせません。
+
+*** 手順4 アプリ専用の割り切りと汎用ライブラリの前提を分ける
+
+高速化を進めるほど、特定の用途だから成り立つ前提と汎用ライブラリで守るべき挙動の線引きが重要になります。
+=deckard-ffmpeg= でその違いが表れているのが [[https://github.com/timsoret/deckard-ffmpeg/commit/96f7671f9b][96f7671f9b]] で追加された =libavformat/file.c= の =fast_ro= 経路です。
+
+通常ファイルを読み取り専用で開くとき、 =fast_ro= は開いた時点の =fstat()= で得たサイズを保持し、以降の =AVSEEK_SIZE= と =SEEK_END= をシステムコールなしで返します。
 4,096バイトのファイルを =avio_open= で開いたまま別ハンドルから4,096バイト追記して =avio_size= を呼び直すテストを動かすと、FFmpeg 9.1本体は4,096から8,192へ追従するのに対し、 =deckard-9.1-p4= は4,096のまま返りました。
 
-すでに書き終わったローカル動画ファイルを再生する用途では不要な =fstat= を省けますが、録画中や追記中のファイルを扱う用途では前提が異なります。
-またTim SoretさんはXの返信で、FFmpegコミュニティがAI生成コードに否定的なためupstreamへパッチを提出する予定はないと述べており、当面はDeckard Player向けの独立フォークとして維持される見込みです。
+書き終わったローカル動画ファイルを再生する専用プレイヤーでは不要な =fstat= を省けますが、録画中や追記中のファイルを扱う汎用ライブラリでは挙動が変わります。
+他のソフトウェアで最適化するときも、アプリ固有の前提に依存する変更と汎用的に安全な変更は別コミットへ分けておくと、upstreamへのパッチ提出や将来の保守で切り戻しやすくなります。
 
-** 検証を先に置く最適化の設計から持ち帰れること
+** 自分のリポジトリへ持ち込む1仮説ごとの完了条件
 
-=deckard-ffmpeg= が3日間で45コミットを破綻なく積み上げ、既存のNV12不具合まで検出できた背景には、実装と同時に用意された3層の検証体制があります。
+ここまでをまとめると、自分のCやRustのプロジェクトでAIエージェントと一緒に高速化を回すときは、実装指示より先に次の5点を1コミットの完了条件として渡すのが実用的です。
 
-- 合成データを使わず公開済みの実映像をSHA-256検証付きで自動取得する [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/run_public_bench.sh][run_public_bench.sh]] を置き、第三者が自分のCPUで1コマンドで再測できる形にしています。
-- =checkasm= 8,673件の通過に加え、純Cの =-cpuflags 0= とSIMD出力のSHA-256を全ケースで突き合わせ、速度を上げても画素が1ビットも変わらないことを機械的に確かめています。
-- [[https://github.com/timsoret/deckard-ffmpeg/blob/e9e2b0291d/bench/bench_swscale.cpp][bench_swscale.cpp]] で各行の右側に =0xA5= の番兵バイトを敷き、端数幅や極端な画素値を通すことでメモリ破壊を自動で検出しています。
+- 基準実装と最適化版の出力が対象コーパスすべてでバイト単位まで一致していること
+- 端数サイズと極端な値を含むテストでバッファ末尾の =0xA5= 番兵が1バイトも書き換わっていないこと
+- 公開または本番に近い実データを使い、単体計測とE2Eの両方を交互5回測って中央値で改善していること
+- LTOやPGOを触る場合はバイナリサイズとスタックフレーム上限も同時に確認していること
+- 悪化または同等だった仮説はコードを残さず破棄し、理由を1行ログへ記録すること
 
-この構成はFFmpegに限らず、CやRustの高速化をAIエージェントと進める場面でもそのまま応用できます。
-
-以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも感じたことですが、基準実装との出力一致、境界を検査する番兵テスト、誰でも再実行できる公開実データの3点を速度計測とあわせて先に用意しておくと、書き換えを進めても回帰や既存バグを早い段階で検出できます。
+以前 [[/blog/2026/3f1dca][Romacsを実測したとき]] や [[/blog/2026/587a92][zstd-rsを高速化したとき]] にも同じ構造が見えましたが、低レイヤの高速化で成果を安定して積み上げるには、複雑な最適化を思いつくことよりも、正しさを素早く判定して効果のない仮説を機械的に捨てられる検証環境を先に作ることが重要です。
+まずは対象プロジェクトで一番時間がかかっている処理の1本に対して、基準出力ハッシュ、末尾番兵、公開実データの交互ベンチの3点セットを作るところから始めると、AIエージェントとの反復がそのまま再現可能な改善へつながります。
 
 * COMMENT Local variables
 # Local Variables:
