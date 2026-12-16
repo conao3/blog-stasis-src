@@ -1,4 +1,4 @@
-Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できない実バグ2件を見つけた
+Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
 Date: 2026-12-16 12:00
 Updated: 2026-12-16 12:00
 Draft: true
@@ -11,7 +11,7 @@ Metaが2026年12月14日に公開した [code-proof](https://github.com/facebook
 実験の題材はnginxのQUICトランスポートパラメータ解析コード `src/event/quic/ngx_event_quic_transport.c` です。
 
 このファイルでは下位の可変長整数パーサ `ngx_quic_parse_int` の28行が全入力で正しいと証明できます。
-しかし2026年12月16日時点で直近5週間に直された実バグ2件は、いずれもその戻り値を受け取る呼び出し側 `ngx_quic_parse_transport_param` にありました。
+しかし2026年12月16日時点で直近5週間に直されたバグ2件は、いずれもその戻り値を受け取る呼び出し側 `ngx_quic_parse_transport_param` にありました。
 
 修正内容もコミット履歴も与えられていない独立エージェントがRFC 9000の原文だけから命題を書き起こし、その命題で修正前後の3リビジョンへcode-proofを適用しました。
 その結果、下位28行の証明だけでは2件とも見逃すのに対し、呼び出し側まで検証対象を広げると2件のバグをそれぞれ約6秒で反例として検出でき、最新版では全入力の証明まで通りました。
@@ -23,7 +23,7 @@ Metaが2026年12月14日に公開した [code-proof](https://github.com/facebook
 ![img](../../../../resources/public/img/fa9ab7-overview.svg)
 
 
-# 実験の題材となるnginxの実バグ2件と不変の28行
+# 実験の題材となるnginxのバグ2件と不変の28行
 
 題材とした `src/event/quic/ngx_event_quic_transport.c` には、クライアントが送るQUICトランスポートパラメータ列を解析する3つの関数が並んでいます。
 

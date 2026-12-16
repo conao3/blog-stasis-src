@@ -23,7 +23,7 @@
   </defs>
 
   <rect x="0" y="0" width="1100" height="680" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="44" class="title">同じファイル内で証明済みの 28 行と、実バグ 2 件が起きた呼び出し側</text>
+  <text x="28" y="44" class="title">同じファイル内で証明済みの 28 行と、バグ 2 件が起きた呼び出し側</text>
   <text x="28" y="76" class="sub">src/event/quic/ngx_event_quic_transport.c の呼び出し階層と 3 コミットの変化点</text>
 
   <!-- Layer 1: Caller defaults -->
@@ -48,7 +48,7 @@
   <!-- Layer 3: parse_transport_param (2 bugs) -->
   <rect x="28" y="372" width="1044" height="148" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
   <rect x="44" y="388" width="236" height="36" rx="8" fill="#dc2626"/>
-  <text x="162" y="413" class="badge" text-anchor="middle">実バグ 2 件の発生点</text>
+  <text x="162" y="413" class="badge" text-anchor="middle">バグ 2 件の発生点</text>
   <text x="298" y="413" class="node code">ngx_quic_parse_transport_param</text>
   <text x="44" y="454" class="note">修正 1 (75f572494): 引数 uint16_t id を uint64_t id へ変更 (上位ビットの切り詰めを解消)</text>
   <text x="44" y="486" class="note">修正 2 (0dc51b3eb): 戻り値検査を if (p == NULL) から if (p != end) へ変更 (末尾バイトを拒否)</text>
