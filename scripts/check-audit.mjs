@@ -59,7 +59,7 @@ function* iterProseLines(text) {
     if (line.startsWith("    ") && !/^\s*[-*+]\s/.test(line) && !/^\s*\d+\.\s/.test(line)) {
       continue
     }
-    if (/^<div class="(?:github|tweet|youtube|speakerdeck|canvas-map)/.test(line)) {
+    if (/^<div class="(?:github|tweet|youtube|speakerdeck|canvas-map|sanlab-embed)/.test(line)) {
       continue
     }
     yield { lineno, line, isTitle: false }

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .warn { font-size: 20px; font-weight: 700; fill: #991b1b; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="560" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="46" class="title">第1段階: ペア採点が余った2個のCをbへ押し込む流れ</text>
+  <text x="28" y="78" class="sub">3人の上位ペアと、骨格 Ay | Bx | AB が決まったあとの行き先制約</text>
+
+  <!-- Top: 3 rows of top pairs -->
+  <rect x="28" y="102" width="1044" height="172" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="48" y="136" class="node">各人の最良ペア上位3段 (単品とその他は本文の表のとおり1〜3点)</text>
+
+  <!-- Row a -->
+  <text x="48" y="176" class="node">a の好み:</text>
+  <rect x="176" y="150" width="180" height="36" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="266" y="175" class="node" text-anchor="middle"><tspan class="code">Ay</tspan> = 6点</text>
+  <text x="380" y="176" class="node" text-anchor="middle">&gt;</text>
+  <rect x="404" y="150" width="180" height="36" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="494" y="175" class="node" text-anchor="middle"><tspan class="code">BC</tspan> = 5点</text>
+  <text x="608" y="176" class="node" text-anchor="middle">&gt;</text>
+  <rect x="632" y="150" width="180" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="722" y="175" class="node" text-anchor="middle"><tspan class="code">Ax</tspan> = 4点</text>
+  <text x="836" y="175" class="desc">他ペアは 1〜3点</text>
+
+  <!-- Row b -->
+  <text x="48" y="218" class="node">b の好み:</text>
+  <rect x="176" y="192" width="180" height="36" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="266" y="217" class="node" text-anchor="middle"><tspan class="code">By</tspan> = 6点</text>
+  <text x="380" y="218" class="node" text-anchor="middle">&gt;</text>
+  <rect x="404" y="192" width="180" height="36" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="494" y="217" class="node" text-anchor="middle"><tspan class="code">AC</tspan> = 5点</text>
+  <text x="608" y="218" class="node" text-anchor="middle">&gt;</text>
+  <rect x="632" y="192" width="180" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="722" y="217" class="node" text-anchor="middle"><tspan class="code">Bx</tspan> = 4点</text>
+  <text x="836" y="217" class="desc">他ペアは 1〜3点</text>
+
+  <!-- Row c -->
+  <text x="48" y="260" class="node">c の好み:</text>
+  <rect x="176" y="234" width="180" height="36" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="266" y="259" class="node" text-anchor="middle"><tspan class="code">Cy</tspan> = 6点</text>
+  <text x="380" y="260" class="node" text-anchor="middle">&gt;</text>
+  <rect x="404" y="234" width="180" height="36" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="494" y="259" class="node" text-anchor="middle"><tspan class="code">AB</tspan> = 5点</text>
+  <text x="608" y="260" class="node" text-anchor="middle">&gt;</text>
+  <rect x="632" y="234" width="180" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="722" y="259" class="node" text-anchor="middle"><tspan class="code">Cx</tspan> = 4点</text>
+  <text x="836" y="259" class="desc">他ペアは 1〜3点</text>
+
+  <!-- Bottom: Unassigned C1, C2 forced to b -->
+  <rect x="415" y="296" width="270" height="48" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="550" y="328" class="node" text-anchor="middle">未割当の品: <tspan class="code">C1</tspan> と <tspan class="code">C2</tspan></text>
+
+  <!-- Arrows -->
+  <line x1="450" y1="344" x2="210" y2="394" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-red)"/>
+  <line x1="550" y1="344" x2="550" y2="394" stroke="#0f766e" stroke-width="3.5" marker-end="url(#arrow)"/>
+  <line x1="650" y1="344" x2="890" y2="394" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-red)"/>
+
+  <!-- 3 boxes -->
+  <rect x="28" y="400" width="320" height="134" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="188" y="434" class="node" text-anchor="middle">a の束: <tspan class="code">Ay</tspan> (6点)</text>
+  <text x="188" y="468" class="warn" text-anchor="middle">追加不可</text>
+  <text x="188" y="502" class="desc" text-anchor="middle"><tspan class="code">C</tspan> を足すと <tspan class="code">Cy</tspan> でcが羨む</text>
+
+  <rect x="390" y="400" width="320" height="134" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5"/>
+  <text x="550" y="434" class="node" text-anchor="middle">b の束: <tspan class="code">Bx</tspan> → <tspan class="code">BCCx</tspan></text>
+  <text x="550" y="468" class="ok" text-anchor="middle">2個ともここへ入る</text>
+  <text x="550" y="502" class="desc" text-anchor="middle">ペア採点では唯一の形に固定</text>
+
+  <rect x="752" y="400" width="320" height="134" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="912" y="434" class="node" text-anchor="middle">c の束: <tspan class="code">AB</tspan> (5点)</text>
+  <text x="912" y="468" class="warn" text-anchor="middle">追加不可</text>
+  <text x="912" y="502" class="desc" text-anchor="middle"><tspan class="code">B</tspan> 抜きで <tspan class="code">AC</tspan> (bから5点) が残る</text>
+</svg>
