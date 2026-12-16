@@ -72,3 +72,11 @@ check-audit:
 .PHONY: contributions
 contributions:
 	node scripts/update-contributions.mjs
+
+.PHONY: post-index
+post-index:
+	node scripts/post-index.mjs build
+
+.PHONY: check-post-index
+check-post-index:
+	node scripts/post-index.mjs check
