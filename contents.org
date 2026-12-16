@@ -49953,9 +49953,8 @@ Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、も�
 * GuavaのコレクションテストをClojureに当てたら、ベクタの並列Streamが違う要素を返す不具合が落ちた
 :properties:
 :export_file_name: generated/contents/blog/2026/e17f91
-:export_date: 2026-12-16 01:51
-:export_updated: 2026-12-16 01:51
-:export_draft: t
+:export_date: 2026-12-17 03:20
+:export_updated: 2026-12-17 03:20
 :export_tags: guava testing clojure java jvm spliterator stream collection
 :end:
 
@@ -50010,20 +50009,20 @@ Clojure側の類似ツールである [[https://github.com/ztellman/collection-c
 =guava-testlib 33.4.0-jre= と =junit 4.13.2= をOpenJDK 21で実行すると、JVM起動込みで約3.2秒で全対象の結果が出ます。
 同じコードをJDKの参照実装とClojure 1.11.3、1.12.0、1.12.8、1.13.0-alpha12の公式JARへ当てた結果は次のとおりです。
 
-| 対象 | Spliterator (1.11.3) | Spliterator (1.12.0〜1.13) | 標準スイートの契約違反 |
-|------+----------------------+----------------------------+------------------------|
-| =ArrayList= / =LinkedList= / =HashMap= | 0 / 201 | 0 / 201 | なし (全通過) |
-| =PersistentVector= | 0 / 201 | 162 / 201 (35要素〜) | =listIterator(int)= 6件 |
-| =subvec= オフセット5 | 0 / 201 | 167 / 201 (29要素〜) | =listIterator(int)= 6件 |
-| =subvec= オフセット29 | 0 / 201 | 194 / 201 (7要素〜) | =listIterator(int)= 6件 |
-| =PersistentList= / =PersistentHashSet= | 0 / 201 | 0 / 201 | なし ( =toString= 差のみ) |
-| =PersistentQueue= | 0 / 201 | 0 / 201 | =containsAll= 7件 |
+| 対象 | Spliterator 1.11.3 (0〜200要素) | Spliterator 1.12.0〜1.13 (0〜200要素) | 標準スイートの契約違反 |
+|------+---------------------------------+---------------------------------------+------------------------|
+| =ArrayList= / =LinkedList= / =HashMap= | 全通過 | 全通過 | なし (全通過) |
+| =PersistentVector= | 全通過 | 162通り失敗 (35要素〜) | =listIterator(int)= 6件 |
+| =subvec= オフセット5 | 全通過 | 167通り失敗 (29要素〜) | =listIterator(int)= 6件 |
+| =subvec= オフセット29 | 全通過 | 194通り失敗 (7要素〜) | =listIterator(int)= 6件 |
+| =PersistentList= / =PersistentHashSet= | 全通過 | 全通過 | なし ( =toString= 差のみ) |
+| =PersistentQueue= | 全通過 | 全通過 | =containsAll= 7件 |
 | =PersistentHashMap= / =PersistentArrayMap= | 対象外 | 対象外 | なし ( =MapEntry= と =toString= 差のみ) |
 | =defrecord= | 対象外 | 対象外 | =containsValue(null)= と空 =.values()= |
-| =subvec= of =vector-of :long= | 未実行 | 200 / 201 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
+| =subvec= of =vector-of :long= | 未実行 | 200通り失敗 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
 
 対照に置いたJDKの不変ビュー3種は =SpliteratorTester= も標準スイートも失敗0件です。
-=PersistentList= 、 =PersistentQueue= 、 =vector-of :long= 本体、 =range= 、 =seq= 、 =sorted-set= も =SpliteratorTester= は0 / 201で通過しました。
+=PersistentList= 、 =PersistentQueue= 、 =vector-of :long= 本体、 =range= 、 =seq= 、 =sorted-set= も =SpliteratorTester= は全201通りを通過しました。
 
 Clojure 1.11.3ではベクタと =subvec= の =SpliteratorTester= もすべて通過するため、スプリッテレータの破損はClojure 1.12で入った回帰だと版比較だけで分かります。
 なお =subvec= of =vector-of :long= が1要素以上で =ClassCastException= になる挙動は、2026-12-07に起票された [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] と一致します。
@@ -50139,11 +50138,11 @@ Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単
 
 この変更を入れた =PersistentVector.java= を =javac= でコンパイルし、クラスパスの先頭へ置いて同じ =guava-testlib= を再実行すると、ベクタと =subvec= の失敗はすべて0になります。
 
-| 対象 | 修正前 (失敗した要素数) | 2行の修正後 |
-|------+-------------------------+-------------|
-| =PersistentVector= | 162 / 201 | 0 / 201 |
-| =subvec= オフセット5 | 167 / 201 | 0 / 201 |
-| =subvec= オフセット29 | 194 / 201 | 0 / 201 |
+| 対象 | 修正前 (0〜200要素の201通り中) | 2行の修正後 |
+|------+--------------------------------+-------------|
+| =PersistentVector= | 162通り失敗 | 全通過 |
+| =subvec= オフセット5 | 167通り失敗 | 全通過 |
+| =subvec= オフセット29 | 194通り失敗 | 全通過 |
 
 なお本体テスト =test-spliterator-tryadvance-then-forEach= の =for= を =doseq= へ書き換えると、この修正を当てた後でも59,994件成功に対し17,424件失敗します。
 33要素の =subvec= に対してもループ上限 =up-to= を66まで回して =tryAdvance= が =true= を返す前提で書かれているためで、テスト側にも修正が必要です。
@@ -50184,6 +50183,242 @@ Clojureの数値演算やHAMTを扱った [[/blog/2026/8bda7e][Leanと差分テ�
 
 それでも、第三者の適合テストキットに数十行のアダプタと要素数の総当たりを足すだけで、3秒ほどでJDK契約とのズレが洗い出せます。
 自作の永続データ構造や =deftype= で =java.util.List= や =Map= 、 =Spliterator= を実装するときも、そのままCIの回帰テストへ組み込めます。
+
+* Running Guava's collection test kit on Clojure catches a parallel Stream bug in vectors
+:properties:
+:export_file_name: generated/contents/blog/2026/2d73c1
+:export_date: 2026-12-17 03:20
+:export_updated: 2026-12-17 03:20
+:export_lang: en
+:export_original: /blog/2026/e17f91
+:export_tags: guava testing clojure java jvm spliterator stream collection
+:end:
+
+Clojure's persistent collections implement =java.util.List=, =Collection=, =Map=, and =Spliterator=.
+Any class claiming those Java interfaces should pass Java's conformance tests.
+
+Google publishes =guava-testlib= to check arbitrary Java collection implementations against the JDK contracts.
+Running it on unmodified Clojure 1.13.0-alpha12 and 1.12.8 fails out of the box on =PersistentQueue.containsAll= and =defrecord='s =containsValue(null)=.
+Passing vectors of 35 or more elements to the kit's =SpliteratorTester= also catches a Clojure 1.12+ regression where parallel Java Streams return wrong elements without throwing an exception.
+
+#+begin_src clojure
+(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
+;; => (65 66 67 36 37)  (expected: (65 66 67 68 69))
+#+end_src
+
+You can reproduce these failures with a short =guava-testlib= harness, trace the vector bug to a stale chunk cache in =trySplit=, see why Clojure's own tests miss it, and fix it in two lines of Java.
+
+#+begin_export md
+<div class="github-card" data-repo="clojure/clojure"><a href="https://github.com/clojure/clojure"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>clojure/<strong>clojure</strong></span></span><span class="github-card-description">The Clojure programming language</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #db5855"></span>Clojure</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
+#+end_export
+
+[[./resources/public/img/2d73c1-overview.svg]]
+
+** Running guava-testlib on Clojure collections
+
+=com.google.guava:guava-testlib= checks any Java collection implementation against the JDK specification, and projects like Apache Commons Collections use it to guard Java compatibility.
+On the Clojure side, [[https://github.com/ztellman/collection-check][ztellman/collection-check]] uses =test.check= to verify Clojure collection interfaces, while its =java.util= coverage stops at basic =.get= calls on =Collection=, =List=, and =Map= and omits =Spliterator=, =containsAll=, and =listIterator=.
+
+With =guava-testlib=, you pass a generator and read-only feature flags to =ListTestSuiteBuilder=, =CollectionTestSuiteBuilder=, =MapTestSuiteBuilder=, or =SetTestSuiteBuilder= to build hundreds of JUnit tests.
+The standard suites test 0, 1, and 3 elements by default, so to exercise 32-element vector chunks I added a loop that feeds sizes 0 through 200 into =SpliteratorTester=.
+
+#+begin_src clojure
+(import '[com.google.common.collect.testing SpliteratorTester ListTestSuiteBuilder TestStringListGenerator]
+        '[com.google.common.collect.testing.features CollectionSize CollectionFeature]
+        '[java.util.function Supplier])
+
+;; 1. Feed sizes 0..200 into SpliteratorTester
+(doseq [n (range 0 201)]
+  (let [xs (vec (range n))]
+    (-> (SpliteratorTester/of (reify Supplier (get [_] (.spliterator xs))))
+        (.expect ^Iterable (java.util.ArrayList. ^java.util.Collection xs))
+        (.inOrder))))
+
+;; 2. Build the read-only standard suite (default sizes 0, 1, and 3)
+(-> (ListTestSuiteBuilder/using
+      (proxy [TestStringListGenerator] []
+        (create [^"[Ljava.lang.String;" a] (vec a))))
+    (.named "PersistentVector")
+    (.withFeatures ^Iterable [CollectionSize/ANY CollectionFeature/ALLOWS_NULL_VALUES CollectionFeature/KNOWN_ORDER])
+    (.createTestSuite))
+#+end_src
+
+Running =guava-testlib 33.4.0-jre= with =junit 4.13.2= on OpenJDK 21 takes about 3.2 seconds including JVM startup.
+The table below compares JDK reference views against unmodified Clojure 1.11.3, 1.12.0, 1.12.8, and 1.13.0-alpha12 jars.
+
+| Target | Spliterator 1.11.3 (0..200) | Spliterator 1.12.0..1.13 (0..200) | Standard suite contract violations |
+|--------+-----------------------------+-----------------------------------+------------------------------------|
+| =ArrayList= / =LinkedList= / =HashMap= | All pass | All pass | None |
+| =PersistentVector= | All pass | 162 sizes fail (35+) | =listIterator(int)= (6) |
+| =subvec= offset 5 | All pass | 167 sizes fail (29+) | =listIterator(int)= (6) |
+| =subvec= offset 29 | All pass | 194 sizes fail (7+) | =listIterator(int)= (6) |
+| =PersistentList= / =PersistentHashSet= | All pass | All pass | None ( =toString= diff) |
+| =PersistentQueue= | All pass | All pass | =containsAll= (7) |
+| =PersistentHashMap= / =PersistentArrayMap= | N/A | N/A | None ( =MapEntry= and =toString= diffs) |
+| =defrecord= | N/A | N/A | =containsValue(null)= and empty =.values()= |
+| =subvec= of =vector-of :long= | Not run | 200 sizes fail (1+) | Not run ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
+
+The three read-only JDK reference collections pass both =SpliteratorTester= and the standard suites with zero failures.
+=PersistentList=, =PersistentQueue=, =vector-of :long=, =range=, =seq=, and =sorted-set= also pass all 201 sizes in =SpliteratorTester=.
+
+Clojure 1.11.3 passes =SpliteratorTester= on vectors and =subvec=, which identifies the vector breakage as a Clojure 1.12 regression.
+The =ClassCastException= on =subvec= of =vector-of :long= matches [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]], filed on December 7, 2026.
+
+** How a 35-element vector corrupts reads after splitting
+
+=SpliteratorTester= first fails on a plain 35-element =PersistentVector= with =did not contain expected element 33=.
+On a 7-element =subvec= at offset 29, the kit expects =[0, 1, 2, 3, 4, 5, 6]= and receives =[0, 1, 2, 3, -1, 5, -1]=.
+
+Those =-1= values sit outside the =subvec= slice in the backing vector.
+Offset 29 shrinks the failing slice to 7 elements across a 32-element chunk boundary, while a regular vector triggers the same failure at 35 elements.
+
+The bug lives in [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][PersistentVector.rangedSpliterator]], added for Clojure 1.12 in [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]].
+Both regular vectors and [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/APersistentVector.java#L641-L643][SubVector.spliterator]] share this implementation.
+
+#+begin_src java
+public boolean tryAdvance(Consumer action) {
+    if(i < end) {
+        if(i-base == 32){
+            array = arrayFor(i);
+            base += 32;
+        }
+        action.accept(array[i++ & 0x01f]);
+        return true;
+    }
+    return false;
+}
+
+public Spliterator trySplit() {
+    int lo = i;
+    int mid = (lo + end) >>> 1; // avoid overflow
+    if(lo >= mid) {
+        return null;
+    } else {
+        i = mid;
+        return rangedSpliterator(lo, mid);
+    }
+}
+#+end_src
+
+[[./resources/public/img/2d73c1-spliterator.svg]]
+
+=rangedSpliterator= tracks three fields: the cursor =i=, the cached chunk start =base=, and the chunk array =array=.
+=trySplit= advances =i= to =mid= for the trailing half, leaving =base= and =array= untouched.
+
+Splitting =(vec (range 35))= five times moves =i= along =0 -> 17 -> 26 -> 30 -> 32 -> 33= while =base= stays at 0 and =array= still points to Chunk 0.
+The next =tryAdvance= call evaluates ~33 - 0 == 32~ as false, skips the chunk reload, and reads =array[33 & 0x01f]= from Chunk 0, returning =1= and =2= instead of =33= and =34=.
+
+#+begin_src clojure
+;; Splitting a 35-element vector five times leaves [33, 35) reading [1 2] from Chunk 0
+(let [s (.spliterator (vec (range 35)))
+      out (atom [])]
+  (dotimes [_ 5] (.trySplit s))
+  (while (.tryAdvance s (reify java.util.function.Consumer (accept [_ x] (swap! out conj x)))))
+  @out)
+;; => [1 2]  (expected: [33 34])
+#+end_src
+
+Ordinary parallel Java Streams hit this path too.
+Searching a 100,000-element vector for =99999= returns =:none=, and sampling 101 targets spaced by 997 on a 6-core machine produces wrong answers on 50 of 101 targets for parallel =findFirst=, =findAny=, =anyMatch=, and =noneMatch=.
+
+#+begin_src clojure
+(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
+           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
+         :none)
+;; => :none  (expected: 99999)
+#+end_src
+
+[[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] ignores the cache and calls =arrayFor(x)= on each chunk.
+Operations that route through =forEachRemaining= (parallel =toArray=, =forEach=, =Collectors/counting=, and sequential streams) return accurate results, while short-circuiting parallel operations (=limit=, =findFirst=, =findAny=, =anyMatch=, =noneMatch=, and =takeWhile=) call =tryAdvance= after splitting and return corrupted elements.
+
+On Clojure 1.12 or 1.13, you can work around this by copying the vector into an =ArrayList.= before calling =.parallelStream= or by using a sequential stream.
+As of December 17, 2026, Clojure JIRA has no ticket for this read corruption, and =master= contains the same code.
+
+** Three reasons Clojure's own tests stayed green
+
+Clojure's [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L476-L525][vectors.clj]] includes four spliterator tests, yet three gaps let the bug pass:
+
+- =test-spliterator-trySplit= drains split spliterators with =forEachRemaining= and skips =tryAdvance=.
+- =test-vector-parallel-stream= checks parallel streams with =Collectors/counting= and ignores element values and short-circuiting operations.
+- [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/test/clojure/test_clojure/vectors.clj#L486-L499][test-spliterator-tryadvance-then-forEach]] wraps its assertions in a lazy =for= comprehension that returns an unrealized sequence.
+
+#+begin_src clojure
+(deftest test-spliterator-tryadvance-then-forEach
+  (let [n 66
+        source-vec (vec (range n))]
+    (for [v (into [(vec (range n))] (map #(subvec source-vec % (+ % 33)) (range 33)))]
+      (dotimes [up-to n]
+        ...))))
+#+end_src
+
+Running that test alone with =clojure.test/test-var= on Clojure 1.13.0-alpha12 prints ~{:test 1, :pass 0, :fail 0, :error 0}~.
+
+Here the contrast between conformance kits and hand-written unit tests shows up in one run.
+=SpliteratorTester= exercises four strategies from the contract (=NO_SPLIT_FOR_EACH_REMAINING=, =NO_SPLIT_TRY_ADVANCE=, =MAXIMUM_SPLIT=, and =ALTERNATE_ADVANCE_AND_SPLIT=).
+On a 35-element vector, maximum splitting with =forEachRemaining= passes while maximum splitting with =tryAdvance= fails, catching the combination the author's unit tests left out.
+
+** Two lines in trySplit make the suite pass
+
+Updating =base= and =array= right after ~i = mid~ in =PersistentVector.trySplit= removes the stale cache.
+
+#+begin_src diff
+@@ -366,6 +366,8 @@
+                 return null;
+             } else {
+                 i = mid;
++                base = mid - (mid%32);
++                array = arrayFor(mid);
+                 return rangedSpliterator(lo, mid);
+             }
+         }
+#+end_src
+
+Compiling the patched =PersistentVector.java= with =javac=, placing it ahead of the Clojure jar on the classpath, and re-running =guava-testlib= drops all vector and =subvec= failures to zero.
+
+| Target | Before fix (out of 201 sizes) | After two-line fix |
+|--------+-------------------------------+--------------------|
+| =PersistentVector= | 162 sizes fail | All pass |
+| =subvec= offset 5 | 167 sizes fail | All pass |
+| =subvec= offset 29 | 194 sizes fail | All pass |
+
+Changing =for= to =doseq= in =test-spliterator-tryadvance-then-forEach= still fails 17,424 times against 59,994 passes even with the fix applied.
+The test loops =up-to= to 66 on 33-element =subvec= slices and asserts that =tryAdvance= returns =true=, so the test itself also has a bug.
+
+** Four contract violations in the default suites, and non-bug diffs
+
+Outside =SpliteratorTester=, the default =guava-testlib= suites catch four JDK contract violations out of the box.
+All four exist in Clojure 1.11.3 and have no matching JIRA ticket as of December 17, 2026.
+
+| Target | Location | Minimal repro and actual result | Expected |
+|--------+----------+---------------------------------+----------|
+| =PersistentQueue.containsAll= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentQueue.java#L221-L228][PersistentQueue.java]] | =(.containsAll (into clojure.lang.PersistentQueue/EMPTY [1 2 3]) [1 99])= returns =true=, empty =[]= returns =false= | =false= and =true= |
+| =defrecord= =containsValue= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/clj/clojure/core_deftype.clj#L262][core_deftype.clj]] | =(.containsValue (->TwoRec nil 2) nil)= and =false= both return =false= | =true= for both |
+| Empty =defrecord= =.values()= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/clj/clojure/core_deftype.clj#L269][core_deftype.clj]] | =(.values (->EmptyRec))= returns =nil= | Empty =Collection= |
+| =APersistentVector.listIterator= | [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/APersistentVector.java#L211][APersistentVector.java]] | =(.listIterator [1 2 3] -1)= and =4= return an iterator | =IndexOutOfBoundsException= |
+
+=PersistentQueue.containsAll= returns =true= on the first matching element, behaving like "contains any" instead of "contains all".
+In =defrecord=, =containsValue= evaluates ~(boolean (some #{v} (vals this)))~, which treats =nil= and =false= matches as falsy.
+In the same file, =values= returns =(vals this)=, which produces =null= on a zero-field empty record and triggers around 80 =NullPointerException= errors in the standard map suite.
+
+You still have to triage the suite output, since Clojure's intentional design choices also trigger failures.
+
+| Failing tester | Target | Classification and reason |
+|----------------+--------+---------------------------|
+| =CollectionToStringTester= and =MapToStringTester= | All Clojure collections | Non-contract diff. Clojure formats =toString= in its reader syntax rather than Guava's convention; =PersistentList= and =PersistentHashSet= pass all other tests |
+| =CollectionIteratorTester= and =CollectionRemoveAllTester= on =entrySet= | =PersistentHashMap=, =PersistentArrayMap=, =PersistentTreeMap= | Intentional design diff. =clojure.lang.MapEntry= extends =APersistentVector= and compares as a 2-element vector, so =me.equals(se)= is =false= against JDK's =AbstractMap$SimpleEntry= |
+| =SetEqualsTester= and =SetHashCodeTester= on =entrySet= | =defrecord= | Intentional design diff. =entrySet= returns =(set this)= containing =MapEntry= values, producing the same asymmetry |
+
+** Limits and practical use of conformance kits
+
+Running the default =guava-testlib= suites alone misses the vector parallel Stream bug because default samples top out at three elements.
+Data structures with fixed block sizes such as 32-element chunks require sweeping larger sizes through =SpliteratorTester=.
+
+Conformance kits also cover only types with a =java.util= contract.
+Clojure-specific APIs without a Java counterpart, such as =clojure.core.reducers= or =cl-format=, need dedicated specification tests or formal verification.
+Examples of that approach appear in [[/blog/2026/e4f733][my post on checking Clojure's core with Lean and differential testing]] and [[/blog/2026/b435e7][my post on Meta's code-proof with nginx]].
+
+Even with those boundaries, wiring a third-party conformance kit to a size sweep takes a few dozen lines of Clojure and runs in about three seconds.
+If you implement =java.util.List=, =Map=, or =Spliterator= in a custom persistent data structure or =deftype=, you can drop the same harness into CI to catch JDK contract mismatches before release.
 * CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行
 :properties:
 :export_file_name: generated/contents/blog/2026/eb246d
@@ -50539,6 +50774,170 @@ For a broader breakdown of how to pair Lean with existing languages, see [[/blog
 
 Regardless of workflow, the Lean 4 kernel certifies only what holds inside the model and its assumptions.
 CPython's one-line cast is a clear example of that boundary in practice: existing C requires pinned excerpts, review, or heavy differential testing to keep model and code aligned, while new components can shrink that boundary by generating code from Lean in the first place.
+
+* Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由と診断ツール
+:properties:
+:export_file_name: generated/contents/blog/2026/8d8953
+:export_date: 2026-12-16 11:53
+:export_updated: 2026-12-16 11:53
+:export_tags: codex ai-agent cli ci json typescript react cloudflare cloudflare-workers release ts-codex-jsonl jq
+:export_draft: t
+:end:
+
+OpenAIは2026-12-15にコーディングエージェントCLIのCodex CLI [[https://github.com/openai/codex/releases/tag/rust-v0.178.0][rust-v0.178.0]] を公開しました。
+非対話実行の =codex exec --json= はこれまで未記録だったツール呼び出しやサブエージェントの活動、警告の ~severity: "warning"~ を出力します。
+
+ところが操作の成否、ターンの完了、CLIの終了コードは別々に決まります。
+実機の =0.178.0= では5行目から7行目の再接続通知3件と15行目のシェルコマンド失敗があっても、25行目に =turn.completed= が出て終了コード0で終わります。
+
+反対に複数ターンにわたって追う目標であるgoalが有効なまま次ターンが30秒始まらない場合は、警告だけを出して終了コード1で終わる経路があります。
+この記事では =0.177.1= と =0.178.0= の実測ログとソースコードの差分を整理し、CLIの終了コードを保ちながら失敗や拒否や中断を記録するシェルと =jq= の書き方を示します。
+
+合わせて標準出力のJSONLとCLI終了コードから根拠行つきで状態を診断するブラウザ完結ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] をTypeScriptで作りました。
+
+[[github:conao3/ts-codex-jsonl::TypeScript][Browser-local diagnostic checker for Codex CLI exec JSONL streams and CI exit codes]]
+
+[[./resources/public/img/8d8953-exec-json-ci-flow.svg]]
+
+** 警告を除外してもCIの成否は決まらない
+
+=codex exec --json= は1回の実行で起きた出来事を1行1JSONのJSONL形式で標準出力へ流します。
+対話セッションの履歴として =~/.codex/sessions/= に保存される =rollout-*.jsonl= は各行に時刻と =payload= を持ちますが、 =codex exec --json= は時刻を持たない =ThreadEvent= 形式です。
+
+=0.178.0= の [[https://github.com/openai/codex/pull/66906][PR #66906]] では設定警告や非推奨通知に ~severity: "warning"~ が付くようになりました。
+一方で既存のパーサとの互換性を保つため、イベント自体の型は =error= のまま残っています。
+
+警告とエラーを見分けやすくなったものの、警告を除外しただけではCIの成否を判定できません。
+NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し、実APIで採取した3本の実測ログと採取時に別途記録したCLI終了コードを集計すると次の結果になりました。
+
+| 実測ログ | バージョンと配置条件 | warning明示 | severityなしitem error | 最上位error | command_execution完了 | ターン終端と終了コード |
+|---+---+---+---+---+---+---|
+| live2-0.177.1 | 0.177.1 | 0 | 2 | 0 | 7行目 completed 終了コード0 | 13行目 turn.completed 終了コード0 |
+| live2-0.178.0 | 0.178.0とcode-mode-host同梱 | 2 | 0 | 3 | 15行目 failed 終了コードnull | 25行目 turn.completed 終了コード0 |
+| live-0.178.0 | 0.178.0単体 | 3 | 0 | 0 | 記録なし | 19行目 turn.completed 終了コード0 |
+
+2本目の =live2-0.178.0= では5行目から7行目でWebSocketの403再接続通知が最上位の =error= として3件出ています。
+続く15行目で =command_execution= が失敗し、24行目でモデルは実行できなかったと回答して25行目でターンが完了しました。
+
+=turn.completed= はターン自体の完了を示すイベントであり、個別のコマンド失敗だけではターン失敗やCLIの非0終了になりません。
+以下はツールの匿名化サンプルから抜粋した15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
+
+#+begin_src json
+{"type":"item.completed","item":{"id":"item_6","type":"command_execution","command":"/bin/sh -lc 'uname -sr'","aggregated_output":"","exit_code":null,"status":"failed"}}
+{"type":"turn.completed","usage":{"input_tokens":81486,"cached_input_tokens":77123,"cache_write_input_tokens":0,"output_tokens":257,"reasoning_output_tokens":0}}
+#+end_src
+
+さらに [[https://github.com/openai/codex/pull/66928][PR #66928]] で追加されたgoalの自動継続待機では逆方向の食い違いも起きます。
+[[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1772-L1776][30秒待機の開始]] と [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1653-L1656][タイムアウト処理]] 、 [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/lib.rs#L1821-L1828][終了判定]] を見ると、1ターン目が =turn.completed= で終わったあとに次のgoalターンが30秒以内に始まらない場合があります。
+
+このとき =codex exec= は =turn.failed= を出さず、 ~severity: "warning"~ の項目を出して終了コード1で終わります。
+そのため警告を無視するスクリプトは原因を追えません。
+
+なお最終回答のJSON形式を指定する =--output-schema= を使った場合や計画モードのPlan modeから再開した場合は、goalの自動追従は無効になります。
+対話TUI側では =0.178.0= で対応チャットの =/goal= 単独入力と =/persistent= の切り替えが加わりましたが、非対話の =codex exec= とは別に扱います。
+
+** 0.178.0で増えたイベントと省略される情報
+
+=0.177.1= と =0.178.0= の [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/exec_events.rs#L117-L155][exec_events.rs]] を見比べると、 =0.178.0= ではアイテム型が4種増えて既存2種が拡張されています。
+同じ応答列を返すローカルのモックサーバーへ =0.177.1= と =0.178.0= を向け、画像閲覧の =view_image= と終了コード7で失敗する =exec_command= を要求して出力を比べました。
+
+| 変更対象 | 0.177.1の挙動 | 0.178.0の挙動 | JSONLに含まれる情報と省略される情報 |
+|---+---+---+---+
+| tool_call | 未出力 | 新規追加 | ツール名のみ出力し引数と結果は省略 |
+| function_call_output | 未出力 | 新規追加 | 名前のみ出力し新規呼び出しには含めない |
+| hook_prompt | 未出力 | 新規追加 | 発生事実のみ出力しプロンプト本文は省略 |
+| sub_agent_activity | 未出力 | 新規追加 | 種別のみ出力し子スレッドIDは省略 |
+| collab_tool_call | 4ツールと3状態 | 8ツールとinterrupted追加 | 送受信スレッドIDと各エージェント状態を出力 |
+| errorアイテム | severityなし | severityにwarning追加 | 警告とmodel reroutedを区別可能 |
+
+モック比較では =0.177.1= で無音だった =view_image= が =0.178.0= では =tool_call= として開始と完了の2行で記録されました。
+一方で =exec_command= は =0.177.1= で =command_execution= の失敗と終了コード7が出たのに対し、 =0.178.0= のこのログでは =tool_call= の完了1行しか出ず、実行の成否や終了コードはJSONLから判定できませんでした。
+
+実測3本で観測できた新規項目は =tool_call= と =sub_agent_activity= と ~severity: "warning"~ の3点です。
+残る =hook_prompt= と =function_call_output= はソースコード上の仕様確認にとどまります。
+
+ログを解析するときに注意したい仕様が3点あります。
+
+1つ目は開始と完了が必ず対にならない点です。
+=view_image= のように専用の内部イベントから変換される =tool_call= には開始と完了の両方が出ます。
+
+一方で専用イベントへ置き換わらない生の呼び出しを扱う [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L387-L478][raw_tool_event]] と [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L712-L720][ターン末尾処理]] では挙動が分かれます。
+=exec= の中からほかのツールを呼ぶ仕組みであるCode Modeの =exec= は先に開始と完了を出しますが、ほかは結果到着時に完了だけを出す場合や、結果未着でターンが終わったときに末尾で =item.started= だけを出す場合があります。
+
+時刻や親呼び出しIDも持たないため、行の並び順だけから呼び出し木や実行時間は復元できません。
+
+2つ目は機微情報の含まれ方の違いです。
+汎用 =tool_call= は引数や結果を出しませんが、 =command_execution= のコマンドや集約出力、 =mcp_tool_call= の引数や結果、 =web_search= の検索語や検索結果はJSONLへ含まれる場合があります。
+
+3つ目は配布バイナリの配置条件です。
+公式リリースから単体の =codex-x86_64-unknown-linux-musl= だけを取り出して実行すると同階層に =codex-code-mode-host= が見つからず、Code Modeが停止して警告イベントが出ます。
+
+[[/blog/2026/a2aa98][NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する記事]] のようにmusl静的バイナリを手動で束ねる環境では、 =codex-code-mode-host= を同じディレクトリへ同梱します。
+
+これら3点に加えて、 =live2-0.178.0= の17行目では ~"tool":"collaborationspawn_agent"~ という連結文字列も出ました。
+[[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/codex-rs/protocol/src/tool_name.rs#L54-L61][ToolNameの文字列化]] がツール名の接頭辞であるnamespaceを区切り文字なしで連結するため、パーサ側ではツール名を分割せずそのまま扱う方が安全です。
+
+** CLIの終了コードを保ち失敗と拒否と中断を記録する
+
+JSONLストリームにはCLI自身の終了コードが書かれません。
+そのためCIでは標準出力と標準エラー出力を保存しつつCLIの終了コードを別ファイルへ退避し、操作の失敗と拒否と中断を =jq= で行番号つきに抜き出します。
+
+#+begin_src bash
+rc=0
+codex exec --json "$prompt" >run.jsonl 2>run.stderr || rc=$?
+printf '%s\n' "$rc" >run.exit
+jq -c 'select(.type == "item.completed" and
+              (.item.type | IN("command_execution", "file_change",
+                              "mcp_tool_call", "collab_tool_call")) and
+              (.item.status | IN("failed", "declined", "interrupted")))
+       | [input_line_number, .item.type, .item.status, .item.exit_code]' \
+  run.jsonl || exit 2
+exit "$rc"
+#+end_src
+
+この =jq= 式を実測3本へ通すと =live2-0.178.0= からだけ =[15,"command_execution","failed",null]= が返り、残りの2本は0件になります。
+このスクリプトは失敗操作を表示してもCLI終了コード0のまま成功終了するため、操作失敗でCIを止めたい場合は抽出結果を別ファイルへ書き出し、空でなければ非0で終了させます。
+
+また =live-0.178.0= のようにホスト起動失敗の警告が出て操作できなかったケースでも =failed= 項目自体は0件になります。
+抽出結果が0件であってもタスク達成は保証されないため、コード変更後のテストやビルドはCIの別ステップで必ず検証します。
+
+なお [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/sdk/typescript/src/thread.ts#L106-L149][TypeScript SDKのrun関数]] は複数ターンにわたる =usage= を自動で合算します。
+ターンごとの消費量を追いたい場合や先頭の =turn.completed= のあとで起きるgoal待機タイムアウトを検知したい場合は、ストリームイベントを末尾まで読み切る必要があります。
+
+** ブラウザで根拠行を診断するCodex Exec JSONL Checker
+
+定型チェックは上の =jq= で足りますが、CIの失敗直後には数十行から数百行のJSONLを開くことになります。
+その中から「最上位のerrorのうちどれが再接続通知か」「どの操作が失敗したのにターンは完了したか」「完了記録のない開始項目が残っていないか」を一覧するのは手間がかかります。
+
+既存のブラウザ向けツールには =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
+また =codex exec --json= 向けにも英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
+
+今回は =0.178.0= の新イベント型と任意のCLI終了コード入力に対応し、5区分の診断結果から原文の該当行へ直接飛べる日英両対応の静的ツール [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] を作りました。
+
+[[./resources/public/img/8d8953-checker.png]]
+
+画面へJSONLファイルをドロップするか本文を貼り付け、必要なら =run.exit= の終了コードを入力すると、ブラウザ内のメモリ上だけで解析して次の5区分を並べます。
+
+- ターン終端とCLI終了コードの整合確認
+- =failed= と =declined= と =interrupted= になった操作の一覧
+- ~severity: "warning"~ と、重大度を持たない =error= 項目の分離
+- 再接続通知など最上位の =error= イベント
+- 同一スレッド内で開始のみの未完了項目、完了のみの項目、形式異常の行
+
+どの診断カードからでも行番号をクリックすると、下の原文インスペクタが該当行へ移動して強調表示します。
+匿名化済みの実測サンプルを開いた直後に5行目から7行目の再接続通知、15行目の失敗コマンド、25行目の =turn.completed= をそのまま辿れます。
+
+入力したログは外部サーバーへ送信せず、URLや =localStorage= にも書き込まない設計です。
+また =timestamp= と =payload= を持つ =rollout-*.jsonl= が投入された場合は誤解析せず、rollout専用ビューアを使う案内を表示します。
+
+機密性の高いログや5MiBを超える大きなログには、画面下部に並べたローカル =jq= レシピを使う導線を置いています。
+
+** 限界と入口
+
+今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
+手元のログや匿名化済みサンプルを見比べたいときは [[https://codex-jsonl.conao3.com/][Codex Exec JSONL Checker]] からそのまま試せます。
+
+ソースコードは [[https://github.com/conao3/ts-codex-jsonl][conao3/ts-codex-jsonl]] に置いてあり、ほかの公開ツールは [[/sites/][サイト一覧]] にまとめています。
 
 * COMMENT Local variables
 # Local Variables:

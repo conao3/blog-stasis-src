@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 20px; font-weight: 700; fill: #334155; }
+      .desc { font-size: 20px; fill: #334155; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="630" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">Stale Chunk Cache in a 35-Element Vector After trySplit</text>
+  <text x="28" y="76" class="sub">Calling tryAdvance on the trailing range [33, 35) of (vec (range 35)) after five trySplit calls</text>
+
+  <!-- Memory layout -->
+  <rect x="28" y="98" width="1044" height="156" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="132" class="sec">32-Element Chunk Layout in PersistentVector</text>
+
+  <!-- Chunk 0 -->
+  <rect x="48" y="148" width="520" height="64" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="308" y="176" class="lbl" text-anchor="middle">Chunk 0 (base = 0): indices 0..31</text>
+  <text x="308" y="202" class="bad code" text-anchor="middle">array[1] = 1, array[2] = 2 (stale cache)</text>
+
+  <!-- Chunk 1 -->
+  <rect x="592" y="148" width="460" height="64" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="822" y="176" class="lbl" text-anchor="middle">Chunk 1 (base = 32): indices 32..34</text>
+  <text x="822" y="202" class="ok code" text-anchor="middle">Expected values: [32, 33, 34]</text>
+
+  <text x="48" y="240" class="desc">A 35-element vector spans two chunks: 32 elements in Chunk 0 and 3 elements in Chunk 1.</text>
+
+  <!-- Step 1 & 2 -->
+  <rect x="28" y="274" width="510" height="152" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="48" y="308" class="sec">1. Initial state: rangedSpliterator(0, 35)</text>
+  <text x="48" y="344" class="desc code">i = 0, end = 35</text>
+  <text x="48" y="376" class="desc code">base = 0, array = Chunk 0</text>
+  <text x="48" y="408" class="ok">Sequential reads trigger i - base == 32</text>
+
+  <rect x="562" y="274" width="510" height="152" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+  <text x="582" y="308" class="sec">2. Right half [33, 35) after 5 trySplit calls</text>
+  <text x="582" y="344" class="bad code">i = mid = 33 (after 5 splits)</text>
+  <text x="582" y="376" class="bad code">base = 0, array = still Chunk 0!</text>
+  <text x="582" y="408" class="desc">Only the returned prefix gets a fresh base</text>
+
+  <!-- Step 3 -->
+  <rect x="28" y="446" width="1044" height="158" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="48" y="480" class="sec">3. tryAdvance misses the reload check and returns wrong elements</text>
+  <text x="48" y="516" class="bad code">if (i - base == 32)  =&gt;  33 - 0 == 33 != 32  (reload never fires!)</text>
+  <text x="48" y="550" class="bad code">array[33 &amp; 0x01f], array[34 &amp; 0x01f]  =&gt;  Chunk 0 returns [1, 2] (expected [33, 34])</text>
+  <text x="48" y="586" class="ok">2-line fix (base = mid - (mid % 32); array = arrayFor(mid);) passes all 201 SpliteratorTester sizes</text>
+</svg>
