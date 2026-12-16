@@ -1563,28 +1563,41 @@
   [pages]
   (let [posts (->> pages
                    (filter (fn [[_ page]] (and (:post? page) (:markdown? page))))
-                   (map second))]
+                   (map second))
+        posts-by-lang (group-by #(or (:lang %) "ja") posts)
+        tag-idf-by-lang (update-vals posts-by-lang
+                                     (fn [lang-posts]
+                                       (let [total (double (count lang-posts))
+                                             df (frequencies (mapcat (comp distinct :tags) lang-posts))]
+                                         (update-vals df (fn [n]
+                                                           (+ 0.5 (Math/log (/ (+ total 1.0) (+ (double n) 1.0)))))))))
+        group-of (fn [p] (or (:original p) (:path p)))]
     (update-vals pages
                  (fn [page]
                    (if (and (:post? page) (:markdown? page) (seq (:tags page)))
                      (let [page-lang (or (:lang page) "ja")
                            page-tags (set (:tags page))
-                           self-group (or (:original page) (:path page))
-                           backlink-groups (into #{}
-                                                 (map (fn [b]
-                                                        (let [bp (get pages (:path b))]
-                                                          (or (:original bp) (:path b)))))
-                                                 (:backlinks page))
-                           related (->> posts
+                           tag-idf (get tag-idf-by-lang page-lang {})
+                           self-group (group-of page)
+                           excluded-groups (into #{self-group}
+                                                 (concat
+                                                   (map (fn [b]
+                                                          (let [bp (get pages (:path b))]
+                                                            (group-of bp)))
+                                                        (:backlinks page))
+                                                   (keep (fn [target]
+                                                           (when-let [tp (get pages target)]
+                                                             (group-of tp)))
+                                                         (internal-content-targets (str (:canvas-map page) (:body page))))))
+                           related (->> (get posts-by-lang page-lang)
                                         (keep (fn [cand]
-                                                (let [cand-group (or (:original cand) (:path cand))]
-                                                  (when (and (= (or (:lang cand) "ja") page-lang)
-                                                             (not= cand-group self-group)
-                                                             (not (contains? backlink-groups cand-group)))
-                                                    (let [shared (count (set/intersection page-tags (set (:tags cand))))]
-                                                      (when (pos? shared)
-                                                        [shared cand]))))))
-                                        (sort-by (fn [[shared cand]] [shared (:datetime cand) (:path cand)]))
+                                                (let [cand-group (group-of cand)]
+                                                  (when-not (contains? excluded-groups cand-group)
+                                                    (let [shared (set/intersection page-tags (set (:tags cand)))]
+                                                      (when (seq shared)
+                                                        (let [score (reduce (fn [acc t] (+ acc (get tag-idf t 0.5))) 0.0 shared)]
+                                                          [(Math/round (* score 10000.0)) cand])))))))
+                                        (sort-by (fn [[score cand]] [score (:datetime cand) (:path cand)]))
                                         reverse
                                         (take 5)
                                         (mapv (fn [[_ cand]]
