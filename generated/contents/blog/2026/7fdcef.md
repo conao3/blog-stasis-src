@@ -1,4 +1,4 @@
-Title: Leansail: a Lean 4 language server with the same responses as Lean's own and up to 730 times the speed
+Title: Leansail: A 730x Faster Drop-In Lean 4 Language Server
 Date: 2026-11-27 19:28
 Updated: 2026-11-27 19:28
 Lang: en

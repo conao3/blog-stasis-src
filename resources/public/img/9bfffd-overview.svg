@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .card-h { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .card-ok { font-size: 21px; font-weight: 700; fill: #0f766e; }
+      .card-amb { font-size: 21px; font-weight: 700; fill: #92400e; }
+      .card-blue { font-size: 21px; font-weight: 700; fill: #1d4ed8; }
+      .body { font-size: 20px; fill: #334155; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 600; fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="680" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="48" class="title">Deckard FFmpeg の Linux 同一条件実測と 3 層検証体制</text>
+  <text x="28" y="82" class="sub">同一 GCC と非 PGO で再現した高速化、差が出ない領域、不具合検出の仕組み</text>
+
+  <!-- Top Section: 3-column breakdown -->
+  <rect x="24" y="106" width="1052" height="256" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="142" class="sec">Linux x86_64 実測で見えた 3 つの切り分け</text>
+
+  <!-- Col 1 -->
+  <rect x="44" y="162" width="328" height="180" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="64" y="198" class="card-ok">純粋な実装改善で再現</text>
+  <text x="64" y="234" class="body">Cold Open: 8.0倍〜9.5倍</text>
+  <text x="64" y="268" class="body">4K 10-bit変換: 2.3倍〜2.7倍</text>
+  <text x="64" y="302" class="body">DNxHR 1.6倍 / ProRes 1.2倍</text>
+
+  <!-- Col 2 -->
+  <rect x="386" y="162" width="328" height="180" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="406" y="198" class="card-blue">環境や PGO 条件に依存</text>
+  <text x="406" y="234" class="body">4K HEVC SW: 1.0倍 (同等)</text>
+  <text x="406" y="268" class="body">IDCT単体は 1.8倍〜2.0倍</text>
+  <text x="406" y="302" class="body">Linux GCC は CABAC asm 済</text>
+
+  <!-- Col 3 -->
+  <rect x="728" y="162" width="328" height="180" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="748" y="198" class="card-amb">再生専用の前提による差</text>
+  <text x="748" y="234" class="body">読込時にサイズをキャッシュ</text>
+  <text x="748" y="268" class="body">追記中ファイルは更新しない</text>
+  <text x="748" y="302" class="body">静止ファイル再生へ特化</text>
+
+  <!-- Bottom Section: Verification Gate Pipeline -->
+  <rect x="24" y="384" width="1052" height="272" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="420" class="sec">45 コミットを支えた 3 層の検証体制と副産物</text>
+
+  <!-- Step 1 -->
+  <rect x="44" y="446" width="218" height="184" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="62" y="482" class="card-h">1. 公開実データ</text>
+  <text x="62" y="518" class="body">SHA-256 検証付き</text>
+  <text x="62" y="550" class="body">1コマンド再現</text>
+  <text x="62" y="582" class="body">5回交互で計測</text>
+
+  <line x1="262" y1="538" x2="296" y2="538" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="304" y="446" width="224" height="184" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="322" y="482" class="card-h">2. ビット一致検査</text>
+  <text x="322" y="518" class="body">純 C 実装と比較</text>
+  <text x="322" y="550" class="body">checkasm 8,673件</text>
+  <text x="322" y="582" class="body">出力 SHA-256 一致</text>
+
+  <line x1="528" y1="538" x2="562" y2="538" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="570" y="446" width="224" height="184" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="588" y="482" class="card-h">3. 番兵バイト検査</text>
+  <text x="588" y="518" class="body">行末へ 0xA5 配置</text>
+  <text x="588" y="550" class="body">端数幅をテスト</text>
+  <text x="588" y="582" class="body">境界外書込を検出</text>
+
+  <line x1="794" y1="538" x2="828" y2="538" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Outcome -->
+  <rect x="836" y="446" width="220" height="184" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="854" y="482" class="card-ok">検出した不具合</text>
+  <text x="854" y="518" class="body">NV12 クロマずれ</text>
+  <text x="854" y="550" class="body">境界外書込 182B</text>
+  <text x="854" y="582" class="body">Deckard は 0件</text>
+</svg>

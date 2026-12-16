@@ -10,7 +10,12 @@
 
 
 (def sites
-  [{:name "jprs-secom-revoke"
+  [{:name "ぺこらを探せ (Find Pekora)"
+    :host "pekopuzzle.conao3.com"
+    :lang "ja"
+    :text "Lean 4 で可解性と一意性を形式証明し、leanfran で TypeScript へ変換して動かす仮定法なしの 9×9 ロジックパズル。無料かつ広告なしでブラウザから遊べます。"
+    :source "https://github.com/conao3/lean-pekopuzzle"}
+   {:name "jprs-secom-revoke"
     :host "jprs-secom-revoke.conao3.com"
     :lang "ja"
     :text "JPRS、セコムトラストシステムズ、NII UPKI の 12/19 証明書強制失効の対象かをホスト名、PEM、SHA-256 からまとめて判定するツール。OpenJDK SHA1PRNG のシリアル番号再現ラボと対象 CA 一覧も併設しています。"

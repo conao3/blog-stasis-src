@@ -112,15 +112,26 @@ if (formFeedCount !== 1) {
   problems.push(`contents.org: expected 1 form-feed (^L), found ${formFeedCount}`)
 }
 
-// 2. Scan all published markdown files
-const published = []
+// 2. Scan markdown files (published only by default, or specific ID/path including drafts)
+const args = process.argv.slice(2).filter(Boolean)
+const targets = []
 for (const absPath of walk(resolve("generated/contents"))) {
   const relPath = relative(".", absPath)
+  if (args.length > 0) {
+    const matched = args.some(
+      (arg) => relPath === arg || relPath === `${arg}.md` || relPath.endsWith(`/${arg}.md`)
+    )
+    if (!matched) continue
+  }
   const text = readFileSync(absPath, "utf8")
   const header = text.split("\n\n", 1)[0]
-  if (header.includes("Draft: true")) continue
+  if (args.length === 0 && header.includes("Draft: true")) continue
   const isEn = header.includes("Lang: en")
-  published.push({ relPath, text, isEn })
+  targets.push({ relPath, text, isEn })
+}
+if (args.length > 0 && targets.length === 0) {
+  console.error(`No post matched: ${args.join(", ")}`)
+  process.exit(1)
 }
 
 const pubSvgs = new Set()
@@ -129,7 +140,7 @@ const dashRe = /[\u2014\u2015\u2013]|&[mn]dash;/
 const brokenOrgCodeRe = /`[^`]+`\s+[^`\n]{1,60}=(?:\s|[。、,.）)\]]|$)/
 const parensRe = /[（(]([^()（）]{2,})[）)]/g
 
-for (const { relPath, text, isEn } of published) {
+for (const { relPath, text, isEn } of targets) {
   for (const m of text.matchAll(/resources\/public\/img\/([^\s)"']+\.svg)/g)) {
     pubSvgs.add(`resources/public/img/${m[1]}`)
   }
@@ -234,5 +245,6 @@ for (const svg of [...pubSvgs].sort()) {
 }
 
 for (const p of problems) console.error(p)
-console.log(`${published.length} published posts, ${pubSvgs.size} svgs, ${problems.length} problem(s)`)
+const label = args.length === 0 ? "published posts" : "post(s)"
+console.log(`${targets.length} ${label}, ${pubSvgs.size} svgs, ${problems.length} problem(s)`)
 process.exit(problems.length ? 1 : 0)

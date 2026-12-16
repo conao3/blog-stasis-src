@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .box { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #334155; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+    </style>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="650" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">本番のhost::runとIn-Process DSTで同じSession::handleを共有する構成</text>
+  <text x="28" y="84" class="sub">入出力をimpl WriteとBackendSinkトレイトで抽象化し、本番ロジックをそのまま単一スレッド探索へ載せる</text>
+
+  <!-- Left column: Production -->
+  <rect x="24" y="112" width="490" height="236" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="44" y="148" class="sec">本番実行 (host::run)</text>
+  <rect x="44" y="168" width="210" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="149" y="198" class="box" text-anchor="middle">OSスレッド x3</text>
+  <text x="149" y="224" class="d" text-anchor="middle">pump x2 / writer</text>
+
+  <rect x="284" y="168" width="210" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="389" y="198" class="box" text-anchor="middle">実I/Oと子プロセス</text>
+  <text x="389" y="224" class="d" text-anchor="middle">stdin / lean --server</text>
+
+  <line x1="254" y1="202" x2="278" y2="202" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-s)"/>
+
+  <rect x="44" y="256" width="450" height="72" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="64" y="288" class="d">出力先: io::stdout().lock()</text>
+  <text x="64" y="316" class="d">BackendSink: ChannelSink (mpsc)</text>
+
+  <!-- Right column: DST -->
+  <rect x="586" y="112" width="490" height="236" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="606" y="148" class="ok">In-Process DST (src/dst.rs)</text>
+  <rect x="606" y="168" width="210" height="68" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="711" y="198" class="box" text-anchor="middle">DFS + Sleep Sets</text>
+  <text x="711" y="224" class="d" text-anchor="middle">ActorIdを1手ずつ実行</text>
+
+  <rect x="846" y="168" width="210" height="68" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="951" y="198" class="box" text-anchor="middle">WatchdogSim</text>
+  <text x="951" y="224" class="d" text-anchor="middle">障害と再起動を模擬</text>
+
+  <line x1="816" y1="202" x2="840" y2="202" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+  <rect x="606" y="256" width="450" height="72" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="626" y="288" class="d">出力先: Vec&lt;u8&gt; バッファ</text>
+  <text x="626" y="316" class="d">BackendSink: SimBackendSink</text>
+
+  <!-- Converging arrows down to shared Session -->
+  <path d="M269,348 L269,388 L450,388 L450,418" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#arr-b)"/>
+  <path d="M831,348 L831,388 L650,388 L650,418" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#arr-g)"/>
+
+  <!-- Bottom shared box: Real production Session + Lean core -->
+  <rect x="90" y="424" width="920" height="200" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="116" y="462" class="blue">共通の本番ロジック: host::Session::handle (src/host.rs)</text>
+  <text x="116" y="494" class="d">Gate / Recovery / Capabilities / LSP framing を一切複製せずそのまま実行</text>
+
+  <rect x="116" y="514" width="868" height="90" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="140" y="550" class="blue">Lean 4 + leanfran が生成した純粋関数 (副作用なし)</text>
+  <text x="140" y="582" class="d">transition / decide / restartWorker / responseDecision / fatalDecision</text>
+</svg>

@@ -10,6 +10,7 @@ As an Emacs user, you sometimes want to edit a file from the shell in the Emacs 
 This post sets up emacsclient on NixOS with services.emacs.
 
 You keep Emacs running as a server, and emacsclient connects to it as a client and opens the file at once.
+For running coding agents on the same NixOS and Home Manager setup without `nix-ld`, see [Run Claude Code and Codex CLI on NixOS Without nix-ld](/blog/2026/baa5a7).
 
 ref: [nixpkgs/nixos/modules/services/editors/emacs.md at master / NixOS/nixpkgs / GitHub](https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/editors/emacs.md)
 

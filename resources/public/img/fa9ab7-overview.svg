@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="540" viewBox="0 0 1100 540" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .lane { font-size: 21px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .edge { font-size: 20px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="540" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="46" class="title">同じ nginx の C パーサに対する code-proof 2 レーンの検証経路</text>
+  <text x="28" y="80" class="sub">手書きモデルで素早く探索する Breeze と、CompCert へ機械抽出して C を直接扱う Cert の対比</text>
+
+  <!-- Left source box -->
+  <rect x="28" y="216" width="188" height="148" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="122" y="264" class="node" text-anchor="middle">nginx の C 関数</text>
+  <text x="122" y="298" class="desc" text-anchor="middle">QUIC 可変長</text>
+  <text x="122" y="328" class="desc" text-anchor="middle">整数パーサ</text>
+
+  <!-- Top lane: Breeze -->
+  <rect x="272" y="108" width="800" height="184" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="272" y="108" width="154" height="38" rx="10" fill="#2563eb"/>
+  <text x="349" y="135" class="lane" text-anchor="middle">Breeze</text>
+  <text x="444" y="135" class="sub">初回ビルド 11 秒 / モデル上で全入力を証明</text>
+
+  <rect x="292" y="164" width="218" height="108" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="401" y="200" class="node" text-anchor="middle">手書きモデル化</text>
+  <text x="401" y="230" class="desc" text-anchor="middle">while 言語へ翻訳</text>
+  <text x="401" y="256" class="desc" text-anchor="middle">近似を台帳へ記録</text>
+
+  <rect x="556" y="164" width="232" height="108" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="672" y="200" class="node" text-anchor="middle">差分テストと固定</text>
+  <text x="672" y="230" class="desc" text-anchor="middle">実 C と 29 件一致</text>
+  <text x="672" y="256" class="desc" text-anchor="middle">命題をハッシュ固定</text>
+
+  <rect x="834" y="164" width="218" height="108" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="943" y="200" class="node" text-anchor="middle">証明と独立監査</text>
+  <text x="943" y="230" class="desc" text-anchor="middle">境界と値を証明</text>
+  <text x="943" y="256" class="desc" text-anchor="middle">別プロセスで PASS</text>
+
+  <!-- Bottom lane: Cert -->
+  <rect x="272" y="320" width="800" height="192" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <rect x="272" y="320" width="206" height="38" rx="10" fill="#059669"/>
+  <text x="375" y="347" class="lane" text-anchor="middle">Cert (proofcert)</text>
+  <text x="496" y="347" class="sub">初回ビルド 97 秒 / 抽出 2 秒</text>
+
+  <rect x="292" y="376" width="218" height="114" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+  <text x="401" y="412" class="node" text-anchor="middle">Rust で機械抽出</text>
+  <text x="401" y="442" class="desc" text-anchor="middle">CompCert AST 出力</text>
+  <text x="401" y="468" class="desc" text-anchor="middle">OCaml / Coq 不要</text>
+
+  <rect x="556" y="376" width="232" height="114" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+  <text x="672" y="412" class="node" text-anchor="middle">SafeC 適合検査</text>
+  <text x="672" y="442" class="desc" text-anchor="middle">副作用の混在を検出</text>
+  <text x="672" y="468" class="desc" text-anchor="middle">1 行分離で検査通過</text>
+
+  <rect x="834" y="376" width="218" height="114" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <text x="943" y="412" class="node" text-anchor="middle">Csem 実行と再検証</text>
+  <text x="943" y="442" class="desc" text-anchor="middle">カーネル実行 1.2 秒</text>
+  <text x="943" y="468" class="desc" text-anchor="middle">独立リプレイ 1.7 秒</text>
+
+  <!-- Branch arrows from source -->
+  <path d="M 216 260 C 244 260, 244 218, 290 218" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <path d="M 216 320 C 244 320, 244 432, 290 432" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+
+  <!-- Intra-lane arrows -->
+  <line x1="510" y1="218" x2="554" y2="218" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <line x1="788" y1="218" x2="832" y2="218" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <line x1="510" y1="432" x2="554" y2="432" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+  <line x1="788" y1="432" x2="832" y2="432" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+</svg>

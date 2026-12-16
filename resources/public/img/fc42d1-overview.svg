@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #334155; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">Rustで決定論的テストを自作したコスト内訳と、実機での裏取り</text>
+  <text x="28" y="84" class="sub">探索エンジンは286行と小さいが、相手モックとシナリオが本番規模を超え実機検証が要る</text>
+
+  <!-- Left: Cost breakdown -->
+  <rect x="24" y="114" width="330" height="220" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="44" y="150" class="blue">自作テスト (src/dst.rs 2,571行)</text>
+  <text x="44" y="186" class="d">本番src/*.rs合計: 1,568行</text>
+  <text x="44" y="220" class="d">探索エンジン: 286行 (11%)</text>
+  <text x="44" y="254" class="amb">相手モック: 503行 (20%)</text>
+  <text x="44" y="288" class="d">状態とシナリオ: 1,782行</text>
+
+  <line x1="354" y1="224" x2="398" y2="224" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-b)"/>
+
+  <!-- Middle: 2 findings from mock -->
+  <rect x="404" y="114" width="316" height="220" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="424" y="150" class="amb">モック上の反例 2件</text>
+  <text x="424" y="190" class="bad">1. hoverとfatalのすれ違い</text>
+  <text x="424" y="222" class="d">要求が永久ハング (9手)</text>
+  <text x="424" y="264" class="h">2. exitと早期終了の競合</text>
+  <text x="424" y="296" class="d">終了コード255 (12手)</text>
+
+  <!-- Split arrows to verification -->
+  <path d="M720,196 L768,196" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#arr-g)"/>
+  <path d="M720,276 L768,276" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arr-s)"/>
+
+  <!-- Right top: Real bug verified -->
+  <rect x="774" y="114" width="302" height="114" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
+  <text x="794" y="148" class="ok">本物のバグと確定</text>
+  <text x="794" y="180" class="d">Watchdog.leanと一致</text>
+  <text x="794" y="210" class="d">実機c2ea633で2/8ハング</text>
+
+  <!-- Right bottom: Synthetic fault -->
+  <rect x="774" y="242" width="302" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="794" y="276" class="h">仮想障害への防御</text>
+  <text x="794" y="308" class="d">upstreamでは未到達と判明</text>
+
+  <!-- Bottom banner: Fix and real-process proof -->
+  <rect x="24" y="368" width="1052" height="204" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="48" y="408" class="h">修正と実プロセスでの最終確認 (6e0bed6 / d2e645c)</text>
+  <text x="48" y="446" class="d">1. fatal受信時に現在版の保留要求が残っていれば、即座に空のdidChangeを送るよう修正</text>
+  <text x="48" y="482" class="d">2. SIGSTOPとSIGKILLによる実プロセス競合試験で、修正後は8/8すべて復旧 (ハング0)</text>
+  <text x="48" y="518" class="ok">3. Lean変異体425件見逃し0は真理値表の確認であり、すれ違い解消の裏づけは実機試験とDST</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1060" viewBox="0 0 1100 1060" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .panel-title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .legend { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .row-label { font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .axis { font-size: 20px; fill: #475569; }
+      .val { font-size: 20px; font-weight: 600; fill: #334155; }
+      .val-win { font-size: 20px; font-weight: 700; fill: #0f766e; }
+      .val-eq { font-size: 20px; font-weight: 700; fill: #475569; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1060" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="46" class="title">FFmpeg 9.1 と Deckard FFmpeg の Linux 実測比較 (5回中央値、短いほど速い)</text>
+  <rect x="28" y="64" width="22" height="22" rx="4" fill="#2563eb"/>
+  <text x="58" y="82" class="legend">FFmpeg 9.1 (upstream、GCC 13.3 非PGO)</text>
+  <rect x="520" y="64" width="22" height="22" rx="4" fill="#0f766e"/>
+  <text x="550" y="82" class="legend">deckard-9.1-p4 (同一 GCC 13.3 非PGO)</text>
+  <rect x="24" y="104" width="1052" height="356" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="140" class="panel-title">Cold Open と小規模デコード (実数軸 0〜40 ms)</text>
+  <line x1="330.0" y1="156" x2="330.0" y2="418" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="330.0" y="444" text-anchor="middle" class="axis">0 ms</text>
+  <line x1="465.0" y1="156" x2="465.0" y2="418" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="465.0" y="444" text-anchor="middle" class="axis">10 ms</text>
+  <line x1="600.0" y1="156" x2="600.0" y2="418" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="600.0" y="444" text-anchor="middle" class="axis">20 ms</text>
+  <line x1="735.0" y1="156" x2="735.0" y2="418" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="735.0" y="444" text-anchor="middle" class="axis">30 ms</text>
+  <line x1="870.0" y1="156" x2="870.0" y2="418" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="870.0" y="444" text-anchor="middle" class="axis">40 ms</text>
+  <text x="314" y="200" text-anchor="end" class="row-label">Cold Open H.264 MP4</text>
+  <rect x="330" y="170" width="163.3" height="20" rx="4" fill="#2563eb"/>
+  <text x="503.4" y="187" class="val">12.1 ms</text>
+  <rect x="330" y="194" width="20.2" height="20" rx="4" fill="#0f766e"/>
+  <text x="360.2" y="211" class="val-win">1.5 ms (8.0倍)</text>
+  <text x="314" y="262" text-anchor="end" class="row-label">Cold Open DNxHR MOV</text>
+  <rect x="330" y="232" width="144.4" height="20" rx="4" fill="#2563eb"/>
+  <text x="484.4" y="249" class="val">10.7 ms</text>
+  <rect x="330" y="256" width="14.9" height="20" rx="4" fill="#0f766e"/>
+  <text x="354.9" y="273" class="val-win">1.1 ms (9.5倍)</text>
+  <text x="314" y="324" text-anchor="end" class="row-label">Cold Open 4K HEVC</text>
+  <rect x="330" y="294" width="12.2" height="20" rx="4" fill="#2563eb"/>
+  <text x="352.1" y="311" class="val">0.9 ms</text>
+  <rect x="330" y="318" width="10.8" height="20" rx="4" fill="#0f766e"/>
+  <text x="350.8" y="335" class="val-eq">0.8 ms (1.1倍)</text>
+  <text x="314" y="386" text-anchor="end" class="row-label">DNxHR 12-bit デコード</text>
+  <rect x="330" y="356" width="459.0" height="20" rx="4" fill="#2563eb"/>
+  <text x="799.0" y="373" class="val">34.0 ms</text>
+  <rect x="330" y="380" width="283.5" height="20" rx="4" fill="#0f766e"/>
+  <text x="623.5" y="397" class="val-win">21.0 ms (1.6倍)</text>
+  <rect x="24" y="480" width="1052" height="556" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="516" class="panel-title">4K 10-bit スケーリング 30 フレームと 4K デコード (実数軸 0〜2,000 ms)</text>
+  <line x1="330.0" y1="532" x2="330.0" y2="990" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="330.0" y="1016" text-anchor="middle" class="axis">0 ms</text>
+  <line x1="465.0" y1="532" x2="465.0" y2="990" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="465.0" y="1016" text-anchor="middle" class="axis">500 ms</text>
+  <line x1="600.0" y1="532" x2="600.0" y2="990" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="600.0" y="1016" text-anchor="middle" class="axis">1,000 ms</text>
+  <line x1="735.0" y1="532" x2="735.0" y2="990" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="735.0" y="1016" text-anchor="middle" class="axis">1,500 ms</text>
+  <line x1="870.0" y1="532" x2="870.0" y2="990" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="870.0" y="1016" text-anchor="middle" class="axis">2,000 ms</text>
+  <text x="314" y="576" text-anchor="end" class="row-label">4K→1080p NV12 bilinear</text>
+  <rect x="330" y="546" width="173.2" height="20" rx="4" fill="#2563eb"/>
+  <text x="513.2" y="563" class="val">641.5 ms</text>
+  <rect x="330" y="570" width="67.7" height="20" rx="4" fill="#0f766e"/>
+  <text x="407.7" y="587" class="val-win">250.9 ms (2.6倍)</text>
+  <text x="314" y="639" text-anchor="end" class="row-label">4K→1080p BGRA 全クロマ</text>
+  <rect x="330" y="609" width="200.4" height="20" rx="4" fill="#2563eb"/>
+  <text x="540.4" y="626" class="val">742.3 ms</text>
+  <rect x="330" y="633" width="75.9" height="20" rx="4" fill="#0f766e"/>
+  <text x="415.9" y="650" class="val-win">281.0 ms (2.6倍)</text>
+  <text x="314" y="702" text-anchor="end" class="row-label">4K→1080p BGRA 半クロマ</text>
+  <rect x="330" y="672" width="175.3" height="20" rx="4" fill="#2563eb"/>
+  <text x="515.3" y="689" class="val">649.2 ms</text>
+  <rect x="330" y="696" width="69.9" height="20" rx="4" fill="#0f766e"/>
+  <text x="409.9" y="713" class="val-win">259.0 ms (2.5倍)</text>
+  <text x="314" y="765" text-anchor="end" class="row-label">4K→1080p BGRA Lanczos</text>
+  <rect x="330" y="735" width="193.2" height="20" rx="4" fill="#2563eb"/>
+  <text x="533.2" y="752" class="val">715.6 ms</text>
+  <rect x="330" y="759" width="82.4" height="20" rx="4" fill="#0f766e"/>
+  <text x="422.4" y="776" class="val-win">305.3 ms (2.3倍)</text>
+  <text x="314" y="828" text-anchor="end" class="row-label">4K→1080p P010LE bicubic</text>
+  <rect x="330" y="798" width="196.2" height="20" rx="4" fill="#2563eb"/>
+  <text x="536.2" y="815" class="val">726.7 ms</text>
+  <rect x="330" y="822" width="73.1" height="20" rx="4" fill="#0f766e"/>
+  <text x="413.1" y="839" class="val-win">270.7 ms (2.7倍)</text>
+  <text x="314" y="891" text-anchor="end" class="row-label">4K ProRes 422 HQ (48f)</text>
+  <rect x="330" y="861" width="186.9" height="20" rx="4" fill="#2563eb"/>
+  <text x="526.9" y="878" class="val">692.2 ms</text>
+  <rect x="330" y="885" width="164.1" height="20" rx="4" fill="#0f766e"/>
+  <text x="504.1" y="902" class="val-win">607.9 ms (1.1倍)</text>
+  <text x="314" y="954" text-anchor="end" class="row-label">4K HEVC HDR10 (120f)</text>
+  <rect x="330" y="924" width="477.1" height="20" rx="4" fill="#2563eb"/>
+  <text x="817.1" y="941" class="val">1,767.1 ms</text>
+  <rect x="330" y="948" width="492.8" height="20" rx="4" fill="#0f766e"/>
+  <text x="832.8" y="965" class="val-eq">1,825.0 ms (1.0倍)</text>
+</svg>
