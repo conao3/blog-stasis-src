@@ -49892,6 +49892,181 @@ Clojureのソースコードもバグ内容も渡していない独立エージ�
 書式指定言語 =cl-format= のパラメータ束縛や =Ratio= の浮動小数点丸めのように参照実装を単純に並べにくい固有機能は、仕様書に基づく個別テストや形式仕様の直接記述が別途必要になります。
 
 それでも「公開契約の差分テストで自動検出し、盲検の形式検証で修正条件を全入力証明する」という2層構成は、Clojure本体の将来のリリースや自作コレクションの品質検査へそのまま流用できる再現可能な検証手順になります。
+
+* CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行
+:properties:
+:export_file_name: generated/contents/blog/2026/eb246d
+:export_date: 2026-12-16 02:07
+:export_updated: 2026-12-16 02:07
+:export_draft: t
+:export_tags: lean formal-verification python cpython c atlas-lean powersort sorting undefined-behavior sanitizer code-review lean-leanfran code-proof
+:end:
+
+Python 3.15.0の =list.sort()= に、ビットシフトの型キャストを1行だけ足す修正 [[https://github.com/python/cpython/pull/158487][python/cpython#158487]] が入りました。
+格納先の変数もシフト量も64ビットの =Py_ssize_t= なのに、型を指定しない整数定数 =1= が32ビットの =int= として評価されるため、要素数が2の36乗以上でCの未定義動作になる問題です。
+
+この修正につながったMetaの [[https://github.com/facebookresearch/atlas-lean/pull/8][facebookresearch/atlas-lean#8]] を読むと、Lean 4の証明器が自動で不具合を見つけたわけではありません。
+初版のLeanモデルは同じ式を64ビットシフトで書いており、Cとの評価幅の違いは定理の対象外だったため、固定済みのC抜粋とLeanモデルを照合したレビュアーの指摘が修正のきっかけになりました。
+
+前回の [[/blog/2026/fa9ab7][Metaのcode-proofでnginxのQUICパーサを検証した記事]] では部品の証明と呼び出し側の境界を確かめましたが、今回はCPythonの実コードとUBSanの手元検算から「証明が保証する範囲と実装との一致をどこまで確かめたか」を追います。
+以下は =int= が32ビット、 =Py_ssize_t= が64ビットの環境を前提とします。
+
+[[github:facebookresearch/atlas-lean::Lean][The Graph of Mathematics to accelerate Science and Engineering]]
+
+[[./resources/public/img/eb246d-overview.svg]]
+
+** CPythonのlist.sort()に入った1行修正と評価幅の境界
+
+CPythonの =list.sort()= はPython 3.11の [[https://github.com/python/cpython/commit/5cb4c672d8][bpo-34561]] で整列済み区間の結合順を決めるPowerSort戦略を採用しました。
+さらにPython 3.15の [[https://github.com/python/cpython/commit/2fc68e180f][gh-135551]] では、短い整列済み区間を挿入ソートで伸ばす目標長 =minrun= をStefan Pochmannさん案の式で適応的に決める仕組みを導入しています。
+
+今回の不具合はそのPowerSortのマージ順ではなく、 =Objects/listobject.c= の [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2261-L2267][merge_init]] にある =minrun= 用のビットマスク初期化にありました。
+
+#+begin_src diff
+     ms->mr_e = 0;
+     while (list_size >> ms->mr_e >= MAX_MINRUN) {
+         ++ms->mr_e;
+     }
+-    ms->mr_mask = (1 << ms->mr_e) - 1;
++    ms->mr_mask = ((Py_ssize_t)1 << ms->mr_e) - 1;
+     ms->mr_current = 0;
+#+end_src
+
+この式は設計文書 [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listsort.txt#L910-L920][Objects/listsort.txt]] にあるPython擬似コード ~mr_mask = (1 << mr_e) - 1~ と同じ見た目です。
+しかしC11規格の6.5.7節では、シフト演算の結果型は整数昇格後の左オペランドの型で決まるため、 =mr_e= と =mr_mask= が64ビットでも左辺の =1= は32ビット符号付き =int= として計算します。
+
+=MAX_MINRUN= は64なので、2の36乗を30ビット右へずらすとちょうど64になり、ループがもう1回回って =mr_e= が31になります。
+報告された [[https://github.com/python/cpython/issues/158486][python/cpython#158486]] を経て修正コミット [[https://github.com/python/cpython/commit/14641b0badff11e2f90a4e8839287d8c2872bad8][14641b0bad]] は2026-10-05にマージされ、 [[https://github.com/python/cpython/pull/158869][3.15へのバックポート]] によりPython 3.15.1と3.15.2へ入りました。
+Python 3.14以前は適応的な =minrun= 計算を持たないため影響を受けません。
+
+要素数2の36乗のリストは8バイトのポインタ配列だけで512 GiB、2の37乗で1 TiBに達するため、 =merge_init= の式だけを抜き出して手元で境界を確かめました。
+x86-64 Linux上のGCC 16.2.0で =-std=c11 -O2 -fsanitize=undefined= を使い、さらにCPythonの [[https://github.com/python/cpython/blob/main/configure.ac][configure.ac]] が対応環境で既定にする =-fno-strict-overflow= を足した2条件で、入力ごとに別プロセスで実行しました。
+
+#+begin_src sh
+gcc -std=c11 -O2 -fsanitize=undefined -x c - -o check <<'C'
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_MINRUN 64
+
+int main(int argc, char **argv) {
+    long n = strtol(argv[1], NULL, 10);
+    long mr_e = 0;
+    while ((n >> mr_e) >= MAX_MINRUN) {
+        ++mr_e;
+    }
+    long old_mask = (1 << mr_e) - 1;
+    long new_mask = ((long)1 << mr_e) - 1;
+    printf("n=%ld mr_e=%ld old=%ld new=%ld\n", n, mr_e, old_mask, new_mask);
+    return 0;
+}
+C
+for n in 68719476735 68719476736 137438953472; do ./check "$n"; done
+#+end_src
+
+2条件目の確認では上記の =gcc= 行へ =-fno-strict-overflow= を追加しました。
+なお旧式に未定義動作を含むため、修正式を単独で試す場合は =old_mask= の行を外して実行します。
+
+| 要素数 | mr_e | UBSanのみ | -fno-strict-overflow併用 | 旧式の観測値 / 修正式 |
+|--------+------+-----------+--------------------------+-----------------------|
+| 2^36 - 1 | 30 | 診断なし | 診断なし | 1073741823 / 1073741823 |
+| 2^36 | 31 | 左シフト表現不能と減算あふれ | 診断なし | 2147483647 / 2147483647 |
+| 2^37 | 32 | シフト数過大 | シフト数過大 | 0 / 4294967295 |
+
+=mr_e= が31では符号付き左シフトが32ビット =int= に収まらず、実行が続行した結果として =-2147483648 - 1= の減算あふれの診断も出ます。
+=-fno-strict-overflow= を足すと =mr_e= 31の診断は2件とも消えて32のシフト数過大だけが残りますが、ISO C上の未定義動作が消えたわけではなく、規格は31でも32以上でも格納値を定めません。
+
+マスクが崩れた影響は [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L2747-L2754][minrun_next]] の計算で確認できます。
+この関数は毎回累計 =x= に要素数 =n= を加え、 =x >> mr_e= の商を目標長として返したあと、 ~x &= mr_mask~ で下位 =mr_e= ビットの余りだけを次回へ繰り越します。
+
+ちょうど2の37乗では余りが0で正しいマスクと =0= の差が見えないため、商の元が32.5になる ~n = 2^37 + 2^31~ と ~mr_e = 32~ で先頭6回を計算するとマスクの仮定ごとに次の差が出ます。
+
+- 正しい64ビットマスク =4294967295= では余りの繰り越しにより =32, 33, 32, 33, 32, 33= と均等に交互出力します
+- マスクが =0= になる仮定では余りが毎回消えるため =32, 32, 32, 32, 32, 32= へ張り付き、均等配分が崩れます
+- Issueで言及されたようにマスクが =-1= になる仮定では商のビットまで残り累計を毎回割ることになるため、 =32, 65, 97, 130, 162, 195= と増え続けます
+
+マスクが =-1= になると2回目で =MAX_MINRUN= の64を超えます。
+入力にもともとある整列済み区間が目標長より短く残り要素数が足りる場合、デバッグビルドでは [[https://github.com/python/cpython/blob/67e6be72be9c0b75a31795ed42f9afb5eb431d47/Objects/listobject.c#L1813-L1823][binarysort]] の =assert= に含まれる ~n <= MAX_MINRUN~ に反し、リリースビルドでは挿入ソートが扱う区間長が伸びてデータ移動量が増え得ます。
+
+** 証明器ではなくレビューで見つかった境界とLeanが大きなシフトに与えた値
+
+修正の起点になった [[https://github.com/facebookresearch/atlas-lean/pull/8][facebookresearch/atlas-lean#8]] は、Neel Somaniさんが固定コミット [[https://github.com/python/cpython/commit/67e6be72be9c0b75a31795ed42f9afb5eb431d47][67e6be72be9c]] のPowerSortをLean 4へ書き直し、安全性や安定性やマージコスト上界の主要5定理をまとめたPRです。
+資料や検査スクリプトを含めて241ファイル、94,534行が追加されています。
+
+ところが初版コミット [[https://github.com/facebookresearch/atlas-lean/blob/2e9323b6/Atlas/CPythonListsort/Code/Transcription/Minrun.lean#L40-L50][2e9323b6]] の =Minrun.lean= では、マスク初期化が次のように書かれていました。
+
+#+begin_src lean
+mr_mask := (1 <<< exponentResult.1) - 1
+#+end_src
+
+この式は64ビットの =PySSize= としてシフトを実行します。
+初版のREADMEは主要定理をカーネル検査済みと説明していますが、Leanのカーネルが検査するのは与えたモデルと前提から定理が成り立つかどうかだけで、Cコードとモデルの同値性は定理の対象外です。
+
+2026-09-27にレビュアーのzibo-yangさんが固定済みC抜粋とLeanモデルを照合し、 [[https://github.com/facebookresearch/atlas-lean/pull/8#pullrequestreview-5330503042][PRレビュー]] でREADMEの保証範囲であるClaim boundaryへ追記すべき差を2点指摘しました。
+1点目がCの =(1 << ms->mr_e) - 1= は32ビットの =int= であり2の36乗要素以上で未定義動作になる点、2点目が長さ128未満のキー付きソートではCが同じ =ms.temparray= 配列の別領域を使うのに対しLeanは別配列として扱うため、領域が重ならないこと自体は未証明である点です。
+
+レビュアーが求めたのはREADMEへの保証範囲の明記だけで、Leanの変更は不要としていました。
+しかしSomaniさんは [[https://github.com/facebookresearch/atlas-lean/commit/c0bba549debb27bd5f45a13c205084d0decad328][c0bba549]] でモデルの式も書き換え、zibo-yangさんとのやり取りを経て両者でREADMEに条件を追記しました。
+
+#+begin_src lean
+mr_mask := ((((1 : BitVec 32) <<< exponentResult.1) - 1).zeroExtend 64)
+#+end_src
+
+変更後の式は現行の =main= ブランチにある [[https://github.com/facebookresearch/atlas-lean/blob/main/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/Transcription/Minrun.lean][Minrun.lean]] にも残っています。
+Leanの =BitVec 32= は幅以上のシフトで =0= を返すため、32ビット内で減算してから64ビットへゼロ拡張すると、 ~e = 0~ から ~32~ までは修正後Cと一致する一方、32以上では常に =4294967295= に固定され ~e = 33~ で修正後Cの =8589934591= と初めて食い違います。
+
+ここで証明が保証する範囲がはっきり見えます。
+変更後のモデルでは [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/Code/Equivalence/MinrunResults.lean#L292-L305][minrunNextN_output_bounds]] により、長さが1から =PY_LIST_MAX= までなら何回呼んでも =minrun_next= の返り値が1から64に収まると証明されています。
+
+先ほどの ~n = 2^37 + 2^31~ の例では、このLeanモデルの2回目は33になります。
+一方、旧Cでマスクが =-1= になると仮定した場合の65はこの証明の対象外です。
+その前提は [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/README.md][PR #8のREADME]] でも明記されており、32ビット結果のゼロ拡張はISO Cの未定義動作に対する主張ではなくモデル独自の規約で、余りを繰り越して目標長を均等に配る計算との厳密な一致を保証するのは ~mr_e < 32~ の範囲としています。
+
+** Metaのatlas-leanが証明の外側を扱う仕組み
+
+このPRの母体である [[https://github.com/facebookresearch/atlas-lean][facebookresearch/atlas-lean]] は、Metaが公開している大規模なLean 4形式化リポジトリです。
+2026-12-16時点でPRは5万件を超え、ツールチェーンはLean v4.36.0、ライセンスは [[https://github.com/facebookresearch/atlas-lean/blob/main/LICENSE][Apache License 2.0]] の冒頭にMLモデルの開発用途を意図しない旨の注意書きを添えています。
+
+リポジトリ全体は依存グラフ =graph/= で管理され、各ノードは分割待ちの =To break down= 、依存先のLean命題が未記述な =Waiting= 、依存先が命題になった =Ready to state= 、証明に必要な結果が証明済みの =Ready to prove= 、検査済みの =Proved= の5状態を取ります。
+成果物は数学の =MathlibExt= 、計算機科学の =CSLibExt= 、物理学の =PhyslibExt= 、応用分野の =Domains= 、目標命題の =WantedExt= の主要5ライブラリに分かれ、PR #8のソート検証は現在 =CSLibExt/Algorithms/Lean/Sort/CPythonListsort/= に収まっています。
+
+運用方針として [[https://github.com/facebookresearch/atlas-lean/blob/main/README.md][README]] と [[https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/reviewing.md][reviewing.md]] は、Leanが証明を検査し、レビュアーが命題と出典の一致を検査する役割分担を定めています。
+今回のCコードとの照合はその具体例にあたり、PR #8当時の =Atlas/CPythonListsort/verify/= には次の2本の補助スクリプトが置かれていました。
+
+- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_excerpts.py][verify_excerpts.py]] は固定コミットのrawファイルから抜粋Markdownを再生成し、保存版とのバイト一致を検証する
+- [[https://github.com/facebookresearch/atlas-lean/blob/ab8fbede/Atlas/CPythonListsort/verify/verify_trust_boundary.py][verify_trust_boundary.py]] は =Code= 配下などで =native_decide= を含む行を直前の宣言へ対応付けて許可リスト12件と照合し、各宣言名が対象ソースに1回だけ現れることを確認する
+
+現行の =CSLibExt= 配下にはこれら2本の同名スクリプトは見当たりません。
+また =verify_trust_boundary.py= は文字列と正規表現による検査のため =decide +native= のような別表記や宣言の誤帰属を見逃し得ますし、2本ともCとLeanの型幅一致までは確かめません。
+抜粋のバイト一致を自動化しても、式どうしの意味の照合は人のレビューに残ります。
+
+** 既存コードの形式検証とコード生成の使い分け
+
+今回の事例を「実装との一致をどこまで確かめたか」という軸で見ると、Lean 4を実務コードへ使う4つの手法の違いがはっきりします。
+
+| 手法と代表例 | 対象粒度 | 何を照合するか | 向く場面 |
+|--------------+----------+----------------+----------|
+| AIエージェントによる行ごとのモデル化と差分比較 Formalizing CPython | レビュー通過の4,071関数 | 各5万入力以上の実処理系比較と別エージェントレビュー | 既存実装の欠陥を広く洗い出す調査 |
+| 単一機能の詳細なモデル化 ATLAS #8の例 | 1機能に約9.4万行 | 固定抜粋のバイト一致と人手レビューと保証範囲の明記 | 重要なコアアルゴリズムの性質保証 |
+| 局所関数の仕様先書き検証 code-proof | 数十行から1機能 | RFCから仕様を起こしモデルと実Cを108ケースで比較 | パーサや境界判定のピンポイント検証 |
+| Leanから本番コード生成 leanfran | 新規のコアロジック | 手書きの二重実装をなくし生成器と実行時の出力を差分テスト | これから書く業務ロジックや判定器 |
+
+たとえば [[https://discuss.python.org/t/formalizing-cpython-in-lean-findings-from-a-machine-checked-model-and-how-youd-like-them/109978][Formalizing CPython]] はPython 3.15.2で4,071関数をモデル化し、著者が再現した報告418件のうち投稿時点で6件を起票しています。
+ATLAS #8由来のCPython PRは提出から約5日後にマージされました。
+
+既存コードの局所検証は [[/blog/2026/fa9ab7][code-proofによるnginxの検証記事]] 、新規コアの生成は [[/blog/2026/23d62c][leanfranの記事]] で詳しく書いています。
+変換器自体の正しさは未証明でも、生成型なら手で二重実装するズレを減らせます。
+組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+
+既存CコードをLeanへ書き直してレビューするときは、次の3点を固定抜粋と並べて確認するのが有効です。
+
+- シフト演算の左辺がどの型で評価されるか
+- ビット幅の境界である31と32でそれぞれ何が起きるか
+- 32ビットの全ビットが1になったとき、64ビットへ広げた値が =-1= か =4294967295= か
+
+証明器が確かめるのは、モデルと仮定の内側で定理が成り立つことだけです。
+レビューでは証明に使った仮定と、その仮定が実装で成り立たなくなる最初の入力を記録しておくと、保証範囲のズレを見落としにくくなります。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
