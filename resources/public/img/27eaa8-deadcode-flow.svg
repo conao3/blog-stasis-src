@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .head { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .body { font-size: 20px; fill: #1e293b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .edge { font-size: 20px; fill: #334155; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="630" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="42" class="title">How the Go Linker Retains 85,500 SDK T Symbols vs. mux.HandleFunc</text>
+  <text x="28" y="74" class="sub">UsedInIface field propagation and reflectSeen converging in deadcode.go</text>
+
+  <rect x="28" y="96" width="1044" height="334" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="48" y="128" class="bad">Bloated path: pass *App as http.Handler with html/template (82.6 MB)</text>
+
+  <rect x="48" y="148" width="272" height="110" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="64" y="182" class="head mono">ListenAndServe</text>
+  <text x="64" y="214" class="body">Pass *App as</text>
+  <text x="64" y="242" class="body">http.Handler</text>
+
+  <line x1="320" y1="203" x2="378" y2="203" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
+  <text x="349" y="191" class="edge" text-anchor="middle">mark</text>
+
+  <rect x="386" y="148" width="328" height="110" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="402" y="182" class="head mono">UsedInIface</text>
+  <text x="402" y="214" class="body">Spreads via unexported</text>
+  <text x="402" y="242" class="body">fields to client types</text>
+
+  <rect x="386" y="288" width="328" height="116" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="402" y="322" class="head mono">html/template</text>
+  <text x="402" y="354" class="body">Renders string only</text>
+  <text x="402" y="382" class="body mono">reflectSeen = true</text>
+
+  <path d="M 714 203 L 750 203 L 750 254 L 774 254" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
+  <path d="M 714 346 L 750 346 L 750 294 L 774 294" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-slate)"/>
+
+  <rect x="782" y="196" width="270" height="158" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="798" y="230" class="bad mono">deadcode.go L462</text>
+  <text x="798" y="262" class="body">Keeps exported methods</text>
+  <text x="798" y="294" class="bad">85,500 SDK T symbols</text>
+  <text x="798" y="326" class="body">Binary: 82.6 MB</text>
+
+  <rect x="28" y="450" width="1044" height="152" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="48" y="482" class="ok">Lean path: register method values via mux.HandleFunc with html/template (42.6 MB)</text>
+
+  <rect x="48" y="500" width="332" height="80" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="64" y="532" class="head">Register app.handleChat</text>
+  <text x="64" y="560" class="body">Passed as http.HandlerFunc</text>
+
+  <line x1="380" y1="540" x2="426" y2="540" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+  <rect x="434" y="500" width="290" height="80" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="450" y="532" class="head">No mark on *App</text>
+  <text x="450" y="560" class="body">Func type hides receiver</text>
+
+  <line x1="724" y1="540" x2="774" y2="540" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+  <rect x="782" y="500" width="270" height="80" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="798" y="532" class="ok">38,623 SDK T symbols</text>
+  <text x="798" y="560" class="body">42.6 MB (-40.1 MB)</text>
+</svg>

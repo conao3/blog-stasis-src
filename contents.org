@@ -51133,8 +51133,8 @@ CPython's one-line cast is a clear example of that boundary in practice: existin
 :properties:
 :export_file_name: generated/contents/blog/2026/8d8953
 :export_date: 2026-12-16 11:53
-:export_updated: 2026-12-16 13:24
-:export_tags: codex ai-agent cli ci json jq awk linux browser testing release-notes
+:export_updated: 2026-12-16 14:29
+:export_tags: codex ai-agent cli ci json jq shell linux testing release-notes
 :export_draft: t
 :end:
 
@@ -51146,8 +51146,6 @@ OpenAIは2026-12-15にコーディングエージェントCLIのCodex CLI [[http
 
 反対に複数ターンにわたって追う目標であるgoalが有効なまま次ターンが30秒始まらない場合は、警告だけを出して終了コード1で終わる経路があります。
 この記事では =0.177.1= と =0.178.0= の実測ログとソースコードの差分を整理し、CLIの終了コードを保ちながら失敗や拒否や中断を記録するシェルと =jq= の書き方を示します。
-
-記事の後半には、匿名化済みの実測ログと手元のJSONLをブラウザ内のLinux端末でそのまま診断できる埋め込み環境も置いています。
 
 [[github:openai/codex::Rust][Coding agent that runs in your terminal]]
 
@@ -51174,7 +51172,7 @@ NixOS上のLinux 6.18.65で =0.177.1= と =0.178.0= へ同じタスクを渡し�
 続く15行目で =command_execution= が失敗し、24行目でモデルは実行できなかったと回答して25行目でターンが完了しました。
 
 =turn.completed= はターン自体の完了を示すイベントであり、個別のコマンド失敗だけではターン失敗やCLIの非0終了になりません。
-以下は埋め込み端末にも同梱している匿名化サンプルの15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
+以下は =live-0.178.0= から抜粋した15行目と25行目で、シェルのパスは =/bin/sh= へ置換しています。
 
 #+begin_src json
 {"type":"item.completed","item":{"id":"item_6","type":"command_execution","command":"/bin/sh -lc 'uname -sr'","aggregated_output":"","exit_code":null,"status":"failed"}}
@@ -51258,70 +51256,18 @@ exit "$rc"
 なお [[https://github.com/openai/codex/blob/1009efd55b938f3e7c7e04d2ca19e4e54b2d389d/sdk/typescript/src/thread.ts#L106-L149][TypeScript SDKのrun関数]] は複数ターンにわたる =usage= を自動で合算します。
 ターンごとの消費量を追いたい場合や先頭の =turn.completed= のあとで起きるgoal待機タイムアウトを検知したい場合は、ストリームイベントを末尾まで読み切る必要があります。
 
-** ブラウザ上のLinux端末で実測JSONLを確かめる
+** 既存ビューアと検証範囲
 
-ここまで挙げた匿名化済みの実測3本とモック比較2本、さらにBusyBoxの =awk= で書いた5区分診断スクリプト =check= を記事内のブラウザ端末へ同梱しました。
-起動後はブラウザ内のオフラインVMだけで動くため、エディタタブの =custom.jsonl= へ手元のログを貼り付けても外部へ送信されません。
+手元のJSONLをブラウザで眺めたい場合、 =rollout-*.jsonl= 向けには [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
+=codex exec --json= の =ThreadEvent= 形式をそのまま開けるブラウザ向けビューアとしては、英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
 
-[[sanlab:codex-exec-jsonl?theme=dark&lang=ja][ブラウザ上のLinux端末で実測JSONLとCI判定を試す]]
-
-端末が開いたら =sh check= で実測3本の比較表を出し、続けて =sh check --exit 0 live-0.178.0.jsonl= と =sh check show= で根拠行の原文を確かめられます。
-
-#+begin_src sh
-# 1. 実測3本 (0.177.1、0.178.0、ホスト不在) を並べて比べる
-sh check
-
-# 2. コマンド失敗後にturn.completedが出たログを終了コード0つきで診断する
-sh check --exit 0 live-0.178.0.jsonl
-
-# 3. 15行目の失敗コマンドと5行目から7行目の再接続通知の原文を見る
-sh check show live-0.178.0.jsonl 15
-sh check show live-0.178.0.jsonl 5 7
-
-# 4. モック比較2本を比べる
-sh check mock-0.177.1.jsonl
-sh check mock-0.178.0.jsonl
-#+end_src
-
-=sh check --exit 0 live-0.178.0.jsonl= の出力は次のとおりです。
-
-#+begin_example
-=== live-0.178.0.jsonl (25 lines) ===
-
-[1] Turn termination & CLI exit code
-  CLI exit code  : 0
-  turn.completed : 1 (L25)
-  turn.failed    : 0
-  NOTE: CLI exited 0, but the log records unsuccessful operation(s) or turn.failed.
-
-[2] Failed / declined / interrupted operations: 1
-  - L15: command_execution status=failed exit_code=null
-
-[3] Item warnings & unlabeled error items
-  severity=warning : 2 (L2, L3)
-  unlabeled error  : 0
-
-[4] Top-level stream errors: 3 (L5, L6, L7)
-
-[5] Lifecycle, items & format
-  no completion record : 0
-  completion only      : 5 (L2(error), L3(error), L8(agent_message), L17(tool_call), L24(agent_message))
-  malformed lines      : 0
-  tool calls / subagent: 7 / 1
-  tokens (in/cached/out): 81486 / 77123 / 257
-#+end_example
-
-なお既存のブラウザ向けGUIビューアとしては、 =rollout-*.jsonl= を扱う [[https://github.com/PixelPaw-Labs/codex-trace][PixelPaw Codex Trace]] や [[https://github.com/nogataka/codex-viewer][codex-viewer]] 、 [[https://unquote.xingkaixin.me/agent-log-viewer/][Unquote]] 、 [[https://tools.simonwillison.net/codex-timeline][Simon WillisonさんのTimeline Viewer]] があります。
-=codex exec --json= 向けには英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] もあります。
-
-今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
+なお今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
 
 * OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
 :properties:
 :export_file_name: generated/contents/blog/2026/9285ca
 :export_date: 2026-12-16 13:02
 :export_updated: 2026-12-16 13:02
-:export_draft: t
 :export_tags: go typescript rust cloudflare cloudflare-workers llm openai anthropic sdk performance compiler linker binary-size
 :end:
 
@@ -51668,8 +51614,362 @@ Goの実行時リフレクションによる公開メソッド保持やTypeScrip
 OpenAIとAnthropicのSDKが膨らむ現象は、単一言語のバグではなく生成SDKの設計と各言語の最適化の相性から起きています。
 まずは手元の言語で実際に何がリンクやバンドルに残っているかを =go tool nm= や =esbuild --metafile= や =readelf= で測ってから、書き換える箇所を絞るのが確実です。
 
-本記事の3言語すべての計測コード、ロックファイル、検証スクリプトは再現リポジトリ =conao3/llm-sdk-weight-bench= のコミット =161586f= にまとめています。
-公開承認の後にGitHubへ公開し、あわせてリンクを追加する予定です。
+本記事の3言語すべての計測コード、ロックファイル、検証スクリプトは [[https://github.com/conao3/llm-sdk-weight-bench/tree/161586ffb8a46d3f44161d3c231425980865f94e][conao3/llm-sdk-weight-benchのコミット161586f]] にまとめています。
+
+* OpenAI and Anthropic SDK Bloat in Go, TypeScript, and Rust
+:properties:
+:export_file_name: generated/contents/blog/2026/27eaa8
+:export_date: 2026-12-16 14:35
+:export_updated: 2026-12-16 14:35
+:export_lang: en
+:export_original: /blog/2026/9285ca
+:export_tags: go typescript rust cloudflare cloudflare-workers llm openai anthropic sdk performance compiler linker binary-size
+:end:
+
+On 2026-12-15, Joseph Liu published [[https://jo3-l.dev/posts/chonky-sdk/][The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB]], sparking a long [[https://news.ycombinator.com/item?id=50906767][Hacker News]] thread and pushing OpenAI and Anthropic to ship size-reduction patches for their Go SDKs.
+Both vendors place all API resources under one parent client in Go and TypeScript, so I benchmarked binary size and bundle size after those fixes across Go, TypeScript on Cloudflare Workers, and Rust.
+
+Dead-code elimination interacts with that client layout in three distinct ways.
+In Go, the patched =openai-go v4.11.0= and =anthropic-sdk-go v2.23.0= add about 40 MB when =http.Handler=, =slog.Info=, or =gin='s =c.Set= overlaps with =html/template=.
+
+In TypeScript, =sideEffects: false= leaves uncalled resources and an implicit =zod= dependency in the bundle.
+In Rust, enabling the Cargo =full= feature on =async-openai= stays at 7.2 MB with =strip= and thin LTO.
+
+[[github:openai/openai-go::Go][The official Go library for the OpenAI API]]
+
+[[github:anthropics/anthropic-sdk-go::Go][Access to Anthropic's safety-first language model APIs via Go]]
+
+[[./resources/public/img/27eaa8-overview.svg]]
+
+** Go: Conditions Where http.Handler, slog, and gin Add 40 MB After the Fixes
+
+I compared realistic Go web server layouts using the patched =openai-go v4.11.0= and =anthropic-sdk-go v2.23.0=.
+
+Each server calls both APIs once from =/chat= through =openai.NewClient()= and =anthropic.NewClient()=.
+Builds with a template render the string ="hello"= as HTML at =/page= and return 404 for other paths.
+
+I built all binaries on =linux/amd64= with Go 1.27.4, =CGO_ENABLED=0=, and =go build -trimpath -buildvcs=false=.
+I measured stripped builds with ~-ldflags="-s -w"~ alongside default builds, computing deltas and ratios from raw byte counts before rounding.
+
+| Configuration | =html/template= | Value passed to interface | Default build | =-s -w= build | Delta vs =HandleFunc= |
+|------+-----------------+--------------------------+-----------+-----------+---------------------|
+| =ServeHTTP=, no template | No | =*App= | 32.7 MB | 22.2 MB | -9.8 MB |
+| =mux.HandleFunc= | Yes | =http.HandlerFunc= | 42.6 MB | 29.0 MB | Baseline |
+| =chi= =r.Get= | Yes | =http.HandlerFunc= | 42.7 MB | 29.0 MB | +0.1 MB |
+| =context.WithValue= injection | Yes | Both client pointers | 82.6 MB | 57.4 MB | +40.0 MB |
+| =ServeHTTP= (=http.Handler=) | Yes | =*App= | 82.6 MB | 57.4 MB | +40.1 MB |
+| =mux.HandleFunc= + =slog.Info= | Yes | =*App= | 82.8 MB | 57.5 MB | +40.3 MB |
+| =mux.HandleFunc= + =fmt.Printf= | Yes | =*App= | 82.9 MB | 57.5 MB | +40.3 MB |
+| =gin= closure capture, no HTML | No | None | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= =c.Set=, no HTML | No | Both client pointers | 44.0 MB | 29.8 MB | +1.4 MB |
+| =gin= closure capture, =c.HTML= | Yes | None | 59.9 MB | 40.8 MB | +17.4 MB |
+| =gin= =c.Set=, =c.HTML= | Yes | Both client pointers | 100.2 MB | 69.3 MB | +57.6 MB |
+
+The =ServeHTTP= binary contains no =any= and no =reflect= in user code, yet it grows 40.1 MB larger than =mux.HandleFunc=.
+With =-s -w=, the binary grows 28.4 MB from 29.0 MB to 57.4 MB.
+
+Adding one startup line to the =mux.HandleFunc= build reverses the savings.
+Calling =slog.Info("server ready", "app", app)= jumps back to 82.8 MB, and =fmt.Printf("%T\n", app)= reaches 82.9 MB.
+
+The same boundary shows up in =gin=.
+Although =gin= imports =html/template= inside the package, omitting =c.HTML= leaves a 9,038-byte gap between closure capture at 44.0 MB and =c.Set= with both client pointers.
+
+Once you add =SetHTMLTemplate= and call =c.HTML= on =/page=, closure capture stays at 59.9 MB while passing both clients through =c.Set= jumps 40.2 MB to 100.2 MB.
+Registering routes with =chi='s =r.Get= matches =net/http='s =mux.HandleFunc= at 42.7 MB.
+
+Both =net/http= baseline configurations share this =App= struct and two handler methods.
+The snippet elides the API request bodies as a comment.
+
+#+begin_src go
+type App struct {
+	openai    *openai.Client
+	anthropic *anthropic.Client
+	tmpl      *template.Template
+}
+
+func (a *App) handlePage(w http.ResponseWriter, r *http.Request) {
+	_ = a.tmpl.Execute(w, "hello")
+}
+
+func (a *App) handleChat(w http.ResponseWriter, r *http.Request) {
+	// Calls a.openai.Responses.New(...) and a.anthropic.Messages.New(...)
+}
+#+end_src
+
+The 82.6 MB build defines =ServeHTTP= on =*App= and hands =app= to =http.ListenAndServe=.
+
+#+begin_src go
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/page":
+		a.handlePage(w, r)
+	case "/chat":
+		a.handleChat(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func main() {
+	oc := openai.NewClient()
+	ac := anthropic.NewClient()
+	app := &App{
+		openai:    &oc,
+		anthropic: &ac,
+		tmpl:      template.Must(template.New("p").Parse("<p>{{.}}</p>")),
+	}
+	_ = http.ListenAndServe(":8080", app)
+}
+#+end_src
+
+The 42.6 MB build drops =ServeHTTP= and registers both method values on =http.ServeMux= through =HandleFunc=.
+
+#+begin_src go
+	mux := http.NewServeMux()
+	mux.HandleFunc("/page", app.handlePage)
+	mux.HandleFunc("/chat", app.handleChat)
+	_ = http.ListenAndServe(":8080", mux)
+#+end_src
+
+=/page= passes the string ="hello"= to the template and touches neither SDK client.
+Both builds serve identical behavior for =/page= and =/chat=, yet the handler type handed to =ListenAndServe= creates a 40.1 MB gap.
+
+** How the Go Linker Works and What OpenAI and Anthropic Changed
+
+This growth happens when two conditions meet inside [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go][cmd/link/internal/ld/deadcode.go]], the dead-code pass in Go's linker.
+
+[[./resources/public/img/27eaa8-deadcode-flow.svg]]
+
+First, the linker marks types converted to interfaces with =UsedInIface=.
+=http.ListenAndServe= expects an =http.Handler= interface as its second argument, so passing =app= tags =*App= with =UsedInIface= at [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L211-L230][lines 211 to 230 of deadcode.go]].
+
+[[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L262-L277][Lines 262 to 277]] walk from each =UsedInIface= type into its field types and spread that mark across the tree.
+
+Unexported fields such as =openai= and =anthropic= receive the mark too.
+The tag reaches =*openai.Client=, =*anthropic.Client=, and all child service structs hanging off both parent clients.
+
+Second, the linker sets =reflectSeen= at [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L143][line 143 of deadcode.go]] once dynamic method lookup becomes reachable.
+
+[[https://github.com/golang/go/blob/go1.27.4/src/html/template/template.go#L121-L125][html/template.Execute]] delegates to =text/template=.
+That pulls the =MethodByName= call at [[https://github.com/golang/go/blob/go1.27.4/src/text/template/exec.go#L704][line 704 of text/template]] into the link graph, setting =reflectSeen= even when templates render plain strings.
+
+With both flags active, [[https://github.com/golang/go/blob/go1.27.4/src/cmd/link/internal/ld/deadcode.go#L462][line 462 of deadcode.go]] keeps exported methods on each =UsedInIface= type alive.
+The =gin= build without =c.HTML= stayed at 44.0 MB because =Execute= remained unreachable and =reflectSeen= stayed false.
+
+Registering handlers with =mux.HandleFunc= breaks the first link in that chain.
+
+Under [[https://go.dev/ref/spec#Method_values][Method values in the Go specification]], =app.handleChat= closes over =app= as a plain function value.
+[[https://github.com/golang/go/blob/go1.27.4/src/net/http/server.go#L2951-L2956][ServeMux.HandleFunc]] converts that function value to =http.HandlerFunc=.
+
+The function value's type descriptor omits =*App=, and =ListenAndServe= receives =*http.ServeMux=.
+The symbol table of the 42.6 MB binary confirms calls go through the =main.(*App).handleChat-fm= wrapper, blocking =UsedInIface= from reaching either SDK client.
+
+Running =readelf -SW= on the =mux.HandleFunc= and =http.Handler= binaries breaks down the extra 40.1 MB by ELF section.
+
+| Key section | =mux.HandleFunc= | =http.Handler= | Delta |
+|----------------+------------------+----------------+------|
+| =.gopclntab= | 13.0 MB | 25.2 MB | +12.2 MB |
+| =.text= | 11.3 MB | 21.2 MB | +9.9 MB |
+| =.go.type= | 3.6 MB | 9.7 MB | +6.1 MB |
+| =.rodata= | 0.6 MB | 0.8 MB | +0.2 MB |
+| Symbol table and DWARF sections | 13.6 MB | 25.3 MB | +11.6 MB |
+
+Within the 28.4 MB that =-s -w= leaves behind, =.gopclntab= (the table mapping PC addresses to function names and source lines) adds the biggest chunk at +12.2 MB.
+Machine code in =.text= adds +9.9 MB, and runtime type descriptors in =.go.type= add +6.1 MB.
+
+Retaining unused methods inflates runtime metadata and type descriptors alongside machine code.
+
+I inspected the source commits OpenAI and Anthropic shipped between 2026-12-15 and 2026-12-16.
+OpenAI merged [[https://github.com/openai/openai-go/pull/1410][PR #1410]] into [[https://github.com/openai/openai-go/releases/tag/v4.9.0][v4.9.0]] and [[https://github.com/openai/openai-go/pull/1411][PR #1411]] into [[https://github.com/openai/openai-go/releases/tag/v4.10.0][v4.10.0]].
+
+=#1410= extracts the JSON merge step out of =MarshalWithExtras[T, R]= into =marshalExtraFields[R any]=, dropping the request type parameter =T= so instantiations share code per value type =R=.
+=#1411= updates generated =MarshalJSON= methods to pass shared =r.paramObj= metadata as the first argument to =param.MarshalObject= and the struct pointer as the second.
+
+#+begin_src go
+// openai/openai-go #1410 (packages/param/encoder.go excerpt)
+func marshalExtraFields[R any](underlying any, extras map[string]R) ([]byte, error)
+
+// openai/openai-go #1411 (adminorganization.go diff excerpt)
+- return param.MarshalObject(r, (*shadow)(&r))
++ return param.MarshalObject(r.paramObj, (*shadow)(&r))
+#+end_src
+
+Anthropic shipped [[https://github.com/anthropics/anthropic-sdk-go/commit/9bb6a048][commit 9bb6a048]] in [[https://github.com/anthropics/anthropic-sdk-go/releases/tag/v2.23.0][v2.23.0]].
+
+Anthropic dropped package-level =func init()= union registration in favor of =variant= and =discriminator= struct tags.
+Introducing =apijson.MarshalParam= cut =type shadow= declarations across non-test Go files from 699 down to 4.
+
+#+begin_src go
+// anthropics/anthropic-sdk-go v2.23.0 (message.go and beta.go excerpts)
+type ContentBlockSourceContentItemUnionParam struct {
+	OfText     *TextBlockParam  `json:",omitzero,inline" variant:"text"`
+	OfImage    *ImageBlockParam `json:",omitzero,inline" variant:"image"`
+	paramUnion `discriminator:"type"`
+}
+
+func (r BetaMonetaryAmountParam) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalParam(r.paramObj, &r)
+}
+#+end_src
+
+Building the same minimal test programs with pre-fix =openai-go v4.8.0= and =anthropic-sdk-go v2.22.0= versus =v4.11.0= and =v2.23.0= gives these results.
+Release diffs between those tags include unrelated changes alongside the size patches.
+
+| Configuration | Before (=v4.8.0= / =v2.22.0=) | After (=v4.11.0= / =v2.23.0=) | Delta |
+|------+------------------------------+-------------------------------+--------|
+| OpenAI only | 38.6 MB | 28.4 MB | -10.2 MB |
+| Anthropic only | 18.5 MB | 13.3 MB | -5.2 MB |
+| Both SDKs only | 50.9 MB | 32.0 MB | -18.9 MB |
+| Slice of both pointers rendered to template | 100.0 MB | 81.3 MB | -18.7 MB |
+
+Without a template, OpenAI drops 26.3% and Anthropic drops 27.8%.
+Anthropic alone falls from 18,493,545 bytes to 13,343,237 bytes; subtracted from a bare =net/http= POST binary printing the raw body (9,788,097 bytes), the SDK overhead drops 59.2%, matching the 59% cut cited in the release notes.
+
+Because the parent client struct keeps all child service fields, combining =html/template= with interface conversion leaves an 81.3 MB binary.
+
+** Diagnostic Commands and Direct Subservice Construction in Go
+
+To check whether your Go binary hits this linker path, hold dependency versions and build flags constant, swap the handler registration style, and compare unstripped =T= symbol totals plus specific unused service methods.
+=T= counts all code-section functions and generated wrappers reported by =go tool nm=, distinct from public API counts or unused method counts.
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | awk '$3=="T" && ($4 ~ /openai-go/ || $4 ~ /anthropic-sdk-go/) {n++; s+=$2} \
+         END {printf "SDK T symbols: %d, total: %.2f MB\n", n, s/1e6}'
+#+end_src
+
+Running that command against the two =net/http= builds produces these numbers.
+
+#+begin_src text
+# mux.HandleFunc build (42.6 MB)
+SDK T symbols: 38623, total: 5.30 MB
+
+# http.Handler build (82.6 MB)
+SDK T symbols: 85500, total: 13.73 MB
+#+end_src
+
+Check exact unused method names as well.
+The word =Audio= survives in lightweight builds inside parameter =MarshalJSON= symbols, so grep full method names instead of substrings.
+
+#+begin_src sh
+go tool nm -size ./your-binary \
+  | grep -F -e '(*BetaDreamService).Archive' -e '(*AudioSpeechService).New'
+#+end_src
+
+The =mux.HandleFunc= build returns zero lines, whereas the =http.Handler= build prints three.
+
+#+begin_src text
+  9bcfa0       2934 T github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive
+  c2a940        565 t github.com/anthropics/anthropic-sdk-go/v2.(*BetaDreamService).Archive.func1
+ 1362bc0       1203 T github.com/openai/openai-go/v4.(*AudioSpeechService).New
+#+end_src
+
+If a DI container or =gin='s =c.Set= forces interface storage, construct the subservice you need without calling the parent =NewClient()=.
+
+I passed =openai.DefaultClientOptions()= and =anthropic.DefaultClientOptions()= to =responses.NewResponseService= and =anthropic.NewMessageService=, then compared outgoing requests against =NewClient()= using =httptest.NewTLSServer=.
+
+#+begin_src go
+opts := append(openai.DefaultClientOptions(), oopt.WithBaseURL(s.URL), oopt.WithHTTPClient(s.Client()))
+svc := responses.NewResponseService(opts...)
+#+end_src
+
+Under =CGO_ENABLED=0 go test -v -count=1=, both direct services matched =NewClient()= across HTTP method, path, =Authorization= and =x-api-key= headers, =anthropic-version=, =Content-Type=, and JSON payload.
+In a minimal program storing both services in =[]any= alongside =html/template=, direct construction cut binary size 46.5% from 81,324,897 bytes to 43,521,577 bytes.
+
+** TypeScript and Cloudflare Workers: Why sideEffects: false Leaves Unused Resources
+
+Next, I measured three official SDKs and the Vercel AI SDK in TypeScript Cloudflare Workers.
+Each Worker makes one request to OpenAI's Responses API, Anthropic's Messages API, or Gemini; the raw =fetch= variant concatenates =output_text= blocks from the OpenAI =output= array and returns JSON.
+
+I gathered upload sizes with =wrangler 4.174.0= dry-run using compatibility date =2026-12-01=.
+=wrangler 4.174.0= bundles with =esbuild 0.28.2=; for the attribution chart below, I ran standalone =esbuild 0.27.3= in a separate build.
+
+On 2026-09-04, Cloudflare retired the old 3 MB free and 10 MB paid compressed caps for Workers in favor of a shared 64 MiB uncompressed limit across free and paid plans.
+See [[https://developers.cloudflare.com/workers/platform/limits/][Cloudflare Workers Limits]] for the current quota rules.
+
+| Configuration | Default Raw | Default gzip | =--minify= Raw | =--minify= gzip | Share of 64 MiB |
+|------+----------+-----------+----------------+-----------------+-------------|
+| Raw =fetch=, OpenAI only | 1.1 KiB | 0.6 KiB | 0.7 KiB | 0.5 KiB | 0.002% |
+| Raw =fetch=, both APIs | 1.8 KiB | 0.8 KiB | 1.2 KiB | 0.7 KiB | 0.003% |
+| =openai 7.76.0= | 966.7 KiB | 159.3 KiB | 365.0 KiB | 91.2 KiB | 1.48% |
+| =@anthropic-ai/sdk 1.21.0= | 1,346.2 KiB | 222.0 KiB | 472.6 KiB | 103.3 KiB | 2.05% |
+| =@google/genai 3.10.0= | 1,089.3 KiB | 140.7 KiB | 478.9 KiB | 92.7 KiB | 1.66% |
+| Official OpenAI + Anthropic | 2,314.2 KiB | 380.5 KiB | 837.6 KiB | 193.5 KiB | 3.53% |
+| All 3 official SDKs | 3,404.0 KiB | 520.2 KiB | 1,317.3 KiB | 285.8 KiB | 5.19% |
+| Vercel =ai 7.1.8= + OpenAI | 1,953.3 KiB | 328.0 KiB | 1,068.2 KiB | 243.7 KiB | 2.98% |
+| Vercel =ai= + Anthropic | 1,750.0 KiB | 298.0 KiB | 961.6 KiB | 218.3 KiB | 2.67% |
+| Vercel =ai=, both APIs, no user =zod= | 2,342.2 KiB | 391.8 KiB | 1,256.5 KiB | 285.9 KiB | 3.57% |
+| Vercel =ai=, both APIs, =tool= + =zod= | 2,342.5 KiB | 391.9 KiB | 1,256.6 KiB | 286.0 KiB | 3.57% |
+
+Bundling all three official SDKs consumes 5.19% of the 64 MiB limit in this sample.
+Against the 1.8 KiB dual-API raw =fetch= Worker, combining the official OpenAI and Anthropic SDKs uploads 2,314.2 KiB by default (about 1,280x larger), and adding =--minify= cuts uncompressed size 45.1% to 64.9% across all nine SDK builds.
+
+To inspect why about 1 MiB survives a single method call, I decomposed minified byte attribution with standalone =esbuild 0.27.3= =--metafile=.
+The chart below comes from that standalone build, with values in KB.
+
+[[./resources/public/img/27eaa8-ts-breakdown.svg]]
+
+=@anthropic-ai/sdk 1.21.0= sets =sideEffects: false= in =package.json=.
+Out of 455.7 KB in the minified standalone =esbuild= bundle, the called =resources/messages= module accounts for 6.7 KB (1.5%).
+
+Uncalled =resources/beta= occupies 171.9 KB (37.7%), and =resources/organization= adds 39.7 KB (8.7%).
+Dependencies including =@opentelemetry/api= and =fast-sha256= contribute 22.7 KB.
+
+The root cause mirrors Go's parent client layout.
+Lines 1166 to 1175 of =@anthropic-ai/sdk/client.mjs= instantiate =this.beta=, =this.organization=, and =this.skills= alongside =this.messages= inside the =Anthropic= class initializer.
+
+Lines 116 to 180 of =openai/client.mjs= instantiate 27 resources inside the constructor.
+ES Module tree-shaking cannot split unused endpoints off an object populated in the constructor, and =openai='s =package.json= omits the =sideEffects= field.
+
+Vercel AI SDK (=ai 7.1.8=) with both providers follows a different pattern: even without a user =zod= import, internal schema definitions pull =zod= into 458.4 KB (37.1%) of the standalone =esbuild= output.
+=@ai-sdk/gateway= accounts for another 92.5 KB.
+
+Adding =tool()= and =z.object(...)= in user code raises the minified Wrangler bundle by 0.15 KiB, from 1,256.47 KiB to 1,256.62 KiB.
+
+To trim Worker or browser bundles, turn on =--minify= first and weigh raw =fetch= for single-endpoint POST calls.
+I documented the other quotas you hit on Cloudflare Workers' free plan in [[/blog/2026/300455][Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production]].
+
+** Rust: Why the full Feature Stays at 7.2 MB and What Adds Bytes
+
+Using =rustc 1.99.1=, I built OpenAI CLI binaries with synchronous =ureq= and asynchronous =reqwest=.
+I built the typed OpenAI crate =async-openai=, multi-provider =genai=, and agent framework =rig-core= under the same profile.
+
+The release distribution profile sets ~strip = true~, ~lto = "thin"~, and ~codegen-units = 1~.
+Dependency crate counts come from =Cargo.lock= minus the root package.
+
+| Configuration | =--release= | =strip= + thin LTO | =.text= | =.rodata= | Dependency crates |
+|------+-------------+--------------------+---------+-----------+----------------|
+| =ureq 3.6.0= + =serde_json= | 5.6 MB | 4.6 MB | 3.2 MB | 0.7 MB | 102 |
+| =reqwest 0.13.5= + =tokio= | 7.0 MB | 5.2 MB | 3.7 MB | 0.8 MB | 154 |
+| =async-openai 0.43.0= (=responses=) | 10.1 MB | 7.2 MB | 5.3 MB | 0.9 MB | 194 |
+| =async-openai 0.43.0= (=full=) | 10.3 MB | 7.2 MB | 5.3 MB | 0.9 MB | 207 |
+| =genai 0.7.7= | 10.2 MB | 7.4 MB | 5.2 MB | 1.1 MB | 247 |
+| =rig-core 0.47.2= (=reqwest=) | 12.9 MB | 9.6 MB | 5.9 MB | 2.4 MB | 240 |
+
+Widening =async-openai= from the single =responses= feature to Cargo's =full= feature without changing call sites adds little weight.
+Plain =--release= moves from 10.1 MB to 10.3 MB (+0.2 MB), and both =strip= plus thin LTO builds land on the exact same file length of 7,199,016 bytes (7.2 MB).
+
+Their SHA-256 digests differ, and =readelf -SW= shows a 1,920-byte difference in =.text= with an identical 876,214-byte =.rodata=.
+Without runtime reflection keeping exported methods alive or constructor-time resource wiring, enabling extra crate features leaves the final binary near constant.
+
+By contrast, =rig-core= with =strip= and thin LTO runs 2.4 MB heavier than =async-openai= =full=, with 1.5 MB coming from =.rodata=.
+All six builds link =aws-lc-sys= for TLS and =genai= includes =encoding_rs= as well, while =nm -S= on unstripped =--release= =rig-core= shows TLS precomputed tables and =encoding_rs= charset conversion tables pulled via =rig-reqwest= at the top of =.rodata=.
+
+=rig-core='s default =rustls= feature enables =reqwest/charset= through =rig-reqwest=, so disabling default features on =reqwest= in your own =Cargo.toml= leaves =encoding_rs= in the graph.
+Run =cargo tree -e features -i encoding_rs= to trace which dependency activates those tables.
+
+** Decision Guide Across All Three Languages
+
+The lever that moves binary or bundle size shifts by language for the same LLM API call.
+
+- In Go with =html/template=, check whether types holding SDK clients cross an interface boundary through =http.Handler=, =context.WithValue=, =slog.Info=, or =gin='s =c.Set= before dropping the SDK. If no other path converts those types, switching to =mux.HandleFunc= or =chi='s =r.Get= recovers about 40 MB; when interface storage stays mandatory, constructing =NewResponseService= cuts minimal binary size 46.5%.
+- In TypeScript on Cloudflare Workers, all three official SDKs fit within 5.19% of the 64 MiB limit, while default builds upload 0.9 MiB to 3.32 MiB unminified. Enable =--minify= first, and fall back to raw =fetch= when browser payloads or minimal Workers need smaller bundles.
+- In Rust, typed SDKs such as =async-openai= produce stripped binaries in the 7 MB range. To shrink the binary more, audit heavy feature edges with =cargo tree -e features -i encoding_rs= or pick synchronous =ureq=.
+
+SDK bloat across OpenAI and Anthropic stems from how generated client layouts meet each language's dead-code pass.
+Measure what survives in your binary or bundle with =go tool nm=, =esbuild --metafile=, or =readelf= before rewriting client code.
+
+All benchmark sources, lock files, and verification scripts across Go, TypeScript, and Rust live at [[https://github.com/conao3/llm-sdk-weight-bench/tree/161586ffb8a46d3f44161d3c231425980865f94e][commit 161586f of conao3/llm-sdk-weight-bench]].
 
 * COMMENT Local variables
 # Local Variables:
