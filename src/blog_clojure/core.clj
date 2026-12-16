@@ -341,7 +341,8 @@
                       (into {}))
         document (join-cjk-lines (.parse markdown-parser (or body "")))]
     {:metadata metadata
-     :description (markdown-description document (:lang metadata))
+     :description (or (some-> (:summary metadata) (str/replace #"\s+" " ") str/trim not-empty)
+                      (markdown-description document (:lang metadata)))
      :html (.render markdown-renderer (link-images (demote-headings document)))}))
 
 
@@ -584,6 +585,23 @@
   (or (:updated page) (:date page)))
 
 
+(defn single-line
+  [text]
+  (some-> text (str/replace #"\s+" " ") str/trim not-empty))
+
+
+(defn summary-list-markdown
+  ([posts]
+   (summary-list-markdown posts :date))
+  ([posts date-fn]
+   (->> posts
+        (map (fn [[path page]]
+               (str "- " (date-fn page) " [" (:title page) "](" site-url (markdown-path path) ")"
+                    (when-let [description (single-line (:description page))]
+                      (str ": " description)))))
+        (str/join "\n"))))
+
+
 (defn articles-markdown-section
   [articles]
   (when (seq articles)
@@ -629,9 +647,11 @@
        "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
        "- [サイト](" site-url sites/url ")\n"
        "- [Articles](" site-url "/article/)\n\n"
-       (articles-markdown-section articles)
+       (when (seq articles)
+         (str "## Articles\n\n"
+              (summary-list-markdown articles article-date) "\n\n"))
        "## Blogs\n\n"
-       (post-list-markdown posts) "\n"))
+       (summary-list-markdown posts) "\n"))
 
 
 (defn llms-full-txt

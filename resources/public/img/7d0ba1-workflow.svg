@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" font-family="'Helvetica Neue', 'Arial', 'Noto Sans', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Helvetica Neue', 'Arial', 'Noto Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .h { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .ok { font-size: 21px; font-weight: 700; fill: #0f766e; }
+      .bad { font-size: 21px; font-weight: 700; fill: #991b1b; }
+      .blue { font-size: 21px; font-weight: 700; fill: #1d4ed8; }
+      .body { font-size: 20px; fill: #334155; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#991b1b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="720" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="48" class="title">4-Step Optimization Loop for Other Software</text>
+  <text x="28" y="82" class="sub">Build the harness first, then accept or reject one hypothesis at a time on real data</text>
+
+  <rect x="24" y="106" width="1052" height="176" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="140" class="sec">Order of Attack (Highest Payoff per Change First)</text>
+
+  <rect x="44" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="58" y="194" class="blue">1. Skip Wasted Work</text>
+  <text x="58" y="226" class="body">Header skip / bsearch</text>
+  <text x="58" y="252" class="body">Ex: Cold Open 9.5x</text>
+
+  <line x1="276" y1="211" x2="304" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="312" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="326" y="194" class="blue">2. Memory &amp; Locks</text>
+  <text x="326" y="226" class="body">Drop memset / locks</text>
+  <text x="326" y="252" class="body">Ex: -12.2 MB/frame</text>
+
+  <line x1="544" y1="211" x2="572" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="580" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="594" y="194" class="blue">3. Widen SIMD</text>
+  <text x="594" y="226" class="body">AVX2 / NEON fused</text>
+  <text x="594" y="252" class="body">Ex: swscale 2.7x</text>
+
+  <line x1="812" y1="211" x2="840" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="848" y="160" width="208" height="102" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="862" y="194" class="h">4. LTO / PGO</text>
+  <text x="862" y="226" class="body">Apply last and</text>
+  <text x="862" y="252" class="body">check stack size</text>
+
+  <rect x="24" y="304" width="1052" height="392" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="340" class="sec">One-Hypothesis Commit and Rejection Flow</text>
+
+  <rect x="44" y="368" width="276" height="176" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="60" y="404" class="h">Build Harness First</text>
+  <text x="60" y="438" class="body">- Hash match vs ref</text>
+  <text x="60" y="470" class="body">- Odd / extreme edges</text>
+  <text x="60" y="502" class="body">- Real data 5x A/B</text>
+  <text x="60" y="532" class="body">- Micro + E2E timing</text>
+
+  <line x1="320" y1="456" x2="362" y2="456" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="370" y="368" width="268" height="176" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="386" y="404" class="h">Test One Hypothesis</text>
+  <text x="386" y="438" class="body">- Single-topic diff</text>
+  <text x="386" y="470" class="body">- Exact &amp; edge pass</text>
+  <text x="386" y="502" class="body">- E2E median faster</text>
+  <text x="386" y="532" class="body">- Audit assumptions</text>
+
+  <path d="M 638 420 L 700 420" stroke="#0f766e" stroke-width="2.5" fill="none" marker-end="url(#arr-ok)"/>
+  <text x="646" y="406" class="ok">Pass</text>
+
+  <rect x="708" y="362" width="348" height="132" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="724" y="396" class="ok">Ship as One Atomic Commit</text>
+  <text x="724" y="430" class="body">Log numbers and repro command</text>
+  <text x="724" y="462" class="body">Ex: 32 optimization commits</text>
+
+  <path d="M 638 504 L 700 504 L 700 568 L 708 568" stroke="#991b1b" stroke-width="2.5" fill="none" marker-end="url(#arr-bad)"/>
+  <text x="642" y="544" class="bad">Loss</text>
+
+  <rect x="708" y="516" width="348" height="156" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="724" y="550" class="bad">Drop &amp; Record the Reason</text>
+  <text x="724" y="584" class="body">Keep a killed-hypotheses log</text>
+  <text x="724" y="616" class="body">Ex: NT stores -34% -&gt; dropped</text>
+  <text x="724" y="648" class="body">Ex: 9-bit LUT -15% -&gt; dropped</text>
+
+  <rect x="44" y="576" width="594" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="60" y="612" class="h">Fix Benchmark Bugs Mid-Loop Too</text>
+  <text x="60" y="646" class="body">Fix async sync, drop synthetic clips, expand parity</text>
+</svg>

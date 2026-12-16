@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .h { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .ok { font-size: 21px; font-weight: 700; fill: #0f766e; }
+      .bad { font-size: 21px; font-weight: 700; fill: #991b1b; }
+      .blue { font-size: 21px; font-weight: 700; fill: #1d4ed8; }
+      .body { font-size: 20px; fill: #334155; }
+      .lbl { font-size: 20px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#991b1b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="720" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="48" class="title">他のソフトウェアへ応用する 4 段階の最適化ループ</text>
+  <text x="28" y="82" class="sub">検証ハーネスを先に置き、1 仮説ごとに実データ A/B 計測で採否を決める</text>
+
+  <!-- Top Band: Optimization priority order -->
+  <rect x="24" y="106" width="1052" height="176" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="140" class="sec">着手の優先順位 (変更コストに対して伸び幅が大きい順)</text>
+
+  <rect x="44" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="60" y="194" class="blue">1. 不要な仕事削除</text>
+  <text x="60" y="226" class="body">起動スキップ / 二分探索</text>
+  <text x="60" y="252" class="body">例: Cold Open 9.5倍</text>
+
+  <line x1="276" y1="211" x2="304" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="312" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="328" y="194" class="blue">2. メモリと同期</text>
+  <text x="328" y="226" class="body">ゼロ埋め / ロック削減</text>
+  <text x="328" y="252" class="body">例: 12.2 MB/f 削減</text>
+
+  <line x1="544" y1="211" x2="572" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="580" y="160" width="232" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="596" y="194" class="blue">3. SIMD 広幅化</text>
+  <text x="596" y="226" class="body">AVX2 / NEON 融合</text>
+  <text x="596" y="252" class="body">例: swscale 2.7倍</text>
+
+  <line x1="812" y1="211" x2="840" y2="211" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="848" y="160" width="208" height="102" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="864" y="194" class="h">4. LTO / PGO</text>
+  <text x="864" y="226" class="body">最後に適用し</text>
+  <text x="864" y="252" class="body">スタック上限も検査</text>
+
+  <!-- Bottom Band: Per-commit Gate Loop -->
+  <rect x="24" y="304" width="1052" height="392" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="340" class="sec">1 仮説 1 コミットの自動検証と却下フロー</text>
+
+  <!-- Box A: Prepare harness -->
+  <rect x="44" y="368" width="276" height="176" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="62" y="404" class="h">先に組む検証ハーネス</text>
+  <text x="62" y="438" class="body">- 基準実装とハッシュ一致</text>
+  <text x="62" y="470" class="body">- 端数と異常値の境界テスト</text>
+  <text x="62" y="502" class="body">- 公開実データ 5回交互</text>
+  <text x="62" y="532" class="body">- 単体と E2E を両方計測</text>
+
+  <line x1="320" y1="456" x2="362" y2="456" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Box B: Single Hypothesis -->
+  <rect x="370" y="368" width="268" height="176" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="388" y="404" class="h">1 仮説の実装と A/B</text>
+  <text x="388" y="438" class="body">- 差分は 1 テーマに限定</text>
+  <text x="388" y="470" class="body">- 出力一致と境界テスト通過</text>
+  <text x="388" y="502" class="body">- E2E 中央値で改善確認</text>
+  <text x="388" y="532" class="body">- 汎用前提の崩れを点検</text>
+
+  <!-- Branch UP to Accept -->
+  <path d="M 638 420 L 700 420" stroke="#0f766e" stroke-width="2.5" fill="none" marker-end="url(#arr-ok)"/>
+  <text x="652" y="406" class="ok">通過</text>
+
+  <rect x="708" y="362" width="348" height="132" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="726" y="396" class="ok">採用して 1 コミット確定</text>
+  <text x="726" y="430" class="body">計測値と再現コマンドを添えて記録</text>
+  <text x="726" y="462" class="body">例: 32 本の最適化コミット</text>
+
+  <!-- Branch DOWN to Reject -->
+  <path d="M 638 504 L 700 504 L 700 568 L 708 568" stroke="#991b1b" stroke-width="2.5" fill="none" marker-end="url(#arr-bad)"/>
+  <text x="646" y="544" class="bad">悪化</text>
+
+  <rect x="708" y="516" width="348" height="156" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="726" y="550" class="bad">即座に破棄し理由を記録</text>
+  <text x="726" y="584" class="body">実データで負けた仮説を台帳化</text>
+  <text x="726" y="616" class="body">例: 非時間ストア -34% で却下</text>
+  <text x="726" y="648" class="body">例: 9-bit 統合 LUT -15% で却下</text>
+
+  <!-- Bottom note inside loop -->
+  <rect x="44" y="576" width="594" height="96" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="62" y="612" class="h">ハーネス自体の計測バグも途中で直す</text>
+  <text x="62" y="646" class="body">非同期待ち漏れ、合成データ廃止、40件拡張を途中で修正</text>
+</svg>

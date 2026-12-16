@@ -17,7 +17,7 @@
   "Root directory of the blog-stasis-src repository.")
 
 (org-export-define-derived-backend 'stasis-md 'md
-  :options-alist '((:draft "DRAFT" nil nil t) (:lang "LANG" nil nil t) (:original "ORIGINAL" nil nil t) (:tags "TAGS" nil nil split) (:updated "UPDATED" nil nil t))
+  :options-alist '((:draft "DRAFT" nil nil t) (:lang "LANG" nil nil t) (:original "ORIGINAL" nil nil t) (:summary "SUMMARY" nil nil t) (:tags "TAGS" nil nil split) (:updated "UPDATED" nil nil t))
   :translate-alist
   '((template . stasis-md-template)
     (link . stasis-md-link)
@@ -45,6 +45,7 @@
    (if (plist-get info :lang) (format "Lang: %s\n" (plist-get info :lang)) "")
    (if (plist-get info :original) (format "Original: %s\n" (plist-get info :original)) "")
    (if (plist-get info :tags) (format "Tags: %s\n" (string-join (plist-get info :tags) " ")) "")
+   (if (plist-get info :summary) (format "Summary: %s\n" (plist-get info :summary)) "")
    "\n\n"
    contents))
 

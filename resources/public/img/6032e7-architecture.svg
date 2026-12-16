@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540">
+<style>
+  text {
+    font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', sans-serif;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0;
+    text-rendering: geometricPrecision;
+  }
+  .mono {
+    font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+  }
+</style>
+<defs>
+  <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+  </marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+</defs>
+
+<rect x="0" y="0" width="1100" height="540" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="32" y="46" font-size="25" font-weight="700" fill="#0F172A">Cloudflare Workers 無料プランの配信構成と耐負荷の差</text>
+
+<!-- Left panel: Scripted Worker -->
+<rect x="32" y="72" width="504" height="436" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
+<text x="56" y="110" font-size="22" font-weight="700" fill="#991B1B">スクリプト付き Worker (main あり)</text>
+
+<rect x="64" y="134" width="440" height="62" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="284" y="172" text-anchor="middle" font-size="20" font-weight="600" fill="#1E293B">ブラウザ (1日最大 164万リクエスト)</text>
+
+<line x1="284" y1="196" x2="284" y2="232" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrowGray)"/>
+
+<rect x="64" y="236" width="440" height="74" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2"/>
+<text x="284" y="268" text-anchor="middle" font-size="20" font-weight="700" fill="#991B1B">Worker スクリプト実行</text>
+<text x="284" y="296" text-anchor="middle" font-size="20" fill="#475569">リクエストごとに無料枠を消費</text>
+
+<line x1="284" y1="310" x2="284" y2="346" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrowGray)"/>
+
+<rect x="64" y="350" width="440" height="134" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="2"/>
+<text x="284" y="388" text-anchor="middle" font-size="22" font-weight="700" fill="#991B1B">無料枠の上限: 1日10万件</text>
+<text x="284" y="424" text-anchor="middle" font-size="20" fill="#7F1D1D">今回の負荷では初日に上限到達</text>
+<text x="284" y="456" text-anchor="middle" font-size="20" font-weight="700" fill="#991B1B">超過分は HTTP 429 で失敗</text>
+
+<!-- Right panel: Static Assets Only -->
+<rect x="564" y="72" width="504" height="436" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+<text x="588" y="110" font-size="22" font-weight="700" fill="#1E40AF">今回の構成: 静的アセット専用 (main なし)</text>
+
+<rect x="596" y="134" width="440" height="74" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+<text x="816" y="166" text-anchor="middle" font-size="20" font-weight="700" fill="#1E3A8A">ブラウザ (Web Worker で推論完結)</text>
+<text x="816" y="194" text-anchor="middle" font-size="20" fill="#475569">盤面生成とヒント計算を端末側で実行</text>
+
+<line x1="816" y1="208" x2="816" y2="244" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+<rect x="596" y="248" width="440" height="74" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+<text x="816" y="280" text-anchor="middle" font-size="20" font-weight="700" fill="#1E3A8A">Cloudflare エッジ静的配信のみ</text>
+<text x="816" y="308" text-anchor="middle" font-size="20" fill="#475569">HTMLとJSと画像をキャッシュ配信</text>
+
+<line x1="816" y1="322" x2="816" y2="358" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+<rect x="596" y="362" width="440" height="122" rx="8" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+<text x="816" y="398" text-anchor="middle" font-size="22" font-weight="700" fill="#1E40AF">静的配信は無料かつ無制限</text>
+<text x="816" y="432" text-anchor="middle" font-size="20" fill="#1E3A8A">7日間実測: 581万件 / 46.7 GiB</text>
+<text x="816" y="464" text-anchor="middle" font-size="20" font-weight="700" fill="#1E40AF">429と5xxは0件、課金0円</text>
+</svg>
