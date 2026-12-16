@@ -185,7 +185,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <td class="org-left">処理系と標準ライブラリ</td>
 <td class="org-left">Clojure本体への報告</td>
 <td class="org-left">Lean 4と差分テストによる不具合の検証と報告</td>
-<td class="org-left"><a href="file:///blog/2026/8bda7e">調査記事</a> / <a href="file:///ja/contributions/">報告一覧</a></td>
+<td class="org-left"><a href="/blog/2026/8bda7e">調査記事</a> / <a href="/ja/contributions/">報告一覧</a></td>
 </tr>
 
 <tr>
@@ -199,49 +199,49 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <td class="org-left">処理系と標準ライブラリ</td>
 <td class="org-left">数式チートシート</td>
 <td class="org-left">clojure.coreの入出力を数式で整理し実機検証</td>
-<td class="org-left"><a href="file:///blog/2026/76293c">チートシート</a></td>
+<td class="org-left"><a href="/blog/2026/76293c">チートシート</a></td>
 </tr>
 
 <tr>
 <td class="org-left">実行時境界</td>
 <td class="org-left">conao3/clojure-clantic</td>
 <td class="org-left">素のマップ記法で型変換と検証を1回の呼び出しで実行</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-clantic">GitHub</a> / <a href="file:///blog/2026/dfce8d">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-clantic">GitHub</a> / <a href="/blog/2026/dfce8d">紹介記事</a></td>
 </tr>
 
 <tr>
 <td class="org-left">静的型検査とLSP</td>
 <td class="org-left">conao3/rust-cljsound</td>
 <td class="org-left">Lean 4で証明したコアでMalliスキーマを静的に検査</td>
-<td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="file:///blog/2026/dfce8d">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="/blog/2026/dfce8d">紹介記事</a></td>
 </tr>
 
 <tr>
 <td class="org-left">実用ライブラリ</td>
 <td class="org-left">conao3/clojure-grafir</td>
 <td class="org-left">EDNの実行計画とLean 4で証明したコアを持つGraphQLエンジン</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="file:///blog/2026/0e2216">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="/blog/2026/0e2216">紹介記事</a></td>
 </tr>
 
 <tr>
 <td class="org-left">共通基盤</td>
 <td class="org-left">conao3/lean-leanfran</td>
 <td class="org-left">Lean 4とClojureやRustをつなぐ双方向コンパイラ</td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran">GitHub</a> / <a href="file:///blog/2026/23d62c">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran">GitHub</a> / <a href="/blog/2026/23d62c">紹介記事</a></td>
 </tr>
 
 <tr>
 <td class="org-left">共通基盤</td>
 <td class="org-left">conao3/lean-leanassay</td>
 <td class="org-left">壊した実装でLean 4の定理の強さを調べる変異テスト</td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanassay">GitHub</a> / <a href="file:///blog/2026/51d6b7">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanassay">GitHub</a> / <a href="/blog/2026/51d6b7">紹介記事</a></td>
 </tr>
 
 <tr>
 <td class="org-left">共通基盤</td>
 <td class="org-left">conao3/rust-lsp-touchstone</td>
 <td class="org-left">LSPクライアントとサーバーの仕様検査</td>
-<td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="file:///blog/2026/ccc5ed">紹介記事</a></td>
+<td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="/blog/2026/ccc5ed">紹介記事</a></td>
 </tr>
 </tbody>
 </table>

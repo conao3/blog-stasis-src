@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .sec { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .byte { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 20px; font-weight: 700; fill: #334155; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .ok { font-size: 20px; font-weight: 700; fill: #065f46; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="44" class="title">Two Counterexample Byte Sequences and Where Revisions Diverge</text>
+  <text x="28" y="76" class="sub">Both contain valid varints so ngx_quic_parse_int succeeds and ASan/UBSan emit zero warnings</text>
+
+  <!-- Input C panel -->
+  <rect x="28" y="100" width="1044" height="224" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="136" class="sec">Input C: Unknown ID 0x10001 (16-bit truncation in 46ee78a08)</text>
+
+  <!-- Bytes for Input C -->
+  <rect x="48" y="156" width="320" height="58" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="208" y="193" class="byte code" text-anchor="middle">80  01  00  01</text>
+  <text x="208" y="242" class="lbl" text-anchor="middle">ID = 0x10001 (4 bytes)</text>
+
+  <rect x="384" y="156" width="100" height="58" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="434" y="193" class="byte code" text-anchor="middle">01</text>
+  <text x="434" y="242" class="lbl" text-anchor="middle">len = 1</text>
+
+  <rect x="500" y="156" width="110" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="555" y="193" class="byte code" text-anchor="middle">2a</text>
+  <text x="555" y="242" class="lbl" text-anchor="middle">val = 42</text>
+
+  <rect x="632" y="154" width="420" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="650" y="188" class="bad">46ee78a08 (before): uint16_t truncates</text>
+  <text x="650" y="218" class="bad">to 0x0001, sets max_idle_timeout = 42</text>
+  <text x="650" y="258" class="ok">400586369+: ignored as unknown ID</text>
+  <text x="650" y="288" class="ok">rc = 0, max_idle_timeout = 0</text>
+
+  <text x="48" y="294" class="lbl">RFC 9000 Section 7.4.2: ignore unknown parameters</text>
+
+  <!-- Input B panel -->
+  <rect x="28" y="348" width="1044" height="224" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="384" class="sec">Input B: 2 Trailing Bytes After Varint Value (missed before 0dc51b3eb)</text>
+
+  <!-- Bytes for Input B -->
+  <rect x="48" y="404" width="110" height="58" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="103" y="441" class="byte code" text-anchor="middle">04</text>
+  <text x="103" y="490" class="lbl" text-anchor="middle">ID = 0x04</text>
+
+  <rect x="174" y="404" width="106" height="58" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="227" y="441" class="byte code" text-anchor="middle">03</text>
+  <text x="227" y="490" class="lbl" text-anchor="middle">len = 3</text>
+
+  <rect x="296" y="404" width="110" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="351" y="441" class="byte code" text-anchor="middle">05</text>
+  <text x="351" y="490" class="lbl" text-anchor="middle">val = 5</text>
+
+  <rect x="422" y="404" width="188" height="58" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="516" y="441" class="byte code" text-anchor="middle">de  ad</text>
+  <text x="516" y="490" class="bad" text-anchor="middle">2 unread bytes</text>
+
+  <rect x="632" y="402" width="420" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="650" y="436" class="bad">Up to 400586369: checks p != NULL</text>
+  <text x="650" y="466" class="bad">Accepts with rc = 0, initial_max_data = 5</text>
+  <text x="650" y="506" class="ok">5bf4e6c24 (fixed): checks p != end</text>
+  <text x="650" y="536" class="ok">Rejects with rc = -1 (NGX_ERROR)</text>
+
+  <text x="48" y="542" class="lbl">ngx_quic_parse_int reads 05 and returns non-NULL</text>
+</svg>

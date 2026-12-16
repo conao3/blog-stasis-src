@@ -242,7 +242,9 @@ export function buildIndex(files, { includeDrafts = false } = {}) {
   const byUrl = new Map(parsed.map((e) => [e.url, e]))
   const reversePair = new Map()
   for (const e of [...parsed].sort(compareEntries)) {
-    if (e.lang === "en" && e.original && known.has(e.original) && !reversePair.has(e.original)) reversePair.set(e.original, e.url)
+    if (e.original && known.has(e.original) && byUrl.get(e.original).lang !== e.lang && !reversePair.has(e.original)) {
+      reversePair.set(e.original, e.url)
+    }
   }
   const linksTo = new Map(parsed.map((e) => [e.url, e.links.filter((u) => known.has(u) && u !== e.url)]))
   const inbound = new Map()
@@ -251,7 +253,9 @@ export function buildIndex(files, { includeDrafts = false } = {}) {
   }
   return parsed
     .map((e) => {
-      const pair = e.lang === "en" ? (e.original && byUrl.has(e.original) ? e.original : null) : reversePair.get(e.url) ?? null
+      const pair = e.original && byUrl.has(e.original) && byUrl.get(e.original).lang !== e.lang
+        ? e.original
+        : reversePair.get(e.url) ?? null
       const entry = {
         url: e.url,
         kind: e.kind,

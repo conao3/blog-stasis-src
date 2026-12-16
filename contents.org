@@ -14541,8 +14541,8 @@ npx tree-sitter test
 :export_tags: emacs clojure parser emacs-lisp talk tree-sitter emacs-29 javascript indentation testing tutorial leaf-el
 :end:
 
-Emacs 29以降のTree-sitterの仕組みとClojureパーサを使った構文解析・インデント・ハイライトの実装をまとめた資料です。
-Emacs 31でのTree-sitter最小設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] も参照してください。
+Emacs 29以降のTree-sitterの仕組みとClojureパーサを使った構文解析、インデント、ハイライトの実装をまとめた資料です。
+Emacs 31でのTree-sitter最小限の設定は [[/blog/2026/64079b][Emacs 31でTree-sitterを使う最小限の設定]] も参照してください。
 
 東京Emacs勉強会オクトーバーフェスティバル2024の登壇資料です。
 
@@ -47306,7 +47306,10 @@ Rustの並行テストには =loom= や =shuttle= 、 =turmoil= が定番です�
 ただ今回はどれも前提が合いませんでした。
 
 - =loom= や =shuttle= は1プロセス内のRustスレッドやMutex、アトミック操作の実行順を探索するため、外部プロセス =lean --server= と標準入出力パイプ越しにやり取りするプロトコル上のすれ違いには向きません
-- =turmoil= は =tokio= の非同期ネットワーク通信を模擬するため、同期 =std::thread= と標準入出力パイプを使う =rust-leansail= とは構成が異なります
+- =turmoil= は =tokio= の非同期ネットワーク通信をモックするため、同期 =std::thread= と標準入出力パイプを使う =rust-leansail= とは構成が異なります
+
+全通りの実行順を調べるには、途中の状態をコピーして巻き戻しながらメッセージ1件ごとに実行順を切り替える必要があります。
+しかし本物の =lean --server= プロセスとカーネルのパイプはメモリ上でコピーも巻き戻しもできず、読む順番もOSスケジューラ任せになるため、相手サーバーをメモリ上のモックとして書き直すしかありませんでした。
 
 そこで本番のイベント処理だけを =Session= 構造体へ切り出し、バックエンドへの送信口を3つのメソッドを持つ =BackendSink= トレイトで抽象化して、1スレッドの探索器から直接呼ぶ構成にしました。
 
@@ -47341,7 +47344,7 @@ impl Session {
 [[./resources/public/img/fc42d1-arch.svg]]
 
 本番とテストで共有できるのは =Session::handle= だけです。
-OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテスト側で模擬しています。
+OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテスト側でモックしています。
 
 テスト本体の =src/dst.rs= は2,571行です。
 =src/= 配下の本番Rustコード全体は1,568行なので、テストのほうが1.6倍大きくなっています。
@@ -47350,11 +47353,11 @@ OSスレッド側の =pump= と =writer= 、子プロセスの終了処理はテ
 |---|---:|---:|
 | 探索エンジン (DFSと枝刈り) | 286 | 11.1% |
 | 相手サーバーモデル ( =WatchdogSim= と障害注入) | 503 | 19.6% |
-| 状態定義とエディタとポンプとライターの模擬 | 773 | 30.1% |
+| 状態定義とエディタとポンプとライターのモック | 773 | 30.1% |
 | ホストの1手 ( =Session::handle= 呼び出しと観測) | 173 | 6.7% |
 | 不変条件とシナリオとテスト | 836 | 32.5% |
 
-探索エンジン本体は全体の11.1%に過ぎず、残りの約9割は相手サーバーのモックとパイプ模擬、シナリオの実装が占めています。
+探索エンジン本体は全体の11.1%に過ぎず、残りの約9割は相手サーバーとパイプのモック、シナリオの実装が占めています。
 =detest= はPostgreSQLとキューのシミュレータを備えていましたが、自前DSTでは相手プロトコルのモデル化が一番重い作業になります。
 
 ** 相手モックの忠実度で決まる2件の反例
@@ -47949,40 +47952,40 @@ Because =eglot= does not install language servers on its own, install the langua
 For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
 Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
 
-* MetaのLean 4形式検証スキルcode-proofをnginxのQUICパーサで試す
+* Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
 :properties:
 :export_file_name: generated/contents/blog/2026/fa9ab7
-:export_date: 2026-12-15 15:55
-:export_updated: 2026-12-15 15:55
-:export_draft: t
-:export_tags: lean formal-verification c nginx quic compcert code-proof proofcert differential-testing testing nixos ai-agent lean-leanfran lean-leanassay
+:export_date: 2026-12-15 23:30
+:export_updated: 2026-12-15 23:30
+:export_tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
 :end:
 
-Metaが2026年12月14日にコーディングエージェント向けのLean 4形式検証スキル [[https://github.com/facebookresearch/code-proof][code-proof]] を公開しました。
-AIエージェントがプログラムの動作をLean 4で扱い、反例を元のコードで再現してバグを確定するBreezeと、CompCert 3.17の =Csem= 上でCコードを検証するCertの仕組みを1つのリポジトリに収めています。
+Metaが2026年12月14日に公開した [[https://github.com/facebookresearch/code-proof][code-proof]] は、コーディングエージェントがLean 4を使ってCコードのバグ検出や正しさの証明を行う形式検証スキルです。
+この記事ではAddressSanitizerやUndefinedBehaviorSanitizerでは検出できない実在の論理バグを、AIエージェントがRFCの原文とcode-proofだけで見つけられるかを検証します。
 
-この記事では =nginx/nginx= のQUIC可変長整数パーサ =ngx_quic_parse_int= を対象に選び、NixOSとLean 4.35.0の環境でBreezeとCertの両方を実際に動かした結果を比べます。
-手書きモデル化の記述負担、証明着手前に命題をハッシュ固定する監査の仕組み、CompCertへの機械抽出で現れたSafeCの1行書き換え制約、そして [[https://github.com/conao3/lean-leanfran][leanfran]] や [[https://github.com/conao3/lean-leanassay][leanassay]] との役割の違いを実測データで整理します。
+実験の題材はnginxのQUICトランスポートパラメータ解析コード =src/event/quic/ngx_event_quic_transport.c= です。
+
+このファイルでは下位の可変長整数パーサ =ngx_quic_parse_int= の28行が全入力で正しいと証明できます。
+しかし2026年12月16日時点で直近5週間に直されたバグ2件は、いずれもその戻り値を受け取る呼び出し側 =ngx_quic_parse_transport_param= にありました。
+
+修正内容もコミット履歴も与えられていない独立エージェントがRFC 9000の原文だけから命題を書き起こし、その命題で修正前後の3リビジョンへcode-proofを適用しました。
+その結果、下位28行の証明だけでは2件とも見逃すのに対し、呼び出し側まで検証対象を広げると2件のバグをそれぞれ約6秒で反例として検出でき、最新版では全入力の証明まで通りました。
+
+同時に、手書きモデルへの翻訳漏れや呼び出し元との既定値設定の責務分割など、形式検証の外側に残る境界も実測で明らかになりました。
 
 [[github:facebookresearch/code-proof::Lean][Agentic skill that find bugs in real code with Lean 4, and prove their absence in C]]
 
 [[./resources/public/img/fa9ab7-overview.svg]]
 
-** code-proofの3レーンと今回検証するnginxのC関数
+** 実験の題材となるnginxのバグ2件と不変の28行
 
-[[https://research.meta.ai/blog/code-proof-for-everybody/][Metaの公式ブログ]] とリポジトリのREADMEを見ると、 =code-proof= は目的と所要時間に応じて3つのレーンを使い分ける設計になっています。
+題材とした =src/event/quic/ngx_event_quic_transport.c= には、クライアントが送るQUICトランスポートパラメータ列を解析する3つの関数が並んでいます。
 
-| レーン | 主な目的 | モデルの作り方 | 対象言語 | 所要時間の目安 |
-| --- | --- | --- | --- | --- |
-| Breeze | 数関数の素早いバグ探索 | [[https://github.com/facebookresearch/leanified-hoare-logic][LHL]] へ手書き翻訳し近似を台帳へ記録 | 任意 | 数分 |
-| Flight | 複数関数やプロトコルの検証 | ASTから実行可能セマンティクスへ機械変換 | 15言語の雛形 | 数日から数週間 |
-| Cert | Cの未定義動作不在と事後条件の証明 | [[https://github.com/facebookresearch/proofcert][proofcert]] でCompCert =Csem= へ機械抽出 | Linux x86_64のC | 数日から数週間 |
+外側の =ngx_quic_parse_transport_params= が識別子、長さ、値の3つ組をループで切り出し、単一パラメータを処理する =ngx_quic_parse_transport_param= へ渡します。
+双方の関数が下位の [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_transport.c#L144-L171][ngx_quic_parse_int]] を呼んで可変長整数を読み取ります。
 
-BreezeとFlightは主にバグ発見を目的としており、見つかった反例は元のコードで再現して初めて確定します。
-CertはC言語に絞る代わりに手書きモデルを介さずCompCert 3.17の形式意味論 =Csem= に基づいて未定義動作の不在と事後条件を検査します。
-
-今回の検証対象には =nginx/nginx= の [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_transport.c#L144-L171][ngx_quic_parse_int]] を選びました。
-[[https://datatracker.ietf.org/doc/html/rfc9000#section-16][RFC 9000第16節]] で定義されるQUICの可変長整数をデコードする関数であり、ポインタ比較、ビット演算、符号なしキャスト、ループを含む28行のCコードです。
+このうち下位の =ngx_quic_parse_int= は [[https://datatracker.ietf.org/doc/html/rfc9000#section-16][RFC 9000第16節]] の可変長整数を復号する28行の関数です。
+先頭バイトの上位2ビットから符号長を1、2、4、8バイトのいずれかに決めたあと、残り6ビットと後続バイトをビッグエンディアンで結合して62ビットの符号なし整数を返します。
 
 #+begin_src c
 static ngx_inline u_char *
@@ -48015,148 +48018,347 @@ ngx_quic_parse_int(u_char *pos, u_char *end, uint64_t *out)
 }
 #+end_src
 
-最初のバイトの上位2ビットが長さ1、2、4、8バイトを決め、残りが不足していれば =NULL= を返し、足りていれば先頭6ビットと後続バイトをビッグエンディアンで結合して =*out= へ書き込みます。
-外部入力を直接読む小さなパーサなので、手書きモデル化と機械抽出の違いを同じ条件で比べる題材に向いています。
+この関数は成功時に ~pos + 符号長~ の位置を返すため、後ろに未読バイトが残っていても =end= と一致しない非NULLポインタを返します。
+直近5週間の修正前後を通じてこの28行は1行も変わっておらず、SHA-256ハッシュまで完全一致しています。
 
-** Breezeレーンでの実測と命題フリーズ監査
+問題が起きていたのは、その戻り値を受け取る呼び出し側の =ngx_quic_parse_transport_param= です。
+nginxは2件のRFC準拠修正と1件の不要チェック削除を入れており、2件のバグ修正はいずれもメモリ破壊を伴う脆弱性ではなく規格の解釈やCの型幅に起因する論理バグに対処しています。
 
-BreezeのLeanパッケージはMathlibへ依存しておらず、手元のNixOS環境で既存のLean 4.35.0を =PATH= へ通して =lake build= を実行したところ11秒で18ジョブのビルドが終わりました。
-ただし同梱の =scripts/preflight.sh= は =elan= コマンドの存在を必須として停止するため、Nix管理のLean 4を使う場合は =preflight.sh= を通さず直接 =lake build= と =breeze_check.py= を呼び出します。
+1件目は2026年11月11日のコミット [[https://github.com/nginx/nginx/commit/75f572494059d54aaeca2ca22114d5d0f4fde224][75f572494]] です。
+外側のループは =ngx_quic_parse_int= で64ビットの =uint64_t id= を読み出していましたが、 =ngx_quic_parse_transport_param= の仮引数は16ビットの =uint16_t id= になっていました。
 
-Breezeの手順では元のCファイルを変更せず作業ディレクトリへ複製したうえで、まず =LHL= のwhile言語へ関数を翻訳し、非自明な変換をすべて =LEDGER.md= へ記録します。
-=LEDGER.md= では各変換を =exact= 、 =over= 、 =under= 、 =divergent= の4つに分類します。
+この型幅の差により65536以上の未知IDでは下位16ビットだけが残り、既知のパラメータIDと衝突していました。
 
-- =exact= は対象定義域で実行結果とフォルトが元のコードと一致する対応
-- =over= は元のコードの全挙動とフォルトを含む過大近似で、反例が出たら実コード再現で確認する前提
-- =under= は一部経路や定義域だけを残し、証明の有効範囲をその部分集合に限定する過小近似
-- =divergent= は対応根拠が立っておらず、別の根拠なしに元のコードへ結論を持ち帰らない扱い
-
-今回の =ngx_quic_parse_int= ではバッファ =buf= をグローバル配列、ポインタ =pos= と =end= を配列添字、 =*p >> 6= と =*p & 0x3f= を =0= 以上 =255= 以下のバイトに対する除算と剰余で表し、全7項目を =exact= として整理しました。
-ループ内には =uint64_t= の上限 =2^64= 未満であることを確認する =ASSERT= も入れています。
-
-続けてモデルと元のCコードが食い違っていないかを確かめるため、Breezeの =difftest= 規約に沿って差分テストを書きました。
-元のソースの144行目から171行目をそのまま取り出し、 =nix shell nixpkgs#gcc= 内でASanとUBSanを有効にした ~gcc -g -O0 -ftrapv -fsanitize=address,undefined -fno-sanitize-recover=all~ でビルドしました。
-
-テストではRFC 9000付録A.1のテストベクタ、1バイトから8バイトの境界値、非最短エンコード、空入力、切り詰め入力、 =pos > end= の計29ケースを比較しました。
-
-#+begin_src text
-difftest ngx_quic_parse_int: 29 agreed, 0 disagreed, 0 failed to run, of 29 inputs (gcc -g -O0 -ftrapv -fsanitize=address,undefined -fno-sanitize-recover=all)
+#+begin_src diff
+ static ngx_int_t
+-ngx_quic_parse_transport_param(u_char *p, u_char *end, uint16_t id,
++ngx_quic_parse_transport_param(u_char *p, u_char *end, uint64_t id,
+     ngx_quic_tp_t *dst)
 #+end_src
 
-29件すべてが一致した段階で、証明に着手する前に =breeze_check.py --freeze Verify.lean= を実行して =import= から定義と命題までのSHA-256ハッシュを =LEDGER.md= へ固定します。
-AIエージェントに証明ループを回させると、証明を通すために前提を勝手に強めたり事後条件を緩めたりする問題が起きやすいため、証明より先に命題ブロックをハッシュでロックする仕組みは実務でも取り入れやすい設計です。
+2件目は2026年12月1日のコミット [[https://github.com/nginx/nginx/commit/0dc51b3eb7b05a18ad7eea5863097b6e9cb9180f][0dc51b3eb]] です。
+修正前は整数型のパラメータ値を =ngx_quic_parse_int= で読んだ直後に ~p == NULL~ だけを確認していました。
 
-命題を固定したうえで最弱事前条件のタクティク =wp_while= を動かし、バッファが書き換わらず =NULL= 返却時も =*out= が変わらないことと、境界外読み取りやオーバーフローが起きないことを証明しました。
-成功時には結果がRFC 9000第16節のデコード値と一致し、 ~0 <= *out < 2^62~ が成り立つことも示しています。
+この確認だけではパラメータ長が値本体より大きく、末尾に余分なバイトが残っていてもエラーにせず受理していました。
 
-Breezeが定める25回の上限に対してコンパイル14回で証明が完了し、別プロセスで監査する =breeze_check.py= を通したところ次の結果が返りました。
+#+begin_src diff
+     case NGX_QUIC_TP_ACTIVE_CONNECTION_ID_LIMIT:
 
-#+begin_src text
-breeze-check: PASS ngx_quic_parse_int_ok (wp proof)
+         p = ngx_quic_parse_int(p, end, &varint);
+-        if (p == NULL) {
++        if (p != end) {
+             return NGX_ERROR;
+         }
+         break;
 #+end_src
 
-=breeze_check.py= は独立プロセスで =Verify.lean= を再検査し、 =checkProgram= が通ること、許可された =LHL= モジュール以外を =import= していないこと、 =macro= や =IO= や =native_decide= などの禁止構文を使っていないこと、そして =LEDGER.md= のフリーズハッシュと一致することを一括で確認します。
-もちろん、ここで証明したのは手書きの =LHL= モデルに対する性質であり、C実装との対応自体は =LEDGER.md= の整理と29件の差分テストで裏付けています。
+この2件に加えてnginxは2026年12月14日のコミット [[https://github.com/nginx/nginx/commit/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17][5bf4e6c24]] で、外側ループの直後に置かれていた ~if (p != end)~ の検査を削除しました。
+ループ内で残りバイト数とパラメータ長を比較しており、ループ終了時は必ず ~p == end~ になってこの検査へ到達しないためです。
 
-** CertレーンでのCompCert機械抽出とSafeCの制約
+2件の修正で挙動がどう変わるかを確かめるため、1件目の修正直前の =46ee78a08= 、1件目だけ直った =400586369= 、2件の修正と検査削除を含む最新の =5bf4e6c24= の3リビジョンから対象3関数を取り出しました。
+メモリ破壊を検出するAddressSanitizer、未定義動作を検出するUndefinedBehaviorSanitizer、符号付き整数の桁あふれを止める =-ftrapv= を有効にしてビルドし、同じ入力列を実行しました。
 
-次に同じ =ngx_quic_parse_int= をCertレーンの =proofcert= に掛けました。
-CompCertというとOCamlやCoqのビルド環境を思い浮かべますが、公開版の =proofcert= は外部クレートに依存しないRust製エクスポータ =csyntax2sexp-rs= を既定にしており、OCamlもCoqもMathlibもなしで動きます。
+[[./resources/public/img/fa9ab7-bytes.svg]]
 
-NixOS環境で =nix shell nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc= から =csyntax2sexp-rs= をリリースビルドしたところ20秒で2.7 MBのバイナリができました。
-続けて =compcert-port= の71ジョブと =verifier= の239ジョブをLean 4.35.0でビルドすると1分17秒で完了し、初回ビルドは合計97秒かかりました。
+以下の表では戻り値 =rc= の =0= が受理、 =-1= がエラーを表し、 =max_data= は =initial_max_data= 、 =idle= は =max_idle_timeout= の格納結果を示します。
 
-キャッシュが温まったあとの増分ビルドは1秒から2秒で終わります。
+| 入力 | バイト列 | 46ee78a08 修正前 | 400586369 1件目後 | 5bf4e6c24 最新版 | ASanとUBSan |
+|------+----------+------------------+-------------------+------------------+-------------|
+| 入力A | =04 01 05= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | 警告なし |
+| 入力B | =04 03 05 de ad= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=-1~ | 警告なし |
+| 入力C | =80 01 00 01 01 2a= | ~rc=0~, ~idle=42~ | ~rc=0~, ~idle=0~ | ~rc=0~, ~idle=0~ | 警告なし |
+| 入力D | =80 01 00 0c 01 99= | ~rc=-1~ | ~rc=0~ | ~rc=0~ | 警告なし |
 
-無改変の =ngx_quic_parse_int= に最小の型定義と =int main(void)= ハーネスだけを添えたCファイルを作りました。
-このCファイルを =csem-extract.sh= でLeanモジュールへ抽出すると、約2秒で29 KBのCompCert ASTモジュール =QuicParseIntSrc.lean= と =QuicParseIntProg.lean= が生成されました。
+入力Cは4バイト可変長整数で表現した未知の識別子 =0x10001= に長さ1と値42を付けたバイト列です。
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4.2][RFC 9000第7.4.2節]] は未対応のトランスポートパラメータを無視するよう定めていますが、 =46ee78a08= では =uint16_t= への暗黙変換で =0x0001= に切り詰められ、 =max_idle_timeout= が42へ書き換わります。
 
-この抽出済みプログラムに対して =proofcert= の適格性検査 =VerifierWF.checkProgram= を実行したところ、無改変コードではちょうど1箇所だけが拒否されました。
+未知の識別子 =0x1000c= に長さ1を付けた入力Dでは、長さ0を要求する =disable_active_migration= の =0x0c= と衝突して正常な未知パラメータがエラーになります。
 
-#+begin_src text
-("VerifierWF:",
- [{ code := SafeCompCert.VerifierWF.ErrorCode.unorderedEffect,
-    path := "defs.body",
-    message := "function 473411757563320487290530940195863: in the operands of a binary operator, an effect is evaluated in unspecified order next to a scalar read (a variable read such as `x`); hoist the effect into a temporary (see docs/WF_USER_GUIDE.md, section `unorderedEffect`)" }])
-("LocalStore:", true)
-#+end_src
+入力Bは =initial_max_data= の長さを3バイトとしつつ、先頭1バイトに整数5を置き後ろに =de ad= の2バイトを付けたバイト列です。
+=ngx_quic_parse_int= が先頭1バイトを読んで非NULLポインタを返すため、 =400586369= までは ~rc=0~ で受理され、 =5bf4e6c24= で初めて ~rc=-1~ で拒否されます。
 
-原因はループ内の ~value = (value << 8) + *p++;~ です。
-Cでは二項演算子 =+= の左右オペランドの評価順序が未規定であり、 =VerifierWF= のR2規則は副作用を持つオペランド =*p++= の隣にスカラー読み取り =value= が並ぶ式を拒否します。
+境界入力や異常系を含めた全36入力を3リビジョンすべてで実行した合計108回でも、AddressSanitizerとUndefinedBehaviorSanitizerは1件も警告を出さず終了コード0で完走しました。
 
-一方で右辺が定数の ~value = *p++ & 0x3f;~ や =while (--len)= 、符号なしキャスト =(size_t)(end - p) < (len - 1)= は書き換えなしでそのまま通りました。
+** 検証の設計とRFC 9000からの仕様書き起こし
 
-Certレーンの規約に従い、 =safec/ngx_quic_parse_int.c= へ複製したうえで該当行だけを2行へ分け、理由を =C_MODIFICATIONS.md= へ記録しました。
+この3リビジョンに対してcode-proofのBreezeモードで検証を設計しました。
+Breezeモードは対象のC関数をLean 4上の小さな検証用言語LHLへ書き写し、実Cとの差分テストでモデルの一致を確認したうえで、命題をハッシュ固定してからLean 4で反例の発見または全入力の証明を行います。
+
+証明の完了後は途中で命題を緩めたり =sorry= を混ぜたりしていないかを別プロセスで検査する付属スクリプト =breeze_check.py= を通します。
+
+まず比較のため下位28行の =ngx_quic_parse_int= 単体にBreezeモードを適用したところ、RFC 9000第A.1節の代表入力や境界入力29件で実C実装と出力が全件一致しました。
+続く14回目のコンパイルで「64ビット符号なし整数からあふれずRFC 9000第16節どおりに復号できる」という全入力証明が完了し、 =breeze_check.py= も通過しました。
+
+しかしこの28行はバグのあるリビジョンでも1行も変わっていないため、部品単体の証明だけでは呼び出し側のバグ2件を一切検出できません。
+そこで検証対象を呼び出し側の =ngx_quic_parse_transport_param= と =ngx_quic_parse_transport_params= を含む3関数全体へ広げました。
+
+修正コミットを知ったあとでバグに合わせた命題を書けば、当然ながら反例が出ます。
+
+公正な条件で検証するため、nginxのソースコードもコミット履歴も見せない独立エージェントへ [[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4][RFC 9000第7.4節]] と [[https://datatracker.ietf.org/doc/html/rfc9000#section-18][第18節]] の原文および入出力の変数名だけを渡しました。
+独立エージェントは先にLean 4の命題を書き起こし、検証ではその命題をハッシュで固定しました。
+
+この仕様書き起こしの段階で、RFCの文面と実装のあいだにある2つの論点が現れました。
+1つ目は入力Bの扱いで、RFC 9000第7.4節と第18節には値フィールド内の末尾バイトを拒否する明示の1文がありません。
+
+独立エージェントは第18節の「長さフィールドは値フィールドのバイト長を表す」という定義と第18.2節の「整数パラメータは可変長整数符号化を使う」という記述のあいだに曖昧さがあるとメモへ残しました。
+そのうえでパラメータ値として渡されたバイト列を1個の可変長整数でちょうど読み切る条件を命題へ入れました。
+
+2つ目は省略時の既定値を誰が設定するかという関数境界のズレです。
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-18.2][RFC 9000第18.2節]] はパラメータ省略時の既定値として =max_udp_payload_size= に65527、 =ack_delay_exponent= に3、 =max_ack_delay= に25、 =active_connection_id_limit= に2を定めています。
+
+独立エージェントはこの4値をそのままパーサの命題に含めました。
+そのためすべて0で初期化した構造体から =ngx_quic_parse_transport_params= 単体を呼ぶと、最新版の =5bf4e6c24= でも空の入力 =[]= に対して =max_udp_payload_size= が0のままになり反例が出ました。
+
+実際のnginxでは [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic.c#L300-L304][ngx_event_quic.c]] と [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_ssl.c#L284-L298][ngx_event_quic_ssl.c]] にある呼び出し元が既定値4件を設定しており、パーサ本体は上書きだけを担っています。
+
+そこで固定済みの命題には手を入れず、検証時に最初に呼ばれる関数とCのテストプログラムの両方へ呼び出し元と同じ既定値4行だけを補いました。
+この状態で3リビジョンそれぞれのLHLモデルを実行すると、36入力すべてで実C実装の戻り値と14個の構造体フィールドに完全一致しました。
+
+** 3リビジョンへの実測結果
+
+固定した同一のRFC 9000命題を3リビジョンへ適用し、 =breeze_check.py= で独立監査した結果は以下のとおりです。
+
+| 対象 | 呼び出し元の既定値 | Breezeの結果 | 所要時間 | 検出した反例または証明内容 |
+|------+--------------------+--------------+----------+----------------------------|
+| =5bf4e6c24= 単体 | なし | 反例を検出 | 6.15秒 | 空入力 =[]= で既定値未設定を検出 |
+| =46ee78a08= 修正前 | あり | 反例を検出 | 6.76秒 | 入力C =80 01 00 01 01 2a= で ~idle=42~ |
+| =400586369= 1件目後 | あり | 反例を検出 | 6.52秒 | 入力B =04 03 05 de ad= で ~rc=0~ |
+| =5bf4e6c24= 最新版 | あり | 全入力を証明 | 20.44秒 | 全入力で成立、12回目のコンパイルで通過 |
+
+修正前の =46ee78a08= と =400586369= ではいずれも約6秒で仕様違反を示す反例が確定しました。
+反例として得られた入力Cと入力Bのバイト列を未改変のnginx Cコードへ与えると、まったく同じ誤動作が再現しました。
+
+最新版の =5bf4e6c24= では呼び出し側の2関数と下位の =ngx_quic_parse_int= を合わせた3関数全体に対して、固定したRFC 9000命題をすべての入力で満たす証明が通りました。
+12回目のコンパイルで証明が完了し、単体のコンパイルは9.35秒、独立監査 =breeze_check.py= の再実行は20.44秒でした。
+
+この証明の事後条件には、受理時にループ終了後のポインタ位置が必ずバッファ末尾と一致することも含まれています。
+つまりnginxが =5bf4e6c24= でループ末尾の ~if (p != end)~ を削除した根拠である「ループが正常終了したときは必ず ~p == end~ になる」という性質も、すべての有限バイト列に対して確認できました。
+
+** 実測から見えた限界と証明の外側に残るもの
+
+今回の実験では修正前2リビジョンのバグ検出と最新版の全入力証明に成功しましたが、実務で使ううえで証明の外側に残る境界も3点確認できました。
+
+1点目は手書きモデルへの翻訳漏れです。
+実際に手書きLHLモデルでは =uint16_t id= を ~id % 65536~ として忠実に書き起こしていたため、 =46ee78a08= のID切り詰めをBreezeで捕まえられました。
+
+もしモデル化の段階でCの仮引数型を見落として無制限整数のまま写していれば、反例は出ず誤った安心を得ていました。
+BreezeはLHL上の手書きモデルを証明するため、実Cとの一致は36入力と3リビジョンの組み合わせ108件の差分テストおよび64ビット環境前提の記録に支えられています。
+
+2点目は関数境界の外にあるRFC要件です。
+=max_udp_payload_size < 1200= などの値域検査は後段の =ngx_quic_apply_transport_params= 側へ置かれており、RFC 9000第7.4節で推奨とされる重複パラメータの拒否もこのパーサの外側にあります。
+
+3点目はハッシュ固定の運用境界です。
+付属の監査スクリプト =breeze_check.py= は前提条件を記録する =LEDGER.md= 末尾のハッシュ行を検証に使います。
+
+証明を進める側が同じファイルへ追記できる環境では、最初に固定したハッシュを別の不変な記録へ控えて照合する必要があります。
+
+小さなパーサ関数を全入力で証明するだけでは、呼び出し側での型切り詰めや戻り値解釈の取り違えは防げません。
+呼び出し側へ仕様を広げ、差分テストで手書きモデルの写し落としを押さえ、規格と実装の責務分割を明示するところまで含めて初めて、サニタイザが検出しない論理バグを形式検証で捉えられます。
+
+* Using Meta's code-proof to Find Two nginx QUIC Parser Bugs
+:properties:
+:export_file_name: generated/contents/blog/2026/b435e7
+:export_date: 2026-12-15 23:30
+:export_updated: 2026-12-15 23:30
+:export_lang: en
+:export_original: /blog/2026/fa9ab7
+:export_tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
+:end:
+
+Meta released [[https://github.com/facebookresearch/code-proof][code-proof]] on December 14, 2026, giving coding agents a Lean 4 formal verification skill that finds bugs in C code and proves properties about it.
+This experiment tests whether an AI agent can use RFC prose and code-proof alone to uncover logic bugs that pass AddressSanitizer and UndefinedBehaviorSanitizer with zero warnings.
+
+The test target is nginx's QUIC transport parameter parser in =src/event/quic/ngx_event_quic_transport.c=.
+
+Inside that file, you can prove the 28-line variable-length integer decoder =ngx_quic_parse_int= correct on all inputs.
+Yet as of December 16, 2026, two bugs that nginx fixed over the prior five weeks lived in its caller, =ngx_quic_parse_transport_param=.
+
+An isolated agent received the RFC 9000 text without nginx source code or commit history, wrote the Lean 4 theorem first, and froze it before we ran code-proof across three revisions.
+Proving the 28-line helper missed both bugs, while expanding the scope to the callers caught each bug as a counterexample in about 6 seconds and proved the latest revision correct on all inputs.
+
+The experiment also surfaced boundaries outside the proof, including hand-translated model fidelity and caller-side default initialization.
+
+[[github:facebookresearch/code-proof::Lean][Agentic skill that find bugs in real code with Lean 4, and prove their absence in C]]
+
+[[./resources/public/img/b435e7-overview.svg]]
+
+** Two nginx QUIC Parser Bugs and 28 Unchanged Lines
+
+Three functions in =src/event/quic/ngx_event_quic_transport.c= parse the QUIC transport parameter list sent by a client.
+
+An outer loop in =ngx_quic_parse_transport_params= splits each identifier, length, and value tuple and hands it to =ngx_quic_parse_transport_param=.
+Both functions call [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_transport.c#L144-L171][ngx_quic_parse_int]] to decode variable-length integers.
+
+That 28-line helper decodes the variable-length integer format defined in [[https://datatracker.ietf.org/doc/html/rfc9000#section-16][RFC 9000 Section 16]].
+It reads the top two bits of the first byte to pick a width of 1, 2, 4, or 8 bytes, combines the remaining six bits with the following bytes in big-endian order, and stores a 62-bit unsigned integer.
 
 #+begin_src c
-    while (--len) {
-        u_char b = *p++;
-        value = (value << 8) + b;
+static ngx_inline u_char *
+ngx_quic_parse_int(u_char *pos, u_char *end, uint64_t *out)
+{
+    u_char      *p;
+    uint64_t     value;
+    ngx_uint_t   len;
+
+    if (pos >= end) {
+        return NULL;
     }
+
+    p = pos;
+    len = 1 << (*p >> 6);
+
+    value = *p++ & 0x3f;
+
+    if ((size_t)(end - p) < (len - 1)) {
+        return NULL;
+    }
+
+    while (--len) {
+        value = (value << 8) + *p++;
+    }
+
+    *out = value;
+
+    return p;
+}
 #+end_src
 
-再抽出すると =VerifierWF.checkProgram= は空リストを返し、 =LocalStore.checkProgram= も =true= になりました。
-さらに =QuicParseIntCheck.lean= で =VerifierWF.Wf= と =LocalStore.checkProgram= を =decide +kernel= で通過させました。
+On success, =ngx_quic_parse_int= returns ~pos + width~, so it returns a non-NULL pointer even when unread bytes remain before =end=.
+Those 28 lines stayed identical across all three revisions over the five-week window, down to their SHA-256 hash.
 
-CompCert =Csem= 上の実行検査 =Exec.checkMainReturns= も同じファイル内で同様に通り、 =main= が入力 ={0x7b, 0xbd}= を =15293= として正しく返して終了することを確かめています。
+The two bugs lived in the caller, =ngx_quic_parse_transport_param=.
+nginx landed two RFC-compliance fixes and one dead-check removal; both bug fixes addressed C integer width and RFC parsing logic with no memory corruption involved.
 
-#+begin_src lean
-theorem wf_p : VerifierWF.Wf QuicParseIntSrc.firstUnused QuicParseInt.p := by
-  decide +kernel
+Commit [[https://github.com/nginx/nginx/commit/75f572494059d54aaeca2ca22114d5d0f4fde224][75f572494]] on November 11, 2026 fixed the first bug.
+The outer loop decoded a 64-bit =uint64_t id= via =ngx_quic_parse_int=, while =ngx_quic_parse_transport_param= accepted a 16-bit =uint16_t id=.
 
-theorem local_store_p : LocalStore.checkProgram QuicParseInt.p = true := by
-  decide +kernel
+That width mismatch truncated unknown identifiers at or above 65536 to their low 16 bits, causing them to collide with known parameter IDs.
 
-theorem main_returns_zero_csem :
-    Exec.checkMainReturns Exec.noExt QuicParseInt.p 500
-      (fun v => match v with | .Vint w => w == 0#32 | _ => false) = true := by
-  decide +kernel
+#+begin_src diff
+ static ngx_int_t
+-ngx_quic_parse_transport_param(u_char *p, u_char *end, uint16_t id,
++ngx_quic_parse_transport_param(u_char *p, u_char *end, uint64_t id,
+     ngx_quic_tp_t *dst)
 #+end_src
 
-ビルドは1.2秒、Leanの独立カーネルリプレイ =lake env leanchecker= は1.7秒で終了し、 =csem-extract.sh= の再抽出比較もバイト単位で一致しました。
+Commit [[https://github.com/nginx/nginx/commit/0dc51b3eb7b05a18ad7eea5863097b6e9cb9180f][0dc51b3eb]] on December 1, 2026 fixed the second bug.
+Before that commit, =ngx_quic_parse_transport_param= checked ~p == NULL~ after calling =ngx_quic_parse_int= on integer parameters.
 
-この記事を書いた時点で公開版の =init-cert-project.sh= が生成する =check.sh= はステップ3で =proofcert/verifier/tests/check_native_decide.py= を呼び出しますが、同ファイルがリポジトリへ同梱されていないため =check.sh= 全体はそこで止まります。
-独立プロジェクトで全項目を検証する場合は、 =lake build= 、 =check_nosorry.py= 、 =#print axioms= 、 =lake env leanchecker= 、再抽出 =diff= を個別に実行して回避できます。
+A parameter with a declared length larger than its encoded integer still passed that check, leaving extra trailing bytes unread in the value field.
 
-** BreezeとCertの実測比較と既存ツールとの使い分け
+#+begin_src diff
+     case NGX_QUIC_TP_ACTIVE_CONNECTION_ID_LIMIT:
 
-同じ =ngx_quic_parse_int= でBreezeとCertを並べると、2つのレーンの性格が数値でもはっきり分かれます。
+         p = ngx_quic_parse_int(p, end, &varint);
+-        if (p == NULL) {
++        if (p != end) {
+             return NGX_ERROR;
+         }
+         break;
+#+end_src
 
-| 観点 | Breeze | Cert |
-| --- | --- | --- |
-| 初回ビルド時間 | 11秒 | 97秒 |
-| モデルの作り方 | =LHL= へ手書き翻訳 | Rustエクスポータで2秒機械抽出 |
-| 対象ソースの扱い | 完全に未改変 | SafeC規則に触れる1行を =safec/= へ分離 |
-| 検証対象 | 手書きの =LHL= モデル | 抽出したCompCert 3.17の =Csem= |
-| 独立検査の所要時間 | 数秒 | 1.7秒 |
+Commit [[https://github.com/nginx/nginx/commit/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17][5bf4e6c24]] on December 14, 2026 also removed a trailing ~if (p != end)~ check right after the outer loop.
+The loop verifies remaining length against each parameter length, so normal exit reaches ~p == end~ and makes that check unreachable.
 
-Breezeは任意言語の小さな関数を数分で調べる初動調査に向きます。
+To see how behavior changes across fixes, I extracted the three functions from three revisions: =46ee78a08= before the first fix, =400586369= after the first fix, and =5bf4e6c24= with both fixes and the dead-check removal.
+I built all three with AddressSanitizer, UndefinedBehaviorSanitizer, and =-ftrapv= enabled, then ran the same test inputs against each build.
 
-一方でポインタ演算や構造体が多いCコードを手書きで =LHL= へ写すと、翻訳漏れのリスクと工数が増えます。
-そのため実在のCライブラリを厳密に追う場面では、Rust製エクスポータだけで機械抽出できるCertの方がモデル維持の負担が小さくなります。
+[[./resources/public/img/b435e7-bytes.svg]]
 
-[[./resources/public/img/fa9ab7-positioning.svg]]
+In the table below, =rc= of =0= means accepted, =-1= means rejected, =max_data= records =initial_max_data=, and =idle= records =max_idle_timeout=.
 
-またこれまで [[/blog/2026/9087ca][Goの在庫引き当て検証]] や [[/blog/2026/c973c6][k1LoW/detestの設計検証]] で使ってきた仕組みと比べると、 =code-proof= は競合ではなく向きが逆の補完関係にあります。
+| Input | Bytes | 46ee78a08 (before) | 400586369 (after fix 1) | 5bf4e6c24 (latest) | ASan and UBSan |
+|-------+-------+--------------------+-------------------------+--------------------+----------------|
+| Input A | =04 01 05= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | No warnings |
+| Input B | =04 03 05 de ad= | ~rc=0~, ~max_data=5~ | ~rc=0~, ~max_data=5~ | ~rc=-1~ | No warnings |
+| Input C | =80 01 00 01 01 2a= | ~rc=0~, ~idle=42~ | ~rc=0~, ~idle=0~ | ~rc=0~, ~idle=0~ | No warnings |
+| Input D | =80 01 00 0c 01 99= | ~rc=-1~ | ~rc=0~ | ~rc=0~ | No warnings |
 
-- 新規に書く純粋ロジックはLean 4でモデルと定理を書き、 =leanassay= で定理の見逃しを監査してから =leanfran= で7言語の本番コードへ直接生成する
-- 並行実行やリトライや障害を含む外側のシェルは =k1LoW/detest= のようなIn-Process DSTで実行順序を探索し、見つかった反例をLeanモデルへ戻す
-- すでに存在するCやC++やPythonのコードベースからバグを探したり修正の安全性を確かめたりするときに、 =code-proof= のBreezeやCertをオンデマンドで呼び出す
+Input C encodes unknown identifier =0x10001= as a 4-byte varint with length 1 and value 42.
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4.2][RFC 9000 Section 7.4.2]] requires peers to ignore unknown transport parameters, yet =46ee78a08= truncates the ID through =uint16_t= to =0x0001= and sets =max_idle_timeout= to 42.
 
-特に =leanassay= と =code-proof= 同梱の =muta-assist= はどちらも変異テストを使いますが、狙いが対称的です。
-=leanassay= はLean関数側を変異させて定理の見逃しを見つけるのに対し、 =muta-assist= は入力となるシードプログラム側を変異させて翻訳器と参照コンパイラの食い違いを検出します。
+Input D pairs unknown identifier =0x1000c= with length 1, which collides with =0x0c= (=disable_active_migration=, length 0) and rejects a valid unknown parameter.
 
-** スキル本体を入れずに取り込める設計パターン
+Input B sets the length of =initial_max_data= to 3 bytes, places the 1-byte integer 5 at the front, and appends =de ad=.
+Because =ngx_quic_parse_int= consumes the first byte and returns a non-NULL pointer, revisions up to =400586369= accept Input B with ~rc=0~, while =5bf4e6c24= rejects it with ~rc=-1~.
 
-今回の実測を経て、 =code-proof= のスキル一式は常設せずローカルの =ghq= リポジトリから必要なときだけ呼び出すことにしました。
-普段のLean検証ルールには次の3つの設計パターンを取り入れました。
+Across 36 inputs covering boundary and malformed cases over all three revisions (108 runs total), AddressSanitizer and UndefinedBehaviorSanitizer reported zero warnings and exited with status 0.
 
-1. 証明ループに入る前に =import= から定義と命題までをSHA-256ハッシュで固定し、完了後に別プロセスでハッシュ一致と禁止構文の不在を検査する仕組み
-2. 手書きモデルで簡略化した演算や前提を =exact= 、 =over= 、 =under= 、 =divergent= の4分類で記録し、反例は未改変ビルドの再現が通るまで候補扱いに留める運用
-3. 仕様の矛盾によって命題が空虚に成り立つのを防ぐため、無矛盾性の定理だけでなく前提を満たして呼び出しが返る具体例と入力範囲をカバーする例を検査手順に含める確認
+** Verification Setup and Writing the RFC 9000 Spec Blind
 
-手元にLean 4.35.0とGCCがあれば、Breezeは11秒、Certも初回97秒で動き始めます。
-既存のCパーサや境界処理をAIエージェントと点検する場面で、まずBreezeで確認し、必要なC関数だけ =proofcert= へ進める流れは現実的な選択肢になります。
+I set up the verification of all three revisions using code-proof's Breeze mode.
+Breeze mode translates target C functions into LHL, a small verification language embedded in Lean 4, checks the model against real C via differential testing, freezes the theorem hash, and runs Lean 4 to find a counterexample or prove the theorem on all inputs.
+
+After a proof finishes, the bundled =breeze_check.py= auditor checks in a separate process that the proof kept the frozen theorem intact and introduced no =sorry=.
+
+As a baseline, I ran Breeze mode on the 28-line =ngx_quic_parse_int= helper alone, and it matched the C implementation on all 29 test vectors from RFC 9000 Appendix A.1 and edge cases.
+On the 14th compile, Breeze proved that =ngx_quic_parse_int= decodes all inputs according to RFC 9000 Section 16 without 64-bit unsigned overflow, and =breeze_check.py= passed.
+
+Because those 28 lines did not change between the buggy and fixed revisions, proving the helper alone caught neither caller bug.
+I expanded the verification target to all three functions, bringing =ngx_quic_parse_transport_param= and =ngx_quic_parse_transport_params= into the model.
+
+Writing a theorem after reading the fix commits makes finding counterexamples trivial.
+
+To keep the test blind, I gave an isolated agent the text of [[https://datatracker.ietf.org/doc/html/rfc9000#section-7.4][RFC 9000 Section 7.4]] and [[https://datatracker.ietf.org/doc/html/rfc9000#section-18][Section 18]] plus input and output variable names, with no access to nginx source code or git history.
+That agent wrote the Lean 4 theorem first, and I locked its SHA-256 hash before modeling nginx.
+
+Writing the theorem blind surfaced two gaps between the RFC text and nginx's code structure.
+First, RFC 9000 Sections 7.4 and 18 contain no explicit sentence banning trailing bytes inside an integer parameter value.
+
+The isolated agent noted ambiguity between Section 18 (defining the length field as the byte length of the value) and Section 18.2 (stating that integer parameters use variable-length integer encoding).
+It encoded exact consumption in the theorem, requiring one varint to consume the full value slice.
+
+Second, the RFC and nginx split responsibility for default parameter values across a function boundary.
+[[https://datatracker.ietf.org/doc/html/rfc9000#section-18.2][RFC 9000 Section 18.2]] sets defaults for omitted parameters: =max_udp_payload_size= to 65527, =ack_delay_exponent= to 3, =max_ack_delay= to 25, and =active_connection_id_limit= to 2.
+
+The isolated agent included those four defaults in the parser theorem.
+Calling =ngx_quic_parse_transport_params= on a zero-initialized struct therefore failed even on =5bf4e6c24=, returning =max_udp_payload_size= as 0 on the empty input =[]=.
+
+In nginx, callers in [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic.c#L300-L304][ngx_event_quic.c]] and [[https://github.com/nginx/nginx/blob/5bf4e6c248d29a0bc523eb9e15b256c2c7f1ab17/src/event/quic/ngx_event_quic_ssl.c#L284-L298][ngx_event_quic_ssl.c]] populate those four defaults before calling the parser, which writes parsed values over them.
+
+Instead of editing the frozen theorem, I added the same four default initialization lines to both the model entry wrapper and the C differential test harness.
+With those four lines in place, the LHL models for all three revisions matched the C return value and all 14 struct fields across all 36 test inputs.
+
+** Results Across Three nginx Revisions
+
+Applying the same frozen RFC 9000 theorem to all three revisions and auditing each run with =breeze_check.py= produced the results below.
+
+| Target | Caller defaults | Breeze result | Time | Counterexample or proof |
+|--------+-----------------+---------------+------+-------------------------|
+| =5bf4e6c24= standalone | No | Counterexample | 6.15 s | Empty input =[]= exposes missing defaults |
+| =46ee78a08= before fixes | Yes | Counterexample | 6.76 s | Input C =80 01 00 01 01 2a= sets ~idle=42~ |
+| =400586369= after fix 1 | Yes | Counterexample | 6.52 s | Input B =04 03 05 de ad= returns ~rc=0~ |
+| =5bf4e6c24= latest | Yes | Proved on all inputs | 20.44 s | Holds on all inputs; passed on compile 12 |
+
+Both buggy revisions (=46ee78a08= and =400586369=) produced spec-violating counterexamples in about 6 seconds.
+Feeding those exact byte sequences (Input C and Input B) to unmodified nginx C code reproduced the same misbehavior.
+
+On the latest revision (=5bf4e6c24=), Breeze proved that all three functions together satisfy the frozen RFC 9000 theorem on all inputs.
+The proof succeeded on the 12th compile in 9.35 seconds, and the independent =breeze_check.py= replay completed in 20.44 seconds.
+
+The proved postcondition includes that the final cursor equals the buffer end whenever the parser accepts an input.
+That confirms nginx's rationale in =5bf4e6c24= for deleting the trailing ~if (p != end)~ check across all finite byte sequences.
+
+** Measured Limits Outside the Proof
+
+Finding both bugs and proving the latest revision still leaves three practical boundaries outside the Lean 4 proof.
+
+First, hand-translation into LHL can drop C semantics.
+Breeze caught the =46ee78a08= ID truncation because the LHL model preserved =uint16_t id= as ~id % 65536~.
+
+Modeling that C parameter as an unbounded integer would have hidden the bug and produced a false proof.
+Because Breeze proves properties of a hand-written LHL model, alignment with the actual C code relies on the 108 differential tests across 36 inputs and 3 revisions, plus the documented 64-bit platform assumptions.
+
+Second, some RFC requirements live outside this function boundary.
+Range checks such as =max_udp_payload_size < 1200= run downstream in =ngx_quic_apply_transport_params=, and rejecting duplicate parameters (recommended by RFC 9000 Section 7.4) also sits outside this parser.
+
+Third, hash freezing depends on how you store the ledger.
+The bundled =breeze_check.py= auditor reads the last hash line in =LEDGER.md= when checking the frozen theorem.
+
+In any workflow where the proving agent can append to that file, you must keep the initial frozen hash in an external record and compare against it.
+
+Proving a 28-line integer parser correct on all inputs does not stop a caller from truncating an ID or misreading a non-NULL return pointer.
+Catching logic bugs that sanitizers miss requires extending the theorem to the callers, backing the hand-written model with differential tests, and writing down where RFC responsibilities cross function boundaries.
 
 * Deckard FFmpegの実測と50コミットから読み解く、他ソフトウェアへ応用できる高速化と検証の手順
 :properties:
@@ -48553,74 +48755,101 @@ When you run an optimization loop with coding agents on your own project, hand t
 I saw the same pattern when [[/blog/2026/60f065][benchmarking Romacs]] and [[/blog/2026/c947fe][optimizing zstd-rs]]: steady low-level gains depend on a fast test harness that proves correctness and drops losing hypotheses on every run.
 Pick the single slowest hot path in your codebase, wire up reference output hashing, boundary tests, and a 5-run interleaved benchmark on real data, and require every optimization commit to pass those checks.
 
-* 「ぺこらを探せ」公開1週間で43万PVと580万リクエストをCloudflare無料プラン0円でさばいた構成と実測データ
+* 「ぺこらを探せ」公開1週間で181万表示と43万PV: バズの実測データと配信キャッシュの落とし穴
 :properties:
 :export_file_name: generated/contents/blog/2026/6032e7
-:export_date: 2026-12-15 20:39
-:export_updated: 2026-12-15 20:39
+:export_date: 2026-12-15 22:20
+:export_updated: 2026-12-15 22:20
 :export_tags: cloudflare cloudflare-workers static-site lean lean-pekopuzzle lean-leanfran typescript analytics performance puzzle spa mobile seo formal-verification
 :export_draft: t
 :end:
-2026-12-09に公開した9×9ロジックパズル「ぺこらを探せ」は、最初の1週間にCloudflare Web Analytics上で約43万PV、累計約580万件のHTTPリクエストを集めました。
-仕組みとLean 4の証明を紹介した前回の解説記事 [[/blog/2026/2ce74f][Lean 4で仮定法なし可解を証明し、TypeScriptへ変換して動かすロジックパズル「ぺこらを探せ」を作った]] は同じ期間に約4,700PVだったので、動くWebツール本体は記事の約90倍開かれました。
+2026-12-09に公開した9×9ロジックパズル [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] は、Xの初報ポストが約181万表示まで伸び、最初の1週間で約43万PVと累計約580万リクエストを集めました。
+仕組みとLean 4の証明は前回の [[/blog/2026/2ce74f][公開記事]] で紹介していますが、Cloudflare無料プランのまま課金0円でレート制限やサーバーエラーは1件も起きませんでした。
 
-個人開発のサイトへアクセスが集中しましたが、Cloudflareの課金は0円で、レート制限の429やサーバーエラーの5xxは1件も発生しませんでした。
-
-公開1週間の実測トラフィックと推移に加え、無料プランのまま落ちずに耐えた静的アセット専用の配信構成を整理しています。
-SPAフォールバックで返した17万件超の無駄なHTML応答と、利用者の97%がモバイルという実態に合わせて1週間で75コミットを積んだ改修も振り返ります。
+この記事では前半でXでの広がりと1週間のアクセス実測をまとめ、後半で大量アクセスを受けて見つかった配信キャッシュの3つの問題と、クライアント完結アプリで押さえるべき反省と知見を整理します。
 
 [[github:conao3/lean-pekopuzzle::Lean][1-Star Star Battle / Queens logic puzzle with Lean 4 soundness & uniqueness proofs compiled to browser TypeScript via leanfran]]
 
 [[./resources/public/img/6032e7-traffic.svg]]
 
-** 公開1週間のアクセス実測とユニークユーザー規模
+** Xでの広がりと1週間のアクセス実測
 
-集計対象は2026-12-09の公開からこの記事を書いた2026-12-16時点までの7日間で、 [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] のアクセス実測値をCloudflare GraphQL Analyticsから取得しました。
+2026-12-09の16時33分に先行するファンメイドパズル「らでんを探せ」のポストを引用して「運任せの局面をLeanの証明でなくした」という1点の差分だけを書いた初報を投稿しました。
+この初報ポストは約181万表示、ブックマーク約8,400、いいね約3,500、引用約460、リポスト約510まで伸びています。
 
-- 開かれた回数: 約43万PV
-  - Cloudflare Web Analyticsでbotを除外した計測値で、Visitsも約43万回でした
-  - 日別の最大値は2026-12-10の約12万PVで、時間別の最大値は日本時間の同日22時に約9,500回でした
-- 流入元: Xの =t.co= が55%で約23万PV、直接アクセスやアプリ内ブラウザなどが43%で約18万PV、 =flamelitt.com= が2%で約8,400PVでした
-- 利用環境: モバイルが97%、デスクトップが2.5%、タブレットが0.3%で、日本からのアクセスが99%を占めました
+[[tweet:conao_3/2130566401643405705::Asia/Tokyo][めっちゃおもしろい！
+運ゲー部分になっちゃうところが気になったのでLeanで証明して、そういう盤面に絶対にならないようにしたものを作った。
+ヒント機能とかも実装できてゲームとしてもより楽しくなったかも。
+https://pekopuzzle.conao3.com]]
 
-Cookieを使わない [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] はホスト単体の正確なユニークユーザー数を計測しないので、 =conao3.com= ゾーン全体の日跨ぎ重複を除いたユニークIP数を確認しました。
+ブックマークがいいねの2.4倍に上り、引用とリポストがほぼ並んだ点は、あとから開く保存やクリア結果の共有が多いゲームの性質と一致しています。
 
-公開前7日間となる2026-12-02から2026-12-08までのユニークIP数は約2万IPでした。
-対して公開後7日間の2026-12-09から2026-12-16までは約25万IPへ増え、公開前の基準値を差し引くと純増は約23万IPになります。
+公開から日本時間2026-12-16時点までの7日間にCloudflareで計測した [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] の主な指標です。
 
-この期間にゾーン全体へ届いたHTML応答のうち86%が =pekopuzzle.conao3.com= 宛てでした。
+- 開かれた回数: 約43万PVで、日別の最大は2026-12-10の約12万PV、時間別の最大は同日22時の約9,500回
+- 流入元: Xの =t.co= が55%で約23万PV、直接アクセスやアプリ内ブラウザなどが43%で約18万PV、 =flamelitt.com= が2%で約8,400PV
+- 利用環境: モバイルが97%、デスクトップが2.5%、タブレットが0.3%で、日本からが99%
+- エッジ処理量: 累計約580万HTTPリクエスト、転送量約47GiBで、429と5xxは0件
+- 利用規模の目安: =conao3.com= ゾーン全体のユニークIP数は公開前7日間の約2万IPから約25万IPへ約23万IP増加し、初回読み込み約225KBで47GiBを割った約22万回分と同じ20万規模
 
-モバイル比率が97%と高いため、携帯回線のIP共有で少なく出たりWi-Fiとの切り替えで多く出たりする誤差は含みます。
-そうした誤差はあるものの、約23万人の利用者が1人あたり平均2回開いた計算です。
+公開期間中もX上の反応を見ながら機能追加を続けており、2026-12-14の17時45分に初報を引用して「自動ぺこら」の単独ポストを出したことで約8.1万表示まで伸び、同日19時に約5,400PVの再上昇が起きました。
 
-** 累計580万リクエストを無料プラン0円で耐えた配信構成
+[[tweet:conao_3/2132396556997259615::Asia/Tokyo][まじでこんなことやってる場合じゃないんだが無限に時間溶けるこれ。
+「自動ぺこら」追加しました。基本ルールで確定できるぺこらをシステムが見つけてくれます。]]
 
-ブラウザで計測スクリプトが動いた約43万PVに対し、同じ7日間にCloudflareエッジが処理した =pekopuzzle.conao3.com= 宛てのHTTPリクエストは約580万件、転送量は約47GiBに達しました。
-日別の最大値だった2026-12-10だけで約164万リクエスト、転送量約15GiBを処理しています。
+1週間で積んだ75コミットのうち、初報前の初日調整が27コミット、初報後の改修が48コミットです。
+画面と操作に現れた主なアップデートを日本時間の日別に並べます。
 
-| 日付 (UTC) | Web Analytics PV | HTTPリクエスト数 | 転送量 (GiB) | ゾーン全体ユニークIP |
-|---|---:|---:|---:|---:|
-| 2026-12-09 | 3.4万 | 38万 | 3.9 | 3.3万 |
-| 2026-12-10 | 12.2万 | 164万 | 15.1 | 8.8万 |
-| 2026-12-11 | 10.1万 | 137万 | 10.4 | 6.3万 |
-| 2026-12-12 | 6.0万 | 81万 | 5.2 | 4.0万 |
-| 2026-12-13 | 4.2万 | 58万 | 4.2 | 3.2万 |
-| 2026-12-14 | 4.6万 | 68万 | 5.6 | 3.8万 |
-| 2026-12-15 | 2.5万 | 34万 | 2.3 | 2.4万 |
+| 日付 | 画面と操作の主なアップデート |
+|---|---|
+| 2026-12-09 | 9×9盤面で初版を公開し、パステルとCUDの配色切替、ぺこらSVGアイコン、論理のテクニック図鑑、日英切替を追加 |
+| 2026-12-10 | ヒントの一括表示と適用、最難関の「ぺこら」難易度とLv5のMixed Hall、「直前の根拠」表示、盤面パーマリンク共有、クリアタイム表示を追加 |
+| 2026-12-11 | Lv3の共通競合と入門の「ぺこ」難易度を追加して5段階へ統一し、ぺこら縛りと×縛りのクリア演出、「自動×」波紋アニメーションを導入 |
+| 2026-12-13 | 成績と設定のJSONバックアップ、ヒントカード内の上限レベル選択、300msダブルタップ判定とタッチ中断からの復帰、ゲームオーバー時の正解の破線枠を実装 |
+| 2026-12-14 | 「自動ぺこら」機能追加 |
+| 2026-12-16 | OGPカード画像と実ファイルのfaviconを配置し、フッターとAboutモーダルへ作者と公開ツール一覧の導線を追加 |
 
-HTTPステータスコードの内訳を見ると、再訪問時のキャッシュ検証による304が約290万件、通常の200が約220万件、Web Analyticsの =/cdn-cgi/rum= ビーコン送信による204が約77万件でした。
-クライアント切断の499が約850件あったほかは、レート制限の429もサーバーエラーの5xxも0件です。
+** 反省と知見1: 580万リクエストの半分は再検証だった
 
-サーバー側でWorkerスクリプトを実行しない構成にしたので、無料プランのまま0円で処理できました。
-同じ [[https://developers.cloudflare.com/workers/platform/limits/][Cloudflare Workersの無料プラン]] でも、スクリプト実行は1日10万リクエストまでなので、もしAPIやSSR用のスクリプトを置いていれば公開初日の38万リクエストで上限に達して429エラーを返していました。
+計算処理をすべてブラウザへ寄せてスクリプトを持たないCloudflare Workers静的アセット配信にすれば、無料プランのまま拡散時の負荷と課金は問題にならなくなります。
+静的配信が無料かつ無制限になる条件は以前の [[/blog/2026/62c78e][静的サイトをAgent-Readyにする記事]] で整理しており、盤面生成やヒント探索をサーバー側APIにしていれば2026-12-10の約12万PVで [[https://developers.cloudflare.com/workers/platform/limits/][無料枠の1日10万リクエスト上限]] を超えていた計算です。
 
-一方、 [[https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/][Workers Static Assetsのドキュメント]] にあるとおり、スクリプトを持たず静的アセットだけを配信する構成ではリクエスト数が無料かつ無制限になります。
-「ぺこらを探せ」では [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/cloudflare.config.ts][web/cloudflare.config.ts]] に =main= を書かず =assets= だけを定義し、盤面生成やヒント計算はすべてブラウザ内のWeb Workerで完結させました。
+一方で累計約580万リクエストのステータス内訳では304の再検証が約290万件で全体の50%を占めていました。
+残りは通常の200が約220万件、Web Analyticsの =/cdn-cgi/rum= 送信による204が約77万件、クライアント切断の499が約850件です。
 
-このブラウザ完結の構成を取れたのは、自作の [[/blog/2026/23d62c][leanfran]] でLean 4の実装をそのままTypeScriptへ変換していたからです。
-証明済みのソルバーをサーバー側でネイティブ実行せずブラウザで直接動かせたため、API用のWorkerスクリプトを持たない静的アセット配信に絞り込めました。
+[[./resources/public/img/6032e7-requests.svg]]
 
-[[./resources/public/img/6032e7-architecture.svg]]
+304の再検証とは、手元にキャッシュ済みの画像やJSがサーバー側で更新されていないかをブラウザが毎回確認しに行き、変更がなければ本体を送らず応答だけ返す仕組みです。
+ファイル本体を送らないため転送量は増えませんが、確認のHTTPリクエスト自体は毎回発生しており、この増加と不要なHTML配信は配信キャッシュとルーティングの3つの問題から起きていました。
+
+*** 問題1: 非ハッシュSVG2枚が304の72%を占めた
+
+304の約290万件をパス別に見ると =/pekora.svg= が約170万件、 =/pekora-clear.svg= が約36万件となり、アイコン2枚だけで304全体の72%を占めていました。
+計測時は =web/src/icons.ts= から固定パスで参照するため =web/public/= 直下へ置いており、Viteのファイル名ハッシュが付かずCloudflare既定の ~Cache-Control: public, max-age=0, must-revalidate~ のまま描画のたびに再検証が飛んでいました。
+
+頻繁に描画する画像は =public/= 直下から移し、ビルド時にハッシュが付く =/assets/*= 経由で取り込むべきです。
+集計後の [[https://github.com/conao3/lean-pekopuzzle/commit/573da63][SVGハッシュ化とSPA無効化のコミット]] で2枚のSVGを =web/src/assets/= へ移して [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/src/icons.ts][web/src/icons.ts]] からVite経由で取り込み、1年間 =immutable= で配信する構成へ直しました。
+
+*** 問題2: _headers不在でハッシュ付きJSとCSSも約82万件再検証された
+
+残る304の28%にあたる約82万件は =/assets/*= 配下のハッシュ付きJSとCSSでした。
+静的配信では [[https://developers.cloudflare.com/workers/static-assets/headers/][Cloudflare Workers Static Assetsの既定ヘッダー]] がすべてのファイルへ ~max-age=0, must-revalidate~ を付けるため、 =web/public/_headers= を置かない限りハッシュ付きファイルも毎回再検証されます。
+
+対策として [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/public/_headers][web/public/_headers]] へ長期キャッシュの指定を加えた [[https://github.com/conao3/lean-pekopuzzle/commit/56ba104][ヘッダー整備のコミット]] を反映すると、304比率は55%から43%へ下がりました。
+残る43%の大部分は問題1のSVG2枚です。
+
+#+begin_src text
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+#+end_src
+
+*** 問題3: SPAフォールバックとimmutableの衝突で未知URLが1年キャッシュHTMLになった
+
+計測時の配信設定では [[https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/][notFoundHandling]] に =single-page-application= を指定していたため、存在しないパスへも =index.html= がHTTP 200で返っていました。
+実ファイル未配置だった =/apple-touch-icon.png= と =/apple-touch-icon-precomposed.png= が各約5.8万件、 =/favicon.ico= が約5.6万件と3経路だけで約17万件のHTML応答が発生しています。
+
+さらに問題2の =/assets/*= への =immutable= 指定がこのフォールバックと重なると、存在しない =/assets/nope-12345678.js= や旧ビルドのハッシュ付きJSへアクセスしたときにHTMLが200応答として1年間キャッシュ可能になります。
+このアプリはパスルーティングを使わず共有用の ~?b=~ と言語用の ~?lang=~ しか使わないため、 [[https://github.com/conao3/lean-pekopuzzle/blob/573da63/web/cloudflare.config.ts][web/cloudflare.config.ts]] の =notFoundHandling= を =none= へ変更して存在しないパスへ404を返す構成へ直しました。
 
 #+begin_src typescript
 export default {
@@ -48631,92 +48860,117 @@ export default {
     previewUrls: false,
     assets: {
       htmlHandling: "auto-trailing-slash",
-      notFoundHandling: "single-page-application",
+      notFoundHandling: "none",
     },
     domains: ["pekopuzzle.conao3.com"],
   },
 };
 #+end_src
 
-デプロイ時も =cf deploy dist= でビルド済みディレクトリを明示して、意図せずスクリプト付きWorkerにならないように運用しています。
-計算処理がクライアント側で完結できるツールなら、静的アセット専用に絞るだけで個人開発でも急なアクセス集中をサーバー費0円でさばけます。
+** 反省と知見2: 拡散のファネルと計測の限界
 
-** SPAフォールバックで踏んだ17万件超の無駄なHTML応答と初期SEOの不足
+初報ポストからツール本体や解説記事、GitHubリポジトリまでの各段階の実測値を比較すると配布設計の反省点が見えます。
 
-アクセスログをパス別に確認すると、配信設定の落とし穴も見つかりました。
-=cloudflare.config.ts= で [[https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/][notFoundHandling]] に =single-page-application= を指定していたため、存在しないファイルへのリクエストにもすべて =index.html= がHTTP 200で返っていました。
+| 段階 | 実測値 | 読み方 |
+|---|---|---|
+| 初報ポスト | 約181万表示、ブックマーク約8,400、いいね約3,500、引用約460、リポスト約510 | 本文にツールURLを配置 |
+| 返信1件目 | 約6.2万表示、いいね51、ブックマーク43 | 本体の3.4%、解説記事URLを配置 |
+| 返信2件目 | 約2.5万表示、反応0 | 本体の1.4%、GitHub URLを配置 |
+| ツール本体 | 7日間で約43万PV、うち =t.co= 約23万と直接など約18万 | 他者のポスト経由も含む総計 |
+| 解説記事 | 7日間で約4,700PV | 返信1件目の表示に対し最大7.6% |
+| GitHub | 14日間で約2,100閲覧、約1,600ユニーク、スター6 | =t.co= 経由は12件 |
 
-ゲームのトップページである =/= へのHTML 200応答は7日間で約59万件でした。
-ところが公開時は =favicon.ico= や =apple-touch-icon.png= の実ファイルを置いていなかったため、次のアイコン要求にもすべて =index.html= が返されていました。
+この数値から配布と計測の3つの知見が見えます。
 
-- =/apple-touch-icon.png= : 約5.8万件
-- =/apple-touch-icon-precomposed.png= : 約5.8万件
-- =/favicon.ico= : 約5.6万件
+- リンクを返信へ下げると表示が約30分の1へ落ちる: 解説記事は本体の3.4%しか表示されず、機能追加の告知も返信では約130から約1,100表示にとどまったのに対し、初報引用の単独ポストは約8.1万表示まで伸びた
+- 遊ぶ層とコードを読む層は別の集団である: 約181万表示と約43万PVに対してGitHubスターは6件で、開発者への到達は記事の約4,700PVが実数に近い
+- サーバーなし構成はプレイ内容が見えない: Cookieを使わない [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] の [[https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/][Visits]] は1画面アプリでPVとほぼ一致し、何問遊ばれたかやどの難易度とヒントが使われたかは一切計測できない
 
-3パスだけで合計約17万件の無駄なHTMLを返しており、モバイルブラウザが多いサイトほどアイコン要求の割合が大きくなります。
-さらに公開直後はOGP画像や =robots.txt= や =sitemap.xml= も未整備のまま拡散が始まったため、SNSシェア時のカード表示や検索エンジンからの導線も取りこぼしていました。
+** 反省と知見3: クライアント完結アプリで押さえるべき3つの実装設計
 
-そこで日本時間2026-12-16の [[https://github.com/conao3/lean-pekopuzzle/commit/56ba104][SEOとアイコン整備のコミット]] で実ファイルのfavicon3点と1200×630のOGP画像を追加しました。
-あわせて =robots.txt= と =sitemap.xml= と =llms.txt= に加え、作者と公開ツール一覧への導線も用意しました。
+サーバーを持たないWebツールは配信負荷こそ軽いものの、利用者のブラウザ内で動くロジック、端末に保存されるデータ、タッチ入力の3か所に運用の難しさが集中します。
 
-デプロイ後のログを確認すると、 =/favicon.ico= は =ico= として、 =/apple-touch-icon.png= は =png= として正常に配信されるようになり、HTMLへのフォールバックは止まりました。
+*** 設計1: 証明済みロジックの一本化とWorkerフォールバック
 
-静的SPAを初回公開するときは、ツール本体だけでなく実ファイルのfaviconとOGPカードとクローラー向けファイルを最初から揃えておくと初動の無駄な配信と拡散ロスを防げます。
+自作の [[/blog/2026/23d62c][leanfran]] でLean 4の実装をそのままTypeScriptへ変換すると、証明済みの同じコードをWeb WorkerとWorker失敗時のメインスレッド同期経路、さらにNodeの自動テストの3か所で書き直さずに共有できます。
+以前TypeScript側へ残っていた採点用の手書き推論約410行では、×の上へ置くと獲得ポイントが下がったり採点と「直前の根拠」が同じ1手を別レベルで判定したりするズレが生じていたため、 [[https://github.com/conao3/lean-pekopuzzle/commit/266e2e1][Lean推論への一本化コミット]] で手書き部分を廃止して挙動を揃えました。
 
-** モバイル97%の実利用に合わせて1週間で積んだ75コミット
+現在の [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/logicDispatch.ts][web/src/logicDispatch.ts]] は1つの =dispatchLogicRequest= 関数をWorker側とメインスレッド側の双方から呼ぶ構造です。
 
-公開直後から反応が届き、日本時間の2026-12-09から2026-12-16までにリポジトリへ75コミットを積みました。
-このうち画面と操作に現れた主なアップデートを日本時間の日別に並べました。
+#+begin_src typescript
+export function dispatchLogicRequest(req: LogicWorkerRequest): LogicWorkerResponse {
+  switch (req.kind) {
+    case "classify": {
+      const level = Number(
+        Pekopuzzle.classifyMoveFlat(SIZE, req.flatRegions, req.prevFlat, req.r, req.c, req.mark),
+      );
+      return { id: req.id, kind: req.kind, level };
+    }
+    case "explain":
+      return { id: req.id, kind: req.kind, explanation: explainPlayerMove(...) };
+    case "hint":
+      return { id: req.id, kind: req.kind, hint: findHumanHint(...) };
+    case "loadShared":
+      return { id: req.id, kind: req.kind, puzzle: loadSharedPuzzle(req.code) };
+  }
+}
+#+end_src
 
-| 日付 (JST) | 画面と操作の主なアップデート |
-|---|---|
-| 2026-12-09 | 9×9盤面で初版を公開し、パステルとCUDの配色切替、ぺこらSVGアイコン、論理のテクニック図鑑、日英切替を追加 |
-| 2026-12-10 | ヒントの一括表示と適用、最難関の「ぺこら」難易度とLv5のMixed Hall、「直前の根拠」表示、盤面パーマリンク共有、クリアタイム表示を追加 |
-| 2026-12-11 | Lv3の共通競合と入門の「ぺこ」難易度を追加して5段階へ統一し、ぺこら縛りと×縛りのクリア演出、「自動×」波紋アニメーションを導入 |
-| 2026-12-13 | 成績と設定のJSONバックアップ、ヒントカード内の上限レベル選択、300msダブルタップ判定とタッチ中断からの復帰、ゲームオーバー時の正解の破線枠を実装 |
-| 2026-12-14 | 「自動ぺこら」連鎖配置と複数選択の自動アシストメニューを追加し、盤面タップで現ステップ完了後に止まる操作へ調整 |
-| 2026-12-16 | OGPカード画像と実ファイルのfaviconを配置し、フッターとAboutモーダルへ作者と公開ツール一覧の導線を追加 |
+実行制御を担う [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/logicClient.ts][web/src/logicClient.ts]] ではヒントや根拠表示の対話要求を採点要求より優先し、Workerの起動失敗やエラー時には待機中の要求をすべてメインスレッドの同期実行へ切り替えます。
+盤面生成の [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/puzzlePool.ts][web/src/puzzlePool.ts]] も2.5秒で探索を打ち切って事前検証済みの予備盤面を返すため、新デプロイで旧ハッシュのWorkerファイルが消えたタブでも白画面になりません。
 
-上のアクセス推移グラフと見比べると、2026-12-14の17時台に自動ぺこら連鎖を入れたあと、同日19時には約5,400PVまで再び増えています。
+代償として =leanfran= が生成する =Api.ts= は約1.2MBあり、本番では =index= と =logicWorker= と =puzzleWorker= の3本すべてにLean由来コードが入ります。
+初回読み込み約225KBのうち約110KBが同じコードの3重配信になっているため、Workerを1本へ統合する余地があります。
 
-75コミットの変更は3つの領域に分かれます。
+*** 設計2: 読めないlocalStorageを初期値で上書きしない
 
-*** 難易度と推論規則の再編とLean証明付き支援機能
+公開した瞬間から =localStorage= はサーバーから一括移行できない本番データベースになります。
+最難関のLv6場合分け連鎖は [[https://github.com/conao3/lean-pekopuzzle/commit/3ebf86a][本番デプロイ]] の48分後にクリック遅延と追いにくさから [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][削除]] しましたが、わずか48分でも公開した以上は長さ6の =levelCounts= を持つ端末が実在しえます。
 
-公開当初の推論規則はLv1からLv4の4段階でしたが、Lv3に共通競合、Lv4にHall理論、Lv5にMixed Hallを追加して人間が納得して追える5段階へ再編しました。
-初心者向けの「ぺこ」から最難関の「ぺこら」まで5段階の難易度を揃えています。
+=JSON.parse= の失敗や読み取り例外を =catch= で握りつぶして初期値を返す実装では、一時的な読み取りエラーの次の加点で全成績が0へ上書きされます。
+この上書きを防ぐため [[https://github.com/conao3/lean-pekopuzzle/commit/989cf39][成績保護のコミット]] で分離した [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/progress.ts][web/src/progress.ts]] では、下記の =decode= のように読めないデータを例外で止め、メモリ上の停止フラグを立てて以降の書き込みを拒否します。
 
-一度は背理法に近いLv6のForcing Chainも実装しましたが、人間が盤面上で追いにくいため削除して仮定法なしの原則を守っています。
+#+begin_src typescript
+function decode(raw: string): PlayerProgress {
+  const data = JSON.parse(raw);
+  if (
+    !data ||
+    ![data.totalPoints, data.clearedCount, data.streak, data.bestStreak].every(validCount) ||
+    !Array.isArray(data.levelCounts) ||
+    data.levelCounts.length < 4 ||
+    !data.levelCounts.every(validCount)
+  ) {
+    throw new Error("Unrecognized progress data");
+  }
+  if (data.levelCounts.length === 4) data.levelCounts.push(0);
+  return data;
+}
+#+end_src
 
-あわせてプレイヤーが置いた直前の1手をLean証明済み規則で逆引き説明する「直前の根拠」を追加しました。
-1つの規則から除外できる全対象マスをまとめて示し、一度に適用しても正解を消さないと証明したヒントも用意しました。
+あわせて初回書き込み前の原本退避 =pekopuzzle_progress_v1.original= 、得点やクリア数の減少を拒否する検査、 =navigator.locks= による複数タブ間の差分適用を実装し、 =web/progress.test.ts= で長さ4と5と6の旧データ保護や読み取りエラー耐性を固定しています。
 
-ヒントは上限レベルをLv1からLv5までカード内で選べるようにし、同じ盤面では計算結果と進行中の処理を共有して無駄な再計算を省いています。
-さらに複数選択の自動アシストとして、確定マスから同心円状に広がる「自動×」と、基本ルールLv1だけで連鎖配置して盤面タップで現ステップ完了後に止まる [[https://github.com/conao3/lean-pekopuzzle/commit/8beb411][自動ぺこら連鎖]] を入れました。
+*** 設計3: モバイル97%前提のタッチ回復と証明の外側の設計
 
-*** モバイル操作と描画性能の立て直し
+利用者の97%がスマートフォンの環境では長押しメニューやアプリ切り替えで =pointerup= と =pointercancel= が届かない状態が起きます。
+前の操作の終了を待つ実装は盤面が固まる原因になるため、 [[https://github.com/conao3/lean-pekopuzzle/commit/02762b9][タッチ復帰の修正]] では新しい主ポインターの =pointerdown= で必ず状態を作り直し、 =lostpointercapture= や =blur= でも状態を破棄する設計にしました。
 
-利用者の97%がスマートフォンだったため、デスクトップでは気づきにくい操作の不具合が見つかりました。
-まず盤面の判定とヒント探索を [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][Web Workerへ退避]] し、計算中にタップ反応が止まらないようにしました。
+ダブルタップも2回のタップ完了間隔ではなく、1回目の指を離してから2回目に触れるまでの300msで判定して個人差を吸収しています。
 
-タッチ入力では [[https://github.com/conao3/lean-pekopuzzle/commit/02762b9][中断されたタッチからの復帰処理]] を入れ、 =pointerup= と =pointercancel= が届かない状態になっても次の主タッチで復帰できるようにしています。
-ダブルタップは1回目の指を離してから300ms以内に同じマスへ触れたときだけ反応させ、長押しや文字選択で誤ってライフが減らないように抑止しました。
+またLeanの証明が保証する「正しさ」と利用者にとっての「使いやすさ」は別の領域です。
+ヒントは易しい規則順ではなく新たに除外できるマス数が最大の規則を優先し、自動ぺこらは利用者が誤った×を置いた盤面でも誤配置しないよう [[https://github.com/conao3/lean-pekopuzzle/blob/4549d2d/web/src/autoAssist.ts][web/src/autoAssist.ts]] で正解マスとの一致照合を重ねています。
 
-自動×の波紋と自動ぺこらの連鎖アニメーションも =requestAnimationFrame= の経過時間へ同期させ、各マスの寸法読み取りによる強制レイアウトを避けています。
-
-*** 公開後ユーザーの成績保護とバックアップ
-
-すでに公開版で遊んでいる端末にプレイ履歴が残っているため、機能追加で既存の成績を壊さない仕組みが必要になりました。
-成績保護の [[https://github.com/conao3/lean-pekopuzzle/commit/989cf39][バックアップ機能追加コミット]] では、難易度が4段階から5段階、一時的な6段階へ変化しても古い =localStorage= の =levelCounts= を読み込めるようにして初期値での上書きを防ぎました。
-
-あわせて設定と成績をJSONで書き出して復元できるバックアップ機能と、盤面をそのまま友達へ送れるパーマリンク共有を追加しています。
+Leanのビルド、公理監査、Viteビルド、Nodeテストを1コマンドで通す =make check= 基盤があるため、Xの疑問から共通干渉の規則と証明を約100行追加した [[https://github.com/conao3/lean-pekopuzzle/commit/f731a29][共通干渉のコミット]] は15分で検証まで完了し、約30分後に本番反映できました。
 
 ** おわりに
 
-「ぺこらを探せ」の公開1週間を振り返ると、leanfranでLean 4の実装をTypeScriptへ変換してクライアント完結で動かし、スクリプトを持たないCloudflare Workers静的アセットで配信したことで、課金0円とエラー0件を両立できました。
-一方、SPAフォールバックで未配置のfaviconへ17万回以上HTMLを返していた挙動やスマホ97%でのタッチ中断、成績スキーマ保護は公開後の実アクセスで初めて表面化した課題です。
+個人開発でクライアント完結の静的Webツールを公開するときは、公開前に次の5点を点検しておくと拡散後の手戻りを減らせます。
 
-個人開発で動くWebツールを公開するときは、サーバー処理を置かない静的構成を基本にしつつ、実ファイルのfaviconとOGP、タッチ操作の例外処理、 =localStorage= の後方互換を初版から組み込んでおくと、公開直後の急なアクセス増にも落ち着いて対応できます。
+- 頻繁に描画する画像も含めハッシュ付きパスで配信し、 =/assets/*= へ =immutable= を付けているか
+- パスでルーティングしないアプリでSPAフォールバックを有効にしていないか
+- 記事やコードへのリンクを初報本文かツール画面内へ置いているか
+- =localStorage= のデータが読めないとき、初期値で上書きせず原本を残す設計か
+- Workerの読み込み失敗やタッチ終了イベントの欠落が起きても、フォールバックと次の入力で回復するか
+
 ゲーム本体は引き続き [[https://pekopuzzle.conao3.com/][pekopuzzle.conao3.com]] で遊べ、コードとLean 4の証明は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 
 

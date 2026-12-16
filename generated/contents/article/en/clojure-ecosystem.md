@@ -188,7 +188,7 @@ Here is how each project and post fits together.
 <td class="org-left">Runtime and stdlib</td>
 <td class="org-left">Clojure core reports</td>
 <td class="org-left">Bug finding and upstream reporting with Lean 4 and differential testing</td>
-<td class="org-left"><a href="file:///blog/2026/e4f733">Post</a> / <a href="file:///en/contributions/">Reports</a></td>
+<td class="org-left"><a href="/blog/2026/e4f733">Post</a> / <a href="/en/contributions/">Reports</a></td>
 </tr>
 
 <tr>
@@ -202,49 +202,49 @@ Here is how each project and post fits together.
 <td class="org-left">Runtime and stdlib</td>
 <td class="org-left">Math cheat sheet</td>
 <td class="org-left">clojure.core input/output specs in math notation, tested on Clojure</td>
-<td class="org-left"><a href="file:///blog/2026/315a71">Cheat sheet</a></td>
+<td class="org-left"><a href="/blog/2026/315a71">Cheat sheet</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Runtime boundary</td>
 <td class="org-left">conao3/clojure-clantic</td>
 <td class="org-left">Coerce and validate plain Clojure maps in one call</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-clantic">GitHub</a> / <a href="file:///blog/2026/771955">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-clantic">GitHub</a> / <a href="/blog/2026/771955">Post</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Static typing and LSP</td>
 <td class="org-left">conao3/rust-cljsound</td>
 <td class="org-left">Static Malli schema checking with a Lean 4 verified core</td>
-<td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="file:///blog/2026/771955">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="/blog/2026/771955">Post</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Practical library</td>
 <td class="org-left">conao3/clojure-grafir</td>
 <td class="org-left">GraphQL engine with EDN execution plans and a Lean 4 verified core</td>
-<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="file:///blog/2026/05b32a">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/clojure-grafir">GitHub</a> / <a href="/blog/2026/05b32a">Post</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Shared foundation</td>
 <td class="org-left">conao3/lean-leanfran</td>
 <td class="org-left">Bidirectional compiler between Lean 4 and Clojure, Rust, and more</td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran">GitHub</a> / <a href="file:///blog/2026/21ebbd">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran">GitHub</a> / <a href="/blog/2026/21ebbd">Post</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Shared foundation</td>
 <td class="org-left">conao3/lean-leanassay</td>
 <td class="org-left">Mutation testing to measure Lean 4 theorem strength</td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanassay">GitHub</a> / <a href="file:///blog/2026/e3d3ca">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanassay">GitHub</a> / <a href="/blog/2026/e3d3ca">Post</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Shared foundation</td>
 <td class="org-left">conao3/rust-lsp-touchstone</td>
 <td class="org-left">Strict LSP client and server specification testing</td>
-<td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="file:///blog/2026/45f8b5">Post</a></td>
+<td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="/blog/2026/45f8b5">Post</a></td>
 </tr>
 </tbody>
 </table>
