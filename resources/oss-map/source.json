@@ -40,7 +40,6 @@
         "leaf-defaults.el",
         "leaf-manager.el",
         "leaf-browser.el",
-        "feather.el",
         "seml-mode.el",
         "ppp.el",
         "dired-git.el",
@@ -49,7 +48,6 @@
         "vow.el",
         "vowls.el",
         "eglot-lsp-settings.el",
-        "gog.el",
         "bb-agent.el",
         "keg.el",
         "leaner-ts-mode.el",
@@ -124,7 +122,8 @@
         "lambda-helper.ts",
         "rust-rusuna",
         "python-yacedar",
-        "python-graphql-core-rs"
+        "python-graphql-core-rs",
+        "ts-jprs-secom-revoke"
       ]
     },
     {
@@ -158,14 +157,15 @@
         "cpython-pep638",
         "rust-cloaksh",
         "cargo-unkernel",
-        "rust-wirebench"
+        "rust-wirebench",
+        "llm-sdk-weight-bench"
       ]
     }
   ],
   "nodes": {
     "lean-leanfran": [
-      "Lean で証明した関数を 4 言語のコードに変換",
-      "Prove functions in Lean, run them in four languages"
+      "Lean で証明した関数を 8 言語のコードに変換",
+      "Prove functions in Lean, run them in eight languages"
     ],
     "lean-ritsuryo": [
       "法令の期間と税の計算を Lean で定義して証明",
@@ -223,10 +223,6 @@
       "Custom と leaf の設定をブラウザで閲覧",
       "Web UI to browse Custom and leaf configs"
     ],
-    "feather.el": [
-      "並列に非同期でインストールするパッケージマネージャ",
-      "Parallel Emacs package manager with async installs"
-    ],
     "seml-mode.el": [
       "S 式で HTML を書く SEML のメジャーモード",
       "Major mode and HTML converter for SEML"
@@ -248,12 +244,12 @@
       "Pretty printer for Emacs Lisp"
     ],
     "ts-elispore": [
-      "GitHub にある Emacs パッケージを探す",
-      "Find Emacs packages hosted on GitHub"
+      "MELPA や GitHub の Emacs パッケージを検索",
+      "Search Emacs packages on MELPA, ELPA and GitHub"
     ],
     "eglot-lsp-settings.el": [
-      "言語サーバーを自動でインストール",
-      "Install language servers automatically"
+      "Eglot 用の言語サーバーを導入して設定",
+      "Install and configure language servers for Eglot"
     ],
     "vow.el": [
       "Emacs Lisp の Promise と async/await",
@@ -262,10 +258,6 @@
     "vowls.el": [
       "複数サーバー対応の非同期 LSP クライアント",
       "Non-blocking multi-server LSP client"
-    ],
-    "gog.el": [
-      "gog CLI 経由で Gmail と予定を操作",
-      "Gmail and Google Calendar via the gog CLI"
     ],
     "bb-agent.el": [
       "bb のエージェントを操作する Emacs UI",
@@ -296,7 +288,7 @@
       "Framework for building LSP servers in Elisp"
     ],
     "google-api.el": [
-      "Discovery JSON から Google API を生成",
+      "Google API を呼ぶ Elisp 関数を生成",
       "Generate Google REST API clients in Elisp"
     ],
     "oauth2-request.el": [
@@ -460,8 +452,8 @@
       "Export Org documents for Zenn"
     ],
     "ox-deck.el": [
-      "Org の文書をスライドに書き出す",
-      "Export Org documents as slide decks"
+      "Org の文書を Deck のスライドに書き出す",
+      "Export Org documents as Deck slides"
     ],
     "wasm-wasmo": [
       "WebAssembly で動くプロセス内の AWS モック",
@@ -484,8 +476,8 @@
       "Apollo Server on Hono"
     ],
     "lambda-helper.ts": [
-      "AWS Lambda で使うヘルパー",
-      "Helpers for AWS Lambda"
+      "GitHub のヘッダー画像を作る Lambda",
+      "Generate GitHub header images on AWS Lambda"
     ],
     "nix-sel4": [
       "seL4 Microkit のシステムを Nix でビルド",
@@ -500,8 +492,8 @@
       "home-manager module for multiple coding agents"
     ],
     "rust-relaykit": [
-      "AI エージェント間の通信ゲートウェイ",
-      "Communication gateway between AI agents"
+      "チャットと AI エージェントをつなぐ中継",
+      "Connect chat platforms to your AI agent"
     ],
     "rust-inspect-jsonl": [
       "Claude と Codex のセッションログを調べる",
@@ -548,7 +540,7 @@
       "The abc conjecture stated in Lean 4 with Mathlib"
     ],
     "rust-rusuna": [
-      "GraphQL を 1 本の SQL にする Rust のライブラリ",
+      "GraphQL から SQL を生成する Rust のライブラリ",
       "Hasura-style GraphQL engine as a Rust library"
     ],
     "rust-sellaite": [
@@ -556,16 +548,16 @@
       "Own desktop and cursor for computer-use agents"
     ],
     "rust-vug": [
-      "TOML の宣言で組むパッケージマネージャー",
-      "Declarative package manager and system builder"
+      "署名付き Nix クロージャでユーザー環境を構成",
+      "Declarative user environments from signed Nix closures"
     ],
     "gh-lookout": [
       "GitHub の webhook で CI を待つエージェントを起こす",
       "Wake agents waiting for CI with GitHub webhooks"
     ],
     "ts-bb-events": [
-      "bb サーバーの変更通知を NDJSON で配信",
-      "Stream bb server changes as NDJSON"
+      "bb の変更通知とスレッドのイベントを NDJSON で配信",
+      "Stream bb changes and thread events as NDJSON"
     ],
     "ts-payproof": [
       "監査できる建設業向けの請求書処理エージェント",
@@ -577,7 +569,7 @@
     ],
     "rust-cljsound": [
       "Lean 4 で健全性を証明した Clojure 型チェッカー",
-      "Lean-proved clojure.core type checker and LSP"
+      "Lean-proved Clojure type checker and LSP"
     ],
     "clojure-grafir": [
       "EDN 計画と Lean 4 コアの GraphQL エンジン",
@@ -608,8 +600,8 @@
       "Python bindings for AWS Cedar via Rust/PyO3"
     ],
     "python-graphql-core-rs": [
-      "Rust の graphql-parser を使う Python 拡張",
-      "Rust-backed GraphQL parser bindings for Python"
+      "Rust 製パーサーで GraphQL を解析して整形",
+      "Parse and format GraphQL in Python with Rust"
     ],
     "rust-chrome-devtools": [
       "複数エージェントで CDP セッションを共有する CLI",
@@ -660,8 +652,8 @@
       "CPython 3.15 fork with PEP 638 syntax macros"
     ],
     "rust-cloaksh": [
-      "秘密鍵隔離と undo 付きエージェント向けシェル",
-      "Hybrid Linux shell for agents with host secrets"
+      "認証情報を隔離し undo できるエージェント用シェル",
+      "Agent shell with host-held credentials and undo"
     ],
     "rust-migraft": [
       "2 つの DDL から PostgreSQL 移行 SQL を検証生成",
@@ -680,12 +672,20 @@
       "DynamoDB and Lambda adapter for Grafir"
     ],
     "cargo-unkernel": [
-      "aarch64 の Rust テストを実 Linux で実行",
-      "Run aarch64 Rust tests on a real Linux kernel"
+      "aarch64 の Rust プログラムとテストを実 Linux で実行",
+      "Run aarch64 Rust binaries and tests on real Linux"
     ],
     "rust-wirebench": [
       "実 Linux VM 間で通信障害を注入するテスト",
       "Network fault injection tests across Linux VMs"
+    ],
+    "ts-jprs-secom-revoke": [
+      "強制失効の対象になる証明書を一括確認",
+      "Batch-check certificates facing forced revocation"
+    ],
+    "llm-sdk-weight-bench": [
+      "LLM SDK のバイナリとバンドルのサイズを比較",
+      "Compare LLM SDK binary and bundle sizes"
     ]
   },
   "edges": [
@@ -810,18 +810,6 @@
       "generates HTML with"
     ],
     [
-      "leaf-keywords.el",
-      "feather.el",
-      "feather に対応",
-      "adds feather support"
-    ],
-    [
-      "dired-git.el",
-      "ppp.el",
-      "整形に利用",
-      "formats with"
-    ],
-    [
       "dired-lsi.el",
       "dired-git.el",
       "連携に対応",
@@ -844,12 +832,6 @@
       "vow.el",
       "非同期導入に利用",
       "runs installs with"
-    ],
-    [
-      "gog.el",
-      "vow.el",
-      "非同期処理に利用",
-      "runs async calls with"
     ],
     [
       "bb-agent.el",
@@ -924,34 +906,16 @@
       "generates Rust with"
     ],
     [
-      "rust-cljsound",
-      "lean-leanassay",
-      "定理の検査に利用",
-      "tests theorems with"
-    ],
-    [
       "clojure-grafir",
       "lean-leanfran",
       "Clojure の生成に利用",
       "generates Clojure with"
     ],
     [
-      "clojure-grafir",
-      "lean-leanassay",
-      "定理の検査に利用",
-      "tests theorems with"
-    ],
-    [
       "rust-cli2web",
       "lean-leanfran",
       "Rust の生成に利用",
       "generates Rust with"
-    ],
-    [
-      "rust-cli2web",
-      "lean-leanassay",
-      "定理の検査に利用",
-      "tests theorems with"
     ],
     [
       "rust-migraft",
@@ -960,22 +924,10 @@
       "generates Rust with"
     ],
     [
-      "rust-migraft",
-      "lean-leanassay",
-      "定理の検査に利用",
-      "tests theorems with"
-    ],
-    [
       "rust-cljember",
       "lean-leanfran",
       "Rust の生成に利用",
       "generates Rust with"
-    ],
-    [
-      "rust-cljember",
-      "lean-leanassay",
-      "定理の検査に利用",
-      "tests theorems with"
     ],
     [
       "lean-pekopuzzle",
@@ -994,6 +946,36 @@
       "lean-leanfran",
       "Clojure の生成に利用",
       "generates Clojure with"
+    ],
+    [
+      "rust-leanwisp",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "rust-leanwake",
+      "lean-leanfran",
+      "規則の生成に利用",
+      "generates rules with"
+    ],
+    [
+      "ppp.el",
+      "leaf.el",
+      "leaf 式の字下げに対応",
+      "indents leaf forms"
+    ],
+    [
+      "wasm-wasmo",
+      "bun-bunsai",
+      "互換性テストに利用",
+      "reuses parity tests from"
+    ],
+    [
+      "rust-chrome-devtools",
+      "rust-sellaite",
+      "Chrome の起動先に利用",
+      "runs Chrome inside"
     ]
   ]
 }
