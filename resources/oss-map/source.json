@@ -40,6 +40,7 @@
         "leaf-defaults.el",
         "leaf-manager.el",
         "leaf-browser.el",
+        "feather.el",
         "seml-mode.el",
         "ppp.el",
         "dired-git.el",
@@ -686,6 +687,10 @@
     "llm-sdk-weight-bench": [
       "LLM SDK のバイナリとバンドルのサイズを比較",
       "Compare LLM SDK binary and bundle sizes"
+    ],
+    "feather.el": [
+      "並列に非同期でインストールするパッケージマネージャ",
+      "Parallel Emacs package manager with async installs"
     ]
   },
   "edges": [
@@ -976,6 +981,12 @@
       "rust-sellaite",
       "Chrome の起動先に利用",
       "runs Chrome inside"
+    ],
+    [
+      "leaf-keywords.el",
+      "feather.el",
+      "feather に対応",
+      "adds feather support"
     ]
   ]
 }
