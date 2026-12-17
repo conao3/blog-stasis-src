@@ -52106,6 +52106,208 @@ Measure what survives in your binary or bundle with =go tool nm=, =esbuild --met
 
 All benchmark sources, lock files, and verification scripts across Go, TypeScript, and Rust live at [[https://github.com/conao3/llm-sdk-weight-bench/tree/161586ffb8a46d3f44161d3c231425980865f94e][commit 161586f of conao3/llm-sdk-weight-bench]].
 
+* Lean 4の証明が通っても残る2つの問題をleankeelとleanassayで調べる
+:properties:
+:export_file_name: generated/contents/blog/2026/586347
+:export_date: 2026-12-16 19:24
+:export_updated: 2026-12-16 19:24
+:export_tags: lean formal-verification testing mutation-testing linter ci rust clojure rust-leankeel lean-leanassay lean-leanfran rust-rusuna rust-migraft clojure-grafir
+:export_draft: t
+:end:
+
+Lean 4で書いた証明が =lake build= を通っても、運用上は2つの問題が残ります。
+
+1つ目は =sorry= や独自 =axiom= や =native_decide= への推移的な公理依存です。
+検査対象の宣言に =unsafe= や =@[extern]= や =@[implemented_by]= が付いて前提が広がる点も含まれます。
+
+2つ目は実装を誤って書き換えても成り立ってしまう弱い定理の見落としです。
+
+外部プロジェクトによる専用監査の実例としてAMD RDNA4向けLLM推論エンジンの [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06][kusuriya-labs/shelf]] を、共通設定と変異監査の実測例として私の [[https://github.com/conao3/lean-leanfran][leanfran]] 系リポジトリを取り上げます。
+実務コードへLean 4を組み込む構成には、外部の検証CLIで計画JSONやトレースを調べる方式と、決定的なコア関数をRustやClojureへ生成する方式があります。
+
+どちらの構成でも証明済みの宣言に対して同じ2点が課題になります。
+公理依存と宣言属性を調べる [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][leankeel]] と、定理の拘束力を変異テストで調べる [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][leanassay]] の仕組みと実測を解説します。
+
+[[github:conao3/rust-leankeel::Rust][A Lean 4 linter that applies Lean's own suggested fixes and verifies every change]]
+
+[[github:conao3/lean-leanassay::Lean][Check whether your Lean theorems pin down your implementation, by running broken implementations against them]]
+
+[[./resources/public/img/586347-overview.svg]]
+
+RustとLean 4の接続方式そのものの比較は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法と使い分け]] に、変異テストの原理と基本実例は [[/blog/2026/51d6b7][おい、 LeanでMutation Test をやれ。定理品質を、測るために]] に書いています。
+ここでは接続方式の比較を上の図にとどめ、証明が通った後に残る2つの検査の設計と実案件での結果へ絞ります。
+
+** 実務プロジェクトの多層監査: Shelfの例
+
+CopenDeCampさんらが開発する [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]] は、GPU常駐制御カーネルの安全契約をMathlib非依存のLean 4.36.0で135件の公開定理として証明しています。
+ネイティブCLIの =shelf-mcu-cert= は入力の計画JSONとライフサイクルトレースを検査します。
+
+対象は永続状態機械モデルにおける早期解放の禁止、GPUへ投入するコマンドキューの周回、計算ユニットの分割容量といった境界条件です。
+もちろん [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/docs/developer/gpu_mcu_formal_verification.md][開発者ドキュメント]] に書かれているとおり、C++実装全体との同値性や実アドレス、GPUメモリ順序、実行時のスケジューリングは証明の対象外です。
+
+証明済みのLeanモデルに対して、Shelfは次の3層で監査を実行しています。
+
+1. [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu/ShelfMcu/AxiomAudit.lean][ShelfMcu/AxiomAudit.lean]] が =Lean.collectAxioms= を使い、privateや自動生成された宣言も含めて標準3公理の =propext= と =Classical.choice= と =Quot.sound= 以外への依存と独自 =axiom= を拒否します。
+2. [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/tools/check_lean_hygiene.py][tools/check_lean_hygiene.py]] が静的検査に加えて =--axioms= で公開135定理を個別に照合します。
+3. [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/tests/unit/test_gpu_mcu_lean_verify.py#L165][test_gpu_mcu_lean_verify.py]] がコメント除去後のテキストに対して =unsafe= と =implemented_by= と =extern= を禁止します。
+
+手元でコミット =f18148e0= に対して静的検査スクリプトを実行すると、12ファイルと135定理の検出結果が返ります。
+
+#+begin_src sh
+$ python3 tools/check_lean_hygiene.py
+PASS: 0 forbidden constructs across 12 Lean file(s) (135 public theorems discovered)
+#+end_src
+
+単一リポジトリ専用に監査モジュールとPythonスクリプトを組み合わせる構成は明快です。
+一方で複数のLean 4プロジェクトへ同じ基準を配ってCI運用するには、リポジトリごとに監査コードを書くより共通の設定ファイルで動くリンタの方が管理しやすくなります。
+
+** leankeelで公理依存と宣言属性をCIで調べる
+
+Rust製リンタの [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][leankeel]] はLean 4.35.0で型検査が終わった後の環境を直接走査します。
+標準の =hasSorry= に加え、証明の前提に関わる5つのオプトインルールを備えています。
+
+| ルール名 | 検査する対象 | 収集の範囲 |
+|---+---+---|
+| =leankeel.customAxiom= | 独自 =axiom= の宣言 | 走査対象の宣言自身 |
+| =leankeel.nonStandardAxiom= | 許可リスト外の公理への依存 | =Lean.collectAxioms= で推移的に収集 |
+| =leankeel.unsafeDecl= | =unsafe= 付きの宣言 | 走査対象の宣言自身 |
+| =leankeel.externDecl= | =@[extern]= 属性が付いた宣言 | 走査対象の宣言自身 |
+| =leankeel.implementedBy= | =@[implemented_by]= 属性が付いた宣言 | 走査対象の宣言自身 |
+
+公理は [[https://github.com/conao3/rust-leankeel/blob/a5815bf6a1432902444e14514e26b9421ea0a1f0/native/Main.lean#L135-L152][native/Main.lean]] で =Lean.collectAxioms= を呼んで推移的に収集します。
+一方で =unsafe= と =@[extern]= と =@[implemented_by]= は走査対象の宣言自身の安全性区分や属性を調べます。
+
+Lean 4.35の =native_decide= は内部で補助公理を生成するため、 =leankeel.nonStandardAxiom= で検出できます。
+
+5つのルールは既存のCIを急に落とさないよう既定で =allow= になっています。
+CIで拒否するときは =leankeel.toml= で明示的に =deny= を指定します。
+
+#+begin_src toml
+[rules]
+hasSorry = "deny"
+"leankeel.customAxiom" = "deny"
+"leankeel.nonStandardAxiom" = "deny"
+"leankeel.unsafeDecl" = "deny"
+"leankeel.externDecl" = "deny"
+"leankeel.implementedBy" = "deny"
+#+end_src
+
+=leankeel.nonStandardAxiom= の既定の許可リストは =propext= と =Classical.choice= と =Quot.sound= です。
+プロジェクト固有の公理を明示的に認める場合だけ =[axioms]= セクションの =allow= で許可リスト全体を置き換えます。
+
+5ルールすべてに引っかかるLeanコード片へ =leankeel= を実行すると、各宣言名の位置で6件の診断を出し終了コード254で止まります。
+
+#+begin_src text
+<input>:1:6: deny [leankeel.customAxiom] Declaration 'α' introduces a custom axiom.
+<input>:2:8: deny [leankeel.nonStandardAxiom] Declaration 'assumesAlpha' depends on disallowed axioms: α.
+<input>:3:8: deny [leankeel.nonStandardAxiom] Declaration 'computed' depends on disallowed axioms: computed._native.native_decide.ax_1_1.
+<input>:4:11: deny [leankeel.unsafeDecl] Declaration 'risky' is unsafe.
+<input>:5:32: deny [leankeel.externDecl] Declaration 'foreignAdd' has an extern implementation.
+<input>:7:34: deny [leankeel.implementedBy] Declaration 'exposed' is implemented by 'replacement'.
+#+end_src
+
+たとえば =rust-leankeel= のアダプタ =native/Main.lean= へ同じ設定を当てると、220行目の =unsafe def main= を検出します。
+
+#+begin_src text
+native/Main.lean:220:11: deny [leankeel.unsafeDecl] Declaration 'main' is unsafe.
+#+end_src
+
+=leankeel= は内部生成された宣言を除外し、公理収集に失敗した宣言はスキップします。
+宣言のソース位置が取得できないときはファイル先頭へフォールバックします。
+
+また [[https://github.com/conao3/rust-leankeel/blob/a5815bf6a1432902444e14514e26b9421ea0a1f0/src/policy.rs][src/policy.rs]] に置いた =disallowedAxioms_eq_filter= と =mem_disallowedAxioms= が証明しているのは、収集済みの公理一覧を許可リストで選別する方針だけです。
+環境走査や診断生成全体の正しさまでは証明していません。
+
+この設定を4つの自作リポジトリのCIへ組み込んでいます。
+
+| リポジトリ | 検査対象パス | 実行するターゲット |
+|---+---+---|
+| [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][conao3/rust-leankeel]] | =lean= | =make check= |
+| [[https://github.com/conao3/rust-rusuna/tree/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2][conao3/rust-rusuna]] | =.leanfran/rust/workspace/LeanRustGen/Embed= | =make check= |
+| [[https://github.com/conao3/rust-migraft/tree/4bb3bf508e4681a1f48bf38ba59e86175994988a][conao3/rust-migraft]] | =.leanfran/rust/workspace/LeanRustGen/Embed= | =make check= |
+| [[https://github.com/conao3/clojure-grafir/tree/4d1a0fb5cd0e09d1332eb8167536a25eb2c2eb02][conao3/clojure-grafir]] | =lean= | =make check-fast= |
+
+=clojure-grafir= ではバッチ処理の実行可能定理8件を [[https://github.com/conao3/clojure-grafir/blob/4d1a0fb5cd0e09d1332eb8167536a25eb2c2eb02/lean/Grafir/Batching.lean][lean/Grafir/Batching.lean]] に置いているため、 =audit/= 側の変異監査を再実行せずに =--paths lean= だけで手書き定理のすべてを毎回のCIで検査できます。
+
+** leanassayで実務モデルの定理の弱さを調べる
+
+公理や属性の問題がなくても、定理が仕様を十分に縛れていなければ誤った実装を見逃します。
+変異テストツールの [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][leanassay]] は関数の本体を小さく書き換えた変異体を自動生成し、対象の定理を反例探索で実行して撃破できるかを調べます。
+
+=leanassay= が報告する各変異体の結果は6種類に分かれます。
+
+- =killed= は定理が変異体の誤りを反例で撃破した状態です。
+- =equivalent= は試行した標本上で元の関数と出力が一致した状態です。
+- =stillborn= は変異体が型検査に失敗したか、実行時にエラーを起こした状態です。
+- =untested= は検査可能な定理がない、前提を満たす標本が足りない、または出力型に決定可能な等価比較がなく変化を判定できなかった状態です。
+- =timed out= は制限時間内に撃破が決まらなかった状態です。
+- =HOLE= は依存する定理をすべて通過しながら、標本入力に対して元の関数と異なる出力を返した見逃しです。
+
+実務のLean 4モデルでは単純な =Nat= や =List= の等式だけでなく、複数の不変条件を束ねた証明構造体やエラー型や固定幅整数が頻出します。
+=leanassay= のコミット =ae1eacb= は次の4つの表現を実行可能な検査へ変換します。
+
+1. 証明フィールド構造体の =structure ... : Prop= を =extends= で継承した親構造体も含めてフィールド単位へ展開し、前の証明に依存する後続フィールドは前の節が偽なら短絡評価します。
+2. =Except= 型へ低優先度の =DecidableEq= インスタンスを提供し、エラー型と結果型の双方に決定可能等価性があれば独自に書かずに =.ok= と =.error= の等式を実行して出力差を比較できます。
+3. 固定幅符号なし整数と =BitVec= の境界偏重生成で、一様乱数だけでは周回境界を踏みにくい =UInt8= や =UInt32= や =UInt64= や =BitVec n= に対して =0= と =1= と =max - 1= と =max= を高い比率で生成します。
+4. 依存 =Fin n= の有限量化と全称構成子ガードに対応し、上限が定まる =Fin n= 上の =∀= と =∃= を =assay.enumLimit= の範囲で全件列挙し、構成子の引数に対する全称ガードも反例探索に掛けます。
+
+=leanassay= 自身の回帰テストはLean 4.35.0上で =#guard_msgs= により出力の一致を検証しています。
+実案件の成績とは区別して、各回帰テストの結果を示します。
+
+| 回帰テストファイル | 検証する仕組み | 変異体の内訳 |
+|---+---+---|
+| [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/PropStruct.lean][AssayTest/PropStruct.lean]] | =structure ... : Prop= と =extends= | 7件中4件撃破、3件 =HOLE= |
+| [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/ExceptResult.lean][AssayTest/ExceptResult.lean]] | =Except= の等式と出力比較 | 14件中12件撃破、2件 =HOLE= |
+| [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/Unsigned.lean][AssayTest/Unsigned.lean]] | =UInt32= と =UInt64= の周回境界 | 20件中20件撃破、0件 =HOLE= |
+| [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/FiniteGuards.lean][AssayTest/FiniteGuards.lean]] | 依存 =Fin n= 量化と構成子ガード | 13件中13件撃破、0件 =HOLE= |
+
+高階関数や非決定的な帰納関係を含む命題は反例探索や全件列挙では実行できません。
+また入力空間が大きい型は全件列挙できず標本による反例探索になるため、 =equivalent= は試行した標本で出力差が出なかったことを示すだけで数学的な同値証明ではありません。
+
+** rusunaの監査で見えた定理の役割と生成器の注意点
+
+実プロジェクトでの具体例として、GraphQLからPostgreSQL SQLをコンパイルする [[https://github.com/conao3/rust-rusuna/tree/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2][conao3/rust-rusuna]] の監査結果を見ます。
+関数 [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1155-L1163][resolveOrder]] は =ORDER BY= の各項目についてテーブル内の列を探し、見つからない列があれば =Error.unknownField table.name o.field= を返します。
+
+この関数に付いた2つの定理のうち、1つ目の [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1720-L1728][resolveOrder_accepts]] は成功可否の =.isOk= が =acceptsOrder= と一致することを証明します。
+2つ目の [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1730-L1735][resolveOrder_error]] はエラーを返すときに、テーブル名と =findColumn= が最初に =none= を返すフィールド名を持つ =Error.unknownField= であることを証明します。
+
+コミット =3bcb1c3= で =make audit= を実行した監査ログの =Audit/Acceptance.trace= では、 =resolveOrder= の変異体に対して次の結果が出ています。
+
+#+begin_src text
+theorems, run on the original functions:
+  T1 resolveOrder_error: 1000/1000 random inputs satisfy the hypotheses
+  T2 resolveOrder_accepts: 1000/1000 random inputs satisfy the hypotheses
+
+mutant                                                                                                                      T1  T2   verdict
+resolveOrder := fun _ _ => default                                                                                          ·   ✗    killed
+resolveOrder: 1156:5: | o :: os => match findColumn table o.field with | n… ↦ .ok []                                        ·   ✗    killed
+resolveOrder: 1159:7: | some column => match resolveOrder table os with | .err… ↦ .error (.unknownField table.name o.fiel…  ✗   ✗    killed
+
+7 mutants: 3 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 4 stillborn
+#+end_src
+
+3行目の変異体は列が見つかった =some column= の分岐を =.error (.unknownField table.name o.field)= へ置き換えています。
+有効な列だけの入力で成否が変わるため =resolveOrder_accepts= が撃破し、エラー内容の検査でも =resolveOrder_error= が撃破しています。
+
+ここで実務上の注意点になるのが =Plausible= のリスト生成器の優先順位です。
+=Plausible= では =List.sampleableExt= が要素型の =Arbitrary α= と =Shrinkable α= からリストを生成するため、 =Arbitrary (List Order)= だけを定義しても優先されず =Order= の既定生成器へフォールバックします。
+
+既定生成器ではランダム文字列が並ぶため有効な列名と一致する標本がほとんど生成されず、 =resolveOrder_accepts= が3行目の変異体を通過してしまいます。
+そこで [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/audit/Audit/AcceptanceGenerators.lean][Audit/AcceptanceGenerators.lean]] では =Arbitrary Order= と =Shrinkable Order= を直接定義し、テーブルの有効列名と不明列名が標本へ混ざる構成にしています。
+
+=rust-rusuna= の厳密監査は42関数を対象にしており、全266件の変異体のうち撃破が194件、標本上同値が11件、stillbornが61件です。
+見逃しの =HOLE= と =untested= と =timed out= はいずれも0件です。
+
+厳密監査に含めていない残り18関数は =make survey= で別途集計し、SQL文字列や書き込み引数の未検証領域を [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/PROOFS.md#L616-L635][PROOFS.md]] に切り分けています。
+
+** おわりに
+
+毎回のCIで高速に実行できる公理依存と宣言属性の検査には =leankeel= を、モデルや定理を書き換えたときの拘束力の検証には =leanassay= を使います。
+
+各ツールの設定とテストコードは [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][rust-leankeel]] と [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][lean-leanassay]] で公開しています。
+外部の検証CLIと多層監査の実例として取り上げた [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]] のLeanモデルと監査コードも合わせて参照できます。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

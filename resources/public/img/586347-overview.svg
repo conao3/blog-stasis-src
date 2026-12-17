@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .code { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .badge { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .node { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .desc { font-size: 20px; fill: #334155; }
+      .muted { font-size: 20px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="640" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="28" y="46" class="title">Lean 4の証明が通った後に残る2つの問題と検査の役割分担</text>
+  <text x="28" y="78" class="sub">ビルド通過後も、公理や属性の混入と、実装の誤りを通す弱い定理の2点は別に調べる</text>
+
+  <!-- Top Band: Two real-world integration & audit contexts -->
+  <rect x="28" y="104" width="510" height="164" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="48" y="120" width="350" height="36" rx="8" fill="#334155"/>
+  <text x="223" y="145" class="badge" text-anchor="middle">外部検証CLIの例 (shelf)</text>
+  <text x="48" y="186" class="node">計画JSONとトレースをCLIで検査</text>
+  <text x="48" y="218" class="desc">C++実装や実行時動作は別テストが担う。</text>
+  <text x="48" y="248" class="desc">公理と禁止語は固有の監査コードで調べる。</text>
+
+  <rect x="562" y="104" width="510" height="164" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="582" y="120" width="350" height="36" rx="8" fill="#334155"/>
+  <text x="757" y="145" class="badge" text-anchor="middle">コード生成の例 (leanfran)</text>
+  <text x="582" y="186" class="node">決定的なコアをRustやClojureへ生成</text>
+  <text x="582" y="218" class="desc">入出力やDB動作は別テストが担う。</text>
+  <text x="582" y="248" class="desc">CIで公理や属性を調べ、別途変異監査を行う。</text>
+
+  <!-- Section separator bar (no misleading arrows from shelf to tools) -->
+  <rect x="28" y="290" width="1044" height="40" rx="8" fill="#1e293b"/>
+  <text x="550" y="317" class="badge" text-anchor="middle">証明済みのLean 4宣言に対して共通して調べる2つの問題と自作ツール</text>
+
+  <!-- Bottom Band: Two problems & tools -->
+  <rect x="28" y="352" width="510" height="260" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="48" y="370" width="470" height="36" rx="8" fill="#1d4ed8"/>
+  <text x="283" y="395" class="badge" text-anchor="middle">問題1: 想定外の公理と属性 (leankeel)</text>
+  <text x="48" y="436" class="node">型検査後の環境から依存と宣言を検査</text>
+  <text x="48" y="472" class="desc">推移的な公理依存を検出:</text>
+  <text x="48" y="502" class="code" fill="#1e3a8a">sorry, axiom, native_decide</text>
+  <text x="48" y="540" class="desc">対象宣言の安全性区分と属性を検出:</text>
+  <text x="48" y="570" class="code" fill="#1e3a8a">unsafe, extern, implemented_by</text>
+  <text x="48" y="600" class="muted">共通のTOML設定で複数リポジトリへ適用</text>
+
+  <rect x="562" y="352" width="510" height="260" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <rect x="582" y="370" width="470" height="36" rx="8" fill="#047857"/>
+  <text x="817" y="395" class="badge" text-anchor="middle">問題2: 弱い定理の見落とし (leanassay)</text>
+  <text x="582" y="436" class="node">関数を変異させて定理の拘束力を検査</text>
+  <text x="582" y="472" class="desc">実装を小さく壊した変異体を自動生成し、</text>
+  <text x="582" y="502" class="desc">定理を実行して撃破できるか確かめる。</text>
+  <text x="582" y="540" class="desc">実務モデルで多い記法と境界値に対応:</text>
+  <text x="582" y="570" class="code" fill="#065f46">Prop, Except, UInt32/64, Fin n</text>
+  <text x="582" y="600" class="muted">定理を通過して出力が変わる変異を警告</text>
+</svg>
