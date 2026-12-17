@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="'Inter', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 25px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 20px; fill: #475569; }
+      .h { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 20px; fill: #334155; }
+      .blue { font-size: 20px; font-weight: 700; fill: #1e3a8a; }
+      .ok { font-size: 20px; font-weight: 700; fill: #166534; }
+      .bad { font-size: 20px; font-weight: 700; fill: #991b1b; }
+      .amb { font-size: 20px; font-weight: 700; fill: #9a3412; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="48" class="title">Custom Rust DST Cost Breakdown and Real-Process Verification</text>
+  <text x="28" y="84" class="sub">The search engine is 286 lines, while peer mocks and scenarios exceed production code size</text>
+
+  <!-- Left: Cost breakdown -->
+  <rect x="24" y="114" width="330" height="220" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="42" y="150" class="blue">Custom DST (src/dst.rs 2,571 L)</text>
+  <text x="42" y="186" class="d">Production src/*.rs: 1,568 lines</text>
+  <text x="42" y="220" class="d">Search engine: 286 L (11%)</text>
+  <text x="42" y="254" class="amb">Peer mock: 503 L (20%)</text>
+  <text x="42" y="288" class="d">State &amp; scenarios: 1,782 L</text>
+
+  <line x1="354" y1="224" x2="398" y2="224" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-b)"/>
+
+  <!-- Middle: 2 findings from mock -->
+  <rect x="404" y="114" width="316" height="220" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="422" y="150" class="amb">2 Mock Counterexamples</text>
+  <text x="422" y="190" class="bad">1. hover vs fatal race</text>
+  <text x="422" y="222" class="d">Permanent hang (9 steps)</text>
+  <text x="422" y="264" class="h">2. exit vs early exit race</text>
+  <text x="422" y="296" class="d">Exit code 255 (12 steps)</text>
+
+  <!-- Split arrows to verification -->
+  <path d="M720,196 L768,196" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#arr-g)"/>
+  <path d="M720,276 L768,276" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arr-s)"/>
+
+  <!-- Right top: Real bug verified -->
+  <rect x="774" y="114" width="302" height="114" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.2"/>
+  <text x="792" y="148" class="ok">Confirmed Real Bug</text>
+  <text x="792" y="180" class="d">Matches Watchdog.lean</text>
+  <text x="792" y="210" class="d">2/8 hangs on live c2ea633</text>
+
+  <!-- Right bottom: Synthetic fault -->
+  <rect x="774" y="242" width="302" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="792" y="276" class="h">Synthetic Fault Guard</text>
+  <text x="792" y="308" class="d">Does not happen in lean</text>
+
+  <!-- Bottom banner: Fix and real-process proof -->
+  <rect x="24" y="368" width="1052" height="204" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="46" y="408" class="h">Fix and Live-Process Verification (6e0bed6 / d2e645c)</text>
+  <text x="46" y="446" class="d">1. On fatal, emit an empty didChange at once if a current-revision request is still pending</text>
+  <text x="46" y="482" class="d">2. SIGSTOP + SIGKILL race test against real lean --server: 8/8 recovered, 0 hangs after fix</text>
+  <text x="46" y="518" class="ok">3. 425/425 Lean mutants check the truth table; DST and live tests verify the protocol race</text>
+</svg>

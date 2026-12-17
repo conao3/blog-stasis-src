@@ -144,6 +144,84 @@
     "inboundCount": 0
   },
   {
+    "url": "/blog/2026/291461",
+    "kind": "blog",
+    "id": "291461",
+    "lang": "en",
+    "pair": "/blog/2026/fc42d1",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T23:31",
+    "updated": "2026-12-16",
+    "title": "Catching a Lean LSP Hang With a 2,571-Line Rust DST Harness",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "rust",
+      "lsp",
+      "testing",
+      "dst",
+      "concurrency",
+      "lean-leanfran",
+      "lean-leanassay",
+      "rust-leansail",
+      "mutation-testing",
+      "code-generation"
+    ],
+    "summary": "In my previous post, I proved an inventory allocator in Lean 4, generated Go code, and ran k1LoW/detest against it to catch a double allocation after a lost ACK.",
+    "headings": [
+      "Why I Built a Custom DST Harness and Where the Lines Went",
+      "Two Counterexamples Decided by Peer Mock Fidelity",
+      "Counterexample 1: hover and fatal Cross in the Pipe and Hang Forever",
+      "Counterexample 2: Early Exit After shutdown Does Not Happen in the Lean Server",
+      "Reproducing the Permanent Hang Against Real Lean Server Processes",
+      "Fixing the Race With Pipe FIFO Order and Scoping the Lean Proofs",
+      "Closing"
+    ],
+    "linksTo": [
+      "/blog/2026/7c9712"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/fc42d1",
+    "kind": "blog",
+    "id": "fc42d1",
+    "lang": "ja",
+    "pair": "/blog/2026/291461",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T23:31",
+    "updated": "2026-12-16",
+    "title": "本番コードの1.6倍書いたRustの決定論的テストで見つけたLeanサーバーとの永久ハング",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "rust",
+      "lsp",
+      "testing",
+      "dst",
+      "concurrency",
+      "lean-leanfran",
+      "lean-leanassay",
+      "rust-leansail",
+      "mutation-testing",
+      "code-generation"
+    ],
+    "summary": "前回の記事 では、Lean 4で証明してGoコードへ生成した在庫引き当てを k1LoW/detest に掛け、ACK喪失による二重引き当てを見つけました。",
+    "headings": [
+      "自前DSTを選んだ理由と実装コストの内訳",
+      "相手モックの忠実度で決まる2件の反例",
+      "反例1: hoverとfatal通知がすれ違って永久ハングする",
+      "反例2: shutdown後の早期終了はLeanサーバーでは起きない",
+      "実プロセスでの永久ハング再現と修正の検証",
+      "FIFO順序を使った修正とLeanの証明が測っていた範囲",
+      "おわりに"
+    ],
+    "linksTo": [
+      "/blog/2026/9087ca"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/12ea38",
     "kind": "blog",
     "id": "12ea38",
@@ -891,11 +969,12 @@
     ],
     "linksTo": [
       "/blog/2026/21ebbd",
+      "/blog/2026/291461",
       "/blog/2026/3b66b5",
       "/blog/2026/978d10",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/9087ca",
@@ -933,9 +1012,10 @@
       "/blog/2026/23d62c",
       "/blog/2026/51d6b7",
       "/blog/2026/ad14a8",
-      "/blog/2026/c973c6"
+      "/blog/2026/c973c6",
+      "/blog/2026/fc42d1"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/978d10",

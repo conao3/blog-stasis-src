@@ -46960,6 +46960,8 @@ v1の壊れるテストへ =PartialOrder= を付けた場合も、ACK喪失は15
 それでも役割の境界ははっきり見えました。
 Lean 4は私たちがモデルへ書いた性質をすべての入力で証明し、 [[/blog/2026/51d6b7][leanassay]] はそのモデルの定理に見落としがないかを確かめ、 =detest= はそもそもモデルから書き漏らしていた現実の障害前提を反例で見つけてくれます。
 
+続編として、 =detest= のないRust環境でLSPホストへ自作DSTを組み込んだ実測記録を [[/blog/2026/fc42d1][本番コードの1.6倍書いたRustの決定論的テストで見つけたLeanサーバーとの永久ハング]] にまとめました。
+
 * Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs
 :properties:
 :export_file_name: generated/contents/blog/2026/7c9712
@@ -47270,12 +47272,13 @@ The correctness of the =leanfran= Go code generator, subtle differences between 
 The division of labor is clear.
 Lean 4 proves the modeled properties across all inputs, [[/blog/2026/e3d3ca][leanassay]] checks that the model theorems leave no holes, and =detest= uncovers missing failure assumptions from outside the model through concrete counterexamples.
 
+As a follow-up in Rust without =detest=, I built a custom deterministic simulation harness for a Lean LSP host in [[/blog/2026/291461][Catching a Lean LSP Hang With a 2,571-Line Rust DST Harness]].
+
 * 本番コードの1.6倍書いたRustの決定論的テストで見つけたLeanサーバーとの永久ハング
 :properties:
 :export_file_name: generated/contents/blog/2026/fc42d1
-:export_date: 2026-12-14 12:56
-:export_updated: 2026-12-14 12:56
-:export_draft: t
+:export_date: 2026-12-16 23:31
+:export_updated: 2026-12-16 23:31
 :export_tags: lean formal-verification rust lsp testing dst concurrency lean-leanfran lean-leanassay rust-leansail mutation-testing code-generation
 :end:
 
@@ -47504,6 +47507,242 @@ Leanの証明が確かめた範囲は渡されたフラグに対する分岐の�
 それでもLeanの証明と425変異体検査では拾えなかった =hover= とfatal通知のすれ違いを実プロセスで再現でき、修正までたどり着けたので書いた甲斐はありました。
 
 自作DSTと実プロセスの競合テストは [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] で公開しています。
+
+* Catching a Lean LSP Hang With a 2,571-Line Rust DST Harness
+:properties:
+:export_file_name: generated/contents/blog/2026/291461
+:export_date: 2026-12-16 23:31
+:export_updated: 2026-12-16 23:31
+:export_lang: en
+:export_original: /blog/2026/fc42d1
+:export_tags: lean formal-verification rust lsp testing dst concurrency lean-leanfran lean-leanassay rust-leansail mutation-testing code-generation
+:end:
+
+In [[/blog/2026/7c9712][my previous post]], I proved an inventory allocator in Lean 4, generated Go code, and ran =k1LoW/detest= against it to catch a double allocation after a lost ACK.
+That experiment moved fast because =detest= ships built-in environment models for PostgreSQL and message queues.
+
+Rust lacks a drop-in equivalent to =detest=, so I built a single-threaded deterministic simulation test (DST) harness inside the LSP host [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]].
+
+The search engine itself fits in 286 lines.
+Mocking the peer process =lean --server= and writing scenarios took the rest, pushing one test file to 2,571 lines, larger than all production Rust code in the repository combined.
+
+Running that mock against the pre-fix host produced two counterexamples.
+Checking both against the =lean --server= source and live processes showed one real permanent hang bug and one synthetic fault that existed in my mock alone.
+This post breaks down the implementation cost of custom Rust DST, shows how I verified the mock counterexample against a real =lean --server= process, and draws the line around what the Lean proofs and mutation checks measure.
+
+[[github:conao3/rust-leansail::Rust][A Lean language server with a Rust host and Lean-verified lifecycle rules]]
+
+[[./resources/public/img/291461-overview.svg]]
+
+** Why I Built a Custom DST Harness and Where the Lines Went
+
+=src/host.rs= in =rust-leansail= sits between an editor and the Lean language server =lean --server=, forwarding LSP messages in both directions.
+=lean --server= runs in two tiers: a parent Watchdog process and one child FileWorker process per open file.
+
+Inside the host, three OS threads and two =mpsc= channels feed a main event loop that handles session state transitions and FileWorker crash restarts.
+I modeled those decision rules in Lean 4, generated Rust code with [[https://github.com/conao3/lean-leanfran][leanfran]], and verified all 420 mutants with [[https://github.com/conao3/lean-leanassay][leanassay]] with zero missed mutants.
+
+The existing integration test =tests/recovery.py= sent =SIGKILL= to a FileWorker, waited for the fatal notification to arrive, and sent the next request afterward.
+It had zero coverage for a notification and a request crossing each other in the pipes.
+
+Rust developers reach for =loom=, =shuttle=, or =turmoil= for concurrency testing.
+None matched this problem.
+
+- =loom= and =shuttle= explore schedules of Rust threads, mutexes, and atomics inside one process, whereas this race happens across stdio pipes to an external =lean --server= process
+- =turmoil= mocks async =tokio= networking, while =rust-leansail= uses synchronous =std::thread= and standard I/O pipes
+
+Exhaustive schedule search needs a way to copy intermediate state, rewind it, and step one message at a time.
+You can't snapshot or rewind a live =lean --server= process and kernel pipes in memory, and the OS scheduler controls read order, so I had to rewrite the peer server as an in-memory mock.
+
+I extracted the production event handler into a =Session= struct, abstracted the backend output behind a three-method =BackendSink= trait, and called it from a single-threaded search loop.
+
+#+begin_src rust
+pub(crate) trait BackendSink {
+    fn is_open(&self) -> bool;
+    fn send(&mut self, frame: Vec<u8>) -> bool;
+    fn close(&mut self);
+}
+
+#[derive(Clone)]
+pub(crate) struct Session {
+    gate: Gate,
+    recovery: Recovery,
+    closed: bool,
+}
+
+impl Session {
+    pub(crate) fn handle(
+        &mut self,
+        event: Event,
+        stdout: &mut impl io::Write,
+        backend: &mut impl BackendSink,
+        trace: &mut impl FnMut(&str) -> io::Result<()>,
+    ) -> io::Result<Flow> { ... }
+}
+#+end_src
+
+Production =host::run= passes =io::stdout().lock()= and a =ChannelSink= wrapping =mpsc::Sender=, while =src/dst.rs= passes an in-memory =Vec<u8>= and a =VecDeque<Vec<u8>>=.
+I packed all pipes, channels, and actor state into one =Clone=-able struct, picked each enabled action, called =clone()=, and explored all execution orders with depth-first search.
+
+[[./resources/public/img/291461-arch.svg]]
+
+Production and tests share =Session::handle= alone.
+The test harness mocks the OS-thread =pump= loops, the =writer= thread, and child process termination.
+
+The test file =src/dst.rs= runs 2,571 lines.
+All production Rust code under =src/= totals 1,568 lines, making the test harness 1.6x the size of production.
+
+| Part of =src/dst.rs= | Lines | Share |
+|---|---:|---:|
+| Search engine (DFS and Sleep Sets pruning) | 286 | 11.1% |
+| Peer server model ( =WatchdogSim= and fault injection) | 503 | 19.6% |
+| State types, editor, pump, and writer mocks | 773 | 30.1% |
+| Host step (calling =Session::handle= and tracking probes) | 173 | 6.7% |
+| Invariants, scenarios, and tests | 836 | 32.5% |
+
+The search engine accounts for 11.1% of the file, while peer mocks, pipe plumbing, and scenarios take almost 90%.
+=detest= included simulators for PostgreSQL and queues out of the box, whereas a custom DST harness spends most of its budget modeling the peer protocol.
+
+** Two Counterexamples Decided by Peer Mock Fidelity
+
+I built =WatchdogSim= by reading =Lean/Server/Watchdog.lean= from the bundled Lean 4.35.0 toolchain line by line.
+
+| Behavior modeled in =WatchdogSim= | Matching lines in =Watchdog.lean= |
+|---|---|
+| On worker crash, fail pending requests with =-32902=, send fatal progress, then enter =.crashed= | Lines 1539-1548 =WorkerEvent.crashed= |
+| Queue requests arriving during =.crashed= into =requestData= and return without restarting unless =didChange= arrives | Lines 915-934 =tryWriteMessage= |
+| Drop =$/cancelRequest= while =.crashed= because it goes through =tryWriteMessage= | Lines 1310-1314 =handleCancelRequest= |
+| Resend queued =requestData= requests after =didChange= starts a new FileWorker | Lines 887-893 =startFileWorker= |
+
+Running this mock against the pre-fix logic turned up two counterexamples.
+Checking both against =Watchdog.lean= showed that counterexample 1 is a real bug and counterexample 2 is a synthetic fault confined to my mock.
+
+*** Counterexample 1: hover and fatal Cross in the Pipe and Hang Forever
+
+Before the fix, =src/recovery.rs= called the Lean-generated =restartWorker= function inside =Recovery::client= alone, when client requests arrived.
+
+#+begin_src lean
+def restartWorker (crashed opened request : Bool) : Bool :=
+  crashed && opened && request
+#+end_src
+
+That function had no bug, and Lean theorems killed all 8 of its mutants.
+The host missed a call site when server notifications arrived.
+
+Opening a file, sending =textDocument/hover=, and injecting a FileWorker crash made the search fail on run 20 after 13.7ms with a quiescence violation: all actors stopped while request =id=2= remained unanswered.
+
+[[./resources/public/img/291461-seq-s3.svg]]
+
+#+begin_src text
+VIOLATION: quiescence reached with stuck pending requests: [Number(2)]
+schedule=[0, 0, 0, 0, 1, 0, 0, 0, 0]
+  00: Editor -> Host: textDocument/hover(id=2)
+  01: ClientPump -> Events: Client(textDocument/hover)
+  02: HostLoop: handle Client(textDocument/hover, id=2)
+  03: Writer -> Watchdog: textDocument/hover
+  04: FAULT: FileWorker(0) crashed (errored=0, sent fatal v=1)
+  05: ServerPump -> Events: Server($/lean/fileProgress)
+  06: HostLoop: handle Server($/lean/fileProgress)
+  07: Editor <- Host: notification $/lean/fileProgress
+  08: Watchdog: textDocument/hover(id=2) STALLED on crashed worker file:///a.lean
+#+end_src
+
+At step 02, the fatal notification has not arrived yet, so the host forwards =hover= with =crashed=false=.
+At step 04, the FileWorker crashes before Watchdog reads =hover= from stdin; Watchdog sees zero in-flight requests, emits the fatal notification, and enters =.crashed=.
+
+At step 06, the host reads the fatal notification, and =Recovery::server= records the crash without triggering a restart.
+At step 08, Watchdog reads =hover= while =.crashed=, queues it in =requestData=, and waits for a =didChange= notification.
+
+Editor, host, and Watchdog now wait on each other forever.
+Because =Watchdog.lean= lines 1310-1314 drop =$/cancelRequest= while =.crashed=, canceling the request cannot break the hang either.
+
+All steps in this trace match =Watchdog.lean=.
+This counterexample pointed to a real race in live processes.
+
+*** Counterexample 2: Early Exit After shutdown Does Not Happen in the Lean Server
+
+In the second counterexample, Watchdog exited with code 0 after =shutdown= before reading =exit=, triggering =BrokenPipe= in =forward= and making the host emit a spurious error notification and exit with code 255.
+The =forward= error path in =src/host.rs= lacked a =!self.gate.exited() && !self.closed= guard.
+
+Re-reading =Watchdog.lean= lines 1638-1661 revealed that the post- =shutdown= loop stays alive until it reads =exit= or hits an stdin read failure.
+While the host's =writer= thread keeps stdin open, a real =lean --server= does not exit early like that.
+
+I added the missing guard in [[https://github.com/conao3/rust-leansail/commit/6e0bed6][commit 6e0bed6]], making it a defensive fix for a synthetic fault rather than a real bug fix.
+A hand-written peer mock can invent failure modes absent from the real peer, so each counterexample needs verification against the real implementation.
+
+** Reproducing the Permanent Hang Against Real Lean Server Processes
+
+To verify counterexample 1 without mocks or wrappers, I ran the unmodified =c2ea633= binary against the real Lean 4.35.0 =lean --server=.
+
+I paused the host PID with =SIGSTOP= to mimic an OS scheduler stall, killed the FileWorker with =SIGKILL=, and waited 150ms.
+During those 150ms, the real Watchdog detected the dead FileWorker, entered =.crashed=, and wrote the fatal notification into its stdout pipe to the host.
+
+I then wrote =textDocument/hover= to the host's stdin pipe and resumed the host with =SIGCONT=, forcing =client_pump= and =server_pump= to race across live kernel pipes.
+Eight trials per binary gave these counts.
+
+#+begin_src text
+=== c2ea633 (before fix) ===
+  counts: {'HUNG': 2, 'OK_RESTARTED': 6, 'ERR_32902': 0, 'OTHER': 0}
+    t2: HUNG_FOREVER_EVEN_AFTER_CANCEL
+    t4: HUNG_FOREVER_EVEN_AFTER_CANCEL
+
+=== master (after fix) ===
+  counts: {'HUNG': 0, 'OK_RESTARTED': 8, 'ERR_32902': 0, 'OTHER': 0}
+#+end_src
+
+On =c2ea633=, 2 of 8 trials let =client_pump= forward =hover= first, timing out and hanging even after the client sent =$/cancelRequest=.
+I added this live race test as =worker_inflight_race= in =tests/recovery.py= in [[https://github.com/conao3/rust-leansail/commit/d2e645c][commit d2e645c]]; passing a =c2ea633= binary via =LEANSAIL_TEST_BINARY= reproduces the hang on demand.
+
+** Fixing the Race With Pipe FIFO Order and Scoping the Lean Proofs
+
+I fixed counterexample 1 in [[https://github.com/conao3/rust-leansail/commit/6e0bed6][commit 6e0bed6]].
+
+Watchdog writes to one FIFO stdout pipe, so any =-32902= error for requests that reached Watchdog before the crash arrives ahead of the fatal notification and clears from =pending=.
+If a current-revision request still sits in =pending= at the moment the fatal notification arrives, that request crossed the crash in flight and stalled in Watchdog's =requestData=.
+
+I added =fatalDecision= to the Lean block in =src/recovery.rs= to choose the server-side action on a fatal notification.
+
+#+begin_src lean
+inductive FatalDecision where
+  | ignore | markCrashed | restartNow
+  deriving DecidableEq, Repr
+
+def fatalDecision (matchesVersion hasPending : Bool) : FatalDecision :=
+  if !matchesVersion then .ignore
+  else if hasPending then .restartNow
+  else .markCrashed
+#+end_src
+
+=Recovery::server= in Rust calls the generated =model::fatal_decision= and returns an immediate empty-string =textDocument/didChange= when it gets =RestartNow=.
+Because Watchdog's stdin is also a FIFO pipe, this synthetic =didChange= arrives right behind the stalled =hover=, spawns a fresh FileWorker, and drains =requestData=.
+
+#+begin_src rust
+match model::fatal_decision(matches_version, has_pending) {
+    model::FatalDecision::Ignore => {}
+    model::FatalDecision::MarkCrashed => {
+        self.crashed.insert(uri.to_owned());
+    }
+    model::FatalDecision::RestartNow => {
+        self.crashed.remove(uri);
+        return ServerAction::Restart(synthetic_restart(uri, &self.versions[uri].0));
+    }
+}
+#+end_src
+
+After this change, =make audit= reported 8 functions, 33 theorems, and 425 mutants with zero missed mutants.
+
+=fatalDecision= is a truth table mapping two =Bool= inputs to three outputs, and three of its four theorems close by =rfl=.
+The FIFO argument that makes the fix work lives outside Lean, and handwritten Rust code in =src/recovery.rs= computes =has_pending=.
+
+Killing 425 of 425 mutants does not measure whether the protocol race is gone.
+The Lean proofs verify how the host branches on the flags it receives, while the peer-modeled DST harness and the live =SIGSTOP= race test verify that the hang is caught and fixed.
+
+** Closing
+
+The search engine took 286 lines, the peer mock and scenarios grew to 1.6x production code size, and one of the two counterexamples came from a mistake in my own mock.
+Even so, building it caught a =hover= versus fatal race that Lean proofs and 425 mutation checks missed, reproduced it against real =lean --server= processes, and verified the fix.
+
+Both the custom DST harness and the live race test are open source in [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]].
 
 
 * 2026年版モダンEmacs入門: Emacs 31標準機能とleafで組む最小init.el
