@@ -518,9 +518,6 @@
       (str/replace #"<div class=\"speakerdeck-card\"(?: data-id=\"[^\"]+\")?><a href=\"([^\"]+)\">.*?(?:<span class=\"speakerdeck-card-title\">(.*?)</span>.*?)?</a></div>"
                    (fn [[_ href title]]
                      (str "[" (or title "Speaker Deck") "](" href ")")))
-      (str/replace #"<div class=\"sanlab-embed\" data-src=\"[^\"]+\" data-title=\"([^\"]+)\"><a class=\"sanlab-embed-cover\" href=\"([^\"]+)\">.*?</a></div>"
-                   (fn [[_ title href]]
-                     (str "[" title "](" (str/replace href "&amp;" "&") ")")))
       (str/replace #"<div class=\"sanlab-embed[^\"]*\"><iframe [^>]*title=\"([^\"]+)\"[^>]*></iframe><div class=\"sanlab-embed-footer\"><a href=\"([^\"]+)\"[^>]*>.*?</a></div></div>"
                    (fn [[_ title href]]
                      (str "[" title "](" (str/replace href "&amp;" "&") ")")))
@@ -1017,8 +1014,6 @@
                         [:script {:src "/assets/youtube-card.js" :defer true}])
                       (when (str/includes? body "class=\"speakerdeck-card\"")
                         [:script {:src "/assets/speakerdeck-card.js" :defer true}])
-                      (when (str/includes? body "class=\"sanlab-embed-cover\"")
-                        [:script {:src "/assets/sanlab-embed.js" :defer true}])
                       (when (or (:canvas-map page) (str/includes? body "data-oss-map=\"true\""))
                         [:script {:src "/assets/oss-map.js" :defer true}])
                       (when (str/includes? body "data-contributions=\"true\"")
