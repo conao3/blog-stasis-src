@@ -303,3 +303,5 @@ The premise and conclusion must be decidable propositions and the argument types
 It tries a sample of inputs, so when it finds no hole, that only means it found none on the inputs it tried.
 A version that it treats as not broken and leaves out of the report also only returned the same values as the original on the inputs it tried.
 
+For combining `leanassay` with axiom and attribute checks in `leankeel`, plus examples with `Except`, `UInt32`, and `structure ... : Prop`, see [Lean 4 Proof Checks After lake build: leankeel and leanassay](/blog/2026/12ea38).
+

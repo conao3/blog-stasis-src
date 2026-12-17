@@ -22505,6 +22505,8 @@ leanassayは、実行できる定理しか確かめられません。
 また試すのは入力の標本なので、穴が見つからなくても試した入力では見つからなかったと言えるだけです。
 壊れていないとみなして報告から外すバージョンも、試した入力で元の関数と同じ値を返したというだけのことです。
 
+公理や属性の検査ツール =leankeel= との組み合わせや、 =Except= と =UInt32= と =structure ... : Prop= を含む実例は [[/blog/2026/586347][Lean 4の証明が通っても残る2つの問題をleankeelとleanassayで調べる]] に書いています。
+
 * leanassay: Mutation Testing for Lean 4 Theorems and Code
 :properties:
 :export_file_name: generated/contents/blog/2026/e3d3ca
@@ -22687,6 +22689,8 @@ The premise and conclusion must be decidable propositions and the argument types
 
 It tries a sample of inputs, so when it finds no hole, that only means it found none on the inputs it tried.
 A version that it treats as not broken and leaves out of the report also only returned the same values as the original on the inputs it tried.
+
+For combining =leanassay= with axiom and attribute checks in =leankeel=, plus examples with =Except=, =UInt32=, and =structure ... : Prop=, see [[/blog/2026/12ea38][Lean 4 Proof Checks After lake build: leankeel and leanassay]].
 
 * Lean 4で証明した関数をTypeScriptから呼べるlean-tsを作った
 :properties:
@@ -52109,10 +52113,9 @@ All benchmark sources, lock files, and verification scripts across Go, TypeScrip
 * Lean 4の証明が通っても残る2つの問題をleankeelとleanassayで調べる
 :properties:
 :export_file_name: generated/contents/blog/2026/586347
-:export_date: 2026-12-16 19:24
-:export_updated: 2026-12-16 19:24
+:export_date: 2026-12-16 21:35
+:export_updated: 2026-12-16 21:35
 :export_tags: lean formal-verification testing mutation-testing linter ci rust clojure rust-leankeel lean-leanassay lean-leanfran rust-rusuna rust-migraft clojure-grafir
-:export_draft: t
 :end:
 
 Lean 4で関数と定理を書いて =lake build= が通ると、実装が正しく守られたように見えます。
@@ -52336,6 +52339,238 @@ resolveOrder: 1159:7: | some column => match resolveOrder table os with | .err�
 
 コードと設定は [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][rust-leankeel]] と [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][lean-leanassay]] で公開しています。
 大規模プロジェクトでの専用監査の例として触れた [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]] のLeanモデルと監査コードもあわせて読めます。
+
+* Lean 4 Proof Checks After lake build: leankeel and leanassay
+:properties:
+:export_file_name: generated/contents/blog/2026/12ea38
+:export_date: 2026-12-16 21:35
+:export_updated: 2026-12-16 21:35
+:export_lang: en
+:export_original: /blog/2026/586347
+:export_tags: lean formal-verification testing mutation-testing linter ci rust clojure rust-leankeel lean-leanassay lean-leanfran rust-rusuna rust-migraft clojure-grafir
+:end:
+
+When you write Lean 4 functions and theorems and =lake build= passes, the implementation can look locked down.
+Two problems remain after a green build.
+
+First, custom =axiom= declarations can introduce unproved assumptions, and =unsafe= or =@[implemented_by]= can weaken soundness constraints or swap implementations at runtime.
+Second, weak theorems can stay true even after someone breaks the function body.
+
+This post walks through two short Lean 4 snippets that pass =lake build=.
+You will see how the linter [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][leankeel]] catches axiom and attribute issues in CI, and how the mutation tester [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][leanassay]] catches weak theorems with concrete counterexamples.
+
+[[github:conao3/rust-leankeel::Rust][A Lean 4 linter that applies Lean's own suggested fixes and verifies every change]]
+
+[[github:conao3/lean-leanassay::Lean][Check whether your Lean theorems pin down your implementation, by running broken implementations against them]]
+
+[[./resources/public/img/12ea38-overview.svg]]
+
+I covered Rust integration options in [[/blog/2026/7a37d0][Three Ways to Combine Lean 4 and Rust]] and mutation testing fundamentals in [[/blog/2026/e3d3ca][leanassay: Mutation Testing for Lean 4 Theorems and Code]].
+This post focuses on the two post-build problems using concrete code and command output.
+
+** Problem 1: Code with unexpected axioms or attributes that passes lake build
+
+Every line of this 7-line Lean 4 file typechecks and passes a normal =lake build=.
+
+#+begin_src lean
+axiom α : True
+theorem assumesAlpha : True := α
+theorem computed : 1 + 1 = 2 := by native_decide
+unsafe def risky (n : Nat) : Nat := if n == 0 then n else risky (n - 1)
+@[extern "lean_nat_add"] opaque foreignAdd (a b : Nat) : Nat := a + b
+def replacement : Nat := 1
+@[implemented_by replacement] def exposed : Nat := 0
+#+end_src
+
+Three separate issues sit in these 7 lines.
+
+1. =axiom α= assumes a proposition without proof, and downstream theorems such as =assumesAlpha= inherit that dependency.
+2. =native_decide= adds a helper axiom that trusts compiler evaluation.
+3. =unsafe= relaxes restrictions such as termination, while =@[extern]= and =@[implemented_by]= replace the typechecked definition at runtime. For example, =exposed= returns =0= during typechecking but runs =replacement= and returns =1= at runtime.
+
+Large Lean 4 projects check for these issues outside the build.
+For example, the AMD RDNA4 inference engine [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]] audits 135 public GPU control theorems by combining [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu/ShelfMcu/AxiomAudit.lean][AxiomAudit.lean]], [[https://github.com/kusuriya-labs/shelf/blob/f18148e0fc43c0b63276f861c66413de65e52e06/tools/check_lean_hygiene.py][check_lean_hygiene.py]], and unit tests to reject custom axioms and =unsafe=.
+
+** Stopping axioms and attributes in CI with leankeel
+
+Instead of maintaining a custom audit script per repository, [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][leankeel]] checks the same rules from one configuration file.
+=leankeel= scans the elaborated Lean 4.35.0 environment and adds five opt-in proof-hygiene rules alongside =hasSorry=.
+
+All five rules default to =allow= so existing CI pipelines do not fail on upgrade.
+Set them to =deny= in =leankeel.toml= to enforce them in CI.
+
+#+begin_src toml
+[rules]
+hasSorry = "deny"
+"leankeel.customAxiom" = "deny"
+"leankeel.nonStandardAxiom" = "deny"
+"leankeel.unsafeDecl" = "deny"
+"leankeel.externDecl" = "deny"
+"leankeel.implementedBy" = "deny"
+#+end_src
+
+Running =leankeel= with this configuration on the 7-line snippet reports six diagnostics at the declaration names and exits with code 254.
+
+#+begin_src text
+<input>:1:6: deny [leankeel.customAxiom] Declaration 'α' introduces a custom axiom.
+<input>:2:8: deny [leankeel.nonStandardAxiom] Declaration 'assumesAlpha' depends on disallowed axioms: α.
+<input>:3:8: deny [leankeel.nonStandardAxiom] Declaration 'computed' depends on disallowed axioms: computed._native.native_decide.ax_1_1.
+<input>:4:11: deny [leankeel.unsafeDecl] Declaration 'risky' is unsafe.
+<input>:5:32: deny [leankeel.externDecl] Declaration 'foreignAdd' has an extern implementation.
+<input>:7:34: deny [leankeel.implementedBy] Declaration 'exposed' is implemented by 'replacement'.
+#+end_src
+
+Lines 2 and 3 catch both =assumesAlpha= and the internal axiom =computed._native.native_decide.ax_1_1= created by =native_decide=.
+[[https://github.com/conao3/rust-leankeel/blob/a5815bf6a1432902444e14514e26b9421ea0a1f0/native/Main.lean#L135-L152][native/Main.lean]] calls =Lean.collectAxioms= to trace axiom dependencies across every called definition.
+
+By default, =leankeel.nonStandardAxiom= permits Lean's three built-in axioms: =propext=, =Classical.choice=, and =Quot.sound=.
+When a project permits a specific extra axiom, set =allow= under =[axioms]= to replace that allow-list.
+
+=leankeel= collects axioms across dependencies, whereas =unsafe=, =@[extern]=, and =@[implemented_by]= inspect declarations inside the scanned files.
+=leankeel= skips internal generated declarations and any declaration whose axiom collection fails.
+
+The Lean proofs in [[https://github.com/conao3/rust-leankeel/blob/a5815bf6a1432902444e14514e26b9421ea0a1f0/src/policy.rs][src/policy.rs]] cover axiom filtering, diagnostic levels, and exit codes.
+Environment traversal and diagnostic formatting sit outside those proofs.
+
+In CI, add one line right after =lake build --wfail=.
+
+#+begin_src sh
+leankeel --output text source check-source --config leankeel.toml --paths lean
+#+end_src
+
+I run this check in CI across [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][rust-leankeel]], [[https://github.com/conao3/rust-rusuna/tree/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2][rust-rusuna]], [[https://github.com/conao3/rust-migraft/tree/4bb3bf508e4681a1f48bf38ba59e86175994988a][rust-migraft]], and [[https://github.com/conao3/clojure-grafir/tree/4d1a0fb5cd0e09d1332eb8167536a25eb2c2eb02][clojure-grafir]].
+In =clojure-grafir=, all eight executable batching theorems live in [[https://github.com/conao3/clojure-grafir/blob/4d1a0fb5cd0e09d1332eb8167536a25eb2c2eb02/lean/Grafir/Batching.lean][lean/Grafir/Batching.lean]], so =--paths lean= inspects every handwritten theorem on every CI run.
+
+** Problem 2: Weak theorems that survive broken code
+
+Even with zero axiom or attribute issues, a second problem remains.
+Take =ticket= from =namespace Forms= in [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/Examples/Forms/ExceptResult.lean][Examples/Forms/ExceptResult.lean]].
+
+#+begin_src lean
+def ticket (n : Nat) : Except Bool Nat :=
+  if n == 0 then .error true else if n == 1 then .ok 2 else .ok 3
+
+theorem ticket_one : ticket 1 = .ok 2 := rfl
+theorem ticket_zero : ticket 0 = .error true := rfl
+theorem ticket_ne_error_false (n : Nat) : ticket n ≠ .error false := by
+  unfold ticket
+  split
+  · intro h
+    cases h
+  · split <;> intro h <;> cases h
+#+end_src
+
+All three theorems pass =lake build=, yet changing =else .ok 3= to =else .ok 4= breaks none of them.
+=ticket_zero= and =ticket_one= constrain only inputs =0= and =1=, and =ticket_ne_error_false= rules out only =.error false=.
+
+** Finding weak theorems with leanassay
+
+[[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][leanassay]] detects these gaps by mutating function bodies and running your theorems on concrete inputs to see whether the theorems reject the broken code.
+
+Running =#assay Forms.ticket= under =import Assay= produces the output checked in [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/ExceptResult.lean][AssayTest/ExceptResult.lean]].
+In the table, =✗= means the theorem found a counterexample and rejected the mutant, a dot means the theorem found no counterexample, and =leanassay= marks any mutant rejected by at least one theorem as =killed=.
+
+#+begin_src text
+theorems, run on the original functions:
+  T1 ticket_one: 1/1 all inputs satisfy the hypotheses
+  T2 ticket_zero: 1/1 all inputs satisfy the hypotheses
+  T3 ticket_ne_error_false: 1000/1000 random inputs satisfy the hypotheses
+
+mutant                                 T1  T2  T3   verdict
+ticket := fun _ => default             ✗   ✗   ✗    killed
+...
+ticket: 4:65: 3 ↦ 4                    ·   ·   ·    HOLE
+ticket: 4:65: 3 ↦ 2                    ·   ·   ·    HOLE
+
+14 mutants: 12 killed, 2 holes, 0 untested, 0 equivalent, 0 timed out, 0 stillborn
+warning: hole: `ticket: 4:65: 3 ↦ 4` satisfies every theorem but changes the output on an input that satisfies the hypotheses of ticket_ne_error_false: n := 2
+#+end_src
+
+The mutants that replace =3= with =4= or =2= pass all three theorems while changing the output on ~n := 2~, so =leanassay= flags both as =HOLE=.
+That warning points straight to the missing constraint for =n ≥ 2=.
+
+Production Lean 4 models also use types that uniform random sampling struggles to exercise.
+Consider =step32= in [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/Examples/Forms/Unsigned.lean][Examples/Forms/Unsigned.lean]], which increments a 32-bit unsigned integer with wraparound.
+
+#+begin_src lean
+def step32 (n : UInt32) : UInt32 :=
+  if n = 0xFFFFFFFF then 0 else n + 1
+
+theorem step32_adds_one (n : UInt32) : step32 n = n + 1 := by
+  unfold step32
+  split
+  · rename_i h
+    subst n
+    decide
+  · rfl
+#+end_src
+
+Uniform random =UInt32= sampling hits =0xFFFFFFFF= with probability 1 in 2^32, so mutating =0xFFFFFFFF= to =0xFFFFFFFE= slips past 1,000 random samples.
+=leanassay= biases =UInt8= through =UInt64= and =BitVec= toward =0=, =1=, =max - 1=, and =max=, rejecting all 20 mutants across =step32= and =step64= in [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/Unsigned.lean][AssayTest/Unsigned.lean]].
+
+Three other patterns from production Lean models work out of the box.
+
+- =leanassay= provides a low-priority =DecidableEq= instance for =Except=, allowing executable equality checks on =.ok= and =.error= without boilerplate instances.
+- Proof-only structures (=structure ... : Prop=) expand field by field, including inherited fields; [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/PropStruct.lean][AssayTest/PropStruct.lean]] rejects 4 of 7 mutants and flags 3 holes.
+- Universal and existential quantifiers over =Fin n= (integers from =0= to =n - 1=) with known bounds enumerate up to =assay.enumLimit=; [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/FiniteGuards.lean][AssayTest/FiniteGuards.lean]] rejects all 13 mutants.
+
+=leanassay= cannot execute higher-order propositions or non-decidable inductive relations.
+For large input spaces, =leanassay= tests a finite sample.
+A result of =equivalent= shows matching outputs on sampled inputs and does not prove mathematical equivalence.
+
+=untested= appears when no executable theorem applies, too few samples satisfy the hypotheses, or the output type lacks decidable equality.
+
+** A real project example: rusuna's resolveOrder and generator priority
+
+In [[https://github.com/conao3/rust-rusuna/tree/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2][conao3/rust-rusuna]], which compiles GraphQL queries into PostgreSQL SQL, [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1155-L1163][resolveOrder]] checks each =ORDER BY= field against the table's columns.
+
+#+begin_src lean
+def resolveOrder (table : Table) : List Order → Except Error (List (String × Direction))
+  | [] => .ok []
+  | o :: os =>
+    match findColumn table o.field with
+    | none => .error (.unknownField table.name o.field)
+    | some column =>
+      match resolveOrder table os with
+      | .error e => .error e
+      | .ok rest => .ok ((column, o.direction) :: rest)
+#+end_src
+
+Two theorems constrain this function.
+[[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1720-L1728][resolveOrder_accepts]] checks only whether resolution succeeds (=.isOk=), while [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1730-L1735][resolveOrder_error]] pins down the table name and the first missing field name in the returned error.
+
+Running =make audit= at commit =3bcb1c3= rejects all three testable mutants out of seven.
+
+#+begin_src text
+theorems, run on the original functions:
+  T1 resolveOrder_error: 1000/1000 random inputs satisfy the hypotheses
+  T2 resolveOrder_accepts: 1000/1000 random inputs satisfy the hypotheses
+
+mutant                                                                                                                      T1  T2   verdict
+resolveOrder := fun _ _ => default                                                                                          ·   ✗    killed
+resolveOrder: 1156:5: | o :: os => match findColumn table o.field with | n… ↦ .ok []                                        ·   ✗    killed
+resolveOrder: 1159:7: | some column => match resolveOrder table os with | .err… ↦ .error (.unknownField table.name o.fiel…  ✗   ✗    killed
+
+7 mutants: 3 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 4 stillborn
+#+end_src
+
+One practical detail in this audit involves list generator priority in =Plausible=, the sampling library behind =leanassay=.
+Because =List.sampleableExt= requests =SampleableExt α= for the element type, defining only =Arbitrary (List Order)= does not take effect; =leanassay= synthesizes a default =Order= generator instead.
+
+That default generator produces random strings that fail to match the table's column names, letting the third mutant slip past =resolveOrder_accepts=.
+[[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/audit/Audit/AcceptanceGenerators.lean][Audit/AcceptanceGenerators.lean]] defines =Arbitrary Order= (value generation) and =Shrinkable Order= (counterexample shrinking) so sampled lists mix valid and unknown column names.
+
+Across =rust-rusuna=, =make audit= covers 42 functions and rejects 194 of 266 mutants.
+Eleven mutants are =equivalent= on sampled inputs, 61 are =stillborn= (typecheck failure or runtime error), and zero are =HOLE=.
+
+=make survey= tracks the remaining 18 functions outside =make audit= in [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/PROOFS.md#L616-L635][PROOFS.md]].
+
+** Closing
+
+Running =leankeel= on every CI build keeps axiom and attribute checks fast, while running =leanassay= after model or theorem changes catches weak theorems with concrete counterexamples.
+
+Both tools and their configs live at [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][rust-leankeel]] and [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][lean-leanassay]].
+You can also read the custom multi-layer audit in [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]].
 
 * COMMENT Local variables
 # Local Variables:
