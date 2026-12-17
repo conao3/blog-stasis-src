@@ -50562,8 +50562,11 @@ Googleが任意のJavaコレクション実装向けに公開している適合�
 さらに同じキットの =SpliteratorTester= へ35要素以上のベクタを渡すと、Clojure 1.12以降でベクタの並列Java Streamが例外なしで違う要素を返す不具合が落ちます。
 
 #+begin_src clojure
-(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
-;; => (65 66 67 36 37)  (期待: (65 66 67 68 69))
+;; 10万要素のベクタから 99999 を並列に探すと見つからない
+(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
+           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
+         :none)
+;; => :none  (期待: 99999)
 #+end_src
 
 この記事では =guava-testlib= をClojureへ当てる手順、35要素のベクタと7要素の =subvec= で何が起きているか、Clojure本体のテストが通っていた理由、そして =trySplit= への2行の修正で同じテストが通るまでをまとめます。
@@ -50577,7 +50580,7 @@ Googleが任意のJavaコレクション実装向けに公開している適合�
 ** guava-testlibをClojureのコレクションに当てる
 
 =com.google.guava:guava-testlib= はGoogleが任意のJavaコレクション実装向けに公開している適合テストキットで、Apache Commons Collectionsなどの互換性検査でも使われています。
-Clojure側の類似ツールである [[https://github.com/ztellman/collection-check][ztellman/collection-check]] は =test.check= でClojureのインターフェース互換性を調べますが、 =java.util= 側の検査は =Collection= や =List= 、 =Map= の基本的な =.get= にとどまり、 =Spliterator= や =containsAll= 、 =listIterator= は対象外です。
+Clojure側の類似ツールである [[https://github.com/ztellman/collection-check][ztellman/collection-check]] は =test.check= でClojureのインターフェース互換性を調べますが、 =java.util= 側の検査は =.size= 、 =.equals= 、 =.hashCode= と =List= や =Map= の =.get= にとどまり、 =Spliterator= や =containsAll= 、 =listIterator= は対象外です。
 
 =guava-testlib= を使うと、 =ListTestSuiteBuilder= や =CollectionTestSuiteBuilder= 、 =MapTestSuiteBuilder= 、 =SetTestSuiteBuilder= へコレクションの生成関数と読み取り専用の機能フラグを渡すだけで、数百本のJUnitテストが自動生成されます。
 ただし標準スイートの既定サンプルは0要素、1要素、3要素の3通りだけなので、32要素の塊を持つベクタを調べるため =SpliteratorTester= を0要素から200要素まで回す呼び出しを足しています。
@@ -50616,9 +50619,9 @@ Clojure側の類似ツールである [[https://github.com/ztellman/collection-c
 | =PersistentQueue= | 全通過 | 全通過 | =containsAll= 7件 |
 | =PersistentHashMap= / =PersistentArrayMap= | 対象外 | 対象外 | なし ( =MapEntry= と =toString= 差のみ) |
 | =defrecord= | 対象外 | 対象外 | =containsValue(null)= と空 =.values()= |
-| =subvec= of =vector-of :long= | 未実行 | 200通り失敗 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
+| =subvec= of =vector-of :long= | 全通過 | 200通り失敗 (1要素〜) | 未実行 ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
 
-対照に置いたJDKの不変ビュー3種は =SpliteratorTester= も標準スイートも失敗0件です。
+対照に置いたJDKの =ArrayList= 、 =LinkedList= 、 =HashMap= は =SpliteratorTester= も標準スイートも失敗0件です。
 =PersistentList= 、 =PersistentQueue= 、 =vector-of :long= 本体、 =range= 、 =seq= 、 =sorted-set= も =SpliteratorTester= は全201通りを通過しました。
 
 Clojure 1.11.3ではベクタと =subvec= の =SpliteratorTester= もすべて通過するため、スプリッテレータの破損はClojure 1.12で入った回帰だと版比較だけで分かります。
@@ -50629,7 +50632,7 @@ Clojure 1.11.3ではベクタと =subvec= の =SpliteratorTester= もすべて�
 =SpliteratorTester= はオフセットなしの35要素ベクタから失敗します。
 =PersistentVector= では35要素で =did not contain expected element 33= となり、オフセット29を付けた7要素の =subvec= では期待 =[0, 1, 2, 3, 4, 5, 6]= に対して実際が =[0, 1, 2, 3, -1, 5, -1]= になります。
 
-後者では、 =subvec= に1個も含まれていない背後ベクタの =-1= が範囲外から漏れ出します。
+後者は =(vec (concat (repeat 29 -1) (range 7) (repeat 40 -1)))= を背後ベクタにして =(subvec backing 29 36)= を切り出した例で、 =subvec= に1個も含まれていない =-1= が範囲外から漏れ出します。
 オフセット29の7要素という最小再現は、32要素チャンクの境界を跨ぐ例を短く示すためにオフセットを選んだものですが、通常のベクタでも35要素あればそのまま落ちます。
 
 原因はClojure 1.12の [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]] で導入された [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][PersistentVector.rangedSpliterator]] にあります。
@@ -50679,20 +50682,21 @@ public Spliterator trySplit() {
 #+end_src
 
 この不具合は =Spliterator= を直接呼ぶ場面だけでなく、通常の並列Java Streamでも表面化します。
-10万要素のベクタから末尾の =99999= を並列検索すると見つからず、6コア環境で997おきに101個の要素を標本検索すると並列の =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= はいずれも101件中50件で誤答します。
+冒頭の例のとおり10万要素のベクタから末尾の =99999= を並列検索すると見つからず、6コア環境で997おきに101個の要素を標本検索すると並列の =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= はいずれも101件中50件で誤答します。
+誤答するかどうかは並列Streamの分割の深さで決まるため、要素数の少ない例ほど共通 =ForkJoinPool= の並列度に左右されます。
+100要素のベクタを並列Streamで70要素に切る次の例は、並列度4では末尾が化けますが、14コアのマシンの既定値である並列度13では正しい結果を返します。
 
 #+begin_src clojure
-(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
-           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
-         :none)
-;; => :none  (期待: 99999)
+;; -Djava.util.concurrent.ForkJoinPool.common.parallelism=4 で起動した場合
+(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
+;; => (65 66 67 36 37)  (期待: (65 66 67 68 69))
 #+end_src
 
 一方、 [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] はキャッシュを使わず毎回 =arrayFor(x)= を呼び直します。
 そのため =forEachRemaining= を通る並列の =toArray= や =forEach= 、 =Collectors/counting= 、および逐次Streamは正常に動き、分割後に =tryAdvance= を使う並列の =limit= 、 =findFirst= 、 =findAny= 、 =anyMatch= 、 =noneMatch= 、 =takeWhile= だけが誤った要素を返します。
 
 現行のClojure 1.12や1.13で並列の短絡Streamを使う場合は、 =ArrayList.= へコピーしてから並列化するか逐次Streamへ切り替えれば回避できます。
-ClojureのJIRAでは2026-12-17時点でこの読み出し誤りの報告はなく、執筆時点のmasterでも同じコードが残っています。
+この読み出し誤りは2026-12-16に [[https://ask.clojure.org/index.php/15346/persistentvector-spliterators-elements-trysplit-regression][Ask Clojure]] へ報告済みで、執筆時点のmasterでも同じコードが残っています。
 
 ** 本体のテストが通っていた3つの理由
 
@@ -50711,11 +50715,11 @@ Clojure本体のテストスイート [[https://github.com/clojure/clojure/blob/
         ...))))
 #+end_src
 
-Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単体を実行すると、結果は ~{:test 1, :pass 0, :fail 0, :error 0}~ になります。
+Clojure 1.13.0-alpha12で =clojure.test/run-test-var= を使ってこのテスト単体を実行すると、結果は ~{:test 1, :pass 0, :fail 0, :error 0, :type :summary}~ になります。
 
 ここに適合テストキットと手書き単体テストの決定的な差があります。
 =SpliteratorTester= は =NO_SPLIT_FOR_EACH_REMAINING= 、 =NO_SPLIT_TRY_ADVANCE= 、 =MAXIMUM_SPLIT= 、 =ALTERNATE_ADVANCE_AND_SPLIT= の4戦略を契約側から総当たりします。
-35要素のベクタでは「最大分割 + =forEachRemaining= 」は通り「最大分割 + =tryAdvance= 」だけが落ちるため、実装者が想定した経路だけを通すテストが見落とした組み合わせをそのまま突き止めました。
+35要素のベクタでは、分割しきってから =forEachRemaining= で読む =MAXIMUM_SPLIT= は通り、 =tryAdvance= と =trySplit= を交互に繰り返す =ALTERNATE_ADVANCE_AND_SPLIT= だけが落ちるため、実装者が想定した経路だけを通すテストが見落とした組み合わせをそのまま突き止めました。
 
 ** trySplitに2行足すと同じテストが通る
 
@@ -50747,7 +50751,7 @@ Clojure 1.13.0-alpha12で =clojure.test/test-var= を使ってこのテスト単
 ** 標準スイートで見つかった契約違反と、不具合ではない差分
 
 =SpliteratorTester= とは別に、 =guava-testlib= の標準スイートは既定サンプルのまま次の4種類のJDK契約違反を落としました。
-いずれもClojure 1.11.3の時点から存在し、2026-12-17時点でJIRAに該当チケットは見当たりません。
+いずれもClojure 1.11.3の時点から存在し、このうち [[https://ask.clojure.org/index.php/15347/persistentqueue-containsall-returns-match-false-collection][containsAllの誤り]] と [[https://ask.clojure.org/index.php/15348/defrecord-containsvalue-returns-false-when-the-value-false][containsValueの誤り]] は2026-12-16にAsk Clojureへ報告済みです。
 
 | 対象 | 箇所 | 最小再現と実際の結果 | 期待される結果 |
 |------+------+----------------------+----------------|
@@ -50799,8 +50803,11 @@ Running it on unmodified Clojure 1.13.0-alpha12 and 1.12.8 fails out of the box 
 Passing vectors of 35 or more elements to the kit's =SpliteratorTester= also catches a Clojure 1.12+ regression where parallel Java Streams return wrong elements without throwing an exception.
 
 #+begin_src clojure
-(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
-;; => (65 66 67 36 37)  (expected: (65 66 67 68 69))
+;; Searching a 100,000-element vector in parallel misses 99999
+(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
+           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
+         :none)
+;; => :none  (expected: 99999)
 #+end_src
 
 You can reproduce these failures with a short =guava-testlib= harness, trace the vector bug to a stale chunk cache in =trySplit=, see why Clojure's own tests miss it, and fix it in two lines of Java.
@@ -50814,7 +50821,7 @@ You can reproduce these failures with a short =guava-testlib= harness, trace the
 ** Running guava-testlib on Clojure collections
 
 =com.google.guava:guava-testlib= checks any Java collection implementation against the JDK specification, and projects like Apache Commons Collections use it to guard Java compatibility.
-On the Clojure side, [[https://github.com/ztellman/collection-check][ztellman/collection-check]] uses =test.check= to verify Clojure collection interfaces, while its =java.util= coverage stops at basic =.get= calls on =Collection=, =List=, and =Map= and omits =Spliterator=, =containsAll=, and =listIterator=.
+On the Clojure side, [[https://github.com/ztellman/collection-check][ztellman/collection-check]] uses =test.check= to verify Clojure collection interfaces, while its =java.util= coverage stops at =.size=, =.equals=, =.hashCode=, and =.get= on =List= and =Map= and omits =Spliterator=, =containsAll=, and =listIterator=.
 
 With =guava-testlib=, you pass a generator and read-only feature flags to =ListTestSuiteBuilder=, =CollectionTestSuiteBuilder=, =MapTestSuiteBuilder=, or =SetTestSuiteBuilder= to build hundreds of JUnit tests.
 The standard suites test 0, 1, and 3 elements by default, so to exercise 32-element vector chunks I added a loop that feeds sizes 0 through 200 into =SpliteratorTester=.
@@ -50841,7 +50848,7 @@ The standard suites test 0, 1, and 3 elements by default, so to exercise 32-elem
 #+end_src
 
 Running =guava-testlib 33.4.0-jre= with =junit 4.13.2= on OpenJDK 21 takes about 3.2 seconds including JVM startup.
-The table below compares JDK reference views against unmodified Clojure 1.11.3, 1.12.0, 1.12.8, and 1.13.0-alpha12 jars.
+The table below compares JDK reference collections against unmodified Clojure 1.11.3, 1.12.0, 1.12.8, and 1.13.0-alpha12 jars.
 
 | Target | Spliterator 1.11.3 (0..200) | Spliterator 1.12.0..1.13 (0..200) | Standard suite contract violations |
 |--------+-----------------------------+-----------------------------------+------------------------------------|
@@ -50853,9 +50860,9 @@ The table below compares JDK reference views against unmodified Clojure 1.11.3, 
 | =PersistentQueue= | All pass | All pass | =containsAll= (7) |
 | =PersistentHashMap= / =PersistentArrayMap= | N/A | N/A | None ( =MapEntry= and =toString= diffs) |
 | =defrecord= | N/A | N/A | =containsValue(null)= and empty =.values()= |
-| =subvec= of =vector-of :long= | Not run | 200 sizes fail (1+) | Not run ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
+| =subvec= of =vector-of :long= | All pass | 200 sizes fail (1+) | Not run ( [[https://clojure.atlassian.net/browse/CLJ-3005][CLJ-3005]] ) |
 
-The three read-only JDK reference collections pass both =SpliteratorTester= and the standard suites with zero failures.
+The three JDK reference collections, =ArrayList=, =LinkedList=, and =HashMap=, pass both =SpliteratorTester= and the standard suites with zero failures.
 =PersistentList=, =PersistentQueue=, =vector-of :long=, =range=, =seq=, and =sorted-set= also pass all 201 sizes in =SpliteratorTester=.
 
 Clojure 1.11.3 passes =SpliteratorTester= on vectors and =subvec=, which identifies the vector breakage as a Clojure 1.12 regression.
@@ -50866,7 +50873,7 @@ The =ClassCastException= on =subvec= of =vector-of :long= matches [[https://cloj
 =SpliteratorTester= first fails on a plain 35-element =PersistentVector= with =did not contain expected element 33=.
 On a 7-element =subvec= at offset 29, the kit expects =[0, 1, 2, 3, 4, 5, 6]= and receives =[0, 1, 2, 3, -1, 5, -1]=.
 
-Those =-1= values sit outside the =subvec= slice in the backing vector.
+That slice is =(subvec backing 29 36)= over =(vec (concat (repeat 29 -1) (range 7) (repeat 40 -1)))=, so those =-1= values come from outside the slice in the backing vector.
 Offset 29 shrinks the failing slice to 7 elements across a 32-element chunk boundary, while a regular vector triggers the same failure at 35 elements.
 
 The bug lives in [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L349-L371][PersistentVector.rangedSpliterator]], added for Clojure 1.12 in [[https://clojure.atlassian.net/browse/CLJ-2791][CLJ-2791]].
@@ -50903,7 +50910,7 @@ public Spliterator trySplit() {
 =trySplit= advances =i= to =mid= for the trailing half, leaving =base= and =array= untouched.
 
 Splitting =(vec (range 35))= five times moves =i= along =0 -> 17 -> 26 -> 30 -> 32 -> 33= while =base= stays at 0 and =array= still points to Chunk 0.
-The next =tryAdvance= call evaluates ~33 - 0 == 32~ as false, skips the chunk reload, and reads =array[33 & 0x01f]= from Chunk 0, returning =1= and =2= instead of =33= and =34=.
+The next =tryAdvance= call checks only ~i - base == 32~, which is ~33 - 0 = 33~ here, so it skips the chunk reload and reads =array[33 & 0x01f]= from Chunk 0, returning =1= and =2= instead of =33= and =34=.
 
 #+begin_src clojure
 ;; Splitting a 35-element vector five times leaves [33, 35) reading [1 2] from Chunk 0
@@ -50916,20 +50923,21 @@ The next =tryAdvance= call evaluates ~33 - 0 == 32~ as false, skips the chunk re
 #+end_src
 
 Ordinary parallel Java Streams hit this path too.
-Searching a 100,000-element vector for =99999= returns =:none=, and sampling 101 targets spaced by 997 on a 6-core machine produces wrong answers on 50 of 101 targets for parallel =findFirst=, =findAny=, =anyMatch=, and =noneMatch=.
+As the opening example shows, searching a 100,000-element vector for =99999= returns =:none=, and sampling 101 targets spaced by 997 on a 6-core machine produces wrong answers on 50 of 101 targets for parallel =findFirst=, =findAny=, =anyMatch=, and =noneMatch=.
+Whether a stream returns wrong elements depends on how deeply it splits, so small examples depend on the parallelism of the common =ForkJoinPool=.
+The following example cuts a 100-element vector to 70 elements; it corrupts the tail at parallelism 4 but returns the right result at parallelism 13, the default on a 14-core machine.
 
 #+begin_src clojure
-(.orElse (.findFirst (.filter (.parallel (.stream (vec (range 100000))))
-           (reify java.util.function.Predicate (test [_ x] (= x 99999)))))
-         :none)
-;; => :none  (expected: 99999)
+;; Started with -Djava.util.concurrent.ForkJoinPool.common.parallelism=4
+(take-last 5 (vec (.toArray (.limit (.parallel (.stream (vec (range 100)))) 70))))
+;; => (65 66 67 36 37)  (expected: (65 66 67 68 69))
 #+end_src
 
 [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3ae7bb8dfea77/src/jvm/clojure/lang/PersistentVector.java#L374-L388][forEachRemaining]] ignores the cache and calls =arrayFor(x)= on each chunk.
 Operations that route through =forEachRemaining= (parallel =toArray=, =forEach=, =Collectors/counting=, and sequential streams) return accurate results, while short-circuiting parallel operations (=limit=, =findFirst=, =findAny=, =anyMatch=, =noneMatch=, and =takeWhile=) call =tryAdvance= after splitting and return corrupted elements.
 
 On Clojure 1.12 or 1.13, you can work around this by copying the vector into an =ArrayList.= before calling =.parallelStream= or by using a sequential stream.
-As of December 17, 2026, Clojure JIRA has no ticket for this read corruption, and =master= contains the same code.
+I reported this read corruption on [[https://ask.clojure.org/index.php/15346/persistentvector-spliterators-elements-trysplit-regression][Ask Clojure]] on December 16, 2026, and =master= still contains the same code.
 
 ** Three reasons Clojure's own tests stayed green
 
@@ -50948,11 +50956,11 @@ Clojure's [[https://github.com/clojure/clojure/blob/fa861c4ea728b99cdd8daee82de3
         ...))))
 #+end_src
 
-Running that test alone with =clojure.test/test-var= on Clojure 1.13.0-alpha12 prints ~{:test 1, :pass 0, :fail 0, :error 0}~.
+Running that test alone with =clojure.test/run-test-var= on Clojure 1.13.0-alpha12 returns ~{:test 1, :pass 0, :fail 0, :error 0, :type :summary}~.
 
 Here the contrast between conformance kits and hand-written unit tests shows up in one run.
 =SpliteratorTester= exercises four strategies from the contract (=NO_SPLIT_FOR_EACH_REMAINING=, =NO_SPLIT_TRY_ADVANCE=, =MAXIMUM_SPLIT=, and =ALTERNATE_ADVANCE_AND_SPLIT=).
-On a 35-element vector, maximum splitting with =forEachRemaining= passes while maximum splitting with =tryAdvance= fails, catching the combination the author's unit tests left out.
+On a 35-element vector, =MAXIMUM_SPLIT=, which splits all the way down and reads each piece with =forEachRemaining=, passes, while =ALTERNATE_ADVANCE_AND_SPLIT=, which interleaves =tryAdvance= and =trySplit=, fails, catching the combination the hand-written tests left out.
 
 ** Two lines in trySplit make the suite pass
 
@@ -50984,7 +50992,7 @@ The test loops =up-to= to 66 on 33-element =subvec= slices and asserts that =try
 ** Four contract violations in the default suites, and non-bug diffs
 
 Outside =SpliteratorTester=, the default =guava-testlib= suites catch four JDK contract violations out of the box.
-All four exist in Clojure 1.11.3 and have no matching JIRA ticket as of December 17, 2026.
+All four exist in Clojure 1.11.3, and I reported the [[https://ask.clojure.org/index.php/15347/persistentqueue-containsall-returns-match-false-collection][containsAll bug]] and the [[https://ask.clojure.org/index.php/15348/defrecord-containsvalue-returns-false-when-the-value-false][containsValue bug]] on Ask Clojure on December 16, 2026.
 
 | Target | Location | Minimal repro and actual result | Expected |
 |--------+----------+---------------------------------+----------|
