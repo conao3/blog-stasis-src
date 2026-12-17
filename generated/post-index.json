@@ -144,6 +144,156 @@
     "inboundCount": 0
   },
   {
+    "url": "/blog/2026/12ea38",
+    "kind": "blog",
+    "id": "12ea38",
+    "lang": "en",
+    "pair": "/blog/2026/586347",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T21:35",
+    "updated": "2026-12-16",
+    "title": "Lean 4 Proof Checks After lake build: leankeel and leanassay",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "testing",
+      "mutation-testing",
+      "linter",
+      "ci",
+      "rust",
+      "clojure",
+      "rust-leankeel",
+      "lean-leanassay",
+      "lean-leanfran",
+      "rust-rusuna",
+      "rust-migraft",
+      "clojure-grafir"
+    ],
+    "summary": "When you write Lean 4 functions and theorems and lake build passes, the implementation can look locked down.",
+    "headings": [
+      "Problem 1: Code with unexpected axioms or attributes that passes lake build",
+      "Stopping axioms and attributes in CI with leankeel",
+      "Problem 2: Weak theorems that survive broken code",
+      "Finding weak theorems with leanassay",
+      "A real project example: rusuna's resolveOrder and generator priority",
+      "Closing"
+    ],
+    "linksTo": [
+      "/blog/2026/7a37d0",
+      "/blog/2026/e3d3ca"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/586347",
+    "kind": "blog",
+    "id": "586347",
+    "lang": "ja",
+    "pair": "/blog/2026/12ea38",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T21:35",
+    "updated": "2026-12-16",
+    "title": "Lean 4の証明が通っても残る2つの問題をleankeelとleanassayで調べる",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "testing",
+      "mutation-testing",
+      "linter",
+      "ci",
+      "rust",
+      "clojure",
+      "rust-leankeel",
+      "lean-leanassay",
+      "lean-leanfran",
+      "rust-rusuna",
+      "rust-migraft",
+      "clojure-grafir"
+    ],
+    "summary": "Lean 4で関数と定理を書いて lake build が通ると、実装が正しく守られたように見えます。",
+    "headings": [
+      "問題1: lake buildは通るのに想定外の公理や属性があるコード",
+      "leankeelで公理と属性をCIで止める",
+      "問題2: 実装を壊しても通ってしまう弱い定理",
+      "leanassayで弱い定理を見つける",
+      "実プロジェクトの例: rusunaのresolveOrderと生成器の注意点",
+      "おわりに"
+    ],
+    "linksTo": [
+      "/blog/2026/339dac",
+      "/blog/2026/51d6b7"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/8d8953",
+    "kind": "blog",
+    "id": "8d8953",
+    "lang": "ja",
+    "pair": "/blog/2026/d1eb2e",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T14:45",
+    "updated": "2026-12-16",
+    "title": "Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由",
+    "tags": [
+      "codex",
+      "ai-agent",
+      "cli",
+      "ci",
+      "json",
+      "jq",
+      "shell",
+      "linux",
+      "testing",
+      "release-notes"
+    ],
+    "summary": "GitHub ActionsなどのCIや自動実行スクリプトからCodex CLIを非対話で動かすときは、 codex exec --json で実行ログを受け取り、終了コードやログ内容から成否を判定します。",
+    "headings": [
+      "警告を除外してもCIの成否は決まらない",
+      "0.178.0で増えたイベントと省略される情報",
+      "CLIの終了コードを保ち失敗と拒否と中断を記録する",
+      "既存ビューアと検証範囲"
+    ],
+    "linksTo": [
+      "/blog/2026/a2aa98"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/d1eb2e",
+    "kind": "blog",
+    "id": "d1eb2e",
+    "lang": "en",
+    "pair": "/blog/2026/8d8953",
+    "date": "2026-12-16",
+    "datetime": "2026-12-16T14:45",
+    "updated": "2026-12-16",
+    "title": "Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed",
+    "tags": [
+      "codex",
+      "ai-agent",
+      "cli",
+      "ci",
+      "json",
+      "jq",
+      "shell",
+      "linux",
+      "testing",
+      "release-notes"
+    ],
+    "summary": "CI pipelines such as GitHub Actions and automation scripts run Codex CLI non-interactively with codex exec --json and judge each run from its JSONL stream and exit code.",
+    "headings": [
+      "Filtering Out Warnings Does Not Decide CI Status",
+      "New 0.178.0 Events and What They Omit",
+      "Preserving the CLI Exit Code and Extracting Failed Operations",
+      "Existing Viewers and Verification Scope"
+    ],
+    "linksTo": [
+      "/blog/2026/baa5a7"
+    ],
+    "inboundCount": 0
+  },
+  {
     "url": "/blog/2026/27eaa8",
     "kind": "blog",
     "id": "27eaa8",
@@ -2319,7 +2469,7 @@
       "/blog/2026/126d56",
       "/blog/2026/7d3afe"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/a2aa98",
@@ -2360,7 +2510,7 @@
       "/blog/2026/1c4c27",
       "/blog/2026/26583e"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/126d56",
@@ -2789,7 +2939,7 @@
       "/blog/2026/b43a06",
       "/blog/2026/bc0993"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/7a37d0",
@@ -2833,7 +2983,7 @@
       "/blog/2026/abbc02",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/27ed9e",
@@ -4118,6 +4268,7 @@
       "What it cannot check"
     ],
     "linksTo": [
+      "/blog/2026/12ea38",
       "/blog/2026/184d80",
       "/blog/2026/21ebbd",
       "/blog/2026/28ac3e",
@@ -4125,7 +4276,7 @@
       "/blog/2026/7fdcef",
       "/blog/2026/c37a82"
     ],
-    "inboundCount": 9
+    "inboundCount": 10
   },
   {
     "url": "/blog/2026/7d3afe",
@@ -5066,11 +5217,12 @@
       "/blog/2026/060bea",
       "/blog/2026/23d62c",
       "/blog/2026/2a0865",
+      "/blog/2026/586347",
       "/blog/2026/c4f11a",
       "/blog/2026/ccc5ed",
       "/blog/2026/d60a7d"
     ],
-    "inboundCount": 9
+    "inboundCount": 10
   },
   {
     "url": "/blog/2026/d60a7d",
