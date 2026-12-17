@@ -52188,7 +52188,7 @@ hasSorry = "deny"
 診断の2行目と3行目では、独自公理を使う =assumesAlpha= だけでなく =native_decide= が裏で作った補助公理 =computed._native.native_decide.ax_1_1= も拾えています。
 これは [[https://github.com/conao3/rust-leankeel/blob/a5815bf6a1432902444e14514e26b9421ea0a1f0/native/Main.lean#L135-L152][native/Main.lean]] が =Lean.collectAxioms= で公理を呼び出し先までたどるためです。
 
-既定で許可する公理は標準3公理の =propext= と =Classical.choice= と =Quot.sound= です。
+既定で許可する公理はLeanが標準で前提とする3公理の =propext= と =Classical.choice= と =Quot.sound= です。
 プロジェクト固有の公理を明示的に認める場合だけ、 =[axioms]= セクションの =allow= で許可リスト全体を置き換えます。
 
 公理は呼び出し先までたどりますが、 =unsafe= と =@[extern]= と =@[implemented_by]= は走査対象のファイルに書かれた宣言自身だけを検査します。
@@ -52230,10 +52230,10 @@ theorem ticket_ne_error_false (n : Nat) : ticket n ≠ .error false := by
 ** leanassayで弱い定理を見つける
 
 こうした見落としを自動で見つけるのが [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][leanassay]] です。
-関数の本体を小さく壊した変異体を自動生成し、用意した定理を反例探索で実行して撃破できるかを確かめます。
+関数の本体を小さく壊した変異体を自動生成し、具体的な入力で定理を計算して誤った実装を弾けるかを確かめます。
 
 =import Assay= の下で =#assay Forms.ticket= を実行すると、 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/ExceptResult.lean][AssayTest/ExceptResult.lean]] のとおり次の結果が出ます。
-表の =✗= は反例を見つけた定理、点は反例が見つからなかった定理を表します。
+表の =✗= は反例を見つけて壊した実装を弾いた定理、点は反例が見つからなかった定理を表し、1つ以上の定理が弾いた変異体が =killed= になります。
 
 #+begin_src text
 theorems, run on the original functions:
@@ -52271,13 +52271,13 @@ theorem step32_adds_one (n : UInt32) : step32 n = n + 1 := by
 #+end_src
 
 一様乱数で =UInt32= を1,000回引いただけでは最大値付近をほぼ踏めないため、 =0xFFFFFFFF= を =0xFFFFFFFE= へ変えて境界値で返り値がずれる変異体の反例が見つかりにくくなります。
-=leanassay= は =UInt8= から =UInt64= と =BitVec= で =0= や =1= や =max - 1= や =max= を高い比率で生成し、 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/Unsigned.lean][AssayTest/Unsigned.lean]] の =step32= と =step64= 合計20変異体をすべて撃破しています。
+=leanassay= は =UInt8= から =UInt64= と =BitVec= で =0= や =1= や =max - 1= や =max= を高い比率で生成し、 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/Unsigned.lean][AssayTest/Unsigned.lean]] の =step32= と =step64= 合計20変異体をすべて弾いています。
 
 ほかにも実務モデルでよく使う3つの表現に対応しています。
 
-- =Except= 型へ低優先度の =DecidableEq= を提供しており、利用者は独自インスタンスを書かずに =.ok= と =.error= の等式を比較できます。
-- 不変条件を束ねた =structure ... : Prop= は継承元も含めてフィールドごとに展開して検査します。 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/PropStruct.lean][AssayTest/PropStruct.lean]] では7変異体中4件を撃破し3件の見逃しを検出します。
-- 上限が既知の =Fin n= 上の量化は =assay.enumLimit= の範囲で全件列挙し、 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/FiniteGuards.lean][AssayTest/FiniteGuards.lean]] の13変異体を13件すべて撃破します。
+- 値の等しさをプログラムで判定する =DecidableEq= を =Except= 型へ低い優先度で提供しており、利用者は独自インスタンスを書かずに =.ok= と =.error= の等式を比較できます。
+- 不変条件を束ねた =structure ... : Prop= は継承元も含めてフィールドごとに展開して検査します。 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/PropStruct.lean][AssayTest/PropStruct.lean]] では7変異体中4件を弾き3件の見逃しを検出します。
+- 0から =n - 1= までの整数型 =Fin n= に対する =∀= や =∃= の条件は =assay.enumLimit= の範囲で全件列挙し、 [[https://github.com/conao3/lean-leanassay/blob/ae1eacb2a2b8995a2f037323edb676924e899b34/AssayTest/FiniteGuards.lean][AssayTest/FiniteGuards.lean]] の13変異体を13件すべて弾きます。
 
 =leanassay= でも高階関数や非決定的な帰納関係のように実行できない命題は反例探索に掛けられません。
 また入力空間が大きい型は全件列挙できず標本による検査になるため、結果が =equivalent= でも試行した標本で差が出なかっただけで数学的な同値証明ではありません。
@@ -52303,7 +52303,7 @@ def resolveOrder (table : Table) : List Order → Except Error (List (String × 
 この関数には2つの定理が付いており、 [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1720-L1728][resolveOrder_accepts]] は成功するか失敗するかの =.isOk= だけを規定します。
 もう1つの [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/src/compiler.rs#L1730-L1735][resolveOrder_error]] はエラー時にテーブル名と最初に見つからなかったフィールド名を返すことを定めています。
 
-コミット =3bcb1c3= で =make audit= を実行すると、 =resolveOrder= の7変異体のうち検査できた3件をすべて撃破します。
+コミット =3bcb1c3= で =make audit= を実行すると、 =resolveOrder= の7変異体のうち検査できた3件をすべて弾きます。
 
 #+begin_src text
 theorems, run on the original functions:
@@ -52318,16 +52318,16 @@ resolveOrder: 1159:7: | some column => match resolveOrder table os with | .err�
 7 mutants: 3 killed, 0 holes, 0 untested, 0 equivalent, 0 timed out, 4 stillborn
 #+end_src
 
-この監査で気をつけたいのが =Plausible= のリスト生成器の優先順位です。
+この監査で気をつけたいのが、 =leanassay= が入力生成に使うライブラリ =Plausible= のリスト生成器の優先順位です。
 =Plausible= では =List.sampleableExt= が要素型の =SampleableExt α= を要求するため、 =Arbitrary (List Order)= だけを書いても優先されず、 =leanassay= が既定の =Order= 生成器を補ってしまいます。
 
 既定生成器ではランダム文字列が生成されてテーブルの有効な列名と一致せず、3行目の変異体を =resolveOrder_accepts= が通過してしまいます。
-そのため [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/audit/Audit/AcceptanceGenerators.lean][Audit/AcceptanceGenerators.lean]] では =Arbitrary Order= と =Shrinkable Order= を直接定義し、有効な列名と不明な列名が標本へ混ざる形にしています。
+そのため [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/audit/Audit/AcceptanceGenerators.lean][Audit/AcceptanceGenerators.lean]] では値を生成する =Arbitrary Order= と反例を小さく縮める =Shrinkable Order= を直接定義し、有効な列名と不明な列名が標本へ混ざる形にしています。
 
-=rust-rusuna= 全体の厳密監査は42関数が対象で、266変異体のうち194件を撃破しています。
-標本上同値は11件、型検査失敗または実行時エラーの =stillborn= は61件で、見逃しの =HOLE= は0件です。
+=rust-rusuna= の =make audit= は42関数が対象で、266変異体のうち194件を定理が弾いています。
+試した入力で元と同じ値を返した =equivalent= は11件、型検査失敗または実行時エラーの =stillborn= は61件で、見逃しの =HOLE= は0件です。
 
-厳密監査に入っていない18関数は =make survey= で別に集計し、 [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/PROOFS.md#L616-L635][PROOFS.md]] に残しています。
+=make audit= の対象外にした18関数は =make survey= で別に集計し、 [[https://github.com/conao3/rust-rusuna/blob/3bcb1c36e2119d3c63d2a1a08fef156c9d4be5d2/PROOFS.md#L616-L635][PROOFS.md]] に残しています。
 
 ** おわりに
 
