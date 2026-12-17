@@ -23120,7 +23120,7 @@ leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言
 
 各バックエンドはLean 4.35.0を使い、同じバージョンでリリースしています。
 どのバックエンドにも、Leanのコードを別ファイルから読み込む方法と、利用先の言語のソースに埋め込む方法があります。
-その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] と [[/blog/2026/ad14a8][Go版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
+その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] 、 [[/blog/2026/ad14a8][Go版]] 、 [[/blog/2026/9e1c24][Java版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
 
 たとえばTypeScriptなら、次のコードを =src/arith.ts= に保存すれば、先ほどの関数と定理を埋め込めます。
 
@@ -23270,7 +23270,7 @@ Each package is on that language's registry.
 
 Every backend uses Lean 4.35.0, and I release all of them with the same version number.
 Each backend can load Lean code from a separate file or embed it in the source of the target language.
-Later additions are covered in the [[/blog/2026/88e5f5][PHP backend]] and [[/blog/2026/3b66b5][Go backend]] posts, alongside the earlier single-language posts on [[/blog/2026/1ff994][lean-rs]], [[/blog/2026/f29ae0][lean-py]], and [[/blog/2026/311be4][lean-clj]].
+Later additions are covered in the [[/blog/2026/88e5f5][PHP backend]], [[/blog/2026/3b66b5][Go backend]], and [[/blog/2026/47c295][Java backend]] posts, alongside the earlier single-language posts on [[/blog/2026/1ff994][lean-rs]], [[/blog/2026/f29ae0][lean-py]], and [[/blog/2026/311be4][lean-clj]].
 
 In TypeScript, for example, saving the following code as =src/arith.ts= embeds the function and theorem from above.
 
@@ -52816,7 +52816,6 @@ You can also read the custom multi-layer audit in [[https://github.com/kusuriya-
 :export_file_name: generated/contents/blog/2026/9e1c24
 :export_date: 2026-12-17 02:23
 :export_updated: 2026-12-17 02:23
-:export_draft: t
 :export_tags: lean java jvm kotlin formal-verification code-generation release lean-leanfran maven json-schema testing property-based-testing
 :end:
 
@@ -53239,6 +53238,439 @@ Lean 4をJVMから呼ぶ手段として近い [[https://github.com/replikativ/an
 Java 21で =record= と =sealed interface= に網羅的な =switch= が使えるようになり、Leanの =structure= と帰納型を無理なくJavaの型へ写せるようになりました。
 
 ランタイムJARはMaven Centralの [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] で公開していて、すぐ動かせるサンプルはリポジトリの [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples][langs/Java/samples]] に置いています。
+
+* leanfran for Java 21: Call Lean 4 & Prove Java
+:properties:
+:export_file_name: generated/contents/blog/2026/47c295
+:export_date: 2026-12-17 09:19
+:export_updated: 2026-12-17 09:19
+:export_lang: en
+:export_original: /blog/2026/9e1c24
+:export_tags: lean java jvm kotlin formal-verification code-generation release lean-leanfran maven json-schema testing property-based-testing
+:end:
+
+I built the Java backend for leanfran so you can call Lean 4 functions and proof-carrying types as Java 21 records and sealed interfaces, published on Maven Central.
+In the reverse direction, you can translate Java static methods into Lean 4, prove they match a Lean function, and replace the generated call sites with your Java implementation.
+
+Lean =structure= and inductive types become Java 21 =record= and =sealed interface= declarations.
+The generated types check proof-field conditions during construction and JSON parsing, and they emit JSON Schema as well.
+
+The source lives in [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java][langs/Java/ in conao3/lean-leanfran]] under the Apache-2.0 license.
+Version 0.20.0 of [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] is on Maven Central, and I verified all commands and outputs in this post with 0.20.0.
+
+Generated Java runs with a single JAR from =io.github.conao3:leanfran-java= and the JDK =java.base= module, with zero transitive JARs and no Lean runtime.
+Code generation and proof checking require the =leanfran= compiler, Lean 4.35.0, and JDK 21.
+
+For the other backends, see [[/blog/2026/21ebbd][the leanfran introduction]] for Rust, Python, TypeScript, and Clojure, [[/blog/2026/88e5f5][the PHP backend post]], and [[/blog/2026/3b66b5][the Go backend post]].
+
+[[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP & Java. Turn boundary schemas into proof assumptions and verify host functions.]]
+
+** Three ways to use it
+
+You can use leanfran from Java 21 in three ways.
+
+[[./resources/public/img/47c295-uses.svg]]
+
+1. Write Lean functions and theorems inside =@LeanBlock= on a Java class, and call the Java code that =leanfran --lang java sync= generates.
+2. Use Lean =structure= and inductive types as Java 21 =record= and =sealed interface= types with boundary checks, JSON conversion, and JSON Schema output.
+3. Mark a Java =public static= method with =@Model= to translate it into Lean, prove it matches a Lean function, and replace the generated call sites with that Java method.
+
+Paths 1 and 2 go from Lean to Java.
+Path 3, shown in the lower box of the diagram, makes a round trip from Java to Lean and feeds the proved Java method back into the generated code.
+
+** Writing Lean in a Java class
+
+Install the =leanfran= compiler into =~/.local/bin= with the GitHub Release installer.
+The installer doesn't bundle Lean, so install =lean= and =lake= from Lean 4.35.0 along with JDK 21 and Maven first.
+
+#+begin_src console
+$ curl -fsSL https://github.com/conao3/lean-leanfran/releases/download/v0.20.0/install.sh | sh -s -- --version v0.20.0
+#+end_src
+
+Next, create =pom.xml= for a Maven project.
+Because =maven-compiler-plugin= defaults to Java 8, set =maven.compiler.release= to 21, set the source encoding to UTF-8, and add =io.github.conao3:leanfran-java= as a dependency.
+
+#+begin_src xml
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example</groupId>
+  <artifactId>shop</artifactId>
+  <version>1.0.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.conao3</groupId>
+      <artifactId>leanfran-java</artifactId>
+      <version>0.20.0</version>
+    </dependency>
+  </dependencies>
+</project>
+#+end_src
+
+This dependency pulls in 0 transitive JARs.
+Write a discount-calculation Lean block in =src/main/java/app/Pricing.java=.
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.LeanBlock;
+
+@LeanBlock("""
+    inductive Discount where
+      | none
+      | percent (p : Nat) (h : p ≤ 100)
+      | fixed (amount : UInt64)
+
+    def apply (d : Discount) (price : Nat) : Nat :=
+      match d with
+      | .none => price
+      | .percent p _ => (100 - p) * price / 100
+      | .fixed a => price - a.toNat
+
+    theorem apply_le (d : Discount) (price : Nat) : apply d price ≤ price := by
+      cases d with
+      | none => simp [apply]
+      | fixed a => simp [apply]
+      | percent p h =>
+        simp only [apply]
+        exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right price (Nat.sub_le 100 p))
+    """)
+public final class Pricing {}
+#+end_src
+
+In this post, I call the Lean code passed to =@LeanBlock= a block.
+In =Discount.percent=, the proof field =h= enforces that the percentage stays at or below 100, and the theorem =apply_le= states that no discount raises the price.
+
+The =app.pricing= package doesn't exist before generation, so fetch the JAR and run =sync= before =mvn compile=.
+By default, the compiler looks for a matching JAR version under =~/.m2/repository=; for Gradle or another repository path, point =LEANFRAN_JAVA_CLASSPATH= to the absolute JAR path.
+
+#+begin_src console
+$ mvn -q dependency:resolve
+$ export LEANFRAN_JAVA_CLASSPATH="$HOME/.m2/repository/io/github/conao3/leanfran-java/0.20.0/leanfran-java-0.20.0.jar"
+$ leanfran --lang java sync
+...
+leanfran: 1 blocks checked and generated
+#+end_src
+
+=sync= checks the block in Lean and writes Java source into =src/main/java/app/pricing/=, right beside the =app.Pricing= class that carries =@LeanBlock=.
+Because the generated class =app.pricing.Pricing= shares the simple name =Pricing= with =app.Pricing=, callers use a qualified name for one of them.
+
+Write =src/main/java/app/Main.java=, compile with =mvn compile=, and run it restricted to the =java.base= module.
+
+#+begin_src java
+package app;
+
+import app.pricing.Discount;
+import io.github.conao3.leanfran.ValidationException;
+import java.math.BigInteger;
+
+public final class Main {
+    static String describe(Discount d) {
+        return switch (d) {
+            case Discount.None() -> "none";
+            case Discount.Percent(var p) -> p + "% off";
+            case Discount.Fixed(var a) -> a + " off";
+        };
+    }
+
+    public static void main(String[] args) {
+        Discount d = new Discount.Percent(BigInteger.valueOf(10));
+        System.out.println(describe(d) + " -> " + app.pricing.Pricing.apply(d, BigInteger.valueOf(1000)));
+        System.out.println(d.toJson());
+        try {
+            Discount.fromJson("{\"ctor\":\"Percent\",\"fields\":{\"p\":120}}");
+        } catch (ValidationException e) {
+            System.out.println(e.path() + ": " + e.getMessage());
+        }
+        System.out.println(Discount.jsonSchema());
+    }
+}
+#+end_src
+
+#+begin_src console
+$ mvn -q compile
+$ java --limit-modules java.base -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" app.Main
+10% off -> 900
+{"ctor":"Percent","fields":{"p":10}}
+$.fields.h: p ≤ 100
+{"$schema":"https://json-schema.org/draft/2020-12/schema","oneOf":[...]}
+#+end_src
+
+Running with =java --limit-modules java.base= shows that the generated code needs neither =jdk.compiler= nor Lean at runtime.
+leanfran emits Java that passes =javac -Xlint:all -Werror=.
+
+Change the theorem in =Pricing.java= to =apply d price < price= and run =sync=, and the proof fails and halts generation.
+
+#+begin_src console
+$ leanfran --lang java sync
+✖ [4/5] Building LeanJavaEmbed.app.Pricing (331ms)
+src/main/java/app/Pricing.java:19:14: error: (lean block app.Pricing, Lean 14:9) unsolved goals
+case none
+price : Nat
+⊢ False
+...
+leanfran: lake build exited with 1
+#+end_src
+
+The error begins with the line and column in the Java file, then prints the Lean line and column inside the block.
+In the Go backend, stale generated Go still runs after a failed generation; in the Java backend, compiling the broken =Pricing.java= and calling the stale generated code triggers a runtime hash check that throws =IllegalStateException= on the first method call.
+
+#+begin_src console
+$ mvn -q compile
+$ java --limit-modules java.base -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" app.Main
+Exception in thread "main" java.lang.IllegalStateException: leanfran: the Lean block app.Pricing is out of date; run 'leanfran --lang java sync'
+	at io.github.conao3.leanfran.Lean.ensureFresh(Lean.java:68)
+	at app.pricing.Pricing.apply(Pricing.java:19)
+	at app.Main.main(Main.java:18)
+#+end_src
+
+The generated class compares the SHA-256 hash of =@LeanBlock= against the hash recorded at generation time, so stale generated code stops instead of running silent mismatches.
+
+** Lean types become records and sealed interfaces
+
+A Lean =structure= becomes a standalone =record=, and an inductive type with multiple constructors becomes a =sealed interface= with a =record= per constructor.
+For =Discount=, leanfran generates =Discount.None=, =Discount.Percent=, and =Discount.Fixed=.
+
+#+begin_src java
+public sealed interface Discount extends Json.Value
+    permits Discount.None, Discount.Percent, Discount.Fixed {
+    public record Percent(@Nat BigInteger p) implements app.pricing.Discount {
+        public Percent {
+            p = Pricing._check1(p, "Discount.Percent.p");
+            Pricing._assert0("Discount.Percent.h", p);
+        }
+        ...
+    }
+    ...
+}
+#+end_src
+
+=Main.describe= compiles without a =default= branch in its =switch= because the =sealed interface= lets the Java compiler verify constructor exhaustiveness.
+
+The proof field =h= drops out of =Discount.Percent=, and both the constructor and =Discount.fromJson= check =p ≤ 100= instead.
+Passing =120= for =p= sets =ValidationException.path()= to =$.fields.h= in =fromJson= and to =Discount.Percent.h= in =new Discount.Percent=.
+
+In =Discount.jsonSchema()=, the Lean proof field =p ≤ 100= becomes =maximum: 100=, and =UInt64= fields such as =amount= get integer bounds too.
+
+#+begin_src json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    ...
+    {
+      "additionalProperties": false,
+      "properties": {
+        "ctor": { "enum": ["Percent"], "type": "string" },
+        "fields": {
+          "additionalProperties": false,
+          "properties": {
+            "p": { "maximum": 100, "minimum": 0, "type": "integer" }
+          },
+          "required": ["p"],
+          "type": "object"
+        }
+      },
+      "required": ["ctor", "fields"],
+      "type": "object"
+    },
+    ...
+  ]
+}
+#+end_src
+
+=jsonSchema= accepts =draft-07= and =openapi-3.0= in addition to the default =draft-2020-12=.
+For constraints that JSON Schema can't express, =fromJson= still runs the Lean-derived predicate function.
+
+The table below lists the main Lean to Java 21 type mappings; [[https://github.com/conao3/lean-leanfran/blob/v0.20.0/docs/java-guide.md#types][Types in java-guide.md]] covers boundary rules and the remaining integer widths.
+
+| Lean | Java 21 | Notes |
+|---+---+---|
+| =Nat=, =UInt64= | =BigInteger= | Checks range and non-negativity |
+| =Int32=, =Int64= | =int=, =long= | Passed as primitives |
+| =Option α= | =Optional<T>= | Distinguishes nested =Option (Option α)= |
+| =ByteArray= | =LeanBytes= | Immutable copy and Base64 JSON |
+| =IO α= | Return type with =throws IOException= | =BaseIO= throws no checked exception |
+| =structure=, inductive type | =record=, =sealed interface=, =enum= | Includes =toJson=, =fromJson=, and =jsonSchema= |
+
+Because the output is standard Java 21 bytecode, Kotlin can call it too.
+With Kotlin 2.5.0, the =Main.kt= snippet below compiles its =when= expression over =Discount= without an =else= branch.
+
+#+begin_src kotlin
+import app.pricing.Discount
+import app.pricing.Pricing
+import java.math.BigInteger
+
+fun label(d: Discount): String = when (d) {
+    is Discount.None -> "none"
+    is Discount.Percent -> "${d.p}% off"
+    is Discount.Fixed -> "${d.amount} off"
+}
+
+fun main() {
+    val d = Discount.fromJson("""{"ctor":"Percent","fields":{"p":15}}""")
+    println(label(d) + " -> " + Pricing.apply(d, BigInteger.valueOf(2000)))
+}
+#+end_src
+
+#+begin_src console
+$ kotlinc Main.kt -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" -d out
+$ kotlinr -cp "out:target/classes:$LEANFRAN_JAVA_CLASSPATH" MainKt
+15% off -> 1700
+#+end_src
+
+Because the scanner for =@LeanBlock= and =@Model= parses Java source through =JavacTask= in the standard =jdk.compiler= module, leanfran needs no external Java parser; on the flip side, Kotlin usage stays on the calling side of generated types and functions.
+
+** Proving and replacing Java methods in Lean
+
+Now look at the reverse direction: translating a Java method into Lean, proving it matches a Lean function, and wiring the proved Java method back into the generated code.
+Clone the repository at v0.20.0 and enter the [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples/verified-clamp][verified-clamp sample]], which clamps an integer to the range 0 to 100.
+
+#+begin_src console
+$ git clone --depth 1 --branch v0.20.0 https://github.com/conao3/lean-leanfran.git
+$ cd lean-leanfran/langs/Java/samples/verified-clamp
+#+end_src
+
+This sample has no =pom.xml= and keeps its source under =src/app/=, yet leanfran finds the JAR from =~/.m2/repository= or =LEANFRAN_JAVA_CLASSPATH=.
+
+In =src/app/Facts.java=, the Lean block defines the target function =facts.clamp= and =facts.twice=, which calls it.
+=@[noinline]= stops Lean from inlining =clamp= into =twice=, so =twice= also picks up the Java replacement.
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.LeanBlock;
+
+@LeanBlock("""
+    namespace facts
+
+    @[noinline] def clamp (x : Int32) : Int32 :=
+      if x < 0 then 0 else if x > 100 then 100 else x
+
+    def twice (x : Int32) : Int32 := clamp x + clamp x
+
+    end facts
+    """)
+public final class Facts {}
+#+end_src
+
+In =src/app/Calc.java=, annotate the Java implementation with =@Model= and set =refines= to the target Lean function that returns the same value.
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.Model;
+
+public final class Calc {
+    private static int floor(int x) {
+        return x < 0 ? 0 : x;
+    }
+
+    @Model(refines = "facts.clamp")
+    public static int clamp(int x) {
+        if (x < 0) return floor(x);
+        return x > 100 ? 100 : x;
+    }
+}
+#+end_src
+
+=leanfran= generates =LeanJavaModel.app.Calc.clamp= and the obligation =clamp.obligation.refines= under the =LeanJavaModels= module.
+In =lean/Proofs/Clamp.lean=, write the paired theorem =clamp.proof.refines= to prove both functions agree.
+
+#+begin_src lean
+import LeanJavaModels
+
+open LeanJavaModel.app.Calc
+
+theorem LeanJavaModel.app.Calc.clamp.proof.refines : clamp.obligation.refines := by
+  intro x
+  by_cases h : x < 0 <;> simp [clamp, floor, facts.clamp, h]
+#+end_src
+
+Run =check= with =--require proved= so any unproven obligation fails the command.
+Once the proof passes, Lean applies =@[csimp]= compile-time substitution and writes calls to =app.Calc.clamp= into the generated =src/app/facts/Facts.java=.
+
+#+begin_src console
+$ leanfran --lang java check --require proved
+...
+leanfran: 1 blocks checked and generated
+app.Calc#clamp [refines]: proved
+$ grep -n "app.Calc.clamp(" src/app/facts/Facts.java
+72:        return (int) Rt.unbox(_to0(_check0(app.Calc.clamp(_from0(Rt.box(Integer.toUnsignedLong(x0)))), "result")));
+#+end_src
+
+Now introduce a bug by changing the branch in =Calc.clamp= to ~x >= 100 ? 99 : x~.
+Running =status= catches both =app.Calc#clamp= and the dependency hash of =app.Facts=, flagging both lines as =stale= without starting Lean.
+
+#+begin_src console
+$ leanfran --lang java status
+app.Facts: stale
+app.Calc#clamp [refines]: stale
+#+end_src
+
+Before running Lean, invoke the bundled =ModelTester= with a fixed seed to spot a counterexample at ~x=100~.
+=ModelTester= parses Java source, so run it on a full JDK that includes =jdk.compiler=.
+
+#+begin_src console
+$ LEANFRAN_SEED=1 java -cp "$LEANFRAN_JAVA_CLASSPATH" \
+  io.github.conao3.leanfran.cli.ModelTester
+app.Calc#clamp [refines]: mismatch (seed 1, run 4)
+  input: x=100
+  expected: 100, got: 99
+#+end_src
+
+Run =check --require proved= next, and the translated expression ~if 100 ≤ x then 99 else x~ shows up in Lean's unsolved goal and fails the check.
+leanfran also strips the call to =app.Calc.clamp(= out of =Facts.java=.
+
+#+begin_src console
+$ leanfran --lang java check --require proved
+...
+lean/Proofs/Clamp.lean:5:81: error: unsolved goals
+case neg
+x : Int32
+h : ¬x < 0
+⊢ (if 100 ≤ x then 99 else x) = if 100 < x then 100 else x
+...
+lean/Proofs/Clamp.lean:5:0: error: Lean rejects the proof LeanJavaModel.app.Calc.clamp.proof.refines
+leanfran: obligations did not pass check
+app.Calc#clamp [refines]: failed
+$ grep -c "app.Calc.clamp(" src/app/facts/Facts.java
+0
+#+end_src
+
+Rerunning =check= or =sync= drops any substitution whose proof fails and restores the Lean-derived implementation in the generated code.
+
+Until you rerun =check= or =sync=, the runtime hash check inspects =@LeanBlock= alone, so existing generated code keeps calling the edited =Calc.clamp=.
+Run =leanfran --lang java status= in CI to catch that drift.
+
+=csimp= substitution fires for =refines= obligations without preconditions when arguments and return values need no invariant checks, such as =Int32=; it skips types with proof fields.
+
+** What proofs cover and how it compares to other tools
+
+Lean proofs cover theorems about the Lean functions and equivalence between the Lean model translated from Java and the target Lean function.
+You still trust the Java-to-Lean translator, =javac=, the Lean IR-to-Java code generator, the =io.github.conao3.leanfran.rt= runtime, and boundary type conversions.
+
+Java code translated via =@Model= must consist of non-overloaded =public static= methods and static helpers with no mutable shared state, I/O, or reflection.
+The JSON wire format belongs to leanfran as well: =Option= serializes as ={"value":x}= or ={}=, and inductive types serialize as ={"ctor":"...","fields":{...}}=, so it doesn't drop straight into default Spring Boot or Jackson serialization.
+
+Among JVM tools for Lean 4, [[https://github.com/replikativ/ansatz/blob/main/modules/lean-jvm/README.md][ansatz's lean-jvm]] interprets build-time Lean IR on the JVM.
+=lean-jvm= returns =Object= or generic wrappers, depends on Clojure 1.12.0 and =data.json= at runtime, and has no reverse translation from Java to Lean.
+
+By contrast, leanfran emits Java 21 source with typed =record= and =sealed interface= definitions, and generated code needs a single zero-dependency JAR plus =java.base=.
+[[https://dafny.org/latest/DafnyRef/integration-java/IntegrationJava][Dafny's Java backend]] also generates Java source with a runtime JAR, though [[https://dafny.org/dafny/Installation][Dafny's Installation]] targets Java 8 source.
+
+Tools that verify Java source in place, such as [[https://github.com/OpenJML/OpenJML/releases/tag/21.0.30][OpenJML]] and [[https://github.com/KeYProject/key/releases/tag/KeY-3.0.0][KeY]], handle heaps, objects, exceptions, and loop invariants.
+Reach for OpenJML or KeY when verifying existing object-oriented code; reach for leanfran when you want pure computations and validated boundary types defined in Lean 4 and called from Java 21.
+
+** Closing
+
+Java 21 =record= types, =sealed interface= hierarchies, and exhaustive =switch= expressions give Lean =structure= and inductive types a clean home on the JVM.
+
+You can pull the runtime JAR from Maven Central at [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] and try the runnable examples in [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples][langs/Java/samples]].
 
 
 * COMMENT Local variables
