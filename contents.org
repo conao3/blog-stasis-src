@@ -52811,6 +52811,436 @@ Running =leankeel= on every CI build keeps axiom and attribute checks fast, whil
 Both tools and their configs live at [[https://github.com/conao3/rust-leankeel/tree/a5815bf6a1432902444e14514e26b9421ea0a1f0][rust-leankeel]] and [[https://github.com/conao3/lean-leanassay/tree/ae1eacb2a2b8995a2f037323edb676924e899b34][lean-leanassay]].
 You can also read the custom multi-layer audit in [[https://github.com/kusuriya-labs/shelf/tree/f18148e0fc43c0b63276f861c66413de65e52e06/formal/gpu_mcu][kusuriya-labs/shelf]].
 
+* Lean 4の証明つきの型をJava 21のrecordとsealed interfaceにして、JavaのメソッドもLeanで証明できるleanfranのJava版を作った
+:properties:
+:export_file_name: generated/contents/blog/2026/9e1c24
+:export_date: 2026-12-17 02:23
+:export_updated: 2026-12-17 02:23
+:export_draft: t
+:export_tags: lean java jvm kotlin formal-verification code-generation release lean-leanfran maven json-schema testing property-based-testing
+:end:
+
+Lean 4で証明した関数と証明つきの型をJava 21から呼べるleanfranのJava版を作りました。
+逆向きにJavaのstaticメソッドをLeanに訳して証明し、証明済みのJava実装で生成コードの呼び出し先を置き換えることもできます。
+
+Leanの =structure= と帰納型はJava 21の =record= と =sealed interface= になり、値を作るときとJSONから読むときに証明フィールドの条件を検査し、JSON Schemaも出力できます。
+
+リポジトリは [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java][conao3/lean-leanfranのlangs/Java/]] で、ライセンスはApache-2.0です。
+Maven Centralに [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] の0.20.0を公開していて、この記事の実行結果はすべて0.20.0で確かめています。
+
+生成したJavaは =io.github.conao3:leanfran-java= のJAR1つとJDKの =java.base= モジュールだけで動き、他のJARにもLean本体にも依存しません。
+生成と証明の検査には =leanfran= コンパイラとLean 4.35.0とJDK 21が要ります。
+
+RustとPythonとTypeScriptとClojureの4つは [[/blog/2026/23d62c][leanfranを紹介した記事]] で、PHPは [[/blog/2026/ec8faf][PHP版の記事]] で、Goは [[/blog/2026/ad14a8][Go版の記事]] で取り上げています。
+
+[[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP & Java. Turn boundary schemas into proof assumptions and verify host functions.]]
+
+** 3つの使い方
+
+leanfranをJava 21から使う方法は3つあります。
+
+[[./resources/public/img/9e1c24-uses.svg]]
+
+1. Javaクラスの =@LeanBlock= にLeanの関数と定理を書き、 =leanfran --lang java sync= で生成したJavaを呼ぶ。
+2. Leanの =structure= と帰納型を、境界検査とJSON変換とJSON Schema出力がついたJava 21の =record= と =sealed interface= として使う。
+3. Javaの =public static= メソッドに =@Model= を付けてLeanに訳し、Leanの関数との一致を証明して、生成コードの呼び出し先をそのJava実装へ置き換える。
+
+1と2はLeanからJavaへの向きで、3は図の下段にあるとおり、JavaからLeanへ訳して証明した結果を生成コードへ戻す往復です。
+
+** JavaのクラスにLeanを書く
+
+まず =leanfran= コンパイラをGitHub Releaseのインストーラで =~/.local/bin= へ入れます。
+このインストーラはLean本体は入れないため、Lean 4.35.0の =lean= と =lake= をあらかじめ用意し、JDK 21とMavenも入れておきます。
+
+#+begin_src console
+$ curl -fsSL https://github.com/conao3/lean-leanfran/releases/download/v0.20.0/install.sh | sh -s -- --version v0.20.0
+#+end_src
+
+次にMavenプロジェクトの =pom.xml= を用意します。
+=maven-compiler-plugin= の既定はJava 8なので、 =maven.compiler.release= に21とエンコーディングにUTF-8を指定し、依存へ =io.github.conao3:leanfran-java= を追加します。
+
+#+begin_src xml
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example</groupId>
+  <artifactId>shop</artifactId>
+  <version>1.0.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.conao3</groupId>
+      <artifactId>leanfran-java</artifactId>
+      <version>0.20.0</version>
+    </dependency>
+  </dependencies>
+</project>
+#+end_src
+
+この依存が引き込む推移的なJARは0件です。
+続いて =src/main/java/app/Pricing.java= に割引計算のLeanブロックを書きます。
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.LeanBlock;
+
+@LeanBlock("""
+    inductive Discount where
+      | none
+      | percent (p : Nat) (h : p ≤ 100)
+      | fixed (amount : UInt64)
+
+    def apply (d : Discount) (price : Nat) : Nat :=
+      match d with
+      | .none => price
+      | .percent p _ => (100 - p) * price / 100
+      | .fixed a => price - a.toNat
+
+    theorem apply_le (d : Discount) (price : Nat) : apply d price ≤ price := by
+      cases d with
+      | none => simp [apply]
+      | fixed a => simp [apply]
+      | percent p h =>
+        simp only [apply]
+        exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right price (Nat.sub_le 100 p))
+    """)
+public final class Pricing {}
+#+end_src
+
+この記事では =@LeanBlock= に渡したLeanの定義をブロックと呼びます。
+=Discount.percent= の =h= は割合が100以下であることを表す証明フィールドで、 =apply_le= はどの割引を適用しても価格が上がらないという定理です。
+
+生成前は =app.pricing= パッケージがまだ無いため、 =mvn compile= より先にJARを取得して =sync= を実行します。
+コンパイラは既定で =~/.m2/repository= から同じバージョンのJARを探し、Gradleや別パスのリポジトリでは環境変数 =LEANFRAN_JAVA_CLASSPATH= にJARの絶対パスを指定します。
+
+#+begin_src console
+$ mvn -q dependency:resolve
+$ export LEANFRAN_JAVA_CLASSPATH="$HOME/.m2/repository/io/github/conao3/leanfran-java/0.20.0/leanfran-java-0.20.0.jar"
+$ leanfran --lang java sync
+...
+leanfran: 1 blocks checked and generated
+#+end_src
+
+=sync= はブロックをLeanで検査したうえで、 =@LeanBlock= を付けたクラス =app.Pricing= の隣にある =src/main/java/app/pricing/= へJavaファイルを書き出します。
+生成されるクラス =app.pricing.Pricing= は元のクラス =app.Pricing= と単純名が重なるため、呼び出し側では片方を完全修飾名で書きます。
+
+呼び出し側の =src/main/java/app/Main.java= を書き、 =mvn compile= のあとで =java.base= モジュールだけに制限して実行します。
+
+#+begin_src java
+package app;
+
+import app.pricing.Discount;
+import io.github.conao3.leanfran.ValidationException;
+import java.math.BigInteger;
+
+public final class Main {
+    static String describe(Discount d) {
+        return switch (d) {
+            case Discount.None() -> "none";
+            case Discount.Percent(var p) -> p + "% off";
+            case Discount.Fixed(var a) -> a + " off";
+        };
+    }
+
+    public static void main(String[] args) {
+        Discount d = new Discount.Percent(BigInteger.valueOf(10));
+        System.out.println(describe(d) + " -> " + app.pricing.Pricing.apply(d, BigInteger.valueOf(1000)));
+        System.out.println(d.toJson());
+        try {
+            Discount.fromJson("{\"ctor\":\"Percent\",\"fields\":{\"p\":120}}");
+        } catch (ValidationException e) {
+            System.out.println(e.path() + ": " + e.getMessage());
+        }
+        System.out.println(Discount.jsonSchema());
+    }
+}
+#+end_src
+
+#+begin_src console
+$ mvn -q compile
+$ java --limit-modules java.base -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" app.Main
+10% off -> 900
+{"ctor":"Percent","fields":{"p":10}}
+$.fields.h: p ≤ 100
+{"$schema":"https://json-schema.org/draft/2020-12/schema","oneOf":[...]}
+#+end_src
+
+=java --limit-modules java.base= で動いたとおり、生成コードの実行には =jdk.compiler= もLeanも要りません。
+leanfranは =javac -Xlint:all -Werror= を通るJavaを出力します。
+
+ここで =Pricing.java= の定理を =apply d price < price= へ書き換えて =sync= を実行すると、証明が通らず生成が止まります。
+
+#+begin_src console
+$ leanfran --lang java sync
+✖ [4/5] Building LeanJavaEmbed.app.Pricing (331ms)
+src/main/java/app/Pricing.java:19:14: error: (lean block app.Pricing, Lean 14:9) unsolved goals
+case none
+price : Nat
+⊢ False
+...
+leanfran: lake build exited with 1
+#+end_src
+
+エラーはJavaファイルの行と列から始まり、続けてブロック内のLeanの行と列が出ます。
+Go版では生成に失敗しても古いGoが動きますが、Java版は壊れた =Pricing.java= をコンパイルして再生成せずに古い生成コードを呼ぶと、最初のメソッド呼び出し時に実行時のハッシュ照合が =IllegalStateException= を投げて止まります。
+
+#+begin_src console
+$ mvn -q compile
+$ java --limit-modules java.base -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" app.Main
+Exception in thread "main" java.lang.IllegalStateException: leanfran: the Lean block app.Pricing is out of date; run 'leanfran --lang java sync'
+	at io.github.conao3.leanfran.Lean.ensureFresh(Lean.java:68)
+	at app.pricing.Pricing.apply(Pricing.java:19)
+	at app.Main.main(Main.java:18)
+#+end_src
+
+生成されたクラスが =@LeanBlock= のSHA-256ハッシュと生成時のハッシュを照合しているため、古い生成コードを誤って動かし続ける事態を防げます。
+
+** Leanの型がrecordとsealed interfaceになる
+
+Leanの =structure= は単体の =record= になり、複数のコンストラクタを持つ帰納型は =sealed interface= と各コンストラクタの =record= になります。
+先ほどの =Discount= では、次のように =Discount.None= 、 =Discount.Percent= 、 =Discount.Fixed= が生成されます。
+
+#+begin_src java
+public sealed interface Discount extends Json.Value
+    permits Discount.None, Discount.Percent, Discount.Fixed {
+    public record Percent(@Nat BigInteger p) implements app.pricing.Discount {
+        public Percent {
+            p = Pricing._check1(p, "Discount.Percent.p");
+            Pricing._assert0("Discount.Percent.h", p);
+        }
+        ...
+    }
+    ...
+}
+#+end_src
+
+=Main.describe= の =switch= に =default= を書かずにコンパイルできたのは、 =sealed interface= がコンストラクタの網羅性を型で保証するためです。
+
+=Discount.Percent= から証明フィールド =h= は消え、代わりにコンストラクタと =Discount.fromJson= の両方で =p ≤ 100= が検査されます。
+=fromJson= で =p= へ =120= を渡すと =ValidationException= の =path()= は =$.fields.h= になり、 =new Discount.Percent= へ渡した場合は =Discount.Percent.h= になります。
+
+=Discount.jsonSchema()= の出力ではLeanの証明フィールド =p ≤ 100= が =maximum: 100= になり、 =UInt64= の =amount= にも整数範囲が入ります。
+
+#+begin_src json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    ...
+    {
+      "additionalProperties": false,
+      "properties": {
+        "ctor": { "enum": ["Percent"], "type": "string" },
+        "fields": {
+          "additionalProperties": false,
+          "properties": {
+            "p": { "maximum": 100, "minimum": 0, "type": "integer" }
+          },
+          "required": ["p"],
+          "type": "object"
+        }
+      },
+      "required": ["ctor", "fields"],
+      "type": "object"
+    },
+    ...
+  ]
+}
+#+end_src
+
+=jsonSchema= は既定の =draft-2020-12= に加えて =draft-07= と =openapi-3.0= を受け付けます。
+JSON Schemaでは表現できない条件も、 =fromJson= がLean由来の判定関数を走らせて検査します。
+
+主なLeanの型とJava 21の型の対応は下の表のとおりで、詳しい境界条件や残りの整数幅は [[https://github.com/conao3/lean-leanfran/blob/v0.20.0/docs/java-guide.md#types][java-guide.mdのTypes]] にまとめています。
+
+| Lean | Java 21 | 補足 |
+|---+---+---|
+| =Nat= 、 =UInt64= | =BigInteger= | 値域と非負を検査 |
+| =Int32= 、 =Int64= | =int= 、 =long= | プリミティブで受渡し |
+| =Option α= | =Optional<T>= | 入れ子 =Option (Option α)= も区別 |
+| =ByteArray= | =LeanBytes= | 不変コピーとBase64のJSON変換 |
+| =IO α= | 戻り値型と =throws IOException= | =BaseIO= は検査例外なし |
+| =structure= 、帰納型 | =record= 、 =sealed interface= 、 =enum= | =toJson= 、 =fromJson= 、 =jsonSchema= つき |
+
+生成物は通常のJava 21バイトコードなので、Kotlinからも呼べます。
+Kotlin 2.5.0で下の =Main.kt= を動かしたところ、 =Discount= に対する =when= 式が =else= なしで網羅的にコンパイルできました。
+
+#+begin_src kotlin
+import app.pricing.Discount
+import app.pricing.Pricing
+import java.math.BigInteger
+
+fun label(d: Discount): String = when (d) {
+    is Discount.None -> "none"
+    is Discount.Percent -> "${d.p}% off"
+    is Discount.Fixed -> "${d.amount} off"
+}
+
+fun main() {
+    val d = Discount.fromJson("""{"ctor":"Percent","fields":{"p":15}}""")
+    println(label(d) + " -> " + Pricing.apply(d, BigInteger.valueOf(2000)))
+}
+#+end_src
+
+#+begin_src console
+$ kotlinc Main.kt -cp "target/classes:$LEANFRAN_JAVA_CLASSPATH" -d out
+$ kotlinr -cp "out:target/classes:$LEANFRAN_JAVA_CLASSPATH" MainKt
+15% off -> 1700
+#+end_src
+
+ただし =@LeanBlock= と =@Model= を走査する処理はJDK標準の =jdk.compiler= に含まれる =JavacTask= でJavaソースを読むため、外部パーサは不要な一方、Kotlinから使えるのは生成済みの型と関数を呼ぶ側に限られます。
+
+** JavaのメソッドをLeanで証明して置き換える
+
+ここからは逆向きに、Java側で書いたメソッドをLeanへ訳して証明し、証明済みの実装を生成コードへ戻す手順を見ます。
+リポジトリをv0.20.0で取得し、値を0から100の範囲に収める [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples/verified-clamp][verified-clampサンプル]] へ移動して試します。
+
+#+begin_src console
+$ git clone --depth 1 --branch v0.20.0 https://github.com/conao3/lean-leanfran.git
+$ cd lean-leanfran/langs/Java/samples/verified-clamp
+#+end_src
+
+このサンプルには =pom.xml= がなくソースが =src/app/= に置かれていますが、JARは先ほど取得した =~/.m2/repository= または =LEANFRAN_JAVA_CLASSPATH= から自動で見つかります。
+
+Leanブロック側の =src/app/Facts.java= には目標となるLean関数 =facts.clamp= と、それを呼ぶ =facts.twice= を置きます。
+=twice= が内部で呼ぶ =clamp= もJava実装へ置き換わるように、インライン展開を抑える =@[noinline]= を付けています。
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.LeanBlock;
+
+@LeanBlock("""
+    namespace facts
+
+    @[noinline] def clamp (x : Int32) : Int32 :=
+      if x < 0 then 0 else if x > 100 then 100 else x
+
+    def twice (x : Int32) : Int32 := clamp x + clamp x
+
+    end facts
+    """)
+public final class Facts {}
+#+end_src
+
+Java側の =src/app/Calc.java= には、実装が同じ値を返す目標のLean関数を =refines= で指定した =@Model= メソッドを書きます。
+
+#+begin_src java
+package app;
+
+import io.github.conao3.leanfran.Model;
+
+public final class Calc {
+    private static int floor(int x) {
+        return x < 0 ? 0 : x;
+    }
+
+    @Model(refines = "facts.clamp")
+    public static int clamp(int x) {
+        if (x < 0) return floor(x);
+        return x > 100 ? 100 : x;
+    }
+}
+#+end_src
+
+=leanfran= はJavaメソッドから =LeanJavaModels= モジュール配下に =LeanJavaModel.app.Calc.clamp= と義務の命題 =clamp.obligation.refines= を自動生成します。
+証明ファイル =lean/Proofs/Clamp.lean= で、対になる名前 =clamp.proof.refines= を使って両者の一致を証明します。
+
+#+begin_src lean
+import LeanJavaModels
+
+open LeanJavaModel.app.Calc
+
+theorem LeanJavaModel.app.Calc.clamp.proof.refines : clamp.obligation.refines := by
+  intro x
+  by_cases h : x < 0 <;> simp [clamp, floor, facts.clamp, h]
+#+end_src
+
+未証明の義務が残っていたら失敗させる =--require proved= を付けて =check= を実行すると、証明が通ったあとにLeanの =@[csimp]= によるコンパイル時置換が働き、生成された =src/app/facts/Facts.java= の中から =app.Calc.clamp= を直接呼ぶコードが書き出されます。
+
+#+begin_src console
+$ leanfran --lang java check --require proved
+...
+leanfran: 1 blocks checked and generated
+app.Calc#clamp [refines]: proved
+$ grep -n "app.Calc.clamp(" src/app/facts/Facts.java
+72:        return (int) Rt.unbox(_to0(_check0(app.Calc.clamp(_from0(Rt.box(Integer.toUnsignedLong(x0)))), "result")));
+#+end_src
+
+ここで =Calc.clamp= の分岐を誤って ~x >= 100 ? 99 : x~ に書き換えてみます。
+まず =status= を走らせると、 =app.Calc#clamp= の変更に加えて、置換を取り込んでいた =app.Facts= の依存ハッシュも食い違うため、Leanを起動せずに2行が =stale= として検出されます。
+
+#+begin_src console
+$ leanfran --lang java status
+app.Facts: stale
+app.Calc#clamp [refines]: stale
+#+end_src
+
+Leanで検査する前に、同梱の =ModelTester= へ乱数の種を固定して実行すると、 ~x=100~ で結果が食い違う反例がすぐに見つかります。
+なお =ModelTester= はソースを解析するため =jdk.compiler= を含む完全なJDK上で動かします。
+
+#+begin_src console
+$ LEANFRAN_SEED=1 java -cp "$LEANFRAN_JAVA_CLASSPATH" \
+  io.github.conao3.leanfran.cli.ModelTester
+app.Calc#clamp [refines]: mismatch (seed 1, run 4)
+  input: x=100
+  expected: 100, got: 99
+#+end_src
+
+この状態で =check --require proved= を実行すると、Javaから訳した式 ~if 100 ≤ x then 99 else x~ がLeanの未証明ゴールに現れて失敗します。
+あわせて =Facts.java= から =app.Calc.clamp(= の呼び出しも取り除かれます。
+
+#+begin_src console
+$ leanfran --lang java check --require proved
+...
+lean/Proofs/Clamp.lean:5:81: error: unsolved goals
+case neg
+x : Int32
+h : ¬x < 0
+⊢ (if 100 ≤ x then 99 else x) = if 100 < x then 100 else x
+...
+lean/Proofs/Clamp.lean:5:0: error: Lean rejects the proof LeanJavaModel.app.Calc.clamp.proof.refines
+leanfran: obligations did not pass check
+app.Calc#clamp [refines]: failed
+$ grep -c "app.Calc.clamp(" src/app/facts/Facts.java
+0
+#+end_src
+
+=check= や =sync= を実行し直すと、証明が通らなくなった置換は取り除かれ、生成コードは元のLean由来の実装を呼ぶ形に戻ります。
+
+一方で =check= や =sync= を実行し直すまでは、実行時のハッシュ照合は =@LeanBlock= だけを見るため、生成済みのコードが変更後の =Calc.clamp= を呼び続けます。
+この食い違いはCIで =leanfran --lang java status= を実行して検出します。
+
+=csimp= 置換が働くのは前提条件なしの =refines= で、引数と戻り値が =Int32= のように不変条件の検査を要しない型の場合に限られ、証明フィールドを持つ型には適用されません。
+
+** 証明が保証する範囲と既存ツールとの違い
+
+Leanの証明が保証する範囲は、Leanの関数についての定理と、Javaから訳したLeanモデルがLeanの関数と同じ値を返すことまでです。
+JavaソースをLeanへ訳す処理、 =javac= 、Lean IRからJavaを生成する処理、 =io.github.conao3.leanfran.rt= ランタイム、境界での型変換は信頼して使う部分に残ります。
+
+また =@Model= でLeanへ訳せるJavaは、可変な共有状態や入出力やリフレクションを含まない、オーバーロードなしの =public static= メソッドとstaticヘルパーに絞られます。
+JSONの形式もleanfran独自で、 =Option= は ={"value":x}= と ={}= 、帰納型は ={"ctor":"...","fields":{...}}= になるため、Spring BootやJacksonの既定シリアライズとは直接はつながりません。
+
+Lean 4をJVMから呼ぶ手段として近い [[https://github.com/replikativ/ansatz/blob/main/modules/lean-jvm/README.md][ansatzのlean-jvm]] は、ビルド時にまとめたLean IRをJVM上で解釈して動かす方式です。
+=lean-jvm= は戻り値が =Object= や汎用ラッパーになり、実行時にClojure 1.12.0と =data.json= に依存し、JavaからLeanへの逆方向翻訳は持ちません。
+
+これに対してleanfranはJava 21のソースを生成して型ごとの =record= と =sealed interface= を出し、生成コードはPOM依存0件のJARと =java.base= だけで動きます。
+同じJVM向けにJavaソースを出す [[https://dafny.org/latest/DafnyRef/integration-java/IntegrationJava][DafnyのJavaバックエンド]] もランタイムJARが1つ要る点は同じですが、 [[https://dafny.org/dafny/Installation][DafnyのInstallation]] にあるとおり出力がJava 8互換ソースである点が異なります。
+
+一方、Javaコードを直接検証する [[https://github.com/OpenJML/OpenJML/releases/tag/21.0.30][OpenJML]] や [[https://github.com/KeYProject/key/releases/tag/KeY-3.0.0][KeY]] は、ヒープやオブジェクトや例外やループ不変条件を含むJavaプログラムを対象にします。
+オブジェクト指向の既存コードを検証したい場合はOpenJMLやKeYが向き、純粋な計算や入力境界の型をLean 4でまとめて管理してJava 21から呼びたい場面でleanfranが合います。
+
+** おわりに
+
+Java 21で =record= と =sealed interface= に網羅的な =switch= が使えるようになり、Leanの =structure= と帰納型を無理なくJavaの型へ写せるようになりました。
+
+ランタイムJARはMaven Centralの [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] で公開していて、すぐ動かせるサンプルはリポジトリの [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples][langs/Java/samples]] に置いています。
+
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
