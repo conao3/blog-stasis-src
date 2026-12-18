@@ -37499,7 +37499,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-GitHub ActionsのWebhook通知を中継する [[https://lookout.conao3.com/][gh-lookout]] の [[/blog/2026/bc0993][イベント状態機械]] には =lean!= マクロを、日本の法令XMLを検査する [[https://ritsulint.conao3.com/][ritsulint]] の [[/blog/2026/2a0865][条文パーサと読み替え意味論]] には =lake= プロジェクトからの =leanfran generate= を使っています。
+GitHub ActionsのWebhook通知を中継する [[https://gh-lookout.conao3.com/][gh-lookout]] の [[/blog/2026/bc0993][イベント状態機械]] には =lean!= マクロを、日本の法令XMLを検査する [[https://ritsulint.conao3.com/][ritsulint]] の [[/blog/2026/2a0865][条文パーサと読み替え意味論]] には =lake= プロジェクトからの =leanfran generate= を使っています。
 いずれの方式も生成済みファイルをcommitしてしまえばLeanの入っていない環境で =cargo test= が通り、手元の検証では =rustc= と =cargo= だけの環境で =step-02-theorems= 、 =step-09-lake-project= 、 =step-10-ensures= の全テストが10秒で完了しました。
 
 ** 既存のRust関数をLeanで検証する
@@ -37670,7 +37670,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-I use the =lean!= macro for the [[/blog/2026/abbc02][event state machine]] in [[https://lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the [[/blog/2026/28ac3e][Japanese legal XML parser and statutory reading rules]] in [[https://ritsulint.conao3.com/][ritsulint]].
+I use the =lean!= macro for the [[/blog/2026/abbc02][event state machine]] in [[https://gh-lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the [[/blog/2026/28ac3e][Japanese legal XML parser and statutory reading rules]] in [[https://ritsulint.conao3.com/][ritsulint]].
 In both workflows, committing the generated files lets =cargo test= pass without Lean on the machine.
 In my local check with =rustc= and =cargo= alone, the full test suites for =step-02-theorems=, =step-09-lake-project=, and =step-10-ensures= finished in 10 seconds.
 
@@ -38726,7 +38726,7 @@ For option definitions and the full change list, see [[https://github.com/emacs-
 =gh run watch= は [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][実装]] のとおり既定の3秒ごとに2回APIを呼ぶので、1台だけでも1時間に2,400回を使います。
 
 3台同時に待つと7,200回になり、サインイン済みユーザーの [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][REST API上限である1時間5,000回]] を超えてしまいます。
-そこで、GitHubのwebhookを公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] で受けてCLIへ知らせる =gh= 拡張のgh-lookoutを作りました。
+そこで、GitHubのwebhookを公開サービスの [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] で受けてCLIへ知らせる =gh= 拡張のgh-lookoutを作りました。
 
 手元にデーモンを常駐させずに使えて、待機中のAPI呼び出しはゼロになります。
 GitHub Appを入れられない他者OSSリポジトリでも、同じ =gh lookout wait= のまま待てます。
@@ -38739,11 +38739,11 @@ GitHub Appを入れられない他者OSSリポジトリでも、同じ =gh looko
 ** API呼び出しをゼロにする
 
 3台のエージェントが1時間CIを待ったときのREST API呼び出し回数を比べると、 =gh run watch= の7,200回に対して =gh lookout wait= は0回です。
-下のグラフは [[https://lookout.conao3.com/][lookout.conao3.com]] のトップページに載せています。
+下のグラフは [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] のトップページに載せています。
 
 [[./resources/public/img/bc0993-relay-chart.png]]
 
-gh-lookoutはGitHubと公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] と手元の =gh lookout= CLIの3つだけで動きます。
+gh-lookoutはGitHubと公開サービスの [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] と手元の =gh lookout= CLIの3つだけで動きます。
 
 [[./resources/public/img/bc0993-architecture.svg]]
 
@@ -38785,7 +38785,7 @@ gh lookout status conao3/gh-lookout
 
 ** 仕組み
 
-公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] はCloudflare WorkersとDurable Objectsで動かしています。
+公開サービスの [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] はCloudflare WorkersとDurable Objectsで動かしています。
 公開GitHub Appの [[https://github.com/apps/gh-lookout][gh-lookout]] が入っているリポジトリでは、GitHubから届く =workflow_run= webhookを受けて実行結果を保存します。
 
 pull requestではなくcommitのSHA単位で追っているので、 =master= へ直接pushする開発でも同じように待てます。
@@ -38857,7 +38857,7 @@ Durable Objectsへの保存やWebSocketの制御、GitHub APIとの通信、CLI�
 
 ** 料金と対象
 
-公開サービスの [[https://lookout.conao3.com/][lookout.conao3.com]] は1アカウントにつき週500件の完了runまで無料で遅延なく使えます。
+公開サービスの [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] は1アカウントにつき週500件の完了runまで無料で遅延なく使えます。
 実際に待って受け取った完了runだけを数え、同じ試行を何度待ち直しても重複しません。
 
 Cloudflare Workersの運用費用をまかなうため、無料枠に上限を設けて [[https://github.com/sponsors/conao3][GitHub Sponsors]] で支援を募っています。
@@ -38866,7 +38866,7 @@ Cloudflare Workersの運用費用をまかなうため、無料枠に上限を�
 gh-lookoutはGitHub Actionsの =workflow_run= を対象にしているので、CircleCIやBuildkiteだけを使うリポジトリではCIなしと判定されます。
 privateリポジトリで使うには [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]] のインストールが必要です。
 
-コマンドの細かいオプションやアカウント管理は [[https://github.com/conao3/gh-lookout][README]] と [[https://lookout.conao3.com/account][アカウント画面]] にまとめています。
+コマンドの細かいオプションやアカウント管理は [[https://github.com/conao3/gh-lookout][README]] と [[https://gh-lookout.conao3.com/account][アカウント画面]] にまとめています。
 
 * I Built gh-lookout to Wait for GitHub Actions CI Without Hitting API Limits
 :properties:
@@ -38881,7 +38881,7 @@ Multiple AI agents working in parallel stack up =gh run watch= calls after each 
 As shown in its [[https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241][source]], =gh run watch= makes two API requests at 3-second intervals by default, consuming 2,400 requests per hour per agent.
 
 Three agents waiting at once reach 7,200 requests per hour, passing the [[https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api][5,000-request hourly REST API limit]] for signed-in users.
-I built gh-lookout, a =gh= extension that receives GitHub webhooks on the public service [[https://lookout.conao3.com/][lookout.conao3.com]] and notifies your CLI.
+I built gh-lookout, a =gh= extension that receives GitHub webhooks on the public service [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] and notifies your CLI.
 
 You run no local daemon and make zero API requests while waiting.
 Even on external open-source repositories where you cannot install the GitHub App, the same =gh lookout wait= command works.
@@ -38894,11 +38894,11 @@ This post walks through usage and architecture based on [[https://github.com/con
 ** Zero API Requests While Waiting
 
 Three agents waiting for CI for one hour make 7,200 REST API requests with =gh run watch= versus 0 with =gh lookout wait=.
-The chart below comes from the [[https://lookout.conao3.com/][lookout.conao3.com]] home page.
+The chart below comes from the [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] home page.
 
 [[./resources/public/img/bc0993-relay-chart.png]]
 
-gh-lookout runs on three parts: GitHub, the hosted service [[https://lookout.conao3.com/][lookout.conao3.com]], and the local =gh lookout= CLI.
+gh-lookout runs on three parts: GitHub, the hosted service [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]], and the local =gh lookout= CLI.
 
 [[./resources/public/img/abbc02-architecture.svg]]
 
@@ -38940,7 +38940,7 @@ gh lookout status conao3/gh-lookout
 
 ** How It Works
 
-The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] runs on Cloudflare Workers and Durable Objects.
+The hosted service [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] runs on Cloudflare Workers and Durable Objects.
 For repositories with the public [[https://github.com/apps/gh-lookout][gh-lookout]] GitHub App installed, Lookout receives =workflow_run= webhooks from GitHub and saves the run state.
 
 Lookout tracks commits by SHA instead of pull requests, so direct pushes to =master= work the same way.
@@ -39012,7 +39012,7 @@ TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls,
 
 ** Pricing and Scope
 
-The hosted service [[https://lookout.conao3.com/][lookout.conao3.com]] gives each account 500 completed runs per week for free without delay.
+The hosted service [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] gives each account 500 completed runs per week for free without delay.
 Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
 To help cover Cloudflare Workers costs, I cap the free tier and invite support through [[https://github.com/sponsors/conao3][GitHub Sponsors]].
@@ -39021,7 +39021,7 @@ Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC rese
 gh-lookout targets GitHub Actions =workflow_run= events, so repositories using external CI such as CircleCI or Buildkite report no CI.
 Private repositories require installing the [[https://github.com/apps/gh-lookout][gh-lookout GitHub App]].
 
-Command flags and account management are in the [[https://github.com/conao3/gh-lookout][README]] and on your [[https://lookout.conao3.com/account][account page]].
+Command flags and account management are in the [[https://github.com/conao3/gh-lookout][README]] and on your [[https://gh-lookout.conao3.com/account][account page]].
 
 * NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する
 :properties:
