@@ -20,6 +20,11 @@
     :lang "ja"
     :text "JPRS、セコムトラストシステムズ、NII UPKI の 12/19 証明書強制失効の対象かをホスト名、PEM、SHA-256 からまとめて判定するツール。OpenJDK SHA1PRNG のシリアル番号再現ラボと対象 CA 一覧も併設しています。"
     :source "https://github.com/conao3/ts-jprs-secom-revoke"}
+   {:name "gh-lookout"
+    :host "lookout.conao3.com"
+    :lang "en"
+    :text "GitHub Actions の完了をターミナルで待つ gh 拡張。複数のエージェントが同じコミットの CI を待つときも、サーバーがまとめて結果を受け取り、各端末に知らせます。"
+    :source "https://github.com/conao3/gh-lookout"}
    {:name "Elispore"
     :host "elispore.conao3.com"
     :lang "en"
