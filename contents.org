@@ -3624,9 +3624,7 @@ leafはEmacs標準添付を目指しているので、PRを採用する際には
 
 これが日本人が作っているパッケージの強みでもあるので、ぜひ初心者の方でも気軽に =leaf= を使ってもらえればと思います。
 
-*** 寄付について
-日本で、こういう宣伝は卑しく受け止められるとは思ってはいますが、私は大学生で収入もほとんど無く、新しくオライリーの本を買うにも躊躇することが多々あります。このleafを面白いと思っていただけたり、他にも様々なEmacs関連パッケージを作っている私を金銭的にサポートしてあげてもいいと思ってもらえる人がいれば、ぜひ [[https://www.patreon.com/conao3][Patreon]] になって頂ければと思います。
-
+*** 開発やメンテナンスに関わっているパッケージ
 私が関わったものは全てGitHubで公開しており、代表的なものは以下のものです。
 
 - リリースしたもの
@@ -3646,8 +3644,6 @@ leafはEmacs標準添付を目指しているので、PRを採用する際には
 また6月からGitHubには「毎日コミット」を行なっており、毎日空いた時間を見つけながら精力的に活動を行なっています。
 
 [[./resources/public/img/2b6cbf-Capture-2019-06-15-22.40.06.png]]
-
-これらのパッケージにこれからも関われるように、そして更なる新しいパッケージを作るために、ぜひ [[https://www.patreon.com/conao3][Patreonでサポート]] をお願いします。
 
 *** まとめ
 =use-package= のストレスを解消するために、スクラッチから新しい =use-package= 実装を作ってしまいました!
@@ -4037,10 +4033,6 @@ We now support badges for [[https://twitter.com/hashtag/GitHub?src=hash&ref_src=
 #+end_quote
 
 GitHubのバッジより豊富なスタイル指定ができることが特徴です。詳細は [[https://shields.io/][shields.io]] を参照してください。
-
-また、[[https://www.patreon.com/conao3][Patreon]] でご支援を頂ける方を募集しています。普段はElispパッケージなどを中心にOSS活動をしつつ、学生をしています。ぜひよろしくお願いします。
-
-[[https://www.patreon.com/conao3]]
 
 ** Footnotes
 [fn:1] GitHubが「GitHub Actions」を発表、開発者が好きな機能を使ってワークフローを自動化 - [[https://www.atmarkit.co.jp/ait/articles/1810/17/news067.html]]
@@ -4787,10 +4779,6 @@ leafはIssueやPRを放置することなく、後方互換性を保った上で
 
 なお、12/18には「[[https://qiita.com/advent-calendar/2019/emacs][Emacs Advent Calendar 2019]]」の18日目の記事として @keita44_f4さんによるleafの記事がでるようなので、それも参考にしていただければと思います。
 
-最後になりますが、Patreonでご支援を頂ける方を募集しています。普段はleafなどのElispパッケージなどを中心にOSS活動をしつつ、学生をしています。ぜひよろしくお願いします。
-
-[[https://www.patreon.com/conao3]]
-
 * COMMENT dash.elの置き換え
 :properties:
 :export_file_name: generated/contents/blog/2019/84b8f6
@@ -5116,10 +5104,6 @@ flycheckのワーニングも全てなくなりました。これでflycheckの�
 leaf.elを使っているinit.elをバイトコンパイルする方法を紹介しました。しかしこれは一番簡単な場合で、もし「init.elを複数のバージョンで読み込む可能性がある」場合は今回の方法は使えません。メジャーバージョン間で =elc= の互換性は存在しないので、エラーになってしまいます。
 
 とはいえ、そんな状況で使っている人はまれで、多くの人はホームディレクトリの =.emacs.d= にinit.elを置いて単一バージョンで使っていると思います。この記事が参考になれば幸いです。
-
-最後になりますが、Patreonでご支援を頂ける方を募集しています。普段はleafなどのElispパッケージなどを中心にOSS活動をしつつ、学生をしています。ぜひよろしくお願いします。
-
-[[https://www.patreon.com/conao3]]
 
 ** Footnotes
 [fn:1] GNU Emacs Lisp Reference Manual - バイトコンパイル [[https://ayatakesi.github.io/lispref/24.5/elisp-ja.html#Byte-Compilation]]
@@ -5489,10 +5473,6 @@ $(SYMS):
 これらのupstreamの修正により私のdotfilesも変更を迫られるでしょうが、過度に保守的にならず、現在も修正が加えられているというのは喜ばしいことです。
 
 [[https://lists.gnu.org/archive/html/emacs-devel/2019-11/msg00970.html][Emacs-27ももうすぐリリース]] されるようです(tak.kunihiroさんに共有して頂いた情報)。Emacsコントリビュータの人に感謝しつつ、いつか本体に貢献したいなと思っています。
-
-最後になりますが、Patreonでご支援を頂ける方を募集しています。普段はleafなどのElispパッケージなどを中心にOSS活動をしつつ、学生をしています。ぜひよろしくお願いします!
-
-[[https://www.patreon.com/conao3]]
 
 * COMMENT pp.elの拡張パッケージ; ppp.elをMELPAに登録した話
 :properties:
@@ -6562,19 +6542,9 @@ use-packageが作られた当時はきちんとautoloadをパッケージ開発�
 
 --------------
 
-最後にpatreonの宣伝をします。
-
 私はleaf.elやleaf-keywords、leaf-tree、leaf-convertといったleaf関連のEmacsパッケージ、他にもseml-modeやpppといったEmacsパッケージを書いています。作成した全てのパッケージと管理を手伝っているパッケージとリンクについては [[https://www.emacswiki.org/emacs/Conao3][Emacswikiのページ]]、アクティビティに関しては [[https://github.com/conao3][GitHubのユーザーページ]] を参照して頂ければと思います。
 
 [[./resources/public/img/d22aed-Screenshot_2020-04-16_05-42-42.png]]
-
-支援を頂くことで、これまでよりも気軽にオライリーの本をポチることができ、バイトの時間を減らしコーディングの時間を増やすことができます。
-
-また、去年から先週までpatreonになることのメリットが全くなかった;;のですが、さすがに申し訳なくなってしまったので、これまでGitHubの =conao3/dotfiles= で公開していたdotfilesをプライベートに設定し、patreon限定でダウンロードできるようにしました。
-
-ぜひ下記URLからご支援いただければと思います。よろしくお願いします!
-
-[[https://www.patreon.com/conao3]]
 
 ** Footnotes
 [fn:1] : 実際に [[https://qiita.com/zonkyy/items/c090d0733ec6ccab4724][鬼軍曹.elというパッケージがあり]]、インストールすることで軍曹の指導を受けることができる。
@@ -6770,12 +6740,6 @@ Netlify + Hugo + ox-hugoで快適なブログ執筆環境を整えることが�
 ようやく情報発信する環境が整ったので、どんどん情報を発信していきたいと思います。
 
 まずは見やすいleaf.elのドキュメントを書きます!
-
-また、執筆現在は =conao3/netlify-src= と [[https://github.com/conao3/netlify-src-blob][conao3/netlify-src-blob]] をパブリックレポジトリとしていますが、後でプライベートレポジトリに変更し、[[https://www.patreon.com/conao3][Patreon]] の特典にします。
-
-本来公開するものを非公開にすることでしか価値を付けられないことをお許しください。
-
-ぜひ [[https://www.patreon.com/conao3][Patreon]] で私の活動のサポートをして頂けるとうれしいです!
 
 * 個人ブログのパーマリンクに関する最適戦略について
 :properties:
@@ -9893,8 +9857,6 @@ main.orgは次のような形です。
 ** まとめ
 ox-zennを使うことでorgドキュメントからZenn拡張の含まれたマークダウンを出力できるようになりました。
 ぜひみなさんもこのバックエンドを使ってorgからZennの記事を書いてもらえればと思います。
-
-気に入ってもらえたら、ぜひzennか [[https://www.patreon.com/conao3][patreon]] でサポートを頂ければと思います!
 
 ** Footnotes
 
@@ -38860,7 +38822,7 @@ Durable Objectsへの保存やWebSocketの制御、GitHub APIとの通信、CLI�
 公開サービスの [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] は1アカウントにつき週500件の完了runまで無料で遅延なく使えます。
 実際に待って受け取った完了runだけを数え、同じ試行を何度待ち直しても重複しません。
 
-Cloudflare Workersの運用費用をまかなうため、無料枠に上限を設けて [[https://github.com/sponsors/conao3][GitHub Sponsors]] で支援を募っています。
+Cloudflare Workersの運用費用をまかなうため、無料枠に上限を設けています。
 週500件を超えた分は月曜00:00 UTCのリセットまで10分遅れて届きますが、スポンサーのアカウントには遅延がありません。
 
 gh-lookoutはGitHub Actionsの =workflow_run= を対象にしているので、CircleCIやBuildkiteだけを使うリポジトリではCIなしと判定されます。
@@ -39015,7 +38977,7 @@ TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls,
 The hosted service [[https://gh-lookout.conao3.com/][gh-lookout.conao3.com]] gives each account 500 completed runs per week for free without delay.
 Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
-To help cover Cloudflare Workers costs, I cap the free tier and invite support through [[https://github.com/sponsors/conao3][GitHub Sponsors]].
+I cap the free tier to help cover Cloudflare Workers costs.
 Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC reset, while sponsor accounts have no delay.
 
 gh-lookout targets GitHub Actions =workflow_run= events, so repositories using external CI such as CircleCI or Buildkite report no CI.

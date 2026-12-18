@@ -461,19 +461,9 @@ use-packageが作られた当時はきちんとautoloadをパッケージ開発�
 
 ---
 
-最後にpatreonの宣伝をします。
-
 私はleaf.elやleaf-keywords、leaf-tree、leaf-convertといったleaf関連のEmacsパッケージ、他にもseml-modeやpppといったEmacsパッケージを書いています。作成した全てのパッケージと管理を手伝っているパッケージとリンクについては [Emacswikiのページ](https://www.emacswiki.org/emacs/Conao3)、アクティビティに関しては [GitHubのユーザーページ](https://github.com/conao3) を参照して頂ければと思います。
 
 ![img](../../../../resources/public/img/d22aed-Screenshot_2020-04-16_05-42-42.png)
-
-支援を頂くことで、これまでよりも気軽にオライリーの本をポチることができ、バイトの時間を減らしコーディングの時間を増やすことができます。
-
-また、去年から先週までpatreonになることのメリットが全くなかった;;のですが、さすがに申し訳なくなってしまったので、これまでGitHubの `conao3/dotfiles` で公開していたdotfilesをプライベートに設定し、patreon限定でダウンロードできるようにしました。
-
-ぜひ下記URLからご支援いただければと思います。よろしくお願いします!
-
-<https://www.patreon.com/conao3>
 
 
 # Footnotes

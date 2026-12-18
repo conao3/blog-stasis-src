@@ -265,7 +265,11 @@
 
 
 (def speculation-rules
-  "{\"prerender\":[{\"where\":{\"href_matches\":\"/*\"},\"eagerness\":\"moderate\"}]}")
+  ;; Only explicit visits should count towards sponsor referrals.
+  (json/write-str
+    {:prerender [{:where {:and [{:href_matches "/*"}
+                                {:not {:selector_matches ".sponsor-card"}}]}
+                  :eagerness "moderate"}]}))
 
 
 (defn paragraph-text
@@ -1138,20 +1142,53 @@
          (when draft? [:span {:class "draft-label"} (if (= page-lang "en") "Draft" "下書き")])])]]))
 
 
-;; Only the HTML pages in the support trial get a link. The campaign
-;; identifies the public post, never a visitor.
-(def sponsor-posts
-  {"/blog/2026/51d6b7.html" "51d6b7"
-   "/blog/2026/23d62c.html" "23d62c"
-   "/blog/2026/a5ff01.html" "a5ff01"
-   "/blog/2026/5aa352.html" "5aa352"})
+(defn- sponsor-id
+  "Keep existing post campaigns stable. Articles have language-specific slugs."
+  [path]
+  (let [id (if (article-path? path)
+             (str (if (str/starts-with? path "/article/en/") "article-en-" "article-ja-")
+                  (second (re-matches article-path-pattern path)))
+             (second (re-matches #"/blog/\d{4}/([a-z0-9]+)\.html" path)))]
+    (when-not (and id (<= (count (str "notes-" id)) 100))
+      (throw (ex-info "Invalid sponsor campaign" {:path path})))
+    id))
 
 
-(def sponsor-redirects
-  (into (sorted-map)
-        (for [id (vals sponsor-posts)]
-          [(str "/support/github/" id)
-           (str "https://github.com/sponsors/conao3?metadata_campaign=notes-" id)])))
+(defn- sponsor-path
+  [id]
+  (str "/support/github/" id))
+
+
+(defn- sponsor-redirects
+  [entries]
+  (reduce (fn [redirects [path _]]
+            (let [id (sponsor-id path)
+                  from (sponsor-path id)]
+              (when (contains? redirects from)
+                (throw (ex-info "Duplicate sponsor campaign" {:path path :from from})))
+              (assoc redirects from (str "https://github.com/sponsors/conao3?metadata_campaign=notes-" id))))
+          (sorted-map) entries))
+
+
+(defn- sponsor-card
+  [path en?]
+  [:div {:class "oss-support"}
+   [:a {:class "sponsor-card" :href (sponsor-path (sponsor-id path))
+        :target "_blank" :rel "noopener noreferrer nofollow"}
+    [:img {:src "/assets/icon.jpg" :alt "" :width 52 :height 52 :loading "lazy"}]
+    [:span {:class "sponsor-bio"}
+     [:strong "conao3"]
+     [:span (if en?
+              "I develop open source tools for Emacs, Clojure, and Lean."
+              "Emacs、Clojure、Lean などの OSS を開発しています。")]]
+    [:span {:class "sponsor-action"}
+     [:svg {:aria-hidden "true" :width 18 :height 18 :viewBox "0 0 24 24"}
+      [:path {:d "M12 20.5 3.9 12.6C-2 6.7 6.3-1.1 12 5.2c5.7-6.3 14 1.5 8.1 7.4Z"
+              :stroke "currentColor" :stroke-linejoin "round" :stroke-width 1.9 :fill "none"}]]
+     (if en? "Sponsor on GitHub" "GitHub Sponsors で支援する")
+     [:svg {:aria-hidden "true" :width 15 :height 15 :viewBox "0 0 24 24"}
+      [:path {:d "M6 18 18 6M6 6h12v12" :stroke "currentColor" :stroke-width 2
+              :fill "none" :stroke-linecap "round" :stroke-linejoin "round"}]]]]])
 
 
 (defn render-content
@@ -1207,13 +1244,7 @@
                               [:li (when (= level 3) {:class "toc-sub"})
                                [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
                      [:div {:class "content"} (hiccup/raw rendered-body)]
-                     (when-let [id (and post? (get sponsor-posts (:path page)))]
-                       [:p {:class "oss-support"}
-                        [:a {:href (str "/support/github/" id)
-                             :target "_blank" :rel "noopener noreferrer nofollow"}
-                         (if en?
-                           "Support conao3’s open source work on GitHub Sponsors"
-                           "GitHub Sponsors で conao3 の OSS 開発を支援する")]])
+                     (when entry? (sponsor-card (:path page) en?))
                      (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks))]
          (if split?
            [:div {:class "canvas-article-split"}
@@ -1824,9 +1855,8 @@
         parsed))))
 
 
-(defn site
-  ([] (site {:drafts? true}))
-  ([{:keys [drafts? include-public?] :or {include-public? true}}]
+(defn- build-site
+  [{:keys [drafts? include-public?] :or {include-public? true}}]
   (let [contribution-data (cached-contributions-data)
         portfolio-langs (->> (keys portfolio/paths)
                              (filter #(or drafts? (not (get-in portfolio/pages [% :draft?]))))
@@ -1963,7 +1993,9 @@
                      (update-vals #(cond-> %
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]
-    (stasis/merge-page-sources
+    {:sponsor-redirects (sponsor-redirects entries)
+     :pages
+     (stasis/merge-page-sources
       (cond->
         {:contents (into {} (map (fn [[path page]]
                                    [path (fn [_]
@@ -2029,17 +2061,23 @@
          :spectrum (-> (stasis/slurp-directory "generated/spectrum" #"\.[^.]+$")
                        (update-keys (partial str "/assets/spectrum")))}
         include-public?
-        (assoc :public (slurp-binary-directory "resources/public" #"\.[^.]+$")))))))
+        (assoc :public (slurp-binary-directory "resources/public" #"\.[^.]+$"))))}))
+
+
+(defn site
+  ([] (site {:drafts? true}))
+  ([opts] (:pages (build-site opts))))
 
 
 (defn export
   [& _args]
   (let [export-dir "./target"
         load-export-dir #(stasis/slurp-directory export-dir #"\.[^.]+$")
-        old-files (load-export-dir)]
+        old-files (load-export-dir)
+        {:keys [pages sponsor-redirects]} (build-site {:drafts? false})]
     (stasis/empty-directory! export-dir)
     (println "Exporting...")
-    (stasis/export-pages (site {:drafts? false}) "target/" stasis-config)
+    (stasis/export-pages pages "target/" stasis-config)
     (spit (io/file export-dir "_redirects")
           (str (str/trimr (slurp "resources/_redirects")) "\n"
                (str/join (for [[from to] sponsor-redirects]
@@ -2080,9 +2118,8 @@
         (let [cached @dev-site-cache]
           (if (and cached (= fp (:fingerprint cached)))
             cached
-            (let [entry {:fingerprint fp
-                         :pages (site {:drafts? true :include-public? false})
-                         :rendered (atom {})}]
+            (let [entry (assoc (build-site {:drafts? true :include-public? false})
+                               :fingerprint fp :rendered (atom {}))]
               (reset! dev-site-cache entry)
               entry)))))))
 
@@ -2118,7 +2155,7 @@
   []
   (fn [req]
     (let [entry (dev-site)
-          pages (:pages entry)
+          {:keys [pages sponsor-redirects]} entry
           uri (:uri req)]
       (cond
         (re-find #"^/preview/.*\.(md|org)$" uri)
