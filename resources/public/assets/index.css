@@ -1023,6 +1023,116 @@ pre code {
     font-variant-numeric: tabular-nums;
 }
 
+.oss-support {
+    container-type: inline-size;
+    margin-top: 32px;
+}
+
+.sponsor-card {
+    align-items: center;
+    background: var(--background-layer-1-color);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--corner-radius-large-default);
+    box-shadow: var(--drop-shadow-emphasized);
+    color: var(--gray-900);
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    line-height: 1.5;
+    padding: 20px 22px;
+    text-decoration: none;
+}
+
+.sponsor-card:is(:hover, :focus-visible) {
+    background: var(--background-elevated-color);
+    border-color: var(--gray-400);
+    box-shadow: var(--drop-shadow-elevated);
+}
+
+.sponsor-card img {
+    border-radius: 50%;
+    height: auto;
+    width: 100%;
+}
+
+.sponsor-bio strong {
+    display: block;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+}
+
+.sponsor-bio span {
+    color: var(--gray-700);
+    display: block;
+    font-size: var(--body-size-s);
+    line-height: 1.6;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.sponsor-action {
+    align-items: center;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--corner-radius-medium-default);
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.sponsor-action svg {
+    color: #f778ba;
+    flex: none;
+}
+
+.sponsor-action svg:last-child {
+    color: var(--gray-600);
+}
+
+.sponsor-card:is(:hover, :focus-visible) .sponsor-action {
+    background: #402536;
+    border-color: #d68ab3;
+}
+
+@container (max-width: 600px) {
+    .sponsor-card {
+        gap: 12px;
+        grid-template-columns: 44px minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .sponsor-bio strong {
+        font-size: 17px;
+    }
+
+    .sponsor-action {
+        grid-column: 1 / -1;
+        padding: 8px;
+    }
+}
+
+@container (max-width: 325px) {
+    .sponsor-card {
+        padding: 12px;
+    }
+
+    .sponsor-action {
+        font-size: 13px;
+        gap: 5px;
+    }
+
+    .sponsor-action svg:last-child {
+        display: none;
+    }
+}
+
 .backlinks,
 .related-posts {
     margin-top: var(--spacing-800);

@@ -146,7 +146,7 @@ TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls,
 The hosted service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) gives each account 500 completed runs per week for free without delay.
 Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
-To help cover Cloudflare Workers costs, I cap the free tier and invite support through [GitHub Sponsors](https://github.com/sponsors/conao3).
+I cap the free tier to help cover Cloudflare Workers costs.
 Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC reset, while sponsor accounts have no delay.
 
 gh-lookout targets GitHub Actions `workflow_run` events, so repositories using external CI such as CircleCI or Buildkite report no CI.

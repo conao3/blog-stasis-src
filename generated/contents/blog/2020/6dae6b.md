@@ -469,8 +469,6 @@ main.orgは次のような形です。
 ox-zennを使うことでorgドキュメントからZenn拡張の含まれたマークダウンを出力できるようになりました。
 ぜひみなさんもこのバックエンドを使ってorgからZennの記事を書いてもらえればと思います。
 
-気に入ってもらえたら、ぜひzennか [patreon](https://www.patreon.com/conao3) でサポートを頂ければと思います!
-
 
 # Footnotes
 
