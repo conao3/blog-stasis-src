@@ -45480,11 +45480,21 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 :properties:
 :export_file_name: generated/contents/blog/2026/a4d49c
 :export_date: 2026-12-13 09:30
-:export_updated: 2026-12-13 09:30
+:export_updated: 2026-12-17 23:31
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
 :end:
 
-セコムトラストシステムズさんの発行基盤を使うJPRSとセコムとNII UPKIのサーバー証明書が2026-12-19から順次強制失効されます。
+【2026-12-18追記】JPRSさんは [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][一部のサーバー証明書の失効を12月22日に延期する]] と発表しました。
+失効対象のうち、ACME対応版はすべて、従来版は再発行または更新で新しい証明書が発行済みの場合に、予定どおり12月19日に失効します。
+
+従来版の残りの証明書は、人命や重要インフラへの重大な影響が確認されなければ12月22日に失効します。
+影響が確認された場合は、JPRSさんとセコムトラストシステムズさんが協議して失効日を決めます。
+
+jprs-secom-revokeで分かるのは強制失効の対象かどうかです。
+個々の失効日は判定できません。
+新しい証明書の発行が済んでいても、サーバーが古い証明書を返していれば差し替えが必要です。
+
+セコムトラストシステムズさんの発行基盤を使うJPRSとセコムとNII UPKIのサーバー証明書が2026-12-19から順次失効します。
 対象の13中間CAと修正完了時刻、さらに152,917件の公式リストを =openssl= で1ホストずつ照合するのは手間がかかります。
 
 そこで [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke]] をTypeScriptで作りました。
@@ -45492,7 +45502,7 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 
 Apache-2.0ライセンスで公開しており、Cloudflare Workers上で動くWeb版とNode 22以降で動くローカルCLIが同じコア実装を共有しています。
 
-[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
+[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the SECOM / JPRS / NII UPKI forced revocation]]
 
 ** 何が起きているのか
 
@@ -45514,7 +45524,8 @@ Bug 2096366には対象TLS証明書のSHA-256フィンガープリントを並�
 ** Web版とCLIの使い方
 
 Web版はホスト名やURLを1行1件で最大30件までまとめて判定でき、結果のCSV保存と =openssl= 確認コマンドの一括コピーに対応しています。
-実在ホストで試すボタンを押すと、失効対象の =jprs.jp= 、再発行済みの =certs.nii.ac.jp= 、EV証明書で対象外の =www.secomtrust.net= 、他社CAの =github.com= の4件をその場で確かめられます。
+「実在ホストで試す」を押すと、 =jprs.jp= 、 =certs.nii.ac.jp= 、 =www.secomtrust.net= 、 =github.com= の4件をその場で確かめられます。
+以下は12月18日の発表前の画面です。
 
 [[./resources/public/img/a4d49c-checker.png]]
 
@@ -45594,20 +45605,31 @@ public class Sha1PrngRepro {
 ** 限界とまとめ
 
 CDNやリバースプロキシを挟む構成では外から見えるエッジ証明書しか取得できないため、オリジン側の証明書が残っていないかはCTログ検索かローカルCLIで合わせて確認する必要があります。
-2026-12-19の強制失効までに管理ドメインを棚卸しするときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
+管理ドメインで配信中の証明書を確認するときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
 このほかに公開しているWebツールは [[/sites/][サイト一覧]] にまとめています。
 
-* Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the Dec 19 forced revocation
+* Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the SECOM and JPRS revocations
 :properties:
 :export_file_name: generated/contents/blog/2026/97c448
 :export_date: 2026-12-13 09:30
-:export_updated: 2026-12-13 09:30
+:export_updated: 2026-12-17 23:31
 :export_lang: en
 :export_original: /blog/2026/a4d49c
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
 :end:
 
-Starting 2026-12-19, SECOM Trust Systems will revoke TLS server certificates issued across JPRS, SECOM, and NII UPKI infrastructure.
+On December 18, 2026, [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][JPRS announced that it would postpone revocation for some server certificates until December 22]].
+All affected ACME certificates are still due for revocation on December 19 (JST).
+The same date applies to affected certificates from the standard service if JPRS has already issued a replacement through reissuance or renewal.
+
+JPRS will revoke the remaining affected certificates on December 22 unless it confirms a serious risk to human life or critical infrastructure.
+In those cases, JPRS and SECOM Trust Systems will agree on a date separately.
+
+The checker tells you whether a certificate is affected.
+It cannot determine the revocation date for an individual certificate.
+Even if JPRS has issued a replacement, check that your server actually presents it.
+
+Starting December 19, SECOM Trust Systems will revoke affected TLS server certificates issued across JPRS, SECOM, and NII UPKI infrastructure.
 Checking each host by hand with =openssl= against 13 intermediate CAs, the remediation cutoff timestamp, and the 152,917-line official fingerprint list takes too much time.
 
 I built [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke]] in TypeScript to check hosts, PEM certificates, and SHA-256 fingerprints in one batch.
@@ -45616,7 +45638,7 @@ It also includes a browser lab that reproduces the predictable Java =SHA1PRNG= s
 The repository uses the Apache-2.0 license.
 Both the Cloudflare Workers web app and the local Node 22+ CLI run the same core TypeScript modules.
 
-[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the 2026-12-19 SECOM / JPRS / NII UPKI forced revocation]]
+[[github:conao3/ts-jprs-secom-revoke::TypeScript][Batch TLS/S/MIME certificate checker and OpenJDK SHA1PRNG lab for the SECOM / JPRS / NII UPKI forced revocation]]
 
 ** What happened
 
@@ -45638,7 +45660,8 @@ Bug 2096366 attaches [[https://bugzilla.mozilla.org/attachment.cgi?id=9697840][T
 ** Using the web app and CLI
 
 In the web app, paste up to 30 hostnames or URLs (one per line) to check them in parallel, export results as CSV, and copy ready-to-run =openssl= verification commands.
-The quick-test button checks 4 live hosts at once: =jprs.jp= (affected), =certs.nii.ac.jp= (reissued after remediation), =www.secomtrust.net= (EV, unaffected), and =github.com= (other CA).
+The quick-test button checks =jprs.jp=, =certs.nii.ac.jp=, =www.secomtrust.net=, and =github.com= at once.
+The screenshot below predates the December 18 announcement.
 
 [[./resources/public/img/97c448-checker.png]]
 
@@ -45717,7 +45740,7 @@ Even 127 bits of output stop acting as a CSPRNG when the seed entropy collapses 
 ** Limits and takeaway
 
 When a CDN or reverse proxy terminates TLS in front of your origin, a public probe sees only the edge certificate, so combine the web check with the CT log option or the local CLI against your origin hosts.
-If you need to audit domains before the 2026-12-19 revocation deadline, try [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]].
+To check which certificates your servers present, try [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]].
 
 * Rust標準ライブラリのLinux実装をLean 4と実機再現で検査して8件の不具合を見つけた
 :properties:
