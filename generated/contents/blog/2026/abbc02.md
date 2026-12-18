@@ -10,7 +10,7 @@ Multiple AI agents working in parallel stack up `gh run watch` calls after each 
 As shown in its [source](https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/watch/watch.go#L231-L241), `gh run watch` makes two API requests at 3-second intervals by default, consuming 2,400 requests per hour per agent.
 
 Three agents waiting at once reach 7,200 requests per hour, passing the [5,000-request hourly REST API limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for signed-in users.
-I built gh-lookout, a `gh` extension that receives GitHub webhooks on the public service [lookout.conao3.com](https://lookout.conao3.com/) and notifies your CLI.
+I built gh-lookout, a `gh` extension that receives GitHub webhooks on the public service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) and notifies your CLI.
 
 You run no local daemon and make zero API requests while waiting.
 Even on external open-source repositories where you cannot install the GitHub App, the same `gh lookout wait` command works.
@@ -24,11 +24,11 @@ This post walks through usage and architecture based on [v0.2.0](https://github.
 # Zero API Requests While Waiting
 
 Three agents waiting for CI for one hour make 7,200 REST API requests with `gh run watch` versus 0 with `gh lookout wait`.
-The chart below comes from the [lookout.conao3.com](https://lookout.conao3.com/) home page.
+The chart below comes from the [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) home page.
 
 ![img](../../../../resources/public/img/bc0993-relay-chart.png)
 
-gh-lookout runs on three parts: GitHub, the hosted service [lookout.conao3.com](https://lookout.conao3.com/), and the local `gh lookout` CLI.
+gh-lookout runs on three parts: GitHub, the hosted service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/), and the local `gh lookout` CLI.
 
 ![img](../../../../resources/public/img/abbc02-architecture.svg)
 
@@ -70,7 +70,7 @@ gh lookout status conao3/gh-lookout
 
 # How It Works
 
-The hosted service [lookout.conao3.com](https://lookout.conao3.com/) runs on Cloudflare Workers and Durable Objects.
+The hosted service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) runs on Cloudflare Workers and Durable Objects.
 For repositories with the public [gh-lookout](https://github.com/apps/gh-lookout) GitHub App installed, Lookout receives `workflow_run` webhooks from GitHub and saves the run state.
 
 Lookout tracks commits by SHA instead of pull requests, so direct pushes to `master` work the same way.
@@ -143,7 +143,7 @@ TypeScript and Rust handle Durable Object storage, WebSockets, GitHub API calls,
 
 # Pricing and Scope
 
-The hosted service [lookout.conao3.com](https://lookout.conao3.com/) gives each account 500 completed runs per week for free without delay.
+The hosted service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) gives each account 500 completed runs per week for free without delay.
 Lookout counts completed runs that you wait on and avoids double-counting repeated waits on the same attempt.
 
 To help cover Cloudflare Workers costs, I cap the free tier and invite support through [GitHub Sponsors](https://github.com/sponsors/conao3).
@@ -152,5 +152,5 @@ Runs beyond 500 in a week arrive 10 minutes late until the Monday 00:00 UTC rese
 gh-lookout targets GitHub Actions `workflow_run` events, so repositories using external CI such as CircleCI or Buildkite report no CI.
 Private repositories require installing the [gh-lookout GitHub App](https://github.com/apps/gh-lookout).
 
-Command flags and account management are in the [README](https://github.com/conao3/gh-lookout) and on your [account page](https://lookout.conao3.com/account).
+Command flags and account management are in the [README](https://github.com/conao3/gh-lookout) and on your [account page](https://gh-lookout.conao3.com/account).
 
