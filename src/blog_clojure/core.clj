@@ -1138,6 +1138,22 @@
          (when draft? [:span {:class "draft-label"} (if (= page-lang "en") "Draft" "下書き")])])]]))
 
 
+;; Only the HTML pages in the support trial get a link. The campaign
+;; identifies the public post, never a visitor.
+(def sponsor-posts
+  {"/blog/2026/51d6b7.html" "51d6b7"
+   "/blog/2026/23d62c.html" "23d62c"
+   "/blog/2026/a5ff01.html" "a5ff01"
+   "/blog/2026/5aa352.html" "5aa352"})
+
+
+(def sponsor-redirects
+  (into (sorted-map)
+        (for [id (vals sponsor-posts)]
+          [(str "/support/github/" id)
+           (str "https://github.com/sponsors/conao3?metadata_campaign=notes-" id)])))
+
+
 (defn render-content
   [{:keys [title body date datetime updated updated-datetime url post? article? tags tag-counts sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
   (let [page-lang (or lang "ja")
@@ -1191,6 +1207,13 @@
                               [:li (when (= level 3) {:class "toc-sub"})
                                [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
                      [:div {:class "content"} (hiccup/raw rendered-body)]
+                     (when-let [id (and post? (get sponsor-posts (:path page)))]
+                       [:p {:class "oss-support"}
+                        [:a {:href (str "/support/github/" id)
+                             :target "_blank" :rel "noopener noreferrer nofollow"}
+                         (if en?
+                           "Support conao3’s open source work on GitHub Sponsors"
+                           "GitHub Sponsors で conao3 の OSS 開発を支援する")]])
                      (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks))]
          (if split?
            [:div {:class "canvas-article-split"}
@@ -2017,7 +2040,10 @@
     (stasis/empty-directory! export-dir)
     (println "Exporting...")
     (stasis/export-pages (site {:drafts? false}) "target/" stasis-config)
-    (io/copy (io/file "resources/_redirects") (io/file export-dir "_redirects"))
+    (spit (io/file export-dir "_redirects")
+          (str (str/trimr (slurp "resources/_redirects")) "\n"
+               (str/join (for [[from to] sponsor-redirects]
+                           (str from " " to " 302\n")))))
     (io/copy (io/file "resources/_headers") (io/file export-dir "_headers"))
     (println "Export complete:")
     (stasis/report-differences old-files (load-export-dir))))
@@ -2100,6 +2126,9 @@
           (if (contains? pages target)
             (page-response 200 target (realize-dev-page entry target req))
             (not-found-response entry req)))
+
+        (contains? sponsor-redirects uri)
+        {:status 302 :headers {"Location" (get sponsor-redirects uri)} :body ""}
 
         (contains? pages uri)
         (let [raw (realize-dev-page entry uri req)]
