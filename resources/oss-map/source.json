@@ -26,7 +26,11 @@
         "rust-migraft",
         "rust-cljember",
         "lean-pekopuzzle",
-        "clojure-grafir-ddb"
+        "clojure-grafir-ddb",
+        "sample",
+        "lean-leancents",
+        "lean-leandantic",
+        "lean-schemafits"
       ]
     },
     {
@@ -691,6 +695,22 @@
     "feather.el": [
       "並列に非同期でインストールするパッケージマネージャ",
       "Parallel Emacs package manager with async installs"
+    ],
+    "sample": [
+      "Lean ライブラリをブラウザで試す",
+      "Try Lean libraries in the browser"
+    ],
+    "lean-leancents": [
+      "合計額を保つ金額の分配を証明",
+      "Split money with a proof that totals match"
+    ],
+    "lean-leandantic": [
+      "モデル定義から入力を検証し JSON Schema を生成",
+      "Validate data and generate JSON Schema"
+    ],
+    "lean-schemafits": [
+      "JSON Schema の後方互換性を証明し、違反例を提示",
+      "Prove schema compatibility or get a counterexample"
     ]
   },
   "edges": [
@@ -987,6 +1007,36 @@
       "feather.el",
       "feather に対応",
       "adds feather support"
+    ],
+    [
+      "sample",
+      "lean-leancents",
+      "金額を分配",
+      "splits payments with"
+    ],
+    [
+      "sample",
+      "lean-leandantic",
+      "JSON を検証",
+      "validates JSON with"
+    ],
+    [
+      "sample",
+      "lean-schemafits",
+      "スキーマを比較",
+      "compares schemas with"
+    ],
+    [
+      "sample",
+      "lean-leanfran",
+      "実行コードを生成",
+      "generates code with"
+    ],
+    [
+      "lean-leancents",
+      "lean-leanfran",
+      "4 言語のコードを生成",
+      "generates bindings with"
     ]
   ]
 }
