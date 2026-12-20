@@ -53,6 +53,18 @@ oss-map:
 rhythm:
 	node scripts/rhythm.mjs $(ID)
 
+.PHONY: voice-drift
+voice-drift:
+	node scripts/voice-drift.mjs $(ID)
+
+.PHONY: voice-trend
+voice-trend:
+	node scripts/voice-drift.mjs --trend $(or $(N),5)
+
+.PHONY: check-golden
+check-golden:
+	node scripts/voice-drift.mjs --check-golden
+
 .PHONY: check-images
 check-images:
 	node scripts/check-images.mjs

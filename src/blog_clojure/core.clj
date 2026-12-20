@@ -280,6 +280,8 @@
        (keep #(cond
                 (instance? org.commonmark.node.Text %) (.getLiteral %)
                 (instance? org.commonmark.node.Code %) (.getLiteral %)
+                (and (instance? org.commonmark.node.Link %)
+                     (nil? (.getFirstChild %))) (.getDestination %)
                 (instance? org.commonmark.node.SoftLineBreak %) " "))
        (apply str)
        (#(str/replace % #"\s+" " "))
@@ -851,11 +853,13 @@
 (def robots-txt
   (str "User-agent: *\n"
        "Content-Signal: search=yes, ai-input=yes, ai-train=no\n"
+       "Disallow: /support/\n"
        "Allow: /\n\n"
        (->> ai-user-agents
             (map #(str "User-agent: " % "\n"))
             (apply str))
        "Content-Signal: search=yes, ai-input=yes, ai-train=no\n"
+       "Disallow: /support/\n"
        "Allow: /\n\n"
        "Sitemap: " site-url "/sitemap.xml\n"))
 

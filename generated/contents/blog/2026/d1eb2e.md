@@ -247,4 +247,5 @@ If you want a browser GUI for local JSONL files, [PixelPaw Codex Trace](https://
 For `ThreadEvent` streams from `codex exec --json`, [Traceplain](https://traceplain.zakgov.com/codex-exec-jsonl-viewer) opens the format in the browser.
 
 The three live traces did not trigger `hook_prompt` or `function_call_output` against the live API, so the behavior of those two items comes from reading the `0.178.0` source code and tests.
+For binary and bundle size measurements of the OpenAI and Anthropic SDKs across Go, TypeScript, and Rust, see [OpenAI and Anthropic SDK Bloat](/blog/2026/27eaa8).
 

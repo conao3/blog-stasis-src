@@ -17128,6 +17128,7 @@ For profiling slow proofs on this repository, see the [[/blog/2026/ca523a][Leanw
 :export_updated: 2026-11-04 01:59
 :export_lang: en
 :export_tags: git security ai-agent release minsky-git cli shell claude-code llm compiler linux turing-complete
+:export_summary: How a single .git/config with fetch refspecs, a self-referential remote group, and one include turns git fetch into a Turing-complete Minsky machine.
 :end:
 
 This is a program:
@@ -17880,6 +17881,7 @@ Workers Buildsの環境でビルドできないサイトでも、ビルドをAct
 Workers BuildsがReleaseのtarをmasterの =SITE_SHA256= と照合するので、公開されるのは一致したtarだけです。
 
 Workersの静的アセットで配りたいけれど、CloudflareのトークンをGitHubに置きたくない、というときに使えます。
+PLaMo 3 Translateを手元のシェルパイプから単一バイナリで使う方法は [[/blog/2026/33d2c2][plamo-tr-localの紹介記事]] にまとめています。
 
 * Deploy GitHub Actions to Cloudflare Workers Without Tokens
 :properties:
@@ -17889,6 +17891,7 @@ Workersの静的アセットで配りたいけれど、Cloudflareのトークン
 :export_lang: en
 :export_original: /blog/2026/12e5f6
 :export_tags: github-actions cloudflare ci deployment security emacs-doc cloudflare-workers emacs static-site translation gettext make
+:export_summary: Build a static site in GitHub Actions, attach the archive to a GitHub Release, and deploy with Cloudflare Workers Builds using zero Cloudflare API tokens.
 :end:
 
 I build the site at [[https://emacs-doc.conao3.com]] with GitHub Actions and deploy it to Cloudflare Workers without creating a Cloudflare API token or storing one in GitHub.
@@ -18020,13 +18023,15 @@ My searches of GitHub code and the web turned up no other projects where Workers
 If your site needs tools outside the Workers Builds image, build it with GitHub Actions and attach the build to a public GitHub release.
 Workers Builds can deploy the site as static assets without a Cloudflare token in GitHub.
 Workers Builds compares the release archive with =SITE_SHA256= on master and deploys the archive that matches.
+To run PLaMo 3 Translate locally in shell pipes as a single binary, see [[/blog/2026/c5f673][plamo-tr-local]].
 
-* PLaMo 3 Translateを手元で動かしてパイプで訳すCLI plamo-tr-localを作った
+* PLaMo 3 TranslateローカルCLI plamo-tr-local: 公式CLIとの比較とパイプ活用
 :properties:
 :export_file_name: generated/contents/blog/2026/33d2c2
 :export_date: 2026-11-05 02:00
 :export_updated: 2026-12-07 18:45
 :export_tags: rust cargo nix llm cli translation plamo llama-cpp release rust-plamo-tr-local
+:export_summary: PLaMo 3 Translateをローカル実行する単一バイナリのRust製CLI plamo-tr-localを紹介。公式plamo-translate-cliとの違い、Vulkan GPU実測、パイプ実用レシピを解説。
 :end:
 
 Preferred Networksの翻訳特化LLM「PLaMo 3 Translate」をローカルで動かし、シェルのパイプで文章を訳せるRust製CLI =plamo-tr-local= を作りました。
@@ -19634,12 +19639,13 @@ The [[https://github.com/conao3/lean-clj/tree/master/samples][samples]] director
 Start with todo-cli for =deflean=, and with verified-clojure for verifying Clojure functions.
 I welcome issues and pull requests.
 
-* awsrを本家AWS CLIの新しいバージョンに毎日追従させる
+* Rust製AWS CLI互換awsrの毎日追従CI: 本家v2との出力差分を自動検証
 :properties:
 :export_file_name: generated/contents/blog/2026/7fe084
 :export_date: 2026-11-06 04:27
 :export_updated: 2026-11-06 04:27
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli cli testing cargo release
+:export_summary: AWS CLI v2互換のRust製CLI awsrで、本家の新バージョンに毎日追従するGitHub Actions互換テストCIを解説。差分のあるサービスだけを比較してPRを自動作成する仕組み。
 :end:
 
 [[/blog/2026/f681b9][前の記事]] で紹介した =awsr= はAWS CLI v2とバイト単位で同じ出力を返すRust製のCLIなので、同じ出力を返し続けるには、本家の新しいバージョンが出るたびに =awsr= も同じバージョンへ上げる必要があります。
@@ -19745,6 +19751,7 @@ PRのブランチにmasterをmergeし、その上に移植のcommitを積んで�
 :export_lang: en
 :export_original: /blog/2026/7fe084
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli cli testing cargo release
+:export_summary: How GitHub Actions tracks daily AWS CLI v2 releases for awsr, diffs only changed services against the official CLI, and opens compatibility check PRs.
 :end:
 
 =awsr=, the Rust CLI from [[/blog/2026/87e5cb][my previous post]], returns output byte for byte identical to the AWS CLI v2, so to keep returning the same output, =awsr= has to move to each new AWS CLI version as it comes out.
@@ -22477,6 +22484,7 @@ leanassayは、実行できる定理しか確かめられません。
 :export_lang: en
 :export_original: /blog/2026/51d6b7
 :export_tags: lean formal-verification testing mutation-testing release lean-leanassay rust-lsp-touchstone lean-leanfran rust-leanwisp rust-leansail rust-leankeel rust-leanwake rust-ritsuryo rust-ritsulint
+:export_summary: leanassay runs mutation testing on Lean 4 proofs and implementations to catch weak theorems that still type-check even when the underlying code is broken.
 :end:
 
 I built leanassay, a mutation testing tool for Lean 4 theorems that measures theorem quality: it runs broken versions of your functions against your theorems.
@@ -23186,6 +23194,7 @@ Leanの型とモデルを、複数の言語で使う共通語にしたいと考�
 :export_lang: en
 :export_original: /blog/2026/23d62c
 :export_tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran cli testing differential-testing
+:export_summary: Generate Rust, Python, TypeScript, and Clojure libraries from proved Lean 4 functions, and translate code back into Lean 4 for verification with leanfran.
 :end:
 I built leanfran, which lets you call functions written and proved in Lean 4 from Rust, Python, TypeScript, and Clojure.
 It also works the other way: it translates functions written in each of those languages into Lean so you can prove their properties, so you can both build implementations proved in Lean into your application and verify in Lean the implementations you write in your usual language.
@@ -24435,6 +24444,7 @@ Mathlibで確かめたのは31ファイルで、残りのファイルには掛�
 :export_lang: en
 :export_original: /blog/2026/d60a7d
 :export_tags: lean rust mathlib parser formatter release rust-leanwisp cli ast performance linter nix
+:export_summary: leanwisp formats Lean 4 code using Lean's own parser, verifies AST and comment preservation plus idempotency, and was tested on 31 Mathlib files.
 :end:
 
 I wrote leanwisp, a code formatter for Lean 4.
@@ -27760,6 +27770,7 @@ vectorの木の境界の前後でも =ArrayList= との食い違いは出ませ�
 Leanで証明した性質はどれも記事に書いたモデルの上で成り立つものです。
 モデルが実際のJavaのコードと同じ意味かは、ソースと再現の結果を突き合わせて確かめています。
 ClojureやTypeScriptやRustやPythonからLean 4の証明済み関数を直接呼び出したい場合は [[/blog/2026/23d62c][leanfran]] や、それを使ってブラウザで動く例を作った [[/blog/2026/2ce74f][ぺこらを探せ]] の記事も参照してください。
+JDKの適合テストキットをClojureの永続コレクションへ当てて並列Streamの不具合を見つけた続編は [[/blog/2026/e17f91][Guavaコレクションテストの検証記事]] にまとめています。
 
 * I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of
 :properties:
@@ -28000,6 +28011,7 @@ I proved up to 32 bits that =clojure.core/mod= matches the floored remainder.
 Every property I proved in Lean holds for the model shown in this article.
 I checked that each model means the same thing as the Java code by comparing it with the source and with the reproduced behavior.
 If you want to run Lean 4 proofs directly from Clojure, TypeScript, Rust, or Python, see [[/blog/2026/21ebbd][leanfran]] and a browser demo built with it in [[/blog/2026/968559][Find Pekora]].
+For a follow-up that catches a parallel Stream bug in Clojure vectors with Google's conformance suite, see [[/blog/2026/2d73c1][Running Guava's collection test kit on Clojure]].
 
 * Lean 4で証明した関数をGoから呼べて、Goの関数をLeanで証明できるleanfranのGo版を作った
 :properties:
@@ -30579,6 +30591,7 @@ Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介�
 :export_tags: emacs release-notes emacs-31 emacs-lisp diff tui keybinding tree-sitter tutorial posframe color-theme lisp
 :export_lang: en
 :export_original: /blog/2026/a0c17f
+:export_summary: Screenshots of 7 Emacs 31.1 features: live completion narrowing, window rotation, writable grep buffers, replace diff previews, fold counts, and TUI frames.
 :end:
 I picked seven new features from the Emacs 31.1 NEWS that you notice the moment you use them, and this post shows each one in a screenshot.
 They cut small chores out of daily editing: completion candidates narrow as you type, and you can edit grep results and send the edits back to the files.
@@ -31846,6 +31859,7 @@ Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介�
 :export_tags: emacs release-notes emacs-32 emacs-lisp init-el tutorial nix performance lsp diff keybinding shell
 :export_lang: en
 :export_original: /blog/2026/d711ab
+:export_summary: Screenshots of Emacs 32 (master) features: linear-time regexps, live replace previews, terminal C-S-a keys, outline comment folding, and diff-based rename.
 :end:
 I picked new features from the NEWS of the Emacs development version (master, which will become Emacs 32) that you notice the moment you use them, and this post shows each one in a screenshot.
 The highlights are regexp matching in time proportional to the input length, and a preview while you type a replacement.
@@ -32559,7 +32573,7 @@ Mathlib's =scripts/fix_deprecations.py= and =scripts/fix_unused_simp_args.py= re
 
 Leankeel supports Lean 4.35.0.
 
-* clojure.coreの46個の関数を性質の定理つきでLean 4から使えるleancloveを作った
+* clojure.coreの48個の関数を性質の定理つきでLean 4から使えるleancloveを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/c55cad
 :export_date: 2026-11-27 23:02
@@ -32568,11 +32582,11 @@ Leankeel supports Lean 4.35.0.
 :export_draft: t
 :end:
 
-Lean 4でclojure.coreの =partition-all= や =frequencies= など46個の関数を使えるライブラリとして、leancloveを作りました。
+Lean 4でclojure.coreの =partition-all= や =frequencies= など48個の関数を使えるライブラリとして、leancloveを作りました。
 関数はLeanのリストと =Option= と =HashMap= の上に書いていて、 =partitionAll= で分けた塊をつなぐと元のリストに戻ることや =frequencies= で数えた値が出現回数に等しいことを定理として証明しています。
 
 リポジトリは [[https://github.com/conao3/lean-leanclove][conao3/lean-leanclove]]、ライセンスはApache-2.0で、Leanの標準ライブラリのほかに依存はありません。
-この記事はLean 4.35.0と、この記事を書いた時点のmainの [[https://github.com/conao3/lean-leanclove/tree/9312d6c8ac058383d0fae6ffda2d2942e1906e50][9312d6c]] をもとに書いています。
+この記事はLean 4.35.0と、leancloveの [[https://github.com/conao3/lean-leanclove/tree/99a1324d59a438f1f19ac9023afdbe22ca3d349d][99a1324]] をもとに書いています。
 
 定理は使う側の証明から呼べるので、Leanで書いたプログラムの性質を証明するときに =partition-all= や =group-by= の性質を自分で証明し直さずに済みます。
 Clojureの記事としては [[/blog/2026/8bda7e][Clojure本体をLeanと差分テストで調べた記事]] と [[/blog/2026/76293c][clojure.coreの関数を数式で表したチートシート]] も書いています。
@@ -32586,29 +32600,29 @@ Lean 4.35.0のプロジェクトの =lakefile.toml= に次の行を足します�
 [[require]]
 name = "leanclove"
 git = "https://github.com/conao3/lean-leanclove.git"
-rev = "main"
+rev = "99a1324d59a438f1f19ac9023afdbe22ca3d349d"
 #+end_src
 
-=lake update leanclove= を実行すると =import LeanClove= で読み込めるようになります。
-関数は =LeanClove= の名前空間に入っていて、Clojureの名前の =partition-all= は =partitionAll= のようにLeanの名前の付け方に直しています。
+=lake update leanclove= を実行すると =import Leanclove= で読み込めるようになります。
+関数は =Leanclove= の名前空間に入っていて、Clojureの名前の =partition-all= は =partitionAll= のようにLeanの名前の付け方に直しています。
 
 =lake build= で次の =#eval= を動かすとコメントの値が出ます。
 
 #+begin_src lean
-import LeanClove
+import Leanclove
 
-#eval LeanClove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
-#eval LeanClove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
-#eval LeanClove.get (LeanClove.frequencies ["a", "b", "a"]) "a"  -- some 2
-#eval LeanClove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
+#eval Leanclove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
+#eval Leanclove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
+#eval Leanclove.get (Leanclove.frequencies ["a", "b", "a"]) "a"  -- some 2
+#eval Leanclove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
 #+end_src
 
 ** 定理を自分の証明に使う
 単語の列を3つずつの塊に分ける関数 =batches= を書いて、その性質を証明してみます。
 
 #+begin_src lean
-import LeanClove
-open LeanClove
+import Leanclove
+open Leanclove
 
 def batches (xs : List String) : List (List String) := partitionAll 3 xs
 
@@ -32632,7 +32646,7 @@ READMEの表は関数を6つの分野に分けて、それぞれで証明して�
 
 [[./resources/public/img/c55cad-functions.png]]
 
-公開している定理は50個で、 =rfl= で済むものが10個、Leanの標準ライブラリの補題を言い換えたものが25個、数行のタクティクで済むものが6個です。
+公開している定理は59個です。
 =flatten_partitionAll= 、 =length_interleave= 、 =nodup_distinct= 、 =dedupe_sublist= 、 =length_iterate= 、 =get_selectKeys= 、 =getD_groupBy= 、 =getD_frequencies= 、 =sum_frequencies= の9個を帰納法などでleancloveの中で証明しています。
 
 #+begin_src lean
@@ -32662,9 +32676,9 @@ Clojure 1.12.7とleancloveで同じ計算をすると、次の表のようにな
 | Clojure | Clojure 1.12.7の結果 | leanclove | leancloveの結果 |
 |---------+----------------------+-----------+-----------------|
 | =(take 3 (partition-all 0 [1 2]))= | =(() () ())= | =partitionAll 0 [1, 2]= | =[]= |
-| =(some (constantly false) [0])= | =nil= | =LeanClove.some (fun _ => Option.some false) [0]= | =some false= |
+| =(some (constantly false) [0])= | =nil= | =Leanclove.some (fun _ => Option.some false) [0]= | =some false= |
 | =(conj [2 3] 1)= | =[2 3 1]= | =conj [2, 3] 1= | =[1, 2, 3]= |
-| =(take 4 (iterate #(* 2 %) 1))= | =(1 2 4 8)= | =iterate 4 (· * 2) 1= | =[1, 2, 4, 8]= |
+| =(take 4 (iterate #(* 2 %) 1))= | =(1 2 4 8)= | =iterate 4 (fun x => x * 2) 1= | =[1, 2, 4, 8]= |
 
 Clojureの =partition-all= は大きさ0で空の塊を限りなく返すのですが、leancloveは空のリストを返します。
 
@@ -32679,7 +32693,7 @@ leancloveの関数はリストを返すので =iterate= は無限の列を作れ
 Clojure本体をLeanと差分テストで調べた記事ではClojureのJavaで書かれた層の小さな関数をLeanに写しました。
 leancloveはClojureの実装のモデルではなく、clojure.coreの名前と考え方をLeanの関数として書き直したライブラリです。
 
-* leanclove: use 46 clojure.core functions in Lean 4, with theorems you can reuse in your proofs
+* leanclove: use 48 clojure.core functions in Lean 4, with theorems you can reuse in your proofs
 :properties:
 :export_file_name: generated/contents/blog/2026/1a5d3f
 :export_original: /blog/2026/c55cad
@@ -32690,11 +32704,11 @@ leancloveはClojureの実装のモデルではなく、clojure.coreの名前と�
 :export_draft: t
 :end:
 
-I made leanclove, a Lean 4 library that gives you 46 clojure.core functions such as =partition-all= and =frequencies=.
+I made leanclove, a Lean 4 library that gives you 48 clojure.core functions such as =partition-all= and =frequencies=.
 The functions work on Lean lists, =Option=, and =HashMap=, and the library proves theorems about them: joining the chunks from =partitionAll= gives back the original list, and the count from =frequencies= equals the number of occurrences.
 
 The repository is [[https://github.com/conao3/lean-leanclove][conao3/lean-leanclove]], under the Apache-2.0 license, and it depends on nothing beyond the Lean standard library.
-This post uses Lean 4.35.0 and commit [[https://github.com/conao3/lean-leanclove/tree/9312d6c8ac058383d0fae6ffda2d2942e1906e50][9312d6c]], the head of main when I wrote it.
+This post uses Lean 4.35.0 and commit [[https://github.com/conao3/lean-leanclove/tree/99a1324d59a438f1f19ac9023afdbe22ca3d349d][99a1324]].
 
 Your own proofs can call these theorems, so when you prove a property of a Lean program you can use the laws of =partition-all= or =group-by= without proving them again.
 I have also written about Clojure in [[/blog/2026/e4f733][I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of]] and [[/blog/2026/315a71][A Clojure core cheat sheet in math notation]].
@@ -32708,29 +32722,29 @@ Add these lines to the =lakefile.toml= of a Lean 4.35.0 project.
 [[require]]
 name = "leanclove"
 git = "https://github.com/conao3/lean-leanclove.git"
-rev = "main"
+rev = "99a1324d59a438f1f19ac9023afdbe22ca3d349d"
 #+end_src
 
-Run =lake update leanclove=, and =import LeanClove= loads the library.
-The functions live in the =LeanClove= namespace, and the names follow Lean conventions, so Clojure's =partition-all= becomes =partitionAll=.
+Run =lake update leanclove=, and =import Leanclove= loads the library.
+The functions live in the =Leanclove= namespace, and the names follow Lean conventions, so Clojure's =partition-all= becomes =partitionAll=.
 
 Run =lake build=, and each =#eval= below prints the value in its comment.
 
 #+begin_src lean
-import LeanClove
+import Leanclove
 
-#eval LeanClove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
-#eval LeanClove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
-#eval LeanClove.get (LeanClove.frequencies ["a", "b", "a"]) "a"  -- some 2
-#eval LeanClove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
+#eval Leanclove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
+#eval Leanclove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
+#eval Leanclove.get (Leanclove.frequencies ["a", "b", "a"]) "a"  -- some 2
+#eval Leanclove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
 #+end_src
 
 ** Use the theorems in your own proofs
 I write a function =batches= that splits a list of words into chunks of three, and prove two properties of it.
 
 #+begin_src lean
-import LeanClove
-open LeanClove
+import Leanclove
+open Leanclove
 
 def batches (xs : List String) : List (List String) := partitionAll 3 xs
 
@@ -32754,8 +32768,8 @@ The README table sorts the functions into six areas and lists the laws proved in
 
 [[./resources/public/img/c55cad-functions.png]]
 
-The library exports 50 theorems: 10 close with =rfl=, 25 restate lemmas from the Lean standard library, and 6 close in a few lines of tactics.
-I proved the other 9 inside leanclove with induction and similar arguments: =flatten_partitionAll=, =length_interleave=, =nodup_distinct=, =dedupe_sublist=, =length_iterate=, =get_selectKeys=, =getD_groupBy=, =getD_frequencies=, and =sum_frequencies=.
+The library exports 59 theorems.
+I proved these 9 inside leanclove with induction and similar arguments: =flatten_partitionAll=, =length_interleave=, =nodup_distinct=, =dedupe_sublist=, =length_iterate=, =get_selectKeys=, =getD_groupBy=, =getD_frequencies=, and =sum_frequencies=.
 
 #+begin_src lean
 theorem nodup_distinct [BEq α] [LawfulBEq α] (xs : List α) : (distinct xs).Nodup
@@ -32770,7 +32784,7 @@ theorem sum_frequencies [LawfulBEq α] (xs : List α) :
     ((frequencies xs).toList.map Prod.snd).sum = xs.length
 #+end_src
 
-In the cheat sheet, I wrote the result of =distinct= with the condition "a_i ≠ a_j for every j < i", the value of =group-by= with "(f a_i) = y", and the value of =frequencies= with "cnt_i is how many times a_i occurs".
+In the cheat sheet, I wrote the result of =distinct= with the condition "a_i ≠ a_j for every j < i", the value of =group-by= with ~(f a_i) = y~, and the value of =frequencies= with "cnt_i is how many times a_i occurs".
 leanclove's =getD_groupBy= and =getD_frequencies= prove the same relations as the =group-by= and =frequencies= rows, and =getD_groupBy= also says that each group keeps the order of the original list.
 
 For =distinct=, =nodup_distinct= proves that the result has no duplicates and =mem_distinct= proves that it has the same elements as the input, and the theorems leave out which occurrence it keeps and in what order.
@@ -32784,9 +32798,9 @@ I ran the same computations in Clojure 1.12.7 and in leanclove and got the resul
 | Clojure | Result in Clojure 1.12.7 | leanclove | Result in leanclove |
 |---------+--------------------------+-----------+---------------------|
 | =(take 3 (partition-all 0 [1 2]))= | =(() () ())= | =partitionAll 0 [1, 2]= | =[]= |
-| =(some (constantly false) [0])= | =nil= | =LeanClove.some (fun _ => Option.some false) [0]= | =some false= |
+| =(some (constantly false) [0])= | =nil= | =Leanclove.some (fun _ => Option.some false) [0]= | =some false= |
 | =(conj [2 3] 1)= | =[2 3 1]= | =conj [2, 3] 1= | =[1, 2, 3]= |
-| =(take 4 (iterate #(* 2 %) 1))= | =(1 2 4 8)= | =iterate 4 (· * 2) 1= | =[1, 2, 4, 8]= |
+| =(take 4 (iterate #(* 2 %) 1))= | =(1 2 4 8)= | =iterate 4 (fun x => x * 2) 1= | =[1, 2, 4, 8]= |
 
 With a size of 0, Clojure's =partition-all= returns an endless sequence of empty chunks, and leanclove returns an empty list.
 
@@ -36659,7 +36673,7 @@ Mathlibの [[https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathl
 infoviewはEglotにも =lsp-mode= にも依存しない作りにしているので、どちらでつないでも同じinfoviewが出ます。
 Emacs 31のTree-sitter設定は [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] に、Lean 4の言語サーバー高速化は [[/blog/2026/060bea][Leansailの紹介記事]] にまとめています。
 
-* leaner-ts-mode: the VS Code Lean 4 infoview in Emacs
+* Lean 4 in Emacs: leaner-ts-mode Brings VS Code Infoview
 :properties:
 :export_file_name: generated/contents/blog/2026/7a84c4
 :export_date: 2026-11-28 01:40
@@ -36667,6 +36681,7 @@ Emacs 31のTree-sitter設定は [[/blog/2026/64079b][Tree-sitterの最小限の�
 :export_lang: en
 :export_original: /blog/2026/15007e
 :export_tags: emacs emacs-lisp lean lsp mathlib tree-sitter vscode release leaner-ts-mode-el formal-verification leaf-el package-management
+:export_summary: Use Lean 4 in Emacs with leaner-ts-mode: renders the VS Code infoview, goals, traces, and widgets like conv? inside Emacs buffers via Eglot or lsp-mode.
 :end:
 I wrote leaner-ts-mode, an Emacs major mode for Lean 4 that shows the same infoview as the VS Code extension in an Emacs buffer.
 It draws goals, messages, the types of subexpressions, traces and widgets such as =conv?= and =rw??= with Emacs text and images, without running JavaScript.
@@ -39282,6 +39297,7 @@ in
 
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
+CIから =codex exec --json= を非対話実行するときの終了コードとイベント判定は [[/blog/2026/8d8953][Codex CLI 0.178.0のCI検証記事]] にまとめています。
 
 * Run Claude Code and Codex CLI on NixOS Without nix-ld
 :properties:
@@ -39291,6 +39307,7 @@ NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リン�
 :export_tags: nix home-manager ai-agent claude-code codex nix-agents linux mcp security dotfiles cli tutorial
 :export_lang: en
 :export_original: /blog/2026/a2aa98
+:export_summary: Declarative NixOS and Home Manager setup for Claude Code and Codex CLI without nix-ld: autoPatchelf, musl binary, writable configs, and runtime fixes.
 :end:
 Claude Code and Codex CLI fail on NixOS when upstream binaries miss the dynamic linker, Codex spawns a background daemon from =/nix/store=, or the CLIs rewrite read-only config files.
 This setup keeps =programs.nix-ld= off by using an =autoPatchelf= Claude Code flake, the official musl Codex binary with a =--no-daemon= wrapper, and [[https://github.com/conao3/nix-agents][conao3/nix-agents]] on Home Manager.
@@ -39583,6 +39600,7 @@ This setup manages the CLI binaries and their config files, leaving three bounda
 
 Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
 Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and =programs.codex=, then look at [[https://github.com/conao3/nix-agents][nix-agents]] once you need multiple accounts or shared MCP definitions.
+For parsing =codex exec --json= exit codes and events reliably in CI, see [[/blog/2026/d1eb2e][Codex CLI 0.178.0 in CI]].
 
 * Cloudflare Workers無料プランで静的サイトをAgent-Readyにする
 :properties:
@@ -40948,6 +40966,7 @@ CUDパレットはMachadoらのシミュレーションを使い、一般色覚�
 ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
 Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 変換に使った [[/blog/2026/23d62c][leanfranの全体解説]] や [[/blog/2026/62c78e][Cloudflare Workers無料プランでの静的配信構成]]、このほかの公開Webツールは [[/sites/][サイト一覧]] にもまとめています。
+公開1週間後の43万PV実測と配信キャッシュの落とし穴は [[/blog/2026/6032e7][公開1週間の実測レポート]] に、同じ組合せ探索をブラウザで試せる事例は [[/blog/2026/8f510c][EFX反例の記事]] にまとめています。
 
 * Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran
 :properties:
@@ -41103,6 +41122,7 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 For the compiler behind it and the hosting setup, see the [[/blog/2026/21ebbd][leanfran overview]], [[/blog/2026/bb15df][static delivery on the Cloudflare Workers Free Plan]], and my [[/sites/][other web tools]].
+For first-week traffic numbers and caching lessons, see [[/blog/2026/b5eaae][430K Views on Cloudflare Free]], and for another interactive combinatorial check in the browser, see [[/blog/2026/25a11d][EFX Counterexample]].
 
 * ClojureのAIエージェント向けTree-sitter探索と常駐nREPL CLIのcljemberを作った
 :properties:
@@ -42085,6 +42105,7 @@ v0.1.0のゲストOSは =unkernel-rs= の仕様に合わせ =aarch64= Linuxの�
 
 外部MCPサーバーの自動ブリッジと実CLIラッパーはすでに動作しています。
 手元のエージェント環境で =cloaksh mcp= やRustライブラリから試せます。
+リポジトリの =.git/config= だけで任意計算が回るセキュリティ境界の例は [[/blog/2026/014092][git fetchはチューリング完全]] にまとめています。
 
 
 * cloaksh: a hybrid Linux shell for AI agents with host-side secrets and up to 330x faster tool pipelines
@@ -42267,6 +42288,7 @@ Host closures read arguments, stdio, signals, and mounted =:cow= workspaces, whi
 
 External stdio MCP auto-bridging and host CLI wrapping work out of the box.
 Try =cloaksh mcp= or the Rust library in your own agent setup.
+For a concrete security-boundary example where =.git/config= alone drives computation, see [[/blog/2026/1e0718][git fetch is Turing complete]].
 
 * Dockerもsudoも使わずにcargo test内で実Linuxのネットワーク障害を検証するwirebenchを作った
 :properties:
@@ -44730,7 +44752,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 提出した [[https://debbugs.gnu.org/82440][bug#82440]] と [[https://debbugs.gnu.org/82441][bug#82441]] の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
 最新のGNU Emacs本体とパッケージ動向は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[https://elispore.conao3.com/][Elispore]] でも確認できます。
 
-* Benchmarking Romacs ("up to 181x"): Where GNU Emacs (.eln) Is 7.5x Faster, Plus 16.6x and 2x Patches
+* Romacs vs GNU Emacs (.eln): Real Benchmarks and 16.6x Fixes
 :properties:
 :export_file_name: generated/contents/blog/2026/60f065
 :export_date: 2026-12-11 11:59
@@ -44738,6 +44760,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 :export_lang: en
 :export_original: /blog/2026/3f1dca
 :export_tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs byte-compile differential-testing testing oss-contribution c
+:export_summary: Real benchmarks of Romacs ("up to 181x") vs GNU Emacs 31.1 (.eln): where GNU Emacs is up to 7.5x faster, plus patches that speed up bottlenecks 16.6x.
 :end:
 
 [[https://github.com/romacs-org/romacs][Romacs]] is a Rust implementation of the Emacs Lisp runtime, and its author Thanos Apollo's [[https://thanosapollo.org/posts/romacs-intro/][introduction post]] drew a lot of discussion on [[https://news.ycombinator.com/item?id=50823234][Hacker News]].
@@ -45444,6 +45467,7 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 :export_date: 2026-12-13 09:30
 :export_updated: 2026-12-17 23:31
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
+:export_summary: JPRSとセコム証明書の強制失効をWebとCLIで一括確認できるjprs-secom-revokeと、JavaのSHA1PRNG再現ラボを紹介。対象CAと12月22日への一部延期情報も掲載。
 :end:
 
 【2026-12-18追記】JPRSさんは [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][一部のサーバー証明書の失効を12月22日に延期する]] と発表しました。
@@ -45570,7 +45594,7 @@ CDNやリバースプロキシを挟む構成では外から見えるエッジ�
 管理ドメインで配信中の証明書を確認するときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
 このほかに公開しているWebツールは [[/sites/][サイト一覧]] にまとめています。
 
-* Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the SECOM and JPRS revocations
+* SECOM & JPRS Certificate Revocation Checker & SHA1PRNG Lab
 :properties:
 :export_file_name: generated/contents/blog/2026/97c448
 :export_date: 2026-12-13 09:30
@@ -45578,6 +45602,7 @@ CDNやリバースプロキシを挟む構成では外から見えるエッジ�
 :export_lang: en
 :export_original: /blog/2026/a4d49c
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
+:export_summary: Batch-check domains affected by the JPRS and SECOM Passport for Web OV RSA CA 2024 revocations via web or CLI, plus an interactive Java SHA1PRNG lab.
 :end:
 
 On December 18, 2026, [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][JPRS announced that it would postpone revocation for some server certificates until December 22]].
@@ -47952,6 +47977,7 @@ LSPの言語サーバー本体は =eglot= が自動導入しないため、使�
 
 標準機能の仕様を詳しく調べるときは [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] や [[https://emacs-doc.conao3.com/emacs/Packages][Packages]] や [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] が役立ちます。
 外部パッケージを探すときは [[https://elispore.conao3.com/][Elispore]] で更新状況と対応バージョンを確認でき、Emacs 31の個別機能は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] で詳しく扱っています。
+自作minor modeで大規模バッファのoverlay描画が重くなる罠と対策は [[/blog/2026/c4143e][Emacsのoverlay二重管理を調べた記事]] にまとめています。
 
 * Modern Emacs 31 init.el in 2026: Built-ins, leaf, 4 Packages
 :properties:
@@ -48176,6 +48202,7 @@ Because =eglot= does not install language servers on its own, install the langua
 
 For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
 Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
+For overlay performance pitfalls when writing minor modes on large buffers, see [[/blog/2026/3bbd37][Quadratic Emacs Overlay Bugs and Minor-Mode Traps]].
 
 * Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
 :properties:
@@ -51183,6 +51210,7 @@ Python 3.15.2の4,071関数をAIエージェントで行ごとにモデル化し
 変換器自体の正しさは未証明で生成器と実行時の差分テストは残りますが、今回の =1 << mr_e= のようにCへ手で書き直した拍子に型幅を取り違える余地そのものを減らせます。
 
 Leanと既存言語の組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+CPython 3.15.2のC実装に手を入れて試した別の事例は [[/blog/2026/f4154e][PEP 638の構文マクロ実装記事]] にまとめています。
 
 どの手法を選んでも、Lean 4の証明器が保証するのはモデルと仮定の内側です。
 既存のCコードを扱うときは固定抜粋と人手レビューや差分テストでモデルとの境目を確かめ、新しく書くコードなら生成で二重実装の境目自体を減らすという使い分けが、今回のCPythonの1行修正からもよく見えてきます。
@@ -51361,6 +51389,7 @@ For smaller existing C components such as parsers, Meta's =code-proof= offers a 
 When writing new core logic instead of auditing legacy C, [[/blog/2026/21ebbd][leanfran]] avoids manual transcription by generating target-language code from Lean.
 The code generator itself is not proved and still requires differential testing against the runtime, yet generating the implementation removes the chance of slipping on an integer width while hand-porting an expression like =1 << mr_e=.
 For a broader breakdown of how to pair Lean with existing languages, see [[/blog/2026/7a37d0][Three Ways to Combine Lean 4 and Rust]] and [[https://deva.conao3.com/lean/][my Lean guide on deva.conao3.com]].
+For another hands-on CPython 3.15.2 C implementation experiment, see [[/blog/2026/2e46f5][cpython-pep638]].
 
 Regardless of workflow, the Lean 4 kernel certifies only what holds inside the model and its assumptions.
 CPython's one-line cast is a clear example of that boundary in practice: existing C requires pinned excerpts, review, or heavy differential testing to keep model and code aligned, while new components can shrink that boundary by generating code from Lean in the first place.
@@ -51497,6 +51526,7 @@ exit "$rc"
 =codex exec --json= の =ThreadEvent= 形式をそのまま開けるブラウザ向けビューアとしては、英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
 
 なお今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
+OpenAIとAnthropicのSDKを導入したときのバイナリやバンドルの肥大化については [[/blog/2026/9285ca][3言語実測の記事]] にまとめています。
 
 * Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed
 :properties:
@@ -51633,6 +51663,7 @@ If you want a browser GUI for local JSONL files, [[https://github.com/PixelPaw-L
 For =ThreadEvent= streams from =codex exec --json=, [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] opens the format in the browser.
 
 The three live traces did not trigger =hook_prompt= or =function_call_output= against the live API, so the behavior of those two items comes from reading the =0.178.0= source code and tests.
+For binary and bundle size measurements of the OpenAI and Anthropic SDKs across Go, TypeScript, and Rust, see [[/blog/2026/27eaa8][OpenAI and Anthropic SDK Bloat]].
 
 * OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
 :properties:
@@ -53665,6 +53696,682 @@ Java 21 =record= types, =sealed interface= hierarchies, and exhaustive =switch= 
 
 You can pull the runtime JAR from Maven Central at [[https://central.sonatype.com/artifact/io.github.conao3/leanfran-java/0.20.0][io.github.conao3:leanfran-java]] and try the runnable examples in [[https://github.com/conao3/lean-leanfran/tree/v0.20.0/langs/Java/samples][langs/Java/samples]].
 
+
+* 検証に通ったJSONの制約をそのまま証明として使えるLean 4のPydantic風ライブラリleandanticを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/f2f2df
+:export_date: 2026-12-20 09:17
+:export_updated: 2026-12-20 09:17
+:export_draft: t
+:export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+:end:
+
+Lean 4のPydantic風データ検証ライブラリ、leandanticを作りました。
+1つの =model= 宣言から構造体とバリデータ、JSON Schemaをまとめて生成し、検証に通った値の型に制約の証明をそのまま残せます。
+
+標準の =deriving FromJson= ではエラーが1件ずつしか返らず、既定値つきのフィールドを省略した入力も通りません。
+leandanticはすべてのエラーをまとめて返し、範囲やフィールド間の条件を部分型の証明として保持するので、後続の関数や定理で値を検査し直す必要がありません。
+
+リポジトリは [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] で、ライセンスはApache-2.0です。
+この記事の結果はLean 4.35.0と =v0.1.0= で確かめています。
+
+Leanの実装をWasmにコンパイルした [[https://sample.conao3.com/leandantic/][ブラウザデモ]] も公開しているので、インストールなしで手元から試せます。
+
+[[github:conao3/lean-leandantic::Lean][Pydantic-style validation, structured errors and JSON Schema in Lean 4]]
+
+[[./resources/public/img/f2f2df-demo.png]]
+
+** 導入と基本的な使い方
+
+leandanticは外部パッケージに依存せずLean 4標準ライブラリだけで動きます。
+Lean 4.35.0のプロジェクトへ入れるには =lakefile.toml= に依存を追加し、 =lake update= と =lake build= を実行します。
+
+#+begin_src toml
+[[require]]
+name = "leandantic"
+git = "https://github.com/conao3/lean-leandantic"
+rev = "v0.1.0"
+#+end_src
+
+=open scoped Leandantic.Syntax= を開くと =model= 宣言で構造体とバリデータをまとめて定義できます。
+
+#+begin_src lean
+import Leandantic
+open Leandantic
+open scoped Leandantic.Syntax
+
+model User (derive := true) where
+  name : String (minLength := 1)
+  age : Nat (ge := 18) (le := 120)
+  admin : Bool := false
+
+#eval User.validateJson r#"{"name":"Ada","age":"36"}"#
+-- Except.ok { name := "Ada", age := 36, admin := false }
+
+example (u : User) : 18 ≤ u.age.val ∧ u.age.val ≤ 120 := u.age.property
+#+end_src
+
+既定の緩いモードでは文字列の ="36"= が数値の =36= へ変換され、省略した =admin= にも既定値の =false= が補われます。
+
+同じフィールドを標準の =deriving FromJson= の構造体で定義して ={"name":"Ada","age":36}= を渡すと、 =admin= に既定値があっても =Bool expected= で失敗します。
+18以上といった範囲制約も型には書けません。
+
+異常な入力 ={"name":42,"age":17,"admin":"maybe"}= を渡すと =deriving FromJson= は最初の =name= の1件だけで止まりますが、leandanticは3か所の不備を位置とコード付きで一度に返します。
+冒頭のブラウザデモの入力欄へ貼り付けた画面も同じ入力を使っています。
+
+#+begin_src text
+3 validation errors for User
+name
+  Input should be a valid string [code=string_type]
+age
+  Input should be greater than or equal to 18 [code=greater_than_equal]
+admin
+  Input should be a valid boolean, unable to interpret input [code=bool_parsing]
+#+end_src
+
+** 検証に通った値の型に証明が残る
+
+~Nat (ge := 18) (le := 120)~ や ~String (minLength := 1)~ のように範囲を書いたフィールドはLeanの部分型 =Subtype= として生成されます。
+部分型は値 =.val= と条件を満たす証明 =.property= の組なので、 =User= を受け取った先の関数では =u.age.property= がそのまま =18 ≤ u.age.val ∧ u.age.val ≤ 120= の証明になります。
+
+TypeScriptのbrand型やScalaのrefined型でも検証済みのタグを型に付けられますが、leandanticのフィールドには命題の証明項そのものが残ります。
+整数の線形な不等式を自動で解くタクティクの =omega= などへそのまま渡せるので、後続の関数で範囲を調べ直す必要がありません。
+
+複数フィールドにまたがる条件は =where= 節で書けます。
+次の =Stay= モデルでは =as "check_out"= でJSON側のキー名を変え、 =where "invalid_range" at departure= でチェックインとチェックアウトの前後関係を宣言しています。
+
+=Stay.validateJsonChecked= が返す =Stay.Checked= は =Stay= の値と =arrival < departure= の証明を組にした部分型なので、宿泊日数を計算する =nights= 関数では再検査なしで1泊以上であることを証明できます。
+
+#+begin_src lean
+model Stay (strict := true, extra := .forbid) where
+  arrival : Nat
+  departure as "check_out" : Nat
+  where "invalid_range" at departure : (fun s => s.arrival < s.departure) =>
+    "Departure must be after arrival"
+
+def nights (s : Stay.Checked) : { n : Nat // 0 < n } :=
+  ⟨s.val.departure - s.val.arrival, by
+    have h : s.val.arrival < s.val.departure := s.property
+    omega⟩
+
+#eval (Stay.validateJsonChecked r#"{"arrival":3,"check_out":7}"#).map fun s => (nights s).val
+-- Except.ok 4
+#+end_src
+
+条件に反する ={"arrival":4,"check_out":3}= を渡すと =as "check_out"= で指定したキー名にエラーが付きます。
+返ったエラー =e= に =e.errors.map ErrorDetail.pointer= を呼ぶと、RFC 6901のJSON Pointerとして =#["/check_out"]= が返ります。
+
+#+begin_src text
+1 validation error for Stay
+check_out
+  Departure must be after arrival [code=invalid_range]
+#+end_src
+
+なお =as "check_out"= のような別名が他フィールドと重複したり、リテラル既定値が範囲外だったりする場合はコンパイル時にエラーで止まります。
+
+** JSON Schema出力と入力境界向けの機能
+
+宣言したモデルからDraft 2020-12のJSON Schemaも生成できます。
+先ほどの =Stay= で =Stay.jsonSchemaString= を呼ぶと次のスキーマが出ます。
+
+#+begin_src json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arrival": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "check_out": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arrival",
+    "check_out"
+  ],
+  "title": "Stay",
+  "type": "object"
+}
+#+end_src
+
+ただしJSON Schemaには =where= の相関条件や緩い変換と厳格モードの数値差までは表現されないため、スキーマとバリデータは同値ではありません。
+
+モデルのオプションや補助機能も、Pydanticや自作のClojureライブラリ [[/blog/2026/dfce8d][clantic]] に近い使い勝手で揃えています。
+~strict := true~ で暗黙変換を切り、 ~extra := .forbid~ で未知キーを拒否でき、モデルを定義せずに単独値や配列を検証したいときは =TypeAdapter= を使えます。
+
+なお厳格モードの整数解釈はパース後の =Lean.JsonNumber= で小数点以下の桁数が0であることを要求するため、 =1e2= や =2.4e1= は受理する一方 =24.0= や =240e-1= は拒否します。
+
+エラーの種類名と英語メッセージはPydanticに合わせていますが、キー名は =type= ではなく =code= で、未知キーの方針も =.ignore= と =.forbid= の2つだけです。
+
+=Codec.bool= の緩い変換は ="true"= と ="false"= のみを受理します。
+Pydanticが通す ="yes"= や ="on"= や ="True"= は拒否します。
+
+標準の =Lean.Json.parse= は大きな指数を持つ数値で10の累乗を展開します。
+手元の1回の計測では =1e999999999= を渡すと約14.8秒と最大メモリ約3.1GiBを消費しました。
+
+leandanticはパース前に =JsonLimits= で入力文字列を走査し、既定でサイズ8MiB、ネスト深さ128、仮数4,096桁、指数絶対値400を超えると =json_exponent_too_large= などで即座に拒否します。
+上限を変えたいときは =T.validateJsonWith= に =JsonLimits= を渡します。
+
+オブジェクトの重複キーは =Lean.Json.parse= と同じく既定で後勝ちですが、 ~T.validateJsonWithOptions { rejectDuplicateKeys := true }~ を呼ぶと ={"name":"Ada","age":18,"age":20,"admin":true}= のような重複を =json_duplicate_key= で拒否できます。
+また既定のエラー出力には問題となった入力値を含めないため、デバッグで表示したいときは ~render (withInput := true)~ を明示して呼びます。
+
+** 証明が保証する範囲と制約
+
+Leanでは =partial= を付けた関数は停止性の証明を省ける代わりに、定理の中で中身を展開できません。
+標準の =Lean.Json.parse= や重複キー拒否用の自前パーサ、自前レンダラの =JsonOutput.render= はこの =partial= なので、一般のJSON文字列を読み戻す定理を直接は書けません。
+
+そこでleandanticでは、 =Lean.Json= の値どうしの往復と、空白や =\uXXXX= エスケープを持たない専用文法での文字列往復の2つに分けて証明しています。
+
+[[./resources/public/img/f2f2df-guarantee-flow.svg]]
+
+| 保証の対象 | 仕組みと範囲 |
+|---+---|
+| フィールド範囲の =Subtype= | モデル生成時に部分型となり、値を持てば範囲条件の証明が型に残る |
+| =where= の =Checked= | =validateJsonChecked= を通したときだけ相関条件の証明つき値を得る |
+| =Lean.Json= 値レベルの往復 | =where= のないモデルはすべての値で、 =where= があれば条件を満たす値で =dumpJsonValue= が返す =Lean.Json= 値の往復を証明 |
+| 専用文法の =dumpVerified?= と =validateVerified= | =some s= を返したときに専用パーサで元の値へ戻る定理 =Model.validateVerified_dumpVerified= がある |
+| 通常経路の =validateJson (dumpJson a)= | パーサが文字列 =dumpJson a= を元の =Lean.Json= 値へ戻すことを仮定に置いた補題があり、実行時の挙動はテストで確認 |
+
+専用文法のエンコーダ =Model.dumpVerified?= が出力した文字列は、専用パーサ =VerifiedJson.validateVerified= で元の値へ戻ることを定理として示せます。
+
+#+begin_src lean
+example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
+    VerifiedJson.validateVerified s = .ok u :=
+  Model.validateVerified_dumpVerified u h
+#+end_src
+
+=Model.dumpVerified?= は出力の前に、専用文法の値から作り直した =Lean.Json= が元の値と一致するかを実行時に調べ、一致しなければ =none= を返します。
+=Json= の =BEq= では等式の証明にならないので、オブジェクトを保持する平衡木の形とサイズのキャッシュまで比べています。
+
+そのため戻り値は =Option String= になっており、 =some= を必ず返すという定理はありません。
+=U+0020= 未満の制御文字のうち =\n= と =\r= と =\t= 以外、たとえば =U+0001= を含む文字列では =none= を返します。
+
+冒頭の ="Ada"= と =36= の =User= を =u= とすると、 =u.dumpJson= は辞書順の ={"admin":false,"age":36,"name":"Ada"}= を出しますが、 =Model.dumpVerified? u= は =some "{\"age\":36,\"admin\":false,\"name\":\"Ada\"}"= となりキー順が異なります。
+仮数-120で小数点以下2桁の =Lean.JsonNumber= も =dumpJson= では =-1.20= になる一方、 =dumpVerified?= では =some "-120e-2"= になります。
+
+専用パーサは空白が1つ入るだけで失敗し入力制限や重複キー拒否も通らないため、信頼できない外部入力には通常の =validateJson= を使います。
+
+数値変換のうち =24.0= や =2400e-2= を =24= と読む =decimalNat?= には必要十分条件 =decimalNat?_iff= を証明しています。
+定理が実装の変更を検出できるかを調べる変異テストツールの [[/blog/2026/586347][leanassay]] で23件の変異がすべて検出されることも確認済みです。
+
+制約として、 =Stay= 型自体は ~def badStay : Stay := { arrival := 4, departure := 3 }~ のように手で作れるので、 =where= の証明は =Stay.Checked= 経由でのみ得られます。
+また =where= つきモデルを別のモデルのフィールドやリストへ入れ子にした場合、実行時に検査は走りますが外側のモデルには =Checked= 型が生成されません。
+
+現時点では =Float= と =inductive= の直和型は未対応です。
+範囲略記は =Nat= と =String= に限られます。
+
+先行するLean 4ライブラリには [[https://github.com/predictable-machines/lean4-json-schema][predictable-machines/lean4-json-schema]] の =v0.2.4= があります。
+
+あちらは =deriving HasJSONSchema= で構造体や帰納型からJSON Schemaを導出し、同名の =validateJson= で合否だけを返します。
+あわせて標準の =toJson= の出力がスキーマに適合することを証明します。
+
+型つきの値へ復号しながらすべてのエラーを蓄積し、検証後の値に部分型で証明を持たせるleandanticとは向きが異なります。
+
+** ブラウザデモの仕組み
+
+冒頭で紹介した [[https://sample.conao3.com/leandantic/][sample.conao3.com/leandantic/]] のブラウザデモはJavaScriptで書き直したモックではありません。
+私が作った [[/blog/2026/23d62c][leanfran]] 0.20.0のCバックエンドとEmscripten 6.0.9を使い、leandantic v0.1.0本体のLeanモデルを約318KiBのWasmへコンパイルしています。
+
+このWasmはWeb Workerでローカル実行しています。
+ネイティブLeanとWasmの出力が72ケースで一致することも確認済みです。
+
+モデル定義や詳しい使用例は [[https://github.com/conao3/lean-leandantic][GitHubリポジトリ]] に置いています。
+興味があればブラウザデモとあわせて覗いてみてください。
+
+* JSON Schemaの変更で通らなくなるリクエストを実例のJSONで返すleanpactをLean 4で作った
+:properties:
+:export_file_name: generated/contents/blog/2026/58e978
+:export_date: 2026-12-20 09:33
+:export_updated: 2026-12-20 09:33
+:export_draft: t
+:export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
+:end:
+
+APIや設定ファイルのJSON Schemaを更新するとき、既存のリクエストが新しいスキーマでも通るかどうかは気になります。
+構文の書き換えルールで比べるツールでは、受理する値が変わらない変更を誤って破壊的変更と報告したり、開いたオブジェクトへの任意プロパティ追加を見逃したりします。
+
+そこで2つのJSON Schema 2020-12が受理するJSON値の集合を比べる [[https://github.com/conao3/lean-leanpact][leanpact]] をApache-2.0で公開しました。
+Lean 4.35.0製のv0.2.0では、互換という答えが正しいことをLean 4で証明した判定と、非互換のときに通らなくなる具体的なリクエストJSON、そして判定できない場合の =unknown= の3種類を返します。
+
+[[github:conao3/lean-leanpact::Lean][Prove JSON Schema backward compatibility in Lean 4 or get a JSON counterexample.]]
+
+** なぜスキーマの後方互換性チェックは難しいのか
+
+構文の差分と意味の互換性がずれる代表例は、 =additionalProperties= を指定せず宣言していないキーも受け入れる開いたオブジェクトへの任意プロパティ追加です。
+旧スキーマ =user-open.json= は整数の必須フィールド =id= だけを持ち、新スキーマ =user-nick.json= で任意の文字列 =nickname= を追加したとします。
+
+#+begin_src json
+{"type":"object","properties":{"id":{"type":"integer"},"nickname":{"type":"string"}},"required":["id"]}
+#+end_src
+
+任意プロパティを足しただけに見えます。
+それでも =leanpact 0.2.0= で =check= を実行すると非互換と判定されて反例とJSON Pointer診断が返ります。
+
+#+begin_src text
+incompatible: the old schema accepts this instance but the new schema rejects it
+counterexample: {"id":0,"nickname":null}
+reason: optional property 'nickname' is constrained when present: value has the wrong JSON type (new #/properties/nickname/type, instance #/nickname); expected: "string"; actual: null
+#+end_src
+
+旧スキーマは宣言していないキーにどんな値が入っていても通すので ={"id":0,"nickname":null}= を受理しますが、新スキーマは =nickname= に文字列を要求するため拒否します。
+スキーマをAPIのリクエスト本文に使うなら旧スキーマで通る値がすべて新スキーマでも通る必要があるため、開いたオブジェクトへの型つき任意プロパティ追加はすべて非互換になります。
+
+一方でレスポンス本文に使うなら新スキーマが返す値が旧スキーマの範囲に収まる向きで比べるため、CLIでは新旧の引数を入れ替えて =check user-nick.json user-open.json= と実行します。
+この向きでは互換になります。
+
+最初から =additionalProperties: false= を付けた =user-closed.json= として設計しておけば、未宣言の =nickname= を含む値は旧スキーマの時点で拒否されます。
+そのため新スキーマで =nickname= の型を縛っても通らなくなる値がなく、リクエスト側でも互換だと証明できます。
+
+#+begin_src text
+compatible: every instance accepted by the old schema is accepted by the new schema
+#+end_src
+
+ただし開いたスキーマをあとから閉じる変更自体は非互換になり、最初から閉じたスキーマへ任意プロパティを足すと今度はレスポンス側が非互換になります。
+実際 =leanpact diff user-closed.json user-nick.json= を実行すると、逆方向の反例として ={"id":0,"nickname":""}= が返ります。
+
+反対に構文が変わっても受理するJSON値の集合がまったく同じになる例として、旧側を ={"type":"integer","exclusiveMinimum":0}= 、新側を ={"type":"integer","minimum":1}= とします。
+この2つを双方向比較の =leanpact diff= で比べると、両方向の互換性が確認されて同値と判定されます。
+
+#+begin_src text
+equivalent: both schemas accept exactly the same instances
+old → new: compatible
+new → old: compatible
+#+end_src
+
+** ブラウザデモと手元での試し方
+
+インストールなしで挙動を確かめられるように、 [[https://sample.conao3.com/leanpact/][leanpactのブラウザデモ]] を公開しています。
+Old schemaに =Open user= 、New schemaに =User with optional nickname= を選ぶと、反例と、どのプロパティが条件に合わないかの説明、新から旧への逆方向の結果を同じ画面で確認できます。
+
+[[./resources/public/img/58e978-demo.png]]
+
+このデモはLean 4の関数を他言語から呼ぶコードを生成する [[/blog/2026/23d62c][leanfran]] のv0.20.0でCのインターフェースを生成し、Lean 4.35.0のC出力と組み合わせています。
+Emscripten 6.0.9でビルドしたWeb Worker上のWebAssemblyランタイムは約1.0 MiBで、Brotli配信時は約242 KiBに収まります。
+
+ネイティブのLean実行ファイルとWebAssembly版では、13個のスキーマの全組み合わせ169ケースすべてで出力のバイト一致を確認しました。
+ブラウザ側の橋渡し処理が順方向も逆方向も反例を文字列のまま扱うので、JavaScriptの安全整数を超える =9007199254740993= のような値も丸められずに表示できます。
+
+leanpactは片方向の互換性を調べる =check= のほかに、双方向の同値判定を行う =diff= 、単体検証の =validate= 、OpenAPI比較の =openapi= を備えます。
+手元の端末からCLIとして試す場合は、Nixから次の1コマンドで実行できます。
+
+#+begin_src sh
+nix run github:conao3/lean-leanpact -- check old.json new.json
+#+end_src
+
+プルリクエストのCIでは新旧のスキーマへ =check= を掛けて終了コードで判定でき、未対応構文や判定保留を示す終了コード2の =unknown= を入力エラーの3と分けて扱えます。
+ファイル読み込みやOpenAPIモードを画面で試したいときは、 =nix run github:conao3/lean-leanpact#playground= でネイティブCLIを動かす [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/playground.md][ローカルplayground]] を起動できます。
+
+GitHub ReleasesのバイナリやGitHub Actionでの導入手順は [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/distribution.md][配布手順のドキュメント]] に記載しています。
+Lean 4プロジェクトの =lakefile.toml= からライブラリとして利用する手順は [[https://github.com/conao3/lean-leanpact][リポジトリのREADME]] に載せています。
+
+** 既存ツールや先行研究との違い
+
+既存ツールから比較対象を選ぶにあたり、OpenAPIの破壊的変更チェックで広く使われるルール照合型の [[https://github.com/oasdiff/oasdiff][oasdiff]] と、同じDraft 2020-12を対象に3値と反例を返しOpenAPIも扱える [[https://github.com/ostrowr/jsoncompat][jsoncompat]] を取り上げました。
+ほかの既存ツールにはPython製の [[https://github.com/IBM/jsonsubschema][IBM/jsonsubschema]] とTypeScript製の [[https://github.com/haggholm/is-json-schema-subset][is-json-schema-subset]] がありますが、前者はDraft 4固定でDraft 6以降への対応は [[https://github.com/IBM/jsonsubschema/issues/32][Issue #32]] が未解決のまま、後者は2022年から更新がなく真偽値だけを返します。
+
+実測ではleanpact 0.2.0、各スキーマをOpenAPI 3.1のリクエスト本文に入れて =oasdiff breaking= を掛けたoasdiff 1.46.0、npmで配布されているWebAssembly版を =deserializer= 役割の既定設定で動かしたjsoncompat 0.6.0を比べました。
+
+| ケース | leanpact 0.2.0 | oasdiff 1.46.0 | jsoncompat 0.6.0 |
+|---|---|---|---|
+| 開いたオブジェクトに任意文字列 =nickname= を追加 | =incompatible= 、最初から閉じれば =compatible= | 破壊的変更なし | =compatible= |
+| 整数の =exclusiveMinimum: 0= から =minimum: 1= | =compatible= 、 =diff= で =equivalent= | エラー =request-body-min-set= | =compatible= |
+| 値が変わらない =if= と =then= や =not= の追加 | =compatible= | エラー =request-body-if-added= など | =compatible= |
+| =unevaluatedProperties: false= や =if= と =then= や =not= で値が減る変更 | 反例つき =incompatible= | warningやerror、反例なし | =unknown= |
+| =$defs= 経由の再帰木で =integer= から =number= | =unknown= | 破壊的変更なし | =compatible= |
+
+開いたオブジェクトへの任意文字列追加で =jsoncompat= が =compatible= を返すのは、READMEに明記された設計の仮定によるものです。
+旧バージョンの送信側は未宣言の任意プロパティを送らないと仮定しており、スキーマが通す値を仮定なしで数えるleanpactとは前提が異なります。
+
+2行目と3行目のように受理する値が変わらない書き換えでは、ルール照合型のoasdiff 1.46.0がエラーを返します。
+OpenAPI 3.0形式の =exclusiveMinimum= でも =request-body-min-increased= となり、文字列に =format: email= を足す変更でも =request-body-type-changed= のエラーになります。
+
+一方でleanpactと =jsoncompat= はDraft 2020-12の仕様どおり既定で =format= を注釈として扱うため、 =format: email= の追加に =compatible= を返します。
+4行目の値が減る変更ではjsoncompat 0.6.0のCLI版で =--fuzz 100000= まで探索を広げても =unknown= のままでしたが、5行目の再帰木では逆にleanpactが =unknown= になりoasdiffとjsoncompatが正しく判定します。
+
+学術面の先行研究としては、Attoucheさんらの [[https://www.vldb.org/pvldb/vol15/p4002-sartiani.pdf][Witness Generation for JSON Schema]] がDraft-06で =uniqueItems= 以外の包含判定と反例生成を示しています。
+Lean 4には [[https://github.com/nicholasphair/lean-json-schema][lean-json-schema]] や [[https://github.com/Julian/jsonschema.lean][jsonschema.lean]] もありますが、どちらも単体検証器であり、片方が受理する値をもう片方もすべて受理するかの判定と反例生成を証明の対象にした点がleanpactの違いです。
+
+** Lean 4で証明している範囲と証明の外側
+
+形式検証のツールでは証明の内側にある処理と外側にある処理を切り分けておく必要があり、leanpactも次のように層を分けて構成しています。
+
+[[./resources/public/img/58e978-trust-boundary.svg]]
+
+証明のコアはJSON SchemaをLeanのデータ型として表した =Schema= の上に置き、 =check_compatible_sound= と =check_incompatible_sound= を証明しています。
+前者は互換と返せば旧が受理する全JSON値を新も受理することを、後者は非互換と返せば反例が旧で通り新で落ちることを保証します。
+
+平坦なスカラー型や有限の =const= と =enum= 、さらに旧スキーマが整数に限られ =multipleOf= を使わない場合では、互換か非互換かを必ず答えられます。
+そのうち有限の =const= と =enum= 、および =multipleOf= を使わない整数の範囲では、JSONのノード数と文字数と数値のビット長を足した大きさで、返した反例より小さい反例が存在しないことも証明しています。
+
+一方でJSONテキストと正規表現の構文解析に加えて、 =Leanpact/Json.lean= での =$ref= や =$dynamicRef= や =$id= や =$anchor= の展開は証明の外側にあります。
+=Leanpact/Cli.lean= で反例をJSON文字列へ戻して再検証する処理も同様に外へ置いており、これらを外部テストスイートと差分テストで確かめています。
+
+検証には [[https://github.com/json-schema-org/JSON-Schema-Test-Suite][JSON Schema Test Suite]] のDraft 2020-12固定リビジョン =b529d5fbf5e2= を使いました。
+必須キーワード36ファイル1,190件では、各テスト値を ={"const": ...}= に包んで比べる =check= と単体検証の =validate= の両方で全件一致しています。
+
+リポジトリに同梱していない任意項目中心の残り343件では、271件が通過して72件が =unknown= になりました。
+誤答は0件でした。
+
+これに加えて =python-jsonschema= とNode.jsの正規表現エンジンとの差分テストもCIで回しています。
+未対応の構文に出会ったときは推測で答えず、たとえば先読みの =(?=)= を含む =pattern= を持つ =examples/unsupported-regex.json= と =examples/user-v1.json= を比べると次の出力になります。
+
+#+begin_src text
+unknown: a schema uses keywords outside the supported subset
+unsupported in old: #/properties/email/pattern (regex outside verified subset)
+#+end_src
+
+** 現在の限界とOpenAPI対応の状況
+
+健全性を優先して判定できないケースを =unknown= として返す設計のため、実際には互換でもv0.2.0では判定しきれない例が残っています。
+=pattern= への冗長な =maxLength= 追加や =pattern= を =abc= から =ab= へ緩める変更に加えて、 =pattern= に単語境界の =\b= やDraft-07の =$schema= を含む同一スキーマ同士も =unknown= になります。
+
+補助機能の =leanpact openapi= については [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/openapi.md][OpenAPIドキュメント]] に仕様を記載しています。
+OpenAPI 3.0.xの文書と3.1.xの文書を並べて比較でき、リクエストとレスポンスで比較の向きを切り替え、HTTP 100から599について =200= のような個別指定と =2XX= のクラス指定と =default= の対応づけも扱えます。
+
+ただしv0.2.0では =servers= や =security= や応答の =headers= に未対応で、引用符なしURLや複数行文字列を含むYAMLも読めません。
+2 MiBのサイズ上限もあるため実在の公開仕様をそのまま渡すと =unknown= になりやすく、OpenAPI文書全体の監視には現時点では =oasdiff= や =jsoncompat= のほうが実用的です。
+
+** おわりに
+
+今回の実測から、受理する値が変わらない書き換えを破壊的変更と誤検知しない点と、非互換のときに通らなくなるJSONそのものを返せる点がleanpactの持ち味だと確認できました。
+今後は再帰スキーマや正規表現の対応範囲を広げつつ、OpenAPI向けのYAMLパーサーや =servers= と =security= への対応も進めていきます。
+
+まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] でプリセットの反例やJSON Pointer診断を触ってみて、手元のスキーマで試すときは [[https://github.com/conao3/lean-leanpact][lean-leanpact]] から動かしてみてください。
+
+* ライブラリごとに答えが割れる金額の按分を1つのLean 4定義にまとめたleancentを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/78d188
+:export_date: 2026-12-20 10:30
+:export_updated: 2026-12-20 10:30
+:export_draft: t
+:export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:end:
+
+金額の按分は合計を保存していても端数の配り方がライブラリごとやバージョンごとに割れるため、複数言語にまたがると画面とバックエンドでズレが出ます。
+そこで按分と日割りの規則をLean 4で定義して性質を証明し、TypeScriptとPythonとRustとGoへ単一の実装として出力する金額計算ライブラリleancentを作りました。
+
+全通貨対応ライブラリの置き換えではなく、USDとJPYの2通貨に絞って按分と丸めの規則を1か所へまとめた実装です。
+ソースコードは [[https://github.com/conao3/lean-leancent][GitHubリポジトリ]] でApache-2.0ライセンスとして公開しており、現行リリースv0.2.0の各言語版はGitHub ReleasesとGitタグで配布しています。
+
+[[github:conao3/lean-leancent::Lean][Type-safe money with proven split totals in Lean 4]]
+
+** 同じ入力でも答えが割れる金額の按分
+
+既存の金額ライブラリもUSDならセントやJPYなら円といった最小単位の整数で金額を持ち、按分後の合計を元の金額と一致させています。
+
+言語ごとの違いを確かめるため、TypeScriptの定番である [[https://github.com/dinerojs/dinero.js][Dinero.js]] のv1系とv2系、Goの [[https://github.com/Rhymond/go-money][go-money]] 、Rustの [[https://github.com/varunsrin/rusty_money][rusty-money]] を選び仕様差が1つずつ現れる最小の5入力を渡しました。
+金額の単位はすべてセントです。
+
+| 入力 | leancent 0.2.0 | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
+|---+---+---+---+---+---|
+| 2を[2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
+| 5を[0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
+| -10を[1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
+| 2を[1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
+| 2を[1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+
+[[./resources/public/img/78d188-allocation-comparison.svg]]
+
+1行目ではleancent以外の4実装がいずれも厳密値1.0の先頭へ2セントを入れて誤差がちょうど1になります。
+続く2行目ではgo-money 1.0.15だけが重み0の先頭に1セントを配ります。
+
+3行目の負額を見ると、Dinero.js 1.9.1とrusty-money 0.5.1は正額 =[4, 3, 3]= から端数の位置が反転しています。
+4行目の均等重みではleancentだけが =[1, 0, 1, 0]= を返します。
+
+5行目では最大剰余を採るDinero.js 2.0.2だけが =[0, 0, 2]= となります。
+なおPythonの定番である [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] には按分関数自体がありません。
+
+どの実装にもそれぞれの設計理由がありますが、言語やバージョンをまたぐと意図しない1セントのズレが生まれます。
+
+** leancentの按分規則とLean 4で証明した4つの性質
+
+leancentでは等分の =split= と重み付き按分の =allocate= で役割を分けて定義しています。
+=split= は商を配って余りを先頭から1単位ずつ足す規則で、100ドルを3等分すると =[3334, 3333, 3333]= に、2セントを4等分すると =[1, 1, 0, 0]= になります。
+
+一方の =allocate= は分割払いや月次按分のように途中までの累計額を揃えたい場面を想定し、累計切り上げの差分で各取り分を求めます。
+2セントを =[1, 1, 1, 1]= で配ると先頭からの厳密な累計は0.5、1.0、1.5、2.0になり、切り上げた1、1、2、2の隣どうしの差を取ることで =[1, 0, 1, 0]= になります。
+
+負の金額では絶対値で同じ計算をしてから符号を戻すため、-2セントを =[1, 1, 1, 1]= で分けると =[-1, 0, -1, 0]= になります。
+個々の枠を厳密値へ近づける用途では =[1, 1, 98]= に2を配って =[0, 0, 2]= を返す最大剰余のほうが近く、leancentでは =[1, 1, 98]= が =[1, 0, 1]= で重みを並べ替えた =[98, 1, 1]= が =[2, 0, 0]= と順序によって結果が変わります。
+
+先の表で1行目から4行目に差が出た次の4つの性質はLean 4で全称定理として証明しています。
+なお5行目は性質の欠如ではなく最大剰余との方式差です。
+
+- 1行目: 各取り分と厳密な比例配分値との誤差が常に最小単位未満に収まる =Money.allocate_quota=
+- 2行目: 重み0の要素には必ず0を配る =Money.allocate_zero_weight=
+- 3行目: 符号を反転しても同じ位置に端数が付く =Money.allocate_neg=
+- 4行目: 先頭k件までの累計額が絶対値の累計切り上げに一致する =Money.total_take_allocate=
+
+これらにあわせて合計保存の =Money.total_allocate= と等分の =Money.total_split= も証明済みです。
+
+#+begin_src lean
+import Leancent
+open Leancent
+
+#eval ((usd 2).split 4).map (·.amount)                  -- [1, 1, 0, 0]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)    -- [1, 0, 1, 0]
+#eval ((usd 2).allocate [2, 1, 1]).map (·.amount)       -- [1, 1, 0]
+#eval ((usd (-10)).allocate [1, 1, 1]).map (·.amount)   -- [-4, -3, -3]
+#+end_src
+
+合計保存だけの弱い定理では端数を後ろへ寄せる変更や残重み計算の誤りを見逃します。
+そこで実装の一部を自動で書き換えて定理が破れるか試す変異テストツールのleanassayを使い、上記の各定理がそうした破損を検出することを確かめています。
+
+leanassayの仕組みは [[/blog/2026/586347][leankeelとleanassayの記事]] に書いています。
+
+** 日割りの丸めと通貨混在の扱い
+
+*** 日割り計算のmulDivと丸め
+
+日割り計算の =mulDiv= は最後に1度だけ丸めます。
+月額100ドルの17/31日割りは1日あたり3.23ドルへ先に丸めて17倍すると54.91ドルになりますが、分子を先に掛けて銀行丸めの =halfEven= で丸める =(usd 10000).mulDiv 17 31 .halfEven= は5484セントの54.84ドルを返します。
+
+銀行丸めの =halfEven= と四捨五入の =halfUp= の使い分けや、小数リテラルを浮動小数点なしで扱う =percent= の詳細は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#usage][v0.2.0のREADME]] にまとめています。
+
+*** 通貨混在と0除算の防ぎ方
+
+通貨混在と0除算の防ぎ方はLeanと4言語版で異なります。
+Lean本体では型引数 =Money .USD= と =Money .JPY= により =usd 1 + jpy 1= がコンパイルエラーになり、0除算や空重みも証明引数でコンパイル時に弾かれます。
+
+一方のTypeScriptとPythonとRustとGoでは通貨を型ではなく値として持つ =TaggedMoney= を経由するため、通貨混在や0除算は実行時に =null= や =None= や =nil= で拒否します。
+=Leancent.Bindings= では加減算、合計、按分、日割り、丸め、百分率に通貨タグの保存や合計保存などの定理を付けています。
+
+** ブラウザデモと4言語での最小手順
+
+按分の挙動はブラウザデモの [[https://sample.conao3.com/leancent/][sample.conao3.com/leancent/]] で確認できます。
+
+[[./resources/public/img/78d188-demo.png]]
+
+デモではリリース版v0.2.0のleanfran生成TypeScriptがブラウザ内で動き、 =split= と =allocate= の2操作を試せます。
+用意しているプリセットは =2¢ for 4= や =2¢ by 2, 1, 1= に加え、 =5¢ by 0, 1, 1= と =¥1,000 by weight= と =-10¢ by 1, 1, 1= の5種類で、 =2¢ for 4= はEqualとWeightedのタブ切り替えで =[1, 1, 0, 0]= と =[1, 0, 1, 0]= を見比べられます。
+
+Lean 4ではLean v4.35.0を前提とし、 =lakefile.toml= に ~rev = "v0.2.0"~ を指定します。
+
+#+begin_src toml
+[[require]]
+name = "leancent"
+git = "https://github.com/conao3/lean-leancent"
+rev = "v0.2.0"
+#+end_src
+
+TypeScriptはtarballで入れます。
+
+#+begin_src bash
+npm install \
+  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0.tgz
+#+end_src
+
+#+begin_src typescript
+import { allocate, format, mulDiv, usd } from "leancent";
+
+console.log(allocate(usd(2n), [2n, 1n, 1n])?.map(format));
+// [ 'USD 0.01', 'USD 0.01', 'USD 0.00' ]
+
+const prorated = mulDiv(usd(10000n), 17n, 31n, "halfEven");
+console.log(prorated ? format(prorated) : null);
+// USD 54.84
+#+end_src
+
+Pythonは3.12以上を対象としておりwheelで入れると同じ入力でTypeScriptと同じ結果が返ります。
+
+#+begin_src bash
+uv pip install \
+  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0-py3-none-any.whl
+#+end_src
+
+#+begin_src python
+import leancent as lc
+
+parts = lc.allocate(lc.usd(2), [2, 1, 1])
+print([lc.format_money(p) for p in parts])
+# ['USD 0.01', 'USD 0.01', 'USD 0.00']
+
+prorated = lc.mul_div(lc.usd(10000), 17, 31, lc.RoundingMode.halfEven)
+print(lc.format_money(prorated))
+# USD 54.84
+#+end_src
+
+Rustは =Cargo.toml= でGitタグを指定します。
+
+#+begin_src toml
+[dependencies]
+leancent = { git = "https://github.com/conao3/lean-leancent", tag = "v0.2.0" }
+#+end_src
+
+Goは1.26以上を対象としており =go get= で導入します。
+
+#+begin_src bash
+go get github.com/conao3/lean-leancent/bindings/go@v0.2.0
+#+end_src
+
+RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#quick-start][v0.2.0のQuick start]] に、Go連携の仕組みや型マッピングの詳細は [[/blog/2026/ad14a8][leanfranのGo版の記事]] に書いています。
+
+** 検証している範囲と制約
+
+もちろん形式証明の対象はLean 4本体の関数であり、変換器のleanfranや各言語ランタイムは証明の外にあります。
+変換器の設計は [[/blog/2026/23d62c][leanfranの記事]] に書いています。
+
+生成コードとLean本体の一致はv0.2.0時点で8分類56件の共有テスト、4,096要素の入力を使う =total= と =allocate= と =split= のスタック安全性テスト3本、5言語の新規プロジェクト利用テスト =make test-consumers= で検証しています。
+さらに9演算各100件のシード付き乱数差分テスト900件もCIごとに回しています。
+
+ISO 4217全通貨への対応や為替換算やロケール整形は対象外です。
+Lean本体パッケージに外部依存はありませんが、生成された各言語版はleanfranランタイムに依存し、TypeScript版はleanfranの型定義が参照する =fast-check= も依存に含みます。
+
+単一のLean定義から複数言語へ出力する構成は [[/blog/2026/9087ca][Goの在庫引き当てを検証した記事]] や [[/blog/2026/2ce74f][ぺこらを探せの記事]] でも使っていますが、金額の按分は仕様が小さいぶん言語ごとのズレが目立ちやすく同じ仕組みとよく合いました。
+手元で挙動を確かめたいときは [[https://sample.conao3.com/leancent/][ブラウザデモ]] でプリセットを切り替え、実装や証明の詳細は [[https://github.com/conao3/lean-leancent][GitHubリポジトリ]] を覗いてみてください。
+
+
+* Emacs 31のuser-lisp/でmacroexpandは通るのにコマンドがinvalid-functionになる理由
+:properties:
+:export_file_name: generated/contents/blog/2026/89ce76
+:export_date: 2026-12-20 11:01
+:export_updated: 2026-12-20 11:01
+:export_draft: t
+:export_tags: emacs emacs-31 emacs-lisp macro byte-compile compiler init-el dotfiles testing tutorial user-lisp autoload
+:end:
+
+Emacs 31.1の =user-lisp/= で別ファイルのマクロに =;;;###autoload= を付け、 =require= なしで使うと =invalid-function= で止まります。
+起動時のコンパイルが自動読み込みより先に走るためで、再起動しても直らず利用側へ =require= を書くと直ります。
+
+ところが手で =macroexpand= を呼ぶと今のマクロ定義が展開されます。
+=macroexpand= は起動後に読み込まれた定義を見るのに対し、コマンドにはコンパイル時点の未展開の処理が残っているためです。
+
+[[./resources/public/img/89ce76-user-lisp-compile-order.svg]]
+
+** 手元で試せる最小の2ファイルと結果
+
+Emacs 31の =user-lisp/= の基本は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] にまとめています。
+ここではマクロ定義とコマンド利用を2ファイルへ分けます。
+
+まず =user-lisp/my-macros.el= を用意します。
+
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t; -*-
+;;;###autoload
+(defmacro my-greeting ()
+  '(concat "v" "1"))
+(provide 'my-macros)
+#+end_src
+
+次に =user-lisp/my-cmds.el= を =require= なしで置きます。
+
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t; -*-
+;;;###autoload
+(defun my-hello ()
+  (interactive)
+  (message "%s" (my-greeting)))
+#+end_src
+
+=init.el= は不要です。
+次のコマンドだけでEmacs 31.1の現象を再現できます。
+
+#+begin_src sh
+mkdir -p /tmp/ul/user-lisp
+# 上の2ファイルを /tmp/ul/user-lisp/ へ置く
+emacs --init-directory /tmp/ul
+#+end_src
+
+このディレクトリで順に試した結果をまとめます。
+
+| 手順 | M-x my-hello | M-: (macroexpand '(my-greeting)) |
+|---+---+---|
+| =require= なしで起動 | =Invalid function: my-greeting= | =(concat "v" "1")= |
+| そのまま再起動 | =Invalid function: my-greeting= | =(concat "v" "1")= |
+| =my-cmds.el= の2行目に =(require 'my-macros)= を足して再起動 | =v1= | =(concat "v" "1")= |
+| =my-macros.el= の ="1"= を ="2"= に直して再起動 | =v1= | =(concat "v" "2")= |
+| そのセッションで =C-u M-x prepare-user-lisp= して再起動 | =v2= | =(concat "v" "2")= |
+
+Emacs 31.1のネイティブコンパイル対応版と非対応版のどちらでも、定義側のファイル名を前にしても後ろにしても同じ結果でした。
+
+** なぜmacroexpandは通りコマンドだけ壊れるのか
+
+原因は起動時の処理順にあります。
+Emacs 31.1では [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1568-L1572][startup.el]] の条件に従い起動時に [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1243-L1284][prepare-user-lisp]] が動きます。
+
+この関数は自動読み込み用ファイルを生成して各ファイルをコンパイルし、最後にその自動読み込み用ファイルを読み込みます。
+
+コンパイル時点では自動読み込み用ファイルがまだ読まれていません。
+そのため =my-greeting= はマクロと分からず関数呼び出しとしてコンパイルされます。
+
+定義側を先にコンパイルしても [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/lispref/macros.texi#L187-L199][マクロのコンパイル規則]] により別ファイルへ定義は引き継がれません。
+ファイル名順を変えても同じ結果になります。
+
+公式の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3191-L3208][マニュアルのuser-lisp/説明]] や [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] は明示的に読み込まずに使えると書いています。
+しかしそれは起動後の話で起動時のコンパイルには当てはまりません。
+
+起動が終われば状況が変わります。
+その時点で [[https://emacs-doc.conao3.com/elisp/Autoload][Emacs Lispリファレンス日本語訳のAutoload]] の仕組みが有効になり、コマンド自体は見つかって =macroexpand= も今の定義を展開できます。
+
+再起動してもエラーが消えない理由とマクロだけ ="2"= に直しても =v1= が返る理由は同じです。
+内部の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/emacs-lisp/bytecomp.el#L2115-L2134][byte-recompile-file]] がそのファイル自身の =.el= と =.elc= の更新時刻しか比べないため =my-cmds.elc= が作り直されません。
+
+別ファイルのマクロを変えても利用側の =.el= はそのままです。
+手動バイトコンパイルの考え方は [[/blog/2019/6c5374][init.elをバイトコンパイルする記事]] にも書いています。
+
+** requireの追加とマクロ更新後の強制再コンパイル
+
+=invalid-function= を直すには =user-lisp/my-cmds.el= の2行目にトップレベルの =(require 'my-macros)= を足して再起動します。
+
+Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Lispリファレンス日本語訳のCompiling Macros]] のとおりトップレベルの =require= がバイトコンパイル時にも実行されます。
+さらに保存で =.el= が =.elc= より新しくなるため生成済みファイルを消さなくても次の起動で再コンパイルが走ります。
+
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t; -*-
+(require 'my-macros)
+;;;###autoload
+(defun my-hello ()
+  (interactive)
+  (message "%s" (my-greeting)))
+#+end_src
+
+マクロを直した後に古い値が返るときは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3227-L3233][マニュアルの強制再コンパイル]] に従います。
+マクロを修正して一度再起動してから =C-u M-x prepare-user-lisp= を実行し、もう一度再起動すると新しい定義が反映されます。
+
+手元の =user-lisp/= でマクロを別ファイルへ分けるときは、この2ファイルで挙動を確かめてみてください。
 
 * COMMENT Local variables
 # Local Variables:

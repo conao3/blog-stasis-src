@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 954" width="1100" height="954" role="img" aria-label="同じ按分入力で割れる5実装の結果">
+  <defs>
+    <style>
+      .sans { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 24px; font-weight: 700; fill: #f3f4f6; }
+      .legend { font-size: 20px; font-weight: 500; fill: #d1d5db; }
+      .row-input { font-size: 20px; font-weight: 700; fill: #f3f4f6; }
+      .row-prop { font-size: 20px; font-weight: 600; fill: #93c5fd; }
+      .val-left { font-size: 22px; font-weight: 700; fill: #34d399; }
+      .val-right { font-size: 22px; font-weight: 700; fill: #fbbf24; }
+      .libs { font-size: 20px; font-weight: 400; fill: #d1d5db; }
+      .note-left { font-size: 20px; font-weight: 400; fill: #6ee7b7; }
+      .note-right { font-size: 20px; font-weight: 400; fill: #fbbf24; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="954" rx="12" fill="#111111"/>
+  <text x="28" y="42" class="sans title">同じ按分入力で割れる5実装の結果</text>
+  <rect x="28" y="60" width="16" height="16" rx="4" fill="#34d399"/>
+  <text x="52" y="75" class="sans legend">leancent と一致する出力</text>
+  <rect x="348" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
+  <text x="372" y="75" class="sans legend">leancent と異なる出力</text>
+
+  <rect x="24" y="98" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="130" class="sans row-input">2セントを <tspan class="mono">[2, 1, 1]</tspan></text>
+  <text x="560" y="130" class="sans row-prop">性質: 誤差は1未満</text>
+  <line x1="40" y1="142" x2="1060" y2="142" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="152" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="184" class="mono val-left">[1, 1, 0]</text>
+    <rect x="246" y="164" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="169" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="164" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="286" y="169" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="314" y="164" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="321" y1="176" x2="331" y2="176" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="56" y="220" class="sans libs">leancent</text>
+  <rect x="560" y="152" width="500" height="86" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="184" class="mono val-right">[2, 0, 0]</text>
+    <rect x="766" y="164" width="42" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="169" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="788" y="169" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="816" y="164" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="823" y1="176" x2="833" y2="176" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="848" y="164" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="855" y1="176" x2="865" y2="176" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="576" y="220" class="sans libs">Dinero.js 1.9、2.0、go-money、rusty-money</text>
+  <rect x="24" y="262" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="294" class="sans row-input">5セントを <tspan class="mono">[0, 1, 1]</tspan></text>
+  <text x="560" y="294" class="sans row-prop">性質: 重み0は0</text>
+  <line x1="40" y1="306" x2="1060" y2="306" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="316" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="348" class="mono val-left">[0, 3, 2]</text>
+    <rect x="246" y="328" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="253" y1="340" x2="263" y2="340" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="278" y="328" width="58" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="284" y="333" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="300" y="333" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="316" y="333" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="344" y="328" width="42" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="350" y="333" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="366" y="333" width="12" height="14" rx="3" fill="#34d399"/>
+  <text x="56" y="384" class="sans libs">leancent、Dinero.js 1.9、2.0、rusty-money</text>
+  <rect x="560" y="316" width="500" height="86" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="348" class="mono val-right">[1, 2, 2]</text>
+    <rect x="766" y="328" width="26" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="333" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="800" y="328" width="42" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="806" y="333" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="822" y="333" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="850" y="328" width="42" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="856" y="333" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="872" y="333" width="12" height="14" rx="3" fill="#fbbf24"/>
+  <text x="576" y="384" class="sans libs">go-money</text>
+  <rect x="24" y="426" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="458" class="sans row-input">-10セントを <tspan class="mono">[1, 1, 1]</tspan></text>
+  <text x="560" y="458" class="sans row-prop">性質: 符号反転で対称</text>
+  <line x1="40" y1="470" x2="1060" y2="470" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="480" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="512" class="mono val-left">[-4, -3, -3]</text>
+  <text x="246" y="511" class="sans note-left">正の [4, 3, 3] と対称</text>
+  <text x="56" y="548" class="sans libs">leancent、Dinero.js 2.0、go-money</text>
+  <rect x="560" y="480" width="500" height="86" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="512" class="mono val-right">[-3, -3, -4]</text>
+  <text x="766" y="511" class="sans note-right">正と端数位置が逆</text>
+  <text x="576" y="548" class="sans libs">Dinero.js 1.9、rusty-money</text>
+  <rect x="24" y="590" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="622" class="sans row-input">2セントを <tspan class="mono">[1, 1, 1, 1]</tspan></text>
+  <text x="560" y="622" class="sans row-prop">性質: 途中累計を切り上げ</text>
+  <line x1="40" y1="634" x2="1060" y2="634" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="644" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="676" class="mono val-left">[1, 0, 1, 0]</text>
+    <rect x="246" y="656" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="661" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="656" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="287" y1="668" x2="297" y2="668" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="312" y="656" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="318" y="661" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="346" y="656" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="353" y1="668" x2="363" y2="668" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="56" y="712" class="sans libs">leancent</text>
+  <rect x="560" y="644" width="500" height="86" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="676" class="mono val-right">[1, 1, 0, 0]</text>
+    <rect x="766" y="656" width="26" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="661" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="800" y="656" width="26" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="806" y="661" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="834" y="656" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="841" y1="668" x2="851" y2="668" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="866" y="656" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="873" y1="668" x2="883" y2="668" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="576" y="712" class="sans libs">Dinero.js 1.9、2.0、go-money、rusty-money</text>
+  <rect x="24" y="754" width="1052" height="180" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="786" class="sans row-input">2セントを <tspan class="mono">[1, 1, 98]</tspan></text>
+  <text x="560" y="786" class="sans row-prop">方式: 累計切り上げと最大剰余</text>
+  <line x1="40" y1="798" x2="1060" y2="798" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="808" width="500" height="114" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="840" class="mono val-left">[1, 0, 1]</text>
+    <rect x="246" y="820" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="825" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="820" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="287" y1="832" x2="297" y2="832" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="312" y="820" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="318" y="825" width="12" height="14" rx="3" fill="#34d399"/>
+  <text x="56" y="876" class="sans libs">leancent、Dinero.js 1.9、</text>
+  <text x="56" y="904" class="sans libs">go-money、rusty-money</text>
+  <rect x="560" y="808" width="500" height="114" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="840" class="mono val-right">[0, 0, 2]</text>
+    <rect x="766" y="820" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="773" y1="832" x2="783" y2="832" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="798" y="820" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="805" y1="832" x2="815" y2="832" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="830" y="820" width="42" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="836" y="825" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="852" y="825" width="12" height="14" rx="3" fill="#fbbf24"/>
+  <text x="576" y="876" class="sans libs">Dinero.js 2.0</text>
+</svg>
