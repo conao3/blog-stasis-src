@@ -18,5 +18,8 @@ jobs:
       - run: nix develop -c node --test scripts/update-contributions.test.mjs
       - run: nix develop -c node --test scripts/post-index.test.mjs
       - run: nix develop -c make check-post-index
+      - run: nix develop -c node --test scripts/rhythm.test.mjs
+      - run: nix develop -c node --test scripts/voice-drift.test.mjs
+      - run: nix develop -c make check-golden
       - run: nix develop -c npm ci
       - run: nix develop -c make build
