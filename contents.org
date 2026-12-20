@@ -53706,17 +53706,16 @@ You can pull the runtime JAR from Maven Central at [[https://central.sonatype.co
 :export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
 :end:
 
-Lean 4で外部のJSONを受け取るとき、標準の =deriving FromJson= だけではエラーが1件ずつしか分からず既定値つきのフィールドを省いた入力も通りません。
-通過した値も素の =Nat= や =String= のままなので、後続の関数で範囲やフィールド間の条件をもう一度検査する手間がかかります。
+Lean 4のPydantic風データ検証ライブラリ、Leandanticを作りました。
+1つの =model= 宣言から構造体とバリデータ、JSON Schemaをまとめて生成し、検証に通った値の型に制約の証明をそのまま残せます。
 
-そこでPydanticや自作のClojureライブラリ [[/blog/2026/dfce8d][clantic]] に倣い、1つの =model= 宣言から、構造体、すべてのエラーをまとめて返すバリデータ、エンコーダ、Draft 2020-12のJSON Schemaまで生成するライブラリLeandanticを作りました。
-検証に通った値には制約の証明がそのまま型に残るので、後続のLeanの関数や定理で再検査せずに使えます。
+標準の =deriving FromJson= ではエラーが1件ずつしか返らず、既定値つきのフィールドを省略した入力も通りません。
+Leandanticはすべてのエラーをまとめて返し、範囲やフィールド間の条件を部分型の証明として保持するので、後続の関数や定理で値を検査し直す必要がありません。
 
 リポジトリは [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] で、ライセンスはApache-2.0です。
-本体は外部パッケージに依存せずLean 4標準ライブラリだけで動き、この記事では =v0.1.0= とLean 4.35.0を使って使い方と仕組みを紹介します。
+この記事の結果はLean 4.35.0と =v0.1.0= で確かめています。
 
-同じLeanモデルをWasmにコンパイルした [[https://sample.conao3.com/leandantic/][ブラウザデモ]] も公開しています。
-インストールなしで手元から試せます。
+Leanの実装をWasmにコンパイルした [[https://sample.conao3.com/leandantic/][ブラウザデモ]] も公開しているので、インストールなしで手元から試せます。
 
 [[github:conao3/lean-leandantic::Lean][Pydantic-style validation, structured errors and JSON Schema in Lean 4]]
 
@@ -53724,8 +53723,8 @@ Lean 4で外部のJSONを受け取るとき、標準の =deriving FromJson= だ�
 
 ** 導入と基本的な使い方
 
-Lean 4.35.0のプロジェクトへ入れるには =lakefile.toml= に依存を追加します。
-続けて =lake update= と =lake build= を実行すれば準備完了です。
+Leandanticは外部パッケージに依存せずLean 4標準ライブラリだけで動きます。
+Lean 4.35.0のプロジェクトへ入れるには =lakefile.toml= に依存を追加し、 =lake update= と =lake build= を実行します。
 
 #+begin_src toml
 [[require]]
@@ -53840,7 +53839,7 @@ check_out
 
 ただしJSON Schemaには =where= の相関条件や緩い変換と厳格モードの数値差までは表現されないため、スキーマとバリデータは同値ではありません。
 
-モデルのオプションや補助機能もPydanticに近い使い勝手で揃えています。
+モデルのオプションや補助機能も、Pydanticや自作のClojureライブラリ [[/blog/2026/dfce8d][clantic]] に近い使い勝手で揃えています。
 ~strict := true~ で暗黙変換を切り、 ~extra := .forbid~ で未知キーを拒否でき、モデルを定義せずに単独値や配列を検証したいときは =TypeAdapter= を使えます。
 
 なお厳格モードの整数解釈はパース後の =Lean.JsonNumber= で小数点以下の桁数が0であることを要求するため、 =1e2= や =2.4e1= は受理する一方 =24.0= や =240e-1= は拒否します。
