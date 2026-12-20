@@ -54059,6 +54059,189 @@ OpenAPI 3.0.xの文書と3.1.xの文書を並べて比較でき、リクエス�
 
 まずは [[https://sample.conao3.com/schemafits/][ブラウザデモ]] でプリセットの反例やJSON Pointer診断を触ってみて、手元のスキーマで試すときは [[https://github.com/conao3/lean-schemafits][lean-schemafits]] から動かしてみてください。
 
+* ライブラリごとに答えが割れる金額の按分を1つのLean 4定義にまとめたleancentsを作った
+:properties:
+:export_file_name: generated/contents/blog/2026/78d188
+:export_date: 2026-12-20 10:30
+:export_updated: 2026-12-20 10:30
+:export_draft: t
+:export_tags: lean formal-verification code-generation release lean-leancents lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:end:
+
+金額の按分は合計を保存していても端数の配り方がライブラリごとやバージョンごとに割れるため、複数言語にまたがると画面とバックエンドでズレが出ます。
+そこで按分と日割りの規則をLean 4で定義して性質を証明し、TypeScriptとPythonとRustとGoへ単一の実装として出力する金額計算ライブラリleancentsを作りました。
+
+全通貨対応ライブラリの置き換えではなく、USDとJPYの2通貨に絞って按分と丸めの規則を1か所へまとめた実装です。
+ソースコードは [[https://github.com/conao3/lean-leancents][GitHubリポジトリ]] でApache-2.0ライセンスとして公開しており、現行リリースv0.1.0の各言語版はGitHub ReleasesとGitタグで配布しています。
+
+[[github:conao3/lean-leancents::Lean][Type-safe money with proven split totals in Lean 4]]
+
+** 同じ入力でも答えが割れる金額の按分
+
+既存の金額ライブラリもUSDならセントやJPYなら円といった最小単位の整数で金額を持ち、按分後の合計を元の金額と一致させています。
+
+言語ごとの違いを確かめるため、TypeScriptの定番である [[https://github.com/dinerojs/dinero.js][Dinero.js]] のv1系とv2系、Goの [[https://github.com/Rhymond/go-money][go-money]] 、Rustの [[https://github.com/varunsrin/rusty_money][rusty-money]] を選び仕様差が1つずつ現れる最小の5入力を渡しました。
+金額の単位はすべてセントです。
+
+| 入力 | leancents 0.1.0 | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
+|---+---+---+---+---+---|
+| 2を[2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
+| 5を[0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
+| -10を[1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
+| 2を[1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
+| 2を[1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+
+[[./resources/public/img/78d188-allocation-comparison.svg]]
+
+1行目ではleancents以外の4実装がいずれも厳密値1.0の先頭へ2セントを入れて誤差がちょうど1になります。
+続く2行目ではgo-money 1.0.15だけが重み0の先頭に1セントを配ります。
+
+3行目の負額を見ると、Dinero.js 1.9.1とrusty-money 0.5.1は正額 =[4, 3, 3]= から端数の位置が反転しています。
+4行目の均等重みではleancentsだけが =[1, 0, 1, 0]= を返します。
+
+5行目では最大剰余を採るDinero.js 2.0.2だけが =[0, 0, 2]= となります。
+なおPythonの定番である [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] には按分関数自体がありません。
+
+どの実装にもそれぞれの設計理由がありますが、言語やバージョンをまたぐと意図しない1セントのズレが生まれます。
+
+** leancentsの按分規則とLean 4で証明した4つの性質
+
+leancentsでは等分の =split= と重み付き按分の =allocate= で役割を分けて定義しています。
+=split= は商を配って余りを先頭から1単位ずつ足す規則で、100ドルを3等分すると =[3334, 3333, 3333]= に、2セントを4等分すると =[1, 1, 0, 0]= になります。
+
+一方の =allocate= は分割払いや月次按分のように途中までの累計額を揃えたい場面を想定し、累計切り上げの差分で各取り分を求めます。
+2セントを =[1, 1, 1, 1]= で配ると先頭からの厳密な累計は0.5、1.0、1.5、2.0になり、切り上げた1、1、2、2の隣どうしの差を取ることで =[1, 0, 1, 0]= になります。
+
+負の金額では絶対値で同じ計算をしてから符号を戻すため、-2セントを =[1, 1, 1, 1]= で分けると =[-1, 0, -1, 0]= になります。
+個々の枠を厳密値へ近づける用途では =[1, 1, 98]= に2を配って =[0, 0, 2]= を返す最大剰余のほうが近く、leancentsでは =[1, 1, 98]= が =[1, 0, 1]= で重みを並べ替えた =[98, 1, 1]= が =[2, 0, 0]= と順序によって結果が変わります。
+
+先の表で1行目から4行目に差が出た次の4つの性質はLean 4で全称定理として証明しています。
+なお5行目は性質の欠如ではなく最大剰余との方式差です。
+
+- 1行目: 各取り分と厳密な比例配分値との誤差が常に最小単位未満に収まる =Money.allocate_quota=
+- 2行目: 重み0の要素には必ず0を配る =Money.allocate_zero_weight=
+- 3行目: 符号を反転しても同じ位置に端数が付く =Money.allocate_neg=
+- 4行目: 先頭k件までの累計額が絶対値の累計切り上げに一致する =Money.total_take_allocate=
+
+これらにあわせて合計保存の =Money.total_allocate= と等分の =Money.total_split= も証明済みです。
+
+#+begin_src lean
+import LeanCents
+open LeanCents
+
+#eval ((usd 2).split 4).map (·.amount)                  -- [1, 1, 0, 0]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)    -- [1, 0, 1, 0]
+#eval ((usd 2).allocate [2, 1, 1]).map (·.amount)       -- [1, 1, 0]
+#eval ((usd (-10)).allocate [1, 1, 1]).map (·.amount)   -- [-4, -3, -3]
+#+end_src
+
+合計保存だけの弱い定理では端数を後ろへ寄せる変更や残重み計算の誤りを見逃します。
+そこで実装の一部を自動で書き換えて定理が破れるか試す変異テストツールのleanassayを使い、上記の各定理がそうした破損を検出することを確かめています。
+
+leanassayの仕組みは [[/blog/2026/586347][leankeelとleanassayの記事]] に書いています。
+
+** 日割りの丸めと通貨混在の扱い
+
+*** 日割り計算のmulDivと丸め
+
+日割り計算の =mulDiv= は最後に1度だけ丸めます。
+月額100ドルの17/31日割りは1日あたり3.23ドルへ先に丸めて17倍すると54.91ドルになりますが、分子を先に掛けて銀行丸めの =halfEven= で丸める =(usd 10000).mulDiv 17 31 .halfEven= は5484セントの54.84ドルを返します。
+
+銀行丸めの =halfEven= と四捨五入の =halfUp= の使い分けや、小数リテラルを浮動小数点なしで扱う =percent= の詳細は [[https://github.com/conao3/lean-leancents/blob/v0.1.0/README.md#usage][v0.1.0のREADME]] にまとめています。
+
+*** 通貨混在と0除算の防ぎ方
+
+通貨混在と0除算の防ぎ方はLeanと4言語版で異なります。
+Lean本体では型引数 =Money .USD= と =Money .JPY= により =usd 1 + jpy 1= がコンパイルエラーになり、0除算や空重みも証明引数でコンパイル時に弾かれます。
+
+一方のTypeScriptとPythonとRustとGoでは通貨を型ではなく値として持つ =TaggedMoney= を経由するため、通貨混在や0除算は実行時に =null= や =None= や =nil= で拒否します。
+=LeanCents.Bindings= ではv0.1.0で加減算と合計に、現在の =master= では按分と日割りと丸めと百分率にも通貨タグの保存や合計保存などの定理を付けています。
+
+** ブラウザデモと4言語での最小手順
+
+按分の挙動はブラウザデモの [[https://sample.conao3.com/leancents/][sample.conao3.com/leancents/]] で確認できます。
+
+[[./resources/public/img/78d188-demo.png]]
+
+デモではリリース版v0.1.0のleanfran生成TypeScriptがブラウザ内で動き、 =split= と =allocate= の2操作を試せます。
+用意しているプリセットは =2¢ for 4= や =2¢ by 2, 1, 1= に加え、 =5¢ by 0, 1, 1= と =¥1,000 by weight= と =-10¢ by 1, 1, 1= の5種類で、 =2¢ for 4= はEqualとWeightedのタブ切り替えで =[1, 1, 0, 0]= と =[1, 0, 1, 0]= を見比べられます。
+
+Lean 4ではLean v4.35.0を前提とし、 =lakefile.toml= に ~rev = "v0.1.0"~ を指定します。
+
+#+begin_src toml
+[[require]]
+name = "leancents"
+git = "https://github.com/conao3/lean-leancents"
+rev = "v0.1.0"
+#+end_src
+
+TypeScriptはtarballで入れます。
+
+#+begin_src bash
+npm install \
+  https://github.com/conao3/lean-leancents/releases/download/v0.1.0/leancents-0.1.0.tgz
+#+end_src
+
+#+begin_src typescript
+import { allocate, format, mulDiv, usd } from "leancents";
+
+console.log(allocate(usd(2n), [2n, 1n, 1n])?.map(format));
+// [ 'USD 0.01', 'USD 0.01', 'USD 0.00' ]
+
+const prorated = mulDiv(usd(10000n), 17n, 31n, "halfEven");
+console.log(prorated ? format(prorated) : null);
+// USD 54.84
+#+end_src
+
+Pythonは3.12以上を対象としておりwheelで入れると同じ入力でTypeScriptと同じ結果が返ります。
+
+#+begin_src bash
+uv pip install \
+  https://github.com/conao3/lean-leancents/releases/download/v0.1.0/leancents-0.1.0-py3-none-any.whl
+#+end_src
+
+#+begin_src python
+import leancents as lc
+
+parts = lc.allocate(lc.usd(2), [2, 1, 1])
+print([lc.format_money(p) for p in parts])
+# ['USD 0.01', 'USD 0.01', 'USD 0.00']
+
+prorated = lc.mul_div(lc.usd(10000), 17, 31, lc.RoundingMode.halfEven)
+print(lc.format_money(prorated))
+# USD 54.84
+#+end_src
+
+Rustは =Cargo.toml= でGitタグを指定します。
+
+#+begin_src toml
+[dependencies]
+leancents = { git = "https://github.com/conao3/lean-leancents", tag = "v0.1.0" }
+#+end_src
+
+Goは1.26以上を対象としており =go get= で導入します。
+
+#+begin_src bash
+go get github.com/conao3/lean-leancents/bindings/go@v0.1.0
+#+end_src
+
+RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancents/blob/v0.1.0/README.md#quick-start][v0.1.0のQuick start]] に、Go連携の仕組みや型マッピングの詳細は [[/blog/2026/ad14a8][leanfranのGo版の記事]] に書いています。
+
+** 検証している範囲と制約
+
+もちろん形式証明の対象はLean 4本体の関数であり、変換器のleanfranや各言語ランタイムは証明の外にあります。
+変換器の設計は [[/blog/2026/23d62c][leanfranの記事]] に書いています。
+
+生成コードとLean本体の一致はv0.1.0時点で8分類56件の共有テスト、4,096要素の入力を使う =total= と =allocate= と =split= のスタック安全性テスト3本、5言語の新規プロジェクト利用テスト =make test-consumers= で検証しています。
+現在の =master= ではさらに9演算各100件のシード付き乱数差分テスト900件もCIごとに回しています。
+
+ISO 4217全通貨への対応や為替換算やロケール整形は対象外です。
+Lean本体パッケージに外部依存はありませんが、生成された各言語版はleanfranランタイムに依存し、TypeScript版はleanfranの型定義が参照する =fast-check= も依存に含みます。
+
+単一のLean定義から複数言語へ出力する構成は [[/blog/2026/9087ca][Goの在庫引き当てを検証した記事]] や [[/blog/2026/2ce74f][ぺこらを探せの記事]] でも使っていますが、金額の按分は仕様が小さいぶん言語ごとのズレが目立ちやすく同じ仕組みとよく合いました。
+手元で挙動を確かめたいときは [[https://sample.conao3.com/leancents/][ブラウザデモ]] でプリセットを切り替え、実装や証明の詳細は [[https://github.com/conao3/lean-leancents][GitHubリポジトリ]] を覗いてみてください。
+
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
