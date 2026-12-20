@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <style>text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }</style>
+  <defs>
+    <marker id="sf-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="sf-ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f4c81"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="700" rx="16" fill="#fff"/>
+
+  <!-- Band 1: Outer translation layer (tested) -->
+  <rect x="24" y="24" width="1052" height="162" rx="14" fill="#fdf6dc" stroke="#8a6d00" stroke-width="2"/>
+  <text x="48" y="60" font-size="22" font-weight="700" fill="#8a6d00">証明の外: 入力の変換をテストで確認</text>
+
+  <rect x="48" y="78" width="280" height="86" rx="10" fill="#fff" stroke="#8a6d00" stroke-width="1.5"/>
+  <text x="188" y="114" font-size="20" font-weight="700" text-anchor="middle" fill="#1f2328">2つのJSON Schema</text>
+  <text x="188" y="146" font-size="20" text-anchor="middle" fill="#59636e">Draft 2020-12</text>
+
+  <path d="M328,121 L378,121" fill="none" stroke="#444" stroke-width="2.2" marker-end="url(#sf-ah)"/>
+
+  <rect x="382" y="78" width="670" height="86" rx="10" fill="#fff" stroke="#8a6d00" stroke-width="1.5"/>
+  <text x="406" y="114" font-size="20" font-weight="700" fill="#1f2328">変換層 Json.lean</text>
+  <text x="406" y="146" font-size="20" fill="#3d4752">JSONと正規表現の構文解析、$refなどの展開</text>
+
+  <!-- Arrow Band 1 -> Band 2 (normal path) -->
+  <path d="M510,186 L510,248" fill="none" stroke="#444" stroke-width="2.2" marker-end="url(#sf-ah)"/>
+  <text x="530" y="226" font-size="20" fill="#222">Schema 型へ変換</text>
+
+  <!-- Band 2: Lean 4 verified core -->
+  <rect x="24" y="252" width="1052" height="222" rx="14" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="48" y="290" font-size="22" font-weight="700" fill="#5b3a99">Lean 4 モデルで証明するコア: check old new</text>
+
+  <rect x="48" y="312" width="346" height="140" rx="10" fill="#e7f5ee" stroke="#136f45" stroke-width="1.8"/>
+  <text x="221" y="346" font-size="22" font-weight="700" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#136f45">compatible</text>
+  <text x="221" y="382" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#1f2328">check_compatible_sound</text>
+  <text x="221" y="422" font-size="20" text-anchor="middle" fill="#3d4752">旧の全JSON値が新でも通る</text>
+
+  <rect x="414" y="312" width="372" height="140" rx="10" fill="#fff0eb" stroke="#b53816" stroke-width="1.8"/>
+  <text x="600" y="346" font-size="22" font-weight="700" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#b53816">incompatible</text>
+  <text x="600" y="382" font-size="20" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#1f2328">check_incompatible_sound</text>
+  <text x="600" y="422" font-size="20" text-anchor="middle" fill="#3d4752">反例は旧で通り新で落ちる</text>
+
+  <rect x="806" y="312" width="246" height="140" rx="10" fill="#e8eef7" stroke="#0f4c81" stroke-width="1.8"/>
+  <text x="929" y="346" font-size="22" font-weight="700" font-family="Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#0f4c81">unknown</text>
+  <text x="929" y="386" font-size="20" text-anchor="middle" fill="#1f2328">判定を保留する</text>
+  <text x="929" y="422" font-size="20" text-anchor="middle" fill="#59636e">推測で答えない</text>
+
+  <!-- Arrow Band 1 -> unknown (unsupported syntax shortcut, rendered above Band 2) -->
+  <path d="M929,164 L929,308" fill="none" stroke="#0f4c81" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#sf-ah-blue)"/>
+  <text x="945" y="226" font-size="20" fill="#0f4c81">未対応構文</text>
+
+  <!-- Arrow Band 2 -> Band 3 (counterexample path) -->
+  <path d="M600,452 L600,524" fill="none" stroke="#444" stroke-width="2.2" marker-end="url(#sf-ah)"/>
+  <text x="620" y="502" font-size="20" fill="#222">反例をJSON文字列へ変換</text>
+
+  <!-- Band 3: Outer re-validation layer (same amber color as Band 1!) -->
+  <rect x="24" y="528" width="1052" height="148" rx="14" fill="#fdf6dc" stroke="#8a6d00" stroke-width="2"/>
+  <text x="48" y="564" font-size="22" font-weight="700" fill="#8a6d00">証明の外: 反例の再検証と診断をテストで確認</text>
+
+  <rect x="48" y="584" width="490" height="68" rx="10" fill="#fff" stroke="#8a6d00" stroke-width="1.5"/>
+  <text x="293" y="625" font-size="20" text-anchor="middle" fill="#1f2328">反例JSONを再パースして旧と新で再検証</text>
+
+  <path d="M538,618 L574,618" fill="none" stroke="#444" stroke-width="2.2" marker-end="url(#sf-ah)"/>
+
+  <rect x="578" y="584" width="474" height="68" rx="10" fill="#fff" stroke="#8a6d00" stroke-width="1.5"/>
+  <text x="815" y="625" font-size="20" text-anchor="middle" fill="#1f2328">JSON Pointer診断を添えて出力</text>
+</svg>
