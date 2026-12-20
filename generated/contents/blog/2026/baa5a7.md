@@ -4,6 +4,7 @@ Updated: 2026-12-08 00:04
 Lang: en
 Original: /blog/2026/a2aa98
 Tags: nix home-manager ai-agent claude-code codex nix-agents linux mcp security dotfiles cli tutorial
+Summary: Declarative NixOS and Home Manager setup for Claude Code and Codex CLI without nix-ld: autoPatchelf, musl binary, writable configs, and runtime fixes.
 
 
 Claude Code and Codex CLI fail on NixOS when upstream binaries miss the dynamic linker, Codex spawns a background daemon from `/nix/store`, or the CLIs rewrite read-only config files.
@@ -394,4 +395,5 @@ This setup manages the CLI binaries and their config files, leaving three bounda
 
 Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
 Start with `mutableSettings = true` in Home Manager's `programs.claude-code` and `programs.codex`, then look at [nix-agents](https://github.com/conao3/nix-agents) once you need multiple accounts or shared MCP definitions.
+For parsing `codex exec --json` exit codes and events reliably in CI, see [Codex CLI 0.178.0 in CI](/blog/2026/d1eb2e).
 

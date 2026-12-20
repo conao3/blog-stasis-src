@@ -4,6 +4,7 @@ Updated: 2026-11-27 19:13
 Lang: en
 Original: /blog/2026/51d6b7
 Tags: lean formal-verification testing mutation-testing release lean-leanassay rust-lsp-touchstone lean-leanfran rust-leanwisp rust-leansail rust-leankeel rust-leanwake rust-ritsuryo rust-ritsulint
+Summary: leanassay runs mutation testing on Lean 4 proofs and implementations to catch weak theorems that still type-check even when the underlying code is broken.
 
 
 I built leanassay, a mutation testing tool for Lean 4 theorems that measures theorem quality: it runs broken versions of your functions against your theorems.

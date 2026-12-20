@@ -17128,6 +17128,7 @@ For profiling slow proofs on this repository, see the [[/blog/2026/ca523a][Leanw
 :export_updated: 2026-11-04 01:59
 :export_lang: en
 :export_tags: git security ai-agent release minsky-git cli shell claude-code llm compiler linux turing-complete
+:export_summary: How a single .git/config with fetch refspecs, a self-referential remote group, and one include turns git fetch into a Turing-complete Minsky machine.
 :end:
 
 This is a program:
@@ -17880,6 +17881,7 @@ Workers Buildsの環境でビルドできないサイトでも、ビルドをAct
 Workers BuildsがReleaseのtarをmasterの =SITE_SHA256= と照合するので、公開されるのは一致したtarだけです。
 
 Workersの静的アセットで配りたいけれど、CloudflareのトークンをGitHubに置きたくない、というときに使えます。
+PLaMo 3 Translateを手元のシェルパイプから単一バイナリで使う方法は [[/blog/2026/33d2c2][plamo-tr-localの紹介記事]] にまとめています。
 
 * Deploy GitHub Actions to Cloudflare Workers Without Tokens
 :properties:
@@ -17889,6 +17891,7 @@ Workersの静的アセットで配りたいけれど、Cloudflareのトークン
 :export_lang: en
 :export_original: /blog/2026/12e5f6
 :export_tags: github-actions cloudflare ci deployment security emacs-doc cloudflare-workers emacs static-site translation gettext make
+:export_summary: Build a static site in GitHub Actions, attach the archive to a GitHub Release, and deploy with Cloudflare Workers Builds using zero Cloudflare API tokens.
 :end:
 
 I build the site at [[https://emacs-doc.conao3.com]] with GitHub Actions and deploy it to Cloudflare Workers without creating a Cloudflare API token or storing one in GitHub.
@@ -18020,13 +18023,15 @@ My searches of GitHub code and the web turned up no other projects where Workers
 If your site needs tools outside the Workers Builds image, build it with GitHub Actions and attach the build to a public GitHub release.
 Workers Builds can deploy the site as static assets without a Cloudflare token in GitHub.
 Workers Builds compares the release archive with =SITE_SHA256= on master and deploys the archive that matches.
+To run PLaMo 3 Translate locally in shell pipes as a single binary, see [[/blog/2026/c5f673][plamo-tr-local]].
 
-* PLaMo 3 Translateを手元で動かしてパイプで訳すCLI plamo-tr-localを作った
+* PLaMo 3 TranslateローカルCLI plamo-tr-local: 公式CLIとの比較とパイプ活用
 :properties:
 :export_file_name: generated/contents/blog/2026/33d2c2
 :export_date: 2026-11-05 02:00
 :export_updated: 2026-12-07 18:45
 :export_tags: rust cargo nix llm cli translation plamo llama-cpp release rust-plamo-tr-local
+:export_summary: PLaMo 3 Translateをローカル実行する単一バイナリのRust製CLI plamo-tr-localを紹介。公式plamo-translate-cliとの違い、Vulkan GPU実測、パイプ実用レシピを解説。
 :end:
 
 Preferred Networksの翻訳特化LLM「PLaMo 3 Translate」をローカルで動かし、シェルのパイプで文章を訳せるRust製CLI =plamo-tr-local= を作りました。
@@ -19634,12 +19639,13 @@ The [[https://github.com/conao3/lean-clj/tree/master/samples][samples]] director
 Start with todo-cli for =deflean=, and with verified-clojure for verifying Clojure functions.
 I welcome issues and pull requests.
 
-* awsrを本家AWS CLIの新しいバージョンに毎日追従させる
+* Rust製AWS CLI互換awsrの毎日追従CI: 本家v2との出力差分を自動検証
 :properties:
 :export_file_name: generated/contents/blog/2026/7fe084
 :export_date: 2026-11-06 04:27
 :export_updated: 2026-11-06 04:27
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli cli testing cargo release
+:export_summary: AWS CLI v2互換のRust製CLI awsrで、本家の新バージョンに毎日追従するGitHub Actions互換テストCIを解説。差分のあるサービスだけを比較してPRを自動作成する仕組み。
 :end:
 
 [[/blog/2026/f681b9][前の記事]] で紹介した =awsr= はAWS CLI v2とバイト単位で同じ出力を返すRust製のCLIなので、同じ出力を返し続けるには、本家の新しいバージョンが出るたびに =awsr= も同じバージョンへ上げる必要があります。
@@ -19745,6 +19751,7 @@ PRのブランチにmasterをmergeし、その上に移植のcommitを積んで�
 :export_lang: en
 :export_original: /blog/2026/7fe084
 :export_tags: rust aws aws-cli github-actions nix ci differential-testing rust-awscli cli testing cargo release
+:export_summary: How GitHub Actions tracks daily AWS CLI v2 releases for awsr, diffs only changed services against the official CLI, and opens compatibility check PRs.
 :end:
 
 =awsr=, the Rust CLI from [[/blog/2026/87e5cb][my previous post]], returns output byte for byte identical to the AWS CLI v2, so to keep returning the same output, =awsr= has to move to each new AWS CLI version as it comes out.
@@ -22477,6 +22484,7 @@ leanassayは、実行できる定理しか確かめられません。
 :export_lang: en
 :export_original: /blog/2026/51d6b7
 :export_tags: lean formal-verification testing mutation-testing release lean-leanassay rust-lsp-touchstone lean-leanfran rust-leanwisp rust-leansail rust-leankeel rust-leanwake rust-ritsuryo rust-ritsulint
+:export_summary: leanassay runs mutation testing on Lean 4 proofs and implementations to catch weak theorems that still type-check even when the underlying code is broken.
 :end:
 
 I built leanassay, a mutation testing tool for Lean 4 theorems that measures theorem quality: it runs broken versions of your functions against your theorems.
@@ -23186,6 +23194,7 @@ Leanの型とモデルを、複数の言語で使う共通語にしたいと考�
 :export_lang: en
 :export_original: /blog/2026/23d62c
 :export_tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran cli testing differential-testing
+:export_summary: Generate Rust, Python, TypeScript, and Clojure libraries from proved Lean 4 functions, and translate code back into Lean 4 for verification with leanfran.
 :end:
 I built leanfran, which lets you call functions written and proved in Lean 4 from Rust, Python, TypeScript, and Clojure.
 It also works the other way: it translates functions written in each of those languages into Lean so you can prove their properties, so you can both build implementations proved in Lean into your application and verify in Lean the implementations you write in your usual language.
@@ -24435,6 +24444,7 @@ Mathlibで確かめたのは31ファイルで、残りのファイルには掛�
 :export_lang: en
 :export_original: /blog/2026/d60a7d
 :export_tags: lean rust mathlib parser formatter release rust-leanwisp cli ast performance linter nix
+:export_summary: leanwisp formats Lean 4 code using Lean's own parser, verifies AST and comment preservation plus idempotency, and was tested on 31 Mathlib files.
 :end:
 
 I wrote leanwisp, a code formatter for Lean 4.
@@ -27760,6 +27770,7 @@ vectorの木の境界の前後でも =ArrayList= との食い違いは出ませ�
 Leanで証明した性質はどれも記事に書いたモデルの上で成り立つものです。
 モデルが実際のJavaのコードと同じ意味かは、ソースと再現の結果を突き合わせて確かめています。
 ClojureやTypeScriptやRustやPythonからLean 4の証明済み関数を直接呼び出したい場合は [[/blog/2026/23d62c][leanfran]] や、それを使ってブラウザで動く例を作った [[/blog/2026/2ce74f][ぺこらを探せ]] の記事も参照してください。
+JDKの適合テストキットをClojureの永続コレクションへ当てて並列Streamの不具合を見つけた続編は [[/blog/2026/e17f91][Guavaコレクションテストの検証記事]] にまとめています。
 
 * I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of
 :properties:
@@ -28000,6 +28011,7 @@ I proved up to 32 bits that =clojure.core/mod= matches the floored remainder.
 Every property I proved in Lean holds for the model shown in this article.
 I checked that each model means the same thing as the Java code by comparing it with the source and with the reproduced behavior.
 If you want to run Lean 4 proofs directly from Clojure, TypeScript, Rust, or Python, see [[/blog/2026/21ebbd][leanfran]] and a browser demo built with it in [[/blog/2026/968559][Find Pekora]].
+For a follow-up that catches a parallel Stream bug in Clojure vectors with Google's conformance suite, see [[/blog/2026/2d73c1][Running Guava's collection test kit on Clojure]].
 
 * Lean 4で証明した関数をGoから呼べて、Goの関数をLeanで証明できるleanfranのGo版を作った
 :properties:
@@ -30579,6 +30591,7 @@ Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介�
 :export_tags: emacs release-notes emacs-31 emacs-lisp diff tui keybinding tree-sitter tutorial posframe color-theme lisp
 :export_lang: en
 :export_original: /blog/2026/a0c17f
+:export_summary: Screenshots of 7 Emacs 31.1 features: live completion narrowing, window rotation, writable grep buffers, replace diff previews, fold counts, and TUI frames.
 :end:
 I picked seven new features from the Emacs 31.1 NEWS that you notice the moment you use them, and this post shows each one in a screenshot.
 They cut small chores out of daily editing: completion candidates narrow as you type, and you can edit grep results and send the edits back to the files.
@@ -31846,6 +31859,7 @@ Emacs 27から開発版までのNEWSを、1つの版ごとに同じ形で紹介�
 :export_tags: emacs release-notes emacs-32 emacs-lisp init-el tutorial nix performance lsp diff keybinding shell
 :export_lang: en
 :export_original: /blog/2026/d711ab
+:export_summary: Screenshots of Emacs 32 (master) features: linear-time regexps, live replace previews, terminal C-S-a keys, outline comment folding, and diff-based rename.
 :end:
 I picked new features from the NEWS of the Emacs development version (master, which will become Emacs 32) that you notice the moment you use them, and this post shows each one in a screenshot.
 The highlights are regexp matching in time proportional to the input length, and a preview while you type a replacement.
@@ -36659,7 +36673,7 @@ Mathlibの [[https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathl
 infoviewはEglotにも =lsp-mode= にも依存しない作りにしているので、どちらでつないでも同じinfoviewが出ます。
 Emacs 31のTree-sitter設定は [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] に、Lean 4の言語サーバー高速化は [[/blog/2026/060bea][Leansailの紹介記事]] にまとめています。
 
-* leaner-ts-mode: the VS Code Lean 4 infoview in Emacs
+* Lean 4 in Emacs: leaner-ts-mode Brings VS Code Infoview
 :properties:
 :export_file_name: generated/contents/blog/2026/7a84c4
 :export_date: 2026-11-28 01:40
@@ -36667,6 +36681,7 @@ Emacs 31のTree-sitter設定は [[/blog/2026/64079b][Tree-sitterの最小限の�
 :export_lang: en
 :export_original: /blog/2026/15007e
 :export_tags: emacs emacs-lisp lean lsp mathlib tree-sitter vscode release leaner-ts-mode-el formal-verification leaf-el package-management
+:export_summary: Use Lean 4 in Emacs with leaner-ts-mode: renders the VS Code infoview, goals, traces, and widgets like conv? inside Emacs buffers via Eglot or lsp-mode.
 :end:
 I wrote leaner-ts-mode, an Emacs major mode for Lean 4 that shows the same infoview as the VS Code extension in an Emacs buffer.
 It draws goals, messages, the types of subexpressions, traces and widgets such as =conv?= and =rw??= with Emacs text and images, without running JavaScript.
@@ -39282,6 +39297,7 @@ in
 
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
+CIから =codex exec --json= を非対話実行するときの終了コードとイベント判定は [[/blog/2026/8d8953][Codex CLI 0.178.0のCI検証記事]] にまとめています。
 
 * Run Claude Code and Codex CLI on NixOS Without nix-ld
 :properties:
@@ -39291,6 +39307,7 @@ NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リン�
 :export_tags: nix home-manager ai-agent claude-code codex nix-agents linux mcp security dotfiles cli tutorial
 :export_lang: en
 :export_original: /blog/2026/a2aa98
+:export_summary: Declarative NixOS and Home Manager setup for Claude Code and Codex CLI without nix-ld: autoPatchelf, musl binary, writable configs, and runtime fixes.
 :end:
 Claude Code and Codex CLI fail on NixOS when upstream binaries miss the dynamic linker, Codex spawns a background daemon from =/nix/store=, or the CLIs rewrite read-only config files.
 This setup keeps =programs.nix-ld= off by using an =autoPatchelf= Claude Code flake, the official musl Codex binary with a =--no-daemon= wrapper, and [[https://github.com/conao3/nix-agents][conao3/nix-agents]] on Home Manager.
@@ -39583,6 +39600,7 @@ This setup manages the CLI binaries and their config files, leaving three bounda
 
 Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
 Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and =programs.codex=, then look at [[https://github.com/conao3/nix-agents][nix-agents]] once you need multiple accounts or shared MCP definitions.
+For parsing =codex exec --json= exit codes and events reliably in CI, see [[/blog/2026/d1eb2e][Codex CLI 0.178.0 in CI]].
 
 * Cloudflare Workers無料プランで静的サイトをAgent-Readyにする
 :properties:
@@ -40948,6 +40966,7 @@ CUDパレットはMachadoらのシミュレーションを使い、一般色覚�
 ぜひ [[https://pekopuzzle.conao3.com/][ぺこらを探せ]] で、仮定法なしで解ける9×9ロジックパズルを遊んでみてください。
 Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]] で公開しています。
 変換に使った [[/blog/2026/23d62c][leanfranの全体解説]] や [[/blog/2026/62c78e][Cloudflare Workers無料プランでの静的配信構成]]、このほかの公開Webツールは [[/sites/][サイト一覧]] にもまとめています。
+公開1週間後の43万PV実測と配信キャッシュの落とし穴は [[/blog/2026/6032e7][公開1週間の実測レポート]] に、同じ組合せ探索をブラウザで試せる事例は [[/blog/2026/8f510c][EFX反例の記事]] にまとめています。
 
 * Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran
 :properties:
@@ -41103,6 +41122,7 @@ Checking the commit history, the whole build seems to have taken around 3 hours.
 Try a guess-free 9x9 puzzle at [[https://pekopuzzle.conao3.com/][Find Pekora]].
 The Lean 4 proofs and web app code are published at [[https://github.com/conao3/lean-pekopuzzle][conao3/lean-pekopuzzle]].
 For the compiler behind it and the hosting setup, see the [[/blog/2026/21ebbd][leanfran overview]], [[/blog/2026/bb15df][static delivery on the Cloudflare Workers Free Plan]], and my [[/sites/][other web tools]].
+For first-week traffic numbers and caching lessons, see [[/blog/2026/b5eaae][430K Views on Cloudflare Free]], and for another interactive combinatorial check in the browser, see [[/blog/2026/25a11d][EFX Counterexample]].
 
 * ClojureのAIエージェント向けTree-sitter探索と常駐nREPL CLIのcljemberを作った
 :properties:
@@ -42085,6 +42105,7 @@ v0.1.0のゲストOSは =unkernel-rs= の仕様に合わせ =aarch64= Linuxの�
 
 外部MCPサーバーの自動ブリッジと実CLIラッパーはすでに動作しています。
 手元のエージェント環境で =cloaksh mcp= やRustライブラリから試せます。
+リポジトリの =.git/config= だけで任意計算が回るセキュリティ境界の例は [[/blog/2026/014092][git fetchはチューリング完全]] にまとめています。
 
 
 * cloaksh: a hybrid Linux shell for AI agents with host-side secrets and up to 330x faster tool pipelines
@@ -42267,6 +42288,7 @@ Host closures read arguments, stdio, signals, and mounted =:cow= workspaces, whi
 
 External stdio MCP auto-bridging and host CLI wrapping work out of the box.
 Try =cloaksh mcp= or the Rust library in your own agent setup.
+For a concrete security-boundary example where =.git/config= alone drives computation, see [[/blog/2026/1e0718][git fetch is Turing complete]].
 
 * Dockerもsudoも使わずにcargo test内で実Linuxのネットワーク障害を検証するwirebenchを作った
 :properties:
@@ -44730,7 +44752,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 提出した [[https://debbugs.gnu.org/82440][bug#82440]] と [[https://debbugs.gnu.org/82441][bug#82441]] の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
 最新のGNU Emacs本体とパッケージ動向は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[https://elispore.conao3.com/][Elispore]] でも確認できます。
 
-* Benchmarking Romacs ("up to 181x"): Where GNU Emacs (.eln) Is 7.5x Faster, Plus 16.6x and 2x Patches
+* Romacs vs GNU Emacs (.eln): Real Benchmarks and 16.6x Fixes
 :properties:
 :export_file_name: generated/contents/blog/2026/60f065
 :export_date: 2026-12-11 11:59
@@ -44738,6 +44760,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 :export_lang: en
 :export_original: /blog/2026/3f1dca
 :export_tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs byte-compile differential-testing testing oss-contribution c
+:export_summary: Real benchmarks of Romacs ("up to 181x") vs GNU Emacs 31.1 (.eln): where GNU Emacs is up to 7.5x faster, plus patches that speed up bottlenecks 16.6x.
 :end:
 
 [[https://github.com/romacs-org/romacs][Romacs]] is a Rust implementation of the Emacs Lisp runtime, and its author Thanos Apollo's [[https://thanosapollo.org/posts/romacs-intro/][introduction post]] drew a lot of discussion on [[https://news.ycombinator.com/item?id=50823234][Hacker News]].
@@ -45444,6 +45467,7 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 :export_date: 2026-12-13 09:30
 :export_updated: 2026-12-17 23:31
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
+:export_summary: JPRSとセコム証明書の強制失効をWebとCLIで一括確認できるjprs-secom-revokeと、JavaのSHA1PRNG再現ラボを紹介。対象CAと12月22日への一部延期情報も掲載。
 :end:
 
 【2026-12-18追記】JPRSさんは [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][一部のサーバー証明書の失効を12月22日に延期する]] と発表しました。
@@ -45570,7 +45594,7 @@ CDNやリバースプロキシを挟む構成では外から見えるエッジ�
 管理ドメインで配信中の証明書を確認するときは [[https://jprs-secom-revoke.conao3.com][jprs-secom-revoke.conao3.com]] からそのまま試せます。
 このほかに公開しているWebツールは [[/sites/][サイト一覧]] にまとめています。
 
-* Building jprs-secom-revoke: a TypeScript batch checker and SHA1PRNG lab for the SECOM and JPRS revocations
+* SECOM & JPRS Certificate Revocation Checker & SHA1PRNG Lab
 :properties:
 :export_file_name: generated/contents/blog/2026/97c448
 :export_date: 2026-12-13 09:30
@@ -45578,6 +45602,7 @@ CDNやリバースプロキシを挟む構成では外から見えるエッジ�
 :export_lang: en
 :export_original: /blog/2026/a4d49c
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
+:export_summary: Batch-check domains affected by the JPRS and SECOM Passport for Web OV RSA CA 2024 revocations via web or CLI, plus an interactive Java SHA1PRNG lab.
 :end:
 
 On December 18, 2026, [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][JPRS announced that it would postpone revocation for some server certificates until December 22]].
@@ -47952,6 +47977,7 @@ LSPの言語サーバー本体は =eglot= が自動導入しないため、使�
 
 標準機能の仕様を詳しく調べるときは [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] や [[https://emacs-doc.conao3.com/emacs/Packages][Packages]] や [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] が役立ちます。
 外部パッケージを探すときは [[https://elispore.conao3.com/][Elispore]] で更新状況と対応バージョンを確認でき、Emacs 31の個別機能は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] で詳しく扱っています。
+自作minor modeで大規模バッファのoverlay描画が重くなる罠と対策は [[/blog/2026/c4143e][Emacsのoverlay二重管理を調べた記事]] にまとめています。
 
 * Modern Emacs 31 init.el in 2026: Built-ins, leaf, 4 Packages
 :properties:
@@ -48176,6 +48202,7 @@ Because =eglot= does not install language servers on its own, install the langua
 
 For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
 Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
+For overlay performance pitfalls when writing minor modes on large buffers, see [[/blog/2026/3bbd37][Quadratic Emacs Overlay Bugs and Minor-Mode Traps]].
 
 * Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
 :properties:
@@ -51183,6 +51210,7 @@ Python 3.15.2の4,071関数をAIエージェントで行ごとにモデル化し
 変換器自体の正しさは未証明で生成器と実行時の差分テストは残りますが、今回の =1 << mr_e= のようにCへ手で書き直した拍子に型幅を取り違える余地そのものを減らせます。
 
 Leanと既存言語の組み合わせ方の全体像は [[/blog/2026/339dac][Lean 4とRustを組み合わせる3つの方法]] や [[https://deva.conao3.com/lean/][deva.conao3.comのLean解説]] でも整理しています。
+CPython 3.15.2のC実装に手を入れて試した別の事例は [[/blog/2026/f4154e][PEP 638の構文マクロ実装記事]] にまとめています。
 
 どの手法を選んでも、Lean 4の証明器が保証するのはモデルと仮定の内側です。
 既存のCコードを扱うときは固定抜粋と人手レビューや差分テストでモデルとの境目を確かめ、新しく書くコードなら生成で二重実装の境目自体を減らすという使い分けが、今回のCPythonの1行修正からもよく見えてきます。
@@ -51361,6 +51389,7 @@ For smaller existing C components such as parsers, Meta's =code-proof= offers a 
 When writing new core logic instead of auditing legacy C, [[/blog/2026/21ebbd][leanfran]] avoids manual transcription by generating target-language code from Lean.
 The code generator itself is not proved and still requires differential testing against the runtime, yet generating the implementation removes the chance of slipping on an integer width while hand-porting an expression like =1 << mr_e=.
 For a broader breakdown of how to pair Lean with existing languages, see [[/blog/2026/7a37d0][Three Ways to Combine Lean 4 and Rust]] and [[https://deva.conao3.com/lean/][my Lean guide on deva.conao3.com]].
+For another hands-on CPython 3.15.2 C implementation experiment, see [[/blog/2026/2e46f5][cpython-pep638]].
 
 Regardless of workflow, the Lean 4 kernel certifies only what holds inside the model and its assumptions.
 CPython's one-line cast is a clear example of that boundary in practice: existing C requires pinned excerpts, review, or heavy differential testing to keep model and code aligned, while new components can shrink that boundary by generating code from Lean in the first place.
@@ -51497,6 +51526,7 @@ exit "$rc"
 =codex exec --json= の =ThreadEvent= 形式をそのまま開けるブラウザ向けビューアとしては、英語の [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] があります。
 
 なお今回の実測3本では =hook_prompt= と =function_call_output= を実API上で発火させておらず、これら2項目は =0.178.0= のソースコードとテストで確認した仕様に基づきます。
+OpenAIとAnthropicのSDKを導入したときのバイナリやバンドルの肥大化については [[/blog/2026/9285ca][3言語実測の記事]] にまとめています。
 
 * Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed
 :properties:
@@ -51633,6 +51663,7 @@ If you want a browser GUI for local JSONL files, [[https://github.com/PixelPaw-L
 For =ThreadEvent= streams from =codex exec --json=, [[https://traceplain.zakgov.com/codex-exec-jsonl-viewer][Traceplain]] opens the format in the browser.
 
 The three live traces did not trigger =hook_prompt= or =function_call_output= against the live API, so the behavior of those two items comes from reading the =0.178.0= source code and tests.
+For binary and bundle size measurements of the OpenAI and Anthropic SDKs across Go, TypeScript, and Rust, see [[/blog/2026/27eaa8][OpenAI and Anthropic SDK Bloat]].
 
 * OpenAIとAnthropicのSDKはなぜ膨らむのか: GoとTypeScriptとRustの3言語実測と未使用コード削除の仕組み
 :properties:
