@@ -95,6 +95,7 @@ export function cleanInline(text) {
     removeFootnotes(text)
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/<(https?:\/\/[^>]+)>/g, "$1")
       .replace(/<[^>]+>/g, "")
       .replace(/`+([^`]*?)`+/g, "$1")
       .replace(/\*\*([^*]+)\*\*/g, "$1")

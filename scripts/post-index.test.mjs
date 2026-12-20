@@ -64,6 +64,8 @@ test("extractSummary prefers Summary override and skips cards, images and code",
   assert.equal(extractSummary(body, "ja"), "leaf.el は use-package の代替です。二文目です。")
   assert.equal(extractSummary("This is one sentence about #![no_std] crates. Another one follows here.", "en"),
     "This is one sentence about #![no_std] crates. Another one follows here.")
+  assert.equal(extractSummary("I build the site at <https://emacs-doc.conao3.com> with GitHub Actions.", "en"),
+    "I build the site at https://emacs-doc.conao3.com with GitHub Actions.")
   const long = `${"word ".repeat(60)}end.`
   const cut = extractSummary(long, "en")
   assert.ok(cut.length <= 180)
