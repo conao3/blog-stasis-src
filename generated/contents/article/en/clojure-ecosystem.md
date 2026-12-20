@@ -194,7 +194,7 @@ Here is how each project and post fits together.
 <tr>
 <td class="org-left">Runtime and stdlib</td>
 <td class="org-left">conao3/lean-leanclove</td>
-<td class="org-left">46 clojure.core functions defined in Lean 4 with theorems</td>
+<td class="org-left">48 clojure.core functions defined in Lean 4 with theorems</td>
 <td class="org-left"><a href="https://github.com/conao3/lean-leanclove">GitHub</a></td>
 </tr>
 

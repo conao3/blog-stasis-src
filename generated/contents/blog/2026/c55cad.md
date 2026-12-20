@@ -1,15 +1,15 @@
-Title: clojure.coreの46個の関数を性質の定理つきでLean 4から使えるleancloveを作った
+Title: clojure.coreの48個の関数を性質の定理つきでLean 4から使えるleancloveを作った
 Date: 2026-11-27 23:02
 Updated: 2026-11-27 23:02
 Draft: true
 Tags: lean clojure formal-verification standard-library release lean-leanclove data-structure lisp package-management tutorial clojure-core
 
 
-Lean 4でclojure.coreの `partition-all` や `frequencies` など46個の関数を使えるライブラリとして、leancloveを作りました。
+Lean 4でclojure.coreの `partition-all` や `frequencies` など48個の関数を使えるライブラリとして、leancloveを作りました。
 関数はLeanのリストと `Option` と `HashMap` の上に書いていて、 `partitionAll` で分けた塊をつなぐと元のリストに戻ることや `frequencies` で数えた値が出現回数に等しいことを定理として証明しています。
 
 リポジトリは [conao3/lean-leanclove](https://github.com/conao3/lean-leanclove)、ライセンスはApache-2.0で、Leanの標準ライブラリのほかに依存はありません。
-この記事はLean 4.35.0と、この記事を書いた時点のmainの [9312d6c](https://github.com/conao3/lean-leanclove/tree/9312d6c8ac058383d0fae6ffda2d2942e1906e50) をもとに書いています。
+この記事はLean 4.35.0と、leancloveの [99a1324](https://github.com/conao3/lean-leanclove/tree/99a1324d59a438f1f19ac9023afdbe22ca3d349d) をもとに書いています。
 
 定理は使う側の証明から呼べるので、Leanで書いたプログラムの性質を証明するときに `partition-all` や `group-by` の性質を自分で証明し直さずに済みます。
 Clojureの記事としては [Clojure本体をLeanと差分テストで調べた記事](/blog/2026/8bda7e) と [clojure.coreの関数を数式で表したチートシート](/blog/2026/76293c) も書いています。
@@ -25,21 +25,21 @@ Lean 4.35.0のプロジェクトの `lakefile.toml` に次の行を足します�
 [[require]]
 name = "leanclove"
 git = "https://github.com/conao3/lean-leanclove.git"
-rev = "main"
+rev = "99a1324d59a438f1f19ac9023afdbe22ca3d349d"
 ```
 
-`lake update leanclove` を実行すると `import LeanClove` で読み込めるようになります。
-関数は `LeanClove` の名前空間に入っていて、Clojureの名前の `partition-all` は `partitionAll` のようにLeanの名前の付け方に直しています。
+`lake update leanclove` を実行すると `import Leanclove` で読み込めるようになります。
+関数は `Leanclove` の名前空間に入っていて、Clojureの名前の `partition-all` は `partitionAll` のようにLeanの名前の付け方に直しています。
 
 `lake build` で次の `#eval` を動かすとコメントの値が出ます。
 
 ```lean
-import LeanClove
+import Leanclove
 
-#eval LeanClove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
-#eval LeanClove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
-#eval LeanClove.get (LeanClove.frequencies ["a", "b", "a"]) "a"  -- some 2
-#eval LeanClove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
+#eval Leanclove.partitionAll 2 [1, 2, 3, 4, 5]  -- [[1, 2], [3, 4], [5]]
+#eval Leanclove.reductions (· + ·) 0 [1, 2, 3]  -- [0, 1, 3, 6]
+#eval Leanclove.get (Leanclove.frequencies ["a", "b", "a"]) "a"  -- some 2
+#eval Leanclove.iterate 4 (· * 2) 1  -- [1, 2, 4, 8]
 ```
 
 
@@ -48,8 +48,8 @@ import LeanClove
 単語の列を3つずつの塊に分ける関数 `batches` を書いて、その性質を証明してみます。
 
 ```lean
-import LeanClove
-open LeanClove
+import Leanclove
+open Leanclove
 
 def batches (xs : List String) : List (List String) := partitionAll 3 xs
 
@@ -75,7 +75,7 @@ READMEの表は関数を6つの分野に分けて、それぞれで証明して�
 
 ![img](../../../../resources/public/img/c55cad-functions.png)
 
-公開している定理は50個で、 `rfl` で済むものが10個、Leanの標準ライブラリの補題を言い換えたものが25個、数行のタクティクで済むものが6個です。
+公開している定理は59個です。
 `flatten_partitionAll` 、 `length_interleave` 、 `nodup_distinct` 、 `dedupe_sublist` 、 `length_iterate` 、 `get_selectKeys` 、 `getD_groupBy` 、 `getD_frequencies` 、 `sum_frequencies` の9個を帰納法などでleancloveの中で証明しています。
 
 ```lean
@@ -135,7 +135,7 @@ Clojure 1.12.7とleancloveで同じ計算をすると、次の表のようにな
 <tr>
 <td class="org-left"><code>(some (constantly false) [0])</code></td>
 <td class="org-left"><code>nil</code></td>
-<td class="org-left"><code>LeanClove.some (fun _ =&gt; Option.some false) [0]</code></td>
+<td class="org-left"><code>Leanclove.some (fun _ =&gt; Option.some false) [0]</code></td>
 <td class="org-left"><code>some false</code></td>
 </tr>
 
@@ -149,7 +149,7 @@ Clojure 1.12.7とleancloveで同じ計算をすると、次の表のようにな
 <tr>
 <td class="org-left"><code>(take 4 (iterate #(* 2 %) 1))</code></td>
 <td class="org-left"><code>(1 2 4 8)</code></td>
-<td class="org-left"><code>iterate 4 (· * 2) 1</code></td>
+<td class="org-left"><code>iterate 4 (fun x =&gt; x * 2) 1</code></td>
 <td class="org-left"><code>[1, 2, 4, 8]</code></td>
 </tr>
 </tbody>

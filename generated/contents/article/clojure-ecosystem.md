@@ -191,7 +191,7 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <tr>
 <td class="org-left">処理系と標準ライブラリ</td>
 <td class="org-left">conao3/lean-leanclove</td>
-<td class="org-left">clojure.coreの46関数を定理つきでLean 4に定義</td>
+<td class="org-left">clojure.coreの48関数を定理つきでLean 4に定義</td>
 <td class="org-left"><a href="https://github.com/conao3/lean-leanclove">GitHub</a></td>
 </tr>
 

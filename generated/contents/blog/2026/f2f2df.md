@@ -1,15 +1,15 @@
-Title: 検証に通ったJSONの制約をそのまま証明として使えるLean 4のPydantic風ライブラリLeandanticを作った
+Title: 検証に通ったJSONの制約をそのまま証明として使えるLean 4のPydantic風ライブラリleandanticを作った
 Date: 2026-12-20 09:17
 Updated: 2026-12-20 09:17
 Draft: true
 Tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
 
 
-Lean 4のPydantic風データ検証ライブラリ、Leandanticを作りました。
+Lean 4のPydantic風データ検証ライブラリ、leandanticを作りました。
 1つの `model` 宣言から構造体とバリデータ、JSON Schemaをまとめて生成し、検証に通った値の型に制約の証明をそのまま残せます。
 
 標準の `deriving FromJson` ではエラーが1件ずつしか返らず、既定値つきのフィールドを省略した入力も通りません。
-Leandanticはすべてのエラーをまとめて返し、範囲やフィールド間の条件を部分型の証明として保持するので、後続の関数や定理で値を検査し直す必要がありません。
+leandanticはすべてのエラーをまとめて返し、範囲やフィールド間の条件を部分型の証明として保持するので、後続の関数や定理で値を検査し直す必要がありません。
 
 リポジトリは [conao3/lean-leandantic](https://github.com/conao3/lean-leandantic) で、ライセンスはApache-2.0です。
 この記事の結果はLean 4.35.0と `v0.1.0` で確かめています。
@@ -23,7 +23,7 @@ Leanの実装をWasmにコンパイルした [ブラウザデモ](https://sample
 
 # 導入と基本的な使い方
 
-Leandanticは外部パッケージに依存せずLean 4標準ライブラリだけで動きます。
+leandanticは外部パッケージに依存せずLean 4標準ライブラリだけで動きます。
 Lean 4.35.0のプロジェクトへ入れるには `lakefile.toml` に依存を追加し、 `lake update` と `lake build` を実行します。
 
 ```toml
@@ -56,7 +56,7 @@ example (u : User) : 18 ≤ u.age.val ∧ u.age.val ≤ 120 := u.age.property
 同じフィールドを標準の `deriving FromJson` の構造体で定義して `{"name":"Ada","age":36}` を渡すと、 `admin` に既定値があっても `Bool expected` で失敗します。
 18以上といった範囲制約も型には書けません。
 
-異常な入力 `{"name":42,"age":17,"admin":"maybe"}` を渡すと `deriving FromJson` は最初の `name` の1件だけで止まりますが、Leandanticは3か所の不備を位置とコード付きで一度に返します。
+異常な入力 `{"name":42,"age":17,"admin":"maybe"}` を渡すと `deriving FromJson` は最初の `name` の1件だけで止まりますが、leandanticは3か所の不備を位置とコード付きで一度に返します。
 冒頭のブラウザデモの入力欄へ貼り付けた画面も同じ入力を使っています。
 
 ```text
@@ -75,7 +75,7 @@ admin
 `Nat (ge := 18) (le := 120)` や `String (minLength := 1)` のように範囲を書いたフィールドはLeanの部分型 `Subtype` として生成されます。
 部分型は値 `.val` と条件を満たす証明 `.property` の組なので、 `User` を受け取った先の関数では `u.age.property` がそのまま `18 ≤ u.age.val ∧ u.age.val ≤ 120` の証明になります。
 
-TypeScriptのbrand型やScalaのrefined型でも検証済みのタグを型に付けられますが、Leandanticのフィールドには命題の証明項そのものが残ります。
+TypeScriptのbrand型やScalaのrefined型でも検証済みのタグを型に付けられますが、leandanticのフィールドには命題の証明項そのものが残ります。
 整数の線形な不等式を自動で解くタクティクの `omega` などへそのまま渡せるので、後続の関数で範囲を調べ直す必要がありません。
 
 複数フィールドにまたがる条件は `where` 節で書けます。
@@ -154,7 +154,7 @@ Pydanticが通す `"yes"` や `"on"` や `"True"` は拒否します。
 標準の `Lean.Json.parse` は大きな指数を持つ数値で10の累乗を展開します。
 手元の1回の計測では `1e999999999` を渡すと約14.8秒と最大メモリ約3.1GiBを消費しました。
 
-Leandanticはパース前に `JsonLimits` で入力文字列を走査し、既定でサイズ8MiB、ネスト深さ128、仮数4,096桁、指数絶対値400を超えると `json_exponent_too_large` などで即座に拒否します。
+leandanticはパース前に `JsonLimits` で入力文字列を走査し、既定でサイズ8MiB、ネスト深さ128、仮数4,096桁、指数絶対値400を超えると `json_exponent_too_large` などで即座に拒否します。
 上限を変えたいときは `T.validateJsonWith` に `JsonLimits` を渡します。
 
 オブジェクトの重複キーは `Lean.Json.parse` と同じく既定で後勝ちですが、 `T.validateJsonWithOptions { rejectDuplicateKeys := true }` を呼ぶと `{"name":"Ada","age":18,"age":20,"admin":true}` のような重複を `json_duplicate_key` で拒否できます。
@@ -166,7 +166,7 @@ Leandanticはパース前に `JsonLimits` で入力文字列を走査し、既�
 Leanでは `partial` を付けた関数は停止性の証明を省ける代わりに、定理の中で中身を展開できません。
 標準の `Lean.Json.parse` や重複キー拒否用の自前パーサ、自前レンダラの `JsonOutput.render` はこの `partial` なので、一般のJSON文字列を読み戻す定理を直接は書けません。
 
-そこでLeandanticでは、 `Lean.Json` の値どうしの往復と、空白や `\uXXXX` エスケープを持たない専用文法での文字列往復の2つに分けて証明しています。
+そこでleandanticでは、 `Lean.Json` の値どうしの往復と、空白や `\uXXXX` エスケープを持たない専用文法での文字列往復の2つに分けて証明しています。
 
 ![img](../../../../resources/public/img/f2f2df-guarantee-flow.svg)
 
@@ -245,13 +245,13 @@ example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
 あちらは `deriving HasJSONSchema` で構造体や帰納型からJSON Schemaを導出し、同名の `validateJson` で合否だけを返します。
 あわせて標準の `toJson` の出力がスキーマに適合することを証明します。
 
-型つきの値へ復号しながらすべてのエラーを蓄積し、検証後の値に部分型で証明を持たせるLeandanticとは向きが異なります。
+型つきの値へ復号しながらすべてのエラーを蓄積し、検証後の値に部分型で証明を持たせるleandanticとは向きが異なります。
 
 
 # ブラウザデモの仕組み
 
 冒頭で紹介した [sample.conao3.com/leandantic/](https://sample.conao3.com/leandantic/) のブラウザデモはJavaScriptで書き直したモックではありません。
-私が作った [leanfran](/blog/2026/23d62c) 0.20.0のCバックエンドとEmscripten 6.0.9を使い、Leandantic v0.1.0本体のLeanモデルを約318KiBのWasmへコンパイルしています。
+私が作った [leanfran](/blog/2026/23d62c) 0.20.0のCバックエンドとEmscripten 6.0.9を使い、leandantic v0.1.0本体のLeanモデルを約318KiBのWasmへコンパイルしています。
 
 このWasmはWeb Workerでローカル実行しています。
 ネイティブLeanとWasmの出力が72ケースで一致することも確認済みです。
