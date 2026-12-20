@@ -54273,21 +54273,20 @@ Lean本体パッケージに外部依存はありませんが、生成された�
 :export_tags: emacs emacs-31 emacs-lisp macro byte-compile compiler init-el dotfiles testing tutorial user-lisp autoload
 :end:
 
-Emacs 31.1の =user-lisp/= で別ファイルのマクロに =;;;###autoload= を付け、 =require= を書かずに使うと利用側のコマンドは =invalid-function= で止まり再起動しても直りません。
-起動時のコンパイルが自動読み込みより先に走るためで、利用側に =require= を書くと直ります。
+Emacs 31.1の =user-lisp/= で別ファイルのマクロに =;;;###autoload= を付け、 =require= なしで使うと =invalid-function= で止まります。
+起動時のコンパイルが自動読み込みより先に走るためで、再起動しても直らず利用側へ =require= を書くと直ります。
 
-ところが手で =macroexpand= を呼ぶと今のマクロ定義が正しく展開されます。
-=macroexpand= が見るのは起動後に読み込まれた定義で、コマンドに残っているのはコンパイル時点の未展開の処理だからです。
+ところが手で =macroexpand= を呼ぶと今のマクロ定義が展開されます。
+=macroexpand= は起動後に読み込まれた定義を見るのに対し、コマンドにはコンパイル時点の未展開の処理が残っているためです。
 
 [[./resources/public/img/89ce76-user-lisp-compile-order.svg]]
 
-** 再現する最小構成とinvalid-functionの症状
+** 手元で試せる最小の2ファイルと結果
 
-Emacs 31の =user-lisp/= の概要は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] にあります。
-単体コマンドを置く手順は [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] で扱っています。
+Emacs 31の =user-lisp/= の基本は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/a5ff01][2026年版モダンEmacs入門]] にまとめています。
+ここではマクロ定義とコマンド利用を2ファイルへ分けます。
 
-今回はマクロ定義とコマンド利用を2ファイルへ分けます。
-まずマクロ定義側の =user-lisp/my-macros.el= を用意します。
+まず =user-lisp/my-macros.el= を用意します。
 
 #+begin_src emacs-lisp
 ;;; -*- lexical-binding: t; -*-
@@ -54297,7 +54296,7 @@ Emacs 31の =user-lisp/= の概要は [[/blog/2026/a0c17f][Emacs 31の新機能�
 (provide 'my-macros)
 #+end_src
 
-次にこのマクロを呼ぶコマンド側の =user-lisp/my-cmds.el= を =require= なしで置きます。
+次に =user-lisp/my-cmds.el= を =require= なしで置きます。
 
 #+begin_src emacs-lisp
 ;;; -*- lexical-binding: t; -*-
@@ -54307,11 +54306,8 @@ Emacs 31の =user-lisp/= の概要は [[/blog/2026/a0c17f][Emacs 31の新機能�
   (message "%s" (my-greeting)))
 #+end_src
 
-この状態で起動して =M-x my-hello= を呼ぶとエコーエリアに =Invalid function: my-greeting= と表示され、エラーデータとしては =(invalid-function my-greeting)= が発生します。
-直後に =M-: (macroexpand '(my-greeting))= を実行すると今の定義どおりに展開が通ります。
-
-比較用の =require= あり版は =my-cmds.el= の2行目へトップレベルの =(require 'my-macros)= を足した構成です。
-手元のEmacs 31.1では =init.el= を置かなくても次の手順で同じ現象を再現できます。
+=init.el= は不要です。
+次のコマンドだけでEmacs 31.1の現象を再現できます。
 
 #+begin_src sh
 mkdir -p /tmp/ul/user-lisp
@@ -54319,86 +54315,63 @@ mkdir -p /tmp/ul/user-lisp
 emacs --init-directory /tmp/ul
 #+end_src
 
-** Emacs 31のuser-lisp/で実測した起動と更新の結果
+このディレクトリで順に試した結果をまとめます。
 
-まず条件ごとのコマンド実行結果と直後の =macroexpand= の結果をまとめます。
-
-| 条件 | my-helloの結果 | 直後のmacroexpand |
+| 手順 | M-x my-hello | M-: (macroexpand '(my-greeting)) |
 |---+---+---|
-| =require= なしの初回 | =(invalid-function my-greeting)= | v1の定義で展開 |
-| そのまま再起動 | 同じエラー | v1の定義で展開 |
-| 利用側へ =require= を追記して再起動と再々起動 | =v1= | v1の定義で展開 |
-| 最初から =require= ありの初回 | =v1= | v1の定義で展開 |
-| マクロだけ =v2= に更新して再起動 | =v1= | v2の定義で展開 |
-| 強制再コンパイル後に再起動 | =v2= | v2の定義で展開 |
-| もう一度再起動 | =v2= | v2の定義で展開 |
+| =require= なしで起動 | =Invalid function: my-greeting= | =(concat "v" "1")= |
+| そのまま再起動 | =Invalid function: my-greeting= | =(concat "v" "1")= |
+| =my-cmds.el= の2行目に =(require 'my-macros)= を足して再起動 | =v1= | =(concat "v" "1")= |
+| =my-macros.el= の ="1"= を ="2"= に直して再起動 | =v1= | =(concat "v" "2")= |
+| そのセッションで =C-u M-x prepare-user-lisp= して再起動 | =v2= | =(concat "v" "2")= |
 
-どの条件も12組すべてで同じ結果でした。
+Emacs 31.1のネイティブコンパイル対応版と非対応版のどちらでも、定義側のファイル名を前にしても後ろにしても同じ結果でした。
 
-空の =HOME= と設定ディレクトリを用意しEmacs 31.1を =-nw --no-site-file --init-directory= で起動して測定しました。
-基本試験ではネイティブコンパイル非対応版と対応版の2ビルドで定義側ファイル名を =a-macros.el= と =z-macros.el= に変え、各3回の計12組で計96起動を検証しています。
+** なぜmacroexpandは通りコマンドだけ壊れるのか
 
-表はそのうち72起動分を抜き出し、 =require= ありの2回目と強制再コンパイル直前の回を省きました。
-追加試験では別に用意した12環境で =require= なしのまま2回起動して失敗を確かめ、生成済みファイルを残したまま利用側へトップレベルの =require= を追記してさらに2回起動した計48起動を測定しています。
+原因は起動時の処理順にあります。
+Emacs 31.1では [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1568-L1572][startup.el]] の条件に従い起動時に [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1243-L1284][prepare-user-lisp]] が動きます。
 
-追加試験の復旧確認は24起動で、 =require= なしの失敗は基本試験と合わせて計48起動すべてで発生しました。
-事前にマクロが読まれる影響を避けるため、どの回もコマンドの実行後に =macroexpand= を記録しています。
+この関数は自動読み込み用ファイルを生成して各ファイルをコンパイルし、最後にその自動読み込み用ファイルを読み込みます。
 
-表の =v2= は =my-macros.el= の ="1"= を ="2"= へ変えた定義です。
-一括実測では本体が ="v1"= と ="v2"= の簡易版を使い、掲載した =(concat "v" "1")= と =(concat "v" "2")= の形でも同じ現象と警告 =my-cmds.el:5:18= および復旧をEmacs 31.1で確認しました。
+コンパイル時点では自動読み込み用ファイルがまだ読まれていません。
+そのため =my-greeting= はマクロと分からず関数呼び出しとしてコンパイルされます。
 
-=require= なしは初回も再起動後も同じエラーで、定義側のファイル名が =a-macros.el= でも =z-macros.el= でも結果に差はありませんでした。
-利用側へ =require= を追記すると生成済みファイルを残したままでも再起動と再々起動のどちらも =v1= に戻り、最初から =require= を書いた組も初回から =v1= でした。
+定義側を先にコンパイルしても [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/lispref/macros.texi#L187-L199][マクロのコンパイル規則]] により別ファイルへ定義は引き継がれません。
+ファイル名順を変えても同じ結果になります。
 
-ところがマクロ側だけを =v2= へ更新して再起動すると、直後の =macroexpand= は =v2= の定義で展開されるのに =my-hello= は =v1= を返します。
-この時点で利用側の =.elc= の更新時刻は変わっていません。
+公式の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3191-L3208][マニュアルのuser-lisp/説明]] や [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] は明示的に読み込まずに使えると書いています。
+しかしそれは起動後の話で起動時のコンパイルには当てはまりません。
 
-そこで新しい定義を読み込んだセッションから =C-u M-x prepare-user-lisp= 相当の =(prepare-user-lisp nil nil t)= で強制再コンパイルして再起動しました。
-利用側の =.elc= が再生成され、その起動も次の再起動も =v2= に変わっています。
+起動が終われば状況が変わります。
+その時点で [[https://emacs-doc.conao3.com/elisp/Autoload][Emacs Lispリファレンス日本語訳のAutoload]] の仕組みが有効になり、コマンド自体は見つかって =macroexpand= も今の定義を展開できます。
 
-ネイティブコンパイル対応版では =require= なしの初回に =*Warnings*= へ次の警告が出ました。
-一方の非対応版では =*Warnings*= に警告は出ませんでした。
+再起動してもエラーが消えない理由とマクロだけ ="2"= に直しても =v1= が返る理由は同じです。
+内部の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/emacs-lisp/bytecomp.el#L2115-L2134][byte-recompile-file]] がそのファイル自身の =.el= と =.elc= の更新時刻しか比べないため =my-cmds.elc= が作り直されません。
 
-#+begin_example
-Warning (native-compiler): my-cmds.el:5:18: Warning: the function ‘my-greeting’ is not known to be defined.
-#+end_example
-
-またネイティブコンパイル対応版では強制再コンパイル直後の再起動で =my-hello= がバイトコードになり、その次の再起動でネイティブコードへ戻りました。
-どちらの起動でも =my-hello= の戻り値は =v2= のままでした。
-
-** なぜautoloadだけではコンパイル時にマクロが展開されないのか
-
-Emacs 31.1では [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1568-L1572][起動条件]] と [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1190-L1215][既定値]] に従い起動時に [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/startup.el#L1243-L1284][prepare-user-lisp]] が動きます。
-この関数は自動読み込み用ファイルを生成し各ファイルをコンパイルしたうえで最後にその自動読み込み用ファイルを読み込みます。
-
-コンパイルの時点では今回生成した自動読み込み用ファイルはまだ読み込まれていないため、 =my-greeting= はマクロと分からず関数呼び出しとしてコンパイルされます。
-定義側を先にコンパイルしても [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/lispref/macros.texi#L187-L199][マクロのコンパイル規則]] によりその定義は対象ファイルのコンパイル中しか使われず別ファイルのコンパイルへは引き継がれないため、ファイル名順も結果に影響しません。
-
-公式の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3191-L3208][マニュアルのuser-lisp/説明]] や [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] は、 =user-lisp/= のファイルを明示的に読み込まずに使えると説明しています。
-しかしこれは起動後の話であり起動時のコンパイルには当てはまりません。
-
-起動が終われば [[https://emacs-doc.conao3.com/elisp/Autoload][Emacs Lispリファレンス日本語訳のAutoload]] で説明されている自動読み込み情報が有効になるため、 =my-hello= は見つかり =macroexpand= も今の定義を展開できます。
-なお自作マクロで包んだ定義に =;;;###autoload= を付けた場合は [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/emacs-lisp/loaddefs-gen.el#L206-L224][loaddefs-gen.el]] の生成中にファイルが読み込まれ結果が変わりえます。
-
-再起動しても直らない理由とマクロ更新後に古い値が残る理由は同じです。
-内部の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/lisp/emacs-lisp/bytecomp.el#L2115-L2134][byte-recompile-file]] は強制指定がないとそのファイル自身のソースと =.elc= の更新時刻だけを比べます。
-
-別ファイルのマクロを変えても利用側の =.el= はそのままなので再コンパイルの対象になりません。
-手動コンパイルの基本は [[/blog/2019/6c5374][init.elをバイトコンパイルする記事]] で扱っていますが、 =user-lisp/= では自動で古い =.elc= が残り続けます。
+別ファイルのマクロを変えても利用側の =.el= はそのままです。
+手動バイトコンパイルの考え方は [[/blog/2019/6c5374][init.elをバイトコンパイルする記事]] にも書いています。
 
 ** requireの追加とマクロ更新後の強制再コンパイル
 
-=invalid-function= が続くときは利用側ファイルの先頭へトップレベルの =(require 'my-macros)= を書きます。
-Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Lispリファレンス日本語訳のCompiling Macros]] にあるとおりトップレベルの =require= がバイトコンパイル時にも実行されます。
+=invalid-function= を直すには =user-lisp/my-cmds.el= の2行目にトップレベルの =(require 'my-macros)= を足して再起動します。
 
-利用側へ =require= を足して保存するとソースの更新時刻が =.elc= より新しくなります。
-そのため生成済みファイルを消さなくても次の起動で再コンパイルが走り展開済みの処理が =.elc= へ入ります。
+Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Lispリファレンス日本語訳のCompiling Macros]] のとおりトップレベルの =require= がバイトコンパイル時にも実行されます。
+さらに保存で =.el= が =.elc= より新しくなるため生成済みファイルを消さなくても次の起動で再コンパイルが走ります。
 
-一方すでに =require= を書いていてマクロ更新後に古い値が返るときは、利用側の =.elc= が作り直されていません。
-このときは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3227-L3233][マニュアルの強制再コンパイル]] に従いマクロを直したら一度再起動し、新しい定義を読み込んだセッションで =C-u M-x prepare-user-lisp= を実行してもう一度再起動します。
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t; -*-
+(require 'my-macros)
+;;;###autoload
+(defun my-hello ()
+  (interactive)
+  (message "%s" (my-greeting)))
+#+end_src
 
-なお修正したセッションのまま強制再コンパイルした場合や、 =require= なしの構成へ強制再コンパイルした場合の挙動は実測していません。
-実行中のセッションのままコマンドが即座に更新されるかや、 =require= を書いた後にマクロ側の =;;;###autoload= が不要になるかも未確認です。
+マクロを直した後に古い値が返るときは [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/doc/emacs/custom.texi#L3227-L3233][マニュアルの強制再コンパイル]] に従います。
+マクロを修正して一度再起動してから =C-u M-x prepare-user-lisp= を実行し、もう一度再起動すると新しい定義が反映されます。
+
+手元の =user-lisp/= でマクロを別ファイルへ分けるときは、この2ファイルで挙動を確かめてみてください。
 
 * COMMENT Local variables
 # Local Variables:
