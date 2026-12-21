@@ -1,6 +1,6 @@
 Title: I Built gh-lookout to Wait for GitHub Actions CI Without Hitting API Limits
 Date: 2026-12-06 00:15
-Updated: 2026-12-06 00:30
+Updated: 2026-12-21 01:26
 Lang: en
 Original: /blog/2026/bc0993
 Tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
@@ -36,7 +36,7 @@ gh-lookout runs on three parts: GitHub, the hosted service [gh-lookout.conao3.co
 # Usage
 
 Install gh-lookout as a `gh` CLI extension.
-On Nix, you can also run `nix run github:conao3/gh-lookout -- --help`.
+You can install it from crates.io with `cargo install gh-lookout`, or run `nix run github:conao3/gh-lookout -- --help` on Nix.
 
 ```sh
 gh extension install conao3/gh-lookout

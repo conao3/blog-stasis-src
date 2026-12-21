@@ -1,6 +1,6 @@
 Title: Leansail: A 730x Faster Drop-In Lean 4 Language Server
 Date: 2026-11-27 19:28
-Updated: 2026-11-27 19:28
+Updated: 2026-12-21 01:26
 Lang: en
 Original: /blog/2026/060bea
 Tags: lean rust lsp mathlib performance formal-verification release rust-leansail lean-leanfran rust-lsp-touchstone
@@ -45,6 +45,8 @@ The Nix package includes the backend and the matching Lean.
 ```shell
 nix run github:conao3/rust-leansail -- server run-server
 ```
+
+You can install it from crates.io with `cargo install leansail`, and the [README](https://github.com/conao3/rust-leansail) covers setting up the Lean backend.
 
 With `leansail` on your PATH, set up Eglot in Emacs like this.
 In a project with dependencies, change the command to `lake env leansail server run-server`.

@@ -24249,7 +24249,7 @@ I did not make it to the finalist pitches, but I had fun.
 :properties:
 :export_file_name: generated/contents/blog/2026/d60a7d
 :export_date: 2026-11-17 07:00
-:export_updated: 2026-11-17 07:00
+:export_updated: 2026-12-21 01:26
 :export_tags: lean rust mathlib parser formatter release rust-leanwisp cli ast performance linter nix
 :end:
 
@@ -24417,6 +24417,8 @@ nix run github:conao3/rust-leanwisp -- \
   source format-source --file Example.lean --write
 #+end_src
 
+crates.ioから =cargo install leanwisp= でも入れられ、Leanアダプタの準備は [[https://github.com/conao3/rust-leanwisp][README]] に載せています。
+
 =check-source= は整形で変わるファイルがあると終了コード254で終わるのでCIで使えますし、 =--paths= にディレクトリを渡せば中の =.lean= ファイルをまとめて整形できます。
 
 エディタからは、標準入力を整形して標準出力に返すフィルタとして呼べます。
@@ -24440,7 +24442,7 @@ Mathlibで確かめたのは31ファイルで、残りのファイルには掛�
 :properties:
 :export_file_name: generated/contents/blog/2026/184d80
 :export_date: 2026-11-27 19:28
-:export_updated: 2026-11-27 19:28
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/d60a7d
 :export_tags: lean rust mathlib parser formatter release rust-leanwisp cli ast performance linter nix
@@ -24611,6 +24613,8 @@ nix run github:conao3/rust-leanwisp -- \
   source format-source --file Example.lean --write
 #+end_src
 
+You can install it from crates.io with =cargo install leanwisp=, and the [[https://github.com/conao3/rust-leanwisp][README]] covers building the Lean adapter.
+
 =check-source= exits with code 254 when formatting would change a file, so you can use it in CI, and when you pass a directory to =--paths=, leanwisp formats every =.lean= file in it.
 
 From your editor, you can call it as a filter that formats standard input and writes the result to standard output.
@@ -24634,7 +24638,7 @@ leanwisp supports Lean 4.35.0.
 :properties:
 :export_file_name: generated/contents/blog/2026/060bea
 :export_date: 2026-11-17 14:45
-:export_updated: 2026-11-17 14:45
+:export_updated: 2026-12-21 01:26
 :export_tags: lean rust lsp mathlib performance formal-verification release rust-leansail lean-leanfran rust-lsp-touchstone
 :end:
 
@@ -24673,6 +24677,8 @@ Nixのパッケージには、backendと対応するLeanも入っています。
 #+begin_src shell
 nix run github:conao3/rust-leansail -- server run-server
 #+end_src
+
+crates.ioから =cargo install leansail= でも入れられ、Lean側backendの準備は [[https://github.com/conao3/rust-leansail][README]] に載せています。
 
 =leansail= をPATHに置いた場合、EmacsのEglotでは次のように設定します。
 依存ライブラリを使うプロジェクトでは、コマンドを =lake env leansail server run-server= にします。
@@ -24784,7 +24790,7 @@ FileWorkerの管理をRustに移す案も考えたのですが、3つのファ�
 :properties:
 :export_file_name: generated/contents/blog/2026/7fdcef
 :export_date: 2026-11-27 19:28
-:export_updated: 2026-11-27 19:28
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/060bea
 :export_tags: lean rust lsp mathlib performance formal-verification release rust-leansail lean-leanfran rust-lsp-touchstone
@@ -24825,6 +24831,8 @@ The Nix package includes the backend and the matching Lean.
 #+begin_src shell
 nix run github:conao3/rust-leansail -- server run-server
 #+end_src
+
+You can install it from crates.io with =cargo install leansail=, and the [[https://github.com/conao3/rust-leansail][README]] covers setting up the Lean backend.
 
 With =leansail= on your PATH, set up Eglot in Emacs like this.
 In a project with dependencies, change the command to =lake env leansail server run-server=.
@@ -25316,7 +25324,7 @@ For a Clojure GraphQL engine I built around inspecting SQL and authorization pla
 :properties:
 :export_file_name: generated/contents/blog/2026/2a0865
 :export_date: 2026-11-17 16:37
-:export_updated: 2026-11-17 16:37
+:export_updated: 2026-12-21 01:26
 :export_tags: rust lean japanese-law linter formal-verification e-gov release rust-ritsulint lean-leanfran cli lean-leanassay mutation-testing testing
 :end:
 
@@ -25400,6 +25408,8 @@ nix run github:conao3/rust-ritsulint -- law check-law \
   --xml-file 326CO0000000319_20240610_505AC0000000056.xml \
   | jq '.Warnings[] | select(.Rule == "read-as-quote") | {Id, Status, Source, Targets, Confidence}'
 #+end_src
+
+Nixを使わない環境では =cargo install ritsulint= でcrates.ioから入れられます。
 
 出入国管理及び難民認定法の2024-06-10施行のバージョンでは、読み替えの引用の警告が1件出ます。
 
@@ -25510,7 +25520,7 @@ XMLから条文を取り出す処理や項を句に分ける処理、LeanからR
 :properties:
 :export_file_name: generated/contents/blog/2026/28ac3e
 :export_date: 2026-11-27 19:38
-:export_updated: 2026-11-27 19:38
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/2a0865
 :export_tags: rust lean japanese-law linter formal-verification e-gov release rust-ritsulint lean-leanfran cli lean-leanassay mutation-testing testing
@@ -25597,6 +25607,8 @@ nix run github:conao3/rust-ritsulint -- law check-law \
   --xml-file 326CO0000000319_20240610_505AC0000000056.xml \
   | jq '.Warnings[] | select(.Rule == "read-as-quote") | {Id, Status, Source, Targets, Confidence}'
 #+end_src
+
+Without Nix, install the standalone binary from crates.io with =cargo install ritsulint=.
 
 The version of the Immigration Control and Refugee Recognition Act in force from 2024-06-10 gives one read-as quotation warning.
 
@@ -25709,7 +25721,7 @@ If drafters run the same checks while writing an amendment bill, they will find 
 :properties:
 :export_file_name: generated/contents/blog/2026/d8ac45
 :export_date: 2026-11-18 18:08
-:export_updated: 2026-11-18 18:08
+:export_updated: 2026-12-21 01:26
 :export_tags: lean rust performance profiler formal-verification release rust-leanwake lean-leanfran lean-ritsuryo japanese-law cli ci
 :end:
 
@@ -25729,6 +25741,8 @@ tacticごとの時間を取る計測は証明そのものを遅くするので�
 ** 時間のかかっている証明を出す
 Lakeのプロジェクトのディレクトリで =list-hotspots= を実行します。
 ここでは [[/blog/2026/5499a8][lean-ritsuryo]] のコミット =d79c7f5= で上位5件を出してみます。
+
+ちなみにcrates.ioから =cargo install leanwake= でも入れられ、Leanアダプタの準備は [[https://github.com/conao3/rust-leanwake][README]] に載せています。
 
 #+begin_src sh
 git clone https://github.com/conao3/lean-ritsuryo
@@ -25903,7 +25917,7 @@ Lean本体とMathlibはコミットごとの性能を [[https://github.com/leanp
 :properties:
 :export_file_name: generated/contents/blog/2026/ca523a
 :export_date: 2026-11-27 19:50
-:export_updated: 2026-11-27 19:50
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/d8ac45
 :export_tags: lean rust performance profiler formal-verification release rust-leanwake lean-leanfran lean-ritsuryo japanese-law cli ci
@@ -25925,6 +25939,8 @@ I ran the results in this post with Lean 4.35.0 and Leanwake 0.2.0.
 ** Listing the slowest proofs
 Run =list-hotspots= in the directory of a Lake project.
 Here I list the top 5 at commit =d79c7f5= of [[/blog/2026/232531][lean-ritsuryo]].
+
+Nix bundles the Lean adapter, or you can install from crates.io with =cargo install leanwake= and follow the [[https://github.com/conao3/rust-leanwake][README]] to build the adapter.
 
 #+begin_src sh
 git clone https://github.com/conao3/lean-ritsuryo
@@ -36793,7 +36809,7 @@ For Emacs 31 Tree-sitter configuration, see [[/blog/2026/092152][Minimal Tree-si
 :properties:
 :export_file_name: generated/contents/blog/2026/b3e7d9
 :export_date: 2026-11-28 04:01
-:export_updated: 2026-11-28 04:01
+:export_updated: 2026-12-21 01:26
 :export_tags: emacs emacs-lisp ai-agent claude-code codex bb vow-el release bb-agent-el ts-bb-events
 :end:
 Claude CodeやCodexをスレッドとして動かすbbを、EmacsからbbのGUIと同じ使い方で操作できるbb-agent.elというパッケージを作りました。
@@ -36836,11 +36852,13 @@ bbにはデスクトップアプリとブラウザの画面のほかに、どの
 bb-agent.elは [[/blog/2026/a0c17f][Emacs 31.1]] と、私が作った非同期処理のライブラリの [[/blog/2026/7d9eba][vow]] を使います。
 ほかにbbのサーバーにつながった =bb= のCLIとbb-eventsが要ります。
 
-bb-eventsはNixで入れられます。
+bb-eventsはnpmで入れられます。
 
 #+begin_src sh
-nix profile add github:conao3/ts-bb-events
+npm install -g @conao3/bb-events
 #+end_src
+
+Nixの環境なら =nix profile add github:conao3/ts-bb-events= でも入ります。
 
 vowとbb-agent.elは、leafなら次の式で入ります。
 
@@ -36935,7 +36953,7 @@ GUIのside chatとバックグラウンドで動く作業を1つだけ止める�
 :properties:
 :export_file_name: generated/contents/blog/2026/3c93a5
 :export_date: 2026-11-28 04:25
-:export_updated: 2026-11-28 04:25
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/b3e7d9
 :export_tags: emacs emacs-lisp ai-agent claude-code codex bb vow-el release bb-agent-el ts-bb-events
@@ -36980,11 +36998,13 @@ I took the screenshots with a script that returns made-up data in place of the b
 bb-agent.el needs [[/blog/2026/26ed0f][Emacs 31.1]] and [[/blog/2026/aeda19][vow]], my library for asynchronous code.
 You also need the =bb= CLI connected to a bb server, and bb-events.
 
-You can install bb-events with Nix.
+You can install bb-events with npm.
 
 #+begin_src sh
-nix profile add github:conao3/ts-bb-events
+npm install -g @conao3/bb-events
 #+end_src
+
+On Nix, =nix profile add github:conao3/ts-bb-events= installs it from the repository.
 
 With leaf, these forms install vow and bb-agent.el.
 
@@ -38696,7 +38716,7 @@ For option definitions and the full change list, see [[https://github.com/emacs-
 :properties:
 :export_file_name: generated/contents/blog/2026/bc0993
 :export_date: 2026-12-05 16:27
-:export_updated: 2026-12-06 00:30
+:export_updated: 2026-12-21 01:26
 :export_tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
 :end:
 複数のAIエージェントに作業を任せていると、pushのあとに =gh run watch= でGitHub Actionsの終わりを待つ場面が重なります。
@@ -38728,6 +38748,7 @@ gh-lookoutはGitHubと公開サービスの [[https://gh-lookout.conao3.com/][gh
 
 gh-lookoutは =gh= CLIの拡張として入れられます。
 Nixの環境なら =nix run github:conao3/gh-lookout -- --help= でも動きます。
+crates.ioなら =cargo install gh-lookout= で入ります。
 
 #+begin_src sh
 gh extension install conao3/gh-lookout
@@ -38849,7 +38870,7 @@ privateリポジトリで使うには [[https://github.com/apps/gh-lookout][gh-l
 :properties:
 :export_file_name: generated/contents/blog/2026/abbc02
 :export_date: 2026-12-06 00:15
-:export_updated: 2026-12-06 00:30
+:export_updated: 2026-12-21 01:26
 :export_lang: en
 :export_original: /blog/2026/bc0993
 :export_tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
@@ -38882,7 +38903,7 @@ gh-lookout runs on three parts: GitHub, the hosted service [[https://gh-lookout.
 ** Usage
 
 Install gh-lookout as a =gh= CLI extension.
-On Nix, you can also run =nix run github:conao3/gh-lookout -- --help=.
+You can install it from crates.io with =cargo install gh-lookout=, or run =nix run github:conao3/gh-lookout -- --help= on Nix.
 
 #+begin_src sh
 gh extension install conao3/gh-lookout
