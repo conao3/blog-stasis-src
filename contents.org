@@ -54893,6 +54893,258 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 
 手元の =user-lisp/= でマクロを別ファイルへ分けるときは、この2ファイルで挙動を確かめてみてください。
 
+
+* Lean 4からRubyを生成してRubyの整数除算もLeanで検証できるleanfranのRuby版を作った
+:properties:
+:export_file_name: generated/contents/blog/2026/640cb4
+:export_date: 2026-12-21 09:51
+:export_updated: 2026-12-21 09:51
+:export_draft: t
+:export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
+:end:
+
+Rubyで =5 / -2= を計算すると =-3= になります。
+同じつもりでLean 4の =Int= で割ってみると =-2= になりました。
+
+どちらも整数を受け取って整数を返す関数なので、型は合っています。
+それでも負の数で割ったときの丸め方が違うので、答えが1ずれます。
+
+そこでLean 4の関数をRubyから呼べて、逆にRubyのメソッドもLeanに訳して証明できるleanfranのRuby版を作りました。
+手書きのRubyと同じ答えを返すにはLeanでどう書けばよいのか、公開版のleanfran 0.23.0で試してみます。
+
+[[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java & Ruby. Turn boundary schemas into proof assumptions and verify host functions.]]
+
+** leanfranのRuby版でできること
+
+leanfranはLean 4の関数をRubyのファイルに埋め込み、Rubyのモジュールを生成するツールです。
+共通の仕組みは [[/blog/2026/23d62c][leanfranを紹介した記事]] にまとめています。
+
+逆にRuby標準の =Prism= で手書きのメソッドを静的に読み取り、leanfranでLeanモデルへ翻訳して元のLeanの関数と一致することを証明できます。
+今回の例では、証明が通ると生成されたRubyから手書きの実装を呼ぶ形へ切り替わります。
+
+[[./resources/public/img/640cb4-uses.svg]]
+
+リポジトリは [[https://github.com/conao3/lean-leanfran/tree/v0.23.0/langs/Ruby][conao3/lean-leanfranのlangs/Ruby]] で、ライセンスはApache-2.0です。
+
+動かすのに必要なのはRubyGemsで公開している [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] のgemだけです。
+gemspecの実行時依存は0件で、本番環境にLean本体は要りません。
+
+** 導入と前提
+
+コード生成と証明の検査には、同じバージョンの =leanfran= コンパイラ、Lean 4.35.0の =lean= と =lake= 、Ruby 3.4以降を使います。
+手元ではRuby 3.4.13と4.0.10の両方で動かしました。
+
+コンパイラはリリース版のインストールスクリプトで入れられます。
+
+#+begin_src sh
+curl -fsSL \
+  https://github.com/conao3/lean-leanfran/releases/download/v0.23.0/install.sh \
+  | sh -s -- --version v0.23.0
+#+end_src
+
+Nixの環境なら =nix profile install 'github:conao3/lean-leanfran/v0.23.0#leanfran'= でも入ります。
+
+Ruby側のgemは =gem install= で入れます。
+
+#+begin_src sh
+gem install leanfran -v 0.23.0
+#+end_src
+
+Bundlerを使う場合は =Gemfile= に =gem "leanfran", "0.23.0"= と書いて、コンパイラとRubyのどちらも =bundle exec= で実行します。
+
+** 5 / -2 で型は合うのに答えがずれる
+
+Rubyで =5 / -2= を計算すると =-3= 、 =5 % -2= は =-1= になります。
+商を負の無限大の方向へ丸める床除算で、余りは0か除数と同じ符号になる決まりです。
+
+一方でLean 4の通常の =Int= 除算は余りが0以上になるユークリッド除算です。
+そのため =(5 : Int) / (-2)= は =-2= 、 =(5 : Int) % (-2)= は =1= になります。
+
+この違いを見るため、まず =leanfran.toml= に最小の設定を置きます。
+
+#+begin_src toml
+[embed.ruby]
+#+end_src
+
+次に =split.rb= を作り、Lean側には素朴に =x / (-2)= 、Ruby側には =x / -2= を書きます。
+
+#+begin_src ruby
+# frozen_string_literal: true
+
+require "leanfran"
+
+module Split
+  extend ::Leanfran::Verify
+
+  FACTS = ::Leanfran.lean("facts", <<~'LEAN')
+    namespace facts
+    @[noinline] def share (x : Int) : Int := x / (-2)
+    def doubleShare (x : Int) : Int := share x + share x
+    end facts
+  LEAN
+
+  def self.share(x)
+    x / -2
+  end
+
+  model :share, refines: "facts.share", params: { x: :int }, returns: :int
+end
+#+end_src
+
+ここで =leanfran --lang ruby sync= を実行します。
+=.leanfran/ruby/workspace= でLeanのプロジェクトをビルドして、 =split.rb= と同じ階層に =_lean/facts.rb= を出力します。
+
+まずは両方の結果を並べてみます。
+
+#+begin_src sh
+ruby -I. -rsplit -e "p [Split::FACTS.facts_share(5), Split.share(5)]"
+#+end_src
+
+#+begin_example
+[-2, -3]
+#+end_example
+
+=Split::FACTS.facts_share(5)= が =-2= 、 =Split.share(5)= が =-3= で答えが1ずれました。
+続けて =Split.check_model(:share)= を走らせると、手書きのRubyを実行してLeanの関数と突き合わせます。
+
+#+begin_src sh
+ruby -I. -rsplit -e "p Split.check_model(:share)"
+#+end_src
+
+#+begin_example
+Split.share [refines]: mismatch (seed 1, run 1)
+  input: x=1
+  expected: 0, got: -1
+false
+#+end_example
+
+=0= では一致しましたが、次の ~x=1~ で差が出ました。
+
+** 丸め方を揃えて全整数での一致を証明する
+
+ここではRuby側の床除算に合わせる方針を選びます。
+Lean 4には床除算の =Int.fdiv= と =Int.fmod= があり、 =(5 : Int).fdiv (-2)= は =-3= 、 =(5 : Int).fmod (-2)= は =-1= になります。
+
+=split.rb= の =facts.share= を =x.fdiv (-2)= へ書き換えます。
+=leanfran= は =split.rb= を実行せずに =Prism= で構文解析し、 =def self.share= をLeanモデル =LeanRubyModel.Split.share= へ翻訳します。
+
+翻訳後のLeanモデルは =Int.fdiv= をベースにした =Ruby.div= を使うので、 =lean/Proofs/Split.lean= に書く証明は =rfl= だけで通ります。
+
+#+begin_src lean
+import LeanRubyModels
+
+open LeanRubyModel.Split
+
+theorem LeanRubyModel.Split.share.proof.refines : share.obligation.refines := by
+  intro x
+  rfl
+#+end_src
+
+続いて =leanfran --lang ruby sync= でモデルとコードを同期し、 =leanfran --lang ruby check --require proved= で証明を検査します。
+
+#+begin_src sh
+leanfran --lang ruby sync
+leanfran --lang ruby check --require proved
+#+end_src
+
+#+begin_example
+Split.share [refines]: proved
+#+end_example
+
+検査に通ると置換用のコードが再生成され、 =_lean/facts.rb= に手書きの =Split.share= へつなぐ次の1行が出力されます。
+
+#+begin_src ruby
+RT.bridge("Split.share", method(:f18), [[[:int], :borrow]], [:int], raw)
+#+end_src
+
+これで =facts_double_share= が手書きの =Split.share= を呼ぶようになります。
+なお =Split.check_model(:share)= は置換前のLeanの関数と比較する仕組みなので、実行時の突き合わせもそのまま使えます。
+
+変更後の動きをRuby 3.4.13で見てみます。
+
+#+begin_src sh
+ruby -I. -rsplit -e "p [Split::FACTS.facts_share(5), Split.share(5), Split::FACTS.facts_double_share(5)]"
+ruby -I. -rsplit -e "p Split.check_model(:share)"
+#+end_src
+
+#+begin_example
+[-3, -3, -6]
+true
+#+end_example
+
+Ruby 3.4.13で生成したファイルと =leanfran.lock= はRuby 4.0.10でもそのまま使えます。
+
+手元のRuby 4.0.10で試したところ、 =leanfran --lang ruby status --require proved= は =Split.share [refines]: proved= を返しました。
+実行結果も同じ =[-3, -3, -6]= になりました。
+
+** 証明つきの境界型をパターンマッチで受ける
+
+関数の検証だけでなく、証明の前提を付けた構造体をRubyの境界型として使うこともできます。
+例えば =order.rb= に =0 < quantity= の条件を持つ =LineItem= と合計を計算する =total= を埋め込みます。
+
+#+begin_src ruby
+# frozen_string_literal: true
+
+require "leanfran"
+
+module Order
+  SPEC = ::Leanfran.lean("spec", <<~'LEAN')
+    structure LineItem where
+      cents : Nat
+      quantity : Nat
+      positive : 0 < quantity
+
+    def total (items : List LineItem) : Nat :=
+      items.foldl (fun sum item => sum + item.cents * item.quantity) 0
+  LEAN
+end
+#+end_src
+
+保存後に =leanfran --lang ruby sync= を実行すると、不変オブジェクトの =Order::SPEC::LineItem= が生成されます。
+=deconstruct_keys= に対応しているので、 =from_json= で作った =item= をパターンマッチで取り出しつつ =Order::SPEC.total([item])= へそのまま渡せます。
+
+#+begin_src sh
+leanfran --lang ruby sync
+ruby -I. -rorder -e '
+item = Order::SPEC::LineItem.from_json(%q({"cents":125,"quantity":3}))
+case item
+in { cents:, quantity: }
+  p [cents, quantity, Order::SPEC.total([item])]
+end'
+#+end_src
+
+#+begin_example
+[125, 3, 375]
+#+end_example
+
+一方で =Order::SPEC::LineItem.from_json('{"cents":125,"quantity":0}')= のように条件に合わない入力を渡すと、構築時に例外で止まります。
+
+#+begin_example
+Leanfran::ValidationError: $.positive: 0 < quantity
+#+end_example
+
+対応する型やJSON Schemaの扱い、Railsでの運用、細かな制約は [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Rubyガイド]] にまとめています。
+
+** 証明が守る範囲とRubyの既存ツールとの使い分け
+
+証明では宣言した型と前提のもとで、leanfranが訳したLeanモデルとLeanの関数が同じ結果を返すことを確かめます。
+Prism本体や翻訳器、コード生成、実行時の変換、プロセス内でのメソッド再定義は証明の外にあります。
+
+埋め込みブロックを編集したまま同期していないと、ロード時に =Leanfran::StaleError= で止まります。
+Rubyの本文を変えたときは =leanfran --lang ruby status= が =stale= を検知するので、詳しい更新手順は [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Rubyガイド]] や [[/blog/2026/9e1c24][Java版の記事]] を参照してください。
+
+今回の =5 / -2= の例で見比べると、Rubyの既存ツールとの使い分けがはっきりします。
+RBSとSteep、あるいはSorbetは =Integer -> Integer= という型をチェックできますが、 =-2= と =-3= の差は見分けられません。
+
+RSpecは選んだ具体例を固定でき、PropCheckのようなプロパティテストは反例を探せます。
+leanfranはそこから一歩進んで、宣言した全整数での一致を証明できます。
+
+入力境界の検査にはDry::SchemaやDry::Structもあります。
+leanfranでは同じ条件をLeanの証明の前提としてもそのまま使えるのが面白いところです。
+
+Rubyに標準で付いているPrismのおかげで、ファイルを実行せずにASTからLeanモデルを起こせるのは良いですね。
+興味があれば [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] と [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Rubyガイド]] から小さな計算処理で試してみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
