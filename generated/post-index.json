@@ -1,5 +1,44 @@
 [
   {
+    "url": "/blog/2026/714c77",
+    "kind": "blog",
+    "id": "714c77",
+    "lang": "en",
+    "pair": "/blog/2026/2175c6",
+    "date": "2026-12-21",
+    "datetime": "2026-12-21T13:20",
+    "updated": "2026-12-21",
+    "title": "Importing .lean Files via TypeScript 7.1 Content Mappers",
+    "tags": [
+      "typescript",
+      "typescript-7",
+      "lean",
+      "lean-4",
+      "lean-leanfran",
+      "content-mappers",
+      "lsp",
+      "code-generation",
+      "formal-verification",
+      "nodejs"
+    ],
+    "summary": "TypeScript 7.1 Content Mappers let an external program translate another language into virtual TypeScript for type checking and LSP support.",
+    "headings": [
+      "Sample Project and Mapper Design",
+      "Returning Virtual TypeScript and Span Mappings from transform",
+      "Configuration and External Code Execution",
+      "Testing Unsaved Edits, Go-to-Definition, and Proof Errors",
+      "Unsaved Type Changes and Go-to-Definition",
+      "Proof Failure Diagnostics",
+      "Runtime JavaScript Needs a Separate Build",
+      "The Stale 42n Pitfall"
+    ],
+    "linksTo": [
+      "/blog/2026/21ebbd",
+      "/blog/2026/968559"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/ec4a99",
     "kind": "blog",
     "id": "ec4a99",
@@ -36,6 +75,45 @@
     "linksTo": [
       "/blog/2026/21ebbd",
       "/blog/2026/47c295"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/2175c6",
+    "kind": "blog",
+    "id": "2175c6",
+    "lang": "ja",
+    "pair": "/blog/2026/714c77",
+    "date": "2026-12-21",
+    "datetime": "2026-12-21T10:14",
+    "updated": "2026-12-21",
+    "title": "TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ",
+    "tags": [
+      "typescript",
+      "typescript-7",
+      "lean",
+      "lean-4",
+      "lean-leanfran",
+      "content-mappers",
+      "lsp",
+      "code-generation",
+      "formal-verification",
+      "nodejs"
+    ],
+    "summary": "TypeScript 7.1 のContent Mappersは、外部プログラムで別言語を仮想TSに変換して型検査とLSPに組み込む仕組みです。",
+    "headings": [
+      "題材とマッパーの仕組み",
+      "仮想TSと位置マッピングを返すtransform",
+      "設定ファイルと外部実行の許可",
+      "未保存編集と定義ジャンプ、証明エラーを試す",
+      "未保存の型変更と定義ジャンプ",
+      "証明が落ちたときの診断",
+      "実行用JSは別ビルドが必要になる",
+      "古い42nが静かに返る落とし穴"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/2ce74f"
     ],
     "inboundCount": 1
   },
@@ -2770,7 +2848,7 @@
       "/blog/2026/62c78e",
       "/blog/2026/8f510c"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/968559",
@@ -2811,7 +2889,7 @@
       "/blog/2026/b5eaae",
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 4
+    "inboundCount": 5
   },
   {
     "url": "/blog/2026/dfce8d",
@@ -4731,13 +4809,14 @@
       "/blog/2026/311be4",
       "/blog/2026/3b66b5",
       "/blog/2026/47c295",
+      "/blog/2026/714c77",
       "/blog/2026/7a37d0",
       "/blog/2026/88e5f5",
       "/blog/2026/968559",
       "/blog/2026/ec4a99",
       "/blog/2026/f29ae0"
     ],
-    "inboundCount": 29
+    "inboundCount": 30
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -5957,6 +6036,7 @@
       "Leanを共通語にする構想"
     ],
     "linksTo": [
+      "/blog/2026/2175c6",
       "/blog/2026/2ce74f",
       "/blog/2026/339dac",
       "/blog/2026/4e5aa2",
@@ -5967,7 +6047,7 @@
       "/blog/2026/dc65bb",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 29
+    "inboundCount": 30
   },
   {
     "url": "/blog/2026/dc65bb",
