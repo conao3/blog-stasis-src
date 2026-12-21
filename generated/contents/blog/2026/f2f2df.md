@@ -119,7 +119,7 @@ check_out
 書き間違いを実行前に弾いてくれるのは心強いですね。
 
 
-# JSON Schemaと実運用向けのガード
+# JSON Schemaの出力
 
 定義したモデルからはDraft 2020-12のJSON Schemaも出力できます。
 先ほどの `Stay` に対して `Stay.jsonSchemaString` を呼ぶと、次のJSONが得られます。
@@ -150,12 +150,7 @@ check_out
 `where` 節で書いた複数フィールド間の条件まではJSON Schemaに表せませんが、型の形や必須項目はそのまま出ます。
 
 ほかにも `strict := true` で暗黙の型変換を止めたり、 `extra := .forbid` で未定義キーを弾いたりできます。
-
-外部入力を受けるならパース前の防御も気になるところです。
-標準の `Lean.Json.parse` に `1e999999999` のような大きな指数を渡すと10の累乗を展開してしまい、手元で1回測ると約14.8秒と最大メモリ約3.1 GiBを消費しました。
-
-leandanticでは既定で指数の絶対値が400を超えるとパース前に弾きます。
-その他の入力上限や重複キーの拒否、対応型の一覧などは [README](https://github.com/conao3/lean-leandantic#readme) にまとめています。
+入力サイズや指数の上限、重複キーの拒否、対応型の一覧などは [README](https://github.com/conao3/lean-leandantic#readme) にまとめています。
 
 
 # 証明できるところと外側の仕組み
