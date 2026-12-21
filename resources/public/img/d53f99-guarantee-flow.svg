@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sec { font-size: 20px; font-weight: 700; fill: #475569; }
+      .legend { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .head-gray { font-size: 21px; font-weight: 700; fill: #334155; }
+      .head-amber { font-size: 21px; font-weight: 700; fill: #8a6d00; }
+      .head-blue { font-size: 21px; font-weight: 700; fill: #0f4c81; }
+      .head-green { font-size: 21px; font-weight: 700; fill: #136f45; }
+      .code { font-size: 20px; fill: #1f2328; }
+      .desc { font-size: 20px; fill: #3d4752; }
+      .edge { font-size: 20px; fill: #222222; }
+    </style>
+    <marker id="ld-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444444"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="700" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header & Legend -->
+  <text x="28" y="46" class="title">leandantic Validation and Round-Trip Guarantees</text>
+  <rect x="28" y="64" width="186" height="34" rx="8" fill="#0f4c81"/>
+  <text x="121" y="88" class="legend" text-anchor="middle">Type Guarantee</text>
+  <rect x="230" y="64" width="186" height="34" rx="8" fill="#136f45"/>
+  <text x="323" y="88" class="legend" text-anchor="middle">Theorem Proof</text>
+  <rect x="432" y="64" width="186" height="34" rx="8" fill="#8a6d00"/>
+  <text x="525" y="88" class="legend" text-anchor="middle">Test Coverage</text>
+
+  <!-- Section 1: Data Flow (Input -> Validate -> Downstream) -->
+  <rect x="24" y="114" width="1052" height="196" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="146" class="sec">Data Flow from Input to Downstream Functions</text>
+
+  <rect x="40" y="164" width="272" height="126" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="56" y="198" class="head-gray">Limits &amp; Parsing</text>
+  <text x="56" y="232" class="code mono">JsonLimits / parse</text>
+  <text x="56" y="266" class="desc">Caps size and depth</text>
+
+  <path d="M312,227 L362,227" fill="none" stroke="#444444" stroke-width="2.2" marker-end="url(#ld-ah)"/>
+  <text x="337" y="214" class="edge mono" text-anchor="middle">Json</text>
+
+  <rect x="368" y="164" width="282" height="126" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="384" y="198" class="head-blue">Model &amp; Type</text>
+  <text x="384" y="232" class="code mono">User / Stay.Checked</text>
+  <text x="384" y="266" class="desc">Keeps proofs in types</text>
+
+  <path d="M650,227 L710,227" fill="none" stroke="#444444" stroke-width="2.2" marker-end="url(#ld-ah)"/>
+  <text x="680" y="214" class="edge" text-anchor="middle">Value</text>
+
+  <rect x="716" y="164" width="344" height="126" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="732" y="198" class="head-blue">Downstream &amp; Proofs</text>
+  <text x="732" y="232" class="code mono">nights (s : Stay.Checked)</text>
+  <text x="732" y="266" class="desc">Uses proofs, no re-check</text>
+
+  <!-- Section 2: Round-trip Guarantees -->
+  <rect x="24" y="334" width="1052" height="342" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="44" y="366" class="sec">Encode and Decode Round-Trip Guarantees</text>
+
+  <!-- Top box inside Section 2: Value level (stacked vertically) -->
+  <rect x="40" y="384" width="1020" height="126" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2"/>
+  <text x="60" y="418" class="head-green">Lean.Json Value Round-Trip</text>
+  <text x="60" y="454" class="code mono">validate (dumpJsonValue a) = .ok a</text>
+  <text x="60" y="490" class="desc">Holds for any User; holds for Stay when arrival &lt; departure</text>
+
+  <!-- Two boxes below inside Section 2: String level -->
+  <rect x="40" y="530" width="500" height="126" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2"/>
+  <text x="60" y="564" class="head-green">Dedicated Grammar String Round-Trip</text>
+  <text x="60" y="600" class="code mono">dumpVerified? -&gt; validateVerified</text>
+  <text x="60" y="636" class="desc">Decodes any some s back to the original User</text>
+
+  <rect x="560" y="530" width="500" height="126" rx="12" fill="#fdf6dc" stroke="#8a6d00" stroke-width="2"/>
+  <text x="580" y="564" class="head-amber">Standard Path String Round-Trip</text>
+  <text x="580" y="600" class="code mono">dumpJson -&gt; validateJson</text>
+  <text x="580" y="636" class="desc">Tests check limits and parser behavior</text>
+</svg>

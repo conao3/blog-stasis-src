@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1036" width="1100" height="1036" role="img" aria-label="How five money implementations diverge on the same allocation inputs (3 property violations and 2 policy differences)">
+  <defs>
+    <style>
+      .sans { font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .title { font-size: 24px; font-weight: 700; fill: #f3f4f6; }
+      .legend { font-size: 20px; font-weight: 500; fill: #d1d5db; }
+      .group-bad { font-size: 20px; font-weight: 700; fill: #fca5a5; }
+      .group-diff { font-size: 20px; font-weight: 700; fill: #fcd34d; }
+      .row-input { font-size: 20px; font-weight: 700; fill: #f3f4f6; }
+      .row-bad { font-size: 20px; font-weight: 600; fill: #fca5a5; }
+      .row-diff { font-size: 20px; font-weight: 600; fill: #fcd34d; }
+      .val-left { font-size: 22px; font-weight: 700; fill: #34d399; }
+      .val-bad { font-size: 22px; font-weight: 700; fill: #f87171; }
+      .val-diff { font-size: 22px; font-weight: 700; fill: #fbbf24; }
+      .libs { font-size: 20px; font-weight: 400; fill: #d1d5db; }
+      .note-left { font-size: 20px; font-weight: 400; fill: #6ee7b7; }
+      .note-bad { font-size: 20px; font-weight: 400; fill: #fca5a5; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1036" rx="12" fill="#111111"/>
+  <text x="28" y="42" class="sans title">How Five Implementations Diverge on the Same Allocation Inputs</text>
+
+  <rect x="28" y="60" width="16" height="16" rx="4" fill="#34d399"/>
+  <text x="52" y="75" class="sans legend">Matches leancent</text>
+  <rect x="256" y="60" width="16" height="16" rx="4" fill="#f87171"/>
+  <text x="280" y="75" class="sans legend">Violates basic property</text>
+  <rect x="536" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
+  <text x="560" y="75" class="sans legend">Differs by rounding policy</text>
+
+  <rect x="24" y="97" width="6" height="22" rx="3" fill="#f87171"/>
+  <text x="40" y="115" class="sans group-bad">1. Property violations in existing libraries</text>
+
+  <rect x="24" y="128" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="160" class="sans row-input">2 cents by <tspan class="mono">[2, 1, 1]</tspan></text>
+  <text x="560" y="160" class="sans row-bad">Violation: error under 1 cent</text>
+  <line x1="40" y1="172" x2="1060" y2="172" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="182" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="214" class="mono val-left">[1, 1, 0]</text>
+    <rect x="246" y="194" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="199" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="194" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="286" y="199" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="314" y="194" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="321" y1="206" x2="331" y2="206" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="56" y="250" class="sans libs">leancent</text>
+  <rect x="560" y="182" width="500" height="86" rx="8" fill="#261517" stroke="#88333a" stroke-width="1.5"/>
+  <text x="576" y="214" class="mono val-bad">[2, 0, 0]</text>
+    <rect x="766" y="194" width="42" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="199" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="788" y="199" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="816" y="194" width="24" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <line x1="823" y1="206" x2="833" y2="206" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="848" y="194" width="24" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <line x1="855" y1="206" x2="865" y2="206" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="576" y="250" class="sans libs">Dinero.js 1.9, 2.0, go-money, rusty-money</text>
+
+  <rect x="24" y="292" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="324" class="sans row-input">5 cents by <tspan class="mono">[0, 1, 1]</tspan></text>
+  <text x="560" y="324" class="sans row-bad">Violation: zero weight gets 0 cents</text>
+  <line x1="40" y1="336" x2="1060" y2="336" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="346" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="378" class="mono val-left">[0, 3, 2]</text>
+    <rect x="246" y="358" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="253" y1="370" x2="263" y2="370" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="278" y="358" width="58" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="284" y="363" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="300" y="363" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="316" y="363" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="344" y="358" width="42" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="350" y="363" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="366" y="363" width="12" height="14" rx="3" fill="#34d399"/>
+  <text x="56" y="414" class="sans libs">leancent, Dinero.js 1.9, 2.0, rusty-money</text>
+  <rect x="560" y="346" width="500" height="86" rx="8" fill="#261517" stroke="#88333a" stroke-width="1.5"/>
+  <text x="576" y="378" class="mono val-bad">[1, 2, 2]</text>
+    <rect x="766" y="358" width="26" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="363" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="800" y="358" width="42" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <rect x="806" y="363" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="822" y="363" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="850" y="358" width="42" height="24" rx="5" fill="#181b20" stroke="#88333a" stroke-width="1.2" opacity="0.9"/>
+    <rect x="856" y="363" width="12" height="14" rx="3" fill="#f87171"/>
+    <rect x="872" y="363" width="12" height="14" rx="3" fill="#f87171"/>
+  <text x="576" y="414" class="sans libs">go-money</text>
+
+  <rect x="24" y="456" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="488" class="sans row-input">-10 cents by <tspan class="mono">[1, 1, 1]</tspan></text>
+  <text x="560" y="488" class="sans row-bad">Violation: symmetric on sign flip</text>
+  <line x1="40" y1="500" x2="1060" y2="500" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="510" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="542" class="mono val-left">[-4, -3, -3]</text>
+  <text x="236" y="541" class="sans note-left">Mirrors positive [4, 3, 3]</text>
+  <text x="56" y="578" class="sans libs">leancent, Dinero.js 2.0, go-money</text>
+  <rect x="560" y="510" width="500" height="86" rx="8" fill="#261517" stroke="#88333a" stroke-width="1.5"/>
+  <text x="576" y="542" class="mono val-bad">[-3, -3, -4]</text>
+  <text x="756" y="541" class="sans note-bad">Remainder flipped from +10</text>
+  <text x="576" y="578" class="sans libs">Dinero.js 1.9, rusty-money</text>
+
+  <rect x="24" y="637" width="6" height="22" rx="3" fill="#fbbf24"/>
+  <text x="40" y="655" class="sans group-diff">2. Policy differences, not violations</text>
+
+  <rect x="24" y="668" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="700" class="sans row-input">2 cents by <tspan class="mono">[1, 1, 1, 1]</tspan></text>
+  <text x="560" y="700" class="sans row-diff">Policy: spread vs. front-load cents</text>
+  <line x1="40" y1="712" x2="1060" y2="712" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="722" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="754" class="mono val-left">[1, 0, 1, 0]</text>
+    <rect x="246" y="734" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="739" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="734" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="287" y1="746" x2="297" y2="746" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="312" y="734" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="318" y="739" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="346" y="734" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="353" y1="746" x2="363" y2="746" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="56" y="790" class="sans libs">leancent</text>
+  <rect x="560" y="722" width="500" height="86" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="754" class="mono val-diff">[1, 1, 0, 0]</text>
+    <rect x="766" y="734" width="26" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="772" y="739" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="800" y="734" width="26" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="806" y="739" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="834" y="734" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="841" y1="746" x2="851" y2="746" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="866" y="734" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="873" y1="746" x2="883" y2="746" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+  <text x="576" y="790" class="sans libs">Dinero.js 1.9, 2.0, go-money, rusty-money</text>
+
+  <rect x="24" y="832" width="1052" height="180" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
+  <text x="42" y="864" class="sans row-input">2 cents by <tspan class="mono">[1, 1, 98]</tspan></text>
+  <text x="560" y="864" class="sans row-diff">Policy: front vs. largest-weight remainder</text>
+  <line x1="40" y1="876" x2="1060" y2="876" stroke="#2d3139" stroke-width="1"/>
+  <rect x="40" y="886" width="500" height="114" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
+  <text x="56" y="918" class="mono val-left">[1, 0, 1]</text>
+    <rect x="246" y="898" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="252" y="903" width="12" height="14" rx="3" fill="#34d399"/>
+    <rect x="280" y="898" width="24" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <line x1="287" y1="910" x2="297" y2="910" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="312" y="898" width="26" height="24" rx="5" fill="#181b20" stroke="#1f5e47" stroke-width="1.2" opacity="0.9"/>
+    <rect x="318" y="903" width="12" height="14" rx="3" fill="#34d399"/>
+  <text x="56" y="954" class="sans libs">leancent, Dinero.js 1.9,</text>
+  <text x="56" y="982" class="sans libs">go-money, rusty-money</text>
+  <rect x="560" y="886" width="500" height="114" rx="8" fill="#241c11" stroke="#785116" stroke-width="1.5"/>
+  <text x="576" y="918" class="mono val-diff">[0, 0, 2]</text>
+    <rect x="766" y="898" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="773" y1="910" x2="783" y2="910" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="798" y="898" width="24" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <line x1="805" y1="910" x2="815" y2="910" stroke="#525a66" stroke-width="2" stroke-linecap="round"/>
+    <rect x="830" y="898" width="42" height="24" rx="5" fill="#181b20" stroke="#785116" stroke-width="1.2" opacity="0.9"/>
+    <rect x="836" y="903" width="12" height="14" rx="3" fill="#fbbf24"/>
+    <rect x="852" y="903" width="12" height="14" rx="3" fill="#fbbf24"/>
+  <text x="576" y="954" class="sans libs">Dinero.js 2.0</text>
+</svg>

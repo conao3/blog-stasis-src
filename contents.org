@@ -53702,29 +53702,32 @@ You can pull the runtime JAR from Maven Central at [[https://central.sonatype.co
 :export_file_name: generated/contents/blog/2026/f2f2df
 :export_date: 2026-12-20 09:17
 :export_updated: 2026-12-20 09:17
-:export_draft: t
 :export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
 :end:
 
-Lean 4のPydantic風データ検証ライブラリ、leandanticを作りました。
-1つの =model= 宣言から構造体とバリデータ、JSON Schemaをまとめて生成し、検証に通った値の型に制約の証明をそのまま残せます。
+Lean 4向けのPydantic風JSON検証ライブラリleandanticを作りました。
+以前Clojureで [[/blog/2026/dfce8d][clantic]] を作った流れで、モデル定義と一括エラーとJSON SchemaをLean 4でもまとめて扱えたら便利だなと思いました。
 
-標準の =deriving FromJson= ではエラーが1件ずつしか返らず、既定値つきのフィールドを省略した入力も通りません。
-leandanticはすべてのエラーをまとめて返し、範囲やフィールド間の条件を部分型の証明として保持するので、後続の関数や定理で値を検査し直す必要がありません。
+検証に通った条件をそのまま証明として持ち歩けるのもLean 4で作る面白さです。
+たとえば宿泊日数を計算するときに、チェックアウトが後かどうかをもう一度調べずに済みます。
 
-リポジトリは [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] で、ライセンスはApache-2.0です。
-この記事の結果はLean 4.35.0と =v0.1.0= で確かめています。
+標準の =deriving FromJson= は手軽ですが、実務寄りのJSONを受けると少し物足りないところがあります。
+エラーが最初の1件で止まってしまいますし、 =admin= に既定値を書いていても省略すると =Bool expected= で失敗します。
 
-Leanの実装をWasmにコンパイルした [[https://sample.conao3.com/leandantic/][ブラウザデモ]] も公開しているので、インストールなしで手元から試せます。
+=deriving FromJson= だけでは年齢の上下限や文字数までは指定できません。
+RustのSerdeのようにシリアライズ中心で組むのではなく、PythonのPydanticのようにモデル宣言から検証とエラー整形とJSON Schemaまで一気に揃う作りにしています。
+
+手元で試しやすいように [[https://sample.conao3.com/leandantic/][ブラウザデモ]] も用意しました。
+自作の [[/blog/2026/23d62c][leanfran]] を使ってLeanのモデル本体をそのままWasmにし、ブラウザ上で動かしています。
 
 [[github:conao3/lean-leandantic::Lean][Pydantic-style validation, structured errors and JSON Schema in Lean 4]]
 
 [[./resources/public/img/f2f2df-demo.png]]
 
-** 導入と基本的な使い方
+** 導入
 
-leandanticは外部パッケージに依存せずLean 4標準ライブラリだけで動きます。
-Lean 4.35.0のプロジェクトへ入れるには =lakefile.toml= に依存を追加し、 =lake update= と =lake build= を実行します。
+対象はLean 4.35.0で、ライセンスはApache-2.0です。
+外部パッケージへの依存はないので、 =lakefile.toml= へ以下を足してから =lake update= を実行するだけで使い始められます。
 
 #+begin_src toml
 [[require]]
@@ -53733,7 +53736,9 @@ git = "https://github.com/conao3/lean-leandantic"
 rev = "v0.1.0"
 #+end_src
 
-=open scoped Leandantic.Syntax= を開くと =model= 宣言で構造体とバリデータをまとめて定義できます。
+** モデルを書いて一括で検証する
+
+=model= マクロでフィールドの型や制約を書くと、検証関数が自動で生成されます。
 
 #+begin_src lean
 import Leandantic
@@ -53751,36 +53756,31 @@ model User (derive := true) where
 example (u : User) : 18 ≤ u.age.val ∧ u.age.val ≤ 120 := u.age.property
 #+end_src
 
-既定の緩いモードでは文字列の ="36"= が数値の =36= へ変換され、省略した =admin= にも既定値の =false= が補われます。
+既定の緩いモードでは文字列の ="36"= を数値の =36= へ変換してくれます。
+省略された =admin= にも既定値の =false= が入ります。
 
-同じフィールドを標準の =deriving FromJson= の構造体で定義して ={"name":"Ada","age":36}= を渡すと、 =admin= に既定値があっても =Bool expected= で失敗します。
-18以上といった範囲制約も型には書けません。
-
-異常な入力 ={"name":42,"age":17,"admin":"maybe"}= を渡すと =deriving FromJson= は最初の =name= の1件だけで止まりますが、leandanticは3か所の不備を位置とコード付きで一度に返します。
-冒頭のブラウザデモの入力欄へ貼り付けた画面も同じ入力を使っています。
+冒頭のデモで =Three errors= を選ぶと渡される ={"name":"","age":17,"admin":"yes"}= では、3か所の不備が位置とエラーコード付きでまとめて返ります。
 
 #+begin_src text
 3 validation errors for User
 name
-  Input should be a valid string [code=string_type]
+  String should have at least 1 character [code=string_too_short]
 age
   Input should be greater than or equal to 18 [code=greater_than_equal]
 admin
   Input should be a valid boolean, unable to interpret input [code=bool_parsing]
 #+end_src
 
-** 検証に通った値の型に証明が残る
+フォームやAPIの入力チェックでは1件ずつ直しては送り直すのが手間なので、こうして全部まとめて返ってくると助かりますね。
 
-~Nat (ge := 18) (le := 120)~ や ~String (minLength := 1)~ のように範囲を書いたフィールドはLeanの部分型 =Subtype= として生成されます。
-部分型は値 =.val= と条件を満たす証明 =.property= の組なので、 =User= を受け取った先の関数では =u.age.property= がそのまま =18 ≤ u.age.val ∧ u.age.val ≤ 120= の証明になります。
+** 制約の証明をそのまま後続の処理で使う
 
-TypeScriptのbrand型やScalaのrefined型でも検証済みのタグを型に付けられますが、leandanticのフィールドには命題の証明項そのものが残ります。
-整数の線形な不等式を自動で解くタクティクの =omega= などへそのまま渡せるので、後続の関数で範囲を調べ直す必要がありません。
+leandanticで一番面白いのが、制約の持ち方だと思います。
+下限や上限を付けたフィールドはLeanの =Subtype= になり、値 =.val= と条件の証明 =.property= を組で持ちます。
+この証明は後続の関数で =omega= などのタクティクへそのまま渡せます。
 
-複数フィールドにまたがる条件は =where= 節で書けます。
-次の =Stay= モデルでは =as "check_out"= でJSON側のキー名を変え、 =where "invalid_range" at departure= でチェックインとチェックアウトの前後関係を宣言しています。
-
-=Stay.validateJsonChecked= が返す =Stay.Checked= は =Stay= の値と =arrival < departure= の証明を組にした部分型なので、宿泊日数を計算する =nights= 関数では再検査なしで1泊以上であることを証明できます。
+複数フィールドにまたがる条件も =where= 節で書けます。
+JSONキーの別名は =as "check_out"= のように添えられます。
 
 #+begin_src lean
 model Stay (strict := true, extra := .forbid) where
@@ -53798,8 +53798,11 @@ def nights (s : Stay.Checked) : { n : Nat // 0 < n } :=
 -- Except.ok 4
 #+end_src
 
-条件に反する ={"arrival":4,"check_out":3}= を渡すと =as "check_out"= で指定したキー名にエラーが付きます。
-返ったエラー =e= に =e.errors.map ErrorDetail.pointer= を呼ぶと、RFC 6901のJSON Pointerとして =#["/check_out"]= が返ります。
+=Stay.validateJsonChecked= を通すと、値と =arrival < departure= の証明を抱えた =Stay.Checked= が返ります。
+おかげで =nights= の中ではもう一度チェックを書かずに、宿泊数が正であることを証明できます。
+
+違反する入力 ={"arrival":4,"check_out":3}= を渡したときの出力は次のようになります。
+エラーの位置も別名の =/check_out= で返ります。
 
 #+begin_src text
 1 validation error for Stay
@@ -53807,12 +53810,13 @@ check_out
   Departure must be after arrival [code=invalid_range]
 #+end_src
 
-なお =as "check_out"= のような別名が他フィールドと重複したり、リテラル既定値が範囲外だったりする場合はコンパイル時にエラーで止まります。
+ちなみに別名の重複や、年齢の範囲を外れた数値リテラルの既定値はコンパイル時にエラーになります。
+書き間違いを実行前に弾いてくれるのは心強いですね。
 
-** JSON Schema出力と入力境界向けの機能
+** JSON Schemaの出力
 
-宣言したモデルからDraft 2020-12のJSON Schemaも生成できます。
-先ほどの =Stay= で =Stay.jsonSchemaString= を呼ぶと次のスキーマが出ます。
+定義したモデルからはDraft 2020-12のJSON Schemaも出力できます。
+先ほどの =Stay= に対して =Stay.jsonSchemaString= を呼ぶと、次のJSONが得られます。
 
 #+begin_src json
 {
@@ -53837,45 +53841,21 @@ check_out
 }
 #+end_src
 
-ただしJSON Schemaには =where= の相関条件や緩い変換と厳格モードの数値差までは表現されないため、スキーマとバリデータは同値ではありません。
+=where= 節で書いた複数フィールド間の条件まではJSON Schemaに表せませんが、型の形や必須項目はそのまま出ます。
 
-モデルのオプションや補助機能も、Pydanticや自作のClojureライブラリ [[/blog/2026/dfce8d][clantic]] に近い使い勝手で揃えています。
-~strict := true~ で暗黙変換を切り、 ~extra := .forbid~ で未知キーを拒否でき、モデルを定義せずに単独値や配列を検証したいときは =TypeAdapter= を使えます。
+ほかにも ~strict := true~ で暗黙の型変換を止めたり、 ~extra := .forbid~ で未定義キーを弾いたりできます。
+入力サイズや指数の上限、重複キーの拒否、対応型の一覧などは [[https://github.com/conao3/lean-leandantic#readme][README]] にまとめています。
 
-なお厳格モードの整数解釈はパース後の =Lean.JsonNumber= で小数点以下の桁数が0であることを要求するため、 =1e2= や =2.4e1= は受理する一方 =24.0= や =240e-1= は拒否します。
+** 証明できるところと外側の仕組み
 
-エラーの種類名と英語メッセージはPydanticに合わせていますが、キー名は =type= ではなく =code= で、未知キーの方針も =.ignore= と =.forbid= の2つだけです。
+標準パーサの内部には =partial= な処理があるため、そのままでは一般の文字列往復まで定理に展開しきれません。
 
-=Codec.bool= の緩い変換は ="true"= と ="false"= のみを受理します。
-Pydanticが通す ="yes"= や ="on"= や ="True"= は拒否します。
-
-標準の =Lean.Json.parse= は大きな指数を持つ数値で10の累乗を展開します。
-手元の1回の計測では =1e999999999= を渡すと約14.8秒と最大メモリ約3.1GiBを消費しました。
-
-leandanticはパース前に =JsonLimits= で入力文字列を走査し、既定でサイズ8MiB、ネスト深さ128、仮数4,096桁、指数絶対値400を超えると =json_exponent_too_large= などで即座に拒否します。
-上限を変えたいときは =T.validateJsonWith= に =JsonLimits= を渡します。
-
-オブジェクトの重複キーは =Lean.Json.parse= と同じく既定で後勝ちですが、 ~T.validateJsonWithOptions { rejectDuplicateKeys := true }~ を呼ぶと ={"name":"Ada","age":18,"age":20,"admin":true}= のような重複を =json_duplicate_key= で拒否できます。
-また既定のエラー出力には問題となった入力値を含めないため、デバッグで表示したいときは ~render (withInput := true)~ を明示して呼びます。
-
-** 証明が保証する範囲と制約
-
-Leanでは =partial= を付けた関数は停止性の証明を省ける代わりに、定理の中で中身を展開できません。
-標準の =Lean.Json.parse= や重複キー拒否用の自前パーサ、自前レンダラの =JsonOutput.render= はこの =partial= なので、一般のJSON文字列を読み戻す定理を直接は書けません。
-
-そこでleandanticでは、 =Lean.Json= の値どうしの往復と、空白や =\uXXXX= エスケープを持たない専用文法での文字列往復の2つに分けて証明しています。
+そこでleandanticでは証明を2つに分けています。
+1つは =Lean.Json= の値レベルでの往復、もう1つはパースの仮定を外してそのまま往復定理を書ける専用の文字列文法です。
 
 [[./resources/public/img/f2f2df-guarantee-flow.svg]]
 
-| 保証の対象 | 仕組みと範囲 |
-|---+---|
-| フィールド範囲の =Subtype= | モデル生成時に部分型となり、値を持てば範囲条件の証明が型に残る |
-| =where= の =Checked= | =validateJsonChecked= を通したときだけ相関条件の証明つき値を得る |
-| =Lean.Json= 値レベルの往復 | =where= のないモデルはすべての値で、 =where= があれば条件を満たす値で =dumpJsonValue= が返す =Lean.Json= 値の往復を証明 |
-| 専用文法の =dumpVerified?= と =validateVerified= | =some s= を返したときに専用パーサで元の値へ戻る定理 =Model.validateVerified_dumpVerified= がある |
-| 通常経路の =validateJson (dumpJson a)= | パーサが文字列 =dumpJson a= を元の =Lean.Json= 値へ戻すことを仮定に置いた補題があり、実行時の挙動はテストで確認 |
-
-専用文法のエンコーダ =Model.dumpVerified?= が出力した文字列は、専用パーサ =VerifiedJson.validateVerified= で元の値へ戻ることを定理として示せます。
+専用文法である =Model.dumpVerified?= と =VerifiedJson.validateVerified= の往復は、次のように定理として使えます。
 
 #+begin_src lean
 example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
@@ -53883,72 +53863,232 @@ example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
   Model.validateVerified_dumpVerified u h
 #+end_src
 
-=Model.dumpVerified?= は出力の前に、専用文法の値から作り直した =Lean.Json= が元の値と一致するかを実行時に調べ、一致しなければ =none= を返します。
-=Json= の =BEq= では等式の証明にならないので、オブジェクトを保持する平衡木の形とサイズのキャッシュまで比べています。
+専用文法は空白を許さないため、外部から届く通常のJSONには =validateJson= を使います。
+数値変換まわりは自作の変異テストツール [[/blog/2026/586347][leanassay]] でも定理の抜けを確認しています。
 
-そのため戻り値は =Option String= になっており、 =some= を必ず返すという定理はありません。
-=U+0020= 未満の制御文字のうち =\n= と =\r= と =\t= 以外、たとえば =U+0001= を含む文字列では =none= を返します。
+なおLean 4の先行ライブラリとして [[https://github.com/predictable-machines/lean4-json-schema][predictable-machines/lean4-json-schema]] の =v0.2.4= があります。
+あちらはスキーマ導出と合否チェックが中心で、デコードやエラー蓄積や =Subtype= への証明保持を狙うleandanticとは用途が異なります。
 
-冒頭の ="Ada"= と =36= の =User= を =u= とすると、 =u.dumpJson= は辞書順の ={"admin":false,"age":36,"name":"Ada"}= を出しますが、 =Model.dumpVerified? u= は =some "{\"age\":36,\"admin\":false,\"name\":\"Ada\"}"= となりキー順が異なります。
-仮数-120で小数点以下2桁の =Lean.JsonNumber= も =dumpJson= では =-1.20= になる一方、 =dumpVerified?= では =some "-120e-2"= になります。
+** おわりに
 
-専用パーサは空白が1つ入るだけで失敗し入力制限や重複キー拒否も通らないため、信頼できない外部入力には通常の =validateJson= を使います。
+検証を通った瞬間に制約の証明まで手元に残るのは、Lean 4ならではの気持ちよさでやっぱり良いですね。
+以前作ったclanticと並べてみると、言語ごとの強みの違いも見えて面白かったです。
 
-数値変換のうち =24.0= や =2400e-2= を =24= と読む =decimalNat?= には必要十分条件 =decimalNat?_iff= を証明しています。
-定理が実装の変更を検出できるかを調べる変異テストツールの [[/blog/2026/586347][leanassay]] で23件の変異がすべて検出されることも確認済みです。
+まずは [[https://sample.conao3.com/leandantic/][ブラウザデモ]] でエラー蓄積の動きを触ってみてください。
+気になったら [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] もぜひ覗いてみてください。
 
-制約として、 =Stay= 型自体は ~def badStay : Stay := { arrival := 4, departure := 3 }~ のように手で作れるので、 =where= の証明は =Stay.Checked= 経由でのみ得られます。
-また =where= つきモデルを別のモデルのフィールドやリストへ入れ子にした場合、実行時に検査は走りますが外側のモデルには =Checked= 型が生成されません。
+* leandantic: Pydantic-Style JSON Validation with Lean 4 Proofs
+:properties:
+:export_file_name: generated/contents/blog/2026/d53f99
+:export_date: 2026-12-20 09:17
+:export_updated: 2026-12-20 09:17
+:export_lang: en
+:export_original: /blog/2026/f2f2df
+:export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+:end:
 
-現時点では =Float= と =inductive= の直和型は未対応です。
-範囲略記は =Nat= と =String= に限られます。
+I built leandantic, a Pydantic-style JSON validation library for Lean 4.
+After writing [[/blog/2026/771955][clantic]] in Clojure, I wanted one place in Lean 4 for model definitions, accumulated errors, and JSON Schema generation.
 
-先行するLean 4ライブラリには [[https://github.com/predictable-machines/lean4-json-schema][predictable-machines/lean4-json-schema]] の =v0.2.4= があります。
+In Lean 4, validated values keep their constraint proofs attached.
+You can compute the length of a stay without re-checking whether checkout comes after arrival.
 
-あちらは =deriving HasJSONSchema= で構造体や帰納型からJSON Schemaを導出し、同名の =validateJson= で合否だけを返します。
-あわせて標準の =toJson= の出力がスキーマに適合することを証明します。
+Standard =deriving FromJson= works for simple payloads, yet it falls short on real-world JSON.
+It stops at the first error, and omitting a field like =admin= fails with =Bool expected= despite a declared default.
 
-型つきの値へ復号しながらすべてのエラーを蓄積し、検証後の値に部分型で証明を持たせるleandanticとは向きが異なります。
+=deriving FromJson= has no syntax for age bounds or string length limits.
+I modeled leandantic after Python's Pydantic.
+One model declaration gives you validation, formatted errors, and JSON Schema, a different focus from serialization-first libraries like Rust's Serde.
 
-** ブラウザデモの仕組み
+I set up a [[https://sample.conao3.com/leandantic/][browser demo]] so you can try it without installing Lean.
+I compiled the Lean model code to Wasm with [[/blog/2026/21ebbd][leanfran]] and run it in the browser.
 
-冒頭で紹介した [[https://sample.conao3.com/leandantic/][sample.conao3.com/leandantic/]] のブラウザデモはJavaScriptで書き直したモックではありません。
-私が作った [[/blog/2026/23d62c][leanfran]] 0.20.0のCバックエンドとEmscripten 6.0.9を使い、leandantic v0.1.0本体のLeanモデルを約318KiBのWasmへコンパイルしています。
+[[github:conao3/lean-leandantic::Lean][Pydantic-style validation, structured errors and JSON Schema in Lean 4]]
 
-このWasmはWeb Workerでローカル実行しています。
-ネイティブLeanとWasmの出力が72ケースで一致することも確認済みです。
+[[./resources/public/img/f2f2df-demo.png]]
 
-モデル定義や詳しい使用例は [[https://github.com/conao3/lean-leandantic][GitHubリポジトリ]] に置いています。
-興味があればブラウザデモとあわせて覗いてみてください。
+** Installation
+
+leandantic targets Lean 4.35.0 under the Apache-2.0 license.
+It has zero external package dependencies, so add this block to =lakefile.toml= and run =lake update= to start.
+
+#+begin_src toml
+[[require]]
+name = "leandantic"
+git = "https://github.com/conao3/lean-leandantic"
+rev = "v0.1.0"
+#+end_src
+
+** Define a Model and Collect All Errors
+
+The =model= macro takes your field types and constraints and generates the validator functions.
+
+#+begin_src lean
+import Leandantic
+open Leandantic
+open scoped Leandantic.Syntax
+
+model User (derive := true) where
+  name : String (minLength := 1)
+  age : Nat (ge := 18) (le := 120)
+  admin : Bool := false
+
+#eval User.validateJson r#"{"name":"Ada","age":"36"}"#
+-- Except.ok { name := "Ada", age := 36, admin := false }
+
+example (u : User) : 18 ≤ u.age.val ∧ u.age.val ≤ 120 := u.age.property
+#+end_src
+
+In the default lax mode, =User.validateJson= coerces the string ="36"= to the number =36=.
+It fills the missing =admin= field with the default =false=.
+
+Selecting =Three errors= in the demo sends ={"name":"","age":17,"admin":"yes"}= and returns all three failures with their field paths and error codes.
+
+#+begin_src text
+3 validation errors for User
+name
+  String should have at least 1 character [code=string_too_short]
+age
+  Input should be greater than or equal to 18 [code=greater_than_equal]
+admin
+  Input should be a valid boolean, unable to interpret input [code=bool_parsing]
+#+end_src
+
+Fixing form or API payloads one error per round trip wastes time, so getting the full list in one pass makes validation easier to work with.
+
+** Carry Validation Proofs into Downstream Functions
+
+My favorite part of leandantic is how it stores constraints.
+A bounded field becomes a Lean =Subtype= pairing its value =.val= with its proof =.property=.
+You pass that proof to tactics like =omega= in downstream functions.
+
+You write cross-field rules in a =where= clause and attach JSON key aliases with =as "check_out"=.
+
+#+begin_src lean
+model Stay (strict := true, extra := .forbid) where
+  arrival : Nat
+  departure as "check_out" : Nat
+  where "invalid_range" at departure : (fun s => s.arrival < s.departure) =>
+    "Departure must be after arrival"
+
+def nights (s : Stay.Checked) : { n : Nat // 0 < n } :=
+  ⟨s.val.departure - s.val.arrival, by
+    have h : s.val.arrival < s.val.departure := s.property
+    omega⟩
+
+#eval (Stay.validateJsonChecked r#"{"arrival":3,"check_out":7}"#).map fun s => (nights s).val
+-- Except.ok 4
+#+end_src
+
+Calling =Stay.validateJsonChecked= returns a =Stay.Checked= value carrying a proof of =arrival < departure=.
+Inside =nights=, you prove that the night count stays positive without repeating the comparison.
+
+Passing the invalid payload ={"arrival":4,"check_out":3}= reports the failure under the aliased key =/check_out=.
+
+#+begin_src text
+1 validation error for Stay
+check_out
+  Departure must be after arrival [code=invalid_range]
+#+end_src
+
+Duplicate aliases and out-of-range numeric literal defaults fail at compile time.
+Catching typos before runtime saves debugging effort.
+
+** Generate JSON Schema
+
+Each model emits a Draft 2020-12 JSON Schema.
+Calling =Stay.jsonSchemaString= on =Stay= produces this JSON:
+
+#+begin_src json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arrival": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "check_out": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arrival",
+    "check_out"
+  ],
+  "title": "Stay",
+  "type": "object"
+}
+#+end_src
+
+JSON Schema can't encode cross-field =where= predicates, yet the output preserves field types and required keys.
+
+Setting ~strict := true~ disables implicit coercion, and ~extra := .forbid~ rejects unknown keys.
+Check the [[https://github.com/conao3/lean-leandantic#readme][README]] for input size limits, exponent bounds, duplicate-key rejection, and supported types.
+
+** Proven Guarantees and the Outer Boundary
+
+Lean's standard JSON parser contains =partial= definitions, so you can't unfold a general string round-trip theorem through it.
+
+I split leandantic's proofs into two layers.
+One proves value-level round-trips over =Lean.Json=, and the other defines a dedicated string grammar that drops parser assumptions so you can prove string round-trips.
+
+[[./resources/public/img/d53f99-guarantee-flow.svg]]
+
+You can use the dedicated grammar's =Model.dumpVerified?= and =VerifiedJson.validateVerified= round-trip as a theorem:
+
+#+begin_src lean
+example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
+    VerifiedJson.validateVerified s = .ok u :=
+  Model.validateVerified_dumpVerified u h
+#+end_src
+
+That verified grammar forbids whitespace, so use =validateJson= for ordinary external JSON.
+I checked the numeric conversion theorems for gaps with my mutation testing tool [[/blog/2026/12ea38][leanassay]].
+
+In the Lean 4 ecosystem, =v0.2.4= of [[https://github.com/predictable-machines/lean4-json-schema][predictable-machines/lean4-json-schema]] focuses on schema derivation and pass-or-fail checks.
+leandantic targets decoding, error accumulation, and keeping constraint proofs inside =Subtype= values.
+
+** Wrapping Up
+
+Keeping constraint proofs in hand the moment validation succeeds feels great in Lean 4.
+Comparing leandantic with clantic showed me how much each language shapes the design of a validator.
+
+Try the [[https://sample.conao3.com/leandantic/][browser demo]] to see error accumulation in action.
+Take a look at [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] if you want to explore the code.
 
 * JSON Schemaの変更で通らなくなるリクエストを実例のJSONで返すleanpactをLean 4で作った
 :properties:
 :export_file_name: generated/contents/blog/2026/58e978
 :export_date: 2026-12-20 09:33
 :export_updated: 2026-12-20 09:33
-:export_draft: t
 :export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
 :end:
 
-APIや設定ファイルのJSON Schemaを更新するとき、既存のリクエストが新しいスキーマでも通るかどうかは気になります。
-構文の書き換えルールで比べるツールでは、受理する値が変わらない変更を誤って破壊的変更と報告したり、開いたオブジェクトへの任意プロパティ追加を見逃したりします。
+JSON Schema 2020-12を更新するとき、既存のリクエストが壊れないか気になります。
+実際に通らなくなるJSONをそのまま見せてくれる道具が欲しかったので、Lean 4でleanpactを作りました。
 
-そこで2つのJSON Schema 2020-12が受理するJSON値の集合を比べる [[https://github.com/conao3/lean-leanpact][leanpact]] をApache-2.0で公開しました。
-Lean 4.35.0製のv0.2.0では、互換という答えが正しいことをLean 4で証明した判定と、非互換のときに通らなくなる具体的なリクエストJSON、そして判定できない場合の =unknown= の3種類を返します。
+構文ルールだけを比べるツールだと、通る値が変わらない書き換えでもエラーが出たり、逆に壊れる変更を見逃したりします。
+leanpactに旧スキーマと新スキーマを渡すと、旧スキーマで通るものがすべて新スキーマでも通ると示せたら =compatible= を返します。
+
+通らなくなる例が見つかれば、具体的なJSONと診断を添えて =incompatible= を返します。
+どちらも分からなければ、推測せず =unknown= を返します。
 
 [[github:conao3/lean-leanpact::Lean][Prove JSON Schema backward compatibility in Lean 4 or get a JSON counterexample.]]
 
-** なぜスキーマの後方互換性チェックは難しいのか
+** 任意プロパティを足しただけで壊れる例
 
-構文の差分と意味の互換性がずれる代表例は、 =additionalProperties= を指定せず宣言していないキーも受け入れる開いたオブジェクトへの任意プロパティ追加です。
-旧スキーマ =user-open.json= は整数の必須フィールド =id= だけを持ち、新スキーマ =user-nick.json= で任意の文字列 =nickname= を追加したとします。
+たとえば必須なのは整数の =id= だけの =user-open.json= があるとします。
+=additionalProperties= を書いていない、開いたオブジェクトのスキーマです。
+
+ここに任意の文字列 =nickname= を足して =user-nick.json= に更新してみます。
 
 #+begin_src json
 {"type":"object","properties":{"id":{"type":"integer"},"nickname":{"type":"string"}},"required":["id"]}
 #+end_src
 
-任意プロパティを足しただけに見えます。
-それでも =leanpact 0.2.0= で =check= を実行すると非互換と判定されて反例とJSON Pointer診断が返ります。
+一見すると安全な追加に見えますが、 =leanpact check= にかけると =v0.2.1= ではこう返ってきます。
 
 #+begin_src text
 incompatible: the old schema accepts this instance but the new schema rejects it
@@ -53956,24 +54096,22 @@ counterexample: {"id":0,"nickname":null}
 reason: optional property 'nickname' is constrained when present: value has the wrong JSON type (new #/properties/nickname/type, instance #/nickname); expected: "string"; actual: null
 #+end_src
 
-旧スキーマは宣言していないキーにどんな値が入っていても通すので ={"id":0,"nickname":null}= を受理しますが、新スキーマは =nickname= に文字列を要求するため拒否します。
-スキーマをAPIのリクエスト本文に使うなら旧スキーマで通る値がすべて新スキーマでも通る必要があるため、開いたオブジェクトへの型つき任意プロパティ追加はすべて非互換になります。
+旧スキーマは未宣言のキーに何でも通すので、 ={"id":0,"nickname":null}= を受け付けます。
+新スキーマは =nickname= に文字列を求めるため、ここで落ちてしまいます。
+この例では新しいスキーマのどこで落ちたかも分かります。
 
-一方でレスポンス本文に使うなら新スキーマが返す値が旧スキーマの範囲に収まる向きで比べるため、CLIでは新旧の引数を入れ替えて =check user-nick.json user-open.json= と実行します。
-この向きでは互換になります。
-
-最初から =additionalProperties: false= を付けた =user-closed.json= として設計しておけば、未宣言の =nickname= を含む値は旧スキーマの時点で拒否されます。
-そのため新スキーマで =nickname= の型を縛っても通らなくなる値がなく、リクエスト側でも互換だと証明できます。
+以前のクライアントが新しい応答を読めるかを見るので、レスポンス側なら引数を入れ替えて =check user-nick.json user-open.json= とすると =compatible= になります。
+最初から =additionalProperties: false= を付けた =user-closed.json= なら、リクエスト側でも =compatible= が返ります。
 
 #+begin_src text
 compatible: every instance accepted by the old schema is accepted by the new schema
 #+end_src
 
-ただし開いたスキーマをあとから閉じる変更自体は非互換になり、最初から閉じたスキーマへ任意プロパティを足すと今度はレスポンス側が非互換になります。
-実際 =leanpact diff user-closed.json user-nick.json= を実行すると、逆方向の反例として ={"id":0,"nickname":""}= が返ります。
+この =user-closed.json= と =user-nick.json= を =leanpact diff= で両方向から比べると、逆向きの反例として ={"id":0,"nickname":""}= が出てきます。
+実例のJSONが目の前に出ると、なぜ壊れるのかすぐ納得できますね。
 
-反対に構文が変わっても受理するJSON値の集合がまったく同じになる例として、旧側を ={"type":"integer","exclusiveMinimum":0}= 、新側を ={"type":"integer","minimum":1}= とします。
-この2つを双方向比較の =leanpact diff= で比べると、両方向の互換性が確認されて同値と判定されます。
+反対に、見た目が違っても受け付ける値がまったく同じ書き換えもあります。
+たとえば ={"type":"integer","exclusiveMinimum":0}= を ={"type":"integer","minimum":1}= へ変えるケースです。
 
 #+begin_src text
 equivalent: both schemas accept exactly the same instances
@@ -53981,171 +54119,292 @@ old → new: compatible
 new → old: compatible
 #+end_src
 
-** ブラウザデモと手元での試し方
+=leanpact diff= はこれを =equivalent= と返してくれます。
+構文の見た目ではなく、受理する値の意味で比べてくれるのが面白いところです。
 
-インストールなしで挙動を確かめられるように、 [[https://sample.conao3.com/leanpact/][leanpactのブラウザデモ]] を公開しています。
-Old schemaに =Open user= 、New schemaに =User with optional nickname= を選ぶと、反例と、どのプロパティが条件に合わないかの説明、新から旧への逆方向の結果を同じ画面で確認できます。
+** ブラウザと手元で試す
+
+まずはインストールなしで触れる [[https://sample.conao3.com/leanpact/][ブラウザデモ]] を用意しました。
+プリセットの =Open user= と =User with optional nickname= を選ぶと、反例や診断、逆方向の結果をまとめて見られます。
 
 [[./resources/public/img/58e978-demo.png]]
 
-このデモはLean 4の関数を他言語から呼ぶコードを生成する [[/blog/2026/23d62c][leanfran]] のv0.20.0でCのインターフェースを生成し、Lean 4.35.0のC出力と組み合わせています。
-Emscripten 6.0.9でビルドしたWeb Worker上のWebAssemblyランタイムは約1.0 MiBで、Brotli配信時は約242 KiBに収まります。
+このデモは自作の [[/blog/2026/23d62c][leanfran]] を使ってLeanの実装をそのままWasmにし、ブラウザ上で動かしています。
 
-ネイティブのLean実行ファイルとWebAssembly版では、13個のスキーマの全組み合わせ169ケースすべてで出力のバイト一致を確認しました。
-ブラウザ側の橋渡し処理が順方向も逆方向も反例を文字列のまま扱うので、JavaScriptの安全整数を超える =9007199254740993= のような値も丸められずに表示できます。
-
-leanpactは片方向の互換性を調べる =check= のほかに、双方向の同値判定を行う =diff= 、単体検証の =validate= 、OpenAPI比較の =openapi= を備えます。
-手元の端末からCLIとして試す場合は、Nixから次の1コマンドで実行できます。
+手元のCLIで試すならnpmから1コマンドで動かせます。
 
 #+begin_src sh
-nix run github:conao3/lean-leanpact -- check old.json new.json
+npx @conao3/leanpact check user-open.json user-nick.json
 #+end_src
 
-プルリクエストのCIでは新旧のスキーマへ =check= を掛けて終了コードで判定でき、未対応構文や判定保留を示す終了コード2の =unknown= を入力エラーの3と分けて扱えます。
-ファイル読み込みやOpenAPIモードを画面で試したいときは、 =nix run github:conao3/lean-leanpact#playground= でネイティブCLIを動かす [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/playground.md][ローカルplayground]] を起動できます。
+ローカルで画面を開きたいときは =nix run github:conao3/lean-leanpact#playground= で [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/playground.md][ローカルplayground]] が動きます。
+OpenAPI 3.0.xや3.1.xを比べる使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/openapi.md][OpenAPIドキュメント]] にまとめています。
 
-GitHub ReleasesのバイナリやGitHub Actionでの導入手順は [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/distribution.md][配布手順のドキュメント]] に記載しています。
-Lean 4プロジェクトの =lakefile.toml= からライブラリとして利用する手順は [[https://github.com/conao3/lean-leanpact][リポジトリのREADME]] に載せています。
+各サブコマンドや終了コード、バイナリの導入とGitHub Actionの使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/distribution.md][配布手順のドキュメント]] と [[https://github.com/conao3/lean-leanpact][README]] を見てください。
 
-** 既存ツールや先行研究との違い
+** 既存のツールと比べる
 
-既存ツールから比較対象を選ぶにあたり、OpenAPIの破壊的変更チェックで広く使われるルール照合型の [[https://github.com/oasdiff/oasdiff][oasdiff]] と、同じDraft 2020-12を対象に3値と反例を返しOpenAPIも扱える [[https://github.com/ostrowr/jsoncompat][jsoncompat]] を取り上げました。
-ほかの既存ツールにはPython製の [[https://github.com/IBM/jsonsubschema][IBM/jsonsubschema]] とTypeScript製の [[https://github.com/haggholm/is-json-schema-subset][is-json-schema-subset]] がありますが、前者はDraft 4固定でDraft 6以降への対応は [[https://github.com/IBM/jsonsubschema/issues/32][Issue #32]] が未解決のまま、後者は2022年から更新がなく真偽値だけを返します。
+同じ変更をOpenAPI 3.1のリクエスト本文に入れて [[https://github.com/oasdiff/oasdiff][oasdiff]] 1.46.0の =oasdiff breaking= に、スキーマのまま既定の =deserializer= モードで [[https://github.com/ostrowr/jsoncompat][jsoncompat]] 0.6.0のWasm版に渡してみました。
 
-実測ではleanpact 0.2.0、各スキーマをOpenAPI 3.1のリクエスト本文に入れて =oasdiff breaking= を掛けたoasdiff 1.46.0、npmで配布されているWebAssembly版を =deserializer= 役割の既定設定で動かしたjsoncompat 0.6.0を比べました。
+| 変更のケース | leanpact | oasdiff | jsoncompat |
+|---+---+---+---|
+| 開いたオブジェクトに任意文字列 =nickname= 追加 | =incompatible= | 破壊的変更なし | =compatible= |
+| 整数の =exclusiveMinimum: 0= から =minimum: 1= | =compatible= | =request-body-min-set= | =compatible= |
+| 値が変わらない =if= と =then= や =not= 追加 | =compatible= | =request-body-if-added= 等 | =compatible= |
+| =unevaluatedProperties: false= で値が減る | 反例つき =incompatible= | 警告あり、反例なし | =unknown= |
+| 再帰木の値を =integer= から =number= へ | =unknown= | 破壊的変更なし | =compatible= |
 
-| ケース | leanpact 0.2.0 | oasdiff 1.46.0 | jsoncompat 0.6.0 |
-|---|---|---|---|
-| 開いたオブジェクトに任意文字列 =nickname= を追加 | =incompatible= 、最初から閉じれば =compatible= | 破壊的変更なし | =compatible= |
-| 整数の =exclusiveMinimum: 0= から =minimum: 1= | =compatible= 、 =diff= で =equivalent= | エラー =request-body-min-set= | =compatible= |
-| 値が変わらない =if= と =then= や =not= の追加 | =compatible= | エラー =request-body-if-added= など | =compatible= |
-| =unevaluatedProperties: false= や =if= と =then= や =not= で値が減る変更 | 反例つき =incompatible= | warningやerror、反例なし | =unknown= |
-| =$defs= 経由の再帰木で =integer= から =number= | =unknown= | 破壊的変更なし | =compatible= |
+この =nickname= の例では、送信側が未宣言キーを送らない設計仮定を置くjsoncompatだと =compatible= になります。
+leanpactでは閉じたオブジェクトなら =compatible= 、開いていれば反例つきで =incompatible= です。
 
-開いたオブジェクトへの任意文字列追加で =jsoncompat= が =compatible= を返すのは、READMEに明記された設計の仮定によるものです。
-旧バージョンの送信側は未宣言の任意プロパティを送らないと仮定しており、スキーマが通す値を仮定なしで数えるleanpactとは前提が異なります。
+一方、 =unevaluatedProperties: false= や =if= と =then= や =not= で値が減る変更では、jsoncompatはCLIに =--fuzz 100000= を付けても =unknown= のままでした。
+逆に今回のように子の配列から =$defs= の中の自分を参照する木では、今のleanpactでは =unknown= になりました。
 
-2行目と3行目のように受理する値が変わらない書き換えでは、ルール照合型のoasdiff 1.46.0がエラーを返します。
-OpenAPI 3.0形式の =exclusiveMinimum= でも =request-body-min-increased= となり、文字列に =format: email= を足す変更でも =request-body-type-changed= のエラーになります。
+** Lean 4の証明とテスト
 
-一方でleanpactと =jsoncompat= はDraft 2020-12の仕様どおり既定で =format= を注釈として扱うため、 =format: email= の追加に =compatible= を返します。
-4行目の値が減る変更ではjsoncompat 0.6.0のCLI版で =--fuzz 100000= まで探索を広げても =unknown= のままでしたが、5行目の再帰木では逆にleanpactが =unknown= になりoasdiffとjsoncompatが正しく判定します。
-
-学術面の先行研究としては、Attoucheさんらの [[https://www.vldb.org/pvldb/vol15/p4002-sartiani.pdf][Witness Generation for JSON Schema]] がDraft-06で =uniqueItems= 以外の包含判定と反例生成を示しています。
-Lean 4には [[https://github.com/nicholasphair/lean-json-schema][lean-json-schema]] や [[https://github.com/Julian/jsonschema.lean][jsonschema.lean]] もありますが、どちらも単体検証器であり、片方が受理する値をもう片方もすべて受理するかの判定と反例生成を証明の対象にした点がleanpactの違いです。
-
-** Lean 4で証明している範囲と証明の外側
-
-形式検証のツールでは証明の内側にある処理と外側にある処理を切り分けておく必要があり、leanpactも次のように層を分けて構成しています。
+では互換性はLean 4でどう確かめているのか、どこまでを証明してどこからをテストで支えているかを図にしました。
 
 [[./resources/public/img/58e978-trust-boundary.svg]]
 
-証明のコアはJSON SchemaをLeanのデータ型として表した =Schema= の上に置き、 =check_compatible_sound= と =check_incompatible_sound= を証明しています。
-前者は互換と返せば旧が受理する全JSON値を新も受理することを、後者は非互換と返せば反例が旧で通り新で落ちることを保証します。
+証明のコアでは、 =check_compatible_sound= が、互換と返したとき旧スキーマが通す全JSONを新スキーマも通すことを証明しています。
+もう一つの =check_incompatible_sound= は、非互換と返したときの反例が旧で通り、新で落ちることを示しています。
 
-平坦なスカラー型や有限の =const= と =enum= 、さらに旧スキーマが整数に限られ =multipleOf= を使わない場合では、互換か非互換かを必ず答えられます。
-そのうち有限の =const= と =enum= 、および =multipleOf= を使わない整数の範囲では、JSONのノード数と文字数と数値のビット長を足した大きさで、返した反例より小さい反例が存在しないことも証明しています。
+平坦な =Scalar= では包含を完全に判定でき、旧側が =enum= のような有限候補や一部の整数区間では反例のコストが最小であることも証明しました。
 
-一方でJSONテキストと正規表現の構文解析に加えて、 =Leanpact/Json.lean= での =$ref= や =$dynamicRef= や =$id= や =$anchor= の展開は証明の外側にあります。
-=Leanpact/Cli.lean= で反例をJSON文字列へ戻して再検証する処理も同様に外へ置いており、これらを外部テストスイートと差分テストで確かめています。
+パースと =$ref= 展開を担う =Leanpact/Json.lean= や反例を再検証する =Leanpact/Cli.lean= は証明の外側に置いています。
+この部分は [[https://github.com/json-schema-org/JSON-Schema-Test-Suite][JSON Schema Test Suite]] Draft 2020-12のほか、 =python-jsonschema= やNode.jsの正規表現との差分テストで検証しています。
 
-検証には [[https://github.com/json-schema-org/JSON-Schema-Test-Suite][JSON Schema Test Suite]] のDraft 2020-12固定リビジョン =b529d5fbf5e2= を使いました。
-必須キーワード36ファイル1,190件では、各テスト値を ={"const": ...}= に包んで比べる =check= と単体検証の =validate= の両方で全件一致しています。
-
-リポジトリに同梱していない任意項目中心の残り343件では、271件が通過して72件が =unknown= になりました。
-誤答は0件でした。
-
-これに加えて =python-jsonschema= とNode.jsの正規表現エンジンとの差分テストもCIで回しています。
-未対応の構文に出会ったときは推測で答えず、たとえば先読みの =(?=)= を含む =pattern= を持つ =examples/unsupported-regex.json= と =examples/user-v1.json= を比べると次の出力になります。
+先読み ~(?=)~ を含む正規表現のように未対応の構文が来たときは、推測せず =unknown= を返します。
 
 #+begin_src text
 unknown: a schema uses keywords outside the supported subset
 unsupported in old: #/properties/email/pattern (regex outside verified subset)
 #+end_src
 
-** 現在の限界とOpenAPI対応の状況
-
-健全性を優先して判定できないケースを =unknown= として返す設計のため、実際には互換でもv0.2.0では判定しきれない例が残っています。
-=pattern= への冗長な =maxLength= 追加や =pattern= を =abc= から =ab= へ緩める変更に加えて、 =pattern= に単語境界の =\b= やDraft-07の =$schema= を含む同一スキーマ同士も =unknown= になります。
-
-補助機能の =leanpact openapi= については [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/openapi.md][OpenAPIドキュメント]] に仕様を記載しています。
-OpenAPI 3.0.xの文書と3.1.xの文書を並べて比較でき、リクエストとレスポンスで比較の向きを切り替え、HTTP 100から599について =200= のような個別指定と =2XX= のクラス指定と =default= の対応づけも扱えます。
-
-ただしv0.2.0では =servers= や =security= や応答の =headers= に未対応で、引用符なしURLや複数行文字列を含むYAMLも読めません。
-2 MiBのサイズ上限もあるため実在の公開仕様をそのまま渡すと =unknown= になりやすく、OpenAPI文書全体の監視には現時点では =oasdiff= や =jsoncompat= のほうが実用的です。
-
 ** おわりに
 
-今回の実測から、受理する値が変わらない書き換えを破壊的変更と誤検知しない点と、非互換のときに通らなくなるJSONそのものを返せる点がleanpactの持ち味だと確認できました。
-今後は再帰スキーマや正規表現の対応範囲を広げつつ、OpenAPI向けのYAMLパーサーや =servers= と =security= への対応も進めていきます。
+=nickname= が =null= になるような具体的な反例をレビューでそのまま示せるのが便利ですね。
 
-まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] でプリセットの反例やJSON Pointer診断を触ってみて、手元のスキーマで試すときは [[https://github.com/conao3/lean-leanpact][lean-leanpact]] から動かしてみてください。
+=v0.2.1= はApache-2.0ライセンスで公開しているので、まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] や [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] を触ってみてもらえると嬉しいです。
+今後は再帰スキーマへの対応も少しずつ広げていきたいと思っています。
 
-* ライブラリごとに答えが割れる金額の按分を1つのLean 4定義にまとめたleancentを作った
+* leanpact: Prove JSON Schema Backward Compatibility in Lean 4
+:properties:
+:export_file_name: generated/contents/blog/2026/1b434c
+:export_date: 2026-12-20 09:33
+:export_updated: 2026-12-20 09:33
+:export_lang: en
+:export_original: /blog/2026/58e978
+:export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
+:end:
+
+Updating a JSON Schema 2020-12 document carries the risk of breaking existing requests.
+I wanted a tool that prints a concrete JSON counterexample when a change breaks backward compatibility, so I built leanpact in Lean 4.
+
+Tools that compare syntactic rules alone can flag safe rewrites as errors or miss breaking changes.
+Pass an old schema and a new schema to leanpact, and it returns =compatible= once it proves the new schema accepts all JSON values that the old schema accepts.
+
+If leanpact finds a value that breaks, it returns =incompatible= with that concrete JSON counterexample and a diagnostic.
+If it can't prove either outcome, it returns =unknown= without guessing.
+
+[[github:conao3/lean-leanpact::Lean][Prove JSON Schema backward compatibility in Lean 4 or get a JSON counterexample.]]
+
+** Breaking compatibility by adding an optional property
+
+Start with =user-open.json=, a schema that requires an integer =id=.
+It omits =additionalProperties=, so it describes an open object.
+
+Now add an optional string field =nickname= to produce =user-nick.json=.
+
+#+begin_src json
+{"type":"object","properties":{"id":{"type":"integer"},"nickname":{"type":"string"}},"required":["id"]}
+#+end_src
+
+That addition looks harmless at first glance, yet =leanpact check= in =v0.2.1= rejects it.
+
+#+begin_src text
+incompatible: the old schema accepts this instance but the new schema rejects it
+counterexample: {"id":0,"nickname":null}
+reason: optional property 'nickname' is constrained when present: value has the wrong JSON type (new #/properties/nickname/type, instance #/nickname); expected: "string"; actual: null
+#+end_src
+
+Because the old schema allows arbitrary values on undeclared keys, it accepts ={"id":0,"nickname":null}=.
+The new schema requires a string for =nickname=, so that payload fails validation.
+The diagnostic points straight to the failing keyword in the new schema.
+
+For responses, you want old clients to read new payloads, so swapping the arguments to =check user-nick.json user-open.json= returns =compatible=.
+If you start from =user-closed.json= with =additionalProperties: false= set up front, the request check returns =compatible= too.
+
+#+begin_src text
+compatible: every instance accepted by the old schema is accepted by the new schema
+#+end_src
+
+Running =leanpact diff= on =user-closed.json= and =user-nick.json= compares both directions and produces ={"id":0,"nickname":""}= as the reverse counterexample.
+Seeing a concrete JSON payload makes the breakage clear right away.
+
+Some rewrites look different on paper while accepting the exact same set of values.
+Changing ={"type":"integer","exclusiveMinimum":0}= to ={"type":"integer","minimum":1}= is one such case.
+
+#+begin_src text
+equivalent: both schemas accept exactly the same instances
+old → new: compatible
+new → old: compatible
+#+end_src
+
+=leanpact diff= reports this pair as =equivalent=.
+It compares the set of accepted values, which lets you refactor schemas with confidence.
+
+** Try the browser demo and CLI
+
+You can try leanpact without installing anything in the [[https://sample.conao3.com/leanpact/][browser demo]].
+Pick the =Open user= and =User with optional nickname= presets to inspect the counterexample, diagnostic, and reverse-direction result together.
+
+[[./resources/public/img/58e978-demo.png]]
+
+The demo compiles the Lean implementation to Wasm with [[/blog/2026/21ebbd][leanfran]] and runs inside your browser.
+
+To test the CLI on your machine, run one command through npm.
+
+#+begin_src sh
+npx @conao3/leanpact check user-open.json user-nick.json
+#+end_src
+
+You can launch the [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/playground.md][local playground]] with =nix run github:conao3/lean-leanpact#playground=.
+The [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/openapi.md][OpenAPI guide]] covers comparing OpenAPI 3.0.x and 3.1.x documents.
+
+See the [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/distribution.md][distribution guide]] and [[https://github.com/conao3/lean-leanpact][README]] for subcommands, exit codes, binary installation, and the GitHub Action.
+
+** Comparing with existing tools
+
+I wrapped the same changes as OpenAPI 3.1 request bodies for =oasdiff breaking= in [[https://github.com/oasdiff/oasdiff][oasdiff]] 1.46.0, and passed the raw schemas to the Wasm build of [[https://github.com/ostrowr/jsoncompat][jsoncompat]] 0.6.0 in its default =deserializer= mode.
+
+| Change case | leanpact | oasdiff | jsoncompat |
+|---+---+---+---|
+| Add optional string =nickname= to open object | =incompatible= | No breaking change | =compatible= |
+| Integer =exclusiveMinimum: 0= to =minimum: 1= | =compatible= | =request-body-min-set= | =compatible= |
+| Add no-op =if= / =then= or =not= | =compatible= | =request-body-if-added=, etc. | =compatible= |
+| Restrict values with =unevaluatedProperties: false= | =incompatible= with counterexample | Warning, no counterexample | =unknown= |
+| Widen recursive tree value from =integer= to =number= | =unknown= | No breaking change | =compatible= |
+
+In the =nickname= case, jsoncompat assumes senders omit undeclared keys, so it reports =compatible=.
+leanpact reports =compatible= on a closed object and =incompatible= with a counterexample on an open object.
+
+On changes that shrink the accepted set via =unevaluatedProperties: false= or =if=, =then=, and =not=, jsoncompat stayed at =unknown= even with =--fuzz 100000= on the CLI.
+On the recursive tree where child arrays reference the root inside =$defs=, the current leanpact returns =unknown=.
+
+** Lean 4 proofs and testing
+
+I drew the boundary between what I prove in Lean 4 and what I verify with tests.
+
+[[./resources/public/img/1b434c-trust-boundary.svg]]
+
+Inside the verified core, =check_compatible_sound= proves that a =compatible= result means the new schema accepts all JSON values that the old schema accepts.
+A second theorem, =check_incompatible_sound=, proves that an =incompatible= counterexample passes the old schema and fails the new one.
+
+For flat =Scalar= schemas, the decision procedure covers inclusion without gaps.
+I proved counterexample cost minimality for finite old schemas such as =enum= and for certain integer intervals.
+
+I keep =Leanpact/Json.lean= (parsing and =$ref= expansion) and =Leanpact/Cli.lean= (counterexample re-validation) outside the proof.
+I test this outer layer against the [[https://github.com/json-schema-org/JSON-Schema-Test-Suite][JSON Schema Test Suite]] Draft 2020-12 and run differential tests against =python-jsonschema= and Node.js regular expressions.
+
+If a schema uses unsupported syntax such as a regex lookahead ~(?=)~, leanpact returns =unknown= without guessing.
+
+#+begin_src text
+unknown: a schema uses keywords outside the supported subset
+unsupported in old: #/properties/email/pattern (regex outside verified subset)
+#+end_src
+
+** Wrapping up
+
+You can paste a concrete counterexample like ={"id":0,"nickname":null}= straight into a pull request review.
+
+I released =v0.2.1= under the Apache-2.0 license, so give the [[https://sample.conao3.com/leanpact/][browser demo]] or [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] a try.
+Next, I plan to expand support for recursive schemas step by step.
+
+* 金額按分の端数破綻と言語間の1セントずれをLean 4で解決するleancentを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/78d188
 :export_date: 2026-12-20 10:30
 :export_updated: 2026-12-20 10:30
-:export_draft: t
 :export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
 :end:
 
-金額の按分は合計を保存していても端数の配り方がライブラリごとやバージョンごとに割れるため、複数言語にまたがると画面とバックエンドでズレが出ます。
-そこで按分と日割りの規則をLean 4で定義して性質を証明し、TypeScriptとPythonとRustとGoへ単一の実装として出力する金額計算ライブラリleancentを作りました。
+画面はTypeScriptでバックエンドはGoやRust、バッチはPythonのように複数言語でサービスを組むと、既存の金額ライブラリを使うだけで同じ請求の按分が1セントずれることがあります。
+さらに既存の主要ライブラリ自体にも、取り分が半分の相手に全額を渡したり重み0の要素へ配ったりする破綻があります。
 
-全通貨対応ライブラリの置き換えではなく、USDとJPYの2通貨に絞って按分と丸めの規則を1か所へまとめた実装です。
-ソースコードは [[https://github.com/conao3/lean-leancent][GitHubリポジトリ]] でApache-2.0ライセンスとして公開しており、現行リリースv0.2.0の各言語版はGitHub ReleasesとGitタグで配布しています。
+返金時に端数の位置が逆転して請求と相殺しないケースもあり、これは実務で厄介です。
+そこでLean 4で性質を証明した単一の按分規則を定義し、自作の変換器 [[/blog/2026/23d62c][leanfran]] でTypeScriptとPython、Rust、Goへそのまま出力するleancentを作りました。
+
+1つの定義から4言語のライブラリを生成するため、按分そのものの破綻と言語間の1セントずれを両方とも抑えられます。
+4言語で手書きの按分ロジックを別々に保守しなくて済むので、仕様のすり合わせも気楽になりますね。
 
 [[github:conao3/lean-leancent::Lean][Type-safe money with proven split totals in Lean 4]]
 
-** 同じ入力でも答えが割れる金額の按分
+** 既存の金額ライブラリは何が問題なのか
 
-既存の金額ライブラリもUSDならセントやJPYなら円といった最小単位の整数で金額を持ち、按分後の合計を元の金額と一致させています。
+出力先の言語で重み付き按分を持つ主要ライブラリを5つの入力で比べました。
+対象は [[https://github.com/dinerojs/dinero.js][Dinero.js]] の1.9.1と2.0.2、 [[https://github.com/Rhymond/go-money][go-money]] 1.0.15、 [[https://github.com/varunsrin/rusty_money][rusty-money]] 0.5.1です。
 
-言語ごとの違いを確かめるため、TypeScriptの定番である [[https://github.com/dinerojs/dinero.js][Dinero.js]] のv1系とv2系、Goの [[https://github.com/Rhymond/go-money][go-money]] 、Rustの [[https://github.com/varunsrin/rusty_money][rusty-money]] を選び仕様差が1つずつ現れる最小の5入力を渡しました。
-金額の単位はすべてセントです。
+ちなみにPythonの [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] には按分関数自体がありませんでした。
 
-| 入力 | leancent 0.2.0 | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
-|---+---+---+---+---+---|
-| 2を[2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
-| 5を[0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
-| -10を[1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
-| 2を[1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
-| 2を[1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+下の表では金額と出力の単位をセントとし、角括弧の中に配分の重みを並べています。
+上3行は既存ライブラリが基本性質に反する例、下2行は破綻ではなく余りの配り方の違いで割れる例です。
+
+| 区分 | 入力 | leancent | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
+|---+---+---+---+---+---+---|
+| 性質違反 | 2を[2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
+| 性質違反 | 5を[0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
+| 性質違反 | -10を[1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
+| 方式の違い | 2を[1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
+| 方式の違い | 2を[1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+
+どの実装も合計額だけは一致しますが、上3行では基本性質そのものが崩れ、下2行では方式の違いで実装ごとに答えが割れます。
 
 [[./resources/public/img/78d188-allocation-comparison.svg]]
 
-1行目ではleancent以外の4実装がいずれも厳密値1.0の先頭へ2セントを入れて誤差がちょうど1になります。
-続く2行目ではgo-money 1.0.15だけが重み0の先頭に1セントを配ります。
+まず性質に反する上3行から見ていきます。
+もっとも分かりやすいのが1行目の2セントを =[2, 1, 1]= で分ける例で、理想値は =[1.0, 0.5, 0.5]= なので先頭の取り分はちょうど1セントです。
 
-3行目の負額を見ると、Dinero.js 1.9.1とrusty-money 0.5.1は正額 =[4, 3, 3]= から端数の位置が反転しています。
-4行目の均等重みではleancentだけが =[1, 0, 1, 0]= を返します。
+ところが既存4実装はすべて切り捨て後の余り1セントを先頭へ足して =[2, 0, 0]= を返します。
+取り分50%の相手に全額100%を渡してしまい、理想値との誤差が1セントに達する破綻です。
 
-5行目では最大剰余を採るDinero.js 2.0.2だけが =[0, 0, 2]= となります。
-なおPythonの定番である [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] には按分関数自体がありません。
+2行目の5セントを =[0, 1, 1]= で分ける例ではgo-moneyだけが重み0の先頭に1セントを配って =[1, 2, 2]= になります。
+3行目の-10セントを =[1, 1, 1]= で分ける返金ではDinero.js 1.9.1とrusty-moneyが =[-3, -3, -4]= を返し、正額の =[4, 3, 3]= と端数の位置が逆になるため請求と返金が各明細で相殺しません。
 
-どの実装にもそれぞれの設計理由がありますが、言語やバージョンをまたぐと意図しない1セントのズレが生まれます。
+一方、下2行は基本性質に反しているわけではなく、余りの配り方の違いで結果が分かれる例です。
+4行目の2セントを =[1, 1, 1, 1]= で分ける例では端数を途中で均す =[1, 0, 1, 0]= と先頭へ寄せる =[1, 1, 0, 0]= に分かれます。
 
-** leancentの按分規則とLean 4で証明した4つの性質
+5行目の2セントを =[1, 1, 98]= で分ける例でも、余りを先頭から配る =[1, 0, 1]= と重みの大きい順へ配るDinero.js 2.0.2の =[0, 0, 2]= で結果が変わります。
+どちらも方式の違いにすぎませんが、実装ごと、さらには同じDinero.jsの1系と2系ですら答えが割れてしまいます。
 
-leancentでは等分の =split= と重み付き按分の =allocate= で役割を分けて定義しています。
-=split= は商を配って余りを先頭から1単位ずつ足す規則で、100ドルを3等分すると =[3334, 3333, 3333]= に、2セントを4等分すると =[1, 1, 0, 0]= になります。
+言語ごとに既存の金額ライブラリを使い分ける限り、こうした端数の破綻とサービス間の1セントずれは両方とも避けられません。
+かといって4言語それぞれで手書きの按分ロジックを保守するのも、別のずれを生む温床になります。
 
-一方の =allocate= は分割払いや月次按分のように途中までの累計額を揃えたい場面を想定し、累計切り上げの差分で各取り分を求めます。
-2セントを =[1, 1, 1, 1]= で配ると先頭からの厳密な累計は0.5、1.0、1.5、2.0になり、切り上げた1、1、2、2の隣どうしの差を取ることで =[1, 0, 1, 0]= になります。
+** Lean 4の証明と4言語への単一出力で解決する
 
-負の金額では絶対値で同じ計算をしてから符号を戻すため、-2セントを =[1, 1, 1, 1]= で分けると =[-1, 0, -1, 0]= になります。
-個々の枠を厳密値へ近づける用途では =[1, 1, 98]= に2を配って =[0, 0, 2]= を返す最大剰余のほうが近く、leancentでは =[1, 1, 98]= が =[1, 0, 1]= で重みを並べ替えた =[98, 1, 1]= が =[2, 0, 0]= と順序によって結果が変わります。
+leancentは2つの仕組みでこの問題を解決しています。
+1つ目は破綻しない単一の按分規則をLean 4で証明すること、2つ目はその1つの定義からleanfranで4言語のライブラリをそのまま出力することです。
 
-先の表で1行目から4行目に差が出た次の4つの性質はLean 4で全称定理として証明しています。
-なお5行目は性質の欠如ではなく最大剰余との方式差です。
+重み付き按分の =allocate= では切り捨てて余りを先頭から足す方式をやめ、先頭からの累計を切り上げて差分をとる方式を採用しました。
+2セントを =[2, 1, 1]= で分けるなら累計の理想値 =[1.0, 1.5, 2.0]= を切り上げた =[1, 2, 2]= の差分をとるので =[1, 1, 0]= になり、各取り分の誤差は1セント未満に収まります。
 
-- 1行目: 各取り分と厳密な比例配分値との誤差が常に最小単位未満に収まる =Money.allocate_quota=
-- 2行目: 重み0の要素には必ず0を配る =Money.allocate_zero_weight=
-- 3行目: 符号を反転しても同じ位置に端数が付く =Money.allocate_neg=
-- 4行目: 先頭k件までの累計額が絶対値の累計切り上げに一致する =Money.total_take_allocate=
+同じ規則で2セントを =[1, 1, 1, 1]= で分けると累計 =[0.5, 1.0, 1.5, 2.0]= を切り上げた =[1, 1, 2, 2]= の差分から =[1, 0, 1, 0]= が得られます。
+この方式は重みの並び順に依存し、同じ2セントでも =[1, 1, 98]= なら =[1, 0, 1]= 、 =[98, 1, 1]= なら =[2, 0, 0]= になります。
 
-これらにあわせて合計保存の =Money.total_allocate= と等分の =Money.total_split= も証明済みです。
+単純な等分には商を配ったあと余りを先頭から1単位ずつ足す =split= を別に用意しました。
+100ドルを3等分すれば =[3334, 3333, 3333]= に、2セントを4等分すれば =[1, 1, 0, 0]= になります。
+
+負額は絶対値で計算してから符号を戻すので、-10セントを =[1, 1, 1]= で分けると =[-4, -3, -3]= になり、正額の =[4, 3, 3]= と明細ごとに相殺します。
+
+Lean 4の =Leancent= モジュールではこれらの挙動を次の5つの定理として証明しました。
+
+- =Money.total_allocate= と =Money.total_split=: 取り分の合計が元の金額になる
+- =Money.allocate_quota=: 各取り分と理想値の誤差が最小単位未満に収まる
+- =Money.allocate_zero_weight=: 重み0の要素は0になる
+- =Money.allocate_neg=: 符号を反転しても端数の位置が変わらない
+- =Money.total_take_allocate=: 先頭k件までの累計額が絶対値で求めた累計切り上げに元の符号を戻した額と一致する
+
+Lean 4で動かすとこうなります。
 
 #+begin_src lean
 import Leancent
@@ -54157,52 +54416,65 @@ open Leancent
 #eval ((usd (-10)).allocate [1, 1, 1]).map (·.amount)   -- [-4, -3, -3]
 #+end_src
 
-合計保存だけの弱い定理では端数を後ろへ寄せる変更や残重み計算の誤りを見逃します。
-そこで実装の一部を自動で書き換えて定理が破れるか試す変異テストツールのleanassayを使い、上記の各定理がそうした破損を検出することを確かめています。
+余りを末尾に配るように変えても合計は合ってしまいます。
+自作の変異テストツール [[/blog/2026/586347][leanassay]] を使い、先頭から配る規則を定めた定理などがそうした破損を弾くことも確認しました。
 
-leanassayの仕組みは [[/blog/2026/586347][leankeelとleanassayの記事]] に書いています。
+こうして証明した1つのLean 4定義をleanfranに通すとTypeScriptとPython、Rust、Goの各パッケージがそのまま生成されます。
+4言語すべてでまったく同じアルゴリズムが動くため、言語やライブラリをまたいだ1セントのずれが起きません。
 
-** 日割りの丸めと通貨混在の扱い
+** 日割りのmulDivと通貨混在の防ぎ方
 
-*** 日割り計算のmulDivと丸め
+日割り計算に使う =mulDiv= は分子を先に掛けて最後に1度だけ丸めます。
+月額100ドルの17/31日割りを計算するとき、先に日額3.23ドルへ丸めてから掛けると54.91ドルにずれます。
 
-日割り計算の =mulDiv= は最後に1度だけ丸めます。
-月額100ドルの17/31日割りは1日あたり3.23ドルへ先に丸めて17倍すると54.91ドルになりますが、分子を先に掛けて銀行丸めの =halfEven= で丸める =(usd 10000).mulDiv 17 31 .halfEven= は5484セントの54.84ドルを返します。
+=(usd 10000).mulDiv 17 31 .halfEven= なら54.84ドルをそのまま返してくれます。
+=halfEven= や =halfUp= 、 =percent= の詳しい使い方は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#usage][v0.2.1のREADME]] にまとめました。
 
-銀行丸めの =halfEven= と四捨五入の =halfUp= の使い分けや、小数リテラルを浮動小数点なしで扱う =percent= の詳細は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#usage][v0.2.0のREADME]] にまとめています。
+通貨の混在を防ぐ仕組みはLean 4と4言語版で少し変えています。
+Lean本体ではドルと円を足す式は型が合わず、日割りの =mulDiv= には分母が正だという証明も要ります。
 
-*** 通貨混在と0除算の防ぎ方
+TypeScriptとPython、Rust、Goの4言語版は通貨を値として持つ =TaggedMoney= を通して扱います。
+違う通貨を混ぜた計算や0除算では実行時に =null= や =None= 、 =nil= が返ります。
 
-通貨混在と0除算の防ぎ方はLeanと4言語版で異なります。
-Lean本体では型引数 =Money .USD= と =Money .JPY= により =usd 1 + jpy 1= がコンパイルエラーになり、0除算や空重みも証明引数でコンパイル時に弾かれます。
+Lean側では =split?= や =allocate?= が成功したとき、取り分の通貨と合計が元の金額と一致することを証明しています。
 
-一方のTypeScriptとPythonとRustとGoでは通貨を型ではなく値として持つ =TaggedMoney= を経由するため、通貨混在や0除算は実行時に =null= や =None= や =nil= で拒否します。
-=Leancent.Bindings= では加減算、合計、按分、日割り、丸め、百分率に通貨タグの保存や合計保存などの定理を付けています。
+** ブラウザデモで試す
 
-** ブラウザデモと4言語での最小手順
-
-按分の挙動はブラウザデモの [[https://sample.conao3.com/leancent/][sample.conao3.com/leancent/]] で確認できます。
+インストール前に挙動を触ってみたい方向けに [[https://sample.conao3.com/leancent/][ブラウザデモ]] を用意しました。
+leanfranが生成したTypeScriptがそのままブラウザ上で動いています。
 
 [[./resources/public/img/78d188-demo.png]]
 
-デモではリリース版v0.2.0のleanfran生成TypeScriptがブラウザ内で動き、 =split= と =allocate= の2操作を試せます。
-用意しているプリセットは =2¢ for 4= や =2¢ by 2, 1, 1= に加え、 =5¢ by 0, 1, 1= と =¥1,000 by weight= と =-10¢ by 1, 1, 1= の5種類で、 =2¢ for 4= はEqualとWeightedのタブ切り替えで =[1, 1, 0, 0]= と =[1, 0, 1, 0]= を見比べられます。
+=2¢ for 4= のプリセットを選んでEqualタブとWeightedタブを切り替えると、 =[1, 1, 0, 0]= と =[1, 0, 1, 0]= の違いがすぐに見られます。
+こうしたプリセットを全部で5つ入れているので、触ってみると規則の特徴がつかみやすいと思います。
 
-Lean 4ではLean v4.35.0を前提とし、 =lakefile.toml= に ~rev = "v0.2.0"~ を指定します。
+** 導入と最小コード
+
+リポジトリは [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] で、ライセンスはApache-2.0です。
+ここでは =v0.2.1= とLean v4.35.0を使って、各言語の導入手順を並べておきます。
+
+*** Lean 4
+
+=lakefile.toml= に依存を追加します。
 
 #+begin_src toml
 [[require]]
 name = "leancent"
 git = "https://github.com/conao3/lean-leancent"
-rev = "v0.2.0"
+rev = "v0.2.1"
 #+end_src
 
-TypeScriptはtarballで入れます。
+追記後に =lake update= を実行すれば、先ほどの =import Leancent= が使えます。
+
+*** TypeScript
+
+npmからそのまま入れられます。
 
 #+begin_src bash
-npm install \
-  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0.tgz
+npm install leancent
 #+end_src
+
+TypeScriptからは次のように呼べます。
 
 #+begin_src typescript
 import { allocate, format, mulDiv, usd } from "leancent";
@@ -54215,12 +54487,15 @@ console.log(prorated ? format(prorated) : null);
 // USD 54.84
 #+end_src
 
-Pythonは3.12以上を対象としておりwheelで入れると同じ入力でTypeScriptと同じ結果が返ります。
+*** Python
+
+Python 3.12以上でPyPIから入れられます。
 
 #+begin_src bash
-uv pip install \
-  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0-py3-none-any.whl
+uv add leancent
 #+end_src
+
+TypeScriptと同じ計算を書くとこうなります。
 
 #+begin_src python
 import leancent as lc
@@ -54234,35 +54509,259 @@ print(lc.format_money(prorated))
 # USD 54.84
 #+end_src
 
-Rustは =Cargo.toml= でGitタグを指定します。
+*** RustとGo
 
-#+begin_src toml
-[dependencies]
-leancent = { git = "https://github.com/conao3/lean-leancent", tag = "v0.2.0" }
-#+end_src
-
-Goは1.26以上を対象としており =go get= で導入します。
+Rustはcrates.ioから =cargo add= で、Goは1.26以上で =go get= で入れられます。
 
 #+begin_src bash
-go get github.com/conao3/lean-leancent/bindings/go@v0.2.0
+cargo add leancent
 #+end_src
 
-RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#quick-start][v0.2.0のQuick start]] に、Go連携の仕組みや型マッピングの詳細は [[/blog/2026/ad14a8][leanfranのGo版の記事]] に書いています。
+#+begin_src bash
+go get github.com/conao3/lean-leancent/bindings/go@v0.2.1
+#+end_src
 
-** 検証している範囲と制約
+RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#quick-start][v0.2.1のQuick start]] に載せています。
+Go版の生成まわりは [[/blog/2026/ad14a8][leanfranのGo版の記事]] に詳しく書きました。
 
-もちろん形式証明の対象はLean 4本体の関数であり、変換器のleanfranや各言語ランタイムは証明の外にあります。
-変換器の設計は [[/blog/2026/23d62c][leanfranの記事]] に書いています。
+** テストと対象通貨
 
-生成コードとLean本体の一致はv0.2.0時点で8分類56件の共有テスト、4,096要素の入力を使う =total= と =allocate= と =split= のスタック安全性テスト3本、5言語の新規プロジェクト利用テスト =make test-consumers= で検証しています。
-さらに9演算各100件のシード付き乱数差分テスト900件もCIごとに回しています。
+形式証明の対象はLean 4の本体だけで、変換器のleanfranや各言語のランタイムは証明の外にあります。
+そのため9演算で計900件の入力を用意し、4言語それぞれの出力をLeanと照合しています。
 
-ISO 4217全通貨への対応や為替換算やロケール整形は対象外です。
-Lean本体パッケージに外部依存はありませんが、生成された各言語版はleanfranランタイムに依存し、TypeScript版はleanfranの型定義が参照する =fast-check= も依存に含みます。
+共有テストや各言語の導入詳細は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#multi-language-bindings-typescript-python-rust-go][v0.2.1のREADME]] にまとめています。
+対象通貨はUSDとJPYに絞っており、為替換算やロケールごとの整形は扱っていません。
 
-単一のLean定義から複数言語へ出力する構成は [[/blog/2026/9087ca][Goの在庫引き当てを検証した記事]] や [[/blog/2026/2ce74f][ぺこらを探せの記事]] でも使っていますが、金額の按分は仕様が小さいぶん言語ごとのズレが目立ちやすく同じ仕組みとよく合いました。
-手元で挙動を確かめたいときは [[https://sample.conao3.com/leancent/][ブラウザデモ]] でプリセットを切り替え、実装や証明の詳細は [[https://github.com/conao3/lean-leancent][GitHubリポジトリ]] を覗いてみてください。
+Leanでモデルを書いて検証する流れは、 [[/blog/2026/9087ca][Goの在庫引き当てを検証した記事]] や [[/blog/2026/2ce74f][ぺこらを探せの記事]] にも書いています。
 
+** おわりに
+
+既存ライブラリの端数の破綻をLean 4の証明で潰し、同じ実装をそのまま4言語へ配れるのは良いですね。
+サービス間の1セントずれを気にせずに済むうえ、按分のたびに言語ごとの癖を調べ直す手間もなくなりました。
+
+気になった方は [[https://sample.conao3.com/leancent/][ブラウザデモ]] や [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] を覗いてみてください。
+
+* Fixing Money Allocation & Rounding in Lean 4 with leancent
+:properties:
+:export_file_name: generated/contents/blog/2026/69019d
+:export_date: 2026-12-20 10:30
+:export_updated: 2026-12-20 10:30
+:export_lang: en
+:export_original: /blog/2026/78d188
+:export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:end:
+
+Split a service across TypeScript on the frontend, Go or Rust on the backend, and Python in batch jobs, and existing money libraries can drift by 1 cent on the same invoice.
+Major libraries fail on basic allocation rules too, handing 100% of an amount to a 50% share or giving cents to a zero-weight bucket.
+
+Refunds can flip the remainder position so line items fail to cancel out the charge, creating reconciliation headaches in production.
+I built leancent to define one money allocation and rounding rule in Lean 4, prove its properties, and emit TypeScript, Python, Rust, and Go packages through my transpiler [[/blog/2026/21ebbd][leanfran]].
+
+Generating all four packages from one Lean 4 definition prevents both allocation bugs and cross-language 1-cent drift.
+You drop four handwritten implementations and stop chasing rounding mismatches across teams.
+
+[[github:conao3/lean-leancent::Lean][Type-safe money with proven split totals in Lean 4]]
+
+** Bugs and Drift in Existing Money Libraries
+
+I compared major libraries that offer weighted allocation in the target languages across five inputs.
+The lineup covers [[https://github.com/dinerojs/dinero.js][Dinero.js]] 1.9.1 and 2.0.2, [[https://github.com/Rhymond/go-money][go-money]] 1.0.15, and [[https://github.com/varunsrin/rusty_money][rusty-money]] 0.5.1.
+
+Python's [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] has no allocation function at all.
+
+Amounts and outputs in the table below use cents, with allocation weights inside square brackets.
+The top three rows show existing libraries breaking basic properties, while the bottom two rows show valid rounding policies that diverge across implementations.
+
+| Category | Input | leancent | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
+|---+---+---+---+---+---+---|
+| Property violation | 2 by [2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
+| Property violation | 5 by [0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
+| Property violation | -10 by [1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
+| Policy difference | 2 by [1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
+| Policy difference | 2 by [1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+
+All five implementations preserve the sum, yet the top three rows break core properties and the bottom two split over remainder policy.
+
+[[./resources/public/img/69019d-allocation-comparison.svg]]
+
+Start with the three property violations.
+Splitting 2 cents by =[2, 1, 1]= gives ideal shares of =[1.0, 0.5, 0.5]=, so the first bucket deserves 1 cent.
+
+All four existing implementations truncate each share, add the 1-cent remainder to the front, and return =[2, 0, 0]=.
+A 50% share takes 100% of the total, pushing the error to a full cent.
+
+On 5 cents by =[0, 1, 1]=, go-money assigns 1 cent to the zero-weight first bucket and returns =[1, 2, 2]=.
+On a -10-cent refund by =[1, 1, 1]=, Dinero.js 1.9.1 and rusty-money return =[-3, -3, -4]=, flipping the remainder position from the positive =[4, 3, 3]= so the charge and refund fail to cancel out per line item.
+
+The bottom two rows obey the basic properties and differ in how they place remainders.
+On 2 cents by =[1, 1, 1, 1]=, implementations split between spreading the remainder as =[1, 0, 1, 0]= and front-loading it as =[1, 1, 0, 0]=.
+
+On 2 cents by =[1, 1, 98]=, front-loading remainder policies return =[1, 0, 1]=, while Dinero.js 2.0.2 assigns remainders by largest weight and returns =[0, 0, 2]=.
+Both rules stay valid, yet answers diverge across libraries and across Dinero.js v1 and v2.
+
+Mixing separate money libraries per language leaves you with both rounding failures and cross-service 1-cent drift.
+Maintaining four handwritten copies invites a new class of drift over time.
+
+** Proving One Rule in Lean 4 and Emitting Four Languages
+
+leancent fixes this with two pieces.
+I prove a single allocation rule in Lean 4, then feed that definition into leanfran to generate packages for four languages.
+
+For weighted allocation in =allocate=, I dropped truncate-and-add-remainder and used ceiling differences on running totals.
+Splitting 2 cents by =[2, 1, 1]= produces ideal cumulative totals =[1.0, 1.5, 2.0]=, ceilings =[1, 2, 2]=, and differences =[1, 1, 0]=, keeping each share within 1 cent of its ideal value.
+
+Running the same rule on 2 cents by =[1, 1, 1, 1]= gives cumulative totals =[0.5, 1.0, 1.5, 2.0]=, ceilings =[1, 1, 2, 2]=, and differences =[1, 0, 1, 0]=.
+Output depends on weight order: 2 cents by =[1, 1, 98]= returns =[1, 0, 1]=, whereas =[98, 1, 1]= returns =[2, 0, 0]=.
+
+Equal division lives in a separate =split= function that distributes the quotient and adds 1 minor unit per bucket from the front.
+Splitting 100 dollars across 3 buckets gives =[3334, 3333, 3333]=, and splitting 2 cents across 4 gives =[1, 1, 0, 0]=.
+
+Negative amounts run on their absolute values and restore the sign at the end, so -10 cents by =[1, 1, 1]= returns =[-4, -3, -3]= and cancels out =[4, 3, 3]= on each line item.
+
+The Lean 4 =Leancent= module proves five theorems for these rules.
+
+- =Money.total_allocate= and =Money.total_split=: shares sum to the original amount
+- =Money.allocate_quota=: each share stays within one minor unit of its ideal value
+- =Money.allocate_zero_weight=: a zero-weight bucket receives 0
+- =Money.allocate_neg=: flipping the sign keeps remainder positions intact
+- =Money.total_take_allocate=: the sum of the first k shares matches the signed ceiling of the absolute cumulative total
+
+Running these calls in Lean 4 gives the following output.
+
+#+begin_src lean
+import Leancent
+open Leancent
+
+#eval ((usd 2).split 4).map (·.amount)                  -- [1, 1, 0, 0]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)    -- [1, 0, 1, 0]
+#eval ((usd 2).allocate [2, 1, 1]).map (·.amount)       -- [1, 1, 0]
+#eval ((usd (-10)).allocate [1, 1, 1]).map (·.amount)   -- [-4, -3, -3]
+#+end_src
+
+Moving the remainder to the tail preserves the total sum.
+I ran my mutation tester [[/blog/2026/12ea38][leanassay]] to confirm that the theorems enforcing front-loaded remainders reject that kind of mutation.
+
+Passing this single Lean 4 definition through leanfran emits TypeScript, Python, Rust, and Go packages.
+All four languages execute the exact same algorithm, removing 1-cent drift across language and library boundaries.
+
+** Prorating with mulDiv and Blocking Currency Mixing
+
+For proration, =mulDiv= multiplies the numerator before applying one rounding step at the end.
+Prorating a 100-dollar monthly charge by 17/31 days drifts to 54.91 dollars if you round the daily rate to 3.23 dollars before multiplying.
+
+Calling =(usd 10000).mulDiv 17 31 .halfEven= returns 54.84 dollars.
+See the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#usage][v0.2.1 README]] for details on =halfEven=, =halfUp=, and =percent=.
+
+Currency checks differ between Lean 4 and the four generated packages.
+In Lean 4, adding USD to JPY fails typechecking, and =mulDiv= requires a proof that the denominator is positive.
+
+The TypeScript, Python, Rust, and Go packages wrap values in =TaggedMoney= with a runtime currency tag.
+Mixing currencies or dividing by zero returns =null=, =None=, or =nil= at runtime.
+
+On the Lean side, I proved that if =split?= or =allocate?= succeeds, each part keeps the original currency and sums to the original amount.
+
+** Try the Browser Demo
+
+I put up a [[https://sample.conao3.com/leancent/][browser demo]] if you want to test the behavior before installing anything.
+The browser runs the TypeScript that leanfran emits.
+
+[[./resources/public/img/78d188-demo.png]]
+
+Pick the =2¢ for 4= preset and switch between the Equal and Weighted tabs to compare =[1, 1, 0, 0]= against =[1, 0, 1, 0]=.
+Five built-in presets cover these cases so you can see how the rules behave in seconds.
+
+** Setup and Minimal Examples
+
+The repository lives at [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] under the Apache-2.0 license.
+The commands below use =v0.2.1= and Lean v4.35.0.
+
+*** Lean 4
+
+Add the dependency to =lakefile.toml=.
+
+#+begin_src toml
+[[require]]
+name = "leancent"
+git = "https://github.com/conao3/lean-leancent"
+rev = "v0.2.1"
+#+end_src
+
+Run =lake update= after editing the file to enable =import Leancent=.
+
+*** TypeScript
+
+Install the package from npm.
+
+#+begin_src bash
+npm install leancent
+#+end_src
+
+Call =allocate= and =mulDiv= from TypeScript as follows.
+
+#+begin_src typescript
+import { allocate, format, mulDiv, usd } from "leancent";
+
+console.log(allocate(usd(2n), [2n, 1n, 1n])?.map(format));
+// [ 'USD 0.01', 'USD 0.01', 'USD 0.00' ]
+
+const prorated = mulDiv(usd(10000n), 17n, 31n, "halfEven");
+console.log(prorated ? format(prorated) : null);
+// USD 54.84
+#+end_src
+
+*** Python
+
+Install the package from PyPI on Python 3.12 or newer.
+
+#+begin_src bash
+uv add leancent
+#+end_src
+
+Run the same calculations in Python.
+
+#+begin_src python
+import leancent as lc
+
+parts = lc.allocate(lc.usd(2), [2, 1, 1])
+print([lc.format_money(p) for p in parts])
+# ['USD 0.01', 'USD 0.01', 'USD 0.00']
+
+prorated = lc.mul_div(lc.usd(10000), 17, 31, lc.RoundingMode.halfEven)
+print(lc.format_money(prorated))
+# USD 54.84
+#+end_src
+
+*** Rust and Go
+
+Install the Rust crate from crates.io with =cargo add=, or pull the Go module with =go get= on Go 1.26 or newer.
+
+#+begin_src bash
+cargo add leancent
+#+end_src
+
+#+begin_src bash
+go get github.com/conao3/lean-leancent/bindings/go@v0.2.1
+#+end_src
+
+Usage examples for Rust and Go sit in the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#quick-start][v0.2.1 Quick start]].
+I covered how leanfran generates Go code in [[/blog/2026/3b66b5][the leanfran Go post]].
+
+** Testing and Supported Currencies
+
+The formal proofs cover the Lean 4 core, while the leanfran transpiler and target runtimes sit outside the proof boundary.
+To check the generated code, I run 900 shared test inputs across 9 operations and compare all four language outputs against Lean 4.
+
+Details on the shared test suite and language packages live in the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#multi-language-bindings-typescript-python-rust-go][v0.2.1 README]].
+Supported currencies stay limited to USD and JPY, without FX conversion or locale formatting.
+
+I wrote about modeling and verifying other systems in Lean 4 in [[/blog/2026/7c9712][my Go inventory allocation post]] and [[/blog/2026/968559][my Find Pekora post]].
+
+** Wrapping Up
+
+Proving the rounding rules in Lean 4 and shipping that same implementation to four languages feels great.
+You stop worrying about 1-cent drift between services and stop looking up library quirks each time an invoice needs splitting.
+
+Try the [[https://sample.conao3.com/leancent/][browser demo]] or check out [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] if you want to explore the code.
 
 * Emacs 31のuser-lisp/でmacroexpandは通るのにコマンドがinvalid-functionになる理由
 :properties:
