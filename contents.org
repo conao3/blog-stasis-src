@@ -55246,6 +55246,15 @@ LSPで使うときは =initializationOptions= に =runExternalCode: true= を渡
 
 ** 未保存編集と定義ジャンプ、証明エラーを試す
 
+Emacsの =eglot= から =tsc --lsp --stdio= につないで実際に動かした操作動画です。
+未保存の型変更による =TS2322= と定義ジャンプの追従、証明を壊したときの =Lean101= 表示までを確認できます。
+
+#+begin_export html
+<video controls autoplay loop muted playsinline preload="metadata" poster="/img/2175c6-demo-poster.png" style="width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #30363d;">
+  <source src="/img/2175c6-demo.mp4" type="video/mp4">
+</video>
+#+end_export
+
 *** 未保存の型変更と定義ジャンプ
 
 仕組みと設定が揃ったので、生成済みの =./build/Domain.ts= を読む構成と =./Domain.lean= を直接 =import= する構成を比べてみます。
