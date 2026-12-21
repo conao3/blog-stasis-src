@@ -23090,7 +23090,7 @@ leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言
 
 各バックエンドはLean 4.35.0を使い、同じバージョンでリリースしています。
 どのバックエンドにも、Leanのコードを別ファイルから読み込む方法と、利用先の言語のソースに埋め込む方法があります。
-その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] 、 [[/blog/2026/ad14a8][Go版]] 、 [[/blog/2026/9e1c24][Java版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
+その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] 、 [[/blog/2026/ad14a8][Go版]] 、 [[/blog/2026/9e1c24][Java版]] 、 [[/blog/2026/640cb4][Ruby版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
 
 たとえばTypeScriptなら、次のコードを =src/arith.ts= に保存すれば、先ほどの関数と定理を埋め込めます。
 
@@ -23241,7 +23241,7 @@ Each package is on that language's registry.
 
 Every backend uses Lean 4.35.0, and I release all of them with the same version number.
 Each backend can load Lean code from a separate file or embed it in the source of the target language.
-Later additions are covered in the [[/blog/2026/88e5f5][PHP backend]], [[/blog/2026/3b66b5][Go backend]], and [[/blog/2026/47c295][Java backend]] posts, alongside the earlier single-language posts on [[/blog/2026/1ff994][lean-rs]], [[/blog/2026/f29ae0][lean-py]], and [[/blog/2026/311be4][lean-clj]].
+Later additions are covered in the [[/blog/2026/88e5f5][PHP backend]], [[/blog/2026/3b66b5][Go backend]], [[/blog/2026/47c295][Java backend]], and [[/blog/2026/ec4a99][Ruby backend]] posts, alongside the earlier single-language posts on [[/blog/2026/1ff994][lean-rs]], [[/blog/2026/f29ae0][lean-py]], and [[/blog/2026/311be4][lean-clj]].
 
 In TypeScript, for example, saving the following code as =src/arith.ts= embeds the function and theorem from above.
 
@@ -54899,7 +54899,6 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 :export_file_name: generated/contents/blog/2026/640cb4
 :export_date: 2026-12-21 09:51
 :export_updated: 2026-12-21 09:51
-:export_draft: t
 :export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
 :end:
 
@@ -55336,6 +55335,248 @@ $ node out/index.js
 
 あらかじめ生成しておく運用でも実行やCIは回ります。
 それでも未保存のLeanの変更がTypeScript側へそのまま届いて定義へ飛べるのは、触っていて気持ちが良いですね。
+
+
+* Bidirectional Lean 4 and Ruby integration with leanfran
+:properties:
+:export_file_name: generated/contents/blog/2026/ec4a99
+:export_date: 2026-12-21 10:58
+:export_updated: 2026-12-21 10:58
+:export_lang: en
+:export_original: /blog/2026/640cb4
+:export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
+:end:
+
+I built Ruby support for leanfran to connect Lean 4 and Ruby in both directions.
+You can call Lean 4 functions from Ruby and write Lean proofs for Ruby methods.
+
+You can write Ruby fast thanks to dynamic typing, though catching edge cases and arithmetic slips with tests alone takes work.
+I added Ruby support so you can prove properties in Lean and tie those proofs to your Ruby code.
+
+[[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java & Ruby. Turn boundary schemas into proof assumptions and verify host functions.]]
+
+** Features of leanfran for Ruby
+
+[[./resources/public/img/ec4a99-uses.svg]]
+
+The Ruby backend of leanfran links Lean 4 and Ruby in both directions.
+I explained the shared architecture in [[/blog/2026/21ebbd][the leanfran overview post]].
+
+You can embed Lean functions and theorems inside Ruby source, generate runnable Ruby code, and call those functions from your app.
+In the reverse direction, leanfran translates handwritten Ruby methods into a Lean model so you can prove properties about them.
+In the example below, once the proof passes, the generated code switches to calling your handwritten Ruby method.
+
+On top of that, you can parse and validate JSON into proof-carrying structs at the boundary.
+I run all three workflows in this guide.
+
+** Installing leanfran
+
+You can find the source in [[https://github.com/conao3/lean-leanfran/tree/v0.23.0/langs/Ruby][langs/Ruby in conao3/lean-leanfran]] under the Apache-2.0 license.
+I published the gem on RubyGems as [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] with zero runtime dependencies in its gemspec.
+
+Production environments don't need Lean installed because your app runs on the generated Ruby code and the =leanfran= gem alone.
+
+Code generation and proof checking require the =leanfran= compiler =0.23.0=, =lean= and =lake= from Lean 4.35.0, and Ruby 3.4 or newer.
+I tested these examples on Ruby 3.4.13 and 4.0.10.
+
+Install the compiler with the install script.
+
+#+begin_src sh
+curl -fsSL \
+  https://github.com/conao3/lean-leanfran/releases/download/v0.23.0/install.sh \
+  | sh -s -- --version v0.23.0
+#+end_src
+
+On Nix, install it from the flake.
+
+#+begin_src sh
+nix profile install 'github:conao3/lean-leanfran/v0.23.0#leanfran'
+#+end_src
+
+Install the Ruby gem with =gem install leanfran -v 0.23.0=.
+If you use Bundler, add =gem "leanfran", "0.23.0"= to your =Gemfile= and run both the compiler and Ruby through =bundle exec=.
+
+** Calling Lean functions from Ruby
+
+Start by calling a Lean function from Ruby.
+Add a =leanfran.toml= file at your project root and enable the Ruby target.
+
+#+begin_src toml
+[embed.ruby]
+#+end_src
+
+Write =main.rb= with an embedded Lean block.
+
+#+begin_src ruby
+# frozen_string_literal: true
+
+require "leanfran"
+
+RangeCheck = Leanfran.lean("range_check", <<~'LEAN')
+  def inside (x lo hi : Int) : Bool := lo ≤ x && x ≤ hi
+  theorem lower (lo hi : Int) (h : lo ≤ hi) : inside lo lo hi = true := by
+    simp [inside, h]
+LEAN
+
+p [RangeCheck.inside(2, 2, 5), RangeCheck.inside(6, 2, 5)]
+#+end_src
+
+Run code generation, execute the script, and verify the proof in order.
+
+#+begin_src sh
+leanfran --lang ruby sync
+ruby main.rb
+leanfran --lang ruby check --require proved
+#+end_src
+
+Running =leanfran --lang ruby sync= builds the Lean project in =.leanfran/ruby/workspace= and writes =_lean/range_check.rb= next to =main.rb=.
+Running =ruby main.rb= prints this output.
+
+#+begin_example
+[true, false]
+#+end_example
+
+The command =leanfran --lang ruby check --require proved= verifies that the embedded =lower= theorem has no =sorry= and uses no extra axioms.
+Keeping Lean functions and theorems right beside regular Ruby code feels lightweight.
+
+** Translating Ruby methods to Lean for proofs
+
+In the opposite direction, you can translate a handwritten Ruby method into Lean, prove a property about it, and have the generated code call your Ruby method.
+Create =pricing.rb= with a module that mixes in =Leanfran::Verify=.
+
+#+begin_src ruby
+# frozen_string_literal: true
+
+require "leanfran"
+
+module Pricing
+  extend ::Leanfran::Verify
+
+  FACTS = ::Leanfran.lean("facts", <<~'LEAN')
+    namespace facts
+    @[noinline] def clamp (x lo hi : Int) : Int :=
+      if x < lo then lo else if x > hi then hi else x
+    def twice (x : Int) : Int := clamp x 0 100 + clamp x 0 100
+    end facts
+  LEAN
+
+  def self.clamp(x, lo, hi)
+    x < lo ? lo : (x > hi ? hi : x)
+  end
+
+  model :clamp, refines: "facts.clamp", params: { x: :int, lo: :int, hi: :int }, returns: :int
+end
+#+end_src
+
+Without executing =pricing.rb=, =leanfran= parses it with Ruby's standard =Prism= parser and translates =def self.clamp= into the Lean model =LeanRubyModel.Pricing.clamp=.
+Write a proof in =lean/Proofs/Pricing.lean= showing that this model returns the same result as =facts.clamp=.
+
+#+begin_src lean
+import LeanRubyModels
+
+open LeanRubyModel.Pricing
+
+theorem LeanRubyModel.Pricing.clamp.proof.refines : clamp.obligation.refines := by
+  intro x lo hi
+  simp [clamp, facts.clamp]
+  rfl
+#+end_src
+
+Run sync and check.
+
+#+begin_src sh
+leanfran --lang ruby sync
+leanfran --lang ruby check --require proved
+#+end_src
+
+Passing the check prints this status line.
+
+#+begin_example
+Pricing.clamp [refines]: proved
+#+end_example
+
+In this example, =leanfran= regenerates the replacement code and writes the following line into =_lean/facts.rb= to wire up your handwritten =Pricing.clamp=.
+
+#+begin_src ruby
+RT.bridge("Pricing.clamp", method(:f6), [[[:int], :borrow], [[:int], :borrow], [[:int], :borrow]], [:int], raw)
+#+end_src
+
+With that bridge in place, =Pricing::FACTS.facts_twice= calls your handwritten =Pricing.clamp=.
+Calling =Pricing.check_model(:clamp)= compares your method against the original Lean function at runtime.
+
+Run the script on Ruby 3.4.13.
+
+#+begin_src sh
+ruby -I. -rpricing -e "p [Pricing::FACTS.facts_twice(120), Pricing.check_model(:clamp)]"
+#+end_src
+
+That command prints =[200, true]=.
+
+You can run the files and =leanfran.lock= generated on Ruby 3.4.13 unchanged on Ruby 4.0.10.
+On my Ruby 4.0.10 setup, =leanfran --lang ruby status --require proved= returned =Pricing.clamp [refines]: proved=, and the command above printed =[200, true]=.
+
+** Pattern matching proof-carrying boundary types
+
+Define a Lean structure with a proof field, and you can use it as a boundary type that validates JSON on the Ruby side.
+Create =order.rb= with a =LineItem= structure.
+
+#+begin_src ruby
+# frozen_string_literal: true
+
+require "leanfran"
+
+module Order
+  SPEC = ::Leanfran.lean("spec", <<~'LEAN')
+    structure LineItem where
+      cents : Nat
+      quantity : Nat
+      positive : 0 < quantity
+
+    def total (items : List LineItem) : Nat :=
+      items.foldl (fun sum item => sum + item.cents * item.quantity) 0
+  LEAN
+end
+#+end_src
+
+Run the check and pattern match the value parsed from JSON.
+
+#+begin_src sh
+leanfran --lang ruby check --require proved
+ruby -I. -rorder -e '
+item = Order::SPEC::LineItem.from_json(%q({"cents":125,"quantity":3}))
+case item
+in { cents:, quantity: }
+  p [cents, quantity, Order::SPEC.total([item])]
+end'
+#+end_src
+
+That prints =[125, 3, 375]=.
+Passing invalid input like =Order::SPEC::LineItem.from_json('{"cents":125,"quantity":0}')= raises this exception.
+
+#+begin_example
+Leanfran::ValidationError: $.positive: 0 < quantity
+#+end_example
+
+The error includes the Lean field name and expression that rejected the input, making failures easy to trace.
+For full boundary type rules and type mappings, read the [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Ruby guide]].
+
+** Proof boundaries and existing Ruby tools
+
+You prove that the Lean model =leanfran= translates returns the same result as the target Lean function under the declared types and conditions.
+=Prism= itself, the translator, code generation, runtime conversions, and method redefinitions stay outside the proof boundary.
+
+Editing an embedded block without running =sync= triggers =Leanfran::StaleError= at load time.
+If you change a Ruby method body, =leanfran --lang ruby status= reports =stale=.
+
+I documented the update workflow in the [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Ruby guide]] and [[/blog/2026/47c295][the Java backend post]].
+
+Ruby has well-known tools for each layer of verification.
+RBS with Steep or Sorbet handles types, RSpec and PropCheck handle example and property tests, and Dry::Schema or Dry::Struct handles input validation.
+
+You can use leanfran alongside those tools to link Ruby implementations and Lean proofs in both directions.
+
+Ruby ships with =Prism= in its standard library, so building a Lean model from the AST without executing the file feels clean.
+If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] and the [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Ruby guide]].
 
 * COMMENT Local variables
 # Local Variables:
