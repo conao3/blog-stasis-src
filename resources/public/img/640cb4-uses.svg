@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="490" viewBox="0 0 1060 490" role="img" aria-labelledby="t d">
+  <title id="t">leanfran Ruby版の双方向の流れ</title>
+  <desc id="d">左にLean 4、右にRubyを置き、LeanからRubyへの関数生成、RubyメソッドのLeanへの翻訳と証明と呼び戻し、境界型の生成という双方向の流れを示す図</desc>
+  <style>
+    text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1060" height="490" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="530" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#1e293b">leanfran</text>
+
+  <!-- Left pillar: Lean 4 -->
+  <rect x="28" y="50" width="160" height="412" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="108" y="264" font-size="26" font-weight="bold" text-anchor="middle" fill="#0f4c81">Lean 4</text>
+
+  <!-- Right pillar: Ruby -->
+  <rect x="872" y="50" width="160" height="412" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="952" y="264" font-size="26" font-weight="bold" text-anchor="middle" fill="#b91c1c">Ruby</text>
+
+  <!-- 1. Lean -> Ruby (functions & theorems) -->
+  <line x1="196" y1="112" x2="862" y2="112" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="530" y="96" font-size="20" text-anchor="middle" fill="#1e293b">1. Leanfran.lean: RubyにLeanを書いてモジュールを生成する</text>
+
+  <!-- 2. Bidirectional verification & replacement -->
+  <rect x="206" y="156" width="648" height="178" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="530" y="188" font-size="20" font-weight="bold" text-anchor="middle" fill="#1e293b">2. Rubyメソッドの検証と置換</text>
+
+  <!-- 2a. Ruby -> Lean -->
+  <line x1="844" y1="246" x2="216" y2="246" stroke="#b91c1c" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <text x="530" y="230" font-size="20" text-anchor="middle" fill="#991b1b">model: RubyメソッドをLeanへ訳して証明する</text>
+
+  <!-- 2b. Lean -> Ruby -->
+  <line x1="216" y1="312" x2="844" y2="312" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="530" y="296" font-size="20" text-anchor="middle" fill="#115e59">csimp: 証明後に生成コードからRuby実装を呼ぶ</text>
+
+  <!-- 3. Lean -> Ruby (verified boundary types) -->
+  <line x1="196" y1="422" x2="862" y2="422" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="530" y="406" font-size="20" text-anchor="middle" fill="#1e293b">3. 境界型: JSON検証とパターンマッチ対応のクラスを出す</text>
+</svg>
