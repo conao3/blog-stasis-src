@@ -47,7 +47,7 @@
                   ["lean-ritsuryo" "https://github.com/conao3/lean-ritsuryo"
                    "Lean 4 library and CLI for Japanese statutory period and tax computations, each proved equal to a specification that follows the statute." nil]
                   ["leanfran" "https://github.com/conao3/lean-leanfran"
-                   "Write functions and proofs in Lean 4 and generate Rust, Python, TypeScript, Go, and more from them." "51"]
+                   "Connects Lean 4 with Rust, Python, TypeScript, Go, Ruby, and more in both directions: generate code from Lean and prove host functions." "73"]
                   ["leanassay" "https://github.com/conao3/lean-leanassay"
                    "Checks whether Lean theorems pin down an implementation by running broken implementations against them." "5"]
                   ["feather.el" "https://github.com/conao3/feather.el"
@@ -120,7 +120,7 @@
                   ["lean-ritsuryo" "https://github.com/conao3/lean-ritsuryo"
                    "日本法の期間計算と税額計算を、条文に沿った仕様と一致する証明を付けて実装した Lean 4 のライブラリと CLI。" nil]
                   ["leanfran" "https://github.com/conao3/lean-leanfran"
-                   "Lean 4 で書いて証明した関数から、Rust、Python、TypeScript、Go などのコードを生成するツール。" "51"]
+                   "Lean 4 と Rust、Python、TypeScript、Go、Ruby など 9 言語を双方向につなぎ、コード生成と手書き関数の証明を行うツール。" "73"]
                   ["leanassay" "https://github.com/conao3/lean-leanassay"
                    "壊した実装を定理にかけて、Lean の定理が実装を決め切っているかを確かめるツール。" "5"]
                   ["feather.el" "https://github.com/conao3/feather.el"

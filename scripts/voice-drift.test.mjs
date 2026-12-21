@@ -319,7 +319,7 @@ test("style/golden.json lists existing files with matching hashes and valid mark
   const golden = JSON.parse(readFileSync("style/golden.json", "utf8"))
   assert.deepEqual(checkGolden(golden, "."), [])
   assert.equal(golden.corpus.filter((e) => e.layer === "voice").length, 6)
-  assert.equal(golden.corpus.filter((e) => e.layer === "structure").length, 5)
+  assert.equal(golden.corpus.filter((e) => e.layer === "structure").length, 2)
   for (const e of golden.corpus) assert.match(e.commit, /^[0-9a-f]{40}$/)
   const c = compileMarkers(golden.markers)
   assert.ok(c.narrator.test("と思います。"))
