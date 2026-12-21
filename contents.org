@@ -54894,7 +54894,7 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 手元の =user-lisp/= でマクロを別ファイルへ分けるときは、この2ファイルで挙動を確かめてみてください。
 
 
-* Lean 4からRubyを生成してRubyの整数除算もLeanで検証できるleanfranのRuby版を作った
+* Lean 4とRubyを双方向につなぐleanfranのRuby版を作った
 :properties:
 :export_file_name: generated/contents/blog/2026/640cb4
 :export_date: 2026-12-21 09:51
@@ -54903,20 +54903,22 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 :export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
 :end:
 
-Lean 4で証明した関数と証明つきの型をRubyから呼べるleanfranのRuby版を作りました。
-逆向きに、手書きのRubyメソッドをLeanへ訳して性質を証明し、生成コードからそのRuby実装を呼ぶこともできます。
+Lean 4とRubyを双方向につなぐleanfranのRuby版を作りました。
+Lean 4で証明した関数や証明つきの型をRubyから呼べるだけでなく、手書きのRubyメソッドをLeanへ翻訳して証明し、生成コードから呼び戻すところまで往復できます。
 
-この記事では公開版のleanfran 0.23.0を使い、 =5 / -2= の除算を題材に反例の検出から全整数での一致証明までを試してみます。
-Rubyでは =-3= なのにLean 4の =Int= では =-2= になる丸め方の違いを、型だけでなく証明で揃えてみます。
+この記事では公開版のleanfran 0.23.0を使い、 =5 / -2= の除算を通してLeanとRubyの双方向のやり取りを試してみます。
+Rubyでは =-3= なのにLean 4の =Int= では =-2= になる丸め方の違いから始めて、反例の検出、全整数での一致証明、証明つきの境界型まで順に動かします。
 
 [[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java & Ruby. Turn boundary schemas into proof assumptions and verify host functions.]]
 
 ** leanfranのRuby版でできること
 
-leanfranはLean 4の関数をRubyのファイルに埋め込み、Rubyのモジュールを生成するツールです。
-共通の仕組みは [[/blog/2026/23d62c][leanfranを紹介した記事]] にまとめています。
+leanfranはLean 4と各プログラミング言語を双方向につなぐツールで、共通の仕組みは [[/blog/2026/23d62c][leanfranを紹介した記事]] にまとめています。
 
-逆にRuby標準の =Prism= で手書きのメソッドを静的に読み取り、leanfranでLeanモデルへ翻訳して元のLeanの関数と一致することを証明できます。
+Ruby版では2つの向きを組み合わせて使えます。
+1つはRubyのファイルに埋め込んだLean 4の関数や構造体からRubyのモジュールを生成する向きです。
+
+もう1つは手書きのRubyメソッドをRuby標準の =Prism= で静的に読み取り、leanfranでLeanモデルへ翻訳して元のLeanの関数と一致することを証明する向きです。
 今回の例では、証明が通ると生成されたRubyから手書きの実装を呼ぶ形へ切り替わります。
 
 [[./resources/public/img/640cb4-uses.svg]]
