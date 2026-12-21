@@ -54903,14 +54903,11 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 :export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
 :end:
 
-Rubyで =5 / -2= を計算すると =-3= になります。
-同じつもりでLean 4の =Int= で割ってみると =-2= になりました。
+Lean 4で証明した関数と証明つきの型をRubyから呼べるleanfranのRuby版を作りました。
+逆向きに、手書きのRubyメソッドをLeanへ訳して性質を証明し、生成コードからそのRuby実装を呼ぶこともできます。
 
-どちらも整数を受け取って整数を返す関数なので、型は合っています。
-それでも負の数で割ったときの丸め方が違うので、答えが1ずれます。
-
-そこでLean 4の関数をRubyから呼べて、逆にRubyのメソッドもLeanに訳して証明できるleanfranのRuby版を作りました。
-手書きのRubyと同じ答えを返すにはLeanでどう書けばよいのか、公開版のleanfran 0.23.0で試してみます。
+この記事では公開版のleanfran 0.23.0を使い、 =5 / -2= の除算を題材に反例の検出から全整数での一致証明までを試してみます。
+Rubyでは =-3= なのにLean 4の =Int= では =-2= になる丸め方の違いを、型だけでなく証明で揃えてみます。
 
 [[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java & Ruby. Turn boundary schemas into proof assumptions and verify host functions.]]
 
