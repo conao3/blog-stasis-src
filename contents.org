@@ -53702,7 +53702,6 @@ You can pull the runtime JAR from Maven Central at [[https://central.sonatype.co
 :export_file_name: generated/contents/blog/2026/f2f2df
 :export_date: 2026-12-20 09:17
 :export_updated: 2026-12-20 09:17
-:export_draft: t
 :export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
 :end:
 
@@ -53878,12 +53877,192 @@ example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
 まずは [[https://sample.conao3.com/leandantic/][ブラウザデモ]] でエラー蓄積の動きを触ってみてください。
 気になったら [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] もぜひ覗いてみてください。
 
+* leandantic: Pydantic-Style JSON Validation with Lean 4 Proofs
+:properties:
+:export_file_name: generated/contents/blog/2026/d53f99
+:export_date: 2026-12-20 09:17
+:export_updated: 2026-12-20 09:17
+:export_lang: en
+:export_original: /blog/2026/f2f2df
+:export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+:end:
+
+I built leandantic, a Pydantic-style JSON validation library for Lean 4.
+After writing [[/blog/2026/771955][clantic]] in Clojure, I wanted one place in Lean 4 for model definitions, accumulated errors, and JSON Schema generation.
+
+In Lean 4, validated values keep their constraint proofs attached.
+You can compute the length of a stay without re-checking whether checkout comes after arrival.
+
+Standard =deriving FromJson= works for simple payloads, yet it falls short on real-world JSON.
+It stops at the first error, and omitting a field like =admin= fails with =Bool expected= despite a declared default.
+
+=deriving FromJson= has no syntax for age bounds or string length limits.
+I modeled leandantic after Python's Pydantic.
+One model declaration gives you validation, formatted errors, and JSON Schema, a different focus from serialization-first libraries like Rust's Serde.
+
+I set up a [[https://sample.conao3.com/leandantic/][browser demo]] so you can try it without installing Lean.
+I compiled the Lean model code to Wasm with [[/blog/2026/21ebbd][leanfran]] and run it in the browser.
+
+[[github:conao3/lean-leandantic::Lean][Pydantic-style validation, structured errors and JSON Schema in Lean 4]]
+
+[[./resources/public/img/f2f2df-demo.png]]
+
+** Installation
+
+leandantic targets Lean 4.35.0 under the Apache-2.0 license.
+It has zero external package dependencies, so add this block to =lakefile.toml= and run =lake update= to start.
+
+#+begin_src toml
+[[require]]
+name = "leandantic"
+git = "https://github.com/conao3/lean-leandantic"
+rev = "v0.1.0"
+#+end_src
+
+** Define a Model and Collect All Errors
+
+The =model= macro takes your field types and constraints and generates the validator functions.
+
+#+begin_src lean
+import Leandantic
+open Leandantic
+open scoped Leandantic.Syntax
+
+model User (derive := true) where
+  name : String (minLength := 1)
+  age : Nat (ge := 18) (le := 120)
+  admin : Bool := false
+
+#eval User.validateJson r#"{"name":"Ada","age":"36"}"#
+-- Except.ok { name := "Ada", age := 36, admin := false }
+
+example (u : User) : 18 ≤ u.age.val ∧ u.age.val ≤ 120 := u.age.property
+#+end_src
+
+In the default lax mode, =User.validateJson= coerces the string ="36"= to the number =36=.
+It fills the missing =admin= field with the default =false=.
+
+Selecting =Three errors= in the demo sends ={"name":"","age":17,"admin":"yes"}= and returns all three failures with their field paths and error codes.
+
+#+begin_src text
+3 validation errors for User
+name
+  String should have at least 1 character [code=string_too_short]
+age
+  Input should be greater than or equal to 18 [code=greater_than_equal]
+admin
+  Input should be a valid boolean, unable to interpret input [code=bool_parsing]
+#+end_src
+
+Fixing form or API payloads one error per round trip wastes time, so getting the full list in one pass makes validation easier to work with.
+
+** Carry Validation Proofs into Downstream Functions
+
+My favorite part of leandantic is how it stores constraints.
+A bounded field becomes a Lean =Subtype= pairing its value =.val= with its proof =.property=.
+You pass that proof to tactics like =omega= in downstream functions.
+
+You write cross-field rules in a =where= clause and attach JSON key aliases with =as "check_out"=.
+
+#+begin_src lean
+model Stay (strict := true, extra := .forbid) where
+  arrival : Nat
+  departure as "check_out" : Nat
+  where "invalid_range" at departure : (fun s => s.arrival < s.departure) =>
+    "Departure must be after arrival"
+
+def nights (s : Stay.Checked) : { n : Nat // 0 < n } :=
+  ⟨s.val.departure - s.val.arrival, by
+    have h : s.val.arrival < s.val.departure := s.property
+    omega⟩
+
+#eval (Stay.validateJsonChecked r#"{"arrival":3,"check_out":7}"#).map fun s => (nights s).val
+-- Except.ok 4
+#+end_src
+
+Calling =Stay.validateJsonChecked= returns a =Stay.Checked= value carrying a proof of =arrival < departure=.
+Inside =nights=, you prove that the night count stays positive without repeating the comparison.
+
+Passing the invalid payload ={"arrival":4,"check_out":3}= reports the failure under the aliased key =/check_out=.
+
+#+begin_src text
+1 validation error for Stay
+check_out
+  Departure must be after arrival [code=invalid_range]
+#+end_src
+
+Duplicate aliases and out-of-range numeric literal defaults fail at compile time.
+Catching typos before runtime saves debugging effort.
+
+** Generate JSON Schema
+
+Each model emits a Draft 2020-12 JSON Schema.
+Calling =Stay.jsonSchemaString= on =Stay= produces this JSON:
+
+#+begin_src json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arrival": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "check_out": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arrival",
+    "check_out"
+  ],
+  "title": "Stay",
+  "type": "object"
+}
+#+end_src
+
+JSON Schema can't encode cross-field =where= predicates, yet the output preserves field types and required keys.
+
+Setting ~strict := true~ disables implicit coercion, and ~extra := .forbid~ rejects unknown keys.
+Check the [[https://github.com/conao3/lean-leandantic#readme][README]] for input size limits, exponent bounds, duplicate-key rejection, and supported types.
+
+** Proven Guarantees and the Outer Boundary
+
+Lean's standard JSON parser contains =partial= definitions, so you can't unfold a general string round-trip theorem through it.
+
+I split leandantic's proofs into two layers.
+One proves value-level round-trips over =Lean.Json=, and the other defines a dedicated string grammar that drops parser assumptions so you can prove string round-trips.
+
+[[./resources/public/img/d53f99-guarantee-flow.svg]]
+
+You can use the dedicated grammar's =Model.dumpVerified?= and =VerifiedJson.validateVerified= round-trip as a theorem:
+
+#+begin_src lean
+example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
+    VerifiedJson.validateVerified s = .ok u :=
+  Model.validateVerified_dumpVerified u h
+#+end_src
+
+That verified grammar forbids whitespace, so use =validateJson= for ordinary external JSON.
+I checked the numeric conversion theorems for gaps with my mutation testing tool [[/blog/2026/12ea38][leanassay]].
+
+In the Lean 4 ecosystem, =v0.2.4= of [[https://github.com/predictable-machines/lean4-json-schema][predictable-machines/lean4-json-schema]] focuses on schema derivation and pass-or-fail checks.
+leandantic targets decoding, error accumulation, and keeping constraint proofs inside =Subtype= values.
+
+** Wrapping Up
+
+Keeping constraint proofs in hand the moment validation succeeds feels great in Lean 4.
+Comparing leandantic with clantic showed me how much each language shapes the design of a validator.
+
+Try the [[https://sample.conao3.com/leandantic/][browser demo]] to see error accumulation in action.
+Take a look at [[https://github.com/conao3/lean-leandantic][conao3/lean-leandantic]] if you want to explore the code.
+
 * JSON Schemaの変更で通らなくなるリクエストを実例のJSONで返すleanpactをLean 4で作った
 :properties:
 :export_file_name: generated/contents/blog/2026/58e978
 :export_date: 2026-12-20 09:33
 :export_updated: 2026-12-20 09:33
-:export_draft: t
 :export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
 :end:
 
@@ -54009,12 +54188,144 @@ unsupported in old: #/properties/email/pattern (regex outside verified subset)
 =v0.2.1= はApache-2.0ライセンスで公開しているので、まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] や [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] を触ってみてもらえると嬉しいです。
 今後は再帰スキーマへの対応も少しずつ広げていきたいと思っています。
 
+* leanpact: Prove JSON Schema Backward Compatibility in Lean 4
+:properties:
+:export_file_name: generated/contents/blog/2026/1b434c
+:export_date: 2026-12-20 09:33
+:export_updated: 2026-12-20 09:33
+:export_lang: en
+:export_original: /blog/2026/58e978
+:export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
+:end:
+
+Updating a JSON Schema 2020-12 document carries the risk of breaking existing requests.
+I wanted a tool that prints a concrete JSON counterexample when a change breaks backward compatibility, so I built leanpact in Lean 4.
+
+Tools that compare syntactic rules alone can flag safe rewrites as errors or miss breaking changes.
+Pass an old schema and a new schema to leanpact, and it returns =compatible= once it proves the new schema accepts all JSON values that the old schema accepts.
+
+If leanpact finds a value that breaks, it returns =incompatible= with that concrete JSON counterexample and a diagnostic.
+If it can't prove either outcome, it returns =unknown= without guessing.
+
+[[github:conao3/lean-leanpact::Lean][Prove JSON Schema backward compatibility in Lean 4 or get a JSON counterexample.]]
+
+** Breaking compatibility by adding an optional property
+
+Start with =user-open.json=, a schema that requires an integer =id=.
+It omits =additionalProperties=, so it describes an open object.
+
+Now add an optional string field =nickname= to produce =user-nick.json=.
+
+#+begin_src json
+{"type":"object","properties":{"id":{"type":"integer"},"nickname":{"type":"string"}},"required":["id"]}
+#+end_src
+
+That addition looks harmless at first glance, yet =leanpact check= in =v0.2.1= rejects it.
+
+#+begin_src text
+incompatible: the old schema accepts this instance but the new schema rejects it
+counterexample: {"id":0,"nickname":null}
+reason: optional property 'nickname' is constrained when present: value has the wrong JSON type (new #/properties/nickname/type, instance #/nickname); expected: "string"; actual: null
+#+end_src
+
+Because the old schema allows arbitrary values on undeclared keys, it accepts ={"id":0,"nickname":null}=.
+The new schema requires a string for =nickname=, so that payload fails validation.
+The diagnostic points straight to the failing keyword in the new schema.
+
+For responses, you want old clients to read new payloads, so swapping the arguments to =check user-nick.json user-open.json= returns =compatible=.
+If you start from =user-closed.json= with =additionalProperties: false= set up front, the request check returns =compatible= too.
+
+#+begin_src text
+compatible: every instance accepted by the old schema is accepted by the new schema
+#+end_src
+
+Running =leanpact diff= on =user-closed.json= and =user-nick.json= compares both directions and produces ={"id":0,"nickname":""}= as the reverse counterexample.
+Seeing a concrete JSON payload makes the breakage clear right away.
+
+Some rewrites look different on paper while accepting the exact same set of values.
+Changing ={"type":"integer","exclusiveMinimum":0}= to ={"type":"integer","minimum":1}= is one such case.
+
+#+begin_src text
+equivalent: both schemas accept exactly the same instances
+old → new: compatible
+new → old: compatible
+#+end_src
+
+=leanpact diff= reports this pair as =equivalent=.
+It compares the set of accepted values, which lets you refactor schemas with confidence.
+
+** Try the browser demo and CLI
+
+You can try leanpact without installing anything in the [[https://sample.conao3.com/leanpact/][browser demo]].
+Pick the =Open user= and =User with optional nickname= presets to inspect the counterexample, diagnostic, and reverse-direction result together.
+
+[[./resources/public/img/58e978-demo.png]]
+
+The demo compiles the Lean implementation to Wasm with [[/blog/2026/21ebbd][leanfran]] and runs inside your browser.
+
+To test the CLI on your machine, run one command through npm.
+
+#+begin_src sh
+npx @conao3/leanpact check user-open.json user-nick.json
+#+end_src
+
+You can launch the [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/playground.md][local playground]] with =nix run github:conao3/lean-leanpact#playground=.
+The [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/openapi.md][OpenAPI guide]] covers comparing OpenAPI 3.0.x and 3.1.x documents.
+
+See the [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/distribution.md][distribution guide]] and [[https://github.com/conao3/lean-leanpact][README]] for subcommands, exit codes, binary installation, and the GitHub Action.
+
+** Comparing with existing tools
+
+I wrapped the same changes as OpenAPI 3.1 request bodies for =oasdiff breaking= in [[https://github.com/oasdiff/oasdiff][oasdiff]] 1.46.0, and passed the raw schemas to the Wasm build of [[https://github.com/ostrowr/jsoncompat][jsoncompat]] 0.6.0 in its default =deserializer= mode.
+
+| Change case | leanpact | oasdiff | jsoncompat |
+|---+---+---+---|
+| Add optional string =nickname= to open object | =incompatible= | No breaking change | =compatible= |
+| Integer =exclusiveMinimum: 0= to =minimum: 1= | =compatible= | =request-body-min-set= | =compatible= |
+| Add no-op =if= / =then= or =not= | =compatible= | =request-body-if-added=, etc. | =compatible= |
+| Restrict values with =unevaluatedProperties: false= | =incompatible= with counterexample | Warning, no counterexample | =unknown= |
+| Widen recursive tree value from =integer= to =number= | =unknown= | No breaking change | =compatible= |
+
+In the =nickname= case, jsoncompat assumes senders omit undeclared keys, so it reports =compatible=.
+leanpact reports =compatible= on a closed object and =incompatible= with a counterexample on an open object.
+
+On changes that shrink the accepted set via =unevaluatedProperties: false= or =if=, =then=, and =not=, jsoncompat stayed at =unknown= even with =--fuzz 100000= on the CLI.
+On the recursive tree where child arrays reference the root inside =$defs=, the current leanpact returns =unknown=.
+
+** Lean 4 proofs and testing
+
+I drew the boundary between what I prove in Lean 4 and what I verify with tests.
+
+[[./resources/public/img/1b434c-trust-boundary.svg]]
+
+Inside the verified core, =check_compatible_sound= proves that a =compatible= result means the new schema accepts all JSON values that the old schema accepts.
+A second theorem, =check_incompatible_sound=, proves that an =incompatible= counterexample passes the old schema and fails the new one.
+
+For flat =Scalar= schemas, the decision procedure covers inclusion without gaps.
+I proved counterexample cost minimality for finite old schemas such as =enum= and for certain integer intervals.
+
+I keep =Leanpact/Json.lean= (parsing and =$ref= expansion) and =Leanpact/Cli.lean= (counterexample re-validation) outside the proof.
+I test this outer layer against the [[https://github.com/json-schema-org/JSON-Schema-Test-Suite][JSON Schema Test Suite]] Draft 2020-12 and run differential tests against =python-jsonschema= and Node.js regular expressions.
+
+If a schema uses unsupported syntax such as a regex lookahead ~(?=)~, leanpact returns =unknown= without guessing.
+
+#+begin_src text
+unknown: a schema uses keywords outside the supported subset
+unsupported in old: #/properties/email/pattern (regex outside verified subset)
+#+end_src
+
+** Wrapping up
+
+You can paste a concrete counterexample like ={"id":0,"nickname":null}= straight into a pull request review.
+
+I released =v0.2.1= under the Apache-2.0 license, so give the [[https://sample.conao3.com/leanpact/][browser demo]] or [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] a try.
+Next, I plan to expand support for recursive schemas step by step.
+
 * 金額按分の端数破綻と言語間の1セントずれをLean 4で解決するleancentを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/78d188
 :export_date: 2026-12-20 10:30
 :export_updated: 2026-12-20 10:30
-:export_draft: t
 :export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
 :end:
 
@@ -54229,6 +54540,228 @@ Leanでモデルを書いて検証する流れは、 [[/blog/2026/9087ca][Goの�
 サービス間の1セントずれを気にせずに済むうえ、按分のたびに言語ごとの癖を調べ直す手間もなくなりました。
 
 気になった方は [[https://sample.conao3.com/leancent/][ブラウザデモ]] や [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] を覗いてみてください。
+
+* Fixing Money Allocation & Rounding in Lean 4 with leancent
+:properties:
+:export_file_name: generated/contents/blog/2026/69019d
+:export_date: 2026-12-20 10:30
+:export_updated: 2026-12-20 10:30
+:export_lang: en
+:export_original: /blog/2026/78d188
+:export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:end:
+
+Split a service across TypeScript on the frontend, Go or Rust on the backend, and Python in batch jobs, and existing money libraries can drift by 1 cent on the same invoice.
+Major libraries fail on basic allocation rules too, handing 100% of an amount to a 50% share or giving cents to a zero-weight bucket.
+
+Refunds can flip the remainder position so line items fail to cancel out the charge, creating reconciliation headaches in production.
+I built leancent to define one money allocation and rounding rule in Lean 4, prove its properties, and emit TypeScript, Python, Rust, and Go packages through my transpiler [[/blog/2026/21ebbd][leanfran]].
+
+Generating all four packages from one Lean 4 definition prevents both allocation bugs and cross-language 1-cent drift.
+You drop four handwritten implementations and stop chasing rounding mismatches across teams.
+
+[[github:conao3/lean-leancent::Lean][Type-safe money with proven split totals in Lean 4]]
+
+** Bugs and Drift in Existing Money Libraries
+
+I compared major libraries that offer weighted allocation in the target languages across five inputs.
+The lineup covers [[https://github.com/dinerojs/dinero.js][Dinero.js]] 1.9.1 and 2.0.2, [[https://github.com/Rhymond/go-money][go-money]] 1.0.15, and [[https://github.com/varunsrin/rusty_money][rusty-money]] 0.5.1.
+
+Python's [[https://github.com/py-moneyed/py-moneyed][py-moneyed]] has no allocation function at all.
+
+Amounts and outputs in the table below use cents, with allocation weights inside square brackets.
+The top three rows show existing libraries breaking basic properties, while the bottom two rows show valid rounding policies that diverge across implementations.
+
+| Category | Input | leancent | Dinero.js 1.9.1 | Dinero.js 2.0.2 | go-money 1.0.15 | rusty-money 0.5.1 |
+|---+---+---+---+---+---+---|
+| Property violation | 2 by [2, 1, 1] | [1, 1, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] | [2, 0, 0] |
+| Property violation | 5 by [0, 1, 1] | [0, 3, 2] | [0, 3, 2] | [0, 3, 2] | [1, 2, 2] | [0, 3, 2] |
+| Property violation | -10 by [1, 1, 1] | [-4, -3, -3] | [-3, -3, -4] | [-4, -3, -3] | [-4, -3, -3] | [-3, -3, -4] |
+| Policy difference | 2 by [1, 1, 1, 1] | [1, 0, 1, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] | [1, 1, 0, 0] |
+| Policy difference | 2 by [1, 1, 98] | [1, 0, 1] | [1, 0, 1] | [0, 0, 2] | [1, 0, 1] | [1, 0, 1] |
+
+All five implementations preserve the sum, yet the top three rows break core properties and the bottom two split over remainder policy.
+
+[[./resources/public/img/69019d-allocation-comparison.svg]]
+
+Start with the three property violations.
+Splitting 2 cents by =[2, 1, 1]= gives ideal shares of =[1.0, 0.5, 0.5]=, so the first bucket deserves 1 cent.
+
+All four existing implementations truncate each share, add the 1-cent remainder to the front, and return =[2, 0, 0]=.
+A 50% share takes 100% of the total, pushing the error to a full cent.
+
+On 5 cents by =[0, 1, 1]=, go-money assigns 1 cent to the zero-weight first bucket and returns =[1, 2, 2]=.
+On a -10-cent refund by =[1, 1, 1]=, Dinero.js 1.9.1 and rusty-money return =[-3, -3, -4]=, flipping the remainder position from the positive =[4, 3, 3]= so the charge and refund fail to cancel out per line item.
+
+The bottom two rows obey the basic properties and differ in how they place remainders.
+On 2 cents by =[1, 1, 1, 1]=, implementations split between spreading the remainder as =[1, 0, 1, 0]= and front-loading it as =[1, 1, 0, 0]=.
+
+On 2 cents by =[1, 1, 98]=, front-loading remainder policies return =[1, 0, 1]=, while Dinero.js 2.0.2 assigns remainders by largest weight and returns =[0, 0, 2]=.
+Both rules stay valid, yet answers diverge across libraries and across Dinero.js v1 and v2.
+
+Mixing separate money libraries per language leaves you with both rounding failures and cross-service 1-cent drift.
+Maintaining four handwritten copies invites a new class of drift over time.
+
+** Proving One Rule in Lean 4 and Emitting Four Languages
+
+leancent fixes this with two pieces.
+I prove a single allocation rule in Lean 4, then feed that definition into leanfran to generate packages for four languages.
+
+For weighted allocation in =allocate=, I dropped truncate-and-add-remainder and used ceiling differences on running totals.
+Splitting 2 cents by =[2, 1, 1]= produces ideal cumulative totals =[1.0, 1.5, 2.0]=, ceilings =[1, 2, 2]=, and differences =[1, 1, 0]=, keeping each share within 1 cent of its ideal value.
+
+Running the same rule on 2 cents by =[1, 1, 1, 1]= gives cumulative totals =[0.5, 1.0, 1.5, 2.0]=, ceilings =[1, 1, 2, 2]=, and differences =[1, 0, 1, 0]=.
+Output depends on weight order: 2 cents by =[1, 1, 98]= returns =[1, 0, 1]=, whereas =[98, 1, 1]= returns =[2, 0, 0]=.
+
+Equal division lives in a separate =split= function that distributes the quotient and adds 1 minor unit per bucket from the front.
+Splitting 100 dollars across 3 buckets gives =[3334, 3333, 3333]=, and splitting 2 cents across 4 gives =[1, 1, 0, 0]=.
+
+Negative amounts run on their absolute values and restore the sign at the end, so -10 cents by =[1, 1, 1]= returns =[-4, -3, -3]= and cancels out =[4, 3, 3]= on each line item.
+
+The Lean 4 =Leancent= module proves five theorems for these rules.
+
+- =Money.total_allocate= and =Money.total_split=: shares sum to the original amount
+- =Money.allocate_quota=: each share stays within one minor unit of its ideal value
+- =Money.allocate_zero_weight=: a zero-weight bucket receives 0
+- =Money.allocate_neg=: flipping the sign keeps remainder positions intact
+- =Money.total_take_allocate=: the sum of the first k shares matches the signed ceiling of the absolute cumulative total
+
+Running these calls in Lean 4 gives the following output.
+
+#+begin_src lean
+import Leancent
+open Leancent
+
+#eval ((usd 2).split 4).map (·.amount)                  -- [1, 1, 0, 0]
+#eval ((usd 2).allocate [1, 1, 1, 1]).map (·.amount)    -- [1, 0, 1, 0]
+#eval ((usd 2).allocate [2, 1, 1]).map (·.amount)       -- [1, 1, 0]
+#eval ((usd (-10)).allocate [1, 1, 1]).map (·.amount)   -- [-4, -3, -3]
+#+end_src
+
+Moving the remainder to the tail preserves the total sum.
+I ran my mutation tester [[/blog/2026/12ea38][leanassay]] to confirm that the theorems enforcing front-loaded remainders reject that kind of mutation.
+
+Passing this single Lean 4 definition through leanfran emits TypeScript, Python, Rust, and Go packages.
+All four languages execute the exact same algorithm, removing 1-cent drift across language and library boundaries.
+
+** Prorating with mulDiv and Blocking Currency Mixing
+
+For proration, =mulDiv= multiplies the numerator before applying one rounding step at the end.
+Prorating a 100-dollar monthly charge by 17/31 days drifts to 54.91 dollars if you round the daily rate to 3.23 dollars before multiplying.
+
+Calling =(usd 10000).mulDiv 17 31 .halfEven= returns 54.84 dollars.
+See the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#usage][v0.2.1 README]] for details on =halfEven=, =halfUp=, and =percent=.
+
+Currency checks differ between Lean 4 and the four generated packages.
+In Lean 4, adding USD to JPY fails typechecking, and =mulDiv= requires a proof that the denominator is positive.
+
+The TypeScript, Python, Rust, and Go packages wrap values in =TaggedMoney= with a runtime currency tag.
+Mixing currencies or dividing by zero returns =null=, =None=, or =nil= at runtime.
+
+On the Lean side, I proved that if =split?= or =allocate?= succeeds, each part keeps the original currency and sums to the original amount.
+
+** Try the Browser Demo
+
+I put up a [[https://sample.conao3.com/leancent/][browser demo]] if you want to test the behavior before installing anything.
+The browser runs the TypeScript that leanfran emits.
+
+[[./resources/public/img/78d188-demo.png]]
+
+Pick the =2¢ for 4= preset and switch between the Equal and Weighted tabs to compare =[1, 1, 0, 0]= against =[1, 0, 1, 0]=.
+Five built-in presets cover these cases so you can see how the rules behave in seconds.
+
+** Setup and Minimal Examples
+
+The repository lives at [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] under the Apache-2.0 license.
+The commands below use =v0.2.1= and Lean v4.35.0.
+
+*** Lean 4
+
+Add the dependency to =lakefile.toml=.
+
+#+begin_src toml
+[[require]]
+name = "leancent"
+git = "https://github.com/conao3/lean-leancent"
+rev = "v0.2.1"
+#+end_src
+
+Run =lake update= after editing the file to enable =import Leancent=.
+
+*** TypeScript
+
+Install the package from npm.
+
+#+begin_src bash
+npm install leancent
+#+end_src
+
+Call =allocate= and =mulDiv= from TypeScript as follows.
+
+#+begin_src typescript
+import { allocate, format, mulDiv, usd } from "leancent";
+
+console.log(allocate(usd(2n), [2n, 1n, 1n])?.map(format));
+// [ 'USD 0.01', 'USD 0.01', 'USD 0.00' ]
+
+const prorated = mulDiv(usd(10000n), 17n, 31n, "halfEven");
+console.log(prorated ? format(prorated) : null);
+// USD 54.84
+#+end_src
+
+*** Python
+
+Install the package from PyPI on Python 3.12 or newer.
+
+#+begin_src bash
+uv add leancent
+#+end_src
+
+Run the same calculations in Python.
+
+#+begin_src python
+import leancent as lc
+
+parts = lc.allocate(lc.usd(2), [2, 1, 1])
+print([lc.format_money(p) for p in parts])
+# ['USD 0.01', 'USD 0.01', 'USD 0.00']
+
+prorated = lc.mul_div(lc.usd(10000), 17, 31, lc.RoundingMode.halfEven)
+print(lc.format_money(prorated))
+# USD 54.84
+#+end_src
+
+*** Rust and Go
+
+Install the Rust crate from crates.io with =cargo add=, or pull the Go module with =go get= on Go 1.26 or newer.
+
+#+begin_src bash
+cargo add leancent
+#+end_src
+
+#+begin_src bash
+go get github.com/conao3/lean-leancent/bindings/go@v0.2.1
+#+end_src
+
+Usage examples for Rust and Go sit in the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#quick-start][v0.2.1 Quick start]].
+I covered how leanfran generates Go code in [[/blog/2026/3b66b5][the leanfran Go post]].
+
+** Testing and Supported Currencies
+
+The formal proofs cover the Lean 4 core, while the leanfran transpiler and target runtimes sit outside the proof boundary.
+To check the generated code, I run 900 shared test inputs across 9 operations and compare all four language outputs against Lean 4.
+
+Details on the shared test suite and language packages live in the [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#multi-language-bindings-typescript-python-rust-go][v0.2.1 README]].
+Supported currencies stay limited to USD and JPY, without FX conversion or locale formatting.
+
+I wrote about modeling and verifying other systems in Lean 4 in [[/blog/2026/7c9712][my Go inventory allocation post]] and [[/blog/2026/968559][my Find Pekora post]].
+
+** Wrapping Up
+
+Proving the rounding rules in Lean 4 and shipping that same implementation to four languages feels great.
+You stop worrying about 1-cent drift between services and stop looking up library quirks each time an invoice needs splitting.
+
+Try the [[https://sample.conao3.com/leancent/][browser demo]] or check out [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] if you want to explore the code.
 
 * Emacs 31のuser-lisp/でmacroexpandは通るのにコマンドがinvalid-functionになる理由
 :properties:

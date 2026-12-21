@@ -1,7 +1,6 @@
 Title: 検証に通ったJSONの制約をそのまま証明として使えるLean 4のPydantic風ライブラリleandanticを作った
 Date: 2026-12-20 09:17
 Updated: 2026-12-20 09:17
-Draft: true
 Tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
 
 

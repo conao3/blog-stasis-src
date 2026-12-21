@@ -1,5 +1,257 @@
 [
   {
+    "url": "/blog/2026/69019d",
+    "kind": "blog",
+    "id": "69019d",
+    "lang": "en",
+    "pair": "/blog/2026/78d188",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T10:30",
+    "updated": "2026-12-20",
+    "title": "Fixing Money Allocation & Rounding in Lean 4 with leancent",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "code-generation",
+      "release",
+      "lean-leancent",
+      "lean-leanfran",
+      "typescript",
+      "python",
+      "rust",
+      "go",
+      "testing",
+      "differential-testing",
+      "mutation-testing",
+      "money"
+    ],
+    "summary": "Split a service across TypeScript on the frontend, Go or Rust on the backend, and Python in batch jobs, and existing money libraries can drift by 1 cent on the same invoice.",
+    "headings": [
+      "Bugs and Drift in Existing Money Libraries",
+      "Proving One Rule in Lean 4 and Emitting Four Languages",
+      "Prorating with mulDiv and Blocking Currency Mixing",
+      "Try the Browser Demo",
+      "Setup and Minimal Examples",
+      "Lean 4",
+      "TypeScript",
+      "Python"
+    ],
+    "linksTo": [
+      "/blog/2026/12ea38",
+      "/blog/2026/21ebbd",
+      "/blog/2026/3b66b5",
+      "/blog/2026/7c9712",
+      "/blog/2026/968559"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/78d188",
+    "kind": "blog",
+    "id": "78d188",
+    "lang": "ja",
+    "pair": "/blog/2026/69019d",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T10:30",
+    "updated": "2026-12-20",
+    "title": "金額按分の端数破綻と言語間の1セントずれをLean 4で解決するleancentを作った",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "code-generation",
+      "release",
+      "lean-leancent",
+      "lean-leanfran",
+      "typescript",
+      "python",
+      "rust",
+      "go",
+      "testing",
+      "differential-testing",
+      "mutation-testing",
+      "money"
+    ],
+    "summary": "画面はTypeScriptでバックエンドはGoやRust、バッチはPythonのように複数言語でサービスを組むと、既存の金額ライブラリを使うだけで同じ請求の按分が1セントずれることがあります。",
+    "headings": [
+      "既存の金額ライブラリは何が問題なのか",
+      "Lean 4の証明と4言語への単一出力で解決する",
+      "日割りのmulDivと通貨混在の防ぎ方",
+      "ブラウザデモで試す",
+      "導入と最小コード",
+      "Lean 4",
+      "TypeScript",
+      "Python"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/2ce74f",
+      "/blog/2026/586347",
+      "/blog/2026/9087ca",
+      "/blog/2026/ad14a8"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/1b434c",
+    "kind": "blog",
+    "id": "1b434c",
+    "lang": "en",
+    "pair": "/blog/2026/58e978",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T09:33",
+    "updated": "2026-12-20",
+    "title": "leanpact: Prove JSON Schema Backward Compatibility in Lean 4",
+    "tags": [
+      "lean",
+      "json-schema",
+      "json",
+      "formal-verification",
+      "cli",
+      "webassembly",
+      "testing",
+      "differential-testing",
+      "release",
+      "lean-leanpact",
+      "lean-leanfran",
+      "nix",
+      "ci"
+    ],
+    "summary": "Updating a JSON Schema 2020-12 document carries the risk of breaking existing requests.",
+    "headings": [
+      "Breaking compatibility by adding an optional property",
+      "Try the browser demo and CLI",
+      "Comparing with existing tools",
+      "Lean 4 proofs and testing",
+      "Wrapping up"
+    ],
+    "linksTo": [
+      "/blog/2026/21ebbd"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/58e978",
+    "kind": "blog",
+    "id": "58e978",
+    "lang": "ja",
+    "pair": "/blog/2026/1b434c",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T09:33",
+    "updated": "2026-12-20",
+    "title": "JSON Schemaの変更で通らなくなるリクエストを実例のJSONで返すleanpactをLean 4で作った",
+    "tags": [
+      "lean",
+      "json-schema",
+      "json",
+      "formal-verification",
+      "cli",
+      "webassembly",
+      "testing",
+      "differential-testing",
+      "release",
+      "lean-leanpact",
+      "lean-leanfran",
+      "nix",
+      "ci"
+    ],
+    "summary": "JSON Schema 2020-12を更新するとき、既存のリクエストが壊れないか気になります。",
+    "headings": [
+      "任意プロパティを足しただけで壊れる例",
+      "ブラウザと手元で試す",
+      "既存のツールと比べる",
+      "Lean 4の証明とテスト",
+      "おわりに"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/d53f99",
+    "kind": "blog",
+    "id": "d53f99",
+    "lang": "en",
+    "pair": "/blog/2026/f2f2df",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T09:17",
+    "updated": "2026-12-20",
+    "title": "leandantic: Pydantic-Style JSON Validation with Lean 4 Proofs",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "pydantic",
+      "json",
+      "json-schema",
+      "validation",
+      "release",
+      "lean-leandantic",
+      "webassembly",
+      "lean-leanfran",
+      "lean-leanassay",
+      "clojure-clantic",
+      "testing",
+      "mutation-testing"
+    ],
+    "summary": "I built leandantic, a Pydantic-style JSON validation library for Lean 4.",
+    "headings": [
+      "Installation",
+      "Define a Model and Collect All Errors",
+      "Carry Validation Proofs into Downstream Functions",
+      "Generate JSON Schema",
+      "Proven Guarantees and the Outer Boundary",
+      "Wrapping Up"
+    ],
+    "linksTo": [
+      "/blog/2026/12ea38",
+      "/blog/2026/21ebbd",
+      "/blog/2026/771955"
+    ],
+    "inboundCount": 0
+  },
+  {
+    "url": "/blog/2026/f2f2df",
+    "kind": "blog",
+    "id": "f2f2df",
+    "lang": "ja",
+    "pair": "/blog/2026/d53f99",
+    "date": "2026-12-20",
+    "datetime": "2026-12-20T09:17",
+    "updated": "2026-12-20",
+    "title": "検証に通ったJSONの制約をそのまま証明として使えるLean 4のPydantic風ライブラリleandanticを作った",
+    "tags": [
+      "lean",
+      "formal-verification",
+      "pydantic",
+      "json",
+      "json-schema",
+      "validation",
+      "release",
+      "lean-leandantic",
+      "webassembly",
+      "lean-leanfran",
+      "lean-leanassay",
+      "clojure-clantic",
+      "testing",
+      "mutation-testing"
+    ],
+    "summary": "Lean 4向けのPydantic風JSON検証ライブラリleandanticを作りました。",
+    "headings": [
+      "導入",
+      "モデルを書いて一括で検証する",
+      "制約の証明をそのまま後続の処理で使う",
+      "JSON Schemaの出力",
+      "証明できるところと外側の仕組み",
+      "おわりに"
+    ],
+    "linksTo": [
+      "/blog/2026/23d62c",
+      "/blog/2026/586347",
+      "/blog/2026/dfce8d"
+    ],
+    "inboundCount": 0
+  },
+  {
     "url": "/blog/2026/47c295",
     "kind": "blog",
     "id": "47c295",
@@ -340,7 +592,7 @@
       "/blog/2026/7a37d0",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 1
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/586347",
@@ -381,7 +633,7 @@
       "/blog/2026/339dac",
       "/blog/2026/51d6b7"
     ],
-    "inboundCount": 1
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/8d8953",
@@ -1060,7 +1312,7 @@
       "/blog/2026/978d10",
       "/blog/2026/e3d3ca"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/9087ca",
@@ -1101,7 +1353,7 @@
       "/blog/2026/c973c6",
       "/blog/2026/fc42d1"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/978d10",
@@ -2397,7 +2649,7 @@
       "/article/en/clojure-ecosystem",
       "/blog/2026/21ebbd"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/2ce74f",
@@ -2438,7 +2690,7 @@
       "/blog/2026/62c78e",
       "/blog/2026/8f510c"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/968559",
@@ -2479,7 +2731,7 @@
       "/blog/2026/b5eaae",
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/dfce8d",
@@ -2517,7 +2769,7 @@
       "/article/clojure-ecosystem",
       "/blog/2026/23d62c"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/bb15df",
@@ -4048,7 +4300,7 @@
       "/blog/2026/21ebbd",
       "/blog/2026/88e5f5"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/048a8b",
@@ -4404,7 +4656,7 @@
       "/blog/2026/968559",
       "/blog/2026/f29ae0"
     ],
-    "inboundCount": 25
+    "inboundCount": 28
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -4999,7 +5251,7 @@
       "/blog/2026/23d62c",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/315a71",
@@ -5633,7 +5885,7 @@
       "/blog/2026/dc65bb",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 25
+    "inboundCount": 28
   },
   {
     "url": "/blog/2026/dc65bb",
