@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460" role="img" aria-labelledby="t d">
   <title id="t">leanfran Ruby版の双方向の流れ</title>
-  <desc id="d">左にLean 4の関数とleanfranで訳したLeanモデルを置き全整数で一致を証明し、右に生成されたRubyと手書きのRubyを置く双方向の対応図</desc>
+  <desc id="d">左にLean 4の関数と定理とleanfranで訳したLeanモデルを置きLeanで性質を証明し、右に生成されたRubyと手書きのRubyを置く双方向の対応図</desc>
   <style>
     text {
       font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
@@ -34,16 +34,16 @@
   <text x="240" y="62" font-size="24" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Lean 4</text>
 
   <rect x="44" y="84" width="392" height="106" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="64" y="124" font-size="22" font-weight="bold" fill="#1e293b">Leanの関数</text>
-  <text x="64" y="162" font-size="20" class="code" fill="#334155">facts.share</text>
+  <text x="64" y="124" font-size="22" font-weight="bold" fill="#1e293b">Leanの関数と定理</text>
+  <text x="64" y="162" font-size="20" class="code" fill="#334155">Leanfran.lean(...)</text>
 
   <line x1="240" y1="202" x2="240" y2="294" stroke="#0f766e" stroke-width="3" marker-start="url(#arrow-green-start)" marker-end="url(#arrow-green)"/>
   <rect x="86" y="226" width="308" height="42" rx="8" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.5"/>
-  <text x="240" y="254" font-size="20" font-weight="bold" text-anchor="middle" fill="#115e59">全整数で一致を証明</text>
+  <text x="240" y="254" font-size="20" font-weight="bold" text-anchor="middle" fill="#115e59">Leanで性質を証明</text>
 
   <rect x="44" y="306" width="392" height="106" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
   <text x="64" y="346" font-size="22" font-weight="bold" fill="#1e293b">翻訳したLeanモデル</text>
-  <text x="64" y="384" font-size="20" class="code" fill="#334155">LeanRubyModel.Split.share</text>
+  <text x="64" y="384" font-size="20" class="code" fill="#334155">LeanRubyModel</text>
 
   <!-- Right Column: Ruby -->
   <rect x="640" y="24" width="440" height="412" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
@@ -51,15 +51,15 @@
 
   <rect x="664" y="84" width="392" height="106" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
   <text x="684" y="124" font-size="22" font-weight="bold" fill="#1e293b">生成されたRuby</text>
-  <text x="684" y="162" font-size="20" class="code" fill="#334155">_lean/facts.rb</text>
+  <text x="684" y="162" font-size="20" class="code" fill="#334155">_lean/*.rb</text>
 
   <line x1="860" y1="196" x2="860" y2="298" stroke="#0f766e" stroke-width="3" stroke-dasharray="8,6" marker-end="url(#arrow-green)"/>
   <rect x="706" y="226" width="308" height="42" rx="8" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5"/>
-  <text x="860" y="254" font-size="20" font-weight="bold" text-anchor="middle" fill="#115e59">証明済み実装を呼ぶ</text>
+  <text x="860" y="254" font-size="20" font-weight="bold" text-anchor="middle" fill="#115e59">証明後に呼び出す</text>
 
   <rect x="664" y="306" width="392" height="106" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
   <text x="684" y="346" font-size="22" font-weight="bold" fill="#1e293b">手書きのRuby</text>
-  <text x="684" y="384" font-size="20" class="code" fill="#334155">Split.share</text>
+  <text x="684" y="384" font-size="20" class="code" fill="#334155">model :name, ...</text>
 
   <!-- Top Arrow: Lean -> Ruby -->
   <line x1="466" y1="138" x2="632" y2="138" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
