@@ -55133,7 +55133,7 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 気になる方は [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] と [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Rubyガイド]] から試してみてください。
 
 
-* TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義へ飛ぶ
+* TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ
 :properties:
 :export_file_name: generated/contents/blog/2026/2175c6
 :export_date: 2026-12-21 10:14
@@ -55142,25 +55142,25 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
 :end:
 
+[[https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/][TypeScript 7.1]] のContent Mappersは、外部プログラムで別言語を仮想TSに変換して型検査とLSPに組み込む仕組みです。
+[[https://github.com/microsoft/typescript-go/pull/4712][microsoft/typescript-go#4712]] で実装され、 [[https://colinhacks.com/essays/typescript-content-mappers][Colin McDonnellさんの解説記事]] でもSQLやTOMLやVueを直接読む例が紹介されています。
+
 普段はLean 4で証明した関数を自作の [[/blog/2026/23d62c][leanfran]] でTypeScriptに変換しています。
-以前書いた [[/blog/2026/2ce74f][ぺこらを探せ]] でもビルド時に =Api.ts= を生成する構成を採りました。
+[[/blog/2026/2ce74f][ぺこらを探せ]] でもビルド時に =Api.ts= を生成しました。
 
-しかしビルド時に =.ts= を生成する方式には編集中の手間が残ります。
-Lean側を書き換えても再生成コマンドを走らせるまでTypeScript側に型の変更が伝わらないのがちょっと不便ですね。
+ただこの方式では編集中に再生成するまで型が追従しません。
+定義ジャンプも元の =.lean= ではなく生成済みの =.ts= に飛ぶのがちょっと不便ですね。
 
-さらにエディタで定義ジャンプしても開く先は生成済みの =.ts= で、元の =.lean= には飛びません。
-そこに登場したのが [[https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/][TypeScript 7.1]] のContent Mappersです。
-
-[[https://github.com/microsoft/typescript-go/pull/4712][microsoft/typescript-go#4712]] で入った仕組みで、 [[https://colinhacks.com/essays/typescript-content-mappers][Colin McDonnellさんの解説記事]] でもSQLやTOMLやVueを直接読む例が紹介されています。
-今回は [[https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html][公式の実装ガイド]] に沿って =.lean= を直接 =import= できるマッパーを試作してみました。
+そこで [[https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html][公式の実装ガイド]] に沿って =.lean= を直接 =import= できるマッパーを試作してみました。
+未保存編集の型エラーと元の =.lean= を開く定義ジャンプは動いた一方、実行用JSは別ビルドが必要で古いコードが静かに残る落とし穴もありました。
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
-** Content Mappersの設定
+** 題材とマッパーの仕組み
 
 [[./resources/public/img/2175c6-flow.svg]]
 
-試作環境にはTypeScript 7.1.2と =leanfran= 0.23.0、Lean 4.35.0、Node.js v24.22.3を用意しました。
+試作環境はTypeScript 7.1.2と =leanfran= 0.23.0、Lean 4.35.0、Node.js v24.22.3です。
 題材の =Domain.lean= です。
 
 #+begin_src lean
@@ -55174,7 +55174,7 @@ end Domain
 #+end_src
 
 =leanfran= は =Domain.twice= から =twice(x: bigint | number): bigint= を生成します。
-内部で =leanfran/runtime= を呼ぶ作りで、呼び出し側の =index.ts= では =Domain.lean= を直接 =import= してみます。
+呼び出し側の =index.ts= では =Domain.lean= を直接 =import= します。
 
 #+begin_src typescript
 import { twice } from "./Domain.lean";
@@ -55182,9 +55182,24 @@ const answer: bigint = twice(21);
 console.log(answer);
 #+end_src
 
-*** tsconfig.jsonとマッパーの宣言
+*** 仮想TSと位置マッピングを返すtransform
 
-プロジェクト側の =tsconfig.json= には =contentMappers= でローカルパッケージを指定します。
+上の =import= を支えるのがマッパーの =mapper.mjs= に実装した =transform= 処理です。
+=transform= はLSPから受け取った最新の本文 =content= を一時ディレクトリに書き出し、 =lean -o= で =.olean= を作ります。
+
+続いて =lean --json= と =leanfran --lang typescript module generate= を順に呼び、仮想TSの文字列を組み立てます。
+ファイルを保存していなくてもバッファ上の最新テキストがそのままLeanの型検査とコード生成に流れる仕組みですね。
+
+仮想TSだけでは元の =.lean= に定義ジャンプできないため、マッパーは位置を対応づけるspanタプル =mappings= も返します。
+=[[373, 5, 22, 5, 0, 8]]= のように仮想TS上の識別子と =Domain.lean= 上の定義位置を結びつけ、第6要素のビットマスク =features= で次の機能を有効にします。
+
+- =8= は定義ジャンプを有効にします。
+- =1= は =.lean= 上でのホバーを有効にします。
+- =9= は定義ジャンプとホバーの両方を有効にします。
+
+*** 設定ファイルと外部実行の許可
+
+このマッパーを動かすため、プロジェクト側の =tsconfig.json= には =contentMappers= でローカルパッケージを指定します。
 拡張子の書き換えに使う =rewriteRelativeImportExtensions= もあわせて有効にしておきます。
 
 #+begin_src json
@@ -55200,7 +55215,7 @@ console.log(answer);
 }
 #+end_src
 
-一方マッパー側の =package.json= では実行コマンドと対象拡張子を宣言します。
+マッパー側の =package.json= では =exec= と =extensions= を宣言します。
 出力先の拡張子も =outputExtensions= に書きます。
 
 #+begin_src json
@@ -55219,10 +55234,8 @@ console.log(answer);
 }
 #+end_src
 
-*** 外部実行フラグの許可
-
 Content Mappersは外部プロセスを起動するため、既定では無効になっています。
-CLIでそのまま =tsc= を実行すると =TS18068= で止まります。
+そのまま =tsc= を実行すると =TS18068= で止まります。
 
 #+begin_example
 tsconfig.json(15,3): error TS18068: Content mappers require the '--runExternalCode' command line flag to be enabled.
@@ -55231,13 +55244,15 @@ tsconfig.json(15,3): error TS18068: Content mappers require the '--runExternalCo
 そのためCLIでは =--runExternalCode= を明示して実行する必要があります。
 LSPで使うときは =initializationOptions= に =runExternalCode: true= を渡します。
 
-** 未保存編集と定義ジャンプを比べてみる
+** 未保存編集と定義ジャンプ、証明エラーを試す
 
-設定が整ったので、あらかじめ生成した =./build/Domain.ts= を読む構成と =./Domain.lean= を直接 =import= する構成を比べてみます。
-比較には自作のstdio LSPクライアントを使い、未保存の編集を =didChange= で =tsc --lsp --stdio= に送りました。
+*** 未保存の型変更と定義ジャンプ
+
+仕組みと設定が揃ったので、生成済みの =./build/Domain.ts= を読む構成と =./Domain.lean= を直接 =import= する構成を比べてみます。
+自作のstdio LSPクライアントを使い、未保存の編集を =didChange= で =tsc --lsp --stdio= に送りました。
 
 比較対象の =./build/Domain.ts= 側にはwatcherや自動再生成を置いていません。
-ここで =Domain.lean= を保存しないままバッファ上で空行を詰めて =def= の位置を3行目から2行目にずらし、戻り型を =Bool= に書き換えてみます。
+ここで =Domain.lean= を保存しないまま空行を詰めて =def= の位置を3行目から2行目にずらし、戻り型を =Bool= に書き換えてみます。
 
 #+begin_src lean
 namespace Domain
@@ -55245,18 +55260,19 @@ def twice (x : Nat) : Bool := true
 end Domain
 #+end_src
 
-あらかじめ生成した =./build/Domain.ts= では編集中もエラーは0件です。
+生成済みの =./build/Domain.ts= では編集中もエラーは0件です。
 定義ジャンプ先も生成済みの =Domain.ts= から変わりません。
 
 一方 =./Domain.lean= を直接 =import= すると、保存前でも仮想TSの戻り値が =boolean= に切り替わり =index.ts= にすぐ =TS2322= が出ます。
-この型エラーは後述する =features= が =0= のままでも出るようです。
 
 #+begin_example
 index.ts(2,7): error TS2322: Type 'boolean' is not assignable to type 'bigint'.
 #+end_example
 
-さらにspanタプルの =features= で =8= を有効にすると、 =index.ts= から編集中の =Domain.lean= の2行目に定義ジャンプできます。
-編集を元に戻せば =TS2322= も消えるので、未保存のまま型と定義を追えて便利ですね。
+この型エラーは =features= が =0= でも出るようです。
+=8= を有効にすると =index.ts= から編集中の =Domain.lean= の2行目に定義ジャンプできます。
+
+元に戻せば =TS2322= も消えるので、未保存のまま型と定義を追えて便利ですね。
 
 | 項目 | 生成済み =.ts= | Content Mappers |
 |---+---+---|
@@ -55264,27 +55280,7 @@ index.ts(2,7): error TS2322: Type 'boolean' is not assignable to type 'bigint'.
 | 定義ジャンプ先 | 生成済み =Domain.ts= | 編集中の =Domain.lean= |
 | 再生成コマンド | 編集のたびに必要 | 編集中は不要 |
 
-** マッパーの裏側と証明エラーの扱い
-
-この動きを支えているのがマッパーの =transform= 処理です。
-=transform= はLSPから受け取った最新の本文 =content= を一時ディレクトリに書き出し、 =lean -o= で =.olean= を作ります。
-
-続いて =lean --json= と =leanfran --lang typescript module generate= を順に呼び出し、仮想TSの文字列を組み立てます。
-つまりファイルを保存していなくてもバッファ上の最新テキストがそのままLeanの型検査とコード生成に流れるわけです。
-
-*** mappingsによる位置の対応づけ
-
-仮想TSだけでは定義ジャンプ先が元の =.lean= に結びつきません。
-そこでマッパーは仮想TSとあわせてLean原文と仮想TSの位置を対応づけるspanタプル =mappings= を返します。
-
-例えば =[[373, 5, 22, 5, 0, 8]]= のようなタプルを返すと、仮想TS上の識別子と =Domain.lean= 上の定義位置が結びつきます。
-第6要素の =features= はビットマスクになっていて、役割は次のとおりです。
-
-- =8= は定義ジャンプを有効にします。
-- =1= は =.lean= 上でのホバーを有効にします。
-- =9= は定義ジャンプとホバーの両方を有効にします。
-
-*** 証明が落ちたときの振る舞い
+*** 証明が落ちたときの診断
 
 Leanを使う以上、定理の証明が通らなくなったときの挙動も気になりますね。
 試しに =le_twice= の証明を =Nat.le_add_right x x= から =rfl= に書き換えてみます。
@@ -55296,22 +55292,20 @@ Leanを使う以上、定理の証明が通らなくなったときの挙動も�
 Domain.lean(5,1): error Lean101: Not a definitional equality: the conclusion should be an equality, but is `x.le (twice x)`
 #+end_example
 
-なお今回の試作は単一モジュールかつ単純な関数名探索で、同期実行の割り切りにしています。
-=by sorry= の警告は試作マッパーが =error= 以外を捨てるため素通りします。
-
+なお試作マッパーは単一モジュールの同期実行で単純な関数名探索にとどめており、 =error= 以外を捨てるため =by sorry= の警告は素通りします。
 またLeanの証明範囲は =Nat= 上の性質までで、変換器やランタイムやJS側の任意の =number= は対象外です。
 
 ** 実行用JSは別ビルドが必要になる
 
-エディタでの型検査と定義ジャンプは快適ですが、実行段階で1つ大きな壁に当たります。
-Content Mappersは型検査とLSPのための仕組みで、 =tsc= は =.lean= の実行用JSを出さないからです。
+未保存の型検査と定義ジャンプ、証明エラーの診断までエディタ上で一通り動きました。
+ではこのまま実行するとどうなるでしょうか。
 
-=outputExtensions= と =rewriteRelativeImportExtensions= を揃えて =tsc --runExternalCode --declaration= を実行します。
-すると =out/index.js= のimportは =./Domain.js= に書き換わり =out/Domain.d.ts= も出力されます。
+Content Mappersは型検査とLSPのための仕組みなので、 =tsc= は =.lean= の実行用JSを出しません。
+=outputExtensions= と =rewriteRelativeImportExtensions= を揃えて =tsc --runExternalCode --declaration= を実行すると、 =out/index.js= の参照先は =./Domain.js= に書き換わり =out/Domain.d.ts= も出力されます。
 ちなみに =outputExtensions= だけだと =TS18120= になります。
 
 一方で =out/Domain.js= 自体は生成されないため、そのまま =node out/index.js= を実行すると =ERR_MODULE_NOT_FOUND= で落ちます。
-別経路で =Domain.lean= から =.olean= と =build/Domain.ts= を作り、別の =tsc --ignoreConfig= で =out/Domain.js= をコンパイルして置くとようやく =42n= が返ります。
+別経路で =.olean= と =build/Domain.ts= を作り、別の =tsc --ignoreConfig= で =out/Domain.js= をコンパイルして置くとようやく =42n= が返ります。
 
 #+begin_src sh
 $ ./node_modules/.bin/tsc --runExternalCode --declaration
@@ -55328,7 +55322,7 @@ $ node out/index.js
 
 *** 古い42nが静かに返る落とし穴
 
-この二重構成には注意したい落とし穴があります。
+ここに落とし穴があります。
 =Domain.lean= の実装を =x + x + 1= に変えて証明を =by unfold twice; omega= に書き換えた場面を考えてみます。
 
 ここで保存して =tsc --runExternalCode --declaration= を再実行しても、型が変わらないので終了コード0で通ります。
@@ -55345,11 +55339,11 @@ $ node out/index.js
 #+end_src
 
 別経路の =.olean= 再生成からJSコンパイルまでやり直して初めて =43n= になります。
-編集時は同期マッパーに任せ、実行や配布用のJSはビルドツール側でまとめて作る分け方が現実的だと思います。
+編集時は同期マッパーに任せ、実行や配布用のJSはビルドツール側でまとめて作る役割分担が現実的だと思います。
 
 ** おわりに
 
-実行用のJS出力は別管理になりますが、Leanのバッファを編集した瞬間にTypeScript側の型エラーが更新されて元の =.lean= に定義ジャンプできるのは嬉しいですね。
+実行用のJS出力はビルドツール側の管理になりますが、Leanを編集した瞬間にTypeScript側の型エラーが更新されて元の =.lean= に飛べるのは嬉しいですね。
 =leanfran= の開発でも、まずはエディタ体験の側でContent Mappersを組み込んでみようと思います。
 * Bidirectional Lean 4 and Ruby integration with leanfran
 :properties:
