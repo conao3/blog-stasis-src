@@ -53909,7 +53909,7 @@ leanpactに旧スキーマと新スキーマを渡すと、旧スキーマで通
 {"type":"object","properties":{"id":{"type":"integer"},"nickname":{"type":"string"}},"required":["id"]}
 #+end_src
 
-一見すると安全な追加に見えますが、 =leanpact check= にかけると =v0.2.0= ではこう返ってきます。
+一見すると安全な追加に見えますが、 =leanpact check= にかけると =v0.2.1= ではこう返ってきます。
 
 #+begin_src text
 incompatible: the old schema accepts this instance but the new schema rejects it
@@ -53952,16 +53952,16 @@ new → old: compatible
 
 このデモは自作の [[/blog/2026/23d62c][leanfran]] を使ってLeanの実装をそのままWasmにし、ブラウザ上で動かしています。
 
-手元のCLIで試すならNixの1コマンドが手軽です。
+手元のCLIで試すならnpmから1コマンドで動かせます。
 
 #+begin_src sh
-nix run github:conao3/lean-leanpact -- check user-open.json user-nick.json
+npx @conao3/leanpact check user-open.json user-nick.json
 #+end_src
 
-ローカルで画面を開きたいときは =nix run github:conao3/lean-leanpact#playground= で [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/playground.md][ローカルplayground]] が動きます。
-OpenAPI 3.0.xや3.1.xを比べる使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/openapi.md][OpenAPIドキュメント]] にまとめています。
+ローカルで画面を開きたいときは =nix run github:conao3/lean-leanpact#playground= で [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/playground.md][ローカルplayground]] が動きます。
+OpenAPI 3.0.xや3.1.xを比べる使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/openapi.md][OpenAPIドキュメント]] にまとめています。
 
-各サブコマンドや終了コード、バイナリの導入とGitHub Actionの使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.0/docs/distribution.md][配布手順のドキュメント]] と [[https://github.com/conao3/lean-leanpact][README]] を見てください。
+各サブコマンドや終了コード、バイナリの導入とGitHub Actionの使い方は [[https://github.com/conao3/lean-leanpact/blob/v0.2.1/docs/distribution.md][配布手順のドキュメント]] と [[https://github.com/conao3/lean-leanpact][README]] を見てください。
 
 ** 既存のツールと比べる
 
@@ -54006,7 +54006,7 @@ unsupported in old: #/properties/email/pattern (regex outside verified subset)
 
 =nickname= が =null= になるような具体的な反例をレビューでそのまま示せるのが便利ですね。
 
-=v0.2.0= はApache-2.0ライセンスで公開しているので、まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] や [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] を触ってみてもらえると嬉しいです。
+=v0.2.1= はApache-2.0ライセンスで公開しているので、まずは [[https://sample.conao3.com/leanpact/][ブラウザデモ]] や [[https://github.com/conao3/lean-leanpact][conao3/lean-leanpact]] を触ってみてもらえると嬉しいです。
 今後は再帰スキーマへの対応も少しずつ広げていきたいと思っています。
 
 * 金額按分の端数破綻と言語間の1セントずれをLean 4で解決するleancentを作った
@@ -54117,7 +54117,7 @@ open Leancent
 月額100ドルの17/31日割りを計算するとき、先に日額3.23ドルへ丸めてから掛けると54.91ドルにずれます。
 
 =(usd 10000).mulDiv 17 31 .halfEven= なら54.84ドルをそのまま返してくれます。
-=halfEven= や =halfUp= 、 =percent= の詳しい使い方は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#usage][v0.2.0のREADME]] にまとめました。
+=halfEven= や =halfUp= 、 =percent= の詳しい使い方は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#usage][v0.2.1のREADME]] にまとめました。
 
 通貨の混在を防ぐ仕組みはLean 4と4言語版で少し変えています。
 Lean本体ではドルと円を足す式は型が合わず、日割りの =mulDiv= には分母が正だという証明も要ります。
@@ -54130,7 +54130,7 @@ Lean側では =split?= や =allocate?= が成功したとき、取り分の通�
 ** ブラウザデモで試す
 
 インストール前に挙動を触ってみたい方向けに [[https://sample.conao3.com/leancent/][ブラウザデモ]] を用意しました。
-リリース版 =v0.2.0= でleanfranが生成したTypeScriptがそのままブラウザ上で動いています。
+leanfranが生成したTypeScriptがそのままブラウザ上で動いています。
 
 [[./resources/public/img/78d188-demo.png]]
 
@@ -54140,7 +54140,7 @@ Lean側では =split?= や =allocate?= が成功したとき、取り分の通�
 ** 導入と最小コード
 
 リポジトリは [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] で、ライセンスはApache-2.0です。
-ここでは =v0.2.0= とLean v4.35.0を使って、各言語の導入手順を並べておきます。
+ここでは =v0.2.1= とLean v4.35.0を使って、各言語の導入手順を並べておきます。
 
 *** Lean 4
 
@@ -54150,18 +54150,17 @@ Lean側では =split?= や =allocate?= が成功したとき、取り分の通�
 [[require]]
 name = "leancent"
 git = "https://github.com/conao3/lean-leancent"
-rev = "v0.2.0"
+rev = "v0.2.1"
 #+end_src
 
 追記後に =lake update= を実行すれば、先ほどの =import Leancent= が使えます。
 
 *** TypeScript
 
-GitHub Releasesのtarballから入れられます。
+npmからそのまま入れられます。
 
 #+begin_src bash
-npm install \
-  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0.tgz
+npm install leancent
 #+end_src
 
 TypeScriptからは次のように呼べます。
@@ -54179,11 +54178,10 @@ console.log(prorated ? format(prorated) : null);
 
 *** Python
 
-Python 3.12以上でwheelを入れられます。
+Python 3.12以上でPyPIから入れられます。
 
 #+begin_src bash
-uv pip install \
-  https://github.com/conao3/lean-leancent/releases/download/v0.2.0/leancent-0.2.0-py3-none-any.whl
+uv add leancent
 #+end_src
 
 TypeScriptと同じ計算を書くとこうなります。
@@ -54202,18 +54200,17 @@ print(lc.format_money(prorated))
 
 *** RustとGo
 
-Rustは =Cargo.toml= にGit依存を書き、Goは1.26以上で =go get= を実行します。
+Rustはcrates.ioから =cargo add= で、Goは1.26以上で =go get= で入れられます。
 
-#+begin_src toml
-[dependencies]
-leancent = { git = "https://github.com/conao3/lean-leancent", tag = "v0.2.0" }
+#+begin_src bash
+cargo add leancent
 #+end_src
 
 #+begin_src bash
-go get github.com/conao3/lean-leancent/bindings/go@v0.2.0
+go get github.com/conao3/lean-leancent/bindings/go@v0.2.1
 #+end_src
 
-RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#quick-start][v0.2.0のQuick start]] に載せています。
+RustとGoの呼び出し例は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#quick-start][v0.2.1のQuick start]] に載せています。
 Go版の生成まわりは [[/blog/2026/ad14a8][leanfranのGo版の記事]] に詳しく書きました。
 
 ** テストと対象通貨
@@ -54221,7 +54218,7 @@ Go版の生成まわりは [[/blog/2026/ad14a8][leanfranのGo版の記事]] に�
 形式証明の対象はLean 4の本体だけで、変換器のleanfranや各言語のランタイムは証明の外にあります。
 そのため9演算で計900件の入力を用意し、4言語それぞれの出力をLeanと照合しています。
 
-共有テストや各言語の導入詳細は [[https://github.com/conao3/lean-leancent/blob/v0.2.0/README.md#multi-language-bindings-typescript-python-rust-go][v0.2.0のREADME]] にまとめています。
+共有テストや各言語の導入詳細は [[https://github.com/conao3/lean-leancent/blob/v0.2.1/README.md#multi-language-bindings-typescript-python-rust-go][v0.2.1のREADME]] にまとめています。
 対象通貨はUSDとJPYに絞っており、為替換算やロケールごとの整形は扱っていません。
 
 Leanでモデルを書いて検証する流れは、 [[/blog/2026/9087ca][Goの在庫引き当てを検証した記事]] や [[/blog/2026/2ce74f][ぺこらを探せの記事]] にも書いています。
