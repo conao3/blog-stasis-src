@@ -63,16 +63,16 @@
   <rect x="40" y="384" width="1020" height="126" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2"/>
   <text x="60" y="418" class="head-green">Lean.Json値の往復</text>
   <text x="60" y="454" class="code mono">validate (dumpJsonValue a) = .ok a</text>
-  <text x="60" y="490" class="desc">whereのないモデルはすべての値で、whereがあれば条件つきで成立</text>
+  <text x="60" y="490" class="desc">Userはどの値でも戻り、Stayは到着が出発より前なら成立</text>
 
   <!-- Two boxes below inside Section 2: String level -->
   <rect x="40" y="530" width="500" height="126" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2"/>
   <text x="60" y="564" class="head-green">専用文法での文字列往復</text>
   <text x="60" y="600" class="code mono">dumpVerified? -&gt; validateVerified</text>
-  <text x="60" y="636" class="desc">someを返した文字列のみ元の値に戻る</text>
+  <text x="60" y="636" class="desc">Userでsome sを返した文字列は元の値に戻る</text>
 
   <rect x="560" y="530" width="500" height="126" rx="12" fill="#fdf6dc" stroke="#8a6d00" stroke-width="2"/>
   <text x="580" y="564" class="head-amber">通常経路での文字列往復</text>
   <text x="580" y="600" class="code mono">dumpJson -&gt; validateJson</text>
-  <text x="580" y="636" class="desc">partial実装のためテストで確認</text>
+  <text x="580" y="636" class="desc">上限検査とパースの結果をテストで確認</text>
 </svg>
