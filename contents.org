@@ -55140,7 +55140,7 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 :properties:
 :export_file_name: generated/contents/blog/2026/2175c6
 :export_date: 2026-12-21 10:14
-:export_updated: 2026-12-21 13:20
+:export_updated: 2026-12-21 14:48
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
 :end:
 
@@ -55352,15 +55352,39 @@ $ node out/index.js
 別経路の =.olean= 再生成からJSコンパイルまでやり直して初めて =43n= になります。
 編集時は同期マッパーに任せ、実行や配布用のJSはビルドツール側でまとめて作る役割分担が現実的だと思います。
 
+** leanfran 0.24.0に組み込みました
+
+この記事の試作をもとに、 [[https://github.com/conao3/lean-leanfran/releases/tag/v0.24.0][leanfran 0.24.0]] へTypeScript 7.1 Content Mapperを正式に組み込みました。
+npmの =leanfran= パッケージ自体が =leanfran content-mapper= を提供するため、自作マッパーを別に用意する必要はありません。
+
+#+begin_src json
+{
+  "compilerOptions": {
+    "rewriteRelativeImportExtensions": true
+  },
+  "contentMappers": [
+    {
+      "package": "leanfran"
+    }
+  ]
+}
+#+end_src
+
+実装では試作の割り切りも広げています。
+=module generate --output json= の対応表から名前空間付きの関数や型を対応づけ、プロジェクトのLake検索パスも自動で読み込むようにしました。
+
+またTypeScript 7.1.2ではマッパーから返す診断がすべてエラー扱いになるため、 =by sorry= などの警告は除外してエラーのみ転送しています。
+詳しい設定と実行時JSのビルド手順は [[https://github.com/conao3/lean-leanfran/blob/v0.24.0/docs/typescript-guide.md#typescript-71-content-mappers][TypeScriptガイド]] にまとめました。
+
 ** おわりに
 
 実行用のJS出力はビルドツール側の管理になりますが、Leanを編集した瞬間にTypeScript側の型エラーが更新されて元の =.lean= に飛べるのは嬉しいですね。
-=leanfran= の開発でも、まずはエディタ体験の側でContent Mappersを組み込んでみようと思います。
+TypeScript 7.1とLean 4を併用している方は、 =leanfran= 0.24.0からそのまま試してみてください。
 * Importing .lean Files via TypeScript 7.1 Content Mappers
 :properties:
 :export_file_name: generated/contents/blog/2026/714c77
 :export_date: 2026-12-21 13:20
-:export_updated: 2026-12-21 13:20
+:export_updated: 2026-12-21 14:48
 :export_lang: en
 :export_original: /blog/2026/2175c6
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
@@ -55573,10 +55597,34 @@ $ node out/index.js
 The output switches to =43n= after I re-run the separate =.olean= generation and JS compilation pipeline.
 A practical split hands editor feedback to the synchronous mapper and leaves runtime and distribution JS to a build tool.
 
+** Built-in Support in leanfran 0.24.0
+
+Based on this prototype, I shipped official TypeScript 7.1 Content Mapper support in [[https://github.com/conao3/lean-leanfran/releases/tag/v0.24.0][leanfran 0.24.0]].
+The npm package =leanfran= includes the =leanfran content-mapper= command, removing the need for a separate mapper package.
+
+#+begin_src json
+{
+  "compilerOptions": {
+    "rewriteRelativeImportExtensions": true
+  },
+  "contentMappers": [
+    {
+      "package": "leanfran"
+    }
+  ]
+}
+#+end_src
+
+The release expands on the prototype's shortcuts.
+It reads the =module generate --output json= symbol table to map namespaced functions and types, discovers project Lake search paths, and caches transforms per project.
+
+TypeScript 7.1.2 treats mapper diagnostics as errors, so the mapper forwards Lean errors and drops warnings such as =by sorry=.
+The [[https://github.com/conao3/lean-leanfran/blob/v0.24.0/docs/typescript-guide.md#typescript-71-content-mappers][TypeScript guide]] covers setup and runtime JS builds.
+
 ** Wrapping Up
 
 Runtime JS output belongs in the build pipeline, yet watching TypeScript flag unsaved Lean edits and jumping to the source =.lean= definition sharpens the editing loop.
-I plan to start bringing Content Mappers into =leanfran= on the editor integration side.
+If you use TypeScript 7.1 alongside Lean 4, install =leanfran= 0.24.0 and try importing =.lean= files in your editor.
 * Bidirectional Lean 4 and Ruby integration with leanfran
 :properties:
 :export_file_name: generated/contents/blog/2026/ec4a99
