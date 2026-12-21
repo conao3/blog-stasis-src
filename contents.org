@@ -55196,26 +55196,36 @@ console.log(answer);
 ** 未保存の型変更と定義ジャンプを比べる
 
 自作のstdio LSPクライアントから =didChange= で未保存の変更を =tsc --lsp --stdio= へ送り、あらかじめ生成した =.ts= と直接 =import= を比べました。
-=Domain.lean= は保存せず、バッファ上で空行を詰めて =def= を3行目から2行目へ移します。
-そのうえで ~def twice (x : Nat) : Bool := true~ へ書き換えて定理を消し、最後に元へ戻しました。
+=Domain.lean= は保存せず、バッファ上で空行を詰めて =def= を3行目から2行目へ移し、戻り型を =Bool= へ書き換えています。
 
-watcherや再生成なしで先に生成した =./build/Domain.ts= では、変更中もエラーは0件で定義ジャンプ先も =Domain.ts= の14行17列のままです。
+#+begin_src lean
+namespace Domain
+def twice (x : Nat) : Bool := true
+end Domain
+#+end_src
 
-一方 =./Domain.lean= を直接 =import= すると、仮想TSの戻り値が =boolean= に変わり、未保存のまま =index.ts= の2行7列に =TS2322= が出ました。
-この型エラーは =features= が =0= でも起き、 =Type 'boolean' is not assignable to type 'bigint'.= が返ります。
+この編集を流すと、直接 =import= では仮想TSの戻り値が =boolean= に変わり、未保存のまま =index.ts= の2行7列へ =TS2322= が出ました。
+この型エラーは =features= が =0= でも発生します。
 
-呼び出し元からの定義ジャンプには =features= の =8= を使います。
-空行を詰めた編集中の =Domain.lean= では定義先が3行5列から2行5列へ移りました。
-元へ戻すと診断は消えます。
+#+begin_example
+index.ts(2,7): error TS2322: Type 'boolean' is not assignable to type 'bigint'.
+#+end_example
+
+定義ジャンプには =features= の =8= を使い、編集中の =Domain.lean= の2行5列へ移ることを確認しました。
+watcherや再生成なしの先に生成した =./build/Domain.ts= と比べると、差は次のとおりです。
 
 | 構成 | 未保存変更中の診断 | 定義ジャンプ先 |
 |---+---+---|
 | 先に生成した =./build/Domain.ts= | 0件のまま変化なし | 生成済み =Domain.ts= の14行17列 |
 | =./Domain.lean= を直接 =import= | =index.ts= 2行7列に =TS2322= | 編集中 =Domain.lean= の2行5列 |
 
+元へ戻すと診断は消えます。
+
 ** マッパーの仕組みと試作の範囲
 
-構成は [[https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html][公式実装ガイド]] に沿って組み、プロジェクト側の =tsconfig.json= ではトップレベルに =contentMappers= を置き、 =rewriteRelativeImportExtensions= も有効にしました。
+*** 設定と外部実行の許可
+
+構成は [[https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html][公式実装ガイド]] に沿い、プロジェクト側の =tsconfig.json= でトップレベルに =contentMappers= を置きました。
 
 #+begin_src json
 {
@@ -55251,43 +55261,85 @@ watcherや再生成なしで先に生成した =./build/Domain.ts= では、変�
 外部プログラムを実行するため、CLIでは =--runExternalCode= を渡さないと =TS18068= で止まります。
 自作LSPクライアントでは =initializationOptions= に =runExternalCode: true= を渡して有効にしました。
 
+#+begin_example
+tsconfig.json(15,3): error TS18068: Content mappers require the '--runExternalCode' command line flag to be enabled.
+#+end_example
+
+*** spanタプルと証明エラーの表示
+
 マッパーはLSPから受け取った最新の本文 =content= を一時ディレクトリへ書いて =lean -o= で =.olean= を作っています。
 このおかげでディスクを書き換えずに未保存の変更がそのまま反映されるのが面白いですね。
 
 =transform= は =lean --json= と =leanfran --lang typescript module generate= を順に呼び、仮想TSと、Lean原文と仮想TSの両方で =twice= の位置と長さを求めたspanタプルを返します。
-spanタプルの第6要素 =features= では =8= が定義ジャンプ、 =1= が =Domain.lean= 上のホバー表示で、 =9= にすると両方が有効になります。
+
+#+begin_src json
+{
+  "extension": ".ts",
+  "mappings": [[373, 5, 22, 5, 0, 8]],
+  "diagnostics": []
+}
+#+end_src
+
+spanタプルの第6要素 =features= は機能ごとのビットマスクです。
+
+- =8= : 呼び出し元から =Domain.lean= への定義ジャンプを有効にします。
+- =1= : 生成された型とコメントを =Domain.lean= 上のホバーで表示します。
+- =9= : 定義ジャンプとホバーの両方を有効にします。
 
 =Nat.le_add_right x x= を =rfl= に変えて証明が落ちたときは、古い型を残さないよう空の =export {};= と空の =mappings= を返します。
-同時に =lean --json= の位置をUTF-16へ変換し、試作マッパーが =diagnosticSource= とコード =101= で付けた =Lean101= 診断を5行1列と5行45列へ出しました。
+同時に =lean --json= の位置をUTF-16へ変換し、試作マッパーが =diagnosticSource= とコード =101= で付けた =Lean101= 診断を返しました。
 
-今回の試作は単一モジュールと単純な関数名探索に限っています。
-同期変換ではLeanの検査が通ると続けて =leanfran= を待ちます。
+#+begin_example
+Domain.lean(5,1): error Lean101: Not a definitional equality: the conclusion should be an equality, but is `x.le (twice x)`
+Domain.lean(5,45): error Lean101: Type mismatch
+  rfl
+has type
+  ?m.4 = ?m.4
+but is expected to have type
+  x ≤ twice x
+#+end_example
 
-Leanが確かめるのは =Nat= 上の =x ≤ twice x= までです。
-JS変換器や =leanfran/runtime= や任意のJSの =number= が自然数であることは証明の外にあります。
+*** 試作の範囲
 
-証明を =by sorry= に変えるとLeanは警告を出します。
-ただ試作マッパーが =error= 以外を捨てるため、 =tsc= は診断なしで終了コード0のまま通ります。
+今回の試作には3つの割り切りがあります。
+
+- 単一モジュールと単純な関数名探索に限っており、Leanの検査が通ると続けて =leanfran= を直列で待ちます。
+- Leanが確かめるのは =Nat= 上の =x ≤ twice x= までで、JS変換器や =leanfran/runtime= や任意のJSの =number= が自然数であることは証明の外にあります。
+- 証明を =by sorry= に変えるとLeanは警告を出しますが、試作マッパーが =error= 以外を捨てるため =tsc= は診断なしで終了コード0のまま通ります。
 
 ** 実行用JSは別ビルドが要る
 
 Content Mappersは型検査とLSPのための仕組みで、 =tsc= は =.lean= に対応する実行用JSを出力しません。
+=outputExtensions= と =rewriteRelativeImportExtensions= を揃えてビルドすると、 =out/index.js= の参照先は =./Domain.js= へ書き換わります。
+=outputExtensions= だけだと =TS18120= で止まります。
 
-=outputExtensions= で =.lean= を =.js= へ対応づけて =tsc --runExternalCode --declaration= を実行しました。
-=out/Domain.d.ts= と =out/index.d.ts= と =out/index.js= は出ますが、 =out/Domain.js= は作られません。
-=out/index.js= は =import { twice } from "./Domain.js";= へ書き換わり、 =outputExtensions= だけだと =TS18120= になります。
+この時点では =out/Domain.js= がないため =node= は失敗し、別途 =.olean= と =build/Domain.ts= を経由して =out/Domain.js= をコンパイルすると =42n= が返ります。
 
-この段階では =out/Domain.js= がないため、 =node out/index.js= は =ERR_MODULE_NOT_FOUND= で失敗します。
-そこで保存した =Domain.lean= から =.olean= を作り直し、 =leanfran= で =build/Domain.ts= を生成します。
-これを別の =tsc --ignoreConfig= 実行で =out/Domain.js= へコンパイルしました。
+#+begin_src sh
+$ ./node_modules/.bin/tsc --runExternalCode --declaration
+$ node out/index.js
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '.../out/Domain.js'
 
-これで =node out/index.js= が =42n= を返します。
+# Domain.lean から .olean と build/Domain.ts を生成し、別の tsc で JS 化
+$ ./node_modules/.bin/tsc --ignoreConfig --module esnext \
+    --moduleResolution bundler --target es2022 --strict \
+    --skipLibCheck --outDir out build/Domain.ts
+$ node out/index.js
+42n
+#+end_src
 
-次に =Domain.lean= を =x + x + 1= と =by unfold twice; omega= へ直して保存し、 =tsc --runExternalCode --declaration= を再実行してみました。
-コンパイルは終了コード0で通ります。
+次に =Domain.lean= を =x + x + 1= と =by unfold twice; omega= へ直して保存し、プロジェクトの =tsc= を再実行してみました。
+コンパイルは終了コード0で通りますが、そのまま実行すると古い =42n= が返り、 =.olean= の作り直しからJSコンパイルまでやり直して初めて =43n= になります。
 
-しかしそのまま =node out/index.js= を動かすと、終了コード0のまま古い =42n= が返りました。
-=.olean= の作り直しと =leanfran= の生成とJSコンパイルをやり直して、初めて =43n= になります。
+#+begin_src sh
+$ ./node_modules/.bin/tsc --runExternalCode --declaration
+$ node out/index.js
+42n
+
+# .olean と build/Domain.ts を再生成し、out/Domain.js を作り直す
+$ node out/index.js
+43n
+#+end_src
 
 編集時の型検査は同期マッパーに任せ、配布や実行のときは同じ入力から型とJSをまとめてビルドする分け方が現実的だと思います。
 
