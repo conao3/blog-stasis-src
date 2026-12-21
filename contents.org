@@ -55140,7 +55140,7 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 :properties:
 :export_file_name: generated/contents/blog/2026/2175c6
 :export_date: 2026-12-21 10:14
-:export_updated: 2026-12-21 14:48
+:export_updated: 2026-12-21 15:02
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
 :end:
 
@@ -55154,7 +55154,7 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 定義ジャンプも元の =.lean= ではなく生成済みの =.ts= に飛ぶのがちょっと不便ですね。
 
 そこで [[https://www.typescriptlang.org/docs/handbook/content-mappers/implementation.html][公式の実装ガイド]] に沿って =.lean= を直接 =import= できるマッパーを試作してみました。
-未保存編集の型エラーと元の =.lean= を開く定義ジャンプは動いた一方、実行用JSは別ビルドが必要で古いコードが静かに残る落とし穴もありました。
+未保存編集の型エラーと元の =.lean= を開く定義ジャンプは動いた一方、実行用JSは別ビルドが必要で古いコードがエラーなく残る落とし穴もありました。
 
 [[github:conao3/lean-leanfran::Lean][Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure]]
 
@@ -55331,7 +55331,7 @@ $ node out/index.js
 42n
 #+end_src
 
-*** 古い42nが静かに返る落とし穴
+*** エラーなしで古い42nが返る落とし穴
 
 ここに落とし穴があります。
 =Domain.lean= の実装を =x + x + 1= に変えて証明を =by unfold twice; omega= に書き換えた場面を考えてみます。
