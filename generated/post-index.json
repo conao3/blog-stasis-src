@@ -1,5 +1,87 @@
 [
   {
+    "url": "/blog/2026/491a1a",
+    "kind": "blog",
+    "id": "491a1a",
+    "lang": "en",
+    "pair": "/blog/2026/8ac927",
+    "date": "2026-12-22",
+    "datetime": "2026-12-22T00:24",
+    "updated": "2026-12-22",
+    "title": "Type-Checking ClojureScript Reagent Props with TypeScript 7.1",
+    "tags": [
+      "clojurescript",
+      "clojure",
+      "reagent",
+      "react",
+      "typescript",
+      "typescript-7",
+      "content-mappers",
+      "lsp",
+      "rust-cljsound",
+      "shadow-cljs",
+      "react-aria-components"
+    ],
+    "summary": "Typos in Reagent props and mismatched callback arguments slip past you when you build UIs with React Aria Components.",
+    "headings": [
+      "Architecture and Minimal Setup",
+      "Adding cljsound content-mapper to an Existing Project",
+      "Comparing clj-kondo, shadow-cljs, and tsc on Broken Code",
+      "clj-kondo and shadow-cljs Pass with 0 Warnings",
+      "tsc Reports All 4 Errors at .cljs Positions",
+      "Checking ~800 Lines of My UI Library",
+      "Checked and Unchecked Patterns",
+      "Suppression Comments, LSP, and tsconfig Notes"
+    ],
+    "linksTo": [
+      "/article/en/clojure-ecosystem",
+      "/blog/2026/714c77",
+      "/blog/2026/771955"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/8ac927",
+    "kind": "blog",
+    "id": "8ac927",
+    "lang": "ja",
+    "pair": "/blog/2026/491a1a",
+    "date": "2026-12-22",
+    "datetime": "2026-12-22T00:24",
+    "updated": "2026-12-22",
+    "title": "ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方",
+    "tags": [
+      "clojurescript",
+      "clojure",
+      "reagent",
+      "react",
+      "typescript",
+      "typescript-7",
+      "content-mappers",
+      "lsp",
+      "rust-cljsound",
+      "shadow-cljs",
+      "react-aria-components"
+    ],
+    "summary": "ReagentとReact Aria Componentsで画面を書いていると、propsの打ち間違いやコールバック引数の取り違えに気づきにくいですよね。",
+    "headings": [
+      "仕組みと最小構成での導入",
+      "既存プロジェクトへの導入手順",
+      "clj-kondo、shadow-cljs、tscの3者で壊れたコードを比べる",
+      "clj-kondoとshadow-cljsでは警告0件で通る",
+      "tscでは4件すべてを.cljsの位置で拾える",
+      "手元のUIコード約800行を検査した結果",
+      "検査される書き方とされない書き方",
+      "抑制コメントとLSP、tsconfigの注意点"
+    ],
+    "linksTo": [
+      "/article/clojure-ecosystem",
+      "/blog/2026/2175c6",
+      "/blog/2026/dfce8d"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/714c77",
     "kind": "blog",
     "id": "714c77",
@@ -34,9 +116,10 @@
     ],
     "linksTo": [
       "/blog/2026/21ebbd",
+      "/blog/2026/491a1a",
       "/blog/2026/968559"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/ec4a99",
@@ -113,9 +196,10 @@
     ],
     "linksTo": [
       "/blog/2026/23d62c",
-      "/blog/2026/2ce74f"
+      "/blog/2026/2ce74f",
+      "/blog/2026/8ac927"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/640cb4",
@@ -2484,7 +2568,7 @@
       "/blog/2026/ccc5ed",
       "/blog/2026/dfce8d"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/article/en/clojure-ecosystem",
@@ -2519,7 +2603,7 @@
       "/blog/2026/e4f733",
       "/blog/2026/f5300d"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/22b43f",
@@ -2807,7 +2891,7 @@
       "/article/en/clojure-ecosystem",
       "/blog/2026/21ebbd"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/2ce74f",
@@ -2927,7 +3011,7 @@
       "/article/clojure-ecosystem",
       "/blog/2026/23d62c"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/bb15df",

@@ -55380,6 +55380,8 @@ npmの =leanfran= パッケージ自体が =leanfran content-mapper= を提供�
 
 実行用のJS出力はビルドツール側の管理になりますが、Leanを編集した瞬間にTypeScript側の型エラーが更新されて元の =.lean= に飛べるのは嬉しいですね。
 TypeScript 7.1とLean 4を併用している方は、 =leanfran= 0.24.0からそのまま試してみてください。
+
+同じContent Mappersの仕組みでClojureScriptのReagentコードを型検査する例は [[/blog/2026/8ac927][ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方]] にまとめています。
 * Importing .lean Files via TypeScript 7.1 Content Mappers
 :properties:
 :export_file_name: generated/contents/blog/2026/714c77
@@ -55625,6 +55627,8 @@ The [[https://github.com/conao3/lean-leanfran/blob/v0.24.0/docs/typescript-guide
 
 Runtime JS output belongs in the build pipeline, yet watching TypeScript flag unsaved Lean edits and jumping to the source =.lean= definition sharpens the editing loop.
 If you use TypeScript 7.1 alongside Lean 4, install =leanfran= 0.24.0 and try importing =.lean= files in your editor.
+
+For another example using the same Content Mappers mechanism to type-check ClojureScript Reagent code, see [[/blog/2026/491a1a][Type-Checking ClojureScript Reagent Props with TypeScript 7.1]].
 * Bidirectional Lean 4 and Ruby integration with leanfran
 :properties:
 :export_file_name: generated/contents/blog/2026/ec4a99
@@ -55869,9 +55873,8 @@ If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/
 * ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方
 :properties:
 :export_file_name: generated/contents/blog/2026/8ac927
-:export_date: 2026-12-21 22:20
-:export_updated: 2026-12-21 22:20
-:export_draft: t
+:export_date: 2026-12-22 00:24
+:export_updated: 2026-12-22 00:24
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
 :end:
 
@@ -56073,6 +56076,215 @@ npmライブラリの複雑な型定義をClojure側へ再実装するのは大�
 JVMを立ち上げずに数百ミリ秒でReagentのpropsミスを止められるので、普段の開発でもかなり助かりそうです。
 
 興味があれば [[https://github.com/conao3/sample-cljsound-content-mapper][sample-cljsound-content-mapper]] をcloneして、手元でエラーが出るところから試してみてください。
+
+* Type-Checking ClojureScript Reagent Props with TypeScript 7.1
+:properties:
+:export_file_name: generated/contents/blog/2026/491a1a
+:export_date: 2026-12-22 00:24
+:export_updated: 2026-12-22 00:24
+:export_lang: en
+:export_original: /blog/2026/8ac927
+:export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
+:end:
+
+Typos in Reagent props and mismatched callback arguments slip past you when you build UIs with React Aria Components.
+Neither =clj-kondo= nor =shadow-cljs= reads =.d.ts= files in =node_modules=, so broken props compile without a warning.
+
+I built =cljsound content-mapper= on the same mechanism from [[/blog/2026/714c77][Importing .lean Files via TypeScript 7.1 Content Mappers]] so TypeScript 7.1 can check =.cljs= files against npm =.d.ts= definitions.
+I added it as a subcommand of [[/blog/2026/771955][cljsound]] (covered in [[/article/en/clojure-ecosystem][A Map of the Clojure Ecosystem]]), and on a sample containing 4 bugs it catches all 4 at their exact =.cljs= line and column.
+
+[[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server]]
+
+[[github:conao3/sample-cljsound-content-mapper::Clojure][Type-check ClojureScript Reagent props and npm interop with TypeScript 7.1 and cljsound content-mapper]]
+
+** Architecture and Minimal Setup
+
+[[./resources/public/img/491a1a-flow.svg]]
+
+As =tsc= reads a =.cljs= file, it invokes =cljsound content-mapper=, which builds a virtual TSX file and a span mapping table in Rust.
+It skips the Lean 4 type checker from core =cljsound= and hands type checking to TypeScript 7.1 against the =.d.ts= files in =node_modules=.
+
+That saves me from reimplementing TypeScript generics and conditional types in Clojure.
+I covered the Content Mappers protocol, =--runExternalCode=, and why =tsc= emits no runtime JS in [[/blog/2026/714c77][my earlier post on TypeScript 7.1 Content Mappers]].
+
+*** Adding cljsound content-mapper to an Existing Project
+
+=cljsound content-mapper= ships in [[https://github.com/conao3/rust-cljsound/releases/tag/v0.4.0][cljsound v0.4.0]].
+Adding it to a project takes 3 steps:
+
+- Install =cljsound= onto your =PATH= via =cargo install cljsound --locked= or a binary from [[https://github.com/conao3/rust-cljsound/releases][GitHub Releases]].
+- Run =pnpm add -D typescript @types/react cljsound-content-mapper= to install TypeScript 7.1+ and the mapper package.
+- Add a =tsconfig.json= at the project root.
+
+This =tsconfig.json= comes from the sample repo:
+
+#+begin_src json
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "contentMappers": [{ "package": "cljsound-content-mapper", "options": { "jsGlobals": true } }],
+  "include": ["src/**/*.cljs"]
+}
+#+end_src
+
+TypeScript loads the mapper straight from the npm package [[https://www.npmjs.com/package/cljsound-content-mapper][cljsound-content-mapper]], so you don't need to copy wrapper scripts into your repo.
+If you use Nix, the sample's =flake.nix= pins =v0.4.0=.
+
+Clone the sample repo and run =make demo-broken= to try it out.
+=demo-broken= exits with a non-zero status after catching the 4 intentional errors.
+
+#+begin_src sh
+git clone https://github.com/conao3/sample-cljsound-content-mapper
+cd sample-cljsound-content-mapper
+nix develop --command make demo-broken
+#+end_src
+
+Once =pnpm install= finishes and =cljsound= is on your =PATH=, =tsc= runs on its own without starting a JVM.
+Run =pnpm exec tsc --runExternalCode --noEmit= to check the clean =src/app/view.cljs=, or =pnpm exec tsc -p tsconfig.broken.json --runExternalCode --noEmit= to check the broken example.
+
+** Comparing clj-kondo, shadow-cljs, and tsc on Broken Code
+
+I put together =examples/broken.cljs= with 4 bugs to test what each tool catches.
+My test environment runs TypeScript 7.1.2, =react-aria-components= 1.23.0, React 19.2.9, =@types/react= 19.3.3, and =shadow-cljs= 3.7.1.
+
+#+begin_src clojure
+(ns broken
+  (:require
+   ["react-aria-components" :refer [Button Input Label Select SelectValue TextField]]
+   [reagent.dom.client :as rdc]))
+
+(defn form []
+  [:form
+   [:> TextField {:on-change (fn [e] (js/console.log (.-target e)))}
+    [:> Label "Name"]
+    [:> Input]]
+   [:> Button {:on-pres #(js/console.log "hi")} "Greet"]
+   [:> Button {:class-name (fn [^js state] (if (.-isPresed state) "a" "b"))} "Styled"]
+   [:> Select
+    [:> Button
+     [:> SelectValue {:className "x"}
+      (fn [^js state] (.-selectedTxt state))]]]])
+
+(defn init []
+  (let [root (rdc/create-root (js/document.getElementById "app"))]
+    (rdc/render root [form])))
+#+end_src
+
+On line 8, =TextField='s =:on-change= receives a string, yet the callback reads =.-target= as if it were a DOM event.
+I also planted typos on line 11 (=:on-pres=), line 12 (=.-isPresed=), and line 16 (=.-selectedTxt=).
+
+*** clj-kondo and shadow-cljs Pass with 0 Warnings
+
+First I ran =clj-kondo= and =shadow-cljs=, the standard tools in a ClojureScript workflow.
+
+#+begin_example
+$ clj-kondo --lint examples/broken.cljs
+linting took 20ms, errors: 0, warnings: 0
+
+$ pnpm exec shadow-cljs compile broken
+[:broken] Compiling ...
+[:broken] Build completed. (1388 files, 1387 compiled, 0 warnings, 43.20s)
+#+end_example
+
+Both exited with code 0 and reported 0 errors and 0 warnings.
+Without reading npm type definitions, neither tool can spot these 4 bugs.
+
+*** tsc Reports All 4 Errors at .cljs Positions
+
+Running =tsc= on the same file exits with code 2 and reports all 4 errors at their exact line and column in =examples/broken.cljs=.
+Across 5 direct runs, the check finished in 201 to 268 ms.
+
+#+begin_example
+$ pnpm exec tsc -p tsconfig.broken.json --runExternalCode --noEmit
+examples/broken.cljs(8,57): error TS2339: Property 'target' does not exist on type 'string'.
+examples/broken.cljs(11,16): error TS2322: Type '{ onPres: () => any; children: string; }' is not assignable to type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'.
+  Property 'onPres' does not exist on type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'. Did you mean 'onPress'?
+examples/broken.cljs(12,51): error TS2551: Property 'isPresed' does not exist on type 'ButtonRenderProps & { defaultClassName: string | undefined; }'. Did you mean 'isPressed'?
+examples/broken.cljs(16,26): error TS2551: Property 'selectedTxt' does not exist on type 'SelectValueRenderProps<unknown> & { defaultChildren: ReactNode; }'. Did you mean 'selectedText'?
+#+end_example
+
+Line 11 writes =:on-pres= in ClojureScript, and the diagnostic reports =onPres= with =onPress= as its suggestion.
+The mapper mirrors Reagent's runtime camelCase conversion, which makes the suggestion line up with the React prop name.
+
+In the same repo, the clean =src/app/view.cljs= passes both =tsc= and =clj-kondo=.
+=shadow-cljs compile app= compiles it with 0 warnings too.
+
+*** Checking ~800 Lines of My UI Library
+
+I ran the mapper over ~800 lines of my own Reagent and React Aria UI library covering 48 =[:>= call sites, and it produced 0 false positives.
+It flagged 2 real spots where an =:onPaste= handler read =selectionStart= and =selectionEnd= from =e.target=.
+
+At runtime those targets happen to be input elements, so the code works, yet React's types declare =e.target= as =EventTarget= with no guarantee of either property.
+Catching subtle assumptions like that felt great.
+
+** Checked and Unchecked Patterns
+
+This Content Mapper focuses on npm interop boundaries and translates those call sites into virtual TSX.
+
+| Status | Patterns |
+|---+---|
+| Checked | =[:> Comp {...}]= required from npm, static maps, =assoc=, and =cond->= |
+| Checked | Callbacks, single render-prop children, and =.-prop=, =.method=, =..=, or =#js= on npm-typed values |
+| Checked | =js/...= references when =jsGlobals= is enabled |
+| Unchecked | Props on plain Hiccup elements such as =[:div {:on-clik ...}]= and custom components such as =[my-button {...}]= |
+| Unchecked | UIx or Helix syntax, and dynamic props maps passed through a variable |
+
+The mapper still checks nested =[:> ...]= forms and =js/...= references inside plain Hiccup elements.
+You can find the full translation rules and reader-conditional behavior in [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md][docs/content-mapper.md]].
+
+** Suppression Comments, LSP, and tsconfig Notes
+
+*** Escaping Individual Diagnostics with Suppression Comments
+
+Place =; @cljsound-ts-ignore= or =; @cljsound-ts-expect-error= on the line above a form to suppress diagnostics for it.
+The sample =src/app/view.cljs= uses this for the runtime global =js/window.APP_VERSION=.
+
+#+begin_src clojure
+     ; The page that embeds this app defines APP_VERSION, so TypeScript has no type for it.
+     ; @cljsound-ts-ignore
+     [:footer "Version " (or js/window.APP_VERSION "dev")]
+#+end_src
+
+=@cljsound-ts-expect-error= fails with =cljsound2578= once the underlying error disappears.
+That keeps temporary workarounds from lingering after a fix.
+
+*** =tsc --lsp --stdio= Responses and Editor Setup
+
+I tested =tsc --lsp --stdio= with ~runExternalCode: true~ in =initializationOptions=.
+Hovering over =Button= in =src/app/view.cljs= returns =ButtonProps & React.RefAttributes<HTMLButtonElement>=.
+
+Go-to-definition jumped to line 71 of =react-aria-components/dist/types/src/Button.d.ts=.
+Editing the unsaved buffer to =.-isPresed= returned =TS2551= right away.
+
+Most =.cljs= setups run =clojure-lsp= as the primary editor server, so adding =tsc --runExternalCode --noEmit= to CI makes a practical first step.
+
+*** tsconfig Notes
+
+Set =jsx= to ="react-jsx"= in =tsconfig.json=.
+Omitting =jsx= falls back to direct =.ts= function calls, which breaks class components.
+
+Pairing ~exactOptionalPropertyTypes: true~ with =react-aria-components= 1.23.0 triggers 6 =TS2320= errors inside the library's own =.d.ts= files.
+Enabling =skipLibCheck= avoids those upstream errors.
+
+Dropping =exactOptionalPropertyTypes= lets the check pass without =skipLibCheck=.
+
+** Wrapping Up
+
+Reimplementing complex npm type definitions in Clojure takes a lot of effort, and delegating that job to =tsc= through Content Mappers keeps the tooling lean.
+Catching Reagent prop typos in a couple hundred milliseconds without booting a JVM fits right into day-to-day work.
+
+Clone [[https://github.com/conao3/sample-cljsound-content-mapper][sample-cljsound-content-mapper]] and trigger the sample errors on your own machine to see how it behaves.
 
 * COMMENT Local variables
 # Local Variables:
