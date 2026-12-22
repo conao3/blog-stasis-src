@@ -55881,8 +55881,6 @@ ReagentとReact Aria Componentsで画面を書いていると、propsの打ち�
 そこで [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ]] と同じ仕組みを使い、 =.cljs= からnpmの =.d.ts= を参照する =cljsound content-mapper= を作りました。
 [[/article/clojure-ecosystem][Clojureエコシステム全体の地図]] でも扱っている [[/blog/2026/dfce8d][cljsound]] のサブコマンドとして追加しており、4件のバグを入れたサンプルでは =.cljs= の行と列で4件すべてを検出できました。
 
-なお =cljsound= のLean 4証明はJVM Clojure側の検査が対象で、このContent MapperはRustだけで変換するため証明には含みません。
-
 [[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server]]
 
 [[github:conao3/sample-cljsound-content-mapper::Clojure][Type-check ClojureScript Reagent props and npm interop with TypeScript 7.1 and cljsound content-mapper]]
@@ -55892,7 +55890,7 @@ ReagentとReact Aria Componentsで画面を書いていると、propsの打ち�
 [[./resources/public/img/8ac927-flow.svg]]
 
 =tsc= が =.cljs= を読むときに =cljsound content-mapper= を呼び出し、Rust側で型検査用に組み立てる仮想TSXと位置対応表を返します。
-あとはTypeScript 7.1自身が =node_modules= の =.d.ts= と照合して型検査を行います。
+従来の =cljsound= が持つLean 4の型チェッカーは通さず、TypeScript 7.1自身が =node_modules= の =.d.ts= と照合して型検査を行います。
 
 TypeScriptのジェネリクスや条件型をClojure側へ書き直さずに済むのは助かりますね。
 Content Mappersの基本仕様や =--runExternalCode= の扱い、実行用JSを出力しない点は [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersの記事]] にまとめています。
