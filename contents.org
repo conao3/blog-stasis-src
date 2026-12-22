@@ -56732,6 +56732,19 @@ leanboltのJSON本文は常に厳格にデコードするので、 ={"name":"tea
 }
 #+end_src
 
+*** 3種類のドキュメント画面も自動で開ける
+
+既定では =/openapi.json= に加えて、 =/docs= でSwagger UI、 =/redoc= でReDoc、 =/scalar= でScalarがそのまま開けます。
+同じオリジンから配信されるので、ブラウザ上からリクエストを直接試せるのが良いですね。
+
+[[./resources/public/img/caac34-scalar.png]]
+
+どのUIを出すかは =App= の =docs= で選べて、 ~docs := [.scalar "/api-docs"]~ のように1種類だけ別のパスへ置くこともできます。
+独自のHTMLを返したいときは =Docs.custom= を使えて、 =openapiPath= でJSONのパスを変えたり ~docs := []~ で画面を止めたりできます。
+
+組み込みの3画面はバージョンとSRIハッシュを固定したスクリプトをjsDelivrから読み込むので、表示にはインターネット接続が必要です。
+オフラインで使いたい場合は =Docs.custom= でローカルの配信ページへ差し替えられます。
+
 ** 普通のLean関数をハンドラにする
 
 デモサーバーの本体は =Main.lean= に約50行で収まっています。
@@ -56858,7 +56871,7 @@ leanboltではどこで何を検出するかが段階ごとに分かれていま
 | どこで | 検出する内容 |
 |---+---|
 | コンパイル時 =routes%= | パス引数の不足、本文の重複、 =GET= や =DELETE= の本文、属性がない関数 |
-| 起動時 =App.compile= | ルートの衝突、 =/openapi.json= や予約ヘッダー、同じ名前の入力 |
+| 起動時 =App.compile= | ルートの衝突、予約パスや予約ヘッダー、同じ名前の入力 |
 | 実行時のリクエスト | パス、クエリ、ヘッダー、本文の不備を1つの422へまとめる |
 | 実行時のレスポンス | ~where~ に反する値や未捕捉のIO例外を、中身を隠した500にする |
 | 型 leandantic | =ge= や =minLength= などのフィールド制約を =Subtype= に持つ |
@@ -56882,7 +56895,7 @@ leanapiは =v0.8.0= から =LeanApi.Core= と =app%= を正規の書き方にし
 |---+---|
 | 対象Leanと依存 | Lean 4.36.0、3パッケージとOpenSSL 3 | Lean 4.35.0、leandanticのみ |
 | ライセンス | BSL 1.1、条件付きで本番利用可、4年後にMIT | Apache-2.0 |
-| 仕様とOpenAPI | OpenAPI 3.1は手書きで非推奨、正規は =/api/manifest= | ハンドラ型からOpenAPI 3.1.0を自動生成 |
+| 仕様とOpenAPI | OpenAPI 3.1は手書きで非推奨、正規は =/api/manifest= | OpenAPI 3.1.0とSwagger UIやReDocやScalarを自動配信 |
 | ルート衝突の検出 | コンパイル時 | =App.compile= の起動時 |
 | 機能と証明 | 認証、DB、SSE、多数のプロパティ定理 | 軽量JSON API特化、定理は2点のみ |
 

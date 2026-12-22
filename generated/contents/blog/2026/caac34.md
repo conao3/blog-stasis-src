@@ -110,6 +110,20 @@ leanboltのJSON本文は常に厳格にデコードするので、 `{"name":"tea
 ```
 
 
+## 3種類のドキュメント画面も自動で開ける
+
+既定では `/openapi.json` に加えて、 `/docs` でSwagger UI、 `/redoc` でReDoc、 `/scalar` でScalarがそのまま開けます。
+同じオリジンから配信されるので、ブラウザ上からリクエストを直接試せるのが良いですね。
+
+![img](../../../../resources/public/img/caac34-scalar.png)
+
+どのUIを出すかは `App` の `docs` で選べて、 `docs := [.scalar "/api-docs"]` のように1種類だけ別のパスへ置くこともできます。
+独自のHTMLを返したいときは `Docs.custom` を使えて、 `openapiPath` でJSONのパスを変えたり `docs := []` で画面を止めたりできます。
+
+組み込みの3画面はバージョンとSRIハッシュを固定したスクリプトをjsDelivrから読み込むので、表示にはインターネット接続が必要です。
+オフラインで使いたい場合は `Docs.custom` でローカルの配信ページへ差し替えられます。
+
+
 # 普通のLean関数をハンドラにする
 
 デモサーバーの本体は `Main.lean` に約50行で収まっています。
@@ -258,7 +272,7 @@ leanboltではどこで何を検出するかが段階ごとに分かれていま
 
 <tr>
 <td class="org-left">起動時 <code>App.compile</code></td>
-<td class="org-left">ルートの衝突、 <code>/openapi.json</code> や予約ヘッダー、同じ名前の入力</td>
+<td class="org-left">ルートの衝突、予約パスや予約ヘッダー、同じ名前の入力</td>
 </tr>
 
 <tr>
@@ -327,7 +341,7 @@ leanapiは `v0.8.0` から `LeanApi.Core` と `app%` を正規の書き方にし
 <tr>
 <td class="org-left">仕様とOpenAPI</td>
 <td class="org-left">OpenAPI 3.1は手書きで非推奨、正規は <code>/api/manifest</code></td>
-<td class="org-left">ハンドラ型からOpenAPI 3.1.0を自動生成</td>
+<td class="org-left">OpenAPI 3.1.0とSwagger UIやReDocやScalarを自動配信</td>
 </tr>
 
 <tr>
