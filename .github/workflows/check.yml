@@ -15,6 +15,8 @@ jobs:
       - uses: cachix/install-nix-action@v32.1.1
       - run: nix develop -c make check-images
       - run: nix develop -c make check-symbols
+      - run: nix develop -c node --test scripts/check-svg-fonts.test.mjs
+      - run: nix develop -c make check-svg-fonts
       - run: nix develop -c node --test scripts/update-contributions.test.mjs
       - run: nix develop -c node --test scripts/post-index.test.mjs
       - run: nix develop -c make check-post-index
