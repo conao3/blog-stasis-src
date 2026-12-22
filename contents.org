@@ -55874,7 +55874,7 @@ If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/
 :properties:
 :export_file_name: generated/contents/blog/2026/8ac927
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 02:52
+:export_updated: 2026-12-23 01:10
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
 :end:
 
@@ -56060,6 +56060,8 @@ Reagentが実行時にキャメルケースへ直す仕様に合わせて変換�
 普段の =.cljs= では =clojure-lsp= を使っていることが多いはずなので、まずはCIに =tsc --runExternalCode --noEmit= を足すのが始めやすいですね。
 Emacsなら複数サーバーを1バッファへ接続できる [[https://github.com/conao3/vowls.el][vowls.el]] で =clojure-lsp= と =tsc --lsp --stdio= を併用でき、設定例は [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md#editor-integration][docs/content-mapper.md]] に載せています。
 
+[[./resources/public/img/8ac927-emacs.png]]
+
 *** tsconfigの注意点
 
 =tsconfig.json= の =jsx= は ="react-jsx"= にしておくのがおすすめです。
@@ -56081,7 +56083,7 @@ JVMを立ち上げずに数百ミリ秒でClojureScriptの型エラーを検知�
 :properties:
 :export_file_name: generated/contents/blog/2026/491a1a
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 02:52
+:export_updated: 2026-12-23 01:10
 :export_lang: en
 :export_original: /blog/2026/8ac927
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
@@ -56268,6 +56270,8 @@ Editing the unsaved buffer to =.-isPresed= returned =TS2551= right away.
 
 Most =.cljs= setups run =clojure-lsp= as the primary editor server, so adding =tsc --runExternalCode --noEmit= to CI makes an easy first step.
 In Emacs, [[https://github.com/conao3/vowls.el][vowls.el]] attaches both =clojure-lsp= and =tsc --lsp --stdio= to the same buffer, and the working setup lives in [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md#editor-integration][docs/content-mapper.md]].
+
+[[./resources/public/img/8ac927-emacs.png]]
 
 *** tsconfig Notes
 
