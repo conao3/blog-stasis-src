@@ -180,5 +180,7 @@ example (u : User) {s : String} (h : Model.dumpVerified? u = some s) :
 以前作ったclanticと並べてみると、言語ごとの強みの違いも見えて面白かったです。
 
 まずは [ブラウザデモ](https://sample.conao3.com/leandantic/) でエラー蓄積の動きを触ってみてください。
+leandanticのモデルをそのままHTTPハンドラとOpenAPI 3.1生成へつなぐ [leanbolt](/blog/2026/caac34) も作りました。
+
 気になったら [conao3/lean-leandantic](https://github.com/conao3/lean-leandantic) もぜひ覗いてみてください。
 
