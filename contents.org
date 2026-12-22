@@ -55866,6 +55866,216 @@ You can use leanfran alongside those tools to link Ruby implementations and Lean
 Ruby ships with =Prism= in its standard library, so building a Lean model from the AST without executing the file feels clean.
 If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/0.23.0][leanfran 0.23.0]] and the [[https://github.com/conao3/lean-leanfran/blob/v0.23.0/docs/ruby-guide.md][Ruby guide]].
 
+* ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方
+:properties:
+:export_file_name: generated/contents/blog/2026/8ac927
+:export_date: 2026-12-21 22:20
+:export_updated: 2026-12-21 22:20
+:export_draft: t
+:export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
+:end:
+
+ReagentとReact Aria Componentsで画面を書いていると、propsの打ち間違いやコールバック引数の取り違えに気づきにくいですよね。
+=clj-kondo= も =shadow-cljs= も =node_modules= の =.d.ts= を読まないので、誤った指定でもそのままコンパイルが通ってしまいます。
+
+そこで [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ]] と同じ仕組みを使い、 =.cljs= からnpmの =.d.ts= を参照する =cljsound content-mapper= を作りました。
+[[/article/clojure-ecosystem][Clojureエコシステム全体の地図]] でも扱っている [[/blog/2026/dfce8d][cljsound]] のサブコマンドとして追加しており、4件のバグを入れたサンプルでは =.cljs= の行と列で4件すべてを検出できました。
+
+なお =cljsound= のLean 4証明はJVM Clojure側の検査が対象で、このContent MapperはRustだけで変換するため証明には含みません。
+
+[[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server]]
+
+[[github:conao3/sample-cljsound-content-mapper::Clojure][Type-check ClojureScript Reagent props and npm interop with TypeScript 7.1 and cljsound content-mapper]]
+
+** 仕組みと最小構成での導入
+
+[[./resources/public/img/8ac927-flow.svg]]
+
+=tsc= が =.cljs= を読むときに =cljsound content-mapper= を呼び出し、Rust側で型検査用に組み立てる仮想TSXと位置対応表を返します。
+あとはTypeScript 7.1自身が =node_modules= の =.d.ts= と照合して型検査を行います。
+
+TypeScriptのジェネリクスや条件型をClojure側へ書き直さずに済むのは助かりますね。
+Content Mappersの基本仕様や =--runExternalCode= の扱い、実行用JSを出力しない点は [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersの記事]] にまとめています。
+
+*** 既存プロジェクトに足す3か所
+
+手元のプロジェクトへ組み込むには、 =devDependencies= にTypeScript 7.1以上と =@types/react= を入れます。
+そのうえで次の3か所を足します。
+
+- プロジェクト直下に =tsconfig.json= を置く
+- 2ファイルだけの [[https://github.com/conao3/sample-cljsound-content-mapper/tree/master/cljsound-content-mapper][cljsound-content-mapper]] ディレクトリをサンプルから隣へコピーする
+- =cljsound= バイナリを =PATH= に通すか =CLJSOUND_CLI= で指定する
+
+サンプルの =tsconfig.json= は次の内容です。
+
+#+begin_src json
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "contentMappers": [{ "package": "./cljsound-content-mapper", "options": { "jsGlobals": true } }],
+  "include": ["src/**/*.cljs"]
+}
+#+end_src
+
+この機能はまだ =cljsound= のv0.3.0より新しいので、サンプルでは =flake.nix= で =github:conao3/rust-cljsound= を固定しています。
+Nixを使わない環境では =cargo install --git https://github.com/conao3/rust-cljsound --locked= で入れられます。
+
+すぐに試すならサンプルをcloneして次のコマンドを実行してみてください。
+=demo-broken= は意図した4件のエラーを検出して非0で終了するのが正常な動きです。
+
+#+begin_src sh
+git clone https://github.com/conao3/sample-cljsound-content-mapper
+cd sample-cljsound-content-mapper
+nix develop --command make demo-broken
+#+end_src
+
+=pnpm install= と =cljsound= の導入が済んでいれば、 =tsc= 単体でもJVMを起動せずに動きます。
+正常な =src/app/view.cljs= の検査は =pnpm exec tsc --runExternalCode --noEmit= 、壊れた例の検査は =pnpm exec tsc -p tsconfig.broken.json --runExternalCode --noEmit= で実行できます。
+
+** clj-kondo、shadow-cljs、tscの3者で壊れたコードを比べる
+
+ミスを拾えるか確かめるため、4つのバグを入れた =examples/broken.cljs= を用意しました。
+検証環境はTypeScript 7.1.2、 =react-aria-components= 1.23.0、React 19.2.9、 =@types/react= 19.3.3、 =shadow-cljs= 3.7.1です。
+
+#+begin_src clojure
+(ns broken
+  (:require
+   ["react-aria-components" :refer [Button Input Label Select SelectValue TextField]]
+   [reagent.dom.client :as rdc]))
+
+(defn form []
+  [:form
+   [:> TextField {:on-change (fn [e] (js/console.log (.-target e)))}
+    [:> Label "Name"]
+    [:> Input]]
+   [:> Button {:on-pres #(js/console.log "hi")} "Greet"]
+   [:> Button {:class-name (fn [^js state] (if (.-isPresed state) "a" "b"))} "Styled"]
+   [:> Select
+    [:> Button
+     [:> SelectValue {:className "x"}
+      (fn [^js state] (.-selectedTxt state))]]]])
+
+(defn init []
+  (let [root (rdc/create-root (js/document.getElementById "app"))]
+    (rdc/render root [form])))
+#+end_src
+
+8行目の =TextField= の =:on-change= はDOMイベントではなく文字列を受け取るのに =.-target= を読んでいます。
+ほかにも11行目の =:on-pres= 、12行目の =.-isPresed= 、16行目の =.-selectedTxt= に打ち間違いを入れました。
+
+*** clj-kondoとshadow-cljsでは警告0件で通る
+
+まず普段のClojureScript開発で使う =clj-kondo= と =shadow-cljs= を当ててみます。
+
+#+begin_example
+$ clj-kondo --lint examples/broken.cljs
+linting took 20ms, errors: 0, warnings: 0
+
+$ pnpm exec shadow-cljs compile broken
+[:broken] Compiling ...
+[:broken] Build completed. (1388 files, 1387 compiled, 0 warnings, 43.20s)
+#+end_example
+
+どちらも終了コード0で、警告もエラーも0件でした。
+npm側の型定義を見ない以上はこの4件に気づけません。
+
+*** tscでは4件すべてを.cljsの位置で拾える
+
+同じファイルへ =tsc= を実行すると終了コード2で止まり、4件すべてが =examples/broken.cljs= の行と列で返ります。
+直接実行を5回測ったところ、所要時間は201〜268ミリ秒でした。
+
+#+begin_example
+$ pnpm exec tsc -p tsconfig.broken.json --runExternalCode --noEmit
+examples/broken.cljs(8,57): error TS2339: Property 'target' does not exist on type 'string'.
+examples/broken.cljs(11,16): error TS2322: Type '{ onPres: () => any; children: string; }' is not assignable to type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'.
+  Property 'onPres' does not exist on type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'. Did you mean 'onPress'?
+examples/broken.cljs(12,51): error TS2551: Property 'isPresed' does not exist on type 'ButtonRenderProps & { defaultClassName: string | undefined; }'. Did you mean 'isPressed'?
+examples/broken.cljs(16,26): error TS2551: Property 'selectedTxt' does not exist on type 'SelectValueRenderProps<unknown> & { defaultChildren: ReactNode; }'. Did you mean 'selectedText'?
+#+end_example
+
+11行目ではソース側で =:on-pres= と書いていますが、エラー文には =onPres= と出て =onPress= を候補に挙げてくれます。
+Reagentが実行時にキャメルケースへ直す仕様に合わせて変換しているためで、ちょっと面白い挙動ですね。
+
+一方、同じサンプルの正常な =src/app/view.cljs= は =tsc= と =clj-kondo= の両方を通過します。
+=shadow-cljs compile app= のコンパイルもそのまま通ります。
+
+*** 手元のUIコード約800行に当てた結果
+
+手元で書いていたReagentとReact AriaのUIライブラリ約800行、 =[:>= 48箇所へ当ててみたところ、誤検知は0件でした。
+そのうえで =:onPaste= 内の =e.target= から =selectionStart= と =selectionEnd= を読んでいた2箇所が見つかりました。
+
+実行時は入力要素なので動きますが、Reactの型定義では =e.target= が =EventTarget= なので型上は保証されません。
+こうした微妙な読み取りを拾ってくれたのは嬉しかったですね。
+
+** 検査される書き方とされない書き方
+
+このContent MapperはClojureScript全体の型検査器ではなく、npmライブラリを使う箇所に絞って仮想TSXへ変換します。
+
+| 区分 | 主な書き方 |
+|------+------------|
+| 検査される | npmから =:require= した =[:> Comp {...}]= 、静的マップや =assoc= と =cond->= |
+| 検査される | コールバックと単一レンダープロップ子要素、npmの型が付く値への =.-prop= や =.method= や =..= や =#js= |
+| 検査される | =jsGlobals= 有効時の =js/...= 参照 |
+| 検査されない | =[:div {:on-clik ...}]= のような素のHiccup要素自体のprops、自作コンポーネント =[my-button {...}]= |
+| 検査されない | UIxやHelixの記法、変数経由で渡す動的propsマップ |
+
+素のHiccup要素でも、中に入っている =[:> ...]= や =js/...= 参照は検査対象になります。
+細かい変換ルールやリーダー条件分岐の扱いは [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md][docs/content-mapper.md]] にまとめてあります。
+
+** 抑制コメントとLSP、tsconfigの注意点
+
+*** 抑制コメントで個別の逃げ道を作る
+
+直前の行に =; @cljsound-ts-ignore= か =; @cljsound-ts-expect-error= を置くと、そのフォームの診断を抑えられます。
+サンプルの =src/app/view.cljs= でも、実行時のグローバル変数 =js/window.APP_VERSION= に使っています。
+
+#+begin_src clojure
+     ; The page that embeds this app defines APP_VERSION, so TypeScript has no type for it.
+     ; @cljsound-ts-ignore
+     [:footer "Version " (or js/window.APP_VERSION "dev")]
+#+end_src
+
+=@cljsound-ts-expect-error= は抑えるべきエラーがなくなると =cljsound2578= で失敗します。
+一時的な回避策を残しっぱなしにしにくくて便利ですね。
+
+*** =tsc --lsp --stdio= の応答とエディタでの扱い
+
+=initializationOptions= に ~runExternalCode: true~ を渡して、 =tsc --lsp --stdio= の応答も直接確認しました。
+=src/app/view.cljs= の =Button= にホバーすると =ButtonProps & React.RefAttributes<HTMLButtonElement>= が返ります。
+
+定義ジャンプでは =react-aria-components/dist/types/src/Button.d.ts= の71行目へ飛びました。
+未保存バッファ上で =.-isPresed= へ書き換えたときに =TS2551= が即時に返ることも確認できました。
+
+ただ普段の =.cljs= では =clojure-lsp= が動いていることが多いはずなので、まずはCIに =tsc --runExternalCode --noEmit= を足すのが現実的かなと思います。
+
+*** tsconfigの注意点
+
+=tsconfig.json= の =jsx= は ="react-jsx"= にしておくのがおすすめです。
+=jsx= を省略すると =.ts= 出力の直接呼び出しへ切り替わり、クラスコンポーネントを扱えなくなります。
+
+また ~exactOptionalPropertyTypes: true~ と =react-aria-components= 1.23.0の組み合わせでは、ライブラリ側の =.d.ts= に =TS2320= が6件出ます。
+そのため =skipLibCheck= を有効にしておくと安心です。
+
+=exactOptionalPropertyTypes= を外せば =skipLibCheck= なしでも通ります。
+
+** おわりに
+
+npmライブラリの複雑な型定義をClojure側へ再実装するのは大変ですが、Content Mappersで =tsc= へ委ねるとずいぶん身軽になります。
+JVMを立ち上げずに数百ミリ秒でReagentのpropsミスを止められるので、普段の開発でもかなり助かりそうです。
+
+興味があれば [[https://github.com/conao3/sample-cljsound-content-mapper][sample-cljsound-content-mapper]] をcloneして、手元でエラーが出るところから試してみてください。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
