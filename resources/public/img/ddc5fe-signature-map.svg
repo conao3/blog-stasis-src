@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <defs>
+    <style>
+      text { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
+      .mono { font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sec { font-size: 20px; font-weight: 700; fill: #0f4c81; }
+      .head-blue { font-size: 21px; font-weight: 700; fill: #0f4c81; }
+      .head-green { font-size: 21px; font-weight: 700; fill: #136f45; }
+      .head-amber { font-size: 21px; font-weight: 700; fill: #8a6d00; }
+      .head-slate { font-size: 21px; font-weight: 700; fill: #1e293b; }
+      .code { font-size: 20px; fill: #1f2328; }
+      .desc { font-size: 20px; fill: #334155; }
+    </style>
+    <marker id="lb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="680" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="28" y="46" class="title">One Lean handler signature drives HTTP input, 422 errors, and OpenAPI</text>
+
+  <!-- Top: Lean handler signature -->
+  <rect x="28" y="68" width="1044" height="142" rx="12" fill="#f8fafc" stroke="#0f4c81" stroke-width="2"/>
+  <text x="48" y="100" class="sec">Decorated Lean function example</text>
+  <text x="48" y="134" class="code mono">@[put "/items/{id}"]</text>
+  <text x="48" y="164" class="code mono">def update (id : Nat) (limit : Nat) (body : NewItem) : ApiM Item</text>
+  <text x="48" y="196" class="desc">routes% inspects names and types at compile time to bind each HTTP source</text>
+
+  <!-- Arrows Top -> Middle -->
+  <path d="M194,210 L194,254" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#lb-ah)"/>
+  <path d="M550,210 L550,254" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#lb-ah)"/>
+  <path d="M906,210 L906,254" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#lb-ah)"/>
+
+  <!-- Middle: Inferred HTTP inputs -->
+  <rect x="28" y="260" width="332" height="132" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
+  <text x="48" y="294" class="head-blue">From path</text>
+  <text x="48" y="330" class="code mono">id : Nat</text>
+  <text x="48" y="366" class="desc">Matches {id} in path</text>
+
+  <rect x="384" y="260" width="332" height="132" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2"/>
+  <text x="404" y="294" class="head-green">From query</text>
+  <text x="404" y="330" class="code mono">limit : Nat</text>
+  <text x="404" y="366" class="desc">Scalar, Option, or List</text>
+
+  <rect x="740" y="260" width="332" height="132" rx="12" fill="#fdf6dc" stroke="#8a6d00" stroke-width="2"/>
+  <text x="760" y="294" class="head-amber">From JSON body</text>
+  <text x="760" y="330" class="code mono">body : NewItem</text>
+  <text x="760" y="366" class="desc">Validated leandantic model</text>
+
+  <!-- Connector Middle -> Bottom -->
+  <path d="M194,392 L194,418 L906,418 L906,392" fill="none" stroke="#334155" stroke-width="2.2"/>
+  <path d="M550,392 L550,418" fill="none" stroke="#334155" stroke-width="2.2"/>
+  <path d="M283,418 L283,450" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#lb-ah)"/>
+  <path d="M817,418 L817,450" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#lb-ah)"/>
+
+  <!-- Bottom: 422 errors and OpenAPI 3.1.0 -->
+  <rect x="28" y="456" width="510" height="196" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <text x="48" y="490" class="head-slate">Aggregated 422 errors</text>
+  <text x="48" y="526" class="code mono">loc: ["path", "id"]</text>
+  <text x="48" y="556" class="code mono">loc: ["query", "limit"]</text>
+  <text x="48" y="586" class="code mono">loc: ["body", "name"]</text>
+  <text x="48" y="624" class="desc">Rejects invalid input before handler runs</text>
+
+  <rect x="562" y="456" width="510" height="196" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <text x="582" y="490" class="head-slate">Generated /openapi.json</text>
+  <text x="582" y="526" class="code mono">parameters: path id, query limit</text>
+  <text x="582" y="556" class="code mono">requestBody: NewItem schema</text>
+  <text x="582" y="586" class="code mono">responses: 200 Item / 422</text>
+  <text x="582" y="624" class="desc">Matches the handler signature</text>
+</svg>
