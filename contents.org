@@ -55874,15 +55874,15 @@ If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/
 :properties:
 :export_file_name: generated/contents/blog/2026/8ac927
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 02:39
+:export_updated: 2026-12-22 02:52
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
 :end:
 
-ReagentとReact Aria Componentsで画面を書いていると、propsの打ち間違いやコールバック引数の取り違えに気づきにくいですよね。
-=clj-kondo= も =shadow-cljs= も =node_modules= の =.d.ts= を読まないので、誤った指定でもそのままコンパイルが通ってしまいます。
+ClojureScriptからnpmライブラリやReactコンポーネントを使うとき、propsの型違いやコールバック引数の取り違え、プロパティ参照の誤りといった型エラーに気づきにくいですよね。
+=clj-kondo= も =shadow-cljs= も =node_modules= の =.d.ts= を読まないので、型が合わないままコンパイルが通ってしまいます。
 
-そこで [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ]] と同じ仕組みを使い、 =.cljs= からnpmの =.d.ts= を参照する =cljsound content-mapper= を作りました。
-[[/article/clojure-ecosystem][Clojureエコシステム全体の地図]] でも扱っている [[/blog/2026/dfce8d][cljsound]] のサブコマンドとして追加しており、4件のバグを入れたサンプルでは =.cljs= の行と列で4件すべてを検出できました。
+そこで [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ]] と同じ仕組みを使い、 =.cljs= の型エラーをnpmの =.d.ts= で検知する =cljsound content-mapper= を作りました。
+[[/article/clojure-ecosystem][Clojureエコシステム全体の地図]] でも扱っている [[/blog/2026/dfce8d][cljsound]] のサブコマンドとして提供しており、4件の型エラーを入れたサンプルでは =.cljs= の行と列で4件すべてを検出できました。
 
 [[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server]]
 
@@ -56013,11 +56013,10 @@ Reagentが実行時にキャメルケースへ直す仕様に合わせて変換�
 
 *** 手元のUIコード約800行を検査した結果
 
-手元で書いていたReagentとReact AriaのUIライブラリ約800行、 =[:>= 48箇所を検査してみたところ、誤検知は0件でした。
-そのうえで =:onPaste= 内の =e.target= から =selectionStart= と =selectionEnd= を読んでいた2箇所が見つかりました。
+手元で書いていたReagentとReact AriaのUIライブラリ約800行、 =[:>= 48箇所を検査したところ、誤検知は0件でした。
+さらに =:onPaste= 内で =EventTarget= 型の =e.target= から =selectionStart= と =selectionEnd= を読んでいた型エラー2箇所を検知できました。
 
-実行時は入力要素なので動きますが、Reactの型定義では =e.target= が =EventTarget= なので型上は保証されません。
-2箇所とも =e.currentTarget= へ直して型エラーを解消し、そのままCIへ組み込みました。
+どちらも =HTMLInputElement= 型になる =e.currentTarget= へ直して型エラーを解消し、そのままCIへ組み込みました。
 
 ** 検査される書き方とされない書き方
 
@@ -56074,7 +56073,7 @@ Emacsなら複数サーバーを1バッファへ接続できる [[https://github
 ** おわりに
 
 npmライブラリの複雑な型定義をClojure側へ再実装するのは大変ですが、Content Mappersで =tsc= へ委ねるとずいぶん身軽になります。
-JVMを立ち上げずに数百ミリ秒でReagentのpropsミスを止められるので、普段の開発でもかなり助かりそうです。
+JVMを立ち上げずに数百ミリ秒でClojureScriptの型エラーを検知できるので、普段の開発でもかなり助かりそうです。
 
 興味があれば [[https://github.com/conao3/sample-cljsound-content-mapper][sample-cljsound-content-mapper]] をcloneして、手元でエラーが出るところから試してみてください。
 
@@ -56082,17 +56081,17 @@ JVMを立ち上げずに数百ミリ秒でReagentのpropsミスを止められ�
 :properties:
 :export_file_name: generated/contents/blog/2026/491a1a
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 02:39
+:export_updated: 2026-12-22 02:52
 :export_lang: en
 :export_original: /blog/2026/8ac927
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
 :end:
 
-Typos in Reagent props and mismatched callback arguments slip past you when you build UIs with React Aria Components.
-Neither =clj-kondo= nor =shadow-cljs= reads =.d.ts= files in =node_modules=, so broken props compile without a warning.
+Type errors in npm interop, React component props, and callback arguments slip past you when you write ClojureScript UIs.
+Neither =clj-kondo= nor =shadow-cljs= reads =.d.ts= files in =node_modules=, so type mismatches compile without a warning.
 
-I built =cljsound content-mapper= on the same mechanism from [[/blog/2026/714c77][Importing .lean Files via TypeScript 7.1 Content Mappers]] so TypeScript 7.1 can check =.cljs= files against npm =.d.ts= definitions.
-I added it as a subcommand of [[/blog/2026/771955][cljsound]] (covered in [[/article/en/clojure-ecosystem][A Map of the Clojure Ecosystem]]), and on a sample containing 4 bugs it catches all 4 at their exact =.cljs= line and column.
+I built =cljsound content-mapper= on the same mechanism from [[/blog/2026/714c77][Importing .lean Files via TypeScript 7.1 Content Mappers]] so TypeScript 7.1 catches type errors in =.cljs= files against npm =.d.ts= definitions.
+It ships as a subcommand of [[/blog/2026/771955][cljsound]] (covered in [[/article/en/clojure-ecosystem][A Map of the Clojure Ecosystem]]), and on a sample with 4 type errors it catches all 4 at their exact =.cljs= line and column.
 
 [[github:conao3/rust-cljsound::Rust][A clojure.core type checker with soundness proofs in Lean 4 and a Rust language server]]
 
@@ -56224,10 +56223,9 @@ In the same repo, the clean =src/app/view.cljs= passes both =tsc= and =clj-kondo
 *** Checking ~800 Lines of My UI Library
 
 I ran the mapper over ~800 lines of my own Reagent and React Aria UI library covering 48 =[:>= call sites, and it produced 0 false positives.
-It flagged 2 real spots where an =:onPaste= handler read =selectionStart= and =selectionEnd= from =e.target=.
+It also caught 2 real type errors where an =:onPaste= handler read =selectionStart= and =selectionEnd= from =e.target= (typed as =EventTarget=).
 
-At runtime those targets happen to be input elements, so the code works, yet React's types declare =e.target= as =EventTarget= with no guarantee of either property.
-I switched both reads to =e.currentTarget=, cleared the 2 errors, and wired the check into CI.
+I switched both reads to =e.currentTarget= (typed as =HTMLInputElement=), cleared both errors, and wired the check into CI.
 
 ** Checked and Unchecked Patterns
 
@@ -56284,7 +56282,7 @@ Dropping =exactOptionalPropertyTypes= lets the check pass without =skipLibCheck=
 ** Wrapping Up
 
 Reimplementing complex npm type definitions in Clojure takes a lot of effort, and delegating that job to =tsc= through Content Mappers keeps the tooling lean.
-Catching Reagent prop typos in a couple hundred milliseconds without booting a JVM fits right into day-to-day work.
+Catching ClojureScript type errors in a couple hundred milliseconds without booting a JVM fits right into day-to-day work.
 
 Clone [[https://github.com/conao3/sample-cljsound-content-mapper][sample-cljsound-content-mapper]] and trigger the sample errors on your own machine to see how it behaves.
 
