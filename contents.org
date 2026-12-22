@@ -55874,7 +55874,7 @@ If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/
 :properties:
 :export_file_name: generated/contents/blog/2026/8ac927
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 00:24
+:export_updated: 2026-12-22 02:27
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
 :end:
 
@@ -55900,7 +55900,7 @@ Content Mappersの基本仕様や =--runExternalCode= の扱い、実行用JSを
 
 *** 既存プロジェクトへの導入手順
 
-=cljsound content-mapper= は [[https://github.com/conao3/rust-cljsound/releases/tag/v0.4.0][cljsound v0.4.0]] から利用できます。
+=cljsound content-mapper= は [[https://github.com/conao3/rust-cljsound/releases/tag/v0.4.0][cljsound v0.4.0]] から利用でき、 [[https://github.com/conao3/rust-cljsound/releases/tag/v0.5.0][v0.5.0]] でUIxやHelixの記法と =^:export= にも対応しました。
 手元のプロジェクトへ組み込む手順は次の3つです。
 
 - =cargo install cljsound --locked= や [[https://github.com/conao3/rust-cljsound/releases][GitHub Releases]] のバイナリで =cljsound= を =PATH= へ入れる
@@ -56017,7 +56017,7 @@ Reagentが実行時にキャメルケースへ直す仕様に合わせて変換�
 そのうえで =:onPaste= 内の =e.target= から =selectionStart= と =selectionEnd= を読んでいた2箇所が見つかりました。
 
 実行時は入力要素なので動きますが、Reactの型定義では =e.target= が =EventTarget= なので型上は保証されません。
-こうした微妙な読み取りを拾ってくれたのは嬉しかったですね。
+2箇所とも =e.currentTarget= へ直して型エラーを解消し、そのままCIへ組み込みました。
 
 ** 検査される書き方とされない書き方
 
@@ -56025,11 +56025,11 @@ Reagentが実行時にキャメルケースへ直す仕様に合わせて変換�
 
 | 区分 | 主な書き方 |
 |------+------------|
-| 検査される | npmから =:require= した =[:> Comp {...}]= 、静的マップや =assoc= と =cond->= |
+| 検査される | npmから =:require= したReagentの =[:> Comp {...}]= 、UIxやHelixの =($ Comp {...})= 、静的マップや =assoc= と =cond->= |
 | 検査される | コールバックと単一レンダープロップ子要素、npmの型が付く値への =.-prop= や =.method= や =..= や =#js= |
-| 検査される | =jsGlobals= 有効時の =js/...= 参照 |
+| 検査される | =jsGlobals= 有効時の =js/...= 参照、 =^:export= 付き =defn= や =def= を =.ts= から =import= する際の名前と引数検査 |
 | 検査されない | =[:div {:on-clik ...}]= のような素のHiccup要素自体のprops、自作コンポーネント =[my-button {...}]= |
-| 検査されない | UIxやHelixの記法、変数経由で渡す動的propsマップ |
+| 検査されない | 変数経由で渡す動的propsマップ (スプレッド構文を除く) |
 
 素のHiccup要素でも、中に入っている =[:> ...]= や =js/...= 参照は検査対象になります。
 細かい変換ルールやリーダー条件分岐の扱いは [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md][docs/content-mapper.md]] にまとめてあります。
@@ -56058,7 +56058,8 @@ Reagentが実行時にキャメルケースへ直す仕様に合わせて変換�
 定義ジャンプでは =react-aria-components/dist/types/src/Button.d.ts= の71行目へ飛びました。
 未保存バッファ上で =.-isPresed= へ書き換えたときに =TS2551= が即時に返ることも確認できました。
 
-ただ普段の =.cljs= では =clojure-lsp= が動いていることが多いはずなので、まずはCIに =tsc --runExternalCode --noEmit= を足すのが現実的かなと思います。
+普段の =.cljs= では =clojure-lsp= を使っていることが多いはずなので、まずはCIに =tsc --runExternalCode --noEmit= を足すのが始めやすいですね。
+Emacsなら複数サーバーを1バッファへ接続できる [[https://github.com/conao3/vowls.el][vowls.el]] (=v0.2.1=) で =clojure-lsp= と =tsc --lsp --stdio= を併用でき、設定例は [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md#editor-integration][docs/content-mapper.md]] に載せています。
 
 *** tsconfigの注意点
 
@@ -56081,7 +56082,7 @@ JVMを立ち上げずに数百ミリ秒でReagentのpropsミスを止められ�
 :properties:
 :export_file_name: generated/contents/blog/2026/491a1a
 :export_date: 2026-12-22 00:24
-:export_updated: 2026-12-22 00:24
+:export_updated: 2026-12-22 02:27
 :export_lang: en
 :export_original: /blog/2026/8ac927
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
@@ -56109,7 +56110,7 @@ I covered the Content Mappers protocol, =--runExternalCode=, and why =tsc= emits
 
 *** Adding cljsound content-mapper to an Existing Project
 
-=cljsound content-mapper= ships in [[https://github.com/conao3/rust-cljsound/releases/tag/v0.4.0][cljsound v0.4.0]].
+=cljsound content-mapper= ships from [[https://github.com/conao3/rust-cljsound/releases/tag/v0.4.0][cljsound v0.4.0]], and [[https://github.com/conao3/rust-cljsound/releases/tag/v0.5.0][v0.5.0]] adds UIx, Helix, and =^:export= support.
 Adding it to a project takes 3 steps:
 
 - Install =cljsound= onto your =PATH= via =cargo install cljsound --locked= or a binary from [[https://github.com/conao3/rust-cljsound/releases][GitHub Releases]].
@@ -56226,7 +56227,7 @@ I ran the mapper over ~800 lines of my own Reagent and React Aria UI library cov
 It flagged 2 real spots where an =:onPaste= handler read =selectionStart= and =selectionEnd= from =e.target=.
 
 At runtime those targets happen to be input elements, so the code works, yet React's types declare =e.target= as =EventTarget= with no guarantee of either property.
-Catching subtle assumptions like that felt great.
+I switched both reads to =e.currentTarget=, cleared the 2 errors, and wired the check into CI.
 
 ** Checked and Unchecked Patterns
 
@@ -56234,11 +56235,11 @@ This Content Mapper focuses on npm interop boundaries and translates those call 
 
 | Status | Patterns |
 |---+---|
-| Checked | =[:> Comp {...}]= required from npm, static maps, =assoc=, and =cond->= |
+| Checked | Reagent =[:> Comp {...}]= and UIx or Helix =($ Comp {...})= for npm-required components, static maps, =assoc=, and =cond->= |
 | Checked | Callbacks, single render-prop children, and =.-prop=, =.method=, =..=, or =#js= on npm-typed values |
-| Checked | =js/...= references when =jsGlobals= is enabled |
+| Checked | =js/...= references with =jsGlobals= enabled, plus importing =^:export= =defn= and =def= vars from =.ts= files |
 | Unchecked | Props on plain Hiccup elements such as =[:div {:on-clik ...}]= and custom components such as =[my-button {...}]= |
-| Unchecked | UIx or Helix syntax, and dynamic props maps passed through a variable |
+| Unchecked | Dynamic props maps passed through a variable (outside spread syntax) |
 
 The mapper still checks nested =[:> ...]= forms and =js/...= references inside plain Hiccup elements.
 You can find the full translation rules and reader-conditional behavior in [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md][docs/content-mapper.md]].
@@ -56267,7 +56268,8 @@ Hovering over =Button= in =src/app/view.cljs= returns =ButtonProps & React.RefAt
 Go-to-definition jumped to line 71 of =react-aria-components/dist/types/src/Button.d.ts=.
 Editing the unsaved buffer to =.-isPresed= returned =TS2551= right away.
 
-Most =.cljs= setups run =clojure-lsp= as the primary editor server, so adding =tsc --runExternalCode --noEmit= to CI makes a practical first step.
+Most =.cljs= setups run =clojure-lsp= as the primary editor server, so adding =tsc --runExternalCode --noEmit= to CI makes an easy first step.
+In Emacs, [[https://github.com/conao3/vowls.el][vowls.el]] (=v0.2.1=) attaches both =clojure-lsp= and =tsc --lsp --stdio= to the same buffer, and the working setup lives in [[https://github.com/conao3/rust-cljsound/blob/master/docs/content-mapper.md#editor-integration][docs/content-mapper.md]].
 
 *** tsconfig Notes
 
