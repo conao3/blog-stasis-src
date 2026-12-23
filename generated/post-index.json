@@ -26,7 +26,7 @@
       "testing",
       "macro"
     ],
-    "summary": "Lean 4の標準ライブラリには Std.Http が入っているので、外部フレームワークなしでもHTTPサーバー自体は立てられます。",
+    "summary": "Lean 4でFastAPI風にWeb APIを書けるライブラリleanboltを紹介。関数の引数名と型から入力検証とOpenAPI 3.1を生成し、Swagger UI、ReDoc、Scalarも自動で開けます。",
     "headings": [
       "デモを動かして試す",
       "3種類のドキュメント画面も自動で開ける",
@@ -70,7 +70,7 @@
       "testing",
       "macro"
     ],
-    "summary": "Lean 4 ships with Std.Http in its standard library, so you can start an HTTP server without an external framework.",
+    "summary": "leanbolt builds Lean 4 Web APIs with FastAPI-style attributes: argument names and types drive input validation, 422 errors, OpenAPI 3.1, and docs pages.",
     "headings": [
       "Try the Demo",
       "Three Built-in Documentation UIs",
@@ -95,7 +95,7 @@
     "pair": "/blog/2026/8ac927",
     "date": "2026-12-22",
     "datetime": "2026-12-22T00:24",
-    "updated": "2026-12-22",
+    "updated": "2026-12-23",
     "title": "Type-Checking ClojureScript Reagent Props with TypeScript 7.1",
     "tags": [
       "clojurescript",
@@ -110,7 +110,7 @@
       "shadow-cljs",
       "react-aria-components"
     ],
-    "summary": "Type errors in npm interop, React component props, and callback arguments slip past you when you write ClojureScript UIs.",
+    "summary": "Type-check ClojureScript Reagent props and npm interop against .d.ts files using TypeScript 7.1 and cljsound content-mapper, with setup steps and a sample.",
     "headings": [
       "Architecture and Minimal Setup",
       "Adding cljsound content-mapper to an Existing Project",
@@ -136,7 +136,7 @@
     "pair": "/blog/2026/491a1a",
     "date": "2026-12-22",
     "datetime": "2026-12-22T00:24",
-    "updated": "2026-12-22",
+    "updated": "2026-12-23",
     "title": "ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方",
     "tags": [
       "clojurescript",
@@ -151,7 +151,7 @@
       "shadow-cljs",
       "react-aria-components"
     ],
-    "summary": "ClojureScriptからnpmライブラリやReactコンポーネントを使うとき、propsの型違いやコールバック引数の取り違え、プロパティ参照の誤りといった型エラーに気づきにくいですよね。",
+    "summary": "cljsound content-mapperを使い、ClojureScriptのReagentコードをTypeScript 7.1とnpmの.d.tsで型検査する方法を解説。導入手順とclj-kondoなどとの比較も掲載。",
     "headings": [
       "仕組みと最小構成での導入",
       "既存プロジェクトへの導入手順",
@@ -191,7 +191,7 @@
       "formal-verification",
       "nodejs"
     ],
-    "summary": "TypeScript 7.1 Content Mappers let an external program translate another language into virtual TypeScript for type checking and LSP support.",
+    "summary": "Prototype a TypeScript 7.1 content mapper that imports .lean files, with type errors on unsaved edits, go-to-definition into Lean, and a separate JS build.",
     "headings": [
       "Sample Project and Mapper Design",
       "Returning Virtual TypeScript and Span Mappings from transform",
@@ -234,7 +234,7 @@
       "parser",
       "compiler"
     ],
-    "summary": "I built Ruby support for leanfran to connect Lean 4 and Ruby in both directions.",
+    "summary": "Call Lean 4 functions from Ruby, prove properties of handwritten Ruby methods in Lean, and parse JSON into validated structs with the leanfran Ruby gem.",
     "headings": [
       "Features of leanfran for Ruby",
       "Installing leanfran",
@@ -271,7 +271,7 @@
       "formal-verification",
       "nodejs"
     ],
-    "summary": "TypeScript 7.1 のContent Mappersは、外部プログラムで別言語を仮想TSに変換して型検査とLSPに組み込む仕組みです。",
+    "summary": "TypeScript 7.1のContent Mappersで.leanファイルを直接importするマッパーを試作。未保存の編集への型検査とLeanへの定義ジャンプの仕組み、実行用JSに別ビルドが必要な点を解説します。",
     "headings": [
       "題材とマッパーの仕組み",
       "仮想TSと位置マッピングを返すtransform",
@@ -314,7 +314,7 @@
       "parser",
       "compiler"
     ],
-    "summary": "Lean 4とRubyを双方向につなぐleanfranのRuby版を作りました。",
+    "summary": "Lean 4とRubyを双方向につなぐleanfranのRuby版を紹介。Leanで証明した関数をRubyから呼ぶ方法、RubyのメソッドをLeanで証明する方法、JSONを検証して受け取る方法を解説します。",
     "headings": [
       "leanfranのRuby版でできること",
       "leanfranを入れる",
@@ -355,7 +355,7 @@
       "mutation-testing",
       "money"
     ],
-    "summary": "Split a service across TypeScript on the frontend, Go or Rust on the backend, and Python in batch jobs, and existing money libraries can drift by 1 cent on the same invoice.",
+    "summary": "leancent defines one money allocation rule in Lean 4, proves its split totals and rounding, and generates TypeScript, Python, Rust, and Go packages from it.",
     "headings": [
       "Bugs and Drift in Existing Money Libraries",
       "Proving One Rule in Lean 4 and Emitting Four Languages",
@@ -373,7 +373,7 @@
       "/blog/2026/7c9712",
       "/blog/2026/968559"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/78d188",
@@ -401,7 +401,7 @@
       "mutation-testing",
       "money"
     ],
-    "summary": "画面はTypeScriptでバックエンドはGoやRust、バッチはPythonのように複数言語でサービスを組むと、既存の金額ライブラリを使うだけで同じ請求の按分が1セントずれることがあります。",
+    "summary": "金額を重みで按分するときの端数処理をLean 4で証明し、TypeScript、Python、Rust、Goのライブラリを生成するleancentを紹介。Dinero.jsやgo-moneyなどとの比較も掲載。",
     "headings": [
       "既存の金額ライブラリは何が問題なのか",
       "Lean 4の証明と4言語への単一出力で解決する",
@@ -419,7 +419,7 @@
       "/blog/2026/9087ca",
       "/blog/2026/ad14a8"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/1b434c",
@@ -446,7 +446,7 @@
       "nix",
       "ci"
     ],
-    "summary": "Updating a JSON Schema 2020-12 document carries the risk of breaking existing requests.",
+    "summary": "leanpact checks JSON Schema 2020-12 changes in Lean 4: it proves backward compatibility or prints a JSON counterexample. Includes a comparison with oasdiff.",
     "headings": [
       "Breaking compatibility by adding an optional property",
       "Try the browser demo and CLI",
@@ -457,7 +457,7 @@
     "linksTo": [
       "/blog/2026/21ebbd"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/58e978",
@@ -484,7 +484,7 @@
       "nix",
       "ci"
     ],
-    "summary": "JSON Schema 2020-12を更新するとき、既存のリクエストが壊れないか気になります。",
+    "summary": "JSON Schema 2020-12の変更が後方互換かを判定するLean 4製CLI、leanpactを紹介。壊れる変更には通らなくなるJSONの実例を返します。oasdiffやjsoncompatとの比較も掲載。",
     "headings": [
       "任意プロパティを足しただけで壊れる例",
       "ブラウザと手元で試す",
@@ -495,7 +495,7 @@
     "linksTo": [
       "/blog/2026/23d62c"
     ],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2026/d53f99",
@@ -523,7 +523,7 @@
       "testing",
       "mutation-testing"
     ],
-    "summary": "I built leandantic, a Pydantic-style JSON validation library for Lean 4.",
+    "summary": "leandantic brings Pydantic-style JSON validation to Lean 4: declare a model once to get all errors in one pass, JSON Schema, and proofs of its constraints.",
     "headings": [
       "Installation",
       "Define a Model and Collect All Errors",
@@ -566,7 +566,7 @@
       "testing",
       "mutation-testing"
     ],
-    "summary": "Lean 4向けのPydantic風JSON検証ライブラリleandanticを作りました。",
+    "summary": "Lean 4向けのPydantic風JSON検証ライブラリleandanticを紹介。型と制約の宣言から検証関数とJSON Schemaを生成し、エラーを一括で返します。検証済みの値は制約の証明を持ち、後続の処理で使えます。",
     "headings": [
       "導入",
       "モデルを書いて一括で検証する",
@@ -607,7 +607,7 @@
       "testing",
       "property-based-testing"
     ],
-    "summary": "I built the Java backend for leanfran so you can call Lean 4 functions and proof-carrying types as Java 21 records and sealed interfaces, published on Maven Central.",
+    "summary": "Call Lean 4 functions from Java 21, use Lean types as records and sealed interfaces with JSON checks, and prove Java static methods in Lean with leanfran.",
     "headings": [
       "Three ways to use it",
       "Writing Lean in a Java class",
@@ -1463,7 +1463,7 @@
       "linux",
       "video"
     ],
-    "summary": "On December 14, 2026, Tim Soret released deckard-ffmpeg, an LGPL-2.1+ fork of FFmpeg 9.1 tuned for his video player Deckard Player.",
+    "summary": "Deckard FFmpeg vs. FFmpeg 9.1 on Linux with the same GCC: 2.3x to 2.7x faster 4K 10-bit scaling, flat HEVC decode, and a 4-step optimization workflow.",
     "headings": [
       "Measuring Code Gains vs. Toolchain Differences on Linux",
       "A 4-Step Optimization Workflow for Other Software",
@@ -1503,7 +1503,7 @@
       "linux",
       "video"
     ],
-    "summary": "2026年12月14日、Tim Soretさんが自作の動画プレイヤーDeckard Player向けに最適化したFFmpeg 9.1のLGPL-2.1+フォーク deckard-ffmpeg を公開しました。",
+    "summary": "FFmpeg 9.1の高速化フォークdeckard-ffmpegを、同一GCCのLinux環境で実測。4K 10-bit変換は2.3倍から2.7倍でした。50コミットから、他のソフトウェアにも使える4段階の手順を整理します。",
     "headings": [
       "同一GCCと非PGOで確かめる実装差と環境差",
       "他のソフトウェアへ応用する4段階の最適化手順",
@@ -1735,7 +1735,7 @@
     "date": "2026-12-13",
     "datetime": "2026-12-13T20:52",
     "updated": "2026-12-13",
-    "title": "Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production",
+    "title": "Cloudflare Agents SDK on Workers Free Plan: 36 Samples Tested",
     "tags": [
       "cloudflare",
       "cloudflare-workers",
@@ -1750,7 +1750,7 @@
       "sandbox",
       "pnpm"
     ],
-    "summary": "Cloudflare's Agents SDK spans Durable Objects, Workflows, Workers AI, Vectorize, Browser Run, and MCP, so reading the pricing tables alone leaves open which features work on the…",
+    "summary": "I built 36 Cloudflare Agents SDK samples and got 34 live on the Workers Free Plan. See which features need billing, plus production limits and workarounds.",
     "headings": [
       "34 Samples Live on Free, 5 Features Blocked by Billing",
       "Four Standout Designs Among the 36 Samples",
@@ -1900,7 +1900,7 @@
       "release",
       "ts-jprs-secom-revoke"
     ],
-    "summary": "JPRSとセコム証明書の強制失効をWebとCLIで一括確認できるjprs-secom-revokeと、JavaのSHA1PRNG再現ラボを紹介。対象CAと12月22日への一部延期情報も掲載。",
+    "summary": "JPRS OV RSA CA 2024 G1など、JPRS、SECOM、NII UPKIの証明書が強制失効の対象かをWebとCLIで一括確認できるツールを紹介。12月22日への一部延期とSHA1PRNGの再現も解説。",
     "headings": [
       "何が起きているのか",
       "Web版とCLIの使い方",
@@ -3033,7 +3033,7 @@
     "date": "2026-12-09",
     "datetime": "2026-12-09T00:25",
     "updated": "2026-12-09",
-    "title": "Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran",
+    "title": "Guess-Free Logic Puzzles Proved in Lean 4, Run in TypeScript",
     "tags": [
       "lean",
       "typescript",
@@ -3048,7 +3048,7 @@
       "static-site",
       "math"
     ],
-    "summary": "I spotted \"Raden o Sagase\", a fan-made puzzle created by Akanetei Kutsu (茜亭くつ) on X.",
+    "summary": "Find Pekora is a 9x9 Star Battle puzzle solvable without guessing, with deduction rules proved in Lean 4 and compiled to browser TypeScript with leanfran.",
     "headings": [
       "Why Guess-Free Boards Are Hard: Two Separate Challenges",
       "Four Human Deduction Levels and a Counterexample in Lean 4",
@@ -3112,7 +3112,7 @@
     "date": "2026-12-08",
     "datetime": "2026-12-08T13:12",
     "updated": "2026-12-08",
-    "title": "Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan",
+    "title": "Agent-Ready Static Sites on the Cloudflare Workers Free Plan",
     "tags": [
       "cloudflare",
       "cloudflare-workers",
@@ -3127,7 +3127,7 @@
       "github-actions",
       "ci"
     ],
-    "summary": "Cloudflare's Markdown for Agents requires a Pro or higher paid plan and is unavailable on Free Plan zones.",
+    "summary": "Serve Markdown to AI agents from a static site on the Cloudflare Workers Free Plan with Transform Rules and _headers, and without running a Worker script.",
     "headings": [
       "Serving Static Assets Without a Worker Script",
       "Routing Accept: text/markdown With Transform Rules",
@@ -3447,7 +3447,7 @@
       "release-notes",
       "git"
     ],
-    "summary": "Emacs 31.1 adds treesit-enabled-modes, treesit-auto-install-grammar, and built-in grammar recipes inside each standard *-ts-mode.",
+    "summary": "Enable Tree-sitter in Emacs 31.1 with one or two lines of init.el: treesit-enabled-modes, automatic grammar installation, the setq pitfall, and NixOS setup.",
     "headings": [
       "Minimal config and what changed from Emacs 29 and 30",
       "Choosing treesit-auto-install-grammar and install paths",
@@ -3723,7 +3723,7 @@
       "differential-testing",
       "webassembly"
     ],
-    "summary": "You can combine Lean 4 and Rust in three ways: link the Lean runtime over C FFI, generate Rust code from Lean IR, or extract existing Rust functions into a Lean model for…",
+    "summary": "Compare three ways to combine Lean 4 and Rust: C FFI, generating Rust from Lean with leanfran, and verifying Rust functions in Lean with Charon and Aeneas.",
     "headings": [
       "Three approaches and how to choose",
       "Minimal steps to write Lean and call it from Rust",
@@ -3834,7 +3834,7 @@
     "date": "2026-11-28",
     "datetime": "2026-11-28T04:25",
     "updated": "2026-12-21",
-    "title": "bb-agent.el: Claude Code and Codex threads in Emacs, the way the bb GUI shows them",
+    "title": "bb-agent.el: Run Claude Code and Codex Threads in Emacs",
     "tags": [
       "emacs",
       "emacs-lisp",
@@ -3847,7 +3847,7 @@
       "bb-agent-el",
       "ts-bb-events"
     ],
-    "summary": "I made bb-agent.el, an Emacs package that drives bb, the tool that runs Claude Code and Codex as threads, the way bb's own GUI does.",
+    "summary": "bb-agent.el drives bb from Emacs: follow Claude Code and Codex threads live, answer approvals and questions with buttons, and pick models and permissions.",
     "headings": [
       "What bb is",
       "What bb-agent.el does",
@@ -4580,7 +4580,7 @@
       "linux",
       "turing-complete"
     ],
-    "summary": "git fetch はチューリング完全で、次の1行はそれで動くプログラムです。Gitはこれを、fetchのrefspecとremoteのグループと1つのincludeを書いた .git/config から動かします。",
+    "summary": "git fetch はチューリング完全で、次の1行はそれで動くプログラムです。Gitはこれをfetchのrefspecとremoteのグループと1つのincludeを書いた .git/config から動かします。",
     "headings": [
       "全体像",
       "作る機械",
@@ -4603,7 +4603,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T20:22",
     "updated": "2026-11-27",
-    "title": "leanfran for Go: call Lean 4 functions from Go, and prove Go functions in Lean",
+    "title": "leanfran for Go: Call Lean 4 from Go and Prove Go Code",
     "tags": [
       "lean",
       "go",
@@ -4618,7 +4618,7 @@
       "property-based-testing",
       "performance"
     ],
-    "summary": "I built the Go version of leanfran, which lets you call functions written and proved in Lean 4 from Go packages.",
+    "summary": "Call functions proved in Lean 4 from Go without cgo or a Lean runtime, use Lean structures as checked Go structs, and prove Go functions with leanfran.",
     "headings": [
       "Four ways to use it",
       "Writing Lean in a Go package",
@@ -4979,10 +4979,12 @@
       "Lean as a lingua franca"
     ],
     "linksTo": [
+      "/blog/2026/1b434c",
       "/blog/2026/1ff994",
       "/blog/2026/311be4",
       "/blog/2026/3b66b5",
       "/blog/2026/47c295",
+      "/blog/2026/69019d",
       "/blog/2026/714c77",
       "/blog/2026/7a37d0",
       "/blog/2026/88e5f5",
@@ -5201,7 +5203,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:40",
     "updated": "2026-11-27",
-    "title": "lean-rs: call Lean 4 functions from Rust, and prove Rust functions in Lean",
+    "title": "lean-rs: Call Lean 4 from Rust and Prove Rust Functions",
     "tags": [
       "lean",
       "rust",
@@ -5216,7 +5218,7 @@
       "macro",
       "crates-io"
     ],
-    "summary": "I wrote lean-rs, a library that lets you call functions written and proved in Lean 4 from Rust.",
+    "summary": "Call functions proved in Lean 4 from Rust with lean-rs, compile Lean projects to Rust modules that build with cargo alone, and prove Rust functions in Lean.",
     "headings": [
       "Three ways to use it",
       "Write Rust functions in Lean",
@@ -5292,7 +5294,7 @@
       "release",
       "rust-plamo-tr-local"
     ],
-    "summary": "I wrote plamo-tr-local, a Rust CLI that runs Preferred Networks' translation model PLaMo 3 Translate on your machine and translates text in a shell pipe.",
+    "summary": "plamo-tr-local is a single-binary Rust CLI that runs PLaMo 3 Translate on your machine, with shell pipes, glossaries, writing styles, and JSON output.",
     "headings": [
       "Why I wrote it",
       "Differences from official plamo-translate-cli and when to use each",
@@ -5768,7 +5770,7 @@
       "python",
       "cli"
     ],
-    "summary": "ソフトウェア工場の事例を 前の記事 で調べたので、手元でもVercel Boardを使って工場を組んでみました。",
+    "summary": "Vercel Boardを使い、2台のPCでClaude CodeやCodexなどのエージェントを動かすソフトウェア工場の構成を紹介。約500行のPython製管理サーバーが、ワーカーの起動と完了通知を受け持ちます。",
     "headings": [
       "全体の形",
       "タスクを積む",
@@ -6012,7 +6014,7 @@
       "linter",
       "nix"
     ],
-    "summary": "Lean 4のフォーマッタleanwispを作りました。Lean本体のparserで読んで、Leanのformatterが作る文書を、Leanの標準ライブラリとMathlibのスタイルガイドから決めた形に並べ直します。",
+    "summary": "Lean 4のフォーマッタleanwispを作りました。Lean本体のparserで読んでLeanのformatterが作る文書をLeanの標準ライブラリとMathlibのスタイルガイドから決めた形に並べ直します。",
     "headings": [
       "整形の例",
       "Lean本体のparserを使う理由",
@@ -6088,7 +6090,7 @@
       "testing",
       "nix"
     ],
-    "summary": "PEP 638 はPythonに構文マクロを足す提案で、 name! の形で書いたマクロを、コンパイルするときにPythonで書いた関数が展開してASTを書き換えます。",
+    "summary": "PEP 638 はPythonに構文マクロを足す提案で、 name! の形で書いたマクロをコンパイルするときにPythonで書いた関数が展開してASTを書き換えます。",
     "headings": [
       "マクロを書いて使う",
       "マクロの構文",
@@ -6162,7 +6164,7 @@
       "testing",
       "github-pages"
     ],
-    "summary": "トロントのMongoDBハッカソンに1人で参加して、T3 Codeで複数のAIエージェントを動かしながら、PayProofという請求書処理アプリと、その動画、サイト、発表資料を作りました。",
+    "summary": "トロントのMongoDBハッカソンに1人で参加してT3 Codeで複数のAIエージェントを動かしながら、PayProofという請求書処理アプリとその動画、サイト、発表資料を作りました。",
     "headings": [
       "イベントと作ったもの",
       "T3 Codeでの体制",
@@ -6200,7 +6202,7 @@
       "testing",
       "differential-testing"
     ],
-    "summary": "Lean 4で書いて証明した関数を、Rust、Python、TypeScript、Clojureから呼べるleanfranを作りました。",
+    "summary": "Lean 4で書いて証明した関数をRust、Python、TypeScript、Clojureから呼べるleanfranを作りました。",
     "headings": [
       "証明した関数をアプリケーションで使う",
       "対応する言語",
@@ -6214,7 +6216,9 @@
       "/blog/2026/2ce74f",
       "/blog/2026/339dac",
       "/blog/2026/4e5aa2",
+      "/blog/2026/58e978",
       "/blog/2026/640cb4",
+      "/blog/2026/78d188",
       "/blog/2026/9e1c24",
       "/blog/2026/ad14a8",
       "/blog/2026/b43a06",
@@ -6245,7 +6249,7 @@
       "lean-py",
       "lean-leanfran"
     ],
-    "summary": "Lean 4で書いて証明した関数をPythonから呼べるようにする、lean-pyを作りました。",
+    "summary": "Lean 4で書いて証明した関数をPythonから呼べるようにするlean-pyを作りました。",
     "headings": [
       "3つの使い方",
       "PythonのファイルにLeanを書く",
@@ -6285,7 +6289,7 @@
       "emacs",
       "vscode"
     ],
-    "summary": "エディタと言語サーバーはLanguage Server Protocol、略してLSPで通信しています。",
+    "summary": "LSPの通信が仕様どおりかを検査するRust製ツールlsp-touchstoneを紹介。Leanで証明した判定も使い、lsp-mode、Neovim、VS Code、rust-analyzerに見つけた仕様違反を解説します。",
     "headings": [
       "作ったもの",
       "Leanで証明した部分",
@@ -6325,7 +6329,7 @@
       "webassembly",
       "crates-io"
     ],
-    "summary": "lean-ritsuryo は、日本の法令が定める期間と税額の計算をLean 4で書き、条文を写した仕様と一致することを証明したライブラリです。",
+    "summary": "lean-ritsuryo は日本の法令が定める期間と税額の計算をLean 4で書き条文を写した仕様と一致することを証明したライブラリです。",
     "headings": [
       "ブラウザで計算する",
       "Rustから呼ぶ",
@@ -6361,7 +6365,7 @@
       "macro",
       "crates-io"
     ],
-    "summary": "Lean 4で書いて証明した関数をRustから呼べるようにする、lean-rsを作りました。",
+    "summary": "Lean 4で証明した関数をRustから呼べるlean-rsを紹介。lean!マクロでの埋め込み、CLIでのRust変換、Rustの関数をLeanで証明する方法を解説。生成したRustはcargoだけでビルドできます。",
     "headings": [
       "3つの使い方",
       "LeanでRustの関数を書く",
@@ -6482,7 +6486,7 @@
       "malli",
       "cli"
     ],
-    "summary": "Lean 4で書いて証明した関数をClojureから呼び、Clojureで書いた関数の性質をLeanで証明するためのライブラリとして、lean-cljを作りました。",
+    "summary": "Lean 4で書いて証明した関数をClojureから呼びClojureで書いた関数の性質をLeanで証明するためのライブラリとしてlean-cljを作りました。",
     "headings": [
       "3つの使い方",
       "Leanで書いてClojureから呼ぶ",
@@ -6508,7 +6512,7 @@
     "date": "2026-11-05",
     "datetime": "2026-11-05T18:56",
     "updated": "2026-11-05",
-    "title": "awsr: the AWS CLI v2 in Rust, with the same output and up to 550 times the speed",
+    "title": "awsr: AWS CLI v2 in Rust, Same Output and Up to 550x Faster",
     "tags": [
       "rust",
       "aws",
@@ -6523,7 +6527,7 @@
       "testing",
       "nix"
     ],
-    "summary": "I wrote awsr, a Rust CLI that takes the command line of the AWS CLI v2 and prints the same bytes as the official CLI.",
+    "summary": "awsr is a Rust CLI that matches AWS CLI v2 json, text, and table output byte for byte. sts get-caller-identity takes 6.0 ms, compared with 659 ms for aws.",
     "headings": [
       "Usage",
       "Speed",
@@ -6681,7 +6685,7 @@
       "cli",
       "latex"
     ],
-    "summary": "Leanで書く証明付きの日付と税計算 で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。",
+    "summary": "Lean 4で書いたlean-ritsuryoの論文を、AIを使った数学研究のアーカイブaiXivへ投稿した記録。送るもの、CLIでの投稿手順、セッションの記録を添付しない方法、審査と改訂の流れを紹介します。",
     "headings": [
       "招待のメール",
       "aiXivとは",
@@ -6758,7 +6762,7 @@
       "nix",
       "testing"
     ],
-    "summary": "控訴期間の末日や所得税の額は条文を読めば計算の手順が決まるのですが、年末年始に当たる末日の繰り下げや税率の区分の境目のように、手で計算すると間違えやすい所があります。",
+    "summary": "控訴期間などの期限や所得税、相続税、消費税を計算するLean 4製ライブラリとCLIのlean-ritsuryoを紹介。条文を写した定義と計算結果が一致することを、Leanで証明する方法を解説します。",
     "headings": [
       "使ってみる",
       "控訴期間",
@@ -6799,7 +6803,7 @@
       "systemd",
       "qemu"
     ],
-    "summary": "Emacsを使っていると、シェルから現在のEmacsのインスタンスを使ってファイル編集したいことがあります。",
+    "summary": "NixOSのservices.emacsでEmacsをサーバーとして常駐させ、emacsclientからファイルを開く設定と使い方を紹介。NixのFlakeとQEMUのVMで試せる検証環境のコードも掲載しています。",
     "headings": [
       "emacsclientとは",
       "検証環境",

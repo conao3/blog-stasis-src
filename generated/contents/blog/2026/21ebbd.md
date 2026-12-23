@@ -42,6 +42,8 @@ If I rewrite the function in another language, I have to check again that the re
 
 I have in mind writing functions such as date and money calculations, sorting data, and state transitions in Lean, and writing the UI and the HTTP handling in the language you usually use.
 
+For example, [leancent](/blog/2026/69019d) generates money allocation packages for TypeScript, Python, Rust, and Go, and [leanpact](/blog/2026/1b434c) runs its JSON Schema compatibility checker in the browser as Wasm.
+
 
 # Supported languages
 

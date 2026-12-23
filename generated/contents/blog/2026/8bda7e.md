@@ -227,7 +227,7 @@ subvecの外にある元のvectorの要素が書き換わって、見かけは�
 </tr>
 
 <tr>
-<td class="org-left">引数3つ以上の関数型インターフェースで、型の分かる呼び出しのintの返り値が黙って切り詰められる</td>
+<td class="org-left">引数3つ以上の関数型インターフェースで、型の分かる呼び出しのintの返り値がエラーなしで切り詰められる</td>
 <td class="org-left"><code>(fn [a b c] 4294967297)</code> が1を返し、 <code>(fn [a b] 4294967297)</code> は <code>ArithmeticException</code></td>
 </tr>
 

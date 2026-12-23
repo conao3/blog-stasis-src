@@ -26,10 +26,17 @@
     :text "GitHub Actions の完了をターミナルで待つ gh 拡張。複数のエージェントが同じコミットの CI を待つときも、サーバーがまとめて結果を受け取り、各端末に知らせます。"
     :source "https://github.com/conao3/gh-lookout"}
    {:name "Elispore"
-    :host "elispore.conao3.com"
+    :host "s.conao3.com/tools/elispore"
+    :url "https://s.conao3.com/tools/elispore/"
     :lang "en"
     :text "GitHub にある Emacs のパッケージを探すサイト。定期的に更新するカタログを検索し、そのままソースへ移れます。"
     :source "https://github.com/conao3/ts-elispore"}
+   {:name "JSON Schema Diff"
+    :host "s.conao3.com/tools/json-schema-diff"
+    :url "https://s.conao3.com/tools/json-schema-diff/"
+    :lang "ja"
+    :text "JSON Schema の変更前と変更後を比較し、後方互換性を壊す変更と、通らなくなる値の例を返すツール。Lean 4 で作った leanpact をブラウザ内で動かします。"
+    :source "https://github.com/conao3/lean-leanpact"}
    {:name "GNU Emacs マニュアル (機械翻訳)"
     :host "emacs-doc.conao3.com"
     :lang "ja"
@@ -61,9 +68,9 @@
             [:div {:class "content"}
              [:p "このブログのほかに、conao3.com のサブドメインで公開しているサイトです。"]
              [:ul {:class "site-list"}
-              (for [{:keys [name host lang text source]} sites]
+              (for [{:keys [name host url lang text source]} sites]
                 [:li
-                 [:a {:href (str "https://" host "/") :lang lang} [:strong name]]
+                 [:a {:href (or url (str "https://" host "/")) :lang lang} [:strong name]]
                  [:span {:class "site-host"} host]
                  [:p text]
                  (when source

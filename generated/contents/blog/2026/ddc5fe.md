@@ -4,6 +4,7 @@ Updated: 2026-12-22 10:56
 Lang: en
 Original: /blog/2026/caac34
 Tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
+Summary: leanbolt builds Lean 4 Web APIs with FastAPI-style attributes: argument names and types drive input validation, 422 errors, OpenAPI 3.1, and docs pages.
 
 
 Lean 4 ships with `Std.Http` in its standard library, so you can start an HTTP server without an external framework.

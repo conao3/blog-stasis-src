@@ -1,9 +1,10 @@
-Title: Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan
+Title: Agent-Ready Static Sites on the Cloudflare Workers Free Plan
 Date: 2026-12-08 13:12
 Updated: 2026-12-08 13:12
 Lang: en
 Original: /blog/2026/62c78e
 Tags: cloudflare cloudflare-workers ai-agent static-site deployment blog-stasis-src blog stasis clojure markdown github-actions ci
+Summary: Serve Markdown to AI agents from a static site on the Cloudflare Workers Free Plan with Transform Rules and _headers, and without running a Worker script.
 
 
 Cloudflare's [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing) requires a Pro or higher paid plan and is unavailable on Free Plan zones.

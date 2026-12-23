@@ -2,12 +2,13 @@ Title: Leanで仕様に厳格なLSPのクライアントとサーバーを作り
 Date: 2026-11-09 17:30
 Updated: 2026-11-09 17:30
 Tags: lean rust lsp formal-verification testing release rust-lsp-touchstone lean-rs lean-leanfran cli emacs vscode
+Summary: LSPの通信が仕様どおりかを検査するRust製ツールlsp-touchstoneを紹介。Leanで証明した判定も使い、lsp-mode、Neovim、VS Code、rust-analyzerに見つけた仕様違反を解説します。
 
 
 エディタと言語サーバーはLanguage Server Protocol、略してLSPで通信しています。
-いろいろなエディタと言語サーバーを使っていて、どれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
+いろいろなエディタと言語サーバーを使っていてどれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
 
-そこで、仕様に厳格なクライアントとサーバーを作って、通信が仕様どおりかを判定できるようにしました。
+そこで仕様に厳格なクライアントとサーバーを作って通信が仕様どおりかを判定できるようにしました。
 判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[lean-rs](/blog/2026/b43a06) でRustに変換しています。
 これを5つのエディタとrust-analyzerにつないでみたところ、lsp-mode、Neovim、VS Code、rust-analyzerには仕様が禁じる動きがあり、eglotとHelixにも仕様の読み方が分かれる動きがありました。
 
@@ -23,25 +24,30 @@ lsp-touchstoneには3つの動かし方があります。
 
 ![img](../../../../resources/public/img/ccc5ed-modes.svg)
 
--   clientはブラウザのweb UIから言語サーバーを起動し、リクエストや通知を手で送ります。
--   proxyはエディタと言語サーバーのあいだに入り、すべてのメッセージを検査しながら中継します。
--   serverはエディタの言語サーバーとして動き、仕様にあるサーバーからのリクエストと通知を順に送ります。
+clientはブラウザのweb UIから言語サーバーを起動し、リクエストや通知を手で送ります。
+proxyはエディタと言語サーバーのあいだに入り、すべてのメッセージを検査しながら中継します。
 
+serverはエディタの言語サーバーとして動き、仕様にあるサーバーからのリクエストと通知を順に送ります。
 3つとも同じ検査を使っています。
-検査に使う型と、各メソッドがどのcapability (クライアントとサーバーが初期化のときに宣言する、自分が扱える機能) に対応するかは、LSP 3.18の仕様のメタモデル [metaModel.json](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel) から読んでいます。
+
+検査に使う型と各メソッドがどのcapability (クライアントとサーバーが初期化のときに宣言する、自分が扱える機能) に対応するかはLSP 3.18の仕様のメタモデル [metaModel.json](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel) から読んでいます。
 指摘は80種類あり (一覧は [docs/rules.md](https://github.com/conao3/rust-lsp-touchstone/blob/89ca481/docs/rules.md) にあります)、仕様が禁じることはerrorに、仕様が許していても実装によって読み方が分かれることはwarningにしています。
 
 
 # Leanで証明した部分
 
-判定する側が間違っていると指摘も信用できないので、計算を間違えやすい3つの部分をLeanで書いて、性質を証明しました。
+判定する側が間違っていると指摘も信用できないので、計算を間違えやすい3つの部分をLeanで書いて性質を証明しました。
 
--   LSPの位置は行と文字のオフセットで表し、UTF-8、UTF-16、UTF-32のどの単位で文字を数えるかを初期化のときに決めます。 `😀` はUTF-32では1、UTF-16では2、UTF-8では4と数えます。単位のあいだの変換について、往復すると元に戻ることと、文字の途中を指す位置を見分けられることを証明しています。
--   `didChange` で届いた変更を、手元に持つ文書の写しに当てて範囲を置き換える計算です。範囲の前後が残ること、新しい文字列がその位置に入ること、長さが期待どおりになることを証明しています。
--   進捗の状態の移り方です。サーバーは進捗を `begin` 、何回かの `report` 、 `end` の順に送ります。
+1つ目は位置の変換です。
+LSPの位置は行と文字のオフセットで表し、UTF-8、UTF-16、UTF-32のどの単位で文字を数えるかを初期化のときに決めます。
+`😀` はUTF-32では1、UTF-16では2、UTF-8では4と数え、単位のあいだの変換について往復すると元に戻ることと文字の途中を指す位置を見分けられることを証明しています。
 
+2つ目は `didChange` で届いた変更を手元に持つ文書の写しに当てて範囲を置き換える計算です。
+範囲の前後が残ることと新しい文字列がその位置に入ること、さらに長さが期待どおりになることを証明しています。
+
+3つ目は進捗の状態の移り方で、サーバーは進捗を `begin` と何回かの `report` と `end` の順に送ります。
 進捗の部分は次のように書いています ( `TokenState` と `ProgressKind` の型の定義と、ほかの定理は省いています)。
-`lean!` の中のコードは、ビルドのときにLeanが証明を検査して、lean-rsがRustの関数にします。
+`lean!` の中のコードはビルドのときにLeanが証明を検査してlean-rsがRustの関数にします。
 
 ```rust
 lean_rust::lean! {
@@ -59,14 +65,14 @@ lean_rust::lean! {
 }
 ```
 
-`ended_accepts_nothing` は、 `end` のあとはどの進捗も受け付けないことを示しています。
-proxyは進捗の通知を受けるたびにこの `step` を呼んで、 `none` が返ったら違反として報告します。
+`ended_accepts_nothing` は `end` のあとはどの進捗も受け付けないことを示しています。
+proxyは進捗の通知を受けるたびにこの `step` を呼んで `none` が返ったら違反として報告します。
 
 
 # 見つかった仕様違反
 
-`make check-editors` で、eglot、lsp-mode、Neovim、Helix、VS Codeを人の操作なしに動かせるようにしてあります。
-それぞれのエディタをlsp-touchstoneのserverと、proxyを通したrust-analyzerに別々につないで、hover、補完、定義へのジャンプ、1行の入力、コードアクションによる編集、保存、終了の順に操作します。
+`make check-editors` でeglot、lsp-mode、Neovim、Helix、VS Codeを人の操作なしに動かせるようにしてあります。
+それぞれのエディタをlsp-touchstoneのserverとproxyを通したrust-analyzerに別々につないでhover、補完、定義へのジャンプ、1行の入力、コードアクションによる編集、保存、終了の順に操作します。
 エディタとrust-analyzerはnixpkgsから入れていて、バージョンは次のとおりです。
 
 -   Emacs 31.1、eglot 1.24.31、lsp-mode 20261020.1728
@@ -78,26 +84,31 @@ proxyは進捗の通知を受けるたびにこの `step` を呼んで、 `none`
 
 ## 終わり方
 
-LSPでは、クライアントが `shutdown` を送り、応答を受けてから `exit` を送って終わります。
-[仕様](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#shutdown) は、 `shutdown` を送ったあとのクライアントが `exit` のほかにリクエストも通知も送ってはいけないと定めています。
+LSPではクライアントが `shutdown` を送り応答を受けてから `exit` を送って終わります。
+[仕様](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#shutdown) は `shutdown` を送ったあとのクライアントが `exit` のほかにリクエストも通知も送ってはいけないと定めています。
 
 > Clients must not send any requests or notifications other than `exit` to a server to which they have sent a shutdown request. Clients should also wait with sending the `exit` notification until they have received a response from the `shutdown` request.
 
-6つの実装は、それぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorです (「回によって」と書いたものは、何回か実行したうちの一部で出たものです)。
+6つの実装はそれぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorです (「回によって」と書いたものは、何回か実行したうちの一部で出たものです)。
 
--   eglotは `exit` に `"params": {}` を付けて送ります。[仕様のexit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#exit) はparamsを持たない通知なので、warningにしています。
--   lsp-modeは `exit` を送らずにサーバーのプロセスを終わらせ、回によっては `"params": null` を付けた `exit` を送ります。[JSON-RPC 2.0](https://www.jsonrpc.org/specification#parameter_structures) は「If present, parameters for the rpc call MUST be provided as a Structured value. Either by-position through an Array or by-name through an Object.」と定めていて、 `null` は仕様に合いません。
--   Neovimはrust-analyzerとつないだとき、回によって `shutdown` のあとに `textDocument/semanticTokens` のリクエストを送ります。
--   VS Codeのクライアントは回によって `shutdown` のあとに `$/cancelRequest` を送ります。
--   Helixは回によって `exit` が届く前にサーバーのプロセスを終わらせます。
--   rust-analyzerはクライアントから受けたリクエストに答えないまま `shutdown` に応答し、終了します。
+eglotは `exit` に `"params": {}` を付けて送ります。
+[仕様のexit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#exit) はparamsを持たない通知なのでwarningにしています。
+
+lsp-modeは `exit` を送らずにサーバーのプロセスを終わらせ、回によっては `"params": null` を付けた `exit` を送ります。
+[JSON-RPC 2.0](https://www.jsonrpc.org/specification#parameter_structures) は「If present, parameters for the rpc call MUST be provided as a Structured value. Either by-position through an Array or by-name through an Object.」と定めていて `null` は仕様に合いません。
+
+Neovimはrust-analyzerとつないだとき回によって `shutdown` のあとに `textDocument/semanticTokens` のリクエストを送ります。
+VS Codeのクライアントも回によって `shutdown` のあとに `$/cancelRequest` を送ります。
+
+Helixは回によって `exit` が届く前にサーバーのプロセスを終わらせます。
+rust-analyzerはクライアントから受けたリクエストに答えないまま `shutdown` に応答して終了します。
 
 
 ## 宣言していない機能
 
-LSPでは、クライアントとサーバーが `initialize` で自分が扱える機能をcapabilityとして宣言するので、相手が宣言していない機能のリクエストは、送っても相手が扱えるとは限りません。
+LSPではクライアントとサーバーが `initialize` で自分が扱える機能をcapabilityとして宣言するので、相手が宣言していない機能のリクエストは送っても相手が扱えるとは限りません。
 
-clientのweb UIでrust-analyzerを起動し、初期化してからファイルを1つ開くと、次の指摘が出ます。
+clientのweb UIでrust-analyzerを起動して初期化してからファイルを1つ開くと次の指摘が出ます。
 
 ![img](../../../../resources/public/img/ccc5ed-finding.png)
 
@@ -109,17 +120,21 @@ Helixは「メソッドが見つからない」というエラーを返しまし
 
 ## ほかの振る舞い
 
--   rust-analyzerは [window/workDoneProgress/create](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#window_workDoneProgress_create) の応答を受ける前に、そのtokenで進捗を送り始めることがあります。仕様は応答がエラーのときにそのtokenで進捗を送ることを禁じているので、応答を待たずに送ると、エラーが返ったときに違反になります。
--   lsp-modeは、Emacsが最初の保存でファイルをバックアップの `main.rs~` に改名するとき、 `workspace/willRenameFiles` をサーバーに送ります。
--   serverは、位置を数える単位をクライアントが示した中から `utf-32` 、 `utf-8` 、 `utf-16` の順に選びます。eglot、lsp-mode、Neovim、Helixでは `utf-32` になり、VS Codeのクライアントは `utf-16` しか示しません。
+rust-analyzerは [window/workDoneProgress/create](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#window_workDoneProgress_create) の応答を受ける前にそのtokenで進捗を送り始めることがあります。
+仕様は応答がエラーのときにそのtokenで進捗を送ることを禁じているので、応答を待たずに送るとエラーが返ったときに違反になります。
+
+lsp-modeはEmacsが最初の保存でファイルをバックアップの `main.rs~` に改名するとき `workspace/willRenameFiles` をサーバーに送ります。
+
+serverは位置を数える単位をクライアントが示した中から `utf-32` 、 `utf-8` 、 `utf-16` の順に選びます。
+eglot、lsp-mode、Neovim、Helixでは `utf-32` になり、VS Codeのクライアントは `utf-16` しか示しません。
 
 
 ## 正しく動いたところ
 
-serverはコードアクションから `workspace/applyEdit` でエディタに編集を送り、そのあとエディタが送る `didChange` から文書の中身を計算して、送った編集を当てた文書と一致するかを確かめます。
-こちらは5つのエディタすべてが、編集を正しく適用しました。
+serverはコードアクションから `workspace/applyEdit` でエディタに編集を送り、そのあとエディタが送る `didChange` から文書の中身を計算して送った編集を当てた文書と一致するかを確かめます。
+こちらは5つのエディタすべてが編集を正しく適用しました。
 
-編集の適用のように画面に結果が出る機能なら、おかしければ使う人がすぐ気づきますが、見つかった違反はどれもエディタを閉じる途中や、画面に何も出ないやりとりの中で起きていました。
+編集の適用のように画面に結果が出る機能ならおかしければ使う人がすぐ気づきますが、見つかった違反はどれもエディタを閉じる途中や画面に何も出ないやりとりの中で起きていました。
 実際のエディタや言語サーバーは仕様に合わないメッセージを受けても止まらずに受け流すので、違反をした側には何も返らず、違反を見つけるには受け流さずに指摘する相手が要るのだと思っています。
 
 
@@ -134,6 +149,6 @@ proxyを起動するコマンドを言語サーバーのコマンドとしてエ
                                "--server-command-args" "rust-analyzer")))
 ```
 
-`--server-command-args` のあとには本来の言語サーバーのコマンドを書き、 `--web-ui-port` を付けると、通信をその場で表示するweb UIのURLを標準エラーに出します。
-lsp-mode、Neovim、Helix、VS Codeの設定と、エディタごとの結果の詳細は [docs/editors.md](https://github.com/conao3/rust-lsp-touchstone/blob/master/docs/editors.md) にあります。
+`--server-command-args` のあとには本来の言語サーバーのコマンドを書き、 `--web-ui-port` を付けると通信をその場で表示するweb UIのURLを標準エラーに出します。
+lsp-mode、Neovim、Helix、VS Codeの設定とエディタごとの結果の詳細は [docs/editors.md](https://github.com/conao3/rust-lsp-touchstone/blob/master/docs/editors.md) にあります。
 
