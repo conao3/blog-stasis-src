@@ -16328,11 +16328,11 @@ posframe自体の装飾は常識的な範囲に滞まっているので、
 :export_summary: 控訴期間などの期限や所得税、相続税、消費税を計算するLean 4製ライブラリとCLIのlean-ritsuryoを紹介。条文を写した定義と計算結果が一致することを、Leanで証明する方法を解説します。
 :end:
 
-控訴期間の末日や所得税の額は条文を読めば計算の手順が決まるのですが、年末年始に当たる末日の繰り下げや税率の区分の境目のように、手で計算すると間違えやすい所があります。
-プログラムに書いたとしても、その計算が条文どおりかを確かめるのには手間がかかります。
+控訴期間の末日や所得税の額は条文を読めば計算の手順が決まるのですが、年末年始に当たる末日の繰り下げや税率の区分の境目のように手で計算すると間違えやすい所があります。
+プログラムに書いたとしてもその計算が条文どおりかを確かめるのには手間がかかります。
 
-そこで、日本の法令が定める期間と税額の計算をLean 4で書いたライブラリとCLIの [[https://github.com/conao3/lean-ritsuryo][lean-ritsuryo]] を作りました。
-ライブラリの関数には、条文を写して書いた定義と結果が一致することの証明を付けていて、CLIもこの関数を呼んで計算します。
+そこで日本の法令が定める期間と税額の計算をLean 4で書いたライブラリとCLIの [[https://github.com/conao3/lean-ritsuryo][lean-ritsuryo]] を作りました。
+ライブラリの関数には条文を写して書いた定義と結果が一致することの証明を付けていて、CLIもこの関数を呼んで計算します。
 
 扱う計算は民法の期間計算、祝日の判定、控訴期間などの期限、所得税、相続税、消費税、延滞税、利子税、加算税の税額と、国税の端数処理です。
 以下の出力はどれもv0.5.0の =ritsuryo= で実行した結果です。
@@ -16350,7 +16350,7 @@ CLIの引数はAWS CLIと同じ文法で書きます。
 
 *** 控訴期間
 2026-12-15に判決の送達を受けたときの控訴期間を計算してみます。
-2週間の末日は2026-12-29ですが、この日は年末年始に当たるので、[[https://laws.e-gov.go.jp/law/408AC0000000109#Mp-Pa_1-Ch_5-Se_3-At_95-Pr_3][民事訴訟法 第95条第3項]] により末日は2027-01-04に繰り下がります。
+2週間の末日は2026-12-29ですがこの日は年末年始に当たるので [[https://laws.e-gov.go.jp/law/408AC0000000109#Mp-Pa_1-Ch_5-Se_3-At_95-Pr_3][民事訴訟法 第95条第3項]] により末日は2027-01-04に繰り下がります。
 
 #+begin_src console
 $ ritsuryo deadline compute-appeal-deadline --served-date 2026-12-15 \
@@ -16375,7 +16375,7 @@ $ ritsuryo deadline compute-appeal-deadline --served-date 2026-12-15 \
 =RolledOver= には繰り下げのときに飛ばした日が並び、祝日の判定には内閣府の祝日CSVを使っていて、その取得元とSHA-256を出力の =Data= に書いています。
 
 *** 所得税
-2026年分で課税総所得金額が7,000,000円のとき、所得税は974,000円になり、国税庁の [[https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm][速算表]] で7,000,000 × 23% − 636,000と求めた額と同じになります。
+2026年分で課税総所得金額が7,000,000円のとき所得税は974,000円になり、国税庁の [[https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm][速算表]] で7,000,000 × 23% − 636,000と求めた額と同じになります。
 
 #+begin_src console
 $ ritsuryo income-tax compute-tax --tax-year 2026 --taxable-income 7000000 | jq .Result
@@ -16391,15 +16391,15 @@ $ ritsuryo income-tax compute-tax --tax-year 2026 --taxable-income 7000000 | jq 
 2027年分からは復興特別所得税が1.1%、防衛特別所得税が1%になるので、 =--tax-year 2027= を渡すと =ReconstructionTax= が10714、 =DefenseTax= が9740になります。
 
 ** 条文を写して書く
-lean-ritsuryoでは、計算を条文の構造どおりの定義として書いています。
+lean-ritsuryoでは計算を条文の構造どおりの定義として書いています。
 以下ではこの定義を仕様と呼びます。
 
-Leanの定義は実行できるのですが、条文が結果の条件だけを定めているときや、条文どおりの手順では遅いときは、仕様をそのまま実行には使えません。
-仕様を実行に使えるかどうかで、書き方は次の3通りに分かれます。
+Leanの定義は実行できるのですが、条文が結果の条件だけを定めているときや条文どおりの手順では遅いときは仕様をそのまま実行には使えません。
+仕様を実行に使えるかどうかで書き方は次の3通りに分かれます。
 
 *** 仕様をそのまま実行するとき
-民事訴訟法 第95条第3項は、期間の末日が休日に当たるときは期間がその翌日に満了すると定めていて、休日は日曜日、土曜日、祝日法の休日、1月2日、1月3日、12月29日から31日までの日です。
-これらの日を判定する仕様は、条文の列挙をそのまま並べた関数にしました。
+民事訴訟法 第95条第3項は期間の末日が休日に当たるときは期間がその翌日に満了すると定めていて、休日は日曜日、土曜日、祝日法の休日、1月2日、1月3日、12月29日から31日までの日です。
+これらの日を判定する仕様は条文の列挙をそのまま並べた関数にしました。
 
 #+begin_src lean
 def isHolidaySpec (national : Date → Bool) (d : Date) : Bool :=
@@ -16408,14 +16408,14 @@ def isHolidaySpec (national : Date → Bool) (d : Date) : Bool :=
     HolidayClass.holds national d .yearEnd
 #+end_src
 
-この関数は十分に速いので、繰り下げの計算はこの仕様をそのまま呼んでいます。
-この場合、仕様のほかに実装は書いていません。
+この関数は十分に速いので繰り下げの計算はこの仕様をそのまま呼んでいます。
+この場合仕様のほかに実装は書いていません。
 
 *** 仕様の実行が遅く、速い実装を書くとき
-仕様の計算が遅いときは、速く計算できる実装を別に書いて、実装が仕様と一致することを証明していて、ライブラリから仕様と実装のどちらを呼ぶかは、一致がすべての入力で成り立つか、条件付きで成り立つかで変わります。
+仕様の計算が遅いときは速く計算できる実装を別に書いて実装が仕様と一致することを証明していて、ライブラリから仕様と実装のどちらを呼ぶかは一致がすべての入力で成り立つか条件付きで成り立つかで変わります。
 
 **** 実装がすべての入力で仕様と一致するとき
-[[https://laws.e-gov.go.jp/law/340AC0000000033#Mp-Pa_2-Ch_3-Se_1-At_89][所得税法 第89条]] は、課税総所得金額を表の区分に分けてそれぞれに税率を掛け、合計した額を税額とすると定めていて、この条文を写した仕様の =incomeTaxCentsSpec= は税率表の区分を1つずつたどって税額を積み上げます。
+[[https://laws.e-gov.go.jp/law/340AC0000000033#Mp-Pa_2-Ch_3-Se_1-At_89][所得税法 第89条]] は課税総所得金額を表の区分に分けてそれぞれに税率を掛けて合計した額を税額とすると定めていて、この条文を写した仕様の =incomeTaxCentsSpec= は税率表の区分を1つずつたどって税額を積み上げます。
 課税総所得金額は円で、税額と控除額は百分の一円を1とする整数で表しました。
 
 #+begin_src lean
@@ -16427,7 +16427,7 @@ def incomeTaxCentsSpec (x : Nat) : Nat :=
   progressiveCents table 0 x
 #+end_src
 
-ただ、国税庁の速算表のように税率を掛けて控除額を引けば、区分をたどらなくても1本の式で同じ税額を出せます。
+ただ国税庁の速算表のように税率を掛けて控除額を引けば区分をたどらなくても1本の式で同じ税額を出せます。
 
 #+begin_src lean
 def quickCents (x : Nat) : Nat :=
@@ -16440,7 +16440,7 @@ def quickCents (x : Nat) : Nat :=
   else 45 * x - 479600000
 #+end_src
 
-そこで、仕様と速算表の式がどの金額でも等しいことを証明して、その定理に =@[csimp]= を付けました。
+そこで仕様と速算表の式がどの金額でも等しいことを証明してその定理に =@[csimp]= を付けました。
 この書き方はv0.5.0のあとの [[https://github.com/conao3/lean-ritsuryo/blob/c59558ea1f5a774614a3f1ce663d9525f4e6372f/Ritsuryo/Tax/Income.lean#L71-L72][masterのコード]] に入っていて、v0.5.0の税額の関数は速算表の式を直接呼びます。
 
 #+begin_src lean
@@ -16452,7 +16452,7 @@ theorem incomeTaxCentsSpec_eq_quickCents : @incomeTaxCentsSpec = @quickCents := 
   all_goals omega
 #+end_src
 
-=@[csimp]= の付いた等式があると、Leanのコンパイラは左辺の関数を呼ぶ箇所を右辺の関数を呼ぶように書き換えてくれるので、ライブラリの税額の関数はソースでは仕様の =incomeTaxCentsSpec= を呼んでいても、実行されるのは速算表の式になります。
+=@[csimp]= の付いた等式があるとLeanのコンパイラは左辺の関数を呼ぶ箇所を右辺の関数を呼ぶように書き換えてくれるので、ライブラリの税額の関数はソースでは仕様の =incomeTaxCentsSpec= を呼んでいても実行されるのは速算表の式になります。
 
 相続税の税率表も同じ形にしています。
 
@@ -16466,10 +16466,10 @@ def probeIncome (x_1 : @& tobj) : tobj :=
 #+end_src
 
 IRでは仕様ではなく =quickCents= が呼ばれています。
-コンパイラは仕様を呼ぶ関数をコンパイルするときに書き換えるので、 =@[csimp]= の定理はその関数より前に書いておく必要があります。
+コンパイラは仕様を呼ぶ関数をコンパイルするときに書き換えるので =@[csimp]= の定理はその関数より前に書いておく必要があります。
 
 **** 実装が条件付きで仕様と一致するとき
-[[https://laws.e-gov.go.jp/law/129AC0000000089#Mp-Pa_1-Ch_6-At_143][民法 第143条]] は、週、月、年で定めた期間を暦に従って計算し、最後の週、月、年で起算日に応当する日の前日に満了すると定めていて、この条文を写した仕様は応当日を次のように求めます。
+[[https://laws.e-gov.go.jp/law/129AC0000000089#Mp-Pa_1-Ch_6-At_143][民法 第143条]] は週、月、年で定めた期間を暦に従って計算して最後の週、月、年で起算日に応当する日の前日に満了すると定めていて、この条文を写した仕様は応当日を次のように求めます。
 
 #+begin_src lean
 def correspondingDaySpec (start : Date) : Length → Option Date
@@ -16483,7 +16483,7 @@ def correspondingDaySpec (start : Date) : Length → Option Date
 日の期間は =addDaysNaive= で翌日を =n= 回たどり、週の期間は =weekCorrespondingSpec= で翌日をたどりながら同じ曜日の日を探します。
 月と年の期間も =lastMonthSpec= が1か月ずつ進めて最後の月を求めるので、どれも計算の回数が期間の日数か月数に比例して増えてしまいます。
 
-そこで実装では、日付を基準日からの通算日に直して計算することにしました。
+そこで実装では日付を基準日からの通算日に直して計算することにしました。
 
 #+begin_src lean
 def correspondingDays (start : Date) : Length → Option Int
@@ -16511,7 +16511,7 @@ theorem per1_compute_eq_spec (event : Date) (h : event.Valid) (startAtMidnight :
 =@[csimp]= はこのような仮定の付いた等式には使えないので、ライブラリの関数からは実装を直接呼んでいて、 =@[csimp]= を使うには実在する日付だけを表す型を作り、関数の引数をその型にする必要があります。
 
 *** 仕様が手順ではなく結果の条件を定めるとき
-[[https://laws.e-gov.go.jp/law/129AC0000000089#Mp-Pa_1-Ch_6-At_142][民法 第142条]] は、期間の末日が休日のときの繰り下げを次のように定めています。
+[[https://laws.e-gov.go.jp/law/129AC0000000089#Mp-Pa_1-Ch_6-At_142][民法 第142条]] は期間の末日が休日のときの繰り下げを次のように定めています。
 
 #+begin_quote
 第百四十二条　期間の末日が日曜日、国民の祝日に関する法律（昭和二十三年法律第百七十八号）に規定する休日その他の休日に当たるときは、その日に取引をしない慣習がある場合に限り、期間は、@@html:<strong>@@その翌日@@html:</strong>@@に満了する。
@@ -16529,12 +16529,12 @@ def rolloverDays (isHoliday : Int → Bool) : Nat → Int → Option Int
 #+end_src
 
 =fuel= は調べる日数の上限で、上限までに休日でない日がなければ =none= を返します。
-定理ROL-1では、この実装の結果が次の2つの条件を満たすことを証明しています。
+定理ROL-1ではこの実装の結果が次の2つの条件を満たすことを証明しています。
 
 - 繰り下げた日はもとの日以後で休日でない
 - もとの日から繰り下げた日の前日まではすべて休日である
 
-lean-ritsuryoの定理の多くはこの形で、たとえば次のように、1つの関数が満たす性質を述べています。
+lean-ritsuryoの定理の多くはこの形で、たとえば次のように1つの関数が満たす性質を述べています。
 
 - 期間の末日は起算点についても長さについても単調である
 - 所得税は課税所得が増えると減らず、課税所得から所得税を引いた額も減らない
@@ -16542,7 +16542,7 @@ lean-ritsuryoの定理の多くはこの形で、たとえば次のように、1
 - [[https://laws.e-gov.go.jp/law/129AC0000000089#Mp-Pa_5-Ch_3-Se_2-At_900][民法 第900条]] の法定相続分の合計は1になる
 
 定理にはTAX-1のようなIDを付けていて、IDは全部で35個あり、そのうち2個は次の祝日のデータの検査です。
-祝日については、内閣府の [[https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv][祝日のCSV]] にある1955年から2027年までの各年で、[[https://laws.e-gov.go.jp/law/323AC1000000178#Mp-At_2][祝日法 第2条]] から導いた日が国民の祝日の行と一致し、[[https://laws.e-gov.go.jp/law/323AC1000000178#Mp-At_3][第3条]] から導いた日が「休日」の行と一致することをLeanのカーネルで確かめています。
+祝日については内閣府の [[https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv][祝日のCSV]] にある1955年から2027年までの各年で [[https://laws.e-gov.go.jp/law/323AC1000000178#Mp-At_2][祝日法 第2条]] から導いた日が国民の祝日の行と一致し、[[https://laws.e-gov.go.jp/law/323AC1000000178#Mp-At_3][第3条]] から導いた日が「休日」の行と一致することをLeanのカーネルで確かめています。
 春分の日と秋分の日はCSVから日付を取り、2020年と2021年に特別措置法で移った海の日、スポーツの日、山の日は日付を表に書いています。
 皇室の儀式による休日の行は第2条との比較に入れていません。
 
@@ -16550,23 +16550,23 @@ lean-ritsuryoの定理の多くはこの形で、たとえば次のように、1
 
 ** Leanで防げる誤り
 テストは選んだ入力について結果を確かめるだけですが、定理はすべての入力について述べていて、Leanは =lake build= のたびにその証明を検査します。
-そのため、選んだ入力に現れない誤りもビルドの時点でエラーになります。
+そのため選んだ入力に現れない誤りもビルドの時点でエラーになります。
 
 *** 税率表の写し間違い
-試しに速算表の控除額を1つ写し間違えて、695万円超900万円以下の区分の636,000円を636,500円にしてみました。
+試しに速算表の控除額を1つ写し間違えて695万円超900万円以下の区分の636,000円を636,500円にしてみました。
 
 #+begin_src lean
   else if x ≤ 9000000 then 23 * x - 63650000
 #+end_src
 
-すると、仕様と速算表の式が等しいという証明が通らなくなり、Leanがエラーを出します。
+すると仕様と速算表の式が等しいという証明が通らなくなりLeanがエラーを出します。
 
 #+begin_src console
 $ lake env lean typo.lean
 typo.lean:16:12: error: omega could not prove the goal:
 #+end_src
 
-証明は金額を税率表の7つの区分で場合分けして、区分ごとに2つの式が等しいことを =omega= で示しています。
+証明は金額を税率表の7つの区分で場合分けして区分ごとに2つの式が等しいことを =omega= で示しています。
 =omega= は整数の1次式の等式と不等式を判定するLeanの手続きです。
 
 証明できずに残ったのは695万円超900万円以下の区分だけでした。
@@ -16574,11 +16574,11 @@ typo.lean:16:12: error: omega could not prove the goal:
 
 700万円を例に使うテストでもこの誤りは見つかるものの、4,000万円を超える区分の誤りはその金額を例に入れていないテストでは見つからないのに対し、証明なら7つの区分のどれに誤りがあってもその区分でエラーになります。
 
-一方で、区分の境目の =x ≤ 6950000= を =x < 6950000= に変えても証明は通りましたが、これはちょうど6,950,000円のときに20%の区分の式でも23%の区分の式でも税額が962,500円になり、どの金額でも税額が変わらないからです。
+一方で区分の境目の =x ≤ 6950000= を =x < 6950000= に変えても証明は通りましたが、これはちょうど6,950,000円のときに20%の区分の式でも23%の区分の式でも税額が962,500円になりどの金額でも税額が変わらないからです。
 
 *** 繰り下げを1日で止める誤り
 「その翌日」を文字どおり1日だけ繰り下げる関数にすると、翌日も休日のときにその休日が期間の末日になってしまいます。
-次のコードでは、2026-12-29を1日だけ繰り下げた2026-12-30も民事訴訟法 第95条第3項の休日に当たることを、Leanのカーネルで確かめています。
+次のコードでは2026-12-29を1日だけ繰り下げた2026-12-30も民事訴訟法 第95条第3項の休日に当たることをLeanのカーネルで確かめています。
 
 #+begin_src lean
 def court : Date → Bool := RolloverRule.civilProcedure95.isHoliday Holiday.isHoliday
@@ -16589,17 +16589,17 @@ def rolloverOnce (H : Date → Bool) (d : Date) : Date :=
 example : court (rolloverOnce court ⟨2026, 12, 29⟩) = true := by decide +kernel
 #+end_src
 
-この関数はROL-1の1つ目の条件を満たさないのでROL-1は証明できませんし、休日なら必ず2日進めるような繰り下げすぎる関数も、2つ目の条件を満たさないので証明できません。
+この関数はROL-1の1つ目の条件を満たさないのでROL-1は証明できませんし、休日なら必ず2日進めるような繰り下げすぎる関数も2つ目の条件を満たさないので証明できません。
 
 *** 月末をまたぐ期間
-2025-01-31から始まる期間では、1か月は2025-02-28に満了し、続く1か月は2025-03-31に満了するのですが、2か月の期間は2025-03-30に満了します。
-1か月の計算を2回くり返して2か月の期間を求める実装はこの例で1日ずれるので、PER-1を証明できません。
+2025-01-31から始まる期間では1か月は2025-02-28に満了し、続く1か月は2025-03-31に満了するのですが、2か月の期間は2025-03-30に満了します。
+1か月の計算を2回くり返して2か月の期間を求める実装はこの例で1日ずれるのでPER-1を証明できません。
 
 *** 防げない誤り
-Leanが確かめるのは、実装が仕様と一致することと、実装が定理に書いた性質を満たすことです。
-仕様そのものが条文を読み違えていれば、実装も読み違えたとおりに計算して、証明も通ってしまいます。
+Leanが確かめるのは実装が仕様と一致することと実装が定理に書いた性質を満たすことです。
+仕様そのものが条文を読み違えていれば実装も読み違えたとおりに計算して証明も通ってしまいます。
 
-この誤りを減らすために、仕様は条文の構造どおりに書いて、条文と並べて読み比べられるようにしていて、条文の読み方は [[https://github.com/conao3/lean-ritsuryo/blob/v0.5.0/docs/interpretation.md][docs/interpretation.md]] に書いたうえで、国税庁のタックスアンサーに載っている計算例とも照らしています。
+この誤りを減らすために仕様は条文の構造どおりに書いて条文と並べて読み比べられるようにしていて、条文の読み方は [[https://github.com/conao3/lean-ritsuryo/blob/v0.5.0/docs/interpretation.md][docs/interpretation.md]] に書いたうえで国税庁のタックスアンサーに載っている計算例とも照らしています。
 
 ** 実行時間とバイナリの大きさ
 x86_64-linux向けのリリースの =ritsuryo= は3.4 MBの実行ファイル1つで、ほかに必要なのはCライブラリだけです。
@@ -16610,7 +16610,7 @@ lean-ritsuryoは関数に根拠の条文を記録するために独自の属性�
 そこでこのモジュールを =meta import= で読み込み、属性をコンパイルのときだけ使うようにしました。
 
 ** 入手
-[[https://github.com/conao3/lean-ritsuryo/releases][GitHubのリリース]] に、x86_64-linux、aarch64-linux、aarch64-darwinのアーカイブがあります。
+[[https://github.com/conao3/lean-ritsuryo/releases][GitHubのリリース]] にx86_64-linux、aarch64-linux、aarch64-darwinのアーカイブがあります。
 
 #+begin_src sh
 curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.0/ritsuryo-x86_64-linux.tar.gz | tar -xz
@@ -16621,7 +16621,7 @@ curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.0/rits
 Nixを使う場合は =nix run github:conao3/lean-ritsuryo -- help= で実行できます。
 
 ライセンスはApache-2.0で、リポジトリは [[https://github.com/conao3/lean-ritsuryo]] です。
-条文の読み方の違いや計算の誤りに気づいたら、Issueで教えてください。
+条文の読み方の違いや計算の誤りに気づいたらIssueで教えてください。
 
 このライブラリをRustのcrateとブラウザ版へ展開した [[/blog/2026/c4f11a][rust-ritsuryo]] や、英語論文をまとめた [[/blog/2026/bfc7fe][aiXivへの投稿記事]] もあります。
 証明の実行時間計測は [[/blog/2026/d8ac45][Leanwakeの紹介記事]] で取り上げています。
@@ -17187,10 +17187,10 @@ Each command output in this post comes from a real run, pasted as is.
 $ git fetch loop
 #+end_src
 
-Gitはこれを、fetchのrefspecとremoteのグループと1つのincludeを書いた =.git/config= から動かします。
+Gitはこれをfetchのrefspecとremoteのグループと1つのincludeを書いた =.git/config= から動かします。
 =git fetch= は1つのrefの名前を何度も付け替えて計算が終わると止まり、設定を選べばチューリングマシンが計算できるものを何でも計算できます。
 
-2026年10月にNicolas Seriotさんが、curl 8.12から8.16は設定ファイルで2カウンタのミンスキーマシンを動かせたことを記事 [[https://seriot.ch/computation/curl.html][How curl was accidentally Turing-complete for nine months]] で示しました。
+2026年10月にNicolas Seriotさんがcurl 8.12から8.16は設定ファイルで2カウンタのミンスキーマシンを動かせたことを記事 [[https://seriot.ch/computation/curl.html][How curl was accidentally Turing-complete for nine months]] で示しました。
 Gitは自分の設定で同じことをして、その途中でhookもaliasも起動しません。
 
 この仕組みはClaude Opus 5.5が見つけたもので、その経緯は最後の節に書きました。
@@ -17200,7 +17200,7 @@ Gitは自分の設定で同じことをして、その途中でhookもaliasも�
 
 ** 全体像
 
-Gitはありふれた4つの機能を、計算機の4つの部品として使います。
+Gitはありふれた4つの機能を計算機の4つの部品として使います。
 
 | 計算機の部品 | Gitの機能                                                    |
 |--------------+--------------------------------------------------------------|
@@ -17287,7 +17287,7 @@ Gitは =git fetch <group>= でremoteのグループをまとめてfetchでき、
 	loop = loop
 #+end_src
 
-=git fetch loop= は =self= をfetchしてから、グループ =loop= のための新しい =git fetch= のプロセスを起動します。
+=git fetch loop= は =self= をfetchしてからグループ =loop= のための新しい =git fetch= のプロセスを起動します。
 新しいプロセスも同じことをするので、プログラムが止まるまでこのプロセスの連なりがクロックを刻み、シェルから =git fetch loop= を1回打てばプログラムは最後まで動きます。
 
 ** 壊れたincludeで止める
@@ -17295,7 +17295,7 @@ Gitは =git fetch <group>= でremoteのグループをまとめてfetchでき、
 設定の最後の行は =include.path = refs/H= で、Gitはこのパスを =.git/= からの相対パスとして解決し、存在しないincludeのファイルはエラーにせずに読み飛ばします。
 
 =halt= の命令はもう1つ =refs/H/<counters>= のrefを書き、filesのrefバックエンドはそのrefを保存するために =.git/refs/H= のディレクトリを作ります。
-するとGitは =.git/config= を読めなくなり、次の入れ子の =git fetch= がエラーで止まって、親のプロセスも順に終わります。
+するとGitは =.git/config= を読めなくなり次の入れ子の =git fetch= がエラーで止まって親のプロセスも順に終わります。
 
 ** プログラムの全体
 
@@ -17333,36 +17333,40 @@ fetchのログはそのまま実行のトレースになり、 =[new ref]= の�
 
 ** 限界
 
-curlの仕組みと同じく、この機械は資源に上限が無ければチューリング完全ですが、実際の計算機には次の制約があります。
+curlの仕組みと同じくこの機械は資源に上限が無ければチューリング完全ですが、実際の計算機には3つの制約があります。
 
-- 1ステップごとに =git fetch= のプロセスの入れ子が2段深くなります。私のLinuxのマシンでは、止まらないプログラムが3分で1,812回fetchしたあと、 =unable to fork= と =Argument list too long= で落ちました。
-- filesのrefバックエンドはrefを1つのファイルとして保存するので、refの名前は255バイトまでになり、 =a + b= は250くらいを超えられません。reftableのバックエンドならこの上限はありませんが、止める仕掛けにはfilesのバックエンドが要ります。
-- ローカルのURLでは、Gitは =/bin/sh -c= を通して =git-upload-pack= を起動します。そのシェルは =git-upload-pack= という1つのコマンドを、Gitの外のプロセスとして動かします。
+1つ目は1ステップごとに =git fetch= のプロセスの入れ子が2段深くなる点です。
+私のLinuxのマシンでは止まらないプログラムが3分で1,812回fetchしたあと =unable to fork= と =Argument list too long= で落ちました。
+
+2つ目はfilesのrefバックエンドがrefを1つのファイルとして保存するためrefの名前が255バイトまでになり、 =a + b= は250くらいを超えられない点です。
+reftableのバックエンドならこの上限はありませんが止める仕掛けにはfilesのバックエンドが要ります。
+
+3つ目はローカルのURLでGitが =/bin/sh -c= を通して =git-upload-pack= を起動する点で、そのシェルは =git-upload-pack= という1つのコマンドをGitの外のプロセスとして動かします。
 
 ** セキュリティへの影響
 
 プログラムは =.git/config= にあり、 =git clone= はこのファイルを持ってこないのでリモートのリポジトリからは仕込めず、セキュリティへの影響は無いと見ています。
 リモートが送るのはrefとobjectで、その名前をどう扱うかは手元のrefspecが決めます。
 
-=.git/config= に書き込める人は、 [[https://git-scm.com/docs/git#_security][git(1)のSECURITYの節]] にあるとおり、 =core.hooksPath= や =!= で始まるaliasでどんなコマンドでも動かせます。
+=.git/config= に書き込める人は [[https://git-scm.com/docs/git#_security][git(1)のSECURITYの節]] にあるとおり =core.hooksPath= や =!= で始まるaliasでどんなコマンドでも動かせます。
 最悪の場合でもこの仕組みは計算機を入れ子の =git fetch= のプロセスで埋めるだけで、設定を書いた人はシェルのループでも同じことができます。
 
 ** Claude Opus 5.5が見つけた経緯
 
-Claude Codeに、curlがチューリング完全だったような話がほかにもあるかを日本語で聞くと、Opus 5.5はsedやsendmail.cfからMagic: The GatheringやGNU findまで、よく知られた例の一覧を返しました。
-続けて、ネットの人はこういう話が大好きなので新しい例を見つけてほしいと頼み、少しあとに探索にはエージェントを使うよう付け足しました。
+Claude Codeにcurlがチューリング完全だったような話がほかにもあるかを日本語で聞くと、Opus 5.5はsedやsendmail.cfからMagic: The GatheringやGNU findまでよく知られた例の一覧を返しました。
+続けてネットの人はこういう話が大好きなので新しい例を見つけてほしいと頼み、少しあとに探索にはエージェントを使うよう付け足しました。
 依頼はこの2つのメッセージだけでした。
 
-Opus 5.5はまず身近なツール数十個を、curlが持っていた3つの性質で振り分けました。
+Opus 5.5はまず身近なツール数十個をcurlが持っていた3つの性質で振り分けました。
 ツールは書き換えられる状態と分岐する方法と繰り返す方法の3つをシェルを使わずに備えている必要があり、ほとんどのツールは3つめで落ちました。
 
 ssh_configはincludeの深さに上限があり、Prometheusのrelabelは規則を1回ずつしか動かさず、Terraformは自分を呼ぶmoduleを受け付けません。
 tmuxは3つとも満たしましたが、 [[https://willhbr.net/2024/03/15/making-a-compiler-to-prove-tmux-is-turing-complete/][willhbrさんが2024年にチューリング完全だと証明していた]] ので、Opus 5.5は候補から外しました。
 
 Opus 5.5は残った2つの候補にそれぞれエージェントを1つずつ割り当てました。
+1つはWebサーバーのrewriteの規則で、Apacheの =[N]= の [[https://httpd.apache.org/docs/current/rewrite/flags.html#flag_n][フラグ]] は書き換えのたびに規則の集まりを最初からやり直すため文字列書き換え系になり、同じエージェントがnginxも受け持ちました。
 
-- Webサーバーのrewriteの規則。Apacheの =[N]= の [[https://httpd.apache.org/docs/current/rewrite/flags.html#flag_n][フラグ]] は書き換えのたびに規則の集まりを最初からやり直すので、規則は文字列書き換え系になります。同じエージェントがnginxも受け持ちました。
-- Git。設定にはincludeと条件があり、refspecはrefの名前を付け替えます。
+もう1つはGitで、設定にはincludeと条件がありrefspecはrefの名前を付け替えます。
 
 Opus 5.5は3つめのエージェントにそれ以外を受け持たせ、候補をもっと挙げて同じように振り分けてからいちばん良いものを作るよう指示しました。
 3つのエージェントはどれも同じルールに従い、シェルを呼ぶ機能や埋め込みのスクリプト言語は使わずにツール自身の機能を使い、作ったものを実際に動かしました。
@@ -17375,7 +17379,7 @@ Gitのエージェントはまず目につく部品を試し、どれも書き�
 - リビジョンの書き方、 =%(if)= を使った =for-each-ref --format= 、mailmapは、状態を読むだけで書けません。
 
 fetchのrefspecを使うとGitは名前を読んでパターンで書き換えて書き戻せて、remoteのグループで繰り返せます。
-エージェントは始めてから14分ほどで、動く2カウンタのミンスキーマシンと、測った再帰の上限と、 =/bin/sh= についての注意を報告しました。
+エージェントは始めてから14分ほどで動く2カウンタのミンスキーマシンと測った再帰の上限、 =/bin/sh= についての注意を報告しました。
 
 ほかの2つのエージェントも報告を返しました。
 Apacheの =mod_rewrite= でも動きましたが、s3lphさんが2020年にそれで2進の加算器を作っていました。
@@ -17398,7 +17402,7 @@ Opus 5.5は =git-minsky= とそのテストとこの記事の最初の下書き�
 :export_summary: Lean 4で書いたlean-ritsuryoの論文を、AIを使った数学研究のアーカイブaiXivへ投稿した記録。送るもの、CLIでの投稿手順、セッションの記録を添付しない方法、審査と改訂の流れを紹介します。
 :end:
 
-[[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
+[[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて英語の論文を書いてaiXivに投稿しました。
 論文は [[https://aixiv.online/abs/2611.00464][aiXiv:2611.00464]] で読めて、ページにはタイトルと著者のほか、AIの関与の区分のAI-derivedなどが出ます。
 
 [[github:conao3/lean-ritsuryo::Lean][Japanese statutory period computations (民法 期間計算, 年齢計算, 祝日) in Lean 4 with proofs on the shipped functions, and the ritsuryo CLI]]
@@ -17410,22 +17414,21 @@ Opus 5.5は =git-minsky= とそのテストとこの記事の最初の下書き�
 
 宛先はリポジトリのコミットに記録したメールアドレスで、本文の末尾にもそう書いてあったので、aiXivの運営はGitHubで公開された結果を見つけて投稿を勧めるメールを送っているようです。
 
-本文によれば、投稿するにはアカウントを作って、エージェントに結果をアップロードさせるだけです。
+本文によれば投稿するにはアカウントを作ってエージェントに結果をアップロードさせるだけです。
 手で投稿する画面もあるのですが、エージェントから投稿すると結果に至るまでのセッションの記録も共有されてあとの研究の役に立つという理由で、運営はエージェントからの投稿を勧めています。
 
 ** aiXivとは
 [[https://aixiv.online][aiXiv]] はAIを使った数学の研究を載せるオープンアーカイブで、Manifold AI Inc.が運営しています。
-名前は似ていますが、arXivとは関係がありません。
+名前は似ていますがarXivとは関係がありません。
 
-[[https://aixiv.online/terms][規約]] と [[https://aixiv.online/llms.txt][投稿の案内]] には、次のことが書かれています。
+[[https://aixiv.online/terms][規約]] と [[https://aixiv.online/llms.txt][投稿の案内]] によると対象は =math.*= の数学と理論や数理物理の研究だけです。
+論文の提出は必須で、公開リポジトリ、エージェントのセッションの記録、AIを使った工程のメモを添えられます。
 
-- 載せるのは =math.*= の数学と、理論・数理物理の研究だけ
-- 論文は必須で、公開リポジトリ、エージェントのセッションの記録、AIを使った工程のメモを添えられる
-- 投稿は受け付けた時点でUTCの時刻とSHA-256が付いて公開され、削除の依頼は受け付けない
-- 一覧に載るのは審査を通ってからで、審査は研究としての寄与、主張の論証、参考文献の実在などを見る
+投稿は受け付けた時点でUTCの時刻とSHA-256が付いて公開され、削除の依頼は受け付けません。
+一覧に載るのは審査を通ってからで、審査では研究としての寄与や主張の論証、参考文献の実在などを見ます。
 
 lean-ritsuryoは法令の計算をLean 4で書いたもので、数学の研究とは言いにくい内容です。
-それでも、Lean 4で検証した [[https://aixiv.online/abs/2610.03288][実行可能なチェッカーの論文]] が数理論理学の =math.LO= に載っていたので、同じ分野で出すことにしました。
+それでもLean 4で検証した [[https://aixiv.online/abs/2610.03288][実行可能なチェッカーの論文]] が数理論理学の =math.LO= に載っていたので同じ分野で出すことにしました。
 
 ** 送るもの
 aiXivに送ったのは次の4つです。
@@ -17441,43 +17444,41 @@ lean-ritsuryoのコードと証明、論文の本文はClaude Codeが書いて�
 論文の参考文献はCrossrefとarXivの書誌情報で実在を確かめてから載せ、書誌情報で確かめられない巻やページは書きませんでした。
 
 ** セッションは添付しない
-投稿のCLIの =npx aixiv@latest publish= は、投稿するディレクトリで動かしたエージェントのセッションファイルを既定で添付します。
+投稿のCLIの =npx aixiv@latest publish= は投稿するディレクトリで動かしたエージェントのセッションファイルを既定で添付します。
 ところがサーバーがセッションファイルから消すのはAPIキーとトークン、ファイルパスの中のユーザー名、メールアドレス、IPアドレスだけです。
 Claude Codeのセッションファイルには、エージェントが読み込んだ個人用のメモやほかのリポジトリでの作業の内容も入ってしまいます。
 
-そこで =--no-sessions= を付けて、セッションを添付せずに投稿しました。
+そこで =--no-sessions= を付けてセッションを添付せずに投稿しました。
 実行する前に =https://aixiv.online/cli/aixiv.js= をダウンロードして読み、 =--no-sessions= を付けたときはセッションファイルを読まずに添付の処理を飛ばすことも確かめてあります。
 
-CLIから投稿するときは、まず =aixiv login= が出すリンクをブラウザで開いて承認します。
-続けて =publish= に =--dry-run= を付けて実行すると、論文は公開されず、サーバーがLaTeXをコンパイルして読み取ったタイトル、著者、要旨だけが返ってきます。
+CLIから投稿するときはまず =aixiv login= が出すリンクをブラウザで開いて承認します。
+続けて =publish= に =--dry-run= を付けて実行すると論文は公開されず、サーバーがLaTeXをコンパイルして読み取ったタイトル、著者、要旨だけが返ってきます。
 
-要旨はそのままページに出るので、 =\emph= や自前のマクロは使わないほうがよいです。
+要旨はそのままページに出るので =\emph= や自前のマクロは使わないほうがよいです。
 
 ** 審査のnotes
 投稿して約12分後に審査が終わり、一覧に載りました。
 
-審査の結果には直すことを求める =changes_to_make= とnotesの欄があり、 =changes_to_make= はなかったものの、notesに本文の直し候補が4点付いていました。
+審査の結果には直すことを求める =changes_to_make= とnotesの欄があり、 =changes_to_make= はなかったもののnotesに本文の直し候補が4点付いていました。
 
-- 年末年始の繰り下げの例で、1月4日が土日や祝日に当たるとさらに先へ延びることが書かれていない
-- 祝日の検査が比べる行に特別法の休日を含まないことが書かれておらず、検査の所要時間が2か所で食い違って見える
-- 利子税の根拠に国税通則法 第64条が抜けている
-- 1872年の改暦の法令の種別が正確でない
+年末年始の繰り下げの例で1月4日が土日や祝日に当たるとさらに先へ延びることが書かれていない点と、祝日の検査が比べる行に特別法の休日を含まないことが書かれておらず検査の所要時間が2か所で食い違って見える点です。
+加えて利子税の根拠に国税通則法 第64条が抜けている点と、1872年の改暦の法令の種別が正確でない点も挙げられました。
 
-短い時間で審査が終わったうえに、指摘がどれも直したほうがよい箇所を突いていたので驚きました。
+短い時間で審査が終わったうえに指摘がどれも直したほうがよい箇所を突いていたので驚きました。
 
 指摘に沿って直したところ、次の節の経緯で第2版が公開されました。
 第2版にもnotesが3点付き、うち1点は祝日法 第3条の第2項と第3項の改正の経過をまとめすぎているという指摘だったので、この3点も直して第3版を出しました。
 
 ** 改訂の公開と =--dry-run=
-第2版を出す前に、直した内容を確かめるつもりでClaude Codeが =--new-version= と =--dry-run= を付けて =publish= を実行したところ、第2版がそのまま公開されてしまいました。
+第2版を出す前に直した内容を確かめるつもりでClaude Codeが =--new-version= と =--dry-run= を付けて =publish= を実行したところ第2版がそのまま公開されてしまいました。
 
-CLIのv0.4.1では、 =publish= に =--new-version= を付けると、 =--dry-run= を付けても新しいバージョンが公開されます。
+CLIのv0.4.1では =publish= に =--new-version= を付けると =--dry-run= を付けても新しいバージョンが公開されます。
 端末から実行していないときや、 =--json= か =--yes= を付けたときは公開する前の確認も出ず、aiXivは公開した版の削除を受け付けないので、第2版は取り消せません。
 
-改訂を出す前に確かめたいときは、 =--new-version= を付けずに =aixiv publish <dir> --dry-run= を実行すれば、新しいバージョンを公開せずに、コンパイルの結果とLaTeXから読み取ったタイトル、著者、要旨を確かめられます。
+改訂を出す前に確かめたいときは =--new-version= を付けずに =aixiv publish <dir> --dry-run= を実行すれば、新しいバージョンを公開せずにコンパイルの結果とLaTeXから読み取ったタイトル、著者、要旨を確かめられます。
 
 ** おわりに
-aiXivでは、投稿した論文に時刻とハッシュの付いた記録が残り、審査の結果には具体的な直し候補が付きます。
+aiXivでは投稿した論文に時刻とハッシュの付いた記録が残り審査の結果には具体的な直し候補が付きます。
 Claude Codeと書いた [[https://aixiv.online/abs/2611.00464][論文]] と [[https://github.com/conao3/lean-ritsuryo][lean-ritsuryoのリポジトリ]] のように、AIを使って書いたコードと証明をまとめる先として使えました。
 
 * Publishing a Lean 4 paper on aiXiv
@@ -17684,11 +17685,17 @@ deploy commandでは、 =wrangler.jsonc= の =assets.directory= が =./dist= な
 デプロイが終わると、GitHubのcommitに =Workers Builds: emacs-doc= のcheck runが付きます。
 
 ** この構成の性質
-- CloudflareのAPIトークンを自分で発行せず、GitHubのSecretsは空です。Workers Buildsが使うトークンは [[https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token][Cloudflareが自動で作って]]Cloudflareの中に持ち、Actionsが使うのは =GITHUB_TOKEN= だけです。
-- 生成物をgitの履歴に入れません。サイトは2,240ファイルで、tarにすると49 MB、zstdで圧縮すると4.7 MBですが、サイトについて履歴に入るのは64文字のSHA-256だけです。
-- tarは同じ内容のファイルから同じバイト列になるので、サイトの中身が変わらなければ =SITE_SHA256= も変わりません。 =EMACS_REVISION= とPOファイルも変わらなければ、Actionsがcommitを作らないのでデプロイも走りません。
-- READMEの修正など、 =SITE_SHA256= を変えないpushでもWorkers Buildsは動きますが、このときは同じtarを取って同じサイトをデプロイし直すだけです。
-- =SITE_SHA256= とReleaseのtarが食い違うと、 =sha256sum --check= が失敗してbuild commandも失敗します。deploy commandは実行されないので公開中のサイトは前のままで、公開されるのは =SITE_SHA256= と一致したtarに限られます。
+CloudflareのAPIトークンを自分で発行せずGitHubのSecretsは空です。
+Workers Buildsが使うトークンは [[https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token][Cloudflareが自動で作って]] Cloudflareの中に持ち、Actionsが使うのは =GITHUB_TOKEN= だけです。
+
+生成物をgitの履歴に入れない点も特徴です。
+サイトは2,240ファイルでtarにすると49 MB、zstdで圧縮すると4.7 MBですが、サイトについて履歴に入るのは64文字のSHA-256だけです。
+
+tarは同じ内容のファイルから同じバイト列になるのでサイトの中身が変わらなければ =SITE_SHA256= も変わりません。
+=EMACS_REVISION= とPOファイルも変わらなければActionsがcommitを作らないためデプロイも走らず、READMEの修正など =SITE_SHA256= を変えないpushでもWorkers Buildsは同じtarを取って同じサイトをデプロイし直すだけです。
+
+=SITE_SHA256= とReleaseのtarが食い違うと =sha256sum --check= が失敗してbuild commandも失敗します。
+deploy commandは実行されないので公開中のサイトは前のままで、公開されるのは =SITE_SHA256= と一致したtarに限られます。
 
 一方で、この構成ではReleaseのtarが常に最新の1つだけなので、古いcommitからビルドしても前のバージョンのサイトをデプロイし直せません。
 Workers Buildsはそのcommitの =SITE_SHA256= が今のtarと違えば照合で失敗し、同じなら今のtarをデプロイします。
@@ -18448,7 +18455,7 @@ AWS CLI v2のコマンドラインをそのまま受け付け、本家とバイ�
 =awsr sts get-caller-identity= は6.0msで終わり、同じPCで本家の =aws= 2.39.3は659msかかるので、110倍の差になります。
 helpページなら380〜550倍速く出ます。
 
-なお、 =awsr= はAWSの公式の製品ではありません。
+なお =awsr= はAWSの公式の製品ではありません。
 
 [[github:conao3/rust-awscli::Rust][A fast, output-compatible Rust reimplementation of the AWS CLI v2]]
 
@@ -18464,15 +18471,15 @@ $ awsr ec2 describe-instances \
 
 設定ファイルの =~/.aws/config= と =~/.aws/credentials= 、SSOのトークンのキャッシュ、環境変数は本家と同じものを読みます。
 json、text、tableの出力も =--query= の結果も本家と同じバイト列になるので、シェルスクリプトの =aws= を =awsr= に置き換えても出力は変わりません。
-なお0.2.5からは、 =--version= 、usageの行、エラーメッセージの頭の =awsr: [ERROR]:= 、helpページのコマンド行は =awsr= の名前で出すので、この4つは本家と異なります。
+なお0.2.5からは =--version= 、usageの行、エラーメッセージの頭の =awsr: [ERROR]:= 、helpページのコマンド行は =awsr= の名前で出すのでこの4つは本家と異なります。
 
-本家は、AWSのPython向けSDKの土台であるbotocoreを同梱していて、botocoreは各サービスのAPI (操作、引数、応答の形) を [[https://github.com/aws/aws-cli/tree/2.39.3/awscli/botocore/data][JSONのモデル]] として持っています。
+本家はAWSのPython向けSDKの土台であるbotocoreを同梱していて、botocoreは各サービスのAPI (操作、引数、応答の形) を [[https://github.com/aws/aws-cli/tree/2.39.3/awscli/botocore/data][JSONのモデル]] として持っています。
 =awsr= はこの記事を書いた時点で本家の2.39.3からbotocoreのモデルを取り込んでいて、モデルにある全サービスの全操作を =awsr <サービス> <操作>= の形で呼べます。
 取り込むバージョンは [[/blog/2026/7fe084][本家のリリースに毎日追従]] させています。
 =s3 cp= や =s3 sync= などの高レベルのコマンド、 =configure= 、 =sso login= も本家から移植しました。
 
 ** 速さ
-Intel Core Ultra 5 225Uの手元のPCで、 =hyperfine -N= を使って平均の実行時間を測りました。
+Intel Core Ultra 5 225Uの手元のPCで =hyperfine -N= を使って平均の実行時間を測りました。
 APIを呼ぶコマンドは =--endpoint-url= でローカルのスタブサーバーに向けて静的な認証情報で動かしました。
 
 =awsr= はnixのflakeの静的リンクのパッケージで、本家は公式のLinux向けインストーラで入れた2.39.3です。
@@ -18490,50 +18497,50 @@ APIを呼ぶコマンドは =--endpoint-url= でローカルのスタブサー�
 | =ec2 describe-instances help= | 3.5ms |     1346ms | 380倍 |
 
 本家はPythonで書かれていて、呼ぶたびにインタプリタを起動し、多くのモジュールをimportし、pluginを登録し、サービスのモデルのJSONを読み込んでいます。
-=aws= をループで何百回も呼ぶスクリプトやCIでは、この0.5〜1秒が回数分だけ積み重なってしまいます。
+=aws= をループで何百回も呼ぶスクリプトやCIではこの0.5〜1秒が回数分だけ積み重なってしまいます。
 
-比べる下限として同じPCでCのhello worldを動かしてみると、動的リンクで1.1ms、静的リンクで0.7msでした。
-APIを呼ぶコマンドの残りの数msは、プロセスの起動、エンドポイントのルールの評価、HTTPの送受信にかかっています。
+比べる下限として同じPCでCのhello worldを動かしてみると動的リンクで1.1ms、静的リンクで0.7msでした。
+APIを呼ぶコマンドの残りの数msはプロセスの起動、エンドポイントのルールの評価、HTTPの送受信にかかっています。
 
 ** 起動を速くする仕組み
-=awsr= では、本家が実行のたびに行う準備をビルド時に済ませておき、モデルは解析済みの形にして、helpページは整形して、バイナリに埋め込んでいます。
+=awsr= では本家が実行のたびに行う準備をビルド時に済ませておき、モデルは解析済みの形にしてhelpページは整形してバイナリに埋め込んでいます。
 
 [[./resources/public/img/f681b9-build.svg]]
 
 *** モデルを解析済みの形で埋め込む
 botocoreは各サービスのAPIを =service-2.json= などのJSONのモデルで表していて、本家は呼ぶたびにこれを読み込んで解析します。
-モデルが最大のec2は、JSONで3.5MBあります。
+モデルが最大のec2はJSONで3.5MBあります。
 
-そこで =awsr= はビルド時にモデルを、オフセットでたどれる木と、重複を除いた文字列の表からなる形式に変換して、圧縮せずにバイナリへ埋め込むことにしました。
-オブジェクトのキーには並べ替えた索引を付けて二分探索で引くので、実行時はJSONの解析も展開もせずに、呼んだ操作が使うshapeだけを読めます。
+そこで =awsr= はビルド時にモデルをオフセットでたどれる木と重複を除いた文字列の表からなる形式に変換して圧縮せずにバイナリへ埋め込むことにしました。
+オブジェクトのキーには並べ替えた索引を付けて二分探索で引くので、実行時はJSONの解析も展開もせずに呼んだ操作が使うshapeだけを読めます。
 
-そのため、ec2の操作もstsの操作と同じくらいの時間で終わります。
+そのためec2の操作もstsの操作と同じくらいの時間で終わります。
 
 サービスごとのRustのコードは生成していません。
 公式のAWS SDK for Rustはサービスごとに型付きのコードを生成していて、[[https://github.com/awslabs/aws-sdk-rust/issues/113][awslabs/aws-sdk-rust#113]] で報告されているとおりaws-sdk-ec2だけでビルドに [[https://github.com/awslabs/aws-sdk-rust/issues/113#issuecomment-2112976928][150]]〜[[https://github.com/awslabs/aws-sdk-rust/issues/113#issuecomment-2578341465][250秒]] かかります。
 
-=awsr= はモデルを実行時に解釈するので、Rustのコンパイルの量はサービスの数によって変わりません。
+=awsr= はモデルを実行時に解釈するのでRustのコンパイルの量はサービスの数によって変わりません。
 
 *** helpページをgroffで整形して埋め込む
-本家の =aws help= は、モデルと文書からreStructuredTextを組み立て、docutilsでman形式に変換し、groffで整形してページャに渡します。
+本家の =aws help= はモデルと文書からreStructuredTextを組み立て、docutilsでman形式に変換してgroffで整形してページャに渡します。
 =awsr= はreStructuredTextの組み立てとdocutilsの変換をRustに移植したものの、整形には本家と同じく手元のgroffを使っていて、groffを毎回起動すると =ec2 help= に107msかかってしまいます。
 
-そこで、配布するバイナリにはビルド時にgroffで整形した全20,448ページを埋め込むことにしました。
+そこで配布するバイナリにはビルド時にgroffで整形した全20,448ページを埋め込むことにしました。
 整形したページは合計732MBあり、最大の =quicksight update-template= は36MBです。
 
 これをzstdの辞書を使ってレベル19で圧縮すると35.8MBになります。
 辞書は16ページに1ページを標本にして学習させました。
 
-埋め込みのページを含めて、flakeのパッケージのバイナリは150MiBです。
+埋め込みのページを含めてflakeのパッケージのバイナリは150MiBです。
 
-ただしgroffの出力はバージョンによって変わるので、埋め込むページは、GitHub ReleasesのバイナリではUbuntuのgroff 1.23.0で、flakeのパッケージではnixpkgsのgroffで整形しています。
+ただしgroffの出力はバージョンによって変わるので、埋め込むページはGitHub ReleasesのバイナリではUbuntuのgroff 1.23.0で、flakeのパッケージではnixpkgsのgroffで整形しています。
 
-=awsr= は =PATH= にあるgroffの =groff -v= の1行目を見て整形に使ったgroffとバージョンを比べ、同じで =GROFF= で始まる環境変数もなければ、埋め込みのページを展開して出します。
+=awsr= は =PATH= にあるgroffの =groff -v= の1行目を見て整形に使ったgroffとバージョンを比べ、同じで =GROFF= で始まる環境変数もなければ埋め込みのページを展開して出します。
 違うときは本家と同じく手元のgroffで整形して結果を =~/.cache/awsr/help= に保存し、2回目からはそれを出します。
 
 =groff -v= の結果はgroffの実行ファイルごとにキャッシュするので、groffを起動するのはそのPCで最初の1回だけで、この1回でも =ec2 help= は3.8msで終わります。
 
-ほかにも、起動を速くするために次のようにしています。
+ほかにも起動を速くするために次のようにしています。
 
 - 引数の解析とエンドポイントのルールの評価では、正規表現をコンパイルせずに照合します。
 - tokioのランタイムは =--version= やhelpでは作らず、最初のリクエストを送るときに作ります。
@@ -18542,45 +18549,45 @@ botocoreは各サービスのAPIを =service-2.json= などのJSONのモデル�
 
 ** 本家と出力が一致することの確かめ方
 *** 差分テスト
-出力を本家と一致させるには、Pythonの値の書式まで合わせる必要があります。
-たとえば浮動小数点数は =1e-05= や =1.0= のようにPythonの =repr= と同じ書式で出し、textの出力の真偽値は =True= と =False= にし、tableの出力の文字幅は、本家が同梱するPythonの =unicodedata.east_asian_width= に従って数えます。
+出力を本家と一致させるにはPythonの値の書式まで合わせる必要があります。
+たとえば浮動小数点数は =1e-05= や =1.0= のようにPythonの =repr= と同じ書式で出し、textの出力の真偽値は =True= と =False= にし、tableの出力の文字幅は本家が同梱するPythonの =unicodedata.east_asian_width= に従って数えます。
 
-このような規則を移植した結果を確かめるために、差分テストの道具 =awsr-difftest= を作りました。
+このような規則を移植した結果を確かめるために差分テストの道具 =awsr-difftest= を作りました。
 =awsr-difftest= は同じコマンドラインで =awsr= と本家を動かして、stdout、stderr、終了コード、ストリーミングで書き出したファイル、スタブサーバーが受けたリクエストを比べます。
 
 本家は公式のインストーラの2.39.3をnixで取り込んで、同梱のPythonまで含めてバージョンを固定しています。
 
 スタブサーバーは操作の出力のshapeからシード付きの乱数で応答を作り、その応答には =1.50= 、 =1e2= 、 =-0= 、多倍長の整数、 =NaN= 、オフセットの異なるタイムスタンプ、全角文字など、書式の規則が分かれる値を必ず混ぜています。
-署名の値のように実行のたびに変わるヘッダーは、比べる対象から外しました。
+署名の値のように実行のたびに変わるヘッダーは比べる対象から外しました。
 
-全サービスの全操作を、シード4つとjson、text、tableの3つの出力形式で回すと233,880件になります。
+全サービスの全操作をシード4つとjson、text、tableの3つの出力形式で回すと233,880件になります。
 
 このうち840件はスタブサーバーでは比べられない操作で、CLIのコマンドにならない552件、本物のエンドポイントに向かう144件、 =session-manager-plugin= を起動する24件、イベントストリームの12件などです。
 除いた理由は [[https://github.com/conao3/rust-awscli/blob/master/difftest/exclusions.txt][difftest/exclusions.txt]] に書いてあります。
 
-残りの233,040件は、すべて本家と一致しました。
-本家の実行結果はキャッシュしておくので、キャッシュがあれば全件を2〜5分で回せます。
+残りの233,040件はすべて本家と一致しました。
+本家の実行結果はキャッシュしておくのでキャッシュがあれば全件を2〜5分で回せます。
 
 *** helpの全ページ比較
 helpは [[https://github.com/conao3/rust-awscli/blob/master/scripts/compare-help.sh][scripts/compare-help.sh]] で本家と比べていて、本家のhelpの全20,482個のコマンドラインを =awsr= と本家で実行し、stdout、stderr、終了コードをバイト単位で比べます。
-ビルド時に整形したページを埋め込んだ =awsr= で比べると、20,482個のすべてが本家と一致しました。
+ビルド時に整形したページを埋め込んだ =awsr= で比べると20,482個のすべてが本家と一致しました。
 0.2.5からはhelpページのコマンド行が =awsr= になったので、名前を =aws= に戻してからバイト単位で比べ、名前の長さで折り返しが動いたページは折り返しを除いて比べています。
 
 ** 配布
-GitHub Releasesに、Linuxのx86_64、x86_64のmusl、aarch64と、macOSのx86_64、aarch64のバイナリを置いていて、nixとCargoでも入れられます。
+GitHub ReleasesにLinuxのx86_64、x86_64のmusl、aarch64とmacOSのx86_64、aarch64のバイナリを置いていて、nixとCargoでも入れられます。
 
 #+begin_src console
 $ nix profile install github:conao3/rust-awscli
 $ cargo install awsr
 #+end_src
 
-=cargo install= ではビルド時にhelpページを整形しないので、helpは最初に開いたときに手元のgroffで整形します。
+=cargo install= ではビルド時にhelpページを整形しないのでhelpは最初に開いたときに手元のgroffで整形します。
 
 *** crates.ioの10MBの上限
 crates.ioに上げる.crateファイルは [[https://doc.rust-lang.org/cargo/reference/publishing.html#packaging-a-crate][1つあたり10MBまで]] なのですが、 =awsr= が埋め込むモデルはzstdで圧縮しても計11.4MBあり、1つのcrateには収まりません。
-crates.ioに上限の引き上げを頼んでみたものの、認められませんでした。
+crates.ioに上限の引き上げを頼んでみたものの認められませんでした。
 
-そこで、モデルを、ファイルとそのディレクトリだけを収めた3つのデータcrateに分けることにしました。
+そこでモデルをファイルとそのディレクトリだけを収めた3つのデータcrateに分けることにしました。
 
 | crate                      | 中身                                             | 大きさ |
 |----------------------------+--------------------------------------------------+--------|
@@ -18592,21 +18599,21 @@ crates.ioに上限の引き上げを頼んでみたものの、認められま�
 =awsr= は3つのデータcrateをbuild-dependencyに取り、 =build.rs= が各crateのディレクトリからファイルを読んで埋め込みます。
 データcrateのバージョンは本家の2.39.3にそろえていて、本家のバージョンを上げたときだけ新しいバージョンを出します。
 
-分けても埋め込むデータは分ける前とバイト単位で同じなので、速さも変わりません。
+分けても埋め込むデータは分ける前とバイト単位で同じなので速さも変わりません。
 7つのコマンドを分ける前のバイナリと並べて測っても差は±0.3ms以内で、測る順番を入れ替えると速い側も入れ替わりました。
 
 *** trusted publishingで公開する
-crates.ioへは、OIDCを使うGitHub Actionsのtrusted publishingで公開しています。
+crates.ioへはOIDCを使うGitHub Actionsのtrusted publishingで公開しています。
 =Publish= のworkflowでは [[https://github.com/rust-lang/crates-io-auth-action][rust-lang/crates-io-auth-action]] が一時的なトークンを取るので、crates.ioのAPIトークンをリポジトリのsecretに置かずに済みます。
 
-=Publish= は3つのデータcrate、 =awsr= の順に、crates.ioにまだないバージョンだけを =cargo publish= します。
-crates.ioの各バージョンのページには、公開したGitHub Actionsのrunが記録されます。
+=Publish= は3つのデータcrateと =awsr= の順にcrates.ioにまだないバージョンだけを =cargo publish= します。
+crates.ioの各バージョンのページには公開したGitHub Actionsのrunが記録されます。
 
 リリースは =Release= のworkflowを手で起動するだけです。
 =Release= は =Cargo.toml= のバージョンを上げてcommitとタグをpushし、5つのターゲットのバイナリを作ってGitHubのリリースに付けたあと、最後に =Publish= を起動します。
 
 ** おわりに
-=aws= を何度も呼ぶスクリプトやCIで、 =aws= を =awsr= に置き換えて使ってみてください。
+=aws= を何度も呼ぶスクリプトやCIで =aws= を =awsr= に置き換えて使ってみてください。
 * awsr: AWS CLI v2 in Rust, Same Output and Up to 550x Faster
 :properties:
 :export_file_name: generated/contents/blog/2026/87e5cb
@@ -18787,13 +18794,13 @@ If your scripts or CI jobs call =aws= many times, replace =aws= with =awsr=.
 :export_tags: lean clojure formal-verification code-generation property-based-testing release lean-clj lean-leanfran testing differential-testing malli cli
 :end:
 
-Lean 4で書いて証明した関数をClojureから呼び、Clojureで書いた関数の性質をLeanで証明するためのライブラリとして、lean-cljを作りました。
+Lean 4で書いて証明した関数をClojureから呼びClojureで書いた関数の性質をLeanで証明するためのライブラリとしてlean-cljを作りました。
 リポジトリは [[https://github.com/conao3/lean-clj][conao3/lean-clj]]、ライセンスはApache-2.0で、Clojarsに =io.github.conao3/lean-clj= として公開しています。
 
 この記事は0.3.0をもとに書いています。
 lean-cljの開発は [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][conao3/lean-leanfran]] に移していて、leanfranは [[/blog/2026/23d62c][こちらの記事]] で紹介しています。
 
-lean-cljはLeanのコンパイラの中間表現をClojureのソースに変換するので、JVMの上では、LeanのC backendがビルドするのと同じプログラムから型と証明を消したものが動きます。
+lean-cljはLeanのコンパイラの中間表現をClojureのソースに変換するので、JVMの上ではLeanのC backendがビルドするのと同じプログラムから型と証明を消したものが動きます。
 
 [[github:conao3/lean-clj::Clojure][Lean 4 IR to Clojure backend and Lean embedded in Clojure via S-expressions]]
 
@@ -18822,7 +18829,7 @@ CLIはnixでインストールできます。
 $ nix profile install github:conao3/lean-clj/v0.3.0
 #+end_src
 
-=deflean= の本体には、Leanの構文をS式にしたものを書きます。
+=deflean= の本体にはLeanの構文をS式にしたものを書きます。
 
 #+begin_src clojure
 (ns demo.core
@@ -18871,16 +18878,16 @@ Lean source of the block:
    3 | theorem double_eq (n : Nat) : ((double n) = (3 * n)) := (by unfold double; omega)
 #+end_src
 
-エラーのメッセージには、 =demo/wrong.clj:9= のようなClojureのファイル名と行番号と、ブロックから作ったLeanのソースが含まれます。
+エラーのメッセージには =demo/wrong.clj:9= のようなClojureのファイル名と行番号とブロックから作ったLeanのソースが含まれます。
 
-S式で書けない構文は、 =(lean "...")= でLeanのソースを文字列のまま混ぜて書けます。
-サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/word-count][word-count]] では、 =do= 記法の関数をこの形で書いています。
+S式で書けない構文は =(lean "...")= でLeanのソースを文字列のまま混ぜて書けます。
+サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/word-count][word-count]] では =do= 記法の関数をこの形で書いています。
 
 生成したClojureのコードは =.lean-clj/cache/= に保存されていて、ブロックを変えなければ2回目からはLeanを呼ばずにキャッシュから展開するので、キャッシュをリポジトリに入れておけばLeanの無い環境でも動きます。
 
 ** LeanのプロジェクトをClojureのnamespaceにする
-lakeのプロジェクトとして書いたLeanのコードも、CLIでClojureのnamespaceに変換できます。
-サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/roman-numerals][roman-numerals]] では整数とローマ数字の変換をLeanで書き、あわせて、1〜999の数をローマ数字にして戻すと元の数になることを証明しています。
+lakeのプロジェクトとして書いたLeanのコードもCLIでClojureのnamespaceに変換できます。
+サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/roman-numerals][roman-numerals]] では整数とローマ数字の変換をLeanで書き、あわせて1〜999の数をローマ数字にして戻すと元の数になることを証明しています。
 この定理は =decide +kernel= で0〜999の1,000個を1つずつ計算して確かめたもので、あとの例に出てくる1994や2026のような1000以上の数は定理の範囲に入りません。
 
 #+begin_src lean
@@ -18914,8 +18921,8 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 プロジェクトのmoduleをまとめて変換するときは =lean-clj project generate= を使います。
 
 ** Clojureで書いてLeanで証明する
-3つ目の使い方では、実装をClojureで書きます。
-次の例では、閉じた式で0からnまでの和を計算するClojureの関数と、和の定義どおりに再帰するLeanモデルが等しいことを証明しています。
+3つ目の使い方では実装をClojureで書きます。
+次の例では閉じた式で0からnまでの和を計算するClojureの関数と和の定義どおりに再帰するLeanモデルが等しいことを証明しています。
 
 #+begin_src clojure
 (ns demo.sum
@@ -18948,10 +18955,10 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 =lt/defn= は普通のClojureの関数を定義し、引数と戻り値のLeanの型をsignatureとしてvarに記録します。
 ブロックの =(clojure sum-to-fast)= はその関数をLeanの定義に変換するもので、この記事ではこの定義をモデルと呼びます。
 
-=quot= や =inc= のような =clojure.core= の関数のモデルは、lean-cljに同梱したLeanのライブラリ =Clj= にあります。
+=quot= や =inc= のような =clojure.core= の関数のモデルはlean-cljに同梱したLeanのライブラリ =Clj= にあります。
 
-=sum-to-eq= では2つの関数が等しいことを証明して =@[csimp]= を付けていて、この属性によって、 =sum-to= をコンパイルするときに =sum-to-fast= へ置き換えることをLeanに許しています。
-そのため、Clojureから =sum-to= を呼ぶと、再帰ではなくClojureの =sum-to-fast= が実行されます。
+=sum-to-eq= では2つの関数が等しいことを証明して =@[csimp]= を付けていて、この属性によって =sum-to= をコンパイルするときに =sum-to-fast= へ置き換えることをLeanに許しています。
+そのためClojureから =sum-to= を呼ぶと再帰ではなくClojureの =sum-to-fast= が実行されます。
 
 #+begin_src clojure
 (sum-to 1000000)  ;=> 500000500000
@@ -18967,8 +18974,8 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 | 実装が結果の条件を満たす                 | 条件を定理にして証明する                               | verified-clojure (挿入ソート)、inventory    |
 
 *** 本物の関数とモデルを生成テストで比べる
-ただし、証明が示すのはあくまでモデルの性質なので、モデルの挙動がClojureの関数と食い違っていれば、本物の関数では成り立たない定理も証明できてしまいます。
-そこで、 =lt/check= を使って本物の関数とモデルを同じ入力で呼び、結果を比べられるようにしました。
+ただし証明が示すのはあくまでモデルの性質なので、モデルの挙動がClojureの関数と食い違っていれば本物の関数では成り立たない定理も証明できてしまいます。
+そこで =lt/check= を使って本物の関数とモデルを同じ入力で呼び結果を比べられるようにしました。
 
 #+begin_src clojure
 (lt/check #'sum-to-fast {:seed 1})
@@ -18976,15 +18983,15 @@ $ lean-clj module generate-namespace --module-name Roman --namespace roman.core 
 #+end_src
 
 =lt/check= はsignatureからテストの入力を作るtest.checkのgeneratorを組み立て、結果が食い違ったときは、引数と両方の戻り値を =:counterexample= に入れて返します。
-=lt/defcheck= を使えば、同じ検査を =clojure.test= のテストとして定義できます。
+=lt/defcheck= を使えば同じ検査を =clojure.test= のテストとして定義できます。
 
-lean-clj自身のテストでも、 =Clj= のモデルを =clojure.core= の関数と生成テストで照合していて、[[https://github.com/conao3/lean-clj/blob/v0.3.0/test/lean_clj/core_model_test.clj][照合の表]] は156行あります。
+lean-clj自身のテストでも =Clj= のモデルを =clojure.core= の関数と生成テストで照合していて [[https://github.com/conao3/lean-clj/blob/v0.3.0/test/lean_clj/core_model_test.clj][照合の表]] は156行あります。
 
 ** 生成テストで見つかったモデルの誤り
-実際、生成テストでモデルの誤りがいくつも見つかり、中には本物の関数では成り立たない定理を証明できてしまう誤りもありました。
+実際生成テストでモデルの誤りがいくつも見つかり、中には本物の関数では成り立たない定理を証明できてしまう誤りもありました。
 
 *** 多相の関数の真偽
-次の =member?= は、任意の型 =α= のリスト =xs= に =x= があるかを調べます。
+次の =member?= は任意の型 =α= のリスト =xs= に =x= があるかを調べます。
 
 #+begin_src clojure
 (lt/defn member?
@@ -19002,10 +19009,10 @@ Clojureの =if-let= は束縛した値が =false= か =nil= のときにelseの�
 (member? false [false])  ;=> false
 #+end_src
 
-ここで、モデルが真偽の判定で型の変数 =α= の値を常に真として扱うとします。
+ここでモデルが真偽の判定で型の変数 =α= の値を常に真として扱うとします。
 =Nat= や =String= の値はClojureでも常に真なので、多くの型ではこの扱いでも結果はClojureと同じになるのですが、 =α = Bool= のときは =false= が偽になるので、モデルとClojureの関数の結果が食い違います。
 
-このモデルでは、「先頭に =x= があれば =member?= は =true= を返す」という次の定理が、すべての =α= について証明できてしまいます。
+このモデルでは「先頭に =x= があれば =member?= は =true= を返す」という次の定理がすべての =α= について証明できてしまいます。
 
 #+begin_src clojure
 (theorem member-head [(implicit α Type) (inst (BEq α)) (inst (LawfulBEq α)) (inst (Clj.Truthy α)) x α xs (List α)]
@@ -19015,8 +19022,8 @@ Clojureの =if-let= は束縛した値が =false= か =nil= のときにelseの�
 
 =x = false= のときClojureの関数は =false= を返すので、この定理は本物の関数では成り立ちません。
 
-lean-cljのモデルは、型の変数ごとに =[Clj.Truthy α]= というinstanceを引数に取り、 =α= に入る具体的な型のinstanceで値の真偽を決めるようにしています。
-このモデルで同じ定理を証明しようとすると、 =x= が真であることを示すゴールが残って失敗します。
+lean-cljのモデルは型の変数ごとに =[Clj.Truthy α]= というinstanceを引数に取り =α= に入る具体的な型のinstanceで値の真偽を決めるようにしています。
+このモデルで同じ定理を証明しようとすると =x= が真であることを示すゴールが残って失敗します。
 
 #+begin_src text
 error: demo/member.clj:15: deflean proofs:3:128: unsolved goals
@@ -19026,10 +19033,10 @@ xs : List α
 ⊢ Clj.truthy x = true
 #+end_src
 
-サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/generic-search][generic-search]] では、 =nil= だけを偽とする =if-some= で =member?= を書き、同じ定理を証明しています。
+サンプルの [[https://github.com/conao3/lean-clj/tree/master/samples/generic-search][generic-search]] では =nil= だけを偽とする =if-some= で =member?= を書き同じ定理を証明しています。
 
 *** そのほかの誤り
-ほかにも、Clojureの次の3つの挙動でモデルとの食い違いが見つかりました。
+ほかにもClojureの次の3つの挙動でモデルとの食い違いが見つかりました。
 
 #+begin_src clojure
 (:k {:k nil} 0)                  ;=> nil
@@ -19041,7 +19048,7 @@ xs : List α
 - =str= はvectorの中の =BigInt= に =N= を付けるので、 =N= を付けないモデルは、 =Long= に収まらない整数をgeneratorが作ったときに食い違います。
 - vectorの =get= はindexを =int= の下位32 bitに切り詰めるので、 =2^32 + 1= である =4294967297= を渡すとindex 1の要素を返します。
 
-モデルはどれも、このClojureの挙動に合わせてあります。
+モデルはどれもこのClojureの挙動に合わせてあります。
 
 ** 作らなかったもの
 定理はClojureの関数が値を返す呼び出しについて成り立つもので、 =Long= のoverflow、0での除算、範囲外のindexのように例外を投げる呼び出しはモデルの対象外です。
@@ -19064,11 +19071,11 @@ Clojureの ~(or (= n 1) ...)~ は、 =n= が1なら右辺を評価せずに =tru
 
 =and= や =or= のように途中で評価をやめる式はすべてClojureと同じ順序で書き直す必要があり、このモードは変換の手間に見合わないと判断しました。
 
-overflowを避けるには、任意精度の =+'= などを使います。
-overflowを起こす入力を見つけたいときは、 =lt/check= に =:throws :fail= を渡せば、例外を投げる入力を失敗として数えます。
+overflowを避けるには任意精度の =+'= などを使います。
+overflowを起こす入力を見つけたいときは =lt/check= に =:throws :fail= を渡せば例外を投げる入力を失敗として数えます。
 
 ** 仕組み
-生成するコードの形式には、JavaのソースやJVMのバイトコードではなく、Clojureのソースを選びました。
+生成するコードの形式にはJavaのソースやJVMのバイトコードではなくClojureのソースを選びました。
 Leanの =Array= はClojureの永続ベクタと意味が合って要素の更新がO(log n) で済みますし、 =Nat= の計算は =+'= で =BigInt= に切り替わり、Leanのクロージャも =IFn= を実装したClojureの値にできます。
 JITがバイトコードを最適化するので、バイトコードを直接生成しても速さの利点は小さいと考えました。
 
@@ -19079,24 +19086,24 @@ LeanのプロセスもFFIも別のヒープもないので、2つのruntimeの�
 
 Leanの可変な状態はClojureの仕組みで動かしていて、 =IO.Ref= はatom、 =Task= はfuture、 =Thunk= はdelayになり、標準出力は =*out*= に書くので =binding= で差し替えられます。
 
-生成したClojureが正しいことは、LeanのC backendとの差分テストで確かめています。
+生成したClojureが正しいことはLeanのC backendとの差分テストで確かめています。
 同じテスト用の関数をC backendがビルドした実行ファイルと生成したClojureの両方で実行して [[https://github.com/conao3/lean-clj/blob/v0.3.0/test-diff.sh][出力の182行を比べていて]]、浮動小数点数の無限大をCは =inf= 、Javaは =Infinity= と表示する違いも、このテストで見つかりました。
 
 Leanの中間表現には、関数の中で複数の分岐が合流する先を表すjoin pointがあるのですが、join pointを呼び出し箇所ごとに展開すると、生成したコードがJVMの [[https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.3][1メソッドあたり64KBという上限]] を超えることがあります。
 実際、すべてのjoin pointを展開すると生成したコードが36,000行になり、 =Std.Format= の関数の読み込みが「Method code too large!」で失敗しました。
-そこでlean-cljは、呼び出しが1か所のjoin pointだけを展開し、2か所以上のものは =letfn= にしています。
+そこでlean-cljは呼び出しが1か所のjoin pointだけを展開し2か所以上のものは =letfn= にしています。
 
 自己末尾呼び出しは =loop= と =recur= に、相互再帰は =trampoline= にして、スタックを積まずに実行します。
 
 ** Clojureの型のライブラリとの関係
-Clojureには、clojure.spec、malli、Plumatic Schemaのように、値を実行時に検査するスキーマのライブラリがあります。
+Clojureにはclojure.spec、malli、Plumatic Schemaのように値を実行時に検査するスキーマのライブラリがあります。
 これらは値を検査する述語を組み合わせてスキーマを書くもので、型の変数を持たず、整数の固定精度と任意精度も区別しません。
 clojure.specとmalliのmapは既定で開いています。
 
-Typed Clojureとclj-kondoの型検査は、それぞれ独自の型の言語と、 =clojure.core= の関数の型の注釈を持っています。
+Typed Clojureとclj-kondoの型検査はそれぞれ独自の型の言語と =clojure.core= の関数の型の注釈を持っています。
 
 lean-cljでは型をLeanで書き、その型からmalliのスキーマ、test.checkのgenerator、clj-kondoの型を生成します。
-たとえば =deflean= で定義したstructure =Account= からは、次のmalliのスキーマができます。
+たとえば =deflean= で定義したstructure =Account= からは次のmalliのスキーマができます。
 
 #+begin_src clojure
 (require '[lean-clj.types :as t])
@@ -19111,7 +19118,7 @@ lean-cljでは型をLeanで書き、その型からmalliのスキーマ、test.c
 近い領域のプロジェクトにはwhiloさんの [[https://github.com/replikativ/ansatz][ansatz]] があって、こちらはLeanのカーネルをJavaで実装し、JVMだけで型の検査を済ませます。
 
 lean-cljは本物のLeanで検査し、Leanの構文と標準ライブラリ、既存のlakeのプロジェクトをそのまま使います。
-その代わり、 =deflean= の初回の展開にはLeanのtoolchainが要ります。
+その代わり =deflean= の初回の展開にはLeanのtoolchainが要ります。
 
 ** おわりに
 lean-cljはClojarsの =io.github.conao3/lean-clj= から入手でき、[[https://github.com/conao3/lean-clj/tree/master/samples][samples]] には使い方ごとの小さなサンプルがあります。
@@ -19491,12 +19498,10 @@ I welcome issues and pull requests.
 
 ** バージョンを上げると変わるもの
 =awsr= は本家の決まった1つのバージョンに合わせて作っていて、その番号を =models/VERSION= に書き、 =flake.nix= で同じバージョンの本家のソースと公式のLinux向けインストーラをnixで取り込んでいます。
-そのため本家のバージョンを上げると、次の3つが変わります。
+そのため本家のバージョンを上げると3つの要素が変わります。
+1つ目は =awsr= がバイナリに埋め込むサービスと操作の定義であるbotocoreのモデルで、2つ目は本家のモデルとソースから作るコマンドの表、引数の表のハッシュ、helpの文書、waiterの説明といったテストの期待値です。
 
-- botocoreのモデル: =awsr= がバイナリに埋め込むサービスと操作の定義です。
-- テストの期待値: コマンドの表、引数の表のハッシュ、helpの文書、waiterの説明で、本家のモデルとソースから作っています。
-- 本家のコードの変更: 独自の処理を持つコマンドや認証の処理の変更で、本家の [[https://github.com/aws/aws-cli/blob/2.39.5/CHANGELOG.rst][changelog]] では =enhancement= や =bugfix= など =api-change= 以外の項目にあたります。
-
+3つ目は本家のコードの変更で、独自の処理を持つコマンドや認証の処理の変更が本家の [[https://github.com/aws/aws-cli/blob/2.39.5/CHANGELOG.rst][changelog]] では =enhancement= や =bugfix= など =api-change= 以外の項目にあたります。
 モデルと期待値は本家から機械で作れますが、コードの変更はRustへ移植する必要があります。
 
 ** バージョンを上げるスクリプト
@@ -19516,14 +19521,13 @@ $ scripts/update-reference.sh 2.39.5
 期待値を作るスクリプトは、更新前の2.39.3のソースで動かしてcommit済みの期待値と同じ中身になることを確かめてから使っています。
 
 ** 毎日回すworkflow
-[[https://github.com/conao3/rust-awscli/blob/master/.github/workflows/reference.yml][=Reference= のworkflow]] は毎日12:00 UTCに本家の最新のタグを調べていて、 =models/VERSION= より新しいバージョンがあれば、上のスクリプトでバージョンを上げてから次の4つの検査を実行します。
+[[https://github.com/conao3/rust-awscli/blob/master/.github/workflows/reference.yml][=Reference= のworkflow]] は毎日12:00 UTCに本家の最新のタグを調べていて、 =models/VERSION= より新しいバージョンがあれば上のスクリプトでバージョンを上げてから4つの検査を実行します。
 
-- =make check= : fmt、clippy、テストを実行する。
-- [[https://github.com/conao3/rust-awscli/tree/master/difftest][差分テスト]]: モデルが変わったサービスの全操作を =awsr= と本家の両方で動かし、出力とリクエストを比べる。
-- helpの比較: モデルが変わったサービスのhelpページで =awsr= の名前を =aws= に戻してからバイト単位で比べ、名前の長さで折り返しが動いたページは折り返しを除いて比べる。
-- シナリオと認証の比較: 手で書いたシナリオ、 =s3= コマンドのシナリオ、 =configure= や =sso login= などの認証のコマンドを比べる。
+まず =make check= でfmt、clippy、テストを動かし、続けて [[https://github.com/conao3/rust-awscli/tree/master/difftest][差分テスト]] でモデルが変わったサービスの全操作を =awsr= と本家の両方で動かして出力とリクエストを比べます。
+さらにモデルが変わったサービスのhelpページで =awsr= の名前を =aws= に戻してからバイト単位で比べ、名前の長さで折り返しが動いたページは折り返しを除いて比較します。
 
-検査が終わったら =reference/<バージョン>= のブランチをpushして、結果の表を載せたPRを作ります。
+あわせて手で書いたシナリオ、 =s3= コマンドのシナリオ、 =configure= や =sso login= などの認証のコマンドも比べます。
+検査が終わったら =reference/<バージョン>= のブランチをpushして結果の表を載せたPRを作ります。
 PRの本文には本家のchangelogのうち =api-change= 以外の項目も並べておきます。
 検査が1つでも失敗するか、 =scripts/classify-reference-changes.sh= が本家のソースの差分から移植の要るファイルを見つければ、PRをdraftにしています。
 移植の要るファイルがなく検査がすべて通ったときは、workflowがPRをmergeして =Release= のworkflowまで起動します。
@@ -19691,8 +19695,8 @@ With either status, the AWS CLI and =awsr= print the same output.
 :export_summary: Lean 4で証明した関数をRustから呼べるlean-rsを紹介。lean!マクロでの埋め込み、CLIでのRust変換、Rustの関数をLeanで証明する方法を解説。生成したRustはcargoだけでビルドできます。
 :end:
 
-Lean 4で書いて証明した関数をRustから呼べるようにする、lean-rsを作りました。
-逆向きに、Rustで書いた関数の性質をLeanで証明することもできます。
+Lean 4で書いて証明した関数をRustから呼べるようにするlean-rsを作りました。
+逆向きにRustで書いた関数の性質をLeanで証明することもできます。
 
 リポジトリは [[https://github.com/conao3/lean-rs][conao3/lean-rs]] で、ライセンスはApache-2.0です。
 crates.ioには =lean-rust= の名前で公開していて、この記事は0.2.1で動かした結果をもとに書いています。
@@ -19733,7 +19737,7 @@ fn main() {
 }
 #+end_src
 
-初めてビルドするときは、Lean 4.35.0の =lake= と =lean-rust= のCLIを =PATH= に置いておく必要があります。
+初めてビルドするときはLean 4.35.0の =lake= と =lean-rust= のCLIを =PATH= に置いておく必要があります。
 =lake= はLeanのtoolchainを入れるelanで、CLIはnixで入れられます。
 
 #+begin_src console
@@ -19768,7 +19772,7 @@ fn main() {
 }
 #+end_src
 
-=double_eq= は、 =double= の定義を展開してから、自然数と整数の線形算術を解くタクティクの [[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega][omega]] で等式を示しています。
+=double_eq= は =double= の定義を展開してから自然数と整数の線形算術を解くタクティクの [[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega][omega]] で等式を示しています。
 
 =cargo build= を実行するとbuild scriptがブロックをLeanのソースに書き出して =lake build= で定理の証明を検査し、検査が通ればブロックの関数はmodule =arith= のRustの関数になります。
 このときLeanの =Nat= は任意精度の =lean_rust::Nat= に、structureの =Account= はRustのstructになります。
@@ -19790,10 +19794,10 @@ warning: demo@0.1.0:    a := ↑n
 error: failed to run custom build command for `demo v0.1.0 (/path/to/demo)`
 #+end_src
 
-=src/main.rs:7:22= は =omega= を書いた位置で、lean-rsはLeanが報告した行と列を、Rustのファイルの中の位置に直して表示しています。
+=src/main.rs:7:22= は =omega= を書いた位置で、lean-rsはLeanが報告した行と列をRustのファイルの中の位置に直して表示しています。
 
 生成したRustのコードは =.lean-rust/cache/= に保存されていて、ブロックを変えなければ2回目からのビルドはLeanを呼ばずにこれを使います。
-このキャッシュをcommitしておけば、Leanの入っていないCIでも、crates.ioからcrateを取得した利用者の環境でもビルドできます。
+このキャッシュをcommitしておけばLeanの入っていないCIでもcrates.ioからcrateを取得した利用者の環境でもビルドできます。
 
 =lean!= マクロは生成済みのファイルを =include!= するだけなので、rust-analyzerがマクロを展開するときにLeanは動きません。
 
@@ -19809,11 +19813,11 @@ Leanの型とRustの型は次のように対応します。
 | structure、inductive                       | 生成した =struct= 、 =enum=                    |
 | =IO α=                                     | =std::io::Result<T>=                           |
 
-型引数を持つ関数は、ブロックの中に =rust_instances largest [Nat, String]= のように型を指定するとRustのgenericな関数になりますが、Rustから呼べるのは指定した型だけです。
+型引数を持つ関数はブロックの中に =rust_instances largest [Nat, String]= のように型を指定するとRustのgenericな関数になりますが、Rustから呼べるのは指定した型だけです。
 
 ** lakeのプロジェクトをRustのmoduleにする
-lakeのプロジェクトとして書いたLeanのコードは、CLIでRustのmoduleに変換できます。
-サンプルの [[https://github.com/conao3/lean-leanfran/tree/v0.2.1/samples/roman-numerals][roman-numerals]] では、整数とローマ数字を相互に変換する関数をLeanで書いていて、1〜999の数をローマ数字にして戻すと元の数になることもLeanで証明しています。
+lakeのプロジェクトとして書いたLeanのコードはCLIでRustのmoduleに変換できます。
+サンプルの [[https://github.com/conao3/lean-leanfran/tree/v0.2.1/samples/roman-numerals][roman-numerals]] では整数とローマ数字を相互に変換する関数をLeanで書いていて、1〜999の数をローマ数字にして戻すと元の数になることもLeanで証明しています。
 
 #+begin_src lean
 def toRoman (n : Nat) : String := toRomanAux (n + 13) numerals n
@@ -19825,16 +19829,16 @@ theorem roundtrip : ∀ n, n < 1000 → fromRoman (toRoman n) = if n = 0 then no
   decide +kernel
 #+end_src
 
-[[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#decide][decide]] は、命題が成り立つかを計算して確かめるタクティクです。
+[[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#decide][decide]] は命題が成り立つかを計算して確かめるタクティクです。
 ここでは =n= が0から999までの1,000通りをLeanのカーネルが1つずつ計算しているので、1,000以上の数については何も示していません。
 
-=project generate= は =lake build= で証明を検査してから、moduleごとにRustのファイルを書き出します。
+=project generate= は =lake build= で証明を検査してからmoduleごとにRustのファイルを書き出します。
 
 #+begin_src console
 $ lean-rust project generate --lake-dir lean --output-dir src/generated
 #+end_src
 
-Leanで公開している関数は、名前をsnake_caseにしたRustの関数になります。
+Leanで公開している関数は名前をsnake_caseにしたRustの関数になります。
 
 #+begin_src rust
 mod generated;
@@ -19853,10 +19857,10 @@ fn main() {
 3つ目の使い方では実装をRustで書いて、その性質をLeanで証明します。
 RustからLeanへの変換には [[https://github.com/AeneasVerif/charon][Charon]] と [[https://github.com/AeneasVerif/aeneas][Aeneas]] を使っていて、Charonがrustcから関数の中間表現を取り出し、AeneasがそれをLeanの関数に変換します。
 
-以下では、この変換で得たLeanの関数をモデルと呼びます。
-証明はこのモデルについてのもので、モデルがRustの関数と同じ計算をすることは、CharonとAeneasの変換が正しいことに頼っています。
+以下ではこの変換で得たLeanの関数をモデルと呼びます。
+証明はこのモデルについてのもので、モデルがRustの関数と同じ計算をすることはCharonとAeneasの変換が正しいことに頼っています。
 
-例として、2つの =u32= のうち大きい方を返す =max_u32= について、specの =max= と等しいことと、結果が両方の引数以上であることを証明してみます。
+例として2つの =u32= のうち大きい方を返す =max_u32= についてspecの =max= と等しいことと結果が両方の引数以上であることを証明してみます。
 
 証明したい仕様は =lean!= のブロックにLeanの関数で書き、以下ではspecと呼びます。
 specの型にはAeneasのモデルの型を使うので、 =u32= に当たる型は =Std.U32= になります。
@@ -19884,7 +19888,7 @@ pub fn max_u32(a: u32, b: u32) -> u32 {
 属性の引数ではspecをRustのpathで指すので、名前や引数の型を間違えるとコンパイルエラーになります。
 
 =cargo lean-rust extract= はCharonとAeneasでモデルを作って、主張ごとに証明すべきLeanの命題を書き出し、lean-rsはこの命題をobligationと呼んでいるので、以下では義務と書きます。
-義務の証明は、crateの =lean/Proofs/= にLeanで書きます。
+義務の証明はcrateの =lean/Proofs/= にLeanで書きます。
 
 #+begin_src lean
 theorem max_u32.proof.refines : max_u32.obligation.refines := by
@@ -19894,7 +19898,7 @@ theorem max_u32.proof.refines : max_u32.obligation.refines := by
 #+end_src
 
 =cargo lean-rust check= は証明を検査して、義務ごとの状態を =lean-rust.lock= に記録し、その状態は =cargo lean-rust status= で一覧できます。
-サンプルの [[https://github.com/conao3/lean-leanfran/tree/v0.2.1/samples/verified-rust][verified-rust]] では、ビットを数えるループと挿入ソートを含め、すべての義務を証明してあります。
+サンプルの [[https://github.com/conao3/lean-leanfran/tree/v0.2.1/samples/verified-rust][verified-rust]] ではビットを数えるループと挿入ソートを含めすべての義務を証明してあります。
 
 #+begin_src console
 $ cargo lean-rust status
@@ -19913,7 +19917,7 @@ crate::sort::insert_sorted
 
 *** 普段のビルドにLeanもnightlyも要らない
 Charonは決まったバージョンのnightlyのRustで動くのですが、Charonを呼ぶのは =cargo lean-rust extract= だけなので、普段の =cargo build= はstableのRustで動きます。
-そのときbuild scriptが =lean-rust.lock= と今のソースを比べて、モデルを作ったときから関数が変わっていないかを確かめるので、 =max_u32= の =<== を =<= に書き換えてビルドすると、証明が古くなったという警告が出ます。
+そのときbuild scriptが =lean-rust.lock= と今のソースを比べてモデルを作ったときから関数が変わっていないかを確かめるので、 =max_u32= の =<== を =<= に書き換えてビルドすると証明が古くなったという警告が出ます。
 
 #+begin_src text
 warning: verified-rust@0.1.0: lean-rust: crate::bits::max_u32: 2 obligations are stale (crate::bits::max_u32 changed since `cargo lean-rust extract`)
@@ -19923,7 +19927,7 @@ warning: verified-rust@0.1.0: lean-rust: crate::bits::max_u32: 2 obligations are
 環境変数 =LEAN_RUST_REQUIRE=proved= でも同じ動作になるので、CIだけで必須にしたいときはこちらを使います。
 
 *** 証明を書く前にテストで間違いを見つける
-=#[lean_rust::model]= は、proptestが作った入力でRustの関数とspecを呼んで結果を比べるテストを生成します。
+=#[lean_rust::model]= はproptestが作った入力でRustの関数とspecを呼んで結果を比べるテストを生成します。
 specはLeanの関数をRustにコンパイルしたものなので、テストと証明で同じ定義を使えます。
 
 たとえば =max_u32= を小さい方を返すように書き換えて =cargo test= を実行すると、次のように失敗します。
@@ -19936,17 +19940,17 @@ minimal failing input: __args = (
 )
 #+end_src
 
-メッセージには、関数とspecがそれぞれ返した値と、食い違いの出た最小の入力が表示されます。
+メッセージには関数とspecがそれぞれ返した値と食い違いの出た最小の入力が表示されます。
 
 *** 証明したRustの実装をLeanから呼ぶ
-Leanでは、2つの関数が等しいという定理に =@[csimp]= を付けると、コンパイル時に一方の呼び出しを他方へ置き換えられます。
+Leanでは2つの関数が等しいという定理に =@[csimp]= を付けるとコンパイル時に一方の呼び出しを他方へ置き換えられます。
 そこで =refines= の証明が通ったら、 =cargo lean-rust check= がこの =@[csimp]= の補題を書き出すようにしましたが、引数の前提条件を書く =requires= を付けた関数は対象外です。
 
 lean-rsはこの補題でspecの =bits::max= をRustの =max_u32= に置き換えるので、Leanの側で =max= を呼んでも、実行されるのはRustの関数です。
 読みやすいspecをLeanで、速い実装をRustで書いておき、等しいことを証明してから差し替えられます。
 
 ** 仕組み
-lean-rsが生成するRustは、LeanのC backendが書き出すCのコードをそのままRustに写したもので、runtimeのcrateである =lean-rust-runtime= は、objectの配置と参照カウントを [[https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h][lean.h]] と同じ形でRustに実装しています。
+lean-rsが生成するRustはLeanのC backendが書き出すCのコードをそのままRustに写したもので、runtimeのcrateである =lean-rust-runtime= はobjectの配置と参照カウントを [[https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h][lean.h]] と同じ形でRustに実装しています。
 生成コードは参照カウントが1の値を複製せずにその場で書き換えるので、 =Array= の更新などの性能の特性はC backendと変わりません。
 
 =deposit= の生成コードにも、[[https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h#L759][lean_is_exclusive]] で =Account= の参照カウントが1かを確かめ、1なら同じobjectを書き換える分岐があります。
@@ -19957,7 +19961,7 @@ x_4 = rt::lean_ctor_get(x_1, 1);
 x_12 = (!rt::lean_is_exclusive(x_1)) as u8;
 #+end_src
 
-C backendは、関数の中で分岐が合流する先と自己末尾呼び出しを =goto= で書くのですが、Rustには =goto= が無いので、lean-rsは関数の本体を =loop= の中の =match= にしました。
+C backendは関数の中で分岐が合流する先と自己末尾呼び出しを =goto= で書くのですが、Rustには =goto= が無いのでlean-rsは関数の本体を =loop= の中の =match= にしました。
 移動先の基本ブロックの番号を書き換えて =continue= することで、 =goto= を表しています。
 
 RustからLeanの関数を呼ぶには、C backendの出力とLeanのruntimeをリンクして、FFIで呼ぶ方法もあります。
@@ -19967,9 +19971,9 @@ RustからLeanの関数を呼ぶには、C backendの出力とLeanのruntimeを�
 
 =IO= も、ファイル、ディレクトリ、環境変数、子プロセスなどCのruntimeと同じ範囲を実装していて、OSのエラーはCのruntimeと同じ文面の =IO.Error= になります。
 
-lean-rsが生成したRustが、LeanのC backendでビルドしたプログラムと同じ出力を返すことは、テストで確かめています。
+lean-rsが生成したRustがLeanのC backendでビルドしたプログラムと同じ出力を返すことはテストで確かめています。
 整数、浮動小数点数、文字列、リスト、配列、クロージャ、ファイルや子プロセスの =IO= などを使うLeanのコードを用意して、lean-rsとC backendの両方で実行し、標準出力と標準エラーが1文字も違わないことをCIで確かめています。
-Leanの証明が保証するのはLeanの定義までで、生成したRustが同じ計算をすることは、lean-rsの変換とruntimeが正しいことに頼っています。
+Leanの証明が保証するのはLeanの定義までで、生成したRustが同じ計算をすることはlean-rsの変換とruntimeが正しいことに頼っています。
 
 ** できないこと
 - 参照カウントはatomicではありません。
@@ -20294,8 +20298,8 @@ I welcome issues and pull requests.
 :export_tags: lean rust formal-verification tax japanese-law release rust-ritsuryo lean-ritsuryo lean-rs lean-leanfran webassembly crates-io
 :end:
 
-[[/blog/2026/5499a8][lean-ritsuryo]] は、日本の法令が定める期間と税額の計算をLean 4で書き、条文を写した仕様と一致することを証明したライブラリです。
-これを [[/blog/2026/b43a06][lean-rs]] でRustに変換して、Rustのcrateと、ブラウザだけで計算するWebページにしました。
+[[/blog/2026/5499a8][lean-ritsuryo]] は日本の法令が定める期間と税額の計算をLean 4で書き条文を写した仕様と一致することを証明したライブラリです。
+これを [[/blog/2026/b43a06][lean-rs]] でRustに変換してRustのcrateとブラウザだけで計算するWebページにしました。
 
 リポジトリは [[https://github.com/conao3/rust-ritsuryo][conao3/rust-ritsuryo]] で、ライセンスはApache-2.0、crateは [[https://crates.io/crates/ritsuryo][crates.io]] に =ritsuryo= の名前で公開しています。
 
@@ -20311,11 +20315,11 @@ https://conao3.github.io/rust-ritsuryo/
 期間の満了日や祝日、所得税、相続税、消費税など、lean-ritsuryoのCLIと同じ計算をフォームから使えます。
 
 上の画像は2025年分の課税総所得金額が500万円のときの所得税を計算したところで、納める額は584,500円になりました。
-所得税の572,500円に、[[https://laws.e-gov.go.jp/law/423AC0000000117#Mp-Ch_4-Se_2-At_13][復興特別所得税]] (所得税の額の2.1%) の12,022円を足した584,522円から、[[https://laws.e-gov.go.jp/law/423AC0000000117#Mp-Ch_4-Se_2-At_24-Pr_2][100円未満を切り捨てた]] 額です。
-計算はブラウザの中で行うので、入力はどこにも送りません。
+所得税の572,500円に [[https://laws.e-gov.go.jp/law/423AC0000000117#Mp-Ch_4-Se_2-At_13][復興特別所得税]] (所得税の額の2.1%) の12,022円を足した584,522円から [[https://laws.e-gov.go.jp/law/423AC0000000117#Mp-Ch_4-Se_2-At_24-Pr_2][100円未満を切り捨てた]] 額です。
+計算はブラウザの中で行うので入力はどこにも送りません。
 
 ** Rustから呼ぶ
-=Cargo.toml= に =ritsuryo= を追加すると、Rustから同じ計算を呼べます。
+=Cargo.toml= に =ritsuryo= を追加するとRustから同じ計算を呼べます。
 
 #+begin_src toml
 [dependencies]
@@ -20350,9 +20354,9 @@ $ cargo run -q
 #+end_src
 
 =invoke= はCLIのサブコマンドとパラメータをそのまま受け取って、CLIが出力するものと同じJSONを返します。
-祝日や所得税のようによく使う計算には、引数と戻り値にRustの型を使う関数も用意しておきました。
+祝日や所得税のようによく使う計算には引数と戻り値にRustの型を使う関数も用意しておきました。
 
-Leanが入っていなくても、cargoだけでビルドできます。
+Leanが入っていなくてもcargoだけでビルドできます。
 
 ** 仕組み
 [[./resources/public/img/c4f11a-pipeline.svg]]
@@ -20365,7 +20369,7 @@ WebページはこのcrateをWebAssemblyにして、GitHub Pagesの静的なペ�
 lean-rsのruntimeはWebAssemblyでも動き、ファイル操作のようにIOを使う処理はエラーを返すのですが、lean-ritsuryoの計算はIOを使わないのでそのまま動きます。
 
 Rustのコードを作るときはlean-ritsuryoの証明も含めてLeanのパッケージをビルドするので、証明が通らない計算はRustのコードになりません。
-ただ、証明が保証してくれるのはLeanの定義までで、Rustのコードが同じ計算をすることはlean-rsの変換が正しいことに頼っています。
+ただ証明が保証してくれるのはLeanの定義までで、Rustのコードが同じ計算をすることはlean-rsの変換が正しいことに頼っています。
 
 * rust-ritsuryo: Japanese date and tax calculations proved in Lean 4, as a Rust crate and a web page
 :properties:
@@ -20458,8 +20462,8 @@ The proofs cover the Lean definitions only, though, and whether the Rust code co
 :export_tags: lean python formal-verification code-generation property-based-testing pydantic fastapi release lean-py lean-leanfran
 :end:
 
-Lean 4で書いて証明した関数をPythonから呼べるようにする、lean-pyを作りました。
-Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリクエストの型にもそのまま使えますし、逆向きに、Pythonで書いた関数をLeanに訳してその性質をLeanで証明することもできます。
+Lean 4で書いて証明した関数をPythonから呼べるようにするlean-pyを作りました。
+Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリクエストの型にもそのまま使えますし、逆向きにPythonで書いた関数をLeanに訳してその性質をLeanで証明することもできます。
 
 リポジトリは [[https://github.com/conao3/lean-py][conao3/lean-py]] で、ライセンスはApache-2.0です。
 PyPIには =lean-python= の名前で公開していて、この記事は0.2.0で動かした結果をもとに書いています。
@@ -20482,7 +20486,7 @@ lean-pyの使い方は3つあります。
 1と2はLeanからPythonへ、3はPythonからLeanへの向きです。
 
 ** PythonのファイルにLeanを書く
-まず、Pythonのパッケージと、Leanのコードを変換するCLIの =lean-python= を入れます。
+まずPythonのパッケージとLeanのコードを変換するCLIの =lean-python= を入れます。
 CLIはnixで入れられます。
 
 #+begin_src console
@@ -20490,7 +20494,7 @@ $ uv add lean-python
 $ nix profile install github:conao3/lean-py
 #+end_src
 
-証明を検査するときは、LeanのビルドツールであるLean 4.35.0の =lake= も =PATH= に要ります。
+証明を検査するときはLeanのビルドツールであるLean 4.35.0の =lake= も =PATH= に要ります。
 
 =lean(...)= にはLeanのソースを文字列のまま書いて、パッケージの中のmoduleで呼びます。
 
@@ -20513,7 +20517,7 @@ def Range.width (r : Range) : Nat := r.hi - r.lo
 """)
 #+end_src
 
-=double_eq= は、 =double= の定義を展開してから、自然数と整数の線形算術を解くタクティクの [[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega][omega]] で等式を示しています。
+=double_eq= は =double= の定義を展開してから自然数と整数の線形算術を解くタクティクの [[https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega][omega]] で等式を示しています。
 =lean-py sync= はパッケージのmoduleを読み込んで =lean(...)= のブロックを集め、 =lake build= で証明を検査して、検査が通ればブロックのLeanのコードをPythonに変換して =demo/_lean/= に書き出します。
 
 #+begin_src console
@@ -20541,7 +20545,7 @@ print(r.model_dump_json())
 #+end_src
 
 Leanの =Nat= はPythonの =int= になるので、 =2**70= のような大きな数もそのまま渡せます。
-structureの =Range= のほうは、pydanticのmodelになっています。
+structureの =Range= のほうはpydanticのmodelになっています。
 
 証明が通らなければ =lean-py sync= が失敗するので、たとえば定理の右辺を =3 * n= に書き換えると次のエラーになります。
 
@@ -20554,7 +20558,7 @@ where
 lean-py: lake build failed
 #+end_src
 
-=arith.py:8= は =omega= を書いた行で、lean-pyはLeanが報告した行を、Pythonのファイルの中の行に直して表示しています。
+=arith.py:8= は =omega= を書いた行で、lean-pyはLeanが報告した行をPythonのファイルの中の行に直して表示しています。
 
 =lean-py sync= には =lake= と =lean-python= のCLIが要りますが、書き出した =_lean/= はただのPythonのファイルなので、 =_lean/= をリポジトリにcommitしておけば、Leanの入っていない環境でもパッケージは動きます。
 そのかわり実行するときに =lean(...)= がブロックのソースのハッシュを =_lean/blocks.json= と比べるので、ブロックを書き換えたまま =lean-py sync= を忘れるとimportの時点で止まります。
@@ -20578,7 +20582,7 @@ Leanの型とPythonの型は次のように対応します。
 | その他の帰納型                 | 構成子ごとのmodelと、その親のclass         |
 | =IO α=                         | =T= を返し、 =IO.Error= を =OSError= として送出する |
 
-structureの =Range= には、 =lo ≤ hi= の証明を持つフィールド =ok= があります。
+structureの =Range= には =lo ≤ hi= の証明を持つフィールド =ok= があります。
 証明はPythonの値にはならないのですが、lean-pyはこの命題を判定する関数をLeanで作ってPythonに変換し、modelのvalidatorにしているので、命題を満たさない値を作ろうとするとpydanticの =ValidationError= になります。
 
 #+begin_src text
@@ -20587,10 +20591,10 @@ pydantic_core._pydantic_core.ValidationError: 1 validation error for Range
 #+end_src
 
 Leanの関数に渡る値はすべてこの検査を通り、 =model_construct= で検査を飛ばして作った値もLeanに渡す前にもう一度検査するので、 =ok= を前提にしたLeanの証明はPythonから渡した値についても成り立ちます。
-=p ≤ 100= のような定数との比較は、pydanticの =Le(100)= にもなって、JSON Schemaに =maximum= として出ます。
+=p ≤ 100= のような定数との比較はpydanticの =Le(100)= にもなってJSON Schemaに =maximum= として出ます。
 
-modelのJSONはLeanの =deriving ToJson, FromJson= と同じ形にしていて、帰納型なら、引数のない構成子が ="dot"= 、引数を持つ構成子が ={"rect": {"width": 1, "height": 2}}= になります。
-Leanの =toJson= の出力と同じになることは、テストで確かめています。
+modelのJSONはLeanの =deriving ToJson, FromJson= と同じ形にしていて、帰納型なら引数のない構成子が ="dot"= 、引数を持つ構成子が ={"rect": {"width": 1, "height": 2}}= になります。
+Leanの =toJson= の出力と同じになることはテストで確かめています。
 
 自分で書いたpydanticのmodelをLeanのstructureとして使うこともでき、 ~lean(..., models=[LineItem])~ と書くと、lean-pyがmodelからLeanのstructureを作ってブロックから使えるようにします。
 
@@ -20613,9 +20617,9 @@ structure LeanPythonModels.pricing.models.LineItem where
 #+end_src
 
 =Field= の制約は証明を持つフィールドになるので、Leanの証明の中で =1 ≤ qty= を前提として使えます。
-また、下限が0以上の =int= はLeanの =Nat= になります。
+また下限が0以上の =int= はLeanの =Nat= になります。
 
-次の例は、 =LineItem= とLeanの帰納型 =Discount= をFastAPIのリクエストの型にしたもので、サンプルの [[https://github.com/conao3/lean-py/tree/master/samples/pricing-api][pricing-api]] から抜き出しています。
+次の例は =LineItem= とLeanの帰納型 =Discount= をFastAPIのリクエストの型にしたもので、サンプルの [[https://github.com/conao3/lean-py/tree/master/samples/pricing-api][pricing-api]] から抜き出しています。
 
 #+begin_src python
 pricing = lean("pricing", r"""
@@ -20644,8 +20648,8 @@ def post_total(items: list[LineItem], discount: pricing.Discount) -> int:
     return pricing.total(items, discount)
 #+end_src
 
-=total_le= は、どの割引でも合計が小計を超えないことを示しています。
-単価120のりんご3個と単価200の梨1個の注文を、割引を変えて送ってみた結果は次のとおりです。
+=total_le= はどの割引でも合計が小計を超えないことを示しています。
+単価120のりんご3個と単価200の梨1個の注文を割引を変えて送ってみた結果は次のとおりです。
 
 #+begin_src text
 "none" 200 560
@@ -20658,7 +20662,7 @@ qty 0 422
 =p= が100を超える割引と、 =qty= が0の注文はFastAPIが422で返していて、OpenAPIのschemaにも =Discount= の3つの構成子と =p= の上限が出ます。
 
 ** Pythonの関数をLeanで証明する
-3つ目の使い方では、実装をPythonで書いて、その性質をLeanで証明します。
+3つ目の使い方では実装をPythonで書いてその性質をLeanで証明します。
 仕様はLeanのブロックに書いておき、Pythonの関数とは =@model= でつなぎます。
 
 #+begin_src python
@@ -20682,7 +20686,7 @@ def clamp(x: int, lo: int, hi: int) -> int:
 
 =refines= は =clamp= がすべての入力で =clampSpec= と同じ値を返すという主張で、 =requires= は前提、 =ensures= は結果が満たす条件です。
 =@model= は関数をそのまま返すので、 =clamp= は普通のPythonの関数として動きます。
-証明の対象はlean-pyがPythonの関数から訳したLeanの関数で、訳がPythonの実行と同じ計算をすることは、lean-pyの変換が正しいことに頼っています。
+証明の対象はlean-pyがPythonの関数から訳したLeanの関数で、訳がPythonの実行と同じ計算をすることはlean-pyの変換が正しいことに頼っています。
 保証するのは関数が値を返したときの値で、 =while= のループが止まることは示しません。
 
 =lean-py check= は関数をLeanの =do= 記法に訳して主張ごとに証明すべき命題を作るのですが、Leanの =do= 記法には変数の再代入、 =for= 、 =while= 、途中の =return= があるので、Pythonの文がほぼそのまま対応します。
@@ -20696,7 +20700,7 @@ def LeanPythonModel.«calc».«calc».clamp (x : Int) (lo : Int) (hi : Int) : In
   return x
 #+end_src
 
-=refines= から作る命題は、名前の前半を省くと次のとおりです。
+=refines= から作る命題は名前の前半を省くと次のとおりです。
 
 #+begin_src lean
 abbrev clamp.obligation.refines : Prop :=
@@ -20722,8 +20726,8 @@ theorem clamp.proof.refines : clamp.obligation.refines := by
   split <;> (try split) <;> simp_all <;> omega
 #+end_src
 
-=lean-py check= を実行すると、主張ごとに証明の状態が表示されます。
-リポジトリのテストに使っているパッケージ =calc= には、 =clamp= のほかに、リストの先頭を返す =first_or= や、絶対値の和を返す =sum_abs= があります。
+=lean-py check= を実行すると主張ごとに証明の状態が表示されます。
+リポジトリのテストに使っているパッケージ =calc= には =clamp= のほかにリストの先頭を返す =first_or= や絶対値の和を返す =sum_abs= があります。
 
 #+begin_src console
 $ lean-py check --package calc
@@ -20743,7 +20747,7 @@ missing    calc.calc:sum_to returns_nat
 
 結果は =lean-python.lock= に関数のソースのハッシュと一緒に記録され、 =lean-py status= はLeanを使わずにこのファイルを読んで、証明したあとにソースが変わった関数を =stale= と表示します。
 
-証明を書く前に、同じ仕様でテストすることもできます。
+証明を書く前に同じ仕様でテストすることもできます。
 =check_model= は引数の型注釈からHypothesisで値を作り、 =requires= を満たす入力について =refines= と =ensures= を確かめます。
 
 仕様の =clampSpec= もLeanから変換したPythonの関数なので、Leanで証明する対象と同じ計算がテストの基準になり、 =hi= で頭打ちにするのを忘れた実装には反例が見つかります。
@@ -20761,12 +20765,12 @@ lean_python.verify.PropertyFailure: bad_clamp(1, 0, 0) = 1, the spec gives 0
 #+end_src
 
 ** 仕組み
-lean-pyは、Leanのコンパイラが最後に作る中間表現を読んで、関数ごとにPythonの関数を書き出します。
+lean-pyはLeanのコンパイラが最後に作る中間表現を読んで関数ごとにPythonの関数を書き出します。
 この中間表現には参照カウントの増減と、参照が1つしかないオブジェクトを使い回す指示が入っています。
 
 Pythonの実行時のライブラリにも参照カウントを持たせて、配列への追加や更新は参照が1つのときにその場で行うようにしたので、 =Array= に要素を足していくループは、Cにコンパイルしたときと同じく要素数に比例する時間で終わります。
 
-Leanの組み込みの関数は、LeanのCのruntimeの [[https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h][lean.h]] に合わせて、同じ振る舞いをPythonで書いています。
+Leanの組み込みの関数はLeanのCのruntimeの [[https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h][lean.h]] に合わせて同じ振る舞いをPythonで書いています。
 同じLeanのプログラムをCにコンパイルして動かしたときと、Pythonに変換して動かしたときの出力を比べるテストがあり、標準出力と標準エラー出力が1文字の違いもなく一致しています。
 
 速さはCにコンパイルしたものより数倍から百倍ほど遅く、計測した値は [[https://github.com/conao3/lean-py/tree/v0.2.0#performance][READMEのPerformance]] に載せています。
@@ -21112,9 +21116,9 @@ I made it possible to write Python functions in Lean, to turn Lean types into py
 :end:
 
 エディタと言語サーバーはLanguage Server Protocol、略してLSPで通信しています。
-いろいろなエディタと言語サーバーを使っていて、どれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
+いろいろなエディタと言語サーバーを使っていてどれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
 
-そこで、仕様に厳格なクライアントとサーバーを作って、通信が仕様どおりかを判定できるようにしました。
+そこで仕様に厳格なクライアントとサーバーを作って通信が仕様どおりかを判定できるようにしました。
 判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[[/blog/2026/b43a06][lean-rs]] でRustに変換しています。
 これを5つのエディタとrust-analyzerにつないでみたところ、lsp-mode、Neovim、VS Code、rust-analyzerには仕様が禁じる動きがあり、eglotとHelixにも仕様の読み方が分かれる動きがありました。
 
@@ -21128,23 +21132,28 @@ lsp-touchstoneには3つの動かし方があります。
 
 [[./resources/public/img/ccc5ed-modes.svg]]
 
-- clientはブラウザのweb UIから言語サーバーを起動し、リクエストや通知を手で送ります。
-- proxyはエディタと言語サーバーのあいだに入り、すべてのメッセージを検査しながら中継します。
-- serverはエディタの言語サーバーとして動き、仕様にあるサーバーからのリクエストと通知を順に送ります。
+clientはブラウザのweb UIから言語サーバーを起動し、リクエストや通知を手で送ります。
+proxyはエディタと言語サーバーのあいだに入り、すべてのメッセージを検査しながら中継します。
 
+serverはエディタの言語サーバーとして動き、仕様にあるサーバーからのリクエストと通知を順に送ります。
 3つとも同じ検査を使っています。
-検査に使う型と、各メソッドがどのcapability (クライアントとサーバーが初期化のときに宣言する、自分が扱える機能) に対応するかは、LSP 3.18の仕様のメタモデル [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel][metaModel.json]] から読んでいます。
+
+検査に使う型と各メソッドがどのcapability (クライアントとサーバーが初期化のときに宣言する、自分が扱える機能) に対応するかはLSP 3.18の仕様のメタモデル [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel][metaModel.json]] から読んでいます。
 指摘は80種類あり (一覧は [[https://github.com/conao3/rust-lsp-touchstone/blob/89ca481/docs/rules.md][docs/rules.md]] にあります)、仕様が禁じることはerrorに、仕様が許していても実装によって読み方が分かれることはwarningにしています。
 
 ** Leanで証明した部分
-判定する側が間違っていると指摘も信用できないので、計算を間違えやすい3つの部分をLeanで書いて、性質を証明しました。
+判定する側が間違っていると指摘も信用できないので、計算を間違えやすい3つの部分をLeanで書いて性質を証明しました。
 
-- LSPの位置は行と文字のオフセットで表し、UTF-8、UTF-16、UTF-32のどの単位で文字を数えるかを初期化のときに決めます。 =😀= はUTF-32では1、UTF-16では2、UTF-8では4と数えます。単位のあいだの変換について、往復すると元に戻ることと、文字の途中を指す位置を見分けられることを証明しています。
-- =didChange= で届いた変更を、手元に持つ文書の写しに当てて範囲を置き換える計算です。範囲の前後が残ること、新しい文字列がその位置に入ること、長さが期待どおりになることを証明しています。
-- 進捗の状態の移り方です。サーバーは進捗を =begin= 、何回かの =report= 、 =end= の順に送ります。
+1つ目は位置の変換です。
+LSPの位置は行と文字のオフセットで表し、UTF-8、UTF-16、UTF-32のどの単位で文字を数えるかを初期化のときに決めます。
+=😀= はUTF-32では1、UTF-16では2、UTF-8では4と数え、単位のあいだの変換について往復すると元に戻ることと文字の途中を指す位置を見分けられることを証明しています。
 
+2つ目は =didChange= で届いた変更を手元に持つ文書の写しに当てて範囲を置き換える計算です。
+範囲の前後が残ることと新しい文字列がその位置に入ること、さらに長さが期待どおりになることを証明しています。
+
+3つ目は進捗の状態の移り方で、サーバーは進捗を =begin= と何回かの =report= と =end= の順に送ります。
 進捗の部分は次のように書いています ( =TokenState= と =ProgressKind= の型の定義と、ほかの定理は省いています)。
-=lean!= の中のコードは、ビルドのときにLeanが証明を検査して、lean-rsがRustの関数にします。
+=lean!= の中のコードはビルドのときにLeanが証明を検査してlean-rsがRustの関数にします。
 
 #+begin_src rust
 lean_rust::lean! {
@@ -21162,12 +21171,12 @@ lean_rust::lean! {
 }
 #+end_src
 
-=ended_accepts_nothing= は、 =end= のあとはどの進捗も受け付けないことを示しています。
-proxyは進捗の通知を受けるたびにこの =step= を呼んで、 =none= が返ったら違反として報告します。
+=ended_accepts_nothing= は =end= のあとはどの進捗も受け付けないことを示しています。
+proxyは進捗の通知を受けるたびにこの =step= を呼んで =none= が返ったら違反として報告します。
 
 ** 見つかった仕様違反
-=make check-editors= で、eglot、lsp-mode、Neovim、Helix、VS Codeを人の操作なしに動かせるようにしてあります。
-それぞれのエディタをlsp-touchstoneのserverと、proxyを通したrust-analyzerに別々につないで、hover、補完、定義へのジャンプ、1行の入力、コードアクションによる編集、保存、終了の順に操作します。
+=make check-editors= でeglot、lsp-mode、Neovim、Helix、VS Codeを人の操作なしに動かせるようにしてあります。
+それぞれのエディタをlsp-touchstoneのserverとproxyを通したrust-analyzerに別々につないでhover、補完、定義へのジャンプ、1行の入力、コードアクションによる編集、保存、終了の順に操作します。
 エディタとrust-analyzerはnixpkgsから入れていて、バージョンは次のとおりです。
 
 - Emacs 31.1、eglot 1.24.31、lsp-mode 20261020.1728
@@ -21177,26 +21186,31 @@ proxyは進捗の通知を受けるたびにこの =step= を呼んで、 =none=
 - rust-analyzer 2026-11-02
 
 *** 終わり方
-LSPでは、クライアントが =shutdown= を送り、応答を受けてから =exit= を送って終わります。
-[[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#shutdown][仕様]] は、 =shutdown= を送ったあとのクライアントが =exit= のほかにリクエストも通知も送ってはいけないと定めています。
+LSPではクライアントが =shutdown= を送り応答を受けてから =exit= を送って終わります。
+[[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#shutdown][仕様]] は =shutdown= を送ったあとのクライアントが =exit= のほかにリクエストも通知も送ってはいけないと定めています。
 
 #+begin_quote
 Clients must not send any requests or notifications other than =exit= to a server to which they have sent a shutdown request. Clients should also wait with sending the =exit= notification until they have received a response from the =shutdown= request.
 #+end_quote
 
-6つの実装は、それぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorです (「回によって」と書いたものは、何回か実行したうちの一部で出たものです)。
+6つの実装はそれぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorです (「回によって」と書いたものは、何回か実行したうちの一部で出たものです)。
 
-- eglotは =exit= に ="params": {}= を付けて送ります。[[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#exit][仕様のexit]] はparamsを持たない通知なので、warningにしています。
-- lsp-modeは =exit= を送らずにサーバーのプロセスを終わらせ、回によっては ="params": null= を付けた =exit= を送ります。[[https://www.jsonrpc.org/specification#parameter_structures][JSON-RPC 2.0]] は「If present, parameters for the rpc call MUST be provided as a Structured value. Either by-position through an Array or by-name through an Object.」と定めていて、 =null= は仕様に合いません。
-- Neovimはrust-analyzerとつないだとき、回によって =shutdown= のあとに =textDocument/semanticTokens= のリクエストを送ります。
-- VS Codeのクライアントは回によって =shutdown= のあとに =$/cancelRequest= を送ります。
-- Helixは回によって =exit= が届く前にサーバーのプロセスを終わらせます。
-- rust-analyzerはクライアントから受けたリクエストに答えないまま =shutdown= に応答し、終了します。
+eglotは =exit= に ="params": {}= を付けて送ります。
+[[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#exit][仕様のexit]] はparamsを持たない通知なのでwarningにしています。
+
+lsp-modeは =exit= を送らずにサーバーのプロセスを終わらせ、回によっては ="params": null= を付けた =exit= を送ります。
+[[https://www.jsonrpc.org/specification#parameter_structures][JSON-RPC 2.0]] は「If present, parameters for the rpc call MUST be provided as a Structured value. Either by-position through an Array or by-name through an Object.」と定めていて =null= は仕様に合いません。
+
+Neovimはrust-analyzerとつないだとき回によって =shutdown= のあとに =textDocument/semanticTokens= のリクエストを送ります。
+VS Codeのクライアントも回によって =shutdown= のあとに =$/cancelRequest= を送ります。
+
+Helixは回によって =exit= が届く前にサーバーのプロセスを終わらせます。
+rust-analyzerはクライアントから受けたリクエストに答えないまま =shutdown= に応答して終了します。
 
 *** 宣言していない機能
-LSPでは、クライアントとサーバーが =initialize= で自分が扱える機能をcapabilityとして宣言するので、相手が宣言していない機能のリクエストは、送っても相手が扱えるとは限りません。
+LSPではクライアントとサーバーが =initialize= で自分が扱える機能をcapabilityとして宣言するので、相手が宣言していない機能のリクエストは送っても相手が扱えるとは限りません。
 
-clientのweb UIでrust-analyzerを起動し、初期化してからファイルを1つ開くと、次の指摘が出ます。
+clientのweb UIでrust-analyzerを起動して初期化してからファイルを1つ開くと次の指摘が出ます。
 
 [[./resources/public/img/ccc5ed-finding.png]]
 
@@ -21206,15 +21220,19 @@ rust-analyzerは5つのエディタのどれとつないでもこのリクエス
 Helixは「メソッドが見つからない」というエラーを返しましたが、rust-analyzerはそのまま動き続けました。
 
 *** ほかの振る舞い
-- rust-analyzerは [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#window_workDoneProgress_create][window/workDoneProgress/create]] の応答を受ける前に、そのtokenで進捗を送り始めることがあります。仕様は応答がエラーのときにそのtokenで進捗を送ることを禁じているので、応答を待たずに送ると、エラーが返ったときに違反になります。
-- lsp-modeは、Emacsが最初の保存でファイルをバックアップの =main.rs~= に改名するとき、 =workspace/willRenameFiles= をサーバーに送ります。
-- serverは、位置を数える単位をクライアントが示した中から =utf-32= 、 =utf-8= 、 =utf-16= の順に選びます。eglot、lsp-mode、Neovim、Helixでは =utf-32= になり、VS Codeのクライアントは =utf-16= しか示しません。
+rust-analyzerは [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#window_workDoneProgress_create][window/workDoneProgress/create]] の応答を受ける前にそのtokenで進捗を送り始めることがあります。
+仕様は応答がエラーのときにそのtokenで進捗を送ることを禁じているので、応答を待たずに送るとエラーが返ったときに違反になります。
+
+lsp-modeはEmacsが最初の保存でファイルをバックアップの =main.rs~= に改名するとき =workspace/willRenameFiles= をサーバーに送ります。
+
+serverは位置を数える単位をクライアントが示した中から =utf-32= 、 =utf-8= 、 =utf-16= の順に選びます。
+eglot、lsp-mode、Neovim、Helixでは =utf-32= になり、VS Codeのクライアントは =utf-16= しか示しません。
 
 *** 正しく動いたところ
-serverはコードアクションから =workspace/applyEdit= でエディタに編集を送り、そのあとエディタが送る =didChange= から文書の中身を計算して、送った編集を当てた文書と一致するかを確かめます。
-こちらは5つのエディタすべてが、編集を正しく適用しました。
+serverはコードアクションから =workspace/applyEdit= でエディタに編集を送り、そのあとエディタが送る =didChange= から文書の中身を計算して送った編集を当てた文書と一致するかを確かめます。
+こちらは5つのエディタすべてが編集を正しく適用しました。
 
-編集の適用のように画面に結果が出る機能なら、おかしければ使う人がすぐ気づきますが、見つかった違反はどれもエディタを閉じる途中や、画面に何も出ないやりとりの中で起きていました。
+編集の適用のように画面に結果が出る機能ならおかしければ使う人がすぐ気づきますが、見つかった違反はどれもエディタを閉じる途中や画面に何も出ないやりとりの中で起きていました。
 実際のエディタや言語サーバーは仕様に合わないメッセージを受けても止まらずに受け流すので、違反をした側には何も返らず、違反を見つけるには受け流さずに指摘する相手が要るのだと思っています。
 
 ** 使い方
@@ -21227,8 +21245,8 @@ proxyを起動するコマンドを言語サーバーのコマンドとしてエ
                                "--server-command-args" "rust-analyzer")))
 #+end_src
 
-=--server-command-args= のあとには本来の言語サーバーのコマンドを書き、 =--web-ui-port= を付けると、通信をその場で表示するweb UIのURLを標準エラーに出します。
-lsp-mode、Neovim、Helix、VS Codeの設定と、エディタごとの結果の詳細は [[https://github.com/conao3/rust-lsp-touchstone/blob/master/docs/editors.md][docs/editors.md]] にあります。
+=--server-command-args= のあとには本来の言語サーバーのコマンドを書き、 =--web-ui-port= を付けると通信をその場で表示するweb UIのURLを標準エラーに出します。
+lsp-mode、Neovim、Helix、VS Codeの設定とエディタごとの結果の詳細は [[https://github.com/conao3/rust-lsp-touchstone/blob/master/docs/editors.md][docs/editors.md]] にあります。
 
 * lsp-touchstone: a strict LSP client and server, with parts proved in Lean 4, that finds spec violations in editors and rust-analyzer
 :properties:
@@ -21368,10 +21386,10 @@ After =--server-command-args=, write the command of the real language server, an
 :export_tags: python cpython pep macro ast compiler release cpython-pep638 c parser testing nix
 :end:
 
-[[https://peps.python.org/pep-0638/][PEP 638]] はPythonに構文マクロを足す提案で、 =name!= の形で書いたマクロを、コンパイルするときにPythonで書いた関数が展開してASTを書き換えます。
+[[https://peps.python.org/pep-0638/][PEP 638]] はPythonに構文マクロを足す提案で、 =name!= の形で書いたマクロをコンパイルするときにPythonで書いた関数が展開してASTを書き換えます。
 
 このPEPをCPython 3.15.2に実装してみました。
-パーサーに規則を足して、コンパイルの手前でASTをPythonの関数に渡すレイヤーを1つ入れると、CPython本体でマクロが動くようになります。
+パーサーに規則を足してコンパイルの手前でASTをPythonの関数に渡すレイヤーを1つ入れるとCPython本体でマクロが動くようになります。
 
 リポジトリは [[https://github.com/conao3/cpython-pep638][conao3/cpython-pep638]] で、python/cpythonの [[https://github.com/python/cpython/tree/v3.15.2][v3.15.2]] のタグの上に実装のcommitを積んでいます。
 CPythonの派生物なのでライセンスはCPythonと同じPSF License Version 2ですが、CPythonのプロジェクトとは関係のない実験です。
@@ -21379,7 +21397,7 @@ CPythonの派生物なのでライセンスはCPythonと同じPSF License Versio
 [[github:conao3/cpython-pep638::Python][CPython 3.15.2 with PEP 638 syntactic macros]]
 
 ** マクロを書いて使う
-マクロの処理器は =macros= モジュールのデコレーターで印を付けたPythonの関数で、マクロのASTを受け取って、置き換えるASTを返します。
+マクロの処理器は =macros= モジュールのデコレーターで印を付けたPythonの関数で、マクロのASTを受け取って置き換えるASTを返します。
 
 #+begin_src python
 # mymacros.py
@@ -21398,7 +21416,7 @@ def quote(node):
 
 =try_= は後ろに続く =finally!:= の節を2つめの引数で受け取る文のマクロで、 =quote= は引数の式をソースの文字列に変える式のマクロです。
 
-マクロを使う側では、 =from!= で処理器を読み込みます。
+マクロを使う側では =from!= で処理器を読み込みます。
 
 #+begin_src python
 # main.py
@@ -21435,7 +21453,7 @@ name! [引数] [import NAME] [as NAME] [: ブロック]
 #+end_src
 
 式のマクロは =name!(引数)= の形ですが、[[https://peps.python.org/pep-0638/#resolving-ambiguity][行の先頭では文の形が優先されます]]。
-なお、f文字列の中の =f"{x!r}"= の =!= は変換の指定として読んでいます。
+なおf文字列の中の =f"{x!r}"= の =!= は変換の指定として読んでいます。
 
 [[https://peps.python.org/pep-0638/#defining-macro-processors][処理器の種類]] は3つあります。
 
@@ -21443,7 +21461,7 @@ name! [引数] [import NAME] [as NAME] [: ブロック]
 - =SIBLING_MACRO= :: ブロックを持たない文のマクロ。同じブロックの次の文を =body= で受け取る。
 - =EXPR_MACRO= :: 式のマクロ。
 
-読み込んでいないマクロを使うと、コンパイルのときに =SyntaxError= になります。
+読み込んでいないマクロを使うとコンパイルのときに =SyntaxError= になります。
 
 #+begin_src console
 $ cat undefined.py
@@ -21474,10 +21492,10 @@ MacroStmt(name='quote', args=[Name(id='a')])
 
 =quote!(a)= は行の先頭にあるので、文のマクロとして読まれています。
 
-予約語の扱いは、パーサーの前のレイヤーで決めています。
+予約語の扱いはパーサーの前のレイヤーで決めています。
 CPythonのパーサーは =finally= を予約語のトークンとして受け取るので、そのままでは =finally!= を名前として読めないので、直後の文字が =!= のときは予約語の判定をせずに名前のトークンのままにしました。
 
-ただし =x!=y= のように =!== が続くときは、比較の演算子として読みます。
+ただし =x!=y= のように =!== が続くときは比較の演算子として読みます。
 
 ** 式の中で文を実行するStmtExpr
 式のマクロには、値を計算する前に文を実行したいものがあります。
@@ -21487,7 +21505,7 @@ CPythonのパーサーは =finally= を予約語のトークンとして受け�
 A new AST node called =stmt_expr= will be added, combining a statement and an expression. This new ast node will be a subtype of =expr=, but include a statement to allow side effects. It will be compiled to bytecode by compiling the statement, then compiling the value.
 #+end_quote
 
-試しに、式とその値を表示してから値を返す =debug!= を書いてみます。
+試しに式とその値を表示してから値を返す =debug!= を書いてみます。
 
 #+begin_src python
 # mymacros.py に足す
@@ -21559,12 +21577,16 @@ SyntaxError: 'break', 'continue' and 'return' cannot leave a statement expressio
 #+end_src
 
 ** PEPと違うところ
-PEPの文面とこの実装には、次の違いがあります。
+PEPの文面とこの実装には4つの違いがあります。
 
-- ASTのクラス名はCPythonの命名に合わせて =MacroStmt= ・ =MacroExpr= ・ =StmtExpr= にした。
-- 文のマクロのブロックはPythonの文として読む。PEPの [[https://peps.python.org/pep-0638/#compile-time-checked-data-structures][bijection!の例]] にある ="red" = 1= のような行は構文エラーになる。
-- [[https://peps.python.org/pep-0638/#lexical-analysis][PEP]] はマクロの名前を =MACRO_NAME= という1つのトークンにすると定めているが、 =tokenize= は =NAME= と =!= の2つのトークンとして返す。
-- [[https://peps.python.org/pep-0638/#defining-macro-processors][PEP]] は処理器の =version= を、キャッシュしたバイトコードを正しく作り直すための番号と定めている。この実装は =version= が整数であることを検査するが、処理器を変えてもキャッシュしたバイトコードは作り直さない。
+まずASTのクラス名はCPythonの命名に合わせて =MacroStmt= 、 =MacroExpr= 、 =StmtExpr= にしました。
+
+次に文のマクロのブロックはPythonの文として読むため、PEPの [[https://peps.python.org/pep-0638/#compile-time-checked-data-structures][bijection!の例]] にある ="red" = 1= のような行は構文エラーになります。
+
+また [[https://peps.python.org/pep-0638/#lexical-analysis][PEP]] はマクロの名前を =MACRO_NAME= という1つのトークンにすると定めていますが、 =tokenize= は =NAME= と =!= の2つのトークンとして返します。
+
+最後に [[https://peps.python.org/pep-0638/#defining-macro-processors][PEP]] は処理器の =version= をキャッシュしたバイトコードを正しく作り直すための番号と定めています。
+この実装は =version= が整数であることを検査しますが、処理器を変えてもキャッシュしたバイトコードは作り直しません。
 
 PEPの =bijection!= の例は次のとおりです。
 
@@ -22283,7 +22305,7 @@ For combining =leanassay= with axiom and attribute checks in =leankeel=, plus ex
 :export_updated: 2026-11-13 12:21
 :export_tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran cli testing differential-testing
 :end:
-Lean 4で書いて証明した関数を、Rust、Python、TypeScript、Clojureから呼べるleanfranを作りました。
+Lean 4で書いて証明した関数をRust、Python、TypeScript、Clojureから呼べるleanfranを作りました。
 逆向きに各言語で書いた関数をLeanに翻訳してその性質を証明することもできるので、Leanで証明した実装をアプリケーションに組み込む使い方と、普段の言語で書いた実装をLeanで検証する使い方の両方ができます。
 
 Leanから各言語への生成ではコンパイラの中間表現を読んでその言語のライブラリを作っていて、生成したコードは各言語の実行環境とleanfranの実行時ライブラリで動きます。
@@ -22299,7 +22321,7 @@ TypeScript 7.1のContent Mappersから =.lean= を直接 =import= する試作�
 [[./resources/public/img/23d62c-backends.svg]]
 
 ** 証明した関数をアプリケーションで使う
-Leanは関数を書いて、その関数の性質を証明できる言語で、たとえば引数を2倍する関数と、その結果が常に引数の2倍になるという定理を次のように書けます。
+Leanは関数を書いてその関数の性質を証明できる言語で、たとえば引数を2倍する関数とその結果が常に引数の2倍になるという定理を次のように書けます。
 
 #+begin_src lean
 def double (n : Nat) : Nat := n + n
@@ -22310,17 +22332,17 @@ theorem double_eq (n : Nat) : double n = 2 * n := by
 #+end_src
 
 =Nat= は0以上の整数です。
-=double_eq= はすべての =n= について等式が成り立つことを述べていて、Leanはこの証明を検査し、すべての自然数で等式が成り立つことを確かめます。
+=double_eq= はすべての =n= について等式が成り立つことを述べていて、Leanはこの証明を検査してすべての自然数で等式が成り立つことを確かめます。
 
-アプリケーションでこの関数を使うときも、証明した実装をそのまま使いたいと思っています。
-別の言語で関数を書き直すと、その実装とLeanの関数が同じ計算をするかを改めて確かめる必要が出てくるので、leanfranではLeanの関数からアプリケーションの言語のソースを生成することにしました。
+アプリケーションでこの関数を使うときも証明した実装をそのまま使いたいと思っています。
+別の言語で関数を書き直すとその実装とLeanの関数が同じ計算をするかを改めて確かめる必要が出てくるので、leanfranではLeanの関数からアプリケーションの言語のソースを生成することにしました。
 
-日付や金額の計算、データの整列、状態遷移のような関数をLeanで書いて、画面やHTTPの処理は普段使っている言語で書く、という使い方を想定しています。
+日付や金額の計算、データの整列、状態遷移のような関数をLeanで書いて画面やHTTPの処理は普段使っている言語で書く使い方を想定しています。
 
 たとえば金額の按分をTypeScriptとPython、Rust、Goへ出力した [[/blog/2026/78d188][leancent]] や、JSON Schemaの互換性判定をWasmにしてブラウザで動かした [[/blog/2026/58e978][leanpact]] があります。
 
 ** 対応する言語
-leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言語に、Leanからコードを生成する機能と、その言語の関数をLeanに翻訳して検証する機能があります。
+leanfranはRust、Python、TypeScript、Clojureに対応していて、各言語にLeanからコードを生成する機能とその言語の関数をLeanに翻訳して検証する機能があります。
 パッケージはそれぞれの言語のレジストリから入れられます。
 
 | 言語 | パッケージ | ソースと使い方 |
@@ -22331,10 +22353,10 @@ leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言
 | Clojure | [[https://clojars.org/io.github.conao3/leanfran][io.github.conao3/leanfran]] | [[https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure][langs/Clojure/]] |
 
 各バックエンドはLean 4.35.0を使い、同じバージョンでリリースしています。
-どのバックエンドにも、Leanのコードを別ファイルから読み込む方法と、利用先の言語のソースに埋め込む方法があります。
+どのバックエンドにもLeanのコードを別ファイルから読み込む方法と利用先の言語のソースに埋め込む方法があります。
 その後バックエンドを広げた [[/blog/2026/ec8faf][PHP版]] 、 [[/blog/2026/ad14a8][Go版]] 、 [[/blog/2026/9e1c24][Java版]] 、 [[/blog/2026/640cb4][Ruby版]] や、統合前の [[/blog/2026/b43a06][lean-rs]] 、 [[/blog/2026/dc65bb][lean-py]] 、 [[/blog/2026/4e5aa2][lean-clj]] の紹介記事もあります。
 
-たとえばTypeScriptなら、次のコードを =src/arith.ts= に保存すれば、先ほどの関数と定理を埋め込めます。
+たとえばTypeScriptなら次のコードを =src/arith.ts= に保存すれば先ほどの関数と定理を埋め込めます。
 
 #+begin_src typescript
 import { lean } from "leanfran"
@@ -22358,19 +22380,19 @@ console.log(arith.double(21n))
 導入の手順は [[https://github.com/conao3/lean-leanfran/blob/master/langs/TypeScript/README.md#install][TypeScriptのREADME]]、構造体を使う例は [[https://github.com/conao3/lean-leanfran/blob/master/docs/typescript-guide.md#structures-inductive-types-and-standard-schema][型とschemaのガイド]] にあります。
 
 ** 型と入力の検査
-関数の計算だけでなく引数と戻り値も利用先の言語で扱える形に変換していて、Leanの構造体や帰納型をもとに、各バックエンドが公開する型と変換のコードを生成します。
+関数の計算だけでなく引数と戻り値も利用先の言語で扱える形に変換していて、Leanの構造体や帰納型をもとに各バックエンドが公開する型と変換のコードを生成します。
 
-TypeScriptではLeanの型からTypeScriptの型とStandard Schemaに対応したschemaを生成するので、そのschemaをHonoのバリデータに渡せばHTTPのリクエストを検査できますし、逆に手元のzodなどのschemaをLeanの構造体にして、制約を証明の前提に使うこともできます。
+TypeScriptではLeanの型からTypeScriptの型とStandard Schemaに対応したschemaを生成するので、そのschemaをHonoのバリデータに渡せばHTTPのリクエストを検査できますし、逆に手元のzodなどのschemaをLeanの構造体にして制約を証明の前提に使うこともできます。
 Pythonではpydanticのモデルとしてデータを扱えます。
 
 具体例は [[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/pricing-api][TypeScriptのpricing-api]] と [[https://github.com/conao3/lean-leanfran/tree/master/langs/Python/samples/pricing-api][Pythonのpricing-api]] にあります。
 
-ここで入力の検査は、アプリケーションが受け取った値を調べて、Lean側の証明が仮定する条件を満たすかを確かめるもので、たとえば下限が上限以下であることを前提にした証明を使うなら、外部から受け取る値にもその条件が必要になります。
+ここで入力の検査はアプリケーションが受け取った値を調べてLean側の証明が仮定する条件を満たすかを確かめるもので、たとえば下限が上限以下であることを前提にした証明を使うなら外部から受け取る値にもその条件が必要になります。
 
 ** 普段の言語で書いた関数の検証
-逆向きに、Rustなどで書いた関数をLeanモデルと比べる使い方もあり、対応する範囲の関数をLeanに翻訳して、その翻訳について定理を証明します。
+逆向きにRustなどで書いた関数をLeanモデルと比べる使い方もあり、対応する範囲の関数をLeanに翻訳してその翻訳について定理を証明します。
 
-Rustでは =#[leanfran::model]= を付けた関数を、[[https://github.com/AeneasVerif/charon][Charon]] と [[https://github.com/AeneasVerif/aeneas][Aeneas]] でLeanのモデルに翻訳します。
+Rustでは =#[leanfran::model]= を付けた関数を [[https://github.com/AeneasVerif/charon][Charon]] と [[https://github.com/AeneasVerif/aeneas][Aeneas]] でLeanのモデルに翻訳します。
 CharonはRustのコンパイラの中間表現を取り出す道具で、AeneasはそれをLeanの関数に翻訳する道具です。
 下の例の =Std.U32= 、 =step*= 、 =scalar_tac= はAeneasが用意する型とtacticです。
 次の例は入力を2倍し、上限を超えるときは =u32::MAX= を返す関数で、[[https://github.com/conao3/lean-leanfran/tree/master/langs/Rust/samples/steps/10-ensures][10-ensuresのサンプル]] から抜き出しています。
@@ -22392,7 +22414,7 @@ pub fn saturating_double(x: u32) -> u32 {
 def ge (x r : Std.U32) : Bool := decide (x.val ≤ r.val)
 #+end_src
 
-=cargo leanfran extract= を実行すると、Rustの関数を翻訳したLeanのモデルと、仕様を満たすことを述べる命題が生成されるので、サンプルではその命題の証明を =lean/Proofs/SaturatingDouble.lean= に書いています。
+=cargo leanfran extract= を実行するとRustの関数を翻訳したLeanのモデルと仕様を満たすことを述べる命題が生成されるので、サンプルではその命題の証明を =lean/Proofs/SaturatingDouble.lean= に書いています。
 
 #+begin_src lean
 theorem saturating_double.proof.ge : saturating_double.obligation.ge := by
@@ -22404,29 +22426,29 @@ theorem saturating_double.proof.ge : saturating_double.obligation.ge := by
 この証明は =cargo leanfran check= が検査していて、ここではどの入力でも戻り値が入力以上になることに加えて、実行される掛け算でオーバーフローしないことも証明しています。
 アプリケーションではRustで書いた関数をそのまま実行しながら、その性質をLeanで検証できます。
 
-TypeScriptでも同じ向きの検証ができ、関数に =model= を付け、仕様との一致を表す =refines= や、戻り値の条件を表す =ensures= を指定します。
+TypeScriptでも同じ向きの検証ができ、関数に =model= を付けて仕様との一致を表す =refines= や戻り値の条件を表す =ensures= を指定します。
 
-ただ、このとき証明しているのはLeanに翻訳した関数なので、元の言語での実行に結び付けるには、翻訳が意味を保つことと、翻訳時の前提を守ることが必要です。
-たとえばTypeScriptの =number= を整数として検証するときは、引数と計算途中の値が安全な整数の範囲に収まることを仮定していて、対応する構文と前提は [[https://github.com/conao3/lean-leanfran/blob/master/docs/typescript-guide.md#verifying-typescript-functions][関数検証のガイド]] に書いています。
+ただこのとき証明しているのはLeanに翻訳した関数なので、元の言語での実行に結び付けるには翻訳が意味を保つことと翻訳時の前提を守ることが必要です。
+たとえばTypeScriptの =number= を整数として検証するときは引数と計算途中の値が安全な整数の範囲に収まることを仮定していて、対応する構文と前提は [[https://github.com/conao3/lean-leanfran/blob/master/docs/typescript-guide.md#verifying-typescript-functions][関数検証のガイド]] に書いています。
 
 ** 変換の仕組みと証明の範囲
 leanfranはLeanのコンパイラが作った中間表現を読んでいて、この段階では実行に要る関数やデータの扱いが具体的な命令になっています。
 各バックエンドはその命令を対象言語のコードに変え、整数、文字列、配列などの操作は実行時ライブラリが担うので、生成したコードの実行はその言語の中で完結します。
 
-Leanの定理が直接保証するのは、Leanで定義した関数の性質です。
+Leanの定理が直接保証するのはLeanで定義した関数の性質です。
 生成したコードにもその性質が成り立つにはバックエンドと実行時ライブラリがLeanの計算を正しく再現する必要があるので、この部分はテストで確かめていて、LeanのCバックエンドで動かした結果と生成コードの結果を比べるテストも行っています。
 
 leanfran自体の変換の正しさをLeanで証明したわけではありません。
 
 ** Leanを共通語にする構想
-leanfranという名前は、共通語を表すlingua francaから作りました。
-Leanの型とモデルを、複数の言語で使う共通語にしたいと考えています。
+leanfranという名前は共通語を表すlingua francaから作りました。
+Leanの型とモデルを複数の言語で使う共通語にしたいと考えています。
 
-今のところ使えるのはLeanのコードを各言語へ生成する機能と、各言語の関数をLeanモデルに照らして検証する機能までですが、今後は、たとえばRustからPythonの関数を呼ぶときも、Leanの型から引数と戻り値の変換を生成する仕組みを考えています。
-この言語間の呼び出しは、まだ構想段階です。
+今のところ使えるのはLeanのコードを各言語へ生成する機能と各言語の関数をLeanモデルに照らして検証する機能までですが、今後はたとえばRustからPythonの関数を呼ぶときもLeanの型から引数と戻り値の変換を生成する仕組みを考えています。
+この言語間の呼び出しはまだ構想段階です。
 
-まず試すなら、使っている言語のREADMEから、短い関数と証明を1つ動かしてみてください。
-[[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/steps][leanfranの段階ごとのサンプル]] では、関数の呼び出しから、型、入力の検査、関数の検証まで順に試せます。
+まず試すなら使っている言語のREADMEから短い関数と証明を1つ動かしてみてください。
+[[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/steps][leanfranの段階ごとのサンプル]] では関数の呼び出しから型、入力の検査、関数の検証まで順に試せます。
 
 * leanfran: Call Lean 4 from Rust, Python, TypeScript & Clojure
 :properties:
@@ -22590,12 +22612,12 @@ The [[https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/sampl
 :export_tags: mongodb t3-code ai-agent hackathon claude-code ts-payproof typescript codex llm security testing github-pages
 :end:
 
-トロントのMongoDBハッカソンに1人で参加して、T3 Codeで複数のAIエージェントを動かしながら、PayProofという請求書処理アプリと、その動画、サイト、発表資料を作りました。
+トロントのMongoDBハッカソンに1人で参加してT3 Codeで複数のAIエージェントを動かしながら、PayProofという請求書処理アプリとその動画、サイト、発表資料を作りました。
 作業に関わったスレッドは20本、完了したコンパクションは14回です。
-コンパクションは、長くなった会話の履歴をエージェントが要約に置き換えて、入力を小さくしてから続ける処理です。
+コンパクションは長くなった会話の履歴をエージェントが要約に置き換えて入力を小さくしてから続ける処理です。
 
-主要実装は初回コミットから約35分でできたので、その後はアプリと紹介動画を仕上げながら細かな機能の追加や不具合の修正を続け、発表に向けて内容を自分の言葉で説明できるようにしたり、操作を覚えたりする時間もとっています。
-作業はAIに任せながら判断は自分で握り続けた一日で、作業中のエージェントへの指示の届け方と、割り込んだあとに元の仕事へ戻ってもらう方法は、次に向けた課題として持ち帰りました。
+主要実装は初回コミットから約35分でできたので、その後はアプリと紹介動画を仕上げながら細かな機能の追加や不具合の修正を続け、発表に向けて内容を自分の言葉で説明できるようにしたり操作を覚えたりする時間もとっています。
+作業はAIに任せながら判断は自分で握り続けた一日で、作業中のエージェントへの指示の届け方と割り込んだあとに元の仕事へ戻ってもらう方法は次に向けた課題として持ち帰りました。
 
 ファイナリストのピッチには進めませんでしたが、かなり楽しかったです。
 当日のエージェントとの会話履歴とGitのコミットをたどって振り返ってみます。
@@ -22609,26 +22631,26 @@ I'll post a recap blog soon!]]
 
 参加したのは2026年11月14日にトロントで開催された [[https://cerebralvalley.ai/e/mongodb-toronto-hackathon][Agents in Context Toronto: a MongoDB Hackathon]] で、[[https://www.mongodb.com/products/platform/atlas-database][MongoDB Atlas]] を使って業務を進めるAIエージェントを作るイベントです。
 [[https://cerebralvalley.ai/e/mongodb-toronto-hackathon/details][参加者ガイド]] に示された課題はAgents You Can Audit、Memory You Can Govern、Finish the Jobの3つで、私はAgents You Can Auditを選びました。
-参加者ガイドは、Cerebral Valleyにログインしていない状態ではログイン画面になります。
+参加者ガイドはCerebral Valleyにログインしていない状態ではログイン画面になります。
 
 チームは1人から4人まで組め、開会の10:00から提出締切の17:00までは7時間です。
 提出物は公開リポジトリ、1分のデモ動画、短い作品説明でした。
 
 題材にはカナダの人が関心を持つ具体的な社会問題を選びたいと考えていたので、エージェントに調べさせて振込先変更詐欺に決めました。
 
-[[https://antifraudcentre-centreantifraude.ca/news-nouvelles/2026/2026-05-13-eng.htm][Canadian Anti-Fraud Centreの発表]] では、ケベック州の企業を狙った1件の振込先変更詐欺で約350万カナダドルを回収したと報告されています。
+[[https://antifraudcentre-centreantifraude.ca/news-nouvelles/2026/2026-05-13-eng.htm][Canadian Anti-Fraud Centreの発表]] ではケベック州の企業を狙った1件の振込先変更詐欺で約350万カナダドルを回収したと報告されています。
 実際に大きな被害が出ている問題です。
-対策としては、信頼できる連絡先で独立に確かめることが勧められています。
+対策としては信頼できる連絡先で独立に確かめることが勧められています。
 
-PayProofは、請求書のメールを読んで振込まで処理するエージェントに、この確認の手続きを強制するアプリで、想定する利用者はカナダの建設・請負業の中小企業です。
+PayProofは請求書のメールを読んで振込まで処理するエージェントにこの確認の手続きを強制するアプリで、想定する利用者はカナダの建設・請負業の中小企業です。
 振込のようなクリティカルな処理をエージェントに任せるなら、人間の担当者と同じ手続きを守らせる必要があると考えました。
 
-エージェントが読み取った振込先が登録口座と違えば、PayProofは支払いを保留して別の担当者の承認を必要にし、担当者が登録済みの連絡先で確かめて金額と口座を承認すると支払いへ進みます。
+エージェントが読み取った振込先が登録口座と違えばPayProofは支払いを保留して別の担当者の承認を必要にし、担当者が登録済みの連絡先で確かめて金額と口座を承認すると支払いへ進みます。
 承認のあとで金額や口座が変わればその承認は無効です。
 
 主催者が用意したAtlasのSandboxには権限、登録口座、請求書のバージョン、承認、操作履歴を保存し、人による業務確認と送金先のシステムはデモ用にモックしました。
 
-後半には [[https://elevenlabs.io/][ElevenLabs]] の音声認識と読み上げを加え、「なぜこの支払いが保留されているのか」を声で質問すると、Atlasの記録に基づいた根拠付きで答えるようにしました。
+後半には [[https://elevenlabs.io/][ElevenLabs]] の音声認識と読み上げを加え「なぜこの支払いが保留されているのか」を声で質問するとAtlasの記録に基づいた根拠付きで答えるようにしました。
 
 [[https://conao3.github.io/ts-payproof/][紹介サイト]]、[[https://conao3.github.io/ts-payproof/slides/][スライド]]、[[https://conao3.github.io/ts-payproof/cue/][スマートフォン用カンペ]]、[[https://www.youtube.com/watch?v=QneL7pynr7k][提出した1分動画]] を公開していて、ソースコードのライセンスはApache-2.0です。
 
@@ -22638,11 +22660,11 @@ PayProofは、請求書のメールを読んで振込まで処理するエージ
 
 ** T3 Codeでの体制
 
-[[https://t3.codes][T3 Code]] は最近私が使っている、コーディングエージェントを操作するアプリで、手元でログイン済みのClaude CodeやCodex、OpenCodeなどを1つの画面から動かせます。
+[[https://t3.codes][T3 Code]] は最近私が使っているコーディングエージェントを操作するアプリで、手元でログイン済みのClaude CodeやCodex、OpenCodeなどを1つの画面から動かせます。
 [[https://github.com/pingdotgg/t3code][オープンソース]] で完成度が高く、複数のセッションを1つのウィンドウで扱えます。
 
-今回の作業は基本的に私とメインの会話で進めていて、メインは担当者のスレッドを起動して実装や動画などを任せ、その結果をまとめます。
-メタは後から加えた会話で、私とメインの会話を外から見て、プロジェクトをどう進めればよいかというメタ的な視点を持ち込む役割にし、運営の情報も必要に応じてメタが整理してメインへ渡しました。
+今回の作業は基本的に私とメインの会話で進めていて、メインは担当者のスレッドを起動して実装や動画などを任せてその結果をまとめます。
+メタは後から加えた会話で私とメインの会話を外から見てプロジェクトをどう進めればよいかというメタ的な視点を持ち込む役割にし、運営の情報も必要に応じてメタが整理してメインへ渡しました。
 
 | 会話 | 主な仕事 |
 |------+----------|
@@ -22651,7 +22673,7 @@ PayProofは、請求書のメールを読んで振込まで処理するエージ
 | 担当者 | メインから頼まれた実装、独立検証、動画、スライド、サイト、個別の操作改善 |
 
 メタを作ったのは10:03頃で、最初に「エージェントとのコミュニケーションが微妙ですね。複数のinputチャンネルからの報告をすばやく情報の取捨選択をしながら判断するような方式にしたい」と相談しています。
-最終的な集計には、メインとメタに加えて18本の担当者のスレッドが入っています。
+最終的な集計にはメインとメタに加えて18本の担当者のスレッドが入っています。
 
 [[tweet:conao_3/2121637194242892170::America/Toronto][ハーネス作り込んでないけどt3-codeのおかげで結構自立動作してくれてるな]]
 
@@ -22668,14 +22690,14 @@ payproof_implementationが実装担当、video_toolsが動画担当、pitch_deck
 
 最初の入力は「今日のイベントの準備しよう」でした。
 
-運営の回答では、コードは当日の時間内にすべて書く必要があるものの、計画や構想はイベント前から用意してよいことになっていたので、私は少し乗り遅れたなと思いながら、急いで題材を選んでプロダクトの機能を設計することになりました。
+運営の回答ではコードは当日の時間内にすべて書く必要があるものの計画や構想はイベント前から用意してよいことになっていたので、私は少し乗り遅れたなと思いながら急いで題材を選んでプロダクトの機能を設計することになりました。
 
 参加者ガイドでは開発の開始が10:45でしたが、9:25に運営から今から書き始めてよいと回答がありました。
 リポジトリは開会の10時以降に作ることにして、まずはルールや提出条件をエージェントと一緒に調べ始めています。
 
 [[tweet:conao_3/2121609435038531999::America/Toronto][Hackathon day in Toronto! #MongoDB #Hackathon]]
 
-9:47には、提出用の1分動画をプレーンテキストから作れるツールの調査を頼みました。
+9:47には提出用の1分動画をプレーンテキストから作れるツールの調査を頼みました。
 並行して動画ツールと運営が求めている作品も調べていて、主に使ったモデルはGPT-6.1 Sol、成果物のレビューだけを後でGPT-6 Astraに頼んでいます。
 
 9:57には私から「具体的な問題を取り上げた方が良いでしょう。カナダの人が関心のある問題を取り上げたい」と伝え、2分後の9:59には振込先変更詐欺の公的な事例と、それを保留・確認・承認の流れで扱う案が出てきました。
@@ -22684,54 +22706,54 @@ payproof_implementationが実装担当、video_toolsが動画担当、pitch_deck
 Rustが好みですが、時間の限られたイベントなのでTypeScriptが合うと考えて実装言語はTypeScriptを指定しました。
 
 ここでメインは判断と統合、担当者は実装、検証、動画という分け方が決まりました。
-作業ツリーは共有で、同じ資料を複数の担当者が書き換えるとぶつかってしまうので、メインは担当を起動するとき、変更してよいファイルと報告先も指定していました。
+作業ツリーは共有で同じ資料を複数の担当者が書き換えるとぶつかってしまうので、メインは担当を起動するとき変更してよいファイルと報告先も指定していました。
 
 *** 10:07 Steerの問題
 
 最初に気になったのはSteerの挙動でした。
 
 T3 Codeではエージェントの実行中にも追加の入力を送れて、今の作業に割り込ませる送り方を [[https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#send-while-the-agent-is-working][Steer]] と呼びます。
-これまでの経験では、追加の質問に答えたあと元の依頼を続けてくれないことがありました。
-当日もメインには複数のメッセージがキューにたまっていたので、10:07にメタへSteerの使い方を聞くと、回答のあとは元の作業を続けるよう添えればよいという答えが返ってきて、10:10にはその継続のルールをメインにも送ってくれました。
+これまでの経験では追加の質問に答えたあと元の依頼を続けてくれないことがありました。
+当日もメインには複数のメッセージがキューにたまっていたので10:07にメタへSteerの使い方を聞くと回答のあとは元の作業を続けるよう添えればよいという答えが返ってきて、10:10にはその継続のルールをメインにも送ってくれました。
 
-そこでメタ自身にSteerで割り込んでみたところ、やはり同じことが起こってしまいました。
+そこでメタ自身にSteerで割り込んでみたところやはり同じことが起こってしまいました。
 
 そのときメタにはイベントの参加人数を調べてもらっていて、イベント告知サービスの [[https://luma.com/][Luma]] にあるページには15人と表示されていましたが、会場にはもっと多くの人がいます。
-その調査の途中で会場でのアナウンスについて質問すると、メタはそちらに答えただけで人数調査を済ませずに応答を終えてしまい、11:15には私が「人の件について調べて報告して。やっぱりsteerで割り込むと忘れるな」と言っています。
+その調査の途中で会場でのアナウンスについて質問するとメタはそちらに答えただけで人数調査を済ませずに応答を終えてしまい、11:15には私が「人の件について調べて報告して。やっぱりsteerで割り込むと忘れるな」と言っています。
 
-メタは調べ直して、Cerebral Valleyのイベントページでは参加登録が400件あることを見つけて報告してくれました。
+メタは調べ直してCerebral Valleyのイベントページでは参加登録が400件あることを見つけて報告してくれました。
 
-会話に依頼が残っていても、未完了の仕事が続くとは限らないわけです。
-解決策としては、フォアグラウンドでの処理をできるだけなくし、ほとんどの作業を担当者にオフロードして、いつでも割り込める状態を保つ方法が思い浮かびました。
+会話に依頼が残っていても未完了の仕事が続くとは限らないわけです。
+解決策としてはフォアグラウンドでの処理をできるだけなくしてほとんどの作業を担当者にオフロードし、いつでも割り込める状態を保つ方法が思い浮かびました。
 
-ただ、ハッカソンの最中にハーネスを作り込むのはさすがに悪手なので、T3 Codeの機能はそのままにして使い方を工夫して対応することにしたのですが、使い方を工夫しても、このあと元の仕事へ戻らないことはときどき起きています。
+ただハッカソンの最中にハーネスを作り込むのはさすがに悪手なのでT3 Codeの機能はそのままにして使い方を工夫して対応することにしたのですが、使い方を工夫してもこのあと元の仕事へ戻らないことはときどき起きています。
 
 *** 10:30 主要実装と情報収集の準備
 
 10:42に [[https://github.com/conao3/ts-payproof/commit/ecd1029][請求書の承認と模擬支払いの主要実装]] がコミットされました。
 最初のコミットから34分55秒で、実装の計画もこの日の朝に書いたものですし、リポジトリも空の状態から始めています。
 
-ただ、アプリ全体が完成したわけでも、私が実演できる状態になったわけでもありません。
+ただアプリ全体が完成したわけでも私が実演できる状態になったわけでもありません。
 
-実装担当とは別の検証担当が、作業途中のコードから問題を2件見つけていました。
-1つは請求番号の前後に空白を足すと同じ請求書の重複防止をすり抜けられる問題で、もう1つは無効なエージェントで処理すると請求書が抽出中のまま残り、再試行できなくなる問題です。
+実装担当とは別の検証担当が作業途中のコードから問題を2件見つけていました。
+1つは請求番号の前後に空白を足すと同じ請求書の重複防止をすり抜けられる問題で、もう1つは無効なエージェントで処理すると請求書が抽出中のまま残り再試行できなくなる問題です。
 
 どちらもメインが自律的に実装担当へ伝え、修正して試験を足したようです。
 
-メインはさらに、引き継ぐ情報を絞った別の担当に、実際にHTTPで呼び出す独立した検証を頼んでいました。
-10:50の報告では、権限の偽装、自己承認、別テナントの読み取り、金額変更後の古い承認がすべて拒否されると確かめられていて、同時に支払い要求を送っても模擬台帳は1件だけで、レシートと承認内容も一致していました。
+メインはさらに引き継ぐ情報を絞った別の担当に実際にHTTPで呼び出す独立した検証を頼んでいました。
+10:50の報告では権限の偽装、自己承認、別テナントの読み取り、金額変更後の古い承認がすべて拒否されると確かめられていて、同時に支払い要求を送っても模擬台帳は1件だけでレシートと承認内容も一致していました。
 
-動いたという実装担当の報告だけで完成としないために、この分業が役立ちました。
+動いたという実装担当の報告だけで完成としないためにこの分業が役立ちました。
 ただし確かめられたのはHTTPの範囲までで、文字サイズ、動画の操作、マイク、スマートフォンの表示には問題が残っていて、それは後で私が実際に使って見つけることになります。
 
-メインが実装を進めている間、メタはイベントの外の情報を追っていて、10:30には約19分の開会の説明から、提出条件や提供されるサービスをまとめてメインへ渡しています。
+メインが実装を進めている間メタはイベントの外の情報を追っていて、10:30には約19分の開会の説明から提出条件や提供されるサービスをまとめてメインへ渡しています。
 
-10:33には、私がメールやLumaなどを定期的に確認していた作業をメタにオフロードするため、これらの情報源を30分おき、締切前の2時間は15分おきに確認し、新しい情報だけをメインへ流すよう頼みました。
-回数が多いので、毎回エージェントに本文を読ませてコンテキストを使うのではなく、更新がないことを安く判別できる専用のスクリプトを書かせています。
+10:33には私がメールやLumaなどを定期的に確認していた作業をメタにオフロードするため、これらの情報源を30分おき、締切前の2時間は15分おきに確認して新しい情報だけをメインへ流すよう頼みました。
+回数が多いので毎回エージェントに本文を読ませてコンテキストを使うのではなく更新がないことを安く判別できる専用のスクリプトを書かせています。
 
 さらに1時間に1回はスクリプトを通さずに直接見に行かせ、取りこぼしがあれば同じ見落としが起きないようにスクリプトを直すよう頼んでいて、メタは10:39までに21:00までの予約を25回分登録しました。
 
-10:50には、メタが生成LLM用のクレジットの適用条件を運営に直接聞きたいと言い、Discordの #questions に送る文面を見せてくれました。
+10:50にはメタが生成LLM用のクレジットの適用条件を運営に直接聞きたいと言いDiscordの #questions に送る文面を見せてくれました。
 文面の先頭にはAIが書いたことを示す印を付けてあり、同じ質問をすでに送っていないかを確かめてもらったうえで10:56に投稿を許可し、11:37に運営から回答が届いたあとは、メタが判断に役立つ情報として12:11にメインへ渡してくれました。
 
 [[tweet:conao_3/2121632169579958378::America/Toronto][実装はLLMがやるから人間は軽食を食べるだけである。がんばえー]]
@@ -22745,60 +22767,60 @@ BIIM兄貴スタイルはニコニコ動画の解説系の動画でよく使わ�
 
 [[tweet:conao_3/2121628054669717985::America/Toronto][I will introduce BIIM bro style to toronto bros!]]
 
-作っている途中で次の場面へ移るタイミングが分からないと感じたので、右側の説明欄に時間のバーを足してもらい、秒数をラベルで書くより、バーとレイアウトで分かるようにしてほしいとも頼んでいます。
-映像を作るのは動画担当、内容を確かめるのはメイン、読みやすさと伝わり方に注文を出すのが私、という役割でした。
+作っている途中で次の場面へ移るタイミングが分からないと感じたので右側の説明欄に時間のバーを足してもらい、秒数をラベルで書くよりバーとレイアウトで分かるようにしてほしいとも頼んでいます。
+映像を作るのは動画担当、内容を確かめるのはメイン、読みやすさと伝わり方に注文を出すのが私という役割でした。
 
 11:40に紹介サイトとリポジトリの公開を指示し、11:54には [[https://github.com/conao3/ts-payproof/commit/def5ebf][スクリーンショット付きのサイトとスライド]] がコミットされました。
-その後も、問題を公的な事例から説明すること、スライドの主張を大きく書くこと、最後をSummaryで終えることなど、1分という限られた時間でコンセプトを素早く伝えるための仕上げを頼んでいます。
+その後も問題を公的な事例から説明すること、スライドの主張を大きく書くこと、最後をSummaryで終えることなど1分という限られた時間でコンセプトを素早く伝えるための仕上げを頼んでいます。
 
 その間もメタの情報収集は続いていて、11:32には運営のメールでElevenLabsのクーポンの提供開始を見つけ、メインへ伝えています。
 
-12:39には、サイト、6枚のスライド、動画v6に加えて原稿もできたので、このタイミングで最上位モデルのAstraにレビューしてもらうことにしました。
+12:39にはサイト、6枚のスライド、動画v6に加えて原稿もできたのでこのタイミングで最上位モデルのAstraにレビューしてもらうことにしました。
 重大な問題はなく、指摘は動画の最後にあるモックしている範囲の表示が小さいという1件だけでした。
 
 *** 12:53 構成図と音声機能
 
-開発が速く進んだので、12:53にはいったん立ち止まって、メタに全体像の整理を頼みました。
-メインは実装の作業中だったので、その作業を止めないように、また実装と関係のない話をメインのコンテキストに持ち込まないように、整理はメタに任せています。
+開発が速く進んだので12:53にはいったん立ち止まってメタに全体像の整理を頼みました。
+メインは実装の作業中だったのでその作業を止めないように、また実装と関係のない話をメインのコンテキストに持ち込まないように整理はメタに任せています。
 
 #+begin_quote
 このプロダクトの背景と全体像、アピールポイントについて日本語でまとめてください。すごいスピードでできあがって追い付けてない
 #+end_quote
 
 発表するのは私なので、自分の言葉で説明できる状態にしておく必要があります。
-まとめを読んで、全体像がつかみにくいのは構成図がないからだと気付いたので、12:58にAI、人間、PayProofのサーバー、Atlas、模擬決済APIの関係を図にしてもらいました。
+まとめを読んで全体像がつかみにくいのは構成図がないからだと気付いたので、12:58にAI、人間、PayProofのサーバー、Atlas、模擬決済APIの関係を図にしてもらいました。
 
 この図は審査員にも見せるべきだと考え、13:04にはスライドと動画のSummaryに載せ、文章量の制限がない特設サイトではもっと詳しく書くよう頼んでいます。
 
-この時点では、コードを足すより、誰が何を判断し、どこに何が保存されるのかを押さえておくほうが大事だと判断しました。
+この時点ではコードを足すより誰が何を判断してどこに何が保存されるのかを押さえておくほうが大事だと判断しました。
 
-13時台にはElevenLabsの特別賞について相談し、残り時間で作り切れる範囲で、PayProofにどう組み込めばプロダクトがもっと魅力的になるかを考えて、支払いの保留理由を声で質問する機能を足すことにしました。
+13時台にはElevenLabsの特別賞について相談して残り時間で作り切れる範囲でPayProofにどう組み込めばプロダクトがもっと魅力的になるかを考え、支払いの保留理由を声で質問する機能を足すことにしました。
 メタはElevenLabsのクーポンの取得を自分で引き受けて、その間に音声照会の実装を先回りして並行で進めるようメインに頼み、クーポンをアカウントに適用したあとの13:25に音声APIのキーを発行してメインへ渡しています。
 
 13:23に [[https://github.com/conao3/ts-payproof/commit/cab34a5][音声照会の実装]] が入り、13:28には音声認識からAtlasとLLMによる回答、読み上げまで一通り動いたと報告がありました。
-担当者は、質問の合成音声を入れる試験で、請求書と模擬台帳が変わらないことも確かめています。
+担当者は質問の合成音声を入れる試験で請求書と模擬台帳が変わらないことも確かめています。
 
 *** 14:10 最初の提出
 
 公式の締切は17:00、内部の目標は16:00でした。
 13:45に最初の動画をYouTubeへ上げて、13:47には今提出して後で上書きできるかを相談しています。
 
-メタが提出後に編集できる経路を調べ、メインがフォームに入力し、回答を私がレビューしてSubmitを押すことを個別に了承して、14:10に提出済みの表示を確かめました。
+メタが提出後に編集できる経路を調べてメインがフォームに入力し、回答を私がレビューしてSubmitを押すことを個別に了承して14:10に提出済みの表示を確かめました。
 公式の締切の2時間50分前です。
 
-もっとも、これで発表の準備まで終わったわけではありません。
+もっともこれで発表の準備まで終わったわけではありません。
 14:21には「メインがやることないらしいんだけどほんまに？」とメタへ聞いていて、実際には私のマイク、アプリとスライドの切り替え、3分の操作、デモが失敗したときの動画への切り替えが残っていました。
 
 提出済みの表示は分かりやすい完了の印ですが、私が発表できる状態かどうかは別に確かめないと分からず、この日はこの2つを分けて考える場面が何度もありました。
 
 *** 14:59 ライブデモの準備
 
-14:59に、運営が改めて明確にした発表の形式をメタに伝えました。
+14:59に運営が改めて明確にした発表の形式をメタに伝えました。
 運営は14:32にDiscordで「Confirming yes, you will submit a 1 min demo video and you'll have 3 mins to present to the judges」と答えていましたが、審査員に1分の動画を3分とは別に見せられるのかまでは分かりませんでした。
 
 私はそれまで3分をスライド中心の発表に使うつもりで、スライドにはスクリーンキャストも入っているのでプロダクトの動作は十分に伝えられると考えていたのですが、やはり実際にプロダクトを操作して見せる方針に変えるべきだと判断しました。
 
-ただ、3分をすべてデモに使うと、このプロダクトが解決したい問題を説明できません。
+ただ3分をすべてデモに使うとこのプロダクトが解決したい問題を説明できません。
 どちらにしても3分の発表で背景から理解してもらう必要があるので、1分の動画は別枠かどうかにかかわらず流すことにして、別枠で見せられなければ3分のうち最初の1分で動画を流し、ライブデモは残りの2分に縮めます。
 
 1分の動画は背景も含めてそれだけで説明が完結しているので、スライドからは背景を説明するページをすべて削り、動画のページ、実演のページ、構成図を載せたSummaryのページの3枚にしました。
@@ -22806,17 +22828,17 @@ BIIM兄貴スタイルはニコニコ動画の解説系の動画でよく使わ�
 
 動画のナレーションにはMicrosoft MAI-Voice-2.1-Flashのen-US-Grantを使いました。
 
-15:11には、採点項目に対して提出物で適切にアピールできているかを確かめ直すようメタに頼みました。
+15:11には採点項目に対して提出物で適切にアピールできているかを確かめ直すようメタに頼みました。
 一次審査の配点はTechnical Demo 35%、Implementation Difficulty 30%、Creativity 15%、Impact Potential 20%です。
 
-エージェントは、承認が特定の支払いに結び付くことや、変更で承認が無効になることを、実装だけでなくSummaryや提出説明にも書き加え、サーバーが権限と請求書の現在のバージョンを確かめ直すことも合わせて示しています。
+エージェントは承認が特定の支払いに結び付くことや変更で承認が無効になることを実装だけでなくSummaryや提出説明にも書き加え、サーバーが権限と請求書の現在のバージョンを確かめ直すことも合わせて示しています。
 
-15:20頃からは、実演するPCの設定もエージェントと進めました。
+15:20頃からは実演するPCの設定もエージェントと進めました。
 [[https://www.thregr.org/~wavexx/software/screenkey/][Screenkey]] で入力した文字やショートカットを画面下部に出し、[[https://github.com/swillner/highlight-pointer][highlight-pointer]] でカーソルに黄色い円を付けてクリック中は赤くなるようにして、カーソル本体も72pxに拡大しています。
 
-口で説明するだけでなく、どこをクリックして何を入力したかを見ている人が目で追えるようにしたかったので、アプリや原稿だけでなく、実演するPCの環境までAIと一緒に整えたわけです。
+口で説明するだけでなくどこをクリックして何を入力したかを見ている人が目で追えるようにしたかったので、アプリや原稿だけでなく実演するPCの環境までAIと一緒に整えたわけです。
 
-練習の準備の途中で、エージェントが実演用のカンペをA4のPDFにまとめているのが画面に見えました。
+練習の準備の途中でエージェントが実演用のカンペをA4のPDFにまとめているのが画面に見えました。
 明示的に頼んだものではなく、気が利くなと思ったのですが、iPadを持っていない今の環境ではA4のPDFは使いにくいので、15:33にiPhoneで表示できる形で作り直すよう頼んでいます。
 
 元と同じPDFで用意してもらうことも考えましたが、AIにとっても人間にとってもHTMLがいちばん扱いやすいと考え、HTMLのページにして特設サイトと一緒に公開してもらうことにしました。
@@ -22829,47 +22851,47 @@ BIIM兄貴スタイルはニコニコ動画の解説系の動画でよく使わ�
 16:06には「どんどん指示を追加するのでそれぞれ別エージェントに対応させてください」と伝えて、文字サイズ、カンペへのリンク、左右のペインのスクロール、音声の自動再生、実演の開始状態の準備を、メインがそれぞれ別の担当に任せました。
 この時間帯は私が触るたびに問題が見つかりました。
 
-本来はこうした品質の確認もAIに任せるべきで、私が触って見つける前に、エージェントが実際の画面や端末で確かめるよう段取りしておけばよかったと反省しています。
+本来はこうした品質の確認もAIに任せるべきで、私が触って見つける前にエージェントが実際の画面や端末で確かめるよう段取りしておけばよかったと反省しています。
 
-練習でデータが変わってしまうので、16:29にはデモの開始時点へ簡単に戻せる [[https://github.com/conao3/ts-payproof/commit/ea16e0f][リセット用スクリプト]] を置いてもらうよう頼みました。
+練習でデータが変わってしまうので16:29にはデモの開始時点へ簡単に戻せる [[https://github.com/conao3/ts-payproof/commit/ea16e0f][リセット用スクリプト]] を置いてもらうよう頼みました。
 エージェントはデータを消して戻すのではなく、履歴を残したまま新しい請求書を作り、認証を分けた2つのウィンドウを用意する作りにしていて、デモをするには十分だったのでそのまま受け取っています。
 
 動画はv9、v10、v11と更新を重ねました。
-どの動画も、完成物と投稿内容を私が確かめて了承したあと、エージェントがYouTubeへ限定公開で上げて、提出済みの作品の動画URLを差し替えています。
+どの動画も完成物と投稿内容を私が確かめて了承したあとエージェントがYouTubeへ限定公開で上げて提出済みの作品の動画URLを差し替えています。
 
-最終版v11の差し替えが済んだのは16:56、締切の4分前でした。
-最初の提出を早く済ませても、最後の更新は締切ぎりぎりまでかかっています。
+最終版v11の差し替えが済んだのは16:56で締切の4分前でした。
+最初の提出を早く済ませても最後の更新は締切ぎりぎりまでかかっています。
 
 締切直前の16:51にはメインでコンパクションが走り、2分半ほど指示を受け付けなくなりました。
 このときはとてもハラハラしました。
 
-ブラウザを操作してYouTubeへ動画を上げる作業をメイン自身が受け持っていたことは反省していて、これは成果の割にトークンを多く使う作業なので、動画のアップロード担当を別に立て、メインはいつでも指示を受けられる体制にしておけばよかったと思います。
+ブラウザを操作してYouTubeへ動画を上げる作業をメイン自身が受け持っていたことは反省していて、これは成果の割にトークンを多く使う作業なので動画のアップロード担当を別に立ててメインはいつでも指示を受けられる体制にしておけばよかったと思います。
 
 *** 17時台 一次審査
 
-会場での説明とDiscordの情報から、審査室にはテレビがなく自分のPCで実演すること、3分の実演と2分の質疑で交代することが分かりました。
+会場での説明とDiscordの情報から審査室にはテレビがなく自分のPCで実演することと3分の実演と2分の質疑で交代することが分かりました。
 
-提出のあとは、発表を練習しながら、話の流れが自然になるように紹介する機能と順番を調整していきましたが、17:00の締切のあとは見せる順番と手元のカンペを変えただけで、アプリのコードは変えていません。
+提出のあとは発表を練習しながら話の流れが自然になるように紹介する機能と順番を調整していきましたが、17:00の締切のあとは見せる順番と手元のカンペを変えただけでアプリのコードは変えていません。
 
-最終的なライブデモは、保留、音声での質問、独立した確認と承認、模擬支払い、Summaryの5手順です。
+最終的なライブデモは保留、音声での質問、独立した確認と承認、模擬支払い、Summaryの5手順です。
 保留の直後に「Why is this payment held?」と声で質問する場面を入れ、金額を変えて古い承認が拒否される場面は動画に任せてライブからは外しました。
 
-iPhoneで見るカンペも、構成図を説明する最後の原稿や、AtlasとElevenLabsで作れたことを伝える最後の一言を足しながら、発表の直前まで合わせて直しています。
+iPhoneで見るカンペも構成図を説明する最後の原稿やAtlasとElevenLabsで作れたことを伝える最後の一言を足しながら発表の直前まで合わせて直しています。
 
-17:02には、正式な締切と「一次審査はチーム名の呼び出しを聞くように」という告知を、メタが見つけて共有してくれました。
-ところが、肝心の呼び出しが聞き取れません。
+17:02には正式な締切と「一次審査はチーム名の呼び出しを聞くように」という告知をメタが見つけて共有してくれました。
+ところが肝心の呼び出しが聞き取れません。
 
 それに私自身、参加の申し込みは方針だけを了承してエージェントに任せていて、チーム名は提出フォームで作品名と同じPayProofにしていたのですが、それがチーム名だという意識が抜けていたので、17:26にメタに聞くまで把握していませんでした。
-結局、17:42に届いていた審査室への呼び出しのメールには、18:00のメタの定期確認で気付きました。
+結局17:42に届いていた審査室への呼び出しのメールには18:00のメタの定期確認で気付きました。
 
 いつ呼ばれるか分からない慌ただしい状況でも、メタは決まった間隔ですべての情報源を確認していて、私が見ようとも思わなかったメールを拾ってくれたので、コンテストに付き添うコンパニオンとしてきちんと役目を果たしていたと思います。
-ただ、30分おきの確認では急ぎの通知に気付くまでどうしても時間がかかるので、情報源を増やすだけでなく、急ぎの通知をどれだけ早く拾うかも課題として残りました。
+ただ30分おきの確認では急ぎの通知に気付くまでどうしても時間がかかるので、情報源を増やすだけでなく急ぎの通知をどれだけ早く拾うかも課題として残りました。
 
 18:52に審査を終えたと報告しました。
 19:54には会場のスクリーンの写真で決勝の6チームを確かめたのですが、PayProofはその中にありませんでした。
 
-決勝の6チームの発表を聞いて、課題と提案を比べてみました。
-会場で聞き取った範囲のまとめなので、正確な内容は各チームの作品ページを見てください。
+決勝の6チームの発表を聞いて課題と提案を比べてみました。
+会場で聞き取った範囲のまとめなので正確な内容は各チームの作品ページを見てください。
 
 | チーム | 課題 | 提案 |
 |--------+------+------|
@@ -22880,13 +22902,13 @@ iPhoneで見るカンペも、構成図を説明する最後の原稿や、Atlas
 | [[https://cerebralvalley.ai/e/mongodb-toronto-hackathon/hackathon/gallery/39][Phylax Tower]] | 航空管制で、航空機と地上車両への指示が食い違う危険 | 通信を監視し、食い違いを警告して止める |
 | [[https://cerebralvalley.ai/e/mongodb-toronto-hackathon/hackathon/gallery/3][One Lesson]] | ロボットに教えた内容を共有するときの、教えた人やルールの管理 | 教えた人とバージョンを記録し、ロールバックや危険な指示の拒否をする |
 
-6チームのうち半分ほどは、Atlasに経験や作業の状態を残して次の判断や再開に使う提案でしたが、PayProofは承認の手続きをエージェントに強制するところまでに留まっていたので、決勝に残るにはもう一歩が必要だったのだと思います。
+6チームのうち半分ほどはAtlasに経験や作業の状態を残して次の判断や再開に使う提案でしたが、PayProofは承認の手続きをエージェントに強制するところまでに留まっていたので決勝に残るにはもう一歩が必要だったのだと思います。
 
 *** 20:54 結果発表
 
-20:54からの結果発表では、1位がLegacy Siege、2位がsuture、3位がMusoryでした。
+20:54からの結果発表では1位がLegacy Siege、2位がsuture、3位がMusoryでした。
 
-ElevenLabsの特別賞は同社が別に審査して後でDiscordで告知するそうなので、この時点で決まったのは一般の上位3チームで、特別賞は結果待ちです。
+ElevenLabsの特別賞は同社が別に審査して後でDiscordで告知するそうなのでこの時点で決まったのは一般の上位3チームで特別賞は結果待ちです。
 
 ** 振り返り
 
@@ -22898,63 +22920,63 @@ ElevenLabsの特別賞は同社が別に審査して後でDiscordで告知する
 私はメインとメタの両方で方針を変えるので、運営の情報と一緒にその変更も追う必要がありました。
 
 私の発言は全文を取り込み、エージェントの長い報告からは必要な進捗や障害だけを拾って読ませていて、メタには調査を自分で終わらせ、次の判断を変える情報をメインへ届ける役割を持たせました。
-10:48には私からも、メタ的な情報処理はメタ自身でやり、メインに調査を頼まないよう伝えています。
+10:48には私からもメタ的な情報処理はメタ自身でやりメインに調査を頼まないよう伝えています。
 
-結果として、メタを置いたのは良い判断でした。
+結果としてメタを置いたのは良い判断でした。
 運営の情報や締切の告知はメタが拾ってメインへ渡したので、メインは最後まで実装と提出物に集中できています。
 
-一方で、メタ自身も大量の文脈を抱え、急ぎの通知には間に合わないことがあったので、情報を拾う仕組みと急ぎの連絡の受け方は、分けて考えたほうがよさそうです。
+一方でメタ自身も大量の文脈を抱えて急ぎの通知には間に合わないことがあったので、情報を拾う仕組みと急ぎの連絡の受け方は分けて考えたほうがよさそうです。
 
 *** 指示の待ち時間とSteer
 
-T3 Codeでは、エージェントが動いている間に送る指示を、通常のプロンプトとしてキューに入れるか、Steerとして今の作業に割り込ませるかを選べます。
-キューに入れると今の作業が終わるまで待たされてすぐには反映されないのですが、会場では追加の案内や、使ってみて初めて気付く問題が次々に見つかるので、その場で方針を伝えてすぐに反応してほしい場面が何度もありました。
+T3 Codeではエージェントが動いている間に送る指示を通常のプロンプトとしてキューに入れるかSteerとして今の作業に割り込ませるかを選べます。
+キューに入れると今の作業が終わるまで待たされてすぐには反映されないのですが、会場では追加の案内や使ってみて初めて気付く問題が次々に見つかるのでその場で方針を伝えてすぐに反応してほしい場面が何度もありました。
 
-一方でSteerすると、LLMにとってはまったく違う文脈が作業の途中に入るので、結果に悪い影響が出ます。
-さらに、これまで見てきたように、やっていた作業を忘れてしまうこともよくありました。
+一方でSteerするとLLMにとってはまったく違う文脈が作業の途中に入るので結果に悪い影響が出ます。
+さらにこれまで見てきたようにやっていた作業を忘れてしまうこともよくありました。
 
-未完了の項目をファイルで管理しても元の仕事へ戻るかどうかは安定せず、元の仕事が続いているのか、追加の指示で止まったのかを、私が確かめ直す手間もかかりました。
+未完了の項目をファイルで管理しても元の仕事へ戻るかどうかは安定せず、元の仕事が続いているのか追加の指示で止まったのかを私が確かめ直す手間もかかりました。
 
 入力をすぐ受け取れること、それを作業に反映できること、追加の質問に答えたあと元の仕事に戻れることは、それぞれ別の課題だと思っています。
-次は、メインがフォアグラウンドで抱える作業をもっと担当者にオフロードして、いつでも割り込みを受けられる状態を最初から作っておくつもりで、ハッカソンの外で時間をかけられるときに、そのための仕組みをハーネスの側に用意してみたいと思います。
+次はメインがフォアグラウンドで抱える作業をもっと担当者にオフロードしていつでも割り込みを受けられる状態を最初から作っておくつもりで、ハッカソンの外で時間をかけられるときにそのための仕組みをハーネスの側に用意してみたいと思います。
 
 *** 情報収集のスクリプト
 
 定期の情報収集では専用のスクリプトが差分だけを取り、エージェントが中身を読むのは変化があったときだけなので、コンテキストを節約できます。
-取得の間隔も、ふだんは30分おきにし、提出前の2時間は15分おきに縮めて頻度を上げています。
+取得の間隔もふだんは30分おきにして提出前の2時間は15分おきに縮めて頻度を上げています。
 
 1時間に1回の直接の確認は、そのスクリプトの見落としを見つけるためのものです。
 取りこぼしが見つかったときはその回のうちにスクリプトを直し、同じ見落としを再現するテストも足すようあらかじめ伝えておいたので、情報収集の仕組みが私の手を借りずに自己修復 (self-healing) するようにしたわけです。
 
-このスクリプトでは、本文を読めたか、本文が変わったか、重要な新情報か、メインへ届けられたかを別々に扱いました。
+このスクリプトでは本文を読めたか、本文が変わったか、重要な新情報か、メインへ届けられたかを別々に扱いました。
 確認済みにするのは配信したか既知と判定したあとで、取得に失敗した回を「更新なし」に混ぜることはしません。
 
-メールのスレッドで最新の1通しか開いていないときも、この確認で拾います。
+メールのスレッドで最新の1通しか開いていないときもこの確認で拾います。
 
-この仕組みにはそれなりのコストもかかっていて、後で集計すると、メタの累計入力はメインを上回っていました。
-情報を選り分ける側も、大量の文脈を抱えていたことになります。
+この仕組みにはそれなりのコストもかかっていて後で集計するとメタの累計入力はメインを上回っていました。
+情報を選り分ける側も大量の文脈を抱えていたことになります。
 
 *** AIの報告と実機での確認
 
-エージェントは、HTTPの検証、ブラウザの自動操作、未ログインでの再生確認、私のマイクとiPhoneでの確認を、それぞれ別の結果として記録しました。
+エージェントはHTTPの検証、ブラウザの自動操作、未ログインでの再生確認、私のマイクとiPhoneでの確認をそれぞれ別の結果として記録しました。
 「合成音声をAPIへ送れた」と「会場のPCで私が話して回答を聞けた」は同じではありません。
 
-自動操作が1分以内に終わっても、私が説明しながら3分で操作できる証拠にはならないので、どこまで確かめたかを書き残すことは、独立した担当を設けるのと同じくらい大事でした。
+自動操作が1分以内に終わっても私が説明しながら3分で操作できる証拠にはならないので、どこまで確かめたかを書き残すことは独立した担当を設けるのと同じくらい大事でした。
 
-最初の提出のあと、14:10に運営から「Action needed: your demo video for "PayProof" is private」というメールが届きました。
+最初の提出のあと14:10に運営から「Action needed: your demo video for "PayProof" is private」というメールが届きました。
 1分の動画を限定公開にしたつもりが完全な非公開になっていて、運営からは見られなかったのです。
 
-メタは14:30の定期確認でこのメールを見つけてメインへ伝え、私が限定公開に直したあとは、ログアウトした状態のブラウザですべての成果物を確かめるよう、メインへの伝言も引き受けてくれました。
-それ以降、メインは提出物を更新するたびに、ログアウトした状態で見られるかを確かめています。
+メタは14:30の定期確認でこのメールを見つけてメインへ伝え、私が限定公開に直したあとはログアウトした状態のブラウザですべての成果物を確かめるようメインへの伝言も引き受けてくれました。
+それ以降メインは提出物を更新するたびにログアウトした状態で見られるかを確かめています。
 
 *** 私が決めたこと
 
-後半は、全体像の整理、構成図、CEFRのB1レベルの英語の原稿、iPhone用のカンペと、発表のための準備を私から順に頼んでいきました。
-後半は、何を実装するかより、何を理解して何を何秒で見せるかを繰り返し決めていました。
+後半は全体像の整理、構成図、CEFRのB1レベルの英語の原稿、iPhone用のカンペと発表のための準備を私から順に頼んでいきました。
+後半は何を実装するかより何を理解して何を何秒で見せるかを繰り返し決めていました。
 
-外部へ投稿する内容はでき上がったものを私が確かめて了承していて、準備と検証はAIが進め、公開の判断は私が下す、という分担です。
+外部へ投稿する内容はでき上がったものを私が確かめて了承していて、準備と検証はAIが進めて公開の判断は私が下す分担です。
 
-PayProof自体も人間の確認と特定の支払いへの承認を扱うアプリなので、作っているアプリと、それを作るAIとの協業が、似た課題を抱えていたことになります。
+PayProof自体も人間の確認と特定の支払いへの承認を扱うアプリなので、作っているアプリとそれを作るAIとの協業が似た課題を抱えていたことになります。
 
 *** 時間の使い方
 
@@ -22963,26 +22985,26 @@ PayProof自体も人間の確認と特定の支払いへの承認を扱うアプ
 主要実装のコミットから最終動画の差し替えまでは6時間14分あり、その間にも音声機能の追加や不具合の修正はしていますが、それでも会話の多くは伝え方、操作、説明の準備、公開と提出の確認に使っています。
 最初の提出から最後の更新までだけでも2時間46分あります。
 
-実装が速く進んだので、残りの時間を発表の準備に回せました。
-次は、機能ができるたびにエージェントに実際の画面で確かめさせ、私は何をどう説明するかを早く決めるようにしたいです。
+実装が速く進んだので残りの時間を発表の準備に回せました。
+次は機能ができるたびにエージェントに実際の画面で確かめさせ、私は何をどう説明するかを早く決めるようにしたいです。
 
-「機能が動いた」「公開物を見られた」「本人が実演できた」は、それぞれ別の区切りとして扱おうと思います。
+「機能が動いた」「公開物を見られた」「本人が実演できた」はそれぞれ別の区切りとして扱おうと思います。
 
 ** コンパクションの推移
 
 [[./resources/public/img/bd0d48-hackathon-context.svg]]
 
-この図は、20スレッドの各応答に記録された入力トークン数を並べたものです。
+この図は20スレッドの各応答に記録された入力トークン数を並べたものです。
 コンテキストの使用量の推移を見たいので、累計ではなくその応答の入力の大きさを使っていて、点線はT3に記録されたコンパクションの完了です。
 
-メインでは、最初のコンパクションの前に約44.8万トークンあった入力が、次の応答では約3.5万まで減りました。
+メインでは最初のコンパクションの前に約44.8万トークンあった入力が次の応答では約3.5万まで減りました。
 そこからまた増えて当日中に4回のコンパクションを終えていて、メタは6回、実装、動画、スライド、ライブ開始状態の担当が1回ずつで、合計14回です。
 
-後から作った小さな担当でも最初の入力がかなり大きかったのが印象的で、たとえば音声の自動再生の担当は、最初の応答の時点で約36.2万トークンの入力がありました。
+後から作った小さな担当でも最初の入力がかなり大きかったのが印象的で、たとえば音声の自動再生の担当は最初の応答の時点で約36.2万トークンの入力がありました。
 親の会話を引き継いで起動した担当は作業を分けても文脈までは小さくならず、依頼の内容を絞って渡したHTTP検証やAstraのレビューは小さな入力から始まっています。
 
 コンパクションを何度も挟みながら作業を続けるには、現在のバージョン、担当範囲、完了条件、証拠、私の判断待ちを会話の外にも残しておく必要がありました。
-ただ、記録が残っていても仕事が続くとは限らないことは、人数調査で起きたとおりです。
+ただ記録が残っていても仕事が続くとは限らないことは人数調査で起きたとおりです。
 
 *** 累計の入力トークン
 
@@ -22993,22 +23015,22 @@ PayProof自体も人間の確認と特定の支払いへの承認を扱うアプ
 
 これは同じ文脈を何度も入力した合計なので、約9億トークン分の新しい情報を読んだわけではなく、キャッシュ以外の入力は約1,047万トークンでした。
 
-入力が多かった順に、メタが約3.35億、メインが約2.24億、動画担当が約9,597万、実装担当が約7,852万、スライド担当が約5,741万で、運営の情報と私の相談を受け続けたメタがいちばん多くなっています。
+入力が多かった順にメタが約3.35億、メインが約2.24億、動画担当が約9,597万、実装担当が約7,852万、スライド担当が約5,741万で、運営の情報と私の相談を受け続けたメタがいちばん多くなっています。
 
 ** 記録と集計の方法
 
 時系列はT3 Codeの会話と実行記録、エージェントのネイティブログ、当日保存した運営の案内、Git履歴を突き合わせて組み立てました。
-作業ログと使用量の集計は当日の20:08までが対象で、結果発表と作品一覧は、会場でのメモと公式の作品一覧で確かめています。
+作業ログと使用量の集計は当日の20:08までが対象で、結果発表と作品一覧は会場でのメモと公式の作品一覧で確かめています。
 
 集計したのはメインとメタとその子孫の20スレッドで、この記事を書くために使ったトークンは含めていません。
-20:08までに、PayProofの公開リポジトリには41コミット (17:00以降の5件はカンペのページだけ)、非公開の作業資料には148コミットがありました。
+20:08までにPayProofの公開リポジトリには41コミット (17:00以降の5件はカンペのページだけ)、非公開の作業資料には148コミットがありました。
 
 非公開の側にあるのは調査のメモ、運営の案内の写し、情報収集のスクリプトなどで、アプリのコードはすべて公開リポジトリにあります。
 
 使用量の重複は応答ごとのIDで取り除き、親から引き継いだ履歴は子の新しい作業として数えず、コンパクションは各スレッドのT3の実行記録から数えています。
 モデルの出力トークンに含まれるreasoningの内訳を、出力に重ねて足すこともしていません。
 
-図の元になる [[./resources/public/img/bd0d48-hackathon-data.json][時刻と使用量の集計データ]] と、[[https://github.com/conao3/blog-stasis-src/blob/master/bin/hackathon-20261114-plots.py][図の生成スクリプト]] も置きました。
+図の元になる [[./resources/public/img/bd0d48-hackathon-data.json][時刻と使用量の集計データ]] と [[https://github.com/conao3/blog-stasis-src/blob/master/bin/hackathon-20261114-plots.py][図の生成スクリプト]] も置きました。
 
 ** おわりに
 
@@ -23499,13 +23521,13 @@ I did not make it to the finalist pitches, but I had fun.
 :end:
 
 Lean 4のフォーマッタleanwispを作りました。
-Lean本体のparserで読んで、Leanのformatterが作る文書を、Leanの標準ライブラリとMathlibのスタイルガイドから決めた形に並べ直します。
+Lean本体のparserで読んでLeanのformatterが作る文書をLeanの標準ライブラリとMathlibのスタイルガイドから決めた形に並べ直します。
 
 整形した結果はもう一度Leanで解析して、構文木とコメントが元と一致すること、再び整形しても変わらないことをコマンドごとに確かめています。
 試しにMathlibの31ファイルに掛けてみたところ、すべてのファイルが整形後もコンパイルでき、Mathlib自身のスタイルのlinterの警告も0のままでした。
 
 リポジトリは [[https://github.com/conao3/rust-leanwisp][conao3/rust-leanwisp]] で、ライセンスはApache-2.0です。
-この記事の結果は、Lean 4.35.0とleanwisp 0.3.0で動かしたものです。
+この記事の結果はLean 4.35.0とleanwisp 0.3.0で動かしたものです。
 
 [[github:conao3/rust-leanwisp::Rust][A parser-aware Lean 4 source formatter with a Rust layout engine]]
 
@@ -23527,7 +23549,7 @@ def sumTo (n : Nat) : Nat := Id.run do
     return acc
 #+end_src
 
-=leanwisp source format-source= に渡すと、次の形になります。
+=leanwisp source format-source= に渡すと次の形になります。
 
 #+begin_src lean
 @[simp] theorem double_eq (n : Nat) : 2 * n = n + n := by omega
@@ -23547,15 +23569,15 @@ def sumTo (n : Nat) : Nat := Id.run do
 =instance= のフィールドは =where= の次の行に移り、 =do= のブロックは宣言の始まりから2桁の字下げにそろっています。
 
 検査を通ったコマンドの出力は構文と行幅だけで決まるので、元の改行の入れ方が違っても同じ形になります。
-元のソースに左右されるのは、宣言の間の空行が0行か1行かと、後の節で書く検査に落ちたコマンドです。
+元のソースに左右されるのは宣言の間の空行が0行か1行かと後の節で書く検査に落ちたコマンドです。
 
 ** Lean本体のparserを使う理由
-Leanではファイルの中で新しい記法を足せて、 =notation= や =syntax= や =macro= で足した記法は、その後ろのコードですぐに使えます。
+Leanではファイルの中で新しい記法を足せて =notation= や =syntax= や =macro= で足した記法はその後ろのコードですぐに使えます。
 =import= したモジュールが足した記法も同じです。
 
 Mathlibのコードの大半はそうした記法で書かれているので、決まった文法を持つ別のparserではこうしたコードを正しく読めません。
 
-そこでleanwispは、Lean本体のparserでコマンドを1つずつ読むことにしました。
+そこでleanwispはLean本体のparserでコマンドを1つずつ読むことにしました。
 記法を足すコマンドだけをelaborateして続くコマンドをその記法で読めるようにし、定理の証明や =#eval= は実行しません。
 
 #+begin_src lean
@@ -23563,7 +23585,7 @@ infixl:65 " +++ " => Nat.add
 #eval (3: Nat)+++4
 #+end_src
 
-この例なら、1行目の記法を読み込んでから2行目を整形するので、 =#eval (3 : Nat) +++ 4= になります。
+この例なら1行目の記法を読み込んでから2行目を整形するので =#eval (3 : Nat) +++ 4= になります。
 
 [[./resources/public/img/d60a7d-pipeline.svg]]
 
@@ -23571,8 +23593,8 @@ infixl:65 " +++ " => Nat.add
 Leanで書いたadapterがLeanの各構文に登録されたformatterを呼んで改行の候補と字下げを持つ文書を作り、Rustのrendererがその文書のレイアウトを行幅に合わせて決めます。
 
 ** スタイルガイドから決めた形
-ただ、Leanのformatterの文書をそのまま並べると、Mathlibで使われている形と違う箇所があり、たとえば短い定義でも =:== の後で必ず改行する文書になっています。
-そこでleanwispは、Leanの [[https://github.com/leanprover/lean4/blob/master/doc/std/style.md][標準ライブラリのスタイルガイド]] と [[https://mathlib.org/contribute/style.html][Mathlibのスタイルガイド]] に合わせて、文書の改行の候補を置き換えてから並べています。
+ただLeanのformatterの文書をそのまま並べるとMathlibで使われている形と違う箇所があり、たとえば短い定義でも =:== の後で必ず改行する文書になっています。
+そこでleanwispはLeanの [[https://github.com/leanprover/lean4/blob/master/doc/std/style.md][標準ライブラリのスタイルガイド]] と [[https://mathlib.org/contribute/style.html][Mathlibのスタイルガイド]] に合わせて文書の改行の候補を置き換えてから並べています。
 
 - 1行は [[https://mathlib.org/contribute/style.html#line-length][100字まで]] にします。
 - 宣言のシグネチャが収まらないときは、 =:= を行末に置き、[[https://mathlib.org/contribute/style.html#structuring-definitions-and-theorems][続きの行を4桁字下げ]] します。
@@ -23580,18 +23602,18 @@ Leanで書いたadapterがLeanの各構文に登録されたformatterを呼ん�
 - =by= と =do= は行末に置き、ブロックは宣言の始まりから2桁字下げします。
 - =instance ... where= の [[https://mathlib.org/contribute/style.html#instances][フィールド]] は1つずつ次の行以降に置きます。
 
-2つのガイドがどちらの書き方も認めているところは、書き方を1つに決めました。
+2つのガイドがどちらの書き方も認めているところは書き方を1つに決めました。
 属性は宣言全体が1行に収まれば同じ行に、収まらなければ別の行に置き、宣言の間の空行は0行か1行ならそのまま残して、2行以上は1行にします。
 
 ** 整形で壊さないための検査
-Leanは字下げや改行で意味が変わる言語なので、改行を1つ動かしただけで、コードが別の項として読まれたり読めなくなったりします。
+Leanは字下げや改行で意味が変わる言語なので改行を1つ動かしただけでコードが別の項として読まれたり読めなくなったりします。
 
-そのためleanwispは、整形した結果をもう一度Leanで解析して、構文木が元と一致すること、コメントの中身と順序が元と一致すること、再び整形しても同じ結果になることを確かめています。
+そのためleanwispは整形した結果をもう一度Leanで解析して構文木が元と一致すること、コメントの中身と順序が元と一致すること、再び整形しても同じ結果になることを確かめています。
 
 どれかが合わないときは合わないコマンドを特定して、まず元の改行を保ったまま行の中の空白と字下げだけを整えてみます。
 それでも合わなければそのコマンドだけを元のまま残し、ファイルのほかの部分は整形したままにします。
 
-Leanにformatterが無い構文も、そのコマンドを元のまま残します。
+Leanにformatterが無い構文もそのコマンドを元のまま残します。
 
 #+begin_src lean
 syntax "twice! " term : term
@@ -23601,15 +23623,15 @@ def four:Nat:=twice! 2
 #+end_src
 
 =macro_rules= の中の =$x= にはLeanのformatterが無いので、 =macro_rules= のコマンドは元のまま残り、続く =def four= は ~def four : Nat := twice! 2~ に整形されます。
-残したコマンドは、行番号と理由を表示します。
+残したコマンドは行番号と理由を表示します。
 
 #+begin_src text
 Twice.lean:2: kept source: Unknown constant `term.pseudo.antiquot`
 #+end_src
 
 ** Mathlibに掛けた結果
-[[https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679][Mathlibの56a0058]] から、主要な =Basic= のファイルと、10の分野からそれぞれ最小と中央のサイズのファイルを選び、合わせて9,998行の31ファイルを整形しました。
-整形前と整形後のファイルは、Mathlibのスタイルのlinterを有効にしてコンパイルしています。
+[[https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679][Mathlibの56a0058]] から主要な =Basic= のファイルと10の分野からそれぞれ最小と中央のサイズのファイルを選び合わせて9,998行の31ファイルを整形しました。
+整形前と整形後のファイルはMathlibのスタイルのlinterを有効にしてコンパイルしています。
 
 | 検査 | 結果 |
 |---|---|
@@ -23622,14 +23644,14 @@ Twice.lean:2: kept source: Unknown constant `term.pseudo.antiquot`
 
 変わった行の多くは、ガイドが認める別の書き方からleanwispが決めた形に変えたもので、たとえば1行に収まるシグネチャを1行にしたり、短いtacticのブロックを =by= と同じ行にまとめたり、2行続いた空行を1行にしたりしています。
 
-leanwispの形にしなかった10件のうち3件は、Leanにformatterが無い構文でした。
-残りの7件は、leanwispの形にすると解析できないか構文木が変わったものです。
+leanwispの形にしなかった10件のうち3件はLeanにformatterが無い構文でした。
+残りの7件はleanwispの形にすると解析できないか構文木が変わったものです。
 このうち3件は元の改行を保ったまま空白と字下げだけを整え、4件は元のまま残しました。
 
-同じ31ファイルを、Lean 4.35.0向けのフォーマッタ [[https://github.com/jcreinhold/lean-fmt][lean-fmt]] で同じ条件で確かめると33.3秒かかりました。
-leanwispは変わっていないファイルなら結果のキャッシュを使うので、2回目は0.09秒で終わります。
+同じ31ファイルをLean 4.35.0向けのフォーマッタ [[https://github.com/jcreinhold/lean-fmt][lean-fmt]] で同じ条件で確かめると33.3秒かかりました。
+leanwispは変わっていないファイルなら結果のキャッシュを使うので2回目は0.09秒で終わります。
 
-検査の手順とファイルごとの結果と差分は、リポジトリの [[https://github.com/conao3/rust-leanwisp/blob/master/docs/mathlib-evaluation.md][Mathlibの検証記録]] に置いてあります。
+検査の手順とファイルごとの結果と差分はリポジトリの [[https://github.com/conao3/rust-leanwisp/blob/master/docs/mathlib-evaluation.md][Mathlibの検証記録]] に置いてあります。
 
 ** 整形の時間の内訳
 [[./resources/public/img/d60a7d-workers.svg]]
@@ -23644,10 +23666,10 @@ Leanのプロセスはファイルごとに、まずそのファイルの =impor
 
 [[./resources/public/img/d60a7d-timeline.svg]]
 
-この図は、Mathlibの31ファイルを6つのワーカーで整形したときの、ワーカーごとの時間の使い方で、この回は全体で6.5秒かかりました。
+この図はMathlibの31ファイルを6つのワーカーで整形したときのワーカーごとの時間の使い方で、この回は全体で6.5秒かかりました。
 6つのワーカーの時間を合わせた39.0秒のうち22.8秒が環境の構築で、Leanでの解析と照合は11.1秒、Rustでのレイアウトと照合は2.7秒、Leanのプロセスの起動は1.2秒でした。
 
-残りの1.1秒は、先に終わったワーカーがほかのワーカーを待っていた時間です。
+残りの1.1秒は先に終わったワーカーがほかのワーカーを待っていた時間です。
 
 環境の構築に時間がかかっているのはMathlibのモジュールが大きいからで、たとえば =NumberTheory/ModularForms/LevelOne.lean= は33万個あまりの定数を =import= します。
 
@@ -23655,7 +23677,7 @@ Leanのプロセスはファイルごとに、まずそのファイルの =impor
 Leanの記法は =import= したモジュールが足すので、整形を始める前にこの環境が要ります。
 
 ** 使い方
-Nixがあれば、リポジトリから直接動かせます。
+Nixがあればリポジトリから直接動かせます。
 
 #+begin_src sh
 nix run github:conao3/rust-leanwisp -- \
@@ -23666,7 +23688,7 @@ crates.ioから =cargo install leanwisp= でも入れられ、Leanアダプタ�
 
 =check-source= は整形で変わるファイルがあると終了コード254で終わるのでCIで使えますし、 =--paths= にディレクトリを渡せば中の =.lean= ファイルをまとめて整形できます。
 
-エディタからは、標準入力を整形して標準出力に返すフィルタとして呼べます。
+エディタからは標準入力を整形して標準出力に返すフィルタとして呼べます。
 
 #+begin_src sh
 leanwisp --output text source format-source --source file:///dev/stdin
@@ -23678,7 +23700,7 @@ leanwisp --output text source format-source --source file:///dev/stdin
 行幅はプロジェクトの =leanwisp.toml= の =line-width= で変えられて、整形したくない範囲は =-- leanwisp: off= と =-- leanwisp: on= の行で囲みます。
 
 ** 確かめられないこと
-構文木が一致しても、elaborateした結果が一致することまでは言えないので、ソースの位置を見て振る舞いを変えるmacroは、整形で意味が変わる可能性があります。
+構文木が一致してもelaborateした結果が一致することまでは言えないので、ソースの位置を見て振る舞いを変えるmacroは整形で意味が変わる可能性があります。
 
 Mathlibで確かめたのは31ファイルで、残りのファイルには掛けていません。
 対応しているのはLean 4.35.0です。
@@ -23891,11 +23913,11 @@ Leanの言語サーバーLeansailを作りました。
 Lean本体の言語サーバー =Lean.Server= をそのまま組み込んで、Mathlibで計測して遅いと分かった処理だけを直しています。
 本体が扱う59種類のメッセージと、Mathlibの3つのファイルへの8種類の要求で応答を比べ、中身が本体と一致することを確かめました。
 
-いちばん差が出たのは、カーソルを置いた識別子の出現箇所を強調表示するハイライトで、LSPの [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight][textDocument/documentHighlight]] の要求にあたります。
+いちばん差が出たのはカーソルを置いた識別子の出現箇所を強調表示するハイライトで、LSPの [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentHighlight][textDocument/documentHighlight]] の要求にあたります。
 本体は [[https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Server/FileWorker/RequestHandling.lean#L270][この要求のたびに文書内の参照索引を作り直していて]]、Mathlibの78KBのファイルでは1回に672 msかかりましたが、Leansailは同じバージョンの文書で作った索引を使い回すので、2回目からは0.9 msと本体の約730倍の速さで返ります。
 
-ほかにも、初回のハイライトは5.7倍、補完は4.6倍、 =workspace/symbol= は9.7倍速くなりました。
-直した処理はすべてLeanで書いた部分にあり、Rustで書いた部分はエディタとのあいだの中継と、Leanで証明した規則の実行だけです。
+ほかにも初回のハイライトは5.7倍、補完は4.6倍、 =workspace/symbol= は9.7倍速くなりました。
+直した処理はすべてLeanで書いた部分にあり、Rustで書いた部分はエディタとのあいだの中継とLeanで証明した規則の実行だけです。
 
 リポジトリは [[https://github.com/conao3/rust-leansail][conao3/rust-leansail]] で、ライセンスはApache-2.0です。
 この記事はLean 4.35.0とLeansail 0.1.0で動かした結果をもとに書いています。
@@ -23903,21 +23925,21 @@ Lean本体の言語サーバー =Lean.Server= をそのまま組み込んで、M
 [[github:conao3/rust-leansail::Rust][A Lean language server with a Rust host and Lean-verified lifecycle rules]]
 
 ** 構成
-Leansailは、Rustで書いたhostと、Leanで書いたbackendの2つのプロセスで動きます。
+LeansailはRustで書いたhostとLeanで書いたbackendの2つのプロセスで動きます。
 
 [[./resources/public/img/060bea-architecture.svg]]
 
-hostはエディタとLSPで話して、受け取ったメッセージをbackendへ中継します。
-backendは [[https://github.com/leanprover/lean4/tree/master/src/Lean/Server][Lean.Server]] を組み込んだ実行ファイルで、本体と同じく、Watchdogがプロジェクト全体の索引を持ち、開いたファイルごとにFileWorkerを起動して解析させます。
+hostはエディタとLSPで話して受け取ったメッセージをbackendへ中継します。
+backendは [[https://github.com/leanprover/lean4/tree/master/src/Lean/Server][Lean.Server]] を組み込んだ実行ファイルで、本体と同じくWatchdogがプロジェクト全体の索引を持ち開いたファイルごとにFileWorkerを起動して解析させます。
 
 hover、ゴールの表示、Widgetなど、Leanの言語サーバーの機能は本体の実装をそのまま使っています。
 
-hostが自分で判断するのは、メッセージを中継してよいかどうかです。
+hostが自分で判断するのはメッセージを中継してよいかどうかです。
 その規則はLeanで書いて証明し、[[/blog/2026/23d62c][leanfran]] でRustの関数にしていて、初期化の前後や終了の後に届いたリクエストの扱い、クライアントが対応を宣言していない要求の止め方、FileWorkerが落ちたときの立て直し方をこの規則で決めています。
 
 ** 使い方
-Lean 4.35.0のプロジェクトのルートで次のコマンドを実行すると、標準入出力で話す言語サーバーが起動します。
-Nixのパッケージには、backendと対応するLeanも入っています。
+Lean 4.35.0のプロジェクトのルートで次のコマンドを実行すると標準入出力で話す言語サーバーが起動します。
+Nixのパッケージにはbackendと対応するLeanも入っています。
 
 #+begin_src shell
 nix run github:conao3/rust-leansail -- server run-server
@@ -23925,8 +23947,8 @@ nix run github:conao3/rust-leansail -- server run-server
 
 crates.ioから =cargo install leansail= でも入れられ、Lean側backendの準備は [[https://github.com/conao3/rust-leansail][README]] に載せています。
 
-=leansail= をPATHに置いた場合、EmacsのEglotでは次のように設定します。
-依存ライブラリを使うプロジェクトでは、コマンドを =lake env leansail server run-server= にします。
+=leansail= をPATHに置いた場合EmacsのEglotでは次のように設定します。
+依存ライブラリを使うプロジェクトではコマンドを =lake env leansail server run-server= にします。
 
 #+begin_src emacs-lisp
 (require 'eglot)
@@ -23941,15 +23963,16 @@ crates.ioから =cargo install leansail= でも入れられ、Lean側backendの�
 Neovimの設定とゴールを表示するコマンドは [[https://github.com/conao3/rust-leansail#editor-setup][README]] にあります。
 
 ** 本体と同じ応答を返すことの確かめ方
-速くしても応答が変わっては使えないので、同じLean 4.35.0の =lean --server= とLeansailを並べて起動し、同じ操作の結果を比べる検査を用意しました。
+速くしても応答が変わっては使えないので、同じLean 4.35.0の =lean --server= とLeansailを並べて起動し同じ操作の結果を比べる検査を用意しました。
 
-- 本体が扱う59種類のメッセージについて、応答を比べます。内訳は、リクエスト34件、クライアントからの通知10件、サーバーからのリクエスト3件と通知2件、Widgetの呼び出し10件です。解析の途中に届く通知の回数と順序は実行のたびに変わるので、最後の状態で比べます。
-- 編集の途中で取り消されたリクエストと、編集で古くなったリクエストに、それぞれ =-32800= と =-32801= の [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#errorCodes][エラー]] が返ることを確かめます。
-- FileWorkerのプロセスを止めて、次のリクエストで同じ内容から立ち直ることを確かめます。
-- EmacsのEglotとNeovimの組み込みのLSPを画面なしで起動し、診断、hover、定義へのジャンプ、補完、ゴールの表示、閉じて開き直す操作の結果を本体と比べます。
+まず本体が扱う59種類のメッセージについて応答を比べます。
+内訳はリクエスト34件、クライアントからの通知10件、サーバーからのリクエスト3件と通知2件、Widgetの呼び出し10件で、解析の途中に届く通知の回数と順序は実行のたびに変わるため最後の状態で比べます。
 
-通信が仕様どおりかは、以前作った [[/blog/2026/ccc5ed][lsp-touchstone]] で検査しています。
-最初に検査したときに、本体のbackendが、クライアントが対応を宣言していない [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#semanticTokens_refreshRequest][workspace/semanticTokens/refresh]] などのリクエストを送っていたので、Leansailではhostがこのリクエストをクライアントへ送らず、backendには代わりに =null= を返すようにしました。
+編集の途中で取り消されたリクエストと編集で古くなったリクエストにそれぞれ =-32800= と =-32801= の [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#errorCodes][エラー]] が返ることと、FileWorkerのプロセスを止めて次のリクエストで同じ内容から立ち直ることも確かめています。
+さらにEmacsのEglotとNeovimの組み込みのLSPを画面なしで起動し、診断、hover、定義へのジャンプ、補完、ゴールの表示、閉じて開き直す操作の結果を本体と比べます。
+
+通信が仕様どおりかは以前作った [[/blog/2026/ccc5ed][lsp-touchstone]] で検査しています。
+最初に検査したときに本体のbackendがクライアントが対応を宣言していない [[https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#semanticTokens_refreshRequest][workspace/semanticTokens/refresh]] などのリクエストを送っていたので、Leansailではhostがこのリクエストをクライアントへ送らずbackendには代わりに =null= を返すようにしました。
 
 これらの検査はすべてCIで回しています。
 
@@ -23979,7 +24002,7 @@ theorem refresh_requires_support (declared registrationsAllowed : Bool) :
   cases declared <;> simp [decide, refreshCapability]
 #+end_src
 
-=refresh_requires_support= は、クライアントが対応を宣言したときだけ、refreshの要求をクライアントへ通すことを示しています。
+=refresh_requires_support= はクライアントが対応を宣言したときだけrefreshの要求をクライアントへ通すことを示しています。
 このコードはRustのソースの =leanfran::lean!= の中に書いていて、ビルドのときにLeanが証明を検査し、leanfranがRustの関数にします。
 
 lifecycle、取り消しと古いリクエストの判定、FileWorkerの立て直しも同じ形で書いていて、定理は29件あります。
@@ -23987,15 +24010,15 @@ lifecycle、取り消しと古いリクエストの判定、FileWorkerの立て�
 hostはJSONを読んで宣言の有無を取り出し、この関数の結果に従って中継しています。
 
 ** Mathlibで計測して分かったこと
-計測には、Mathlib v4.35.0の3つのファイルを開いて編集する手順を使いました。
-いちばん大きいのは78KBの =IntegralEqImproper.lean= で、ほかの2つは =FiniteDimension.lean= と、397個のファイルをimportする =Mathlib/Tactic.lean= です。
+計測にはMathlib v4.35.0の3つのファイルを開いて編集する手順を使いました。
+いちばん大きいのは78KBの =IntegralEqImproper.lean= で、ほかの2つは =FiniteDimension.lean= と397個のファイルをimportする =Mathlib/Tactic.lean= です。
 
-6コアのマシンで、ほかのプロセスの負荷が低い回だけを各条件5回ずつ採用しました。
+6コアのマシンでほかのプロセスの負荷が低い回だけを各条件5回ずつ採用しました。
 
 まず言語サーバーがどこに時間を使っているかをperfで調べてみたところ、CPU時間の78.7%はFileWorker、17.7%はWatchdogで、Rustのhostは0.15%でした。
 FileWorkerの時間の多くは証明の検査と型クラスの推論で、中継をRustで速くしても縮む時間はほとんどないので、言語サーバーが自分で計算している部分を探して直すことにしました。
 
-次の図と表は、 =IntegralEqImproper.lean= で本体とLeansailを同じ回の計測の中で交互に動かして測った中央値です。
+次の図と表は =IntegralEqImproper.lean= で本体とLeansailを同じ回の計測の中で交互に動かして測った中央値です。
 
 [[./resources/public/img/060bea-speed.svg]]
 
@@ -24022,12 +24045,12 @@ hoverと =plainGoal= は本体より0.1 msほど遅くなっていて、メモ�
 
 配列を作らずに引いたハイライトの索引が本体の索引と等しいことと、補完と =workspace/symbol= で使い回す結果が毎回計算した結果と等しいことは、Leanの定理で示しています。
 同じバージョンの文書でハイライトの索引とsemantic tokensの応答を使い回すところと、保存した索引を読み込むところは定理の対象の外にあり、本体との応答の比較で確かめています。
-応答の中身は、3つのファイルの8種類のリクエストのどれでも本体と一致しました。
+応答の中身は3つのファイルの8種類のリクエストのどれでも本体と一致しました。
 
-ファイルを開いてから最初の診断が出るまでは、本体が6.9秒、Leansailが7.0秒とほとんど差がありませんが、ここはLakeの準備、import、ファイルの解析にかかる時間で、言語サーバーの外にあります。
+ファイルを開いてから最初の診断が出るまでは本体が6.9秒、Leansailが7.0秒とほとんど差がありませんが、ここはLakeの準備、import、ファイルの解析にかかる時間で言語サーバーの外にあります。
 
-計測を重ねても、Rustに移すと速くなる処理は見つかりませんでした。
-FileWorkerの管理をRustに移す案も考えたのですが、3つのファイルを同時に解析させて測ってみると効果が小さかったので、見送りました。
+計測を重ねてもRustに移すと速くなる処理は見つかりませんでした。
+FileWorkerの管理をRustに移す案も考えたのですが、3つのファイルを同時に解析させて測ってみると効果が小さかったので見送りました。
 
 計測の条件、全部の表、再現の手順は [[https://github.com/conao3/rust-leansail/blob/master/docs/mathlib-benchmark.md][docs/mathlib-benchmark.md]] にあります。
 
@@ -24195,8 +24218,8 @@ The measurement conditions, the full tables, and the steps to reproduce them are
 
 HasuraはPostgreSQLのテーブルからGraphQLのAPIを作るサーバーで、気に入って使っているのですが、HasuraがどのようにSQLを生成するのかはこれまで調べていませんでした。
 
-調べてみると、Hasuraはresolverを持たないコンパイラで、テーブルとrelationshipと権限の定義からGraphQLのschemaを作り、届いたクエリを1本のSQLに変換していました。
-行の取得も結合もJSONの組み立ても、そのSQLを受け取ったPostgreSQLが行います。
+調べてみるとHasuraはresolverを持たないコンパイラで、テーブルとrelationshipと権限の定義からGraphQLのschemaを作り、届いたクエリを1本のSQLに変換していました。
+行の取得も結合もJSONの組み立てもそのSQLを受け取ったPostgreSQLが行います。
 
 SQLが長いので速さも測ってみたところ、ページ単位で取るクエリは手で書いたSQLと変わらない時間で終わり、親と子を数万件まとめて取る入れ子のクエリだけが手書きのおよそ2倍の時間がかかりました。
 
@@ -24211,25 +24234,25 @@ SQLが長いので速さも測ってみたところ、ページ単位で取る�
 
 APIの形はmetadataで決まります。
 metadataは公開するテーブル、テーブルのあいだのrelationship、roleごとの権限の定義で、ConsoleやCLI、Metadata APIから登録すると、HasuraがPostgreSQLの =hdb_catalog= というschemaにJSONで保存します。
-[[https://hasura.io/docs/2.0/getting-started/how-it-works/index/#tracking-tables--schema-generation][公式のドキュメント]] によると、テーブルを1つ登録すれば、Hasuraはその型と、検索、主キーでの取得、集計、追加、更新、削除、購読のフィールドを作ります。
+[[https://hasura.io/docs/2.0/getting-started/how-it-works/index/#tracking-tables--schema-generation][公式のドキュメント]] によるとテーブルを1つ登録すればHasuraはその型と検索、主キーでの取得、集計、追加、更新、削除、購読のフィールドを作ります。
 
-図の点線の部品は、設定したときだけ動きます。
+図の点線の部品は設定したときだけ動きます。
 [[https://hasura.io/docs/2.0/auth/overview/][認証]] はHasuraの外で行い、HasuraはJWTかwebhookでroleとsession variableを受け取ります。
 ActionsとRemote Schemasは外部のAPIをschemaに加える機能で、Event Triggersは行の変更をwebhookに送る機能です。
-MySQLやOracleなどには、[[https://hasura.io/docs/2.0/databases/data-connectors/][data connector agent]] というサービスを経由してつなぎます。
+MySQLやOracleなどには [[https://hasura.io/docs/2.0/databases/data-connectors/][data connector agent]] というサービスを経由してつなぎます。
 
 ** クエリ1件の流れ
 [[./resources/public/img/360ae9-flow.svg]]
 
-クライアントがクエリを送ると、Hasuraは図の②から⑤の順でSQLを作ります。
-この段階はHasuraの [[https://github.com/hasura/graphql-engine/blob/master/architecture/live-queries.md][設計の文書]] に書かれていて、②でroleとsession variableを取り出し、③でクエリをGraphQLのASTにし、④でroleごとの権限の式をASTに入れて、⑤でそのASTをSQLのASTに変えてからSQLの文字列にします。
+クライアントがクエリを送るとHasuraは図の②から⑤の順でSQLを作ります。
+この段階はHasuraの [[https://github.com/hasura/graphql-engine/blob/master/architecture/live-queries.md][設計の文書]] に書かれていて、②でroleとsession variableを取り出し③でクエリをGraphQLのASTにし、④でroleごとの権限の式をASTに入れて⑤でそのASTをSQLのASTに変えてからSQLの文字列にします。
 
 Hasuraが実行するSQLはroot fieldごとに1本なので、クエリのroot fieldが1つならSQLも1本です。
 PostgreSQLは結果のJSONを1つの値で返し、Hasuraはそれを =data= に包んで応答にします。
 著者2,000人を記事とコメントごと取るクエリでは、SQLの結果が8,423,123バイト、HTTPの応答が8,423,143バイトで、差の20バイトは応答の先頭と末尾に付く =data= とフィールド名の分でした。
 
-resolverがフィールドごとにデータを取る作りでは、親の行の数だけ子のSQLを実行するN+1問題が起きます。
-設計の文書は、[[https://github.com/hasura/graphql-engine/blob/master/architecture/live-queries.md#idea-1-compile-a-graphql-query-to-a-single-sql-query][クエリ全体を1本のSQLにする案]] を次のように書いています。
+resolverがフィールドごとにデータを取る作りでは親の行の数だけ子のSQLを実行するN+1問題が起きます。
+設計の文書は [[https://github.com/hasura/graphql-engine/blob/master/architecture/live-queries.md#idea-1-compile-a-graphql-query-to-a-single-sql-query][クエリ全体を1本のSQLにする案]] を次のように書いています。
 
 #+begin_quote
 Part of Hasura is a transpiler that uses the metadata of mapping information for the data models to the GraphQL schema to “compile” GraphQL queries to the SQL queries to fetch data from the database.
@@ -24239,29 +24262,30 @@ GraphQL query → GraphQL AST → SQL AST → SQL
 This gets rid of the N+1 query problem and allows the database to optimise data-fetching now that it can see the entire query.
 #+end_quote
 
-N+1問題がなくなり、データベースがクエリ全体を見て最適化できる、という説明です。
+N+1問題がなくなりデータベースがクエリ全体を見て最適化できるという説明です。
 
 ** GraphQLとSQLの対応
-検証のために、著者、記事、コメントの3つのテーブルを作りました。
-公開日の新しい順に記事を20件取り、著者の名前とコメントの先頭5件を付けるクエリを、Hasuraが生成するSQLを返す [[https://hasura.io/docs/2.0/api-reference/explain/][Explain API]] に送ってみます。
-次の図は、上が送ったクエリ、下が返ってきたSQLで、SQLの改行と字下げは私が足しました。
+検証のために著者、記事、コメントの3つのテーブルを作りました。
+公開日の新しい順に記事を20件取り著者の名前とコメントの先頭5件を付けるクエリを、Hasuraが生成するSQLを返す [[https://hasura.io/docs/2.0/api-reference/explain/][Explain API]] に送ってみます。
+次の図は上が送ったクエリで下が返ってきたSQLです。
+SQLの改行と字下げは私が足しました。
 
 [[./resources/public/img/360ae9-mapping.svg]]
 
-GraphQLの入れ子1段が、SQLでは副問い合わせ1つになっています。
+GraphQLの入れ子1段がSQLでは副問い合わせ1つになっています。
 副問い合わせは =LATERAL= でつながっています。
-=LATERAL= を付けた副問い合わせは、左側の行の列を条件に使えて、左側の行1件ごとに結果を作ります。
+=LATERAL= を付けた副問い合わせは左側の行の列を条件に使えて左側の行1件ごとに結果を作ります。
 
 - 青の =article= と引数は、記事のテーブルを =ORDER BY= と =LIMIT 20= で絞る副問い合わせになります。
 - 黄の =id= と =title= は、 =row_to_json= に渡す列です。
 - 緑の =author= は記事1件に著者1人のrelationshipで、 =LEFT OUTER JOIN LATERAL= と =LIMIT 1= の副問い合わせになります。
 - 紫の =comments= は記事1件にコメント複数のrelationshipで、 =LEFT OUTER JOIN LATERAL= の中の =json_agg= がコメントの行を配列にします。
 
-色を付けていない一番外側の =json_agg= の値が、応答の配列です。
+色を付けていない一番外側の =json_agg= の値が応答の配列です。
 
 ** 権限
-権限では、roleごとに見せる行の条件を式で定義します。
-試しに =user= というroleに、自分が著者の記事とその記事のコメントだけを見せる権限を付け、記事の条件は =author_id= がsession variableの =X-Hasura-User-Id= と等しいこととしました。
+権限ではroleごとに見せる行の条件を式で定義します。
+試しに =user= というroleに自分が著者の記事とその記事のコメントだけを見せる権限を付け、記事の条件は =author_id= がsession variableの =X-Hasura-User-Id= と等しいこととしました。
 
 roleが =user= で =X-Hasura-User-Id= が42のリクエストとして同じクエリをExplain APIに送ると、記事の副問い合わせは次のように変わりました。
 
@@ -24271,8 +24295,8 @@ FROM (SELECT * FROM "public"."article"
       ORDER BY "published_at" DESC NULLS FIRST LIMIT 20 ) AS "_root.base"
 #+end_src
 
-adminのroleで生成した最初のSQLでは =WHERE ('true')= だった場所に、権限の式が入っています。
-コメントの副問い合わせのほうには、コメントの権限の式が =EXISTS= で加わりました。
+adminのroleで生成した最初のSQLでは =WHERE ('true')= だった場所に権限の式が入っています。
+コメントの副問い合わせのほうにはコメントの権限の式が =EXISTS= で加わりました。
 見る場所は5行目の =("__be_0_article"."author_id") = (('42')::integer)= で、コメントの記事の著者が42であることを確かめています。
 
 #+begin_src sql
@@ -24285,14 +24309,14 @@ FROM (SELECT * FROM "public"."comment"
       ORDER BY "id" ASC NULLS LAST LIMIT 5 ) AS "_root.ar.root.comments.base"
 #+end_src
 
-このように権限の式はテーブルを参照する副問い合わせごとに入り、このroleで記事を数えると、20万件のうち20件でした。
+このように権限の式はテーブルを参照する副問い合わせごとに入り、このroleで記事を数えると20万件のうち20件でした。
 
 ** 購読
 [[./resources/public/img/360ae9-subscription.svg]]
 
-subscriptionも、1本のSQLにする同じ仕組みで動いています。
-ここで説明するのはHasuraのsubscriptionのうちlive queryと呼ばれる方式で、[[https://hasura.io/docs/2.0/subscriptions/postgres/livequery/execution/][公式のドキュメント]] によると、Hasuraは購読されたクエリを一定の間隔 (既定値は1秒) で再実行し、結果が前回から変わった購読にだけ新しい結果を送ります。
-そのとき、roleと形が同じで変数だけが違う購読は、[[https://hasura.io/docs/2.0/subscriptions/postgres/livequery/execution/#subscription-multiplexing][100件まで1本のSQLにまとめます]]。
+subscriptionも1本のSQLにする同じ仕組みで動いています。
+ここで説明するのはHasuraのsubscriptionのうちlive queryと呼ばれる方式で、[[https://hasura.io/docs/2.0/subscriptions/postgres/livequery/execution/][公式のドキュメント]] によるとHasuraは購読されたクエリを一定の間隔 (既定値は1秒) で再実行し、結果が前回から変わった購読にだけ新しい結果を送ります。
+そのときroleと形が同じで変数だけが違う購読は [[https://hasura.io/docs/2.0/subscriptions/postgres/livequery/execution/#subscription-multiplexing][100件まで1本のSQLにまとめます]]。
 
 idを変数にして記事を1件購読するクエリをExplain APIに送ると、次のSQLになりました ( =...= の行は省いたところです)。
 
@@ -24311,7 +24335,7 @@ LEFT OUTER JOIN LATERAL (
 =$1= は購読のIDの配列、 =$2= は購読ごとの変数の配列で、 =UNNEST= がこの2つを購読1件につき1行の表にし、 =LATERAL= の中のクエリが行ごとの変数で記事を絞るので、結果もその行ごとに返ります。
 
 ** 1本のSQLの速さ
-生成されるSQLは長いので、手で書いたSQLより遅くならないのかを測ってみました。
+生成されるSQLは長いので手で書いたSQLより遅くならないのかを測ってみました。
 データは著者1万件、記事20万件、コメント100万件で、外部キーの列にはindexを張り、roleはadmin、HasuraとPostgreSQLはDockerのコンテナで動かしてCPUをそれぞれ2コアに制限しています。
 
 測ったクエリは次の3つです。
@@ -24330,8 +24354,8 @@ LEFT OUTER JOIN LATERAL (
 
 Aの差は0.2msで15回の測定の範囲は重なっていて、BはHasuraのSQLのほうが速く終わりましたが、Cだけは手書きのおよそ2倍の時間がかかっています。
 
-Cが遅いのは、PostgreSQLがrelationshipの副問い合わせを親の行ごとに実行したからです。
-Cの =EXPLAIN (ANALYZE)= から、コストと時間の表示を省いて次の行を抜き出してみると ( =loops= は実行した回数です)、PostgreSQLは記事のテーブルを2,000回、コメントのテーブルを4万回引いていました。
+Cが遅いのはPostgreSQLがrelationshipの副問い合わせを親の行ごとに実行したからです。
+Cの =EXPLAIN (ANALYZE)= からコストと時間の表示を省いて次の行を抜き出してみると ( =loops= は実行した回数です) PostgreSQLは記事のテーブルを2,000回、コメントのテーブルを4万回引いていました。
 
 #+begin_src text
 ->  Aggregate  (rows=1 loops=2000)
@@ -24341,9 +24365,9 @@ Cの =EXPLAIN (ANALYZE)= から、コストと時間の表示を省いて次の�
                   ->  Bitmap Heap Scan on comment  (rows=5 loops=40000)
 #+end_src
 
-一方、手書きのSQLでは、PostgreSQLは3つのテーブルをHash Joinで結合して、コメントのテーブルを1回だけ読んでいました。
+一方手書きのSQLではPostgreSQLは3つのテーブルをHash Joinで結合してコメントのテーブルを1回だけ読んでいました。
 
-Cのような一括取得は、入れ子をやめてroot fieldを3つ並べると速くなります。
+Cのような一括取得は入れ子をやめてroot fieldを3つ並べると速くなります。
 
 #+begin_src graphql
 query D {
@@ -24355,11 +24379,11 @@ query D {
 
 =comment= の =where= でrelationshipを使うとSQLでは =EXISTS= の副問い合わせになり、PostgreSQLはHash Joinを選びました。
 入れ子はクライアントが =author_id= と =article_id= を使って組み立てます。
-ただしこの書き方を使えるのは親を選ぶ条件を子の =where= にも書けるときで、このデータでは著者のidが1から順に並ぶので、 =author_id= が2000以下という条件で、先頭の2,000人を選ぶ =limit: 2000= と同じ著者を選べました。
+ただしこの書き方を使えるのは親を選ぶ条件を子の =where= にも書けるときで、このデータでは著者のidが1から順に並ぶので =author_id= が2000以下という条件で先頭の2,000人を選ぶ =limit: 2000= と同じ著者を選べました。
 
 手書きのSQLを [[https://hasura.io/docs/2.0/schema/postgres/native-queries/][Native Query]] としてHasuraに登録する方法もありますが、この方法だと記事とコメントが =json= 型の1つのフィールドになり、その中の項目をGraphQLで選べなくなります。
 
-HasuraにHTTPでクエリを送って15回測った時間の中央値は、次のとおりです。
+HasuraにHTTPでクエリを送って15回測った時間の中央値は次のとおりです。
 
 | 取り方             | 時間  | 応答の大きさ |
 |--------------------+-------+--------------|
@@ -24367,10 +24391,10 @@ HasuraにHTTPでクエリを送って15回測った時間の中央値は、次�
 | root fieldを分ける | 280ms | 12.5MB       |
 | Native Query       | 375ms | 9.1MB        |
 
-画面に表示するページ単位のクエリでは、生成されるSQLの長さは速さに影響しなかったので、書き直したほうがよいのはエクスポートや集計のように親と子を数万件まとめて取るクエリだと思っています。
+画面に表示するページ単位のクエリでは生成されるSQLの長さは速さに影響しなかったので、書き直したほうがよいのはエクスポートや集計のように親と子を数万件まとめて取るクエリだと思っています。
 
 ** 調べ方
-権限の式を入れたクエリも購読も、最後は1本のSQLになっていたので、Hasuraの動きで分からないところはExplain APIが返すSQLを読めば確かめられます。
+権限の式を入れたクエリも購読も最後は1本のSQLになっていたので、Hasuraの動きで分からないところはExplain APIが返すSQLを読めば確かめられます。
 同じように実行前にSQLと権限チェックをEDNで確かめられるClojure製GraphQLエンジンを自作した記録は [[/blog/2026/0e2216][Grafirの紹介記事]] に書いています。
 
 * How Hasura compiles a GraphQL query into one SQL query for PostgreSQL
@@ -24576,13 +24600,14 @@ For a Clojure GraphQL engine I built around inspecting SQL and authorization pla
 日本の法令を検査するlinterのritsulintを作りました。
 [[https://laws.e-gov.go.jp/][e-Gov法令検索]] が配っている法令XMLを読み、条文どうしが食い違っている箇所を警告として出します。
 
-法令は、ほかの規定を位置と文言の引用で指します。
-改正は条文の一部だけを書き換えるので、引用された側だけが変わると、引用が条文のどこにもない状態になります。
-e-Govが収録する憲法、法律、政令、勅令、府省令、規則は、2026-11-17の時点で8,986件です。
-その本則をすべて読んで13種類の検査にかけるのに、Core i5-8400の1スレッドで約90秒かかります。
+法令はほかの規定を位置と文言の引用で指します。
+改正は条文の一部だけを書き換えるので、引用された側だけが変わると引用が条文のどこにもない状態になります。
+
+e-Govが収録する憲法、法律、政令、勅令、府省令、規則は2026-11-17の時点で8,986件です。
+その本則をすべて読んで13種類の検査にかけるのにCore i5-8400の1スレッドで約90秒かかります。
+
 引用が引用先の条文のどこにもない読み替え規定が30法令で見つかりました。
-指す先の項がない「前条第二項」のような参照も14法令にあります。
-この44法令は警告を条文と照らして読み、食い違いを確かめたものです。
+指す先の項がない「前条第二項」のような参照も14法令にあり、この44法令は警告を条文と照らして読み食い違いを確かめたものです。
 
 警告の一覧は [[https://ritsulint.conao3.com/][ritsulint.conao3.com]] で公開しています。
 リポジトリは [[https://github.com/conao3/rust-ritsulint][conao3/rust-ritsulint]] で、ライセンスはApache-2.0です。
@@ -24594,7 +24619,7 @@ e-Govが収録する憲法、法律、政令、勅令、府省令、規則は、
 別の場面に同じ条文を使い回すための書き方です。
 Aは引用先の条文の文言をそのまま写したものです。
 
-[[https://laws.e-gov.go.jp/law/326CO0000000319#Mp-Ch_3-Se_3-At_13-Pr_7][出入国管理及び難民認定法の第13条第7項]] は、[[https://laws.e-gov.go.jp/law/326CO0000000319#Mp-Ch_5-Se_2-At_41-Pr_1][第41条第1項]] を仮上陸の場面に準用するために、次の文言を引用しています。
+[[https://laws.e-gov.go.jp/law/326CO0000000319#Mp-Ch_3-Se_3-At_13-Pr_7][出入国管理及び難民認定法の第13条第7項]] は [[https://laws.e-gov.go.jp/law/326CO0000000319#Mp-Ch_5-Se_2-At_41-Pr_1][第41条第1項]] を仮上陸の場面に準用するために次の文言を引用しています。
 
 #+begin_quote
 三十日以内とする。但し、主任審査官は、やむを得ない事由があると認めるときは、三十日を限り延長することができる。
@@ -24605,25 +24630,26 @@ ritsulintはこの食い違いを次のように出します。
 
 [[./resources/public/img/2a0865-warning.png]]
 
-各法令の過去のバージョンをすべて検査すると、警告がどのバージョンから出ているかが分かります。
+各法令の過去のバージョンをすべて検査すると警告がどのバージョンから出ているかが分かります。
 この警告は2024-06-10施行のバージョンから出ています。
-令和5年法律第56号が第41条を書き換え、第13条の引用はそのまま残りました。
-同じように、バージョンの履歴から、引用先だけが変わって生じたと決まる警告が30件あります。
+
+令和5年法律第56号が第41条を書き換えて第13条の引用はそのまま残りました。
+同じようにバージョンの履歴から引用先だけが変わって生じたと決まる警告が30件あります。
 
 ** 「前条」が指す条が変わる
-法令は「前条第二項」「次項」「前三号」のように、相対的な位置でも規定を指します。
-間に条を足す改正があると、同じ言葉が別の条を指すようになります。
+法令は「前条第二項」「次項」「前三号」のように相対的な位置でも規定を指します。
+間に条を足す改正があると同じ言葉が別の条を指すようになります。
 
 [[https://laws.e-gov.go.jp/law/362M50000800006#Mp-Ch_3-At_46][鉄道事業法施行規則の第46条]] は「前条第二項第一号の索道施設の設置の場所を示す図面」と書いています。
 図面を定めているのは第45条第2項です。
 2019-09-14施行の改正で第45条の2が間に入り、「前条」は1項しかない第45条の2を指すようになりました。
 
-プログラムなら、関数を1つ足しただけで呼び出しの相手が変わることはありません。
+プログラムなら関数を1つ足しただけで呼び出しの相手が変わることはありません。
 法令は規定を名前でなく位置で指すので、条を足す改正がそのまま参照を壊します。
 
 ** プログラムの検査と同じことを条文にする
 ritsulintの検査は13種類あります。
-どれも、プログラムのlinterやコンパイラが普段していることを条文に当てはめたものです。
+どれもプログラムのlinterやコンパイラが普段していることを条文に当てはめたものです。
 
 | プログラムでの検査 | 法令での検査 | 警告 |
 |---|---|---|
@@ -24637,16 +24663,17 @@ ritsulintの検査は13種類あります。
 | 未定義の変数、スコープ違反 | 定義した語と1字違いの語、定義した条の外での使用 | 495 |
 
 警告は確度で3段に分けています。
-条文を読んで確かめたものと、番号や目次のように条文の構造だけで決まるものが「高」で、139件あります。
-残りは誤検出を含みます。
-とくに表の最後の行の2つは、別の語や一般の語を拾うことが多く、全件を「低」にしています。
+条文を読んで確かめたものと番号や目次のように条文の構造だけで決まるものが「高」で139件あります。
 
-条番号を直接書いた参照の指す先があるかは、検査に入れていません。
-「第十条第二項」が自分の法令の条なのか、少し前に名前の出た別の法令の条なのかを、機械で決められなかったからです。
-どの法令の位置かも文脈で決まるところが、プログラムの名前解決と違います。
+残りは誤検出を含みます。
+とくに表の最後の行の2つは別の語や一般の語を拾うことが多く全件を「低」にしています。
+
+条番号を直接書いた参照の指す先があるかは検査に入れていません。
+「第十条第二項」が自分の法令の条なのか少し前に名前の出た別の法令の条なのかを機械で決められなかったからです。
+どの法令の位置かも文脈で決まるところがプログラムの名前解決と違います。
 
 ** 使い方
-Nixがあれば、法令XMLを1つ渡して検査できます。
+Nixがあれば法令XMLを1つ渡して検査できます。
 
 #+begin_src shell
 nix run github:conao3/rust-ritsulint -- law check-law \
@@ -24656,7 +24683,7 @@ nix run github:conao3/rust-ritsulint -- law check-law \
 
 Nixを使わない環境では =cargo install ritsulint= でcrates.ioから入れられます。
 
-出入国管理及び難民認定法の2024-06-10施行のバージョンでは、読み替えの引用の警告が1件出ます。
+出入国管理及び難民認定法の2024-06-10施行のバージョンでは読み替えの引用の警告が1件出ます。
 
 #+begin_src json
 {
@@ -24678,9 +24705,9 @@ Nixを使わない環境では =cargo install ritsulint= でcrates.ioから入�
 
 =Id= は法令、検査、条・項、引用した文言から計算し、バージョンを含めません。
 2つのバージョンの出力をIDで突き合わせると、その間の改正で増えた警告が分かります。
-1つ前の2024-04-01施行のバージョンでは、この警告は出ません。
+1つ前の2024-04-01施行のバージョンではこの警告は出ません。
 
-全法令をまとめて検査するときは、e-Govの [[https://laws.e-gov.go.jp/bulkdownload/][一括ダウンロード]] を展開したディレクトリと基準日を渡します。
+全法令をまとめて検査するときはe-Govの [[https://laws.e-gov.go.jp/bulkdownload/][一括ダウンロード]] を展開したディレクトリと基準日を渡します。
 8,986件を読んで検査するのに約90秒かかります。
 
 #+begin_src shell
@@ -24689,38 +24716,41 @@ nix run github:conao3/rust-ritsulint -- corpus check-corpus \
 #+end_src
 
 ** 条文の読み方をLeanで書く
-漢数字、読み替え規定の分解、「同条」「前項」の解決のような条文の読み方は、Lean 4で書いています。
-実際の条文に対する出力は =decide= で検査し、Leanのカーネルが確かめます。
-読み替え規定の「AとあるのはBと」の1組を、この記事では句と呼びます。
-入管法の第13条第7項なら、4つの読み替えの句がそれぞれ第40条、第40条、第41条第1項、第41条第3項と第42条第1項を指すことを確かめています。
-Leanのコードは [[/blog/2026/23d62c][leanfran]] でRustに変換し、XMLの読み込みと照合をするRustから呼びます。
+漢数字、読み替え規定の分解、「同条」「前項」の解決のような条文の読み方はLean 4で書いています。
+実際の条文に対する出力は =decide= で検査してLeanのカーネルが確かめます。
+
+読み替え規定の「AとあるのはBと」の1組をこの記事では句と呼びます。
+入管法の第13条第7項なら4つの読み替えの句がそれぞれ第40条、第40条、第41条第1項、第41条第3項と第42条第1項を指すことを確かめています。
+
+Leanのコードは [[/blog/2026/23d62c][leanfran]] でRustに変換してXMLの読み込みと照合をするRustから呼びます。
 
 解決できない書き方には警告を出しません。
 読み替えの句59,659件のうち、同じ法令の条・項に解決して照合したのは21,848件です。
-別の法令の条を指す句は、法令名か法令番号で法令を特定できた1,233件だけを照合しています。
+別の法令の条を指す句は法令名か法令番号で法令を特定できた1,233件だけを照合しています。
 
 ** 読み替えの意味を定義して定理にする
 読み替え規定は1つの項に句をいくつも並べるので、句をどう当てるかで読み方が変わることがあります。
-[[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2][公職選挙法の第34条の2]] の [[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2-Pr_4][第4項]] は、長と議会の議員の立場が逆の場合に [[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2-Pr_3][第3項]] を読み替えて使う規定で、10個の句のうち3番目から5番目は次のとおりです。
+[[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2][公職選挙法の第34条の2]] の [[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2-Pr_4][第4項]] は長と議会の議員の立場が逆の場合に [[https://laws.e-gov.go.jp/law/325AC1000000100#Mp-Ch_5-At_34_2-Pr_3][第3項]] を読み替えて使う規定で、10個の句のうち3番目から5番目は次のとおりです。
 
 #+begin_quote
 「@@html:<strong>@@長の任期満了による選挙@@html:</strong>@@」とあるのは「@@html:<strong>@@議会の議員の任期満了による一般選挙@@html:</strong>@@」と、「議会の議員が任期満了以外の事由によりすべてなくなつた」とあるのは「長が任期満了以外の事由により欠け、又は退職を申し出た」と、「@@html:<strong>@@議会の議員の任期満了による一般選挙@@html:</strong>@@」とあるのは「@@html:<strong>@@長の任期満了による選挙@@html:</strong>@@」と
 #+end_quote
 
-3番目と5番目の句は2つの語を入れ替えているだけなのですが、「議会の議員の任期満了による一般選挙」は3番目の句が書く語でもあり、5番目の句が引用する語でもあります。
+3番目と5番目の句は2つの語を入れ替えているだけなのですが、「議会の議員の任期満了による一般選挙」は3番目の句が書く語でもあり5番目の句が引用する語でもあります。
 そのため句を書かれた順に1つずつ条文に当てると、3番目の句が書いた「議会の議員の任期満了による一般選挙」を5番目の句が「長の任期満了による選挙」に戻してしまいます。
-第3項の前半には2つの語が合わせて3回出てくるのですが、これがどれも「長の任期満了による選挙」になり、長が欠けた場合に長の選挙を行うという意味の通らない文になります。
-この項は、すべての句を元の第3項に同時に当てて、句が書いた語は読み直さないと読むしかありません。
+
+第3項の前半には2つの語が合わせて3回出てくるのですがこれがどれも「長の任期満了による選挙」になり、長が欠けた場合に長の選挙を行うという意味の通らない文になります。
+この項はすべての句を元の第3項に同時に当てて句が書いた語は読み直さないと読むしかありません。
 
 そこで読み替えの意味をLeanで定義しました。
-条文を左から1回だけ読み、句が引用する文言のある場所に、その句の読み替え後の文言を書きます。
-同じ場所に複数の句の引用があれば、長いほうを取ります。
-句が書いた文言は読み直しません。
-ritsulintはこの定義をRustに変換して実行しています。
+条文を左から1回だけ読み句が引用する文言のある場所にその句の読み替え後の文言を書きます。
+
+同じ場所に複数の句の引用があれば長いほうを取ります。
+句が書いた文言は読み直さず、ritsulintはこの定義をRustに変換して実行しています。
 
 句を1つずつ置き換えた文がこの定義の文と同じになる条件もLeanで定義しました。
 条件は2つで、どの句の引用も前の句の引用と重ならないことと、前の句が書いた文言の中に現れないことです。
-次の定理では、すべての句とすべての条文について、条件を満たす句なら2つの読み方が同じ文になることを証明しています。
+次の定理ではすべての句とすべての条文について条件を満たす句なら2つの読み方が同じ文になることを証明しています。
 
 #+begin_src lean
 theorem applySeq_eq_applyAll (cs : List (Clause α)) (t : List α)
@@ -24728,36 +24758,37 @@ theorem applySeq_eq_applyAll (cs : List (Clause α)) (t : List α)
 #+end_src
 
 e-Govの法令には、1つの項が同じ条・項に2つ以上の句をかけている箇所が4,854あります。
-このうち条件を満たし、1つずつ置き換えても同じ文になる箇所は4,602です。
-句を1つずつ置き換えると文が変わる箇所は219あり、公職選挙法の第34条の2はここに入ります。
+このうち条件を満たして1つずつ置き換えても同じ文になる箇所は4,602です。
+
+句を1つずつ置き換えると文が変わる箇所は219あり公職選挙法の第34条の2はここに入ります。
 条件を満たすのに文が変わる箇所は0でした。
 
 読み方が1つに決まらない箇所もあります。
-[[https://laws.e-gov.go.jp/law/426AC0000000084#Mp-Ch_4-At_30][特定農林水産物等の名称の保護に関する法律の第30条]] は、[[https://laws.e-gov.go.jp/law/426AC0000000084#Mp-Ch_2-At_3-Pr_2][第3条第2項]] の「変更の登録」を「指定の変更」に、「登録の日」を「指定の日」に読み替えます。
-条文にあるのは「変更の登録の日」で、2つの引用が「登録」で重なっています。
-左から読むと「指定の変更の日」、右から読むと「変更の指定の日」です。
-読む向きで文が変わる箇所は12あり、警告として出しています。
+[[https://laws.e-gov.go.jp/law/426AC0000000084#Mp-Ch_4-At_30][特定農林水産物等の名称の保護に関する法律の第30条]] は [[https://laws.e-gov.go.jp/law/426AC0000000084#Mp-Ch_2-At_3-Pr_2][第3条第2項]] の「変更の登録」を「指定の変更」に、「登録の日」を「指定の日」に読み替えます。
 
-定義の関数を小さく壊したときに定理が成り立たなくなるかは、[[https://github.com/conao3/lean-leanassay][lean-leanassay]] で検査しています。
-壊したバージョンを54個作り、そのすべてで定理が成り立たなくなることを確かめます。
-条件の検査を1つ外したバージョンは、入れ替えの句で2つの読み方が食い違います。
+条文にあるのは「変更の登録の日」で2つの引用が「登録」で重なっています。
+左から読むと「指定の変更の日」、右から読むと「変更の指定の日」で、読む向きで文が変わる箇所は12あり警告として出しています。
+
+定義の関数を小さく壊したときに定理が成り立たなくなるかは [[https://github.com/conao3/lean-leanassay][lean-leanassay]] で検査しています。
+壊したバージョンを54個作りそのすべてで定理が成り立たなくなることを確かめます。
+
+条件の検査を1つ外したバージョンは入れ替えの句で2つの読み方が食い違います。
 
 XMLから条文を取り出す処理や項を句に分ける処理、LeanからRustへの変換は証明していません。
-引用が条文にあるかの照合もRustの文字列の比較で、証明の外にあります。
-読み方は、左から読んで長い引用を取るものと定義しています。
+引用が条文にあるかの照合もRustの文字列の比較で証明の外にあり、読み方は左から読んで長い引用を取るものと定義しています。
 
-確度が「高」の読み替えの警告のうち35件には、引用先の条文に読み替えを適用しても文が変わらないことをLeanのカーネルが計算した記録を付けました。
-この記録は1件ごとの検算なので、定理と分けて証明書と呼んでいます。
-定義と証明は [[https://github.com/conao3/rust-ritsulint/blob/master/lean/Ritsulint/ReadAs.lean][ReadAs.lean]] に、証明書は [[https://github.com/conao3/rust-ritsulint/blob/master/lean/Ritsulint/Findings.lean][Findings.lean]] にあります。
+確度が「高」の読み替えの警告のうち35件には引用先の条文に読み替えを適用しても文が変わらないことをLeanのカーネルが計算した記録を付けました。
+この記録は1件ごとの検算なので定理と分けて証明書と呼んでおり、定義と証明は [[https://github.com/conao3/rust-ritsulint/blob/master/lean/Ritsulint/ReadAs.lean][ReadAs.lean]] に、証明書は [[https://github.com/conao3/rust-ritsulint/blob/master/lean/Ritsulint/Findings.lean][Findings.lean]] にあります。
 
 ** 警告が言えること
-警告が示すのは、e-Govのデータの上での食い違いです。
-官報に載った法令そのものの誤りかどうかは、改正法令の原文と照らすと決まります。
-入管法、電波法施行規則、介護保険法施行令など7法令は、改正法令の原文でも引用が直されていないことを確かめました。
-満載喫水線規則の警告は英数字の全角と半角の違いで、データ化で生じた食い違いと考えられます。
+警告が示すのはe-Govのデータの上での食い違いです。
+官報に載った法令そのものの誤りかどうかは改正法令の原文と照らすと決まります。
 
-読み替えの引用が条文と1字違っていても、どの規定を指しているかは人が読めば分かります。
-それでも、引用が条文にあるかは機械で確かめられ、e-Govの法令すべてでも90秒で終わります。
+入管法、電波法施行規則、介護保険法施行令など7法令は改正法令の原文でも引用が直されていないことを確かめました。
+満載喫水線規則の警告は英数字の全角と半角の違いでデータ化で生じた食い違いと考えられます。
+
+読み替えの引用が条文と1字違っていてもどの規定を指しているかは人が読めば分かります。
+それでも引用が条文にあるかは機械で確かめられe-Govの法令すべてでも90秒で終わります。
 
 改正案を作る段階で同じ検査にかければ、取り残された引用は公布の前に見つかります。
 
@@ -27005,7 +27036,7 @@ subvecの外にある元のvectorの要素が書き換わって、見かけは�
 | 事象 | 例 |
 |------+----|
 | =reduce-kv= が =vector-of= で例外を投げる | =(reduce-kv f [] (vector-of :long 5 6))= |
-| 引数3つ以上の関数型インターフェースで、型の分かる呼び出しのintの返り値が黙って切り詰められる | =(fn [a b c] 4294967297)= が1を返し、 =(fn [a b] 4294967297)= は =ArithmeticException= |
+| 引数3つ以上の関数型インターフェースで、型の分かる呼び出しのintの返り値がエラーなしで切り詰められる | =(fn [a b c] 4294967297)= が1を返し、 =(fn [a b] 4294967297)= は =ArithmeticException= |
 | 文字列やプリミティブ配列のseq、無限の =repeat= の =next= がメタデータを引き継ぐ | =(meta (rest (with-meta (seq "abc") {:m 1})))= が ={:m 1}= で、vectorのseqは =nil= |
 | =(long ##NaN)= と =(int ##NaN)= が0を返す | =(long ##NaN)= が0で、 =(byte ##NaN)= は例外 |
 | =long= がdoubleの2^63を、 =int= がfloatの2^31を最大値に丸める | =(long (Math/pow 2 63))= が =Long/MAX_VALUE= |
@@ -36968,14 +36999,16 @@ Lean 4で証明した処理も日常の切り替えには入っていません�
 ** それでも役に立った仕組み
 
 すべてが既存ツールの焼き直しだったわけではありません。
-NixやHome Managerだけでは足りない部分として、次の3点は実機で確かに役立ちました。
+NixやHome Managerだけでは足りない部分として、3つの仕組みは実機で確かに役立ちました。
 
-- 切替前に保護対象ユニットの停止を止める検査: =nixos-rebuild dry-activate= は再起動されるユニットを表示するだけですが、 =observe-os= は =tmux-server.service= などが止まる変更を事前に拒否できます。
-- 切断に強い適用と操作ログからの復旧: 独立したsystemdユーザーサービスで適用するためSSHが切れても止まらず、0.6秒で前の世代へ戻せます。
-- 世代が変わってもパスが動かない =.desktop= 生成: =~/.local/state/vug/current/bin/<app>= を経由するので、アプリランチャーが古いNixストアパスを指し続けません。
+1つ目は切替前に保護対象ユニットの停止を止める検査です。
+=nixos-rebuild dry-activate= は再起動されるユニットを表示するだけですが、 =observe-os= は =tmux-server.service= などが止まる変更を事前に拒否できます。
+
+2つ目は切断に強い適用と操作ログからの復旧で、独立したsystemdユーザーサービスで適用するためSSHが切れても止まらず、0.6秒で前の世代へ戻せます。
+3つ目は世代が変わってもパスが動かない =.desktop= 生成で、 =~/.local/state/vug/current/bin/<app>= を経由するためアプリランチャーが古いNixストアパスを指し続けません。
 
 ただこれらを得るために4つのリポジトリとHome Managerの二重管理を背負う必要はありません。
-一番効く保護ユニットの検査だけなら、NixOSを切り替える前の薄いガードとして切り出せます。
+一番役立つ保護ユニットの検査だけなら、NixOSを切り替える前の薄いガードとして切り出せます。
 
 ** おわりに
 
@@ -48287,9 +48320,14 @@ export default {
 
 この数値から配布と計測の3つの知見が見えます。
 
-- リンクを返信へ下げると表示が約30分の1へ落ちる: 解説記事は本体の3.4%しか表示されず、機能追加の告知も返信では約130から約1,100表示にとどまったのに対し、初報引用の単独ポストは約8.1万表示まで伸びた
-- 遊ぶ層とコードを読む層は別の集団である: 約181万表示と約43万PVに対してGitHubスターは6件で、開発者への到達は記事の約4,700PVが実数に近い
-- サーバーなし構成はプレイ内容が見えない: Cookieを使わない [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] の [[https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/][Visits]] は1画面アプリでPVとほぼ一致し、何問遊ばれたかやどの難易度とヒントが使われたかは一切計測できない
+まずリンクを返信へ下げると表示が約30分の1へ落ちます。
+解説記事は本体の3.4%しか表示されず、機能追加の告知も返信では約130から約1,100表示にとどまったのに対し、初報引用の単独ポストは約8.1万表示まで伸びました。
+
+次に遊ぶ層とコードを読む層は別の集団です。
+約181万表示と約43万PVに対してGitHubスターは6件で、開発者への到達は記事の約4,700PVが実数に近いと見ています。
+
+最後にサーバーなし構成はプレイ内容が見えません。
+Cookieを使わない [[https://developers.cloudflare.com/web-analytics/][Cloudflare Web Analytics]] の [[https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/][Visits]] は1画面アプリでPVとほぼ一致し、何問遊ばれたかやどの難易度とヒントが使われたかは計測できません。
 
 ** 反省と知見3: クライアント完結アプリで押さえるべき3つの実装設計
 
@@ -48329,7 +48367,7 @@ export function dispatchLogicRequest(req: LogicWorkerRequest): LogicWorkerRespon
 
 *** 設計2: 読めないlocalStorageを初期値で上書きしない
 
-公開した瞬間から =localStorage= はサーバーから一括移行できない本番データベースになります。
+公開した時点で =localStorage= はサーバーから一括移行できない本番データベースになります。
 最難関のLv6場合分け連鎖は [[https://github.com/conao3/lean-pekopuzzle/commit/3ebf86a][本番デプロイ]] の48分後にクリック遅延と追いにくさから [[https://github.com/conao3/lean-pekopuzzle/commit/32a7110][削除]] しましたが、わずか48分でも公開した以上は長さ6の =levelCounts= を持つ端末が実在しえます。
 
 =JSON.parse= の失敗や読み取り例外を =catch= で握りつぶして初期値を返す実装では、一時的な読み取りエラーの次の加点で全成績が0へ上書きされます。
@@ -49086,19 +49124,19 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 ** 時計、カメラ、本でわかるEF1とEFXの違い
 
-まずは記号を一切使わず、2人で3つのアイテムを分ける場面を考えます。
+まずは記号を一切使わず2人で3つのアイテムを分ける場面を考えます。
 分けるのは100万円の時計、80万円のカメラ、10万円の本で、どれも切り分けられず、余らせずに2人へ配りきります。
 
 もしあなたが80万円のカメラを、相手が時計と本の計110万円を受け取ったら、当然相手を羨みます。
 ここで「相手がどれだけ取りすぎているか」を測るために、相手の持ち物から1個だけ頭の中でなかったことにして比べる仮想テストを使います。
 
 実際に持ち物を取り上げたり別の場所へよけたりするわけではありません。
-切り分けられないものを分けるときの避けられない差が、1個ぶんの端数に収まっているかを確かめるための物差しです。
+切り分けられないものを分けるときの避けられない差が1個ぶんの端数に収まっているかを確かめるための物差しです。
 
 この仮想テストで「都合のいい1個を頭の中で引けば自分以下になる」なら合格とするのがEF1です。
 相手の束から一番高い時計をなかったことにすれば10万円の本しか残らず、あなたの80万円以下になるため、この分け方はEF1に合格します。
 
-しかし冷静に見ると、相手は本がなくても時計の100万円だけであなたの80万円を上回っています。
+しかし冷静に見ると相手は本がなくても時計の100万円だけであなたの80万円を上回っています。
 勝ったうえでさらに10万円の本まで受け取っているのに「時計をなかったことにすれば君の勝ち」と言われても、取りすぎの印象は消えません。
 
 そこで基準を強め、「相手の持ち物からどの1個を頭の中で引いても自分以下になる」ことを求めるのがEFXです。
@@ -49111,7 +49149,7 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 [[./resources/public/img/8f510c-ef1-vs-efx.svg]]
 
-実は参加者が2人だけなら、アイテムが何個あっても、2人の好みが違っていても、EFXを満たす分け方は必ず存在します。
+実は参加者が2人だけならアイテムが何個あっても2人の好みが違っていてもEFXを満たす分け方は必ず存在します。
 1人目が自分から見てEFXになるよう2つの山へ分け、もう1人が好きな方の山を先に選べば、選んだ側は一切羨まず、残った側もEFXを満たすからです。
 
 さらに3人に増えても、アイテムごとの値段をそのまま足し合わせる加法的評価なら必ず存在することが2020年に証明されました。
@@ -49128,7 +49166,7 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 切り分けられない8個のアイテム =A1= 、 =A2= 、 =B1= 、 =B2= 、 =C1= 、 =C2= 、 =x= 、 =y= を3人の参加者 =a= 、 =b= 、 =c= へすべて配りきります。
 空の取り分も許しますがどのアイテムも余らせず、3人のうち誰から誰を見る全6通りすべてでEFXを満たす配分を探します。
 
-8個のアイテムで6,561通りすべてを失格にできる反例は、2段階で組み立てられています。
+8個のアイテムで6,561通りすべてを失格にできる反例は2段階で組み立てられています。
 
 設計の出発点は束の個数です。
 3個以下の束から1個を外すと残るのは2個以下のペアまでになるため、3個組の点数をどれだけ上げても個数パターンが =(2, 3, 3)= のEFX配分は失格にできません。
@@ -49164,7 +49202,7 @@ EFXを満たす分け方が常に存在するのかという問いは10年間未
 
 [[./resources/public/img/8f510c-items-and-scoring.svg]]
 
-この点数表 =v= で実際に1つの配分を採点してみると、反例のからくりが見えてきます。
+この点数表 =v= で実際に1つの配分を採点してみると反例のからくりが見えてきます。
 =a= が =A1 y= 、 =b= が =B1 C1 C2 x= 、 =c= が =A2 B2= を受け取った場面を考えます。
 
 =a= の目から見ると自分の束 =A1 y= は6点、 =b= の束 =B1 C1 C2 x= は例外3個組 =BCx= を含むため7点になり、 =a= は =b= を羨みます。
@@ -49363,28 +49401,28 @@ shapes: (none)
 
 [[./resources/public/img/8f510c-connections.svg]]
 
-第1に、遺産や部屋の割り当て、履修枠やスポーツドラフトなどを扱うアルゴリズム的ゲーム理論と計算社会選択論です。
-2016年以降、何百本もの論文がEFXの普遍的な存在を期待して研究を積み上げてきましたが、今回の論文は全員へ配りきる完全配分での一般的な保証を否定しました。
+第1に遺産や部屋の割り当て、履修枠やスポーツドラフトなどを扱うアルゴリズム的ゲーム理論と計算社会選択論です。
+2016年以降何百本もの論文がEFXの普遍的な存在を期待して研究を積み上げてきましたが、今回の論文は全員へ配りきる完全配分での一般的な保証を否定しました。
 
 同時に3人なら7個以下で必ず存在することを示したため、1個だけ保留すれば必ずEFXになるという既知の部分配分の結果と合わせ、3人における可否の境目が7個と8個の間へ確定しました。
 
-第2に、経済学の選好モデルと組合せ最適化です。
+第2に経済学の選好モデルと組合せ最適化です。
 現実的な好みではアイテムが増えるほど追加の価値が減る劣モジュラ性や、各アイテムが持つ特徴の重み和で決まる重み付き被覆関数がよく使われます。
 
 論文は一般の単調評価でEFXが存在することと、重み付き被覆関数でEFXが存在することが同値であると証明し、限界効用逓減を仮定してもEFXは救えないことを明らかにしました。
 
-第3に、厳密な公平が破れたあとにどこまで近づけるかを問う近似アルゴリズム論です。
+第3に厳密な公平が破れたあとにどこまで近づけるかを問う近似アルゴリズム論です。
 従来は劣加法や劣モジュラの評価で相手の0.5倍以上を保証する0.5-EFXが知られていましたが、上限は未解決でした。
 
 論文は反例の構造から、一般の単調評価ではどんな正の近似率も保証できず、劣加法では約0.891超、劣モジュラでは約0.958超の近似が不可能であるという初の定量的な限界を与えました。
 一方で3人のうち1人が劣加法なら、残り2人に厳密なEFX、劣加法の1人にも約0.794-EFXを保証できることも示し、既知の0.5から下界を大きく引き上げています。
 
-第4に、自動定理証明と計算機支援数学です。
+第4に自動定理証明と計算機支援数学です。
 Lean 4で符号化の正しさを確かめたSAT探索で予想外の反例を見つけ、さらにZ3と生成AIの補助によって人間が手計算と6,561通りの総当たりで検証できる対称構造へ圧縮した手法そのものが、組合せ数学における新しい実例になりました。
 
 *** SATソルバーと対称化による発見の経緯
 
-Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームは、もともとEFXが存在することを証明するつもりで問題をSATソルバーへ落とし込み、Lean 4で符号化の正しさを検証したうえで探索を進めました。
+Kurt MehlhornさんとChristoph Weidenbachさんらの研究チームはもともとEFXが存在することを証明するつもりで問題をSATソルバーへ落とし込み、Lean 4で符号化の正しさを検証したうえで探索を進めました。
 3人と7個での存在証明から抜き出した手がかりで8個へ進んだところ、予想に反して反例が見つかりました。
 
 その後Mashbat SuzukiさんとSimon MackenzieさんによるZ3と生成AIを補助に用いた対称化と簡略化が合流し、この記事で追ったような手計算と6,561通りの総当たりで確かめられる形へ整理されました。
@@ -53708,7 +53746,7 @@ Leanでモデルを書いて検証する流れは、 [[/blog/2026/9087ca][Goの�
 
 ** おわりに
 
-既存ライブラリの端数の破綻をLean 4の証明で潰し、同じ実装をそのまま4言語へ配れるのは良いですね。
+既存ライブラリの端数のずれをLean 4の証明で防ぎ、同じ実装をそのまま4言語へ配れるのは良いですね。
 サービス間の1セントずれを気にせずに済むうえ、按分のたびに言語ごとの癖を調べ直す手間もなくなりました。
 
 気になった方は [[https://sample.conao3.com/leancent/][ブラウザデモ]] や [[https://github.com/conao3/lean-leancent][conao3/lean-leancent]] を覗いてみてください。
@@ -54454,7 +54492,7 @@ Leanを使う以上、定理の証明が通らなくなったときの挙動も�
 Domain.lean(5,1): error Lean101: Not a definitional equality: the conclusion should be an equality, but is `x.le (twice x)`
 #+end_example
 
-なお試作マッパーは単一モジュールの同期実行で単純な関数名探索にとどめており、 =error= 以外を捨てるため =by sorry= の警告は素通りします。
+なお試作マッパーは単一モジュールの同期実行で単純な関数名探索にとどめており、 =error= 以外を捨てるため =by sorry= の警告はそのまま通過します。
 またLeanの証明範囲は =Nat= 上の性質までで、変換器やランタイムやJS側の任意の =number= は対象外です。
 
 ** 実行用JSは別ビルドが必要になる

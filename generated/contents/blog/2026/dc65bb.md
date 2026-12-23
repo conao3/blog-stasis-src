@@ -4,8 +4,8 @@ Updated: 2026-11-11 13:59
 Tags: lean python formal-verification code-generation property-based-testing pydantic fastapi release lean-py lean-leanfran
 
 
-Lean 4で書いて証明した関数をPythonから呼べるようにする、lean-pyを作りました。
-Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリクエストの型にもそのまま使えますし、逆向きに、Pythonで書いた関数をLeanに訳してその性質をLeanで証明することもできます。
+Lean 4で書いて証明した関数をPythonから呼べるようにするlean-pyを作りました。
+Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリクエストの型にもそのまま使えますし、逆向きにPythonで書いた関数をLeanに訳してその性質をLeanで証明することもできます。
 
 リポジトリは [conao3/lean-py](https://github.com/conao3/lean-py) で、ライセンスはApache-2.0です。
 PyPIには `lean-python` の名前で公開していて、この記事は0.2.0で動かした結果をもとに書いています。
@@ -32,7 +32,7 @@ lean-pyの使い方は3つあります。
 
 # PythonのファイルにLeanを書く
 
-まず、Pythonのパッケージと、Leanのコードを変換するCLIの `lean-python` を入れます。
+まずPythonのパッケージとLeanのコードを変換するCLIの `lean-python` を入れます。
 CLIはnixで入れられます。
 
 ```console
@@ -40,7 +40,7 @@ $ uv add lean-python
 $ nix profile install github:conao3/lean-py
 ```
 
-証明を検査するときは、LeanのビルドツールであるLean 4.35.0の `lake` も `PATH` に要ります。
+証明を検査するときはLeanのビルドツールであるLean 4.35.0の `lake` も `PATH` に要ります。
 
 `lean(...)` にはLeanのソースを文字列のまま書いて、パッケージの中のmoduleで呼びます。
 
@@ -63,7 +63,7 @@ def Range.width (r : Range) : Nat := r.hi - r.lo
 """)
 ```
 
-`double_eq` は、 `double` の定義を展開してから、自然数と整数の線形算術を解くタクティクの [omega](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega) で等式を示しています。
+`double_eq` は `double` の定義を展開してから自然数と整数の線形算術を解くタクティクの [omega](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#omega) で等式を示しています。
 `lean-py sync` はパッケージのmoduleを読み込んで `lean(...)` のブロックを集め、 `lake build` で証明を検査して、検査が通ればブロックのLeanのコードをPythonに変換して `demo/_lean/` に書き出します。
 
 ```console
@@ -91,7 +91,7 @@ print(r.model_dump_json())
 ```
 
 Leanの `Nat` はPythonの `int` になるので、 `2**70` のような大きな数もそのまま渡せます。
-structureの `Range` のほうは、pydanticのmodelになっています。
+structureの `Range` のほうはpydanticのmodelになっています。
 
 証明が通らなければ `lean-py sync` が失敗するので、たとえば定理の右辺を `3 * n` に書き換えると次のエラーになります。
 
@@ -104,7 +104,7 @@ where
 lean-py: lake build failed
 ```
 
-`arith.py:8` は `omega` を書いた行で、lean-pyはLeanが報告した行を、Pythonのファイルの中の行に直して表示しています。
+`arith.py:8` は `omega` を書いた行で、lean-pyはLeanが報告した行をPythonのファイルの中の行に直して表示しています。
 
 `lean-py sync` には `lake` と `lean-python` のCLIが要りますが、書き出した `_lean/` はただのPythonのファイルなので、 `_lean/` をリポジトリにcommitしておけば、Leanの入っていない環境でもパッケージは動きます。
 そのかわり実行するときに `lean(...)` がブロックのソースのハッシュを `_lean/blocks.json` と比べるので、ブロックを書き換えたまま `lean-py sync` を忘れるとimportの時点で止まります。
@@ -180,7 +180,7 @@ Leanの型とPythonの型は次のように対応します。
 </tbody>
 </table>
 
-structureの `Range` には、 `lo ≤ hi` の証明を持つフィールド `ok` があります。
+structureの `Range` には `lo ≤ hi` の証明を持つフィールド `ok` があります。
 証明はPythonの値にはならないのですが、lean-pyはこの命題を判定する関数をLeanで作ってPythonに変換し、modelのvalidatorにしているので、命題を満たさない値を作ろうとするとpydanticの `ValidationError` になります。
 
 ```text
@@ -189,10 +189,10 @@ pydantic_core._pydantic_core.ValidationError: 1 validation error for Range
 ```
 
 Leanの関数に渡る値はすべてこの検査を通り、 `model_construct` で検査を飛ばして作った値もLeanに渡す前にもう一度検査するので、 `ok` を前提にしたLeanの証明はPythonから渡した値についても成り立ちます。
-`p ≤ 100` のような定数との比較は、pydanticの `Le(100)` にもなって、JSON Schemaに `maximum` として出ます。
+`p ≤ 100` のような定数との比較はpydanticの `Le(100)` にもなってJSON Schemaに `maximum` として出ます。
 
-modelのJSONはLeanの `deriving ToJson, FromJson` と同じ形にしていて、帰納型なら、引数のない構成子が `"dot"` 、引数を持つ構成子が `{"rect": {"width": 1, "height": 2}}` になります。
-Leanの `toJson` の出力と同じになることは、テストで確かめています。
+modelのJSONはLeanの `deriving ToJson, FromJson` と同じ形にしていて、帰納型なら引数のない構成子が `"dot"` 、引数を持つ構成子が `{"rect": {"width": 1, "height": 2}}` になります。
+Leanの `toJson` の出力と同じになることはテストで確かめています。
 
 自分で書いたpydanticのmodelをLeanのstructureとして使うこともでき、 `lean(..., models=[LineItem])` と書くと、lean-pyがmodelからLeanのstructureを作ってブロックから使えるようにします。
 
@@ -215,9 +215,9 @@ structure LeanPythonModels.pricing.models.LineItem where
 ```
 
 `Field` の制約は証明を持つフィールドになるので、Leanの証明の中で `1 ≤ qty` を前提として使えます。
-また、下限が0以上の `int` はLeanの `Nat` になります。
+また下限が0以上の `int` はLeanの `Nat` になります。
 
-次の例は、 `LineItem` とLeanの帰納型 `Discount` をFastAPIのリクエストの型にしたもので、サンプルの [pricing-api](https://github.com/conao3/lean-py/tree/master/samples/pricing-api) から抜き出しています。
+次の例は `LineItem` とLeanの帰納型 `Discount` をFastAPIのリクエストの型にしたもので、サンプルの [pricing-api](https://github.com/conao3/lean-py/tree/master/samples/pricing-api) から抜き出しています。
 
 ```python
 pricing = lean("pricing", r"""
@@ -246,8 +246,8 @@ def post_total(items: list[LineItem], discount: pricing.Discount) -> int:
     return pricing.total(items, discount)
 ```
 
-`total_le` は、どの割引でも合計が小計を超えないことを示しています。
-単価120のりんご3個と単価200の梨1個の注文を、割引を変えて送ってみた結果は次のとおりです。
+`total_le` はどの割引でも合計が小計を超えないことを示しています。
+単価120のりんご3個と単価200の梨1個の注文を割引を変えて送ってみた結果は次のとおりです。
 
 ```text
 "none" 200 560
@@ -262,7 +262,7 @@ qty 0 422
 
 # Pythonの関数をLeanで証明する
 
-3つ目の使い方では、実装をPythonで書いて、その性質をLeanで証明します。
+3つ目の使い方では実装をPythonで書いてその性質をLeanで証明します。
 仕様はLeanのブロックに書いておき、Pythonの関数とは `@model` でつなぎます。
 
 ```python
@@ -286,7 +286,7 @@ def clamp(x: int, lo: int, hi: int) -> int:
 
 `refines` は `clamp` がすべての入力で `clampSpec` と同じ値を返すという主張で、 `requires` は前提、 `ensures` は結果が満たす条件です。
 `@model` は関数をそのまま返すので、 `clamp` は普通のPythonの関数として動きます。
-証明の対象はlean-pyがPythonの関数から訳したLeanの関数で、訳がPythonの実行と同じ計算をすることは、lean-pyの変換が正しいことに頼っています。
+証明の対象はlean-pyがPythonの関数から訳したLeanの関数で、訳がPythonの実行と同じ計算をすることはlean-pyの変換が正しいことに頼っています。
 保証するのは関数が値を返したときの値で、 `while` のループが止まることは示しません。
 
 `lean-py check` は関数をLeanの `do` 記法に訳して主張ごとに証明すべき命題を作るのですが、Leanの `do` 記法には変数の再代入、 `for` 、 `while` 、途中の `return` があるので、Pythonの文がほぼそのまま対応します。
@@ -300,7 +300,7 @@ def LeanPythonModel.«calc».«calc».clamp (x : Int) (lo : Int) (hi : Int) : In
   return x
 ```
 
-`refines` から作る命題は、名前の前半を省くと次のとおりです。
+`refines` から作る命題は名前の前半を省くと次のとおりです。
 
 ```lean
 abbrev clamp.obligation.refines : Prop :=
@@ -326,8 +326,8 @@ theorem clamp.proof.refines : clamp.obligation.refines := by
   split <;> (try split) <;> simp_all <;> omega
 ```
 
-`lean-py check` を実行すると、主張ごとに証明の状態が表示されます。
-リポジトリのテストに使っているパッケージ `calc` には、 `clamp` のほかに、リストの先頭を返す `first_or` や、絶対値の和を返す `sum_abs` があります。
+`lean-py check` を実行すると主張ごとに証明の状態が表示されます。
+リポジトリのテストに使っているパッケージ `calc` には `clamp` のほかにリストの先頭を返す `first_or` や絶対値の和を返す `sum_abs` があります。
 
 ```console
 $ lean-py check --package calc
@@ -347,7 +347,7 @@ missing    calc.calc:sum_to returns_nat
 
 結果は `lean-python.lock` に関数のソースのハッシュと一緒に記録され、 `lean-py status` はLeanを使わずにこのファイルを読んで、証明したあとにソースが変わった関数を `stale` と表示します。
 
-証明を書く前に、同じ仕様でテストすることもできます。
+証明を書く前に同じ仕様でテストすることもできます。
 `check_model` は引数の型注釈からHypothesisで値を作り、 `requires` を満たす入力について `refines` と `ensures` を確かめます。
 
 仕様の `clampSpec` もLeanから変換したPythonの関数なので、Leanで証明する対象と同じ計算がテストの基準になり、 `hi` で頭打ちにするのを忘れた実装には反例が見つかります。
@@ -367,12 +367,12 @@ lean_python.verify.PropertyFailure: bad_clamp(1, 0, 0) = 1, the spec gives 0
 
 # 仕組み
 
-lean-pyは、Leanのコンパイラが最後に作る中間表現を読んで、関数ごとにPythonの関数を書き出します。
+lean-pyはLeanのコンパイラが最後に作る中間表現を読んで関数ごとにPythonの関数を書き出します。
 この中間表現には参照カウントの増減と、参照が1つしかないオブジェクトを使い回す指示が入っています。
 
 Pythonの実行時のライブラリにも参照カウントを持たせて、配列への追加や更新は参照が1つのときにその場で行うようにしたので、 `Array` に要素を足していくループは、Cにコンパイルしたときと同じく要素数に比例する時間で終わります。
 
-Leanの組み込みの関数は、LeanのCのruntimeの [lean.h](https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h) に合わせて、同じ振る舞いをPythonで書いています。
+Leanの組み込みの関数はLeanのCのruntimeの [lean.h](https://github.com/leanprover/lean4/blob/v4.35.0/src/include/lean/lean.h) に合わせて同じ振る舞いをPythonで書いています。
 同じLeanのプログラムをCにコンパイルして動かしたときと、Pythonに変換して動かしたときの出力を比べるテストがあり、標準出力と標準エラー出力が1文字の違いもなく一致しています。
 
 速さはCにコンパイルしたものより数倍から百倍ほど遅く、計測した値は [READMEのPerformance](https://github.com/conao3/lean-py/tree/v0.2.0#performance) に載せています。
