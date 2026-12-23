@@ -31061,7 +31061,7 @@ $ emacs --batch -Q -l regex-bench.el    # Emacs 32.0.50 (caf462d)
 
 Emacs 31.1では4文字増えるごとに約7倍かかり、36文字で6秒近く止まりましたが、開発版はどの長さでも1ミリ秒未満で終わりました。
 NEWSには例外も書かれていて、後方参照と =\{N,M\}= の繰り返しを使う正規表現は今も指数的な時間がかかることがあります。
-Emacs 31以前でも速くマッチする正規表現の書き方は [[https://emacs-doc.conao3.com/elisp/Regexp-Problems][Emacs Lispリファレンス日本語訳のRegexp Problems]] にまとまっています。
+Emacs 31以前でも後戻りを減らして速くマッチさせる正規表現の書き方は、orパターンの並べ方や重複する繰り返しの避け方も含めて [[https://emacs-doc.conao3.com/elisp/Regexp-Problems][Emacs Lispリファレンス日本語訳のRegexp Problems]] にまとまっています。
 
 ** 置換の結果を、打つそばから画面で見る
 
@@ -31094,7 +31094,7 @@ Emacs 31.1には =C-S-a= が =C-a= として届いていて、開発版にはGUI
 
 [[https://github.com/emacs-mirror/emacs/blob/caf462d7415cdd1ba4bcf23df69be3455165accc/etc/NEWS#L406][outline-use-comment-regexp]] を =t= にすると、 =outline-minor-mode= が =;;; *= や =;;; **= のようにコメントで始まる行を見出しとして扱います。
 見出しの深さは =*= の数で決まります。
-畳む操作のキーは [[https://emacs-doc.conao3.com/emacs/Outline-Minor-Mode][GNU Emacsマニュアル日本語訳のOutline Minor Mode]] で確認できます。
+キー操作は [[https://emacs-doc.conao3.com/emacs/Outline-Minor-Mode][Outline Minor Modeの日本語訳]] にあります。
 
 #+begin_src emacs-lisp
 (setopt outline-use-comment-regexp t)
@@ -37761,6 +37761,7 @@ Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気�
 1つ目は =treesit-enabled-modes= に =setq= ではなく必ず =setopt= (またはCustomize)を使う点です。
 =treesit-enabled-modes= は =:set= 関数の中で =major-mode-remap-alist= を書き換えるため、手元のEmacs 31.1で =(setq treesit-enabled-modes t)= を評価しても =major-mode-remap-alist= は0件のままでした。
 =(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
+
 =major-mode-remap-alist= を含むモード選択の順序は [[https://emacs-doc.conao3.com/emacs/Choosing-Modes][GNU Emacsマニュアル日本語訳のChoosing Modes]] で確認できます。
 
 2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
