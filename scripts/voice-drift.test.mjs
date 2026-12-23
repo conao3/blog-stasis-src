@@ -16,7 +16,7 @@ const markers = {
 }
 const compiled = compileMarkers(markers)
 const thresholds = {
-  bandLayers: ["voice"], bandWiden: 0.1, bands: {}, over90RateMax: 0.2, tablesMax: 1, maxTableCellMax: 10, meanLenDeltaWarn: 15, trendCount: 2,
+  bandLayers: ["voice"], bandWiden: 0.1, bands: {}, over90RateMax: 0.2, commaRateMax: 2.0, boldRateMax: 2.0, bulletShareMax: 0.12, tablesMax: 1, maxTableCellMax: 10, meanLenDeltaWarn: 15, trendCount: 2,
 }
 
 function md({ title = "T", date = "2026-01-01 10:00", draft = false, lang = null, body }) {
@@ -102,6 +102,10 @@ test("mdProse and orgProse produce the same paragraphs and tables for the same p
   assert.deepEqual(fromOrg.paragraphs, ["oj は oj-prepare を使う ツール です。次の行です。"])
   assert.deepEqual(fromMd.tables, [[["列", "値"], ["名前", "長いセル"]]])
   assert.deepEqual(fromOrg.tables, fromMd.tables)
+  assert.equal(fromMd.boldCount, 1)
+  assert.equal(fromOrg.boldCount, 1)
+  assert.equal(fromMd.bulletChars, 3)
+  assert.equal(fromOrg.bulletChars, 3)
 })
 
 test("mdProse reads HTML tables exported from Org", () => {
@@ -117,22 +121,27 @@ test("percentile interpolates and median handles even counts and empty input", (
 
 test("measure computes length, marker, table and spec-lead metrics", () => {
   const prose = {
-    paragraphs: ["便利だと思います。", `ただし${"あ".repeat(90)}です。`],
+    paragraphs: ["便利だと、思います。", `ただし${"あ".repeat(90)}です。`],
     tables: [[["短い", "とても長いセルの中身"]]],
+    bulletChars: 24,
+    boldCount: 2,
   }
   const m = measure(prose, compiled)
   assert.equal(m.sentences, 2)
-  assert.equal(m.chars, 9 + 96)
+  assert.equal(m.chars, 10 + 96)
   assert.equal(m.perParagraph, 1)
-  assert.equal(m.meanLen, 52.5)
+  assert.equal(m.meanLen, 53)
   assert.equal(m.over90Rate, 0.5)
-  assert.equal(m.narratorRate, (1 / 105) * 1000)
-  assert.equal(m.defensiveRate, (1 / 105) * 1000)
+  assert.equal(m.commaRate, (1 / 106) * 100)
+  assert.equal(m.boldRate, (2 / 130) * 1000)
+  assert.equal(m.bulletShare, 24 / 130)
+  assert.equal(m.narratorRate, (1 / 106) * 1000)
+  assert.equal(m.defensiveRate, (1 / 106) * 1000)
   assert.equal(m.tables, 1)
   assert.equal(m.maxTableCell, 10)
   assert.equal(m.specLead, false)
   const empty = measure({ paragraphs: [], tables: [] }, compiled)
-  assert.deepEqual([empty.chars, empty.meanLen, empty.over90Rate, empty.narratorRate, empty.maxTableCell], [0, 0, 0, 0, 0])
+  assert.deepEqual([empty.chars, empty.meanLen, empty.over90Rate, empty.commaRate, empty.boldRate, empty.bulletShare, empty.narratorRate, empty.maxTableCell], [0, 0, 0, 0, 0, 0, 0, 0])
 })
 
 test("measure counts a sentence of exactly 90 characters as not long", () => {
@@ -164,25 +173,31 @@ test("side and judge treat band edges as inside and flag explicit limits", () =>
   assert.equal(side(0.99, band), "↓")
   assert.equal(side(2.01, band), "↑")
   const bands = Object.fromEntries(BAND_METRICS.map((k) => [k, band]))
-  const metrics = { ...Object.fromEntries(BAND_METRICS.map((k) => [k, 1.5])), meanLen: 3, cv: 0.5, over90Rate: 0.2, tables: 2, maxTableCell: 10, specLead: true }
+  const metrics = {
+    ...Object.fromEntries(BAND_METRICS.map((k) => [k, 1.5])),
+    meanLen: 3, cv: 0.5, over90Rate: 0.2, commaRate: 2.5, boldRate: 2.0, bulletShare: 0.15, tables: 2, maxTableCell: 10, specLead: true,
+  }
   const rows = judge(metrics, bands, thresholds)
   const status = Object.fromEntries(rows.map((r) => [r.key, `${r.status}${r.dir ?? ""}`]))
   assert.equal(status.meanLen, "WARN↑")
   assert.equal(status.cv, "WARN↓")
   assert.equal(status.perParagraph, "OK")
   assert.equal(status.over90Rate, "OK")
+  assert.equal(status.commaRate, "WARN↑")
+  assert.equal(status.boldRate, "OK")
+  assert.equal(status.bulletShare, "WARN↑")
   assert.equal(status.tables, "WARN↑")
   assert.equal(status.maxTableCell, "OK")
   assert.equal(status.specLead, "WARN↑")
   const { text, warnings } = formatJudgement("x", { ...metrics, chars: 10, sentences: 1 }, rows)
-  assert.equal(warnings, 4)
+  assert.equal(warnings, 6)
   assert.match(text, /meanLen .* WARN \(↑\)/)
 })
 
 test("summarizeTrend reports medians, table share and spec-lead share", () => {
   const entries = [1, 2, 3].map((n) => ({
     id: `p${n}`,
-    metrics: { ...Object.fromEntries(BAND_METRICS.map((k) => [k, n])), chars: n * 100, sentences: n, over90Rate: 0, tables: n - 1, maxTableCell: 0, specLead: n === 3 },
+    metrics: { ...Object.fromEntries(BAND_METRICS.map((k) => [k, n])), chars: n * 100, sentences: n, over90Rate: 0, commaRate: 1.0, boldRate: 0, bulletShare: 0, tables: n - 1, maxTableCell: 0, specLead: n === 3 },
   }))
   const summary = summarizeTrend(entries)
   assert.deepEqual(summary.ids, ["p1", "p2", "p3"])
@@ -199,7 +214,7 @@ test("summarizeTrend reports medians, table share and spec-lead share", () => {
 
 test("diffMetrics warns on a mean length change at the threshold and on band crossings", () => {
   const bands = Object.fromEntries(BAND_METRICS.map((k) => [k, { low: 40, high: 60 }]))
-  const base = { ...Object.fromEntries(BAND_METRICS.map((k) => [k, 50])), chars: 100, sentences: 2, over90Rate: 0, tables: 0, maxTableCell: 0, specLead: false }
+  const base = { ...Object.fromEntries(BAND_METRICS.map((k) => [k, 50])), chars: 100, sentences: 2, over90Rate: 0, commaRate: 1.0, boldRate: 0, bulletShare: 0, tables: 0, maxTableCell: 0, specLead: false }
   assert.deepEqual(diffMetrics(base, { ...base, meanLen: 64.9 }, bands, thresholds).warnings, [])
   assert.equal(diffMetrics(base, { ...base, meanLen: 65 }, bands, thresholds).warnings.length, 1)
   assert.equal(diffMetrics(base, { ...base, meanLen: 35 }, bands, thresholds).warnings.length, 1)
