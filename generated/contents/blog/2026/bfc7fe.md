@@ -2,6 +2,7 @@ Title: Leanの論文をaiXivに投稿した
 Date: 2026-11-04 14:43
 Updated: 2026-11-04 14:43
 Tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law aixiv tax claude-code llm cli latex
+Summary: Lean 4で書いたlean-ritsuryoの論文を、AIを使った数学研究のアーカイブaiXivへ投稿した記録。送るもの、CLIでの投稿手順、セッションの記録を添付しない方法、審査と改訂の流れを紹介します。
 
 
 [Leanで書く証明付きの日付と税計算](/blog/2026/5499a8) で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。

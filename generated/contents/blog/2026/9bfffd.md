@@ -2,6 +2,7 @@ Title: Deckard FFmpegの実測と50コミットから読み解く、他ソフト
 Date: 2026-12-15 20:17
 Updated: 2026-12-15 20:17
 Tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
+Summary: FFmpeg 9.1の高速化フォークdeckard-ffmpegを、同一GCCのLinux環境で実測。4K 10-bit変換は2.3倍から2.7倍でした。50コミットから、他のソフトウェアにも使える4段階の手順を整理します。
 
 
 2026年12月14日、Tim Soretさんが自作の動画プレイヤーDeckard Player向けに最適化したFFmpeg 9.1のLGPL-2.1+フォーク [deckard-ffmpeg](https://github.com/timsoret/deckard-ffmpeg) を公開しました。

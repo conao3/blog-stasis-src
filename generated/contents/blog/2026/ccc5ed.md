@@ -2,6 +2,7 @@ Title: Leanで仕様に厳格なLSPのクライアントとサーバーを作り
 Date: 2026-11-09 17:30
 Updated: 2026-11-09 17:30
 Tags: lean rust lsp formal-verification testing release rust-lsp-touchstone lean-rs lean-leanfran cli emacs vscode
+Summary: LSPの通信が仕様どおりかを検査するRust製ツールlsp-touchstoneを紹介。Leanで証明した判定も使い、lsp-mode、Neovim、VS Code、rust-analyzerに見つけた仕様違反を解説します。
 
 
 エディタと言語サーバーはLanguage Server Protocol、略してLSPで通信しています。

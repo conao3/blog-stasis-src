@@ -15702,6 +15702,7 @@ nix run nixpkgs#nix-update -- clj-kondo --build --commit
 :export_date: 2026-01-24
 :export_updated: 2026-11-27 22:23
 :export_tags: emacs nix tutorial emacsclient nixpkgs linux cli shell nixos systemd qemu
+:export_summary: NixOSのservices.emacsでEmacsをサーバーとして常駐させ、emacsclientからファイルを開く設定と使い方を紹介。NixのFlakeとQEMUのVMで試せる検証環境のコードも掲載しています。
 :end:
 
 Emacsを使っていると、シェルから現在のEmacsのインスタンスを使ってファイル編集したいことがあります。
@@ -16499,6 +16500,7 @@ Issue / PR大歓迎です。
 :export_date: 2026-11-03 04:36
 :export_updated: 2026-11-03 04:36
 :export_tags: lean formal-verification cli tax japanese-law release lean-ritsuryo e-gov performance compiler nix testing
+:export_summary: 控訴期間などの期限や所得税、相続税、消費税を計算するLean 4製ライブラリとCLIのlean-ritsuryoを紹介。条文を写した定義と計算結果が一致することを、Leanで証明する方法を解説します。
 :end:
 
 控訴期間の末日や所得税の額は条文を読めば計算の手順が決まるのですが、年末年始に当たる末日の繰り下げや税率の区分の境目のように、手で計算すると間違えやすい所があります。
@@ -17568,6 +17570,7 @@ Opus 5.5は =git-minsky= とそのテストとこの記事の最初の下書き�
 :export_date: 2026-11-04 14:43
 :export_updated: 2026-11-04 14:43
 :export_tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law aixiv tax claude-code llm cli latex
+:export_summary: Lean 4で書いたlean-ritsuryoの論文を、AIを使った数学研究のアーカイブaiXivへ投稿した記録。送るもの、CLIでの投稿手順、セッションの記録を添付しない方法、審査と改訂の流れを紹介します。
 :end:
 
 [[/blog/2026/5499a8][Leanで書く証明付きの日付と税計算]] で紹介したlean-ritsuryoについて、英語の論文を書いてaiXivに投稿しました。
@@ -18322,6 +18325,7 @@ llama.cppの =llama-server= で2Bと8BのQ4_K_MのGGUFを動かし、temperature
 :export_lang: en
 :export_original: /blog/2026/33d2c2
 :export_tags: rust cargo nix llm cli translation plamo llama-cpp release rust-plamo-tr-local
+:export_summary: plamo-tr-local is a single-binary Rust CLI that runs PLaMo 3 Translate on your machine, with shell pipes, glossaries, writing styles, and JSON output.
 :end:
 
 I wrote =plamo-tr-local=, a Rust CLI that runs Preferred Networks' translation model PLaMo 3 Translate on your machine and translates text in a shell pipe.
@@ -18778,7 +18782,7 @@ crates.ioの各バージョンのページには、公開したGitHub Actionsの
 
 ** おわりに
 =aws= を何度も呼ぶスクリプトやCIで、 =aws= を =awsr= に置き換えて使ってみてください。
-* awsr: the AWS CLI v2 in Rust, with the same output and up to 550 times the speed
+* awsr: AWS CLI v2 in Rust, Same Output and Up to 550x Faster
 :properties:
 :export_file_name: generated/contents/blog/2026/87e5cb
 :export_original: /blog/2026/f681b9
@@ -18786,6 +18790,7 @@ crates.ioの各バージョンのページには、公開したGitHub Actionsの
 :export_updated: 2026-11-05 18:56
 :export_lang: en
 :export_tags: rust aws aws-cli cargo performance differential-testing crates-io release rust-awscli cli testing nix
+:export_summary: awsr is a Rust CLI that matches AWS CLI v2 json, text, and table output byte for byte. sts get-caller-identity takes 6.0 ms, compared with 659 ms for aws.
 :end:
 
 I wrote =awsr=, a Rust CLI that takes the command line of the AWS CLI v2 and prints the same bytes as the official CLI.
@@ -19858,6 +19863,7 @@ With either status, the AWS CLI and =awsr= print the same output.
 :export_date: 2026-11-09 09:58
 :export_updated: 2026-11-09 09:58
 :export_tags: lean rust formal-verification code-generation property-based-testing cargo release lean-rs lean-leanfran testing macro crates-io
+:export_summary: Lean 4で証明した関数をRustから呼べるlean-rsを紹介。lean!マクロでの埋め込み、CLIでのRust変換、Rustの関数をLeanで証明する方法を解説。生成したRustはcargoだけでビルドできます。
 :end:
 
 Lean 4で書いて証明した関数をRustから呼べるようにする、lean-rsを作りました。
@@ -20152,7 +20158,7 @@ Leanの証明が保証するのはLeanの定義までで、生成したRustが�
 
 Issue / PR大歓迎です。
 
-* lean-rs: call Lean 4 functions from Rust, and prove Rust functions in Lean
+* lean-rs: Call Lean 4 from Rust and Prove Rust Functions
 :properties:
 :export_file_name: generated/contents/blog/2026/1ff994
 :export_date: 2026-11-27 18:40
@@ -20160,6 +20166,7 @@ Issue / PR大歓迎です。
 :export_lang: en
 :export_original: /blog/2026/b43a06
 :export_tags: lean rust formal-verification code-generation property-based-testing cargo release lean-rs lean-leanfran testing macro crates-io
+:export_summary: Call functions proved in Lean 4 from Rust with lean-rs, compile Lean projects to Rust modules that build with cargo alone, and prove Rust functions in Lean.
 :end:
 
 I wrote lean-rs, a library that lets you call functions written and proved in Lean 4 from Rust.
@@ -21276,6 +21283,7 @@ I made it possible to write Python functions in Lean, to turn Lean types into py
 :export_date: 2026-11-09 17:30
 :export_updated: 2026-11-09 17:30
 :export_tags: lean rust lsp formal-verification testing release rust-lsp-touchstone lean-rs lean-leanfran cli emacs vscode
+:export_summary: LSPの通信が仕様どおりかを検査するRust製ツールlsp-touchstoneを紹介。Leanで証明した判定も使い、lsp-mode、Neovim、VS Code、rust-analyzerに見つけた仕様違反を解説します。
 :end:
 
 エディタと言語サーバーはLanguage Server Protocol、略してLSPで通信しています。
@@ -23079,6 +23087,8 @@ theorem double_eq (n : Nat) : double n = 2 * n := by
 
 日付や金額の計算、データの整列、状態遷移のような関数をLeanで書いて、画面やHTTPの処理は普段使っている言語で書く、という使い方を想定しています。
 
+たとえば金額の按分をTypeScriptとPython、Rust、Goへ出力した [[/blog/2026/78d188][leancent]] や、JSON Schemaの互換性判定をWasmにしてブラウザで動かした [[/blog/2026/58e978][leanpact]] があります。
+
 ** 対応する言語
 leanfranは、Rust、Python、TypeScript、Clojureに対応していて、各言語に、Leanからコードを生成する機能と、その言語の関数をLeanに翻訳して検証する機能があります。
 パッケージはそれぞれの言語のレジストリから入れられます。
@@ -23230,6 +23240,8 @@ When I use this function in an application, I want to use the proved implementat
 If I rewrite the function in another language, I have to check again that the rewrite and the Lean function compute the same thing, so leanfran generates source in the application's language from the Lean function.
 
 I have in mind writing functions such as date and money calculations, sorting data, and state transitions in Lean, and writing the UI and the HTTP handling in the language you usually use.
+
+For example, [[/blog/2026/69019d][leancent]] generates money allocation packages for TypeScript, Python, Rust, and Go, and [[/blog/2026/1b434c][leanpact]] runs its JSON Schema compatibility checker in the browser as Wasm.
 
 ** Supported languages
 leanfran supports Rust, Python, TypeScript, and Clojure, and for each language it can generate code from Lean and translate that language's functions into Lean to verify them.
@@ -26552,6 +26564,7 @@ Next I plan to try preparing the checks first and then cutting out the tasks.
 :export_date: 2026-11-22 20:58
 :export_updated: 2026-11-22 20:58
 :export_tags: ai-agent vercel-board t3-code nix software-factory claude-code codex bb git linux python cli
+:export_summary: Vercel Boardを使い、2台のPCでClaude CodeやCodexなどのエージェントを動かすソフトウェア工場の構成を紹介。約500行のPython製管理サーバーが、ワーカーの起動と完了通知を受け持ちます。
 :end:
 
 ソフトウェア工場の事例を [[/blog/2026/bab1ba][前の記事]] で調べたので、手元でもVercel Boardを使って工場を組んでみました。
@@ -28470,7 +28483,7 @@ GoをLeanに訳すときには、Goの整数を同じ幅のLeanの整数にし�
 
 導入の手順は [[https://github.com/conao3/lean-leanfran/blob/v0.13.2/langs/Go/README.md][GoのREADME]]、型の対応やCLIの詳細は [[https://github.com/conao3/lean-leanfran/blob/v0.13.2/docs/go-guide.md][Goのガイド]] にあります。
 
-* leanfran for Go: call Lean 4 functions from Go, and prove Go functions in Lean
+* leanfran for Go: Call Lean 4 from Go and Prove Go Code
 :properties:
 :export_file_name: generated/contents/blog/2026/3b66b5
 :export_date: 2026-11-27 20:22
@@ -28478,6 +28491,7 @@ GoをLeanに訳すときには、Goの整数を同じ幅のLeanの整数にし�
 :export_lang: en
 :export_original: /blog/2026/ad14a8
 :export_tags: lean go formal-verification code-generation release lean-leanfran cli nix testing differential-testing property-based-testing performance
+:export_summary: Call functions proved in Lean 4 from Go without cgo or a Lean runtime, use Lean structures as checked Go structs, and prove Go functions with leanfran.
 :end:
 I built the Go version of leanfran, which lets you call functions written and proved in Lean 4 from Go packages.
 In the other direction, you can translate functions written in Go into Lean and prove their properties in Lean.
@@ -36952,7 +36966,7 @@ GUIのside chatとバックグラウンドで動く作業を1つだけ止める�
 サーバーはGUIに渡す表示のデータを作るときに、コマンドの種類から「Listed files in .」のような見出しを付けます。
 この見出しはイベントに入っていないので、bb-agent.elには出ません。
 
-* bb-agent.el: Claude Code and Codex threads in Emacs, the way the bb GUI shows them
+* bb-agent.el: Run Claude Code and Codex Threads in Emacs
 :properties:
 :export_file_name: generated/contents/blog/2026/3c93a5
 :export_date: 2026-11-28 04:25
@@ -36960,6 +36974,7 @@ GUIのside chatとバックグラウンドで動く作業を1つだけ止める�
 :export_lang: en
 :export_original: /blog/2026/b3e7d9
 :export_tags: emacs emacs-lisp ai-agent claude-code codex bb vow-el release bb-agent-el ts-bb-events
+:export_summary: bb-agent.el drives bb from Emacs: follow Claude Code and Codex threads live, answer approvals and questions with buttons, and pick models and permissions.
 :end:
 I made bb-agent.el, an Emacs package that drives bb, the tool that runs Claude Code and Codex as threads, the way bb's own GUI does.
 You get the thread list, a conversation that grows as the agent works, buttons for approvals and questions, and a composer where you pick the model and the permission mode, all in Emacs buffers.
@@ -37562,6 +37577,7 @@ Lean 4をRustプロジェクトへ取り入れるときは、既存コード全�
 :export_lang: en
 :export_original: /blog/2026/339dac
 :export_tags: lean rust formal-verification code-generation lean-leanfran tutorial cargo macro testing property-based-testing differential-testing webassembly
+:export_summary: Compare three ways to combine Lean 4 and Rust: C FFI, generating Rust from Lean with leanfran, and verifying Rust functions in Lean with Charon and Aeneas.
 :end:
 
 You can combine Lean 4 and Rust in three ways: link the Lean runtime over C FFI, generate Rust code from Lean IR, or extract existing Rust functions into a Lean model for verification.
@@ -38612,6 +38628,7 @@ Emacs 31.1では =setopt= で =treesit-enabled-modes= を有効にするだけ�
 :export_lang: en
 :export_original: /blog/2026/64079b
 :export_tags: emacs tree-sitter emacs-31 tutorial emacs-lisp init-el nix package-management parser release-notes git
+:export_summary: Enable Tree-sitter in Emacs 31.1 with one or two lines of init.el: treesit-enabled-modes, automatic grammar installation, the setq pitfall, and NixOS setup.
 :end:
 
 Emacs 31.1 adds =treesit-enabled-modes=, =treesit-auto-install-grammar=, and built-in grammar recipes inside each standard =*-ts-mode=.
@@ -39839,7 +39856,7 @@ Workerスクリプトを使わない静的配信には次の制約がありま�
 静的サイトをAIエージェント向けに整えるときは、まずWorkerスクリプトを書かずに静的アセットとTransform Rulesだけで収まる範囲から試してみてください。
 同じWorkers無料プランで静的アセットとソケットを組み合わせた実例は [[/blog/2026/a4d49c][jprs-secom-revokeの紹介記事]] に、Agents SDKの無料枠の境界は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプル検証記事]] にまとめています。
 
-* Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan
+* Agent-Ready Static Sites on the Cloudflare Workers Free Plan
 :properties:
 :export_file_name: generated/contents/blog/2026/bb15df
 :export_date: 2026-12-08 13:12
@@ -39847,6 +39864,7 @@ Workerスクリプトを使わない静的配信には次の制約がありま�
 :export_tags: cloudflare cloudflare-workers ai-agent static-site deployment blog-stasis-src blog stasis clojure markdown github-actions ci
 :export_lang: en
 :export_original: /blog/2026/62c78e
+:export_summary: Serve Markdown to AI agents from a static site on the Cloudflare Workers Free Plan with Transform Rules and _headers, and without running a Worker script.
 :end:
 Cloudflare's [[https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/#availability-and-pricing][Markdown for Agents]] requires a Pro or higher paid plan and is unavailable on Free Plan zones.
 Routing ~Accept: text/markdown~ through a Worker script works on the Free Plan, yet exceeding the 100,000 requests per day limit returns 429 errors.
@@ -40992,7 +41010,7 @@ Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-peko
 変換に使った [[/blog/2026/23d62c][leanfranの全体解説]] や [[/blog/2026/62c78e][Cloudflare Workers無料プランでの静的配信構成]]、このほかの公開Webツールは [[/sites/][サイト一覧]] にもまとめています。
 公開1週間後の43万PV実測と配信キャッシュの落とし穴は [[/blog/2026/6032e7][公開1週間の実測レポート]] に、同じ組合せ探索をブラウザで試せる事例は [[/blog/2026/8f510c][EFX反例の記事]] にまとめています。
 
-* Proving Guess-Free Logic Puzzles in Lean 4 and Compiling Them to TypeScript with leanfran
+* Guess-Free Logic Puzzles Proved in Lean 4, Run in TypeScript
 :properties:
 :export_file_name: generated/contents/blog/2026/968559
 :export_date: 2026-12-09 00:25
@@ -41000,6 +41018,7 @@ Lean 4の証明やWebアプリの実装は [[https://github.com/conao3/lean-peko
 :export_lang: en
 :export_original: /blog/2026/2ce74f
 :export_tags: lean typescript cloudflare cloudflare-workers formal-verification puzzle release lean-leanfran lean-pekopuzzle code-generation static-site math
+:export_summary: Find Pekora is a 9x9 Star Battle puzzle solvable without guessing, with deduction rules proved in Lean 4 and compiled to browser TypeScript with leanfran.
 :end:
 I spotted "Raden o Sagase", a fan-made puzzle created by Akanetei Kutsu (茜亭くつ) on X.
 It's a 1-Star Star Battle puzzle (like LinkedIn Queens) on an 8x8 colored grid that lets you play smoothly without fighting mobile ads.
@@ -45491,7 +45510,7 @@ Each engine had solid core arithmetic, yet checking the spec's mathematical form
 :export_date: 2026-12-13 09:30
 :export_updated: 2026-12-17 23:31
 :export_tags: typescript cloudflare cloudflare-workers tls security x509 jprs secom cli release ts-jprs-secom-revoke
-:export_summary: JPRSとセコム証明書の強制失効をWebとCLIで一括確認できるjprs-secom-revokeと、JavaのSHA1PRNG再現ラボを紹介。対象CAと12月22日への一部延期情報も掲載。
+:export_summary: JPRS OV RSA CA 2024 G1など、JPRS、SECOM、NII UPKIの証明書が強制失効の対象かをWebとCLIで一括確認できるツールを紹介。12月22日への一部延期とSHA1PRNGの再現も解説。
 :end:
 
 【2026-12-18追記】JPRSさんは [[https://jprs.jp/pubcert/info/notice/20261213-certificate-reissue.html][一部のサーバー証明書の失効を12月22日に延期する]] と発表しました。
@@ -46527,7 +46546,7 @@ Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プラン
 各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
 
 
-* Cloudflare Agents SDK on the Workers Free Plan: Deploying 36 Samples to Production
+* Cloudflare Agents SDK on Workers Free Plan: 36 Samples Tested
 :properties:
 :export_file_name: generated/contents/blog/2026/300455
 :export_date: 2026-12-13 20:52
@@ -46535,6 +46554,7 @@ Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プラン
 :export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample deployment llm security sandbox pnpm
 :export_lang: en
 :export_original: /blog/2026/940f0e
+:export_summary: I built 36 Cloudflare Agents SDK samples and got 34 live on the Workers Free Plan. See which features need billing, plus production limits and workarounds.
 :end:
 Cloudflare's [[https://agents.cloudflare.com/][Agents SDK]] spans Durable Objects, Workflows, Workers AI, Vectorize, Browser Run, and MCP, so reading the pricing tables alone leaves open which features work on the Free Plan.
 I built 36 samples on =agents@0.36.0= (33 single-feature and 3 combined) and deployed them to a Cloudflare Workers Free Plan account.
@@ -48646,6 +48666,7 @@ For a related case from Meta's atlas-lean project where review caught a 32-bit s
 :export_date: 2026-12-15 20:17
 :export_updated: 2026-12-15 20:17
 :export_tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
+:export_summary: FFmpeg 9.1の高速化フォークdeckard-ffmpegを、同一GCCのLinux環境で実測。4K 10-bit変換は2.3倍から2.7倍でした。50コミットから、他のソフトウェアにも使える4段階の手順を整理します。
 :end:
 
 2026年12月14日、Tim Soretさんが自作の動画プレイヤーDeckard Player向けに最適化したFFmpeg 9.1のLGPL-2.1+フォーク [[https://github.com/timsoret/deckard-ffmpeg][deckard-ffmpeg]] を公開しました。
@@ -48835,6 +48856,7 @@ Linux環境でも =deckard-ffmpeg= とFFmpeg 9.1本体を同じGCC条件でビ�
 :export_lang: en
 :export_original: /blog/2026/9bfffd
 :export_tags: ffmpeg deckard-ffmpeg c assembly avx2 simd performance benchmark differential-testing testing linux video
+:export_summary: Deckard FFmpeg vs. FFmpeg 9.1 on Linux with the same GCC: 2.3x to 2.7x faster 4K 10-bit scaling, flat HEVC decode, and a 4-step optimization workflow.
 :end:
 
 On December 14, 2026, Tim Soret released [[https://github.com/timsoret/deckard-ffmpeg][deckard-ffmpeg]], an LGPL-2.1+ fork of FFmpeg 9.1 tuned for his video player Deckard Player.
@@ -53295,6 +53317,7 @@ Java 21で =record= と =sealed interface= に網羅的な =switch= が使える
 :export_lang: en
 :export_original: /blog/2026/9e1c24
 :export_tags: lean java jvm kotlin formal-verification code-generation release lean-leanfran maven json-schema testing property-based-testing
+:export_summary: Call Lean 4 functions from Java 21, use Lean types as records and sealed interfaces with JSON checks, and prove Java static methods in Lean with leanfran.
 :end:
 
 I built the Java backend for leanfran so you can call Lean 4 functions and proof-carrying types as Java 21 records and sealed interfaces, published on Maven Central.
@@ -53727,6 +53750,7 @@ You can pull the runtime JAR from Maven Central at [[https://central.sonatype.co
 :export_date: 2026-12-20 09:17
 :export_updated: 2026-12-20 09:17
 :export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+:export_summary: Lean 4向けのPydantic風JSON検証ライブラリleandanticを紹介。型と制約の宣言から検証関数とJSON Schemaを生成し、エラーを一括で返します。検証済みの値は制約の証明を持ち、後続の処理で使えます。
 :end:
 
 Lean 4向けのPydantic風JSON検証ライブラリleandanticを作りました。
@@ -53911,6 +53935,7 @@ leandanticのモデルをそのままHTTPハンドラとOpenAPI 3.1生成へつ�
 :export_lang: en
 :export_original: /blog/2026/f2f2df
 :export_tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+:export_summary: leandantic brings Pydantic-style JSON validation to Lean 4: declare a model once to get all errors in one pass, JSON Schema, and proofs of its constraints.
 :end:
 
 I built leandantic, a Pydantic-style JSON validation library for Lean 4.
@@ -54092,6 +54117,7 @@ Take a look at [[https://github.com/conao3/lean-leandantic][conao3/lean-leandant
 :export_date: 2026-12-20 09:33
 :export_updated: 2026-12-20 09:33
 :export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
+:export_summary: JSON Schema 2020-12の変更が後方互換かを判定するLean 4製CLI、leanpactを紹介。壊れる変更には通らなくなるJSONの実例を返します。oasdiffやjsoncompatとの比較も掲載。
 :end:
 
 JSON Schema 2020-12を更新するとき、既存のリクエストが壊れないか気になります。
@@ -54224,6 +54250,7 @@ unsupported in old: #/properties/email/pattern (regex outside verified subset)
 :export_lang: en
 :export_original: /blog/2026/58e978
 :export_tags: lean json-schema json formal-verification cli webassembly testing differential-testing release lean-leanpact lean-leanfran nix ci
+:export_summary: leanpact checks JSON Schema 2020-12 changes in Lean 4: it proves backward compatibility or prints a JSON counterexample. Includes a comparison with oasdiff.
 :end:
 
 Updating a JSON Schema 2020-12 document carries the risk of breaking existing requests.
@@ -54355,6 +54382,7 @@ Next, I plan to expand support for recursive schemas step by step.
 :export_date: 2026-12-20 10:30
 :export_updated: 2026-12-20 10:30
 :export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:export_summary: 金額を重みで按分するときの端数処理をLean 4で証明し、TypeScript、Python、Rust、Goのライブラリを生成するleancentを紹介。Dinero.jsやgo-moneyなどとの比較も掲載。
 :end:
 
 画面はTypeScriptでバックエンドはGoやRust、バッチはPythonのように複数言語でサービスを組むと、既存の金額ライブラリを使うだけで同じ請求の按分が1セントずれることがあります。
@@ -54577,6 +54605,7 @@ Leanでモデルを書いて検証する流れは、 [[/blog/2026/9087ca][Goの�
 :export_lang: en
 :export_original: /blog/2026/78d188
 :export_tags: lean formal-verification code-generation release lean-leancent lean-leanfran typescript python rust go testing differential-testing mutation-testing money
+:export_summary: leancent defines one money allocation rule in Lean 4, proves its split totals and rounding, and generates TypeScript, Python, Rust, and Go packages from it.
 :end:
 
 Split a service across TypeScript on the frontend, Go or Rust on the backend, and Python in batch jobs, and existing money libraries can drift by 1 cent on the same invoice.
@@ -54907,6 +54936,7 @@ Emacs Lispでは [[https://emacs-doc.conao3.com/elisp/Compiling-Macros][Emacs Li
 :export_date: 2026-12-21 09:51
 :export_updated: 2026-12-21 09:51
 :export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
+:export_summary: Lean 4とRubyを双方向につなぐleanfranのRuby版を紹介。Leanで証明した関数をRubyから呼ぶ方法、RubyのメソッドをLeanで証明する方法、JSONを検証して受け取る方法を解説します。
 :end:
 
 Lean 4とRubyを双方向につなぐleanfranのRuby版を作りました。
@@ -55146,6 +55176,7 @@ Rubyには標準で =Prism= が付いてくるので、ファイルを実行せ�
 :export_date: 2026-12-21 10:14
 :export_updated: 2026-12-21 15:02
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
+:export_summary: TypeScript 7.1のContent Mappersで.leanファイルを直接importするマッパーを試作。未保存の編集への型検査とLeanへの定義ジャンプの仕組み、実行用JSに別ビルドが必要な点を解説します。
 :end:
 
 [[https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/][TypeScript 7.1]] のContent Mappersは、外部プログラムで別言語を仮想TSに変換して型検査とLSPに組み込む仕組みです。
@@ -55394,6 +55425,7 @@ TypeScript 7.1とLean 4を併用している方は、 =leanfran= 0.24.0からそ
 :export_lang: en
 :export_original: /blog/2026/2175c6
 :export_tags: typescript typescript-7 lean lean-4 lean-leanfran content-mappers lsp code-generation formal-verification nodejs
+:export_summary: Prototype a TypeScript 7.1 content mapper that imports .lean files, with type errors on unsaved edits, go-to-definition into Lean, and a separate JS build.
 :end:
 
 [[https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/][TypeScript 7.1]] Content Mappers let an external program translate another language into virtual TypeScript for type checking and LSP support.
@@ -55641,6 +55673,7 @@ For another example using the same Content Mappers mechanism to type-check Cloju
 :export_lang: en
 :export_original: /blog/2026/640cb4
 :export_tags: lean ruby formal-verification code-generation release lean-leanfran rubygems prism testing property-based-testing json parser compiler
+:export_summary: Call Lean 4 functions from Ruby, prove properties of handwritten Ruby methods in Lean, and parse JSON into validated structs with the leanfran Ruby gem.
 :end:
 
 I built Ruby support for leanfran to connect Lean 4 and Ruby in both directions.
@@ -55880,6 +55913,7 @@ If you want to try it, start with [[https://rubygems.org/gems/leanfran/versions/
 :export_date: 2026-12-22 00:24
 :export_updated: 2026-12-23 01:10
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
+:export_summary: cljsound content-mapperを使い、ClojureScriptのReagentコードをTypeScript 7.1とnpmの.d.tsで型検査する方法を解説。導入手順とclj-kondoなどとの比較も掲載。
 :end:
 
 ClojureScriptからnpmライブラリやReactコンポーネントを使うとき、propsの型違いやコールバック引数の取り違え、プロパティ参照の誤りといった型エラーに気づきにくいですよね。
@@ -56091,6 +56125,7 @@ JVMを立ち上げずに数百ミリ秒でClojureScriptの型エラーを検知�
 :export_lang: en
 :export_original: /blog/2026/8ac927
 :export_tags: clojurescript clojure reagent react typescript typescript-7 content-mappers lsp rust-cljsound shadow-cljs react-aria-components
+:export_summary: Type-check ClojureScript Reagent props and npm interop against .d.ts files using TypeScript 7.1 and cljsound content-mapper, with setup steps and a sample.
 :end:
 
 Type errors in npm interop, React component props, and callback arguments slip past you when you write ClojureScript UIs.
@@ -56630,6 +56665,7 @@ Swiftはオーバーフローをトラップで止める仕様なので、Lean�
 :export_date: 2026-12-22 10:56
 :export_updated: 2026-12-22 10:56
 :export_tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
+:export_summary: Lean 4でFastAPI風にWeb APIを書けるライブラリleanboltを紹介。関数の引数名と型から入力検証とOpenAPI 3.1を生成し、Swagger UI、ReDoc、Scalarも自動で開けます。
 :end:
 
 Lean 4の標準ライブラリには =Std.Http= が入っているので、外部フレームワークなしでもHTTPサーバー自体は立てられます。
@@ -56937,6 +56973,7 @@ leandanticで作った制約の証明をそのままハンドラの中の計算�
 :export_lang: en
 :export_original: /blog/2026/caac34
 :export_tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
+:export_summary: leanbolt builds Lean 4 Web APIs with FastAPI-style attributes: argument names and types drive input validation, 422 errors, OpenAPI 3.1, and docs pages.
 :end:
 
 Lean 4 ships with =Std.Http= in its standard library, so you can start an HTTP server without an external framework.

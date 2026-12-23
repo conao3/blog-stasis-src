@@ -2,6 +2,7 @@ Title: 検証に通ったJSONの制約をそのまま証明として使えるLea
 Date: 2026-12-20 09:17
 Updated: 2026-12-20 09:17
 Tags: lean formal-verification pydantic json json-schema validation release lean-leandantic webassembly lean-leanfran lean-leanassay clojure-clantic testing mutation-testing
+Summary: Lean 4向けのPydantic風JSON検証ライブラリleandanticを紹介。型と制約の宣言から検証関数とJSON Schemaを生成し、エラーを一括で返します。検証済みの値は制約の証明を持ち、後続の処理で使えます。
 
 
 Lean 4向けのPydantic風JSON検証ライブラリleandanticを作りました。

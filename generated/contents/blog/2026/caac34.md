@@ -2,6 +2,7 @@ Title: Lean 4の関数の引数名と型から入力検証とOpenAPI 3.1を生�
 Date: 2026-12-22 10:56
 Updated: 2026-12-22 10:56
 Tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
+Summary: Lean 4でFastAPI風にWeb APIを書けるライブラリleanboltを紹介。関数の引数名と型から入力検証とOpenAPI 3.1を生成し、Swagger UI、ReDoc、Scalarも自動で開けます。
 
 
 Lean 4の標準ライブラリには `Std.Http` が入っているので、外部フレームワークなしでもHTTPサーバー自体は立てられます。
