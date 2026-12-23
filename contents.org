@@ -13961,6 +13961,8 @@ Emacs29から =use-package= がbuiltinになったため、 =leaf= がインス�
 現代のソフトウェアとして求められている挙動に近づくように設定する。
 
 *** cus-edit - customizeの設定
+customizeの保存先を =init.el= から分ける =custom-file= の仕様は [[https://emacs-doc.conao3.com/emacs/Saving-Customizations][GNU Emacsマニュアル日本語訳のSaving Customizations]] にあります。
+
 #+begin_src elisp :tangle "~/dev/repo/.emacs.d.2025/init.el"
 (leaf cus-edit
   :doc "tools for customizing Emacs and Lisp packages"
@@ -14006,6 +14008,8 @@ Emacs29から =use-package= がbuiltinになったため、 =leaf= がインス�
 #+end_src
 
 *** autorevert - Emacs外でファイルが更新されたときに更新する
+未保存の変更があるバッファの扱いなどは [[https://emacs-doc.conao3.com/emacs/Auto-Revert][マニュアル日本語訳のAuto Revert]] を参照してください。
+
 #+begin_src elisp :tangle "~/dev/repo/.emacs.d.2025/init.el"
 (leaf autorevert
   :doc "revert buffers when files on disk change"
@@ -14037,6 +14041,8 @@ Emacs29から =use-package= がbuiltinになったため、 =leaf= がインス�
 #+end_src
 
 *** files - ファイル入出力の設定
+開いているファイルへ直接自動保存する =auto-save-visited-mode= は [[https://emacs-doc.conao3.com/emacs/Auto-Save-Files][マニュアル日本語訳のAuto Save Files]] 、バックアップの保存先は [[https://emacs-doc.conao3.com/emacs/Backup][Backup]] で説明されています。
+
 #+begin_src elisp :tangle "~/dev/repo/.emacs.d.2025/init.el"
 (leaf files
   :doc "file input and output commands for Emacs"
@@ -29772,6 +29778,7 @@ Emacs 31.1の標準機能と =leaf= で組む2026年版の最小 =init.el= は [
 [[./resources/public/img/a0c17f-layout.png]]
 
 縦長の画面と横長の画面を行き来したときや横に並べたdiffを縦に並べ直したいときにウィンドウを作り直さずに済みます。
+各コマンドをElispから呼ぶときの引数は [[https://emacs-doc.conao3.com/elisp/Changing-Window-Layouts][Emacs Lispリファレンス日本語訳のChanging Window Layouts]] にまとまっています。
 
 ** grepの結果を書き換えて、元のファイルに反映する
 
@@ -29787,6 +29794,7 @@ Emacs 31.1の標準機能と =leaf= で組む2026年版の最小 =init.el= は [
 変更はバッファに入るだけなのでファイルへの保存は =C-x s= で行います。
 
 Occurモードの =e= と同じ操作で、grepの結果からまとめて直せます。
+=grep= や =rgrep= など検索コマンド側の使い方は [[https://emacs-doc.conao3.com/emacs/Grep-Searching][GNU Emacsマニュアル日本語訳のGrep Searching]] を参照してください。
 
 ** 置換する前に、置換した後のdiffを見る
 
@@ -29816,6 +29824,7 @@ diffを見たあとも置換の問い合わせは続いているので、その�
 畳んだ =save= と =get= には右向きの印と「3 lines」「1 line」が、開いているブロックには下向きの印が付いています。
 印はクリックでも開閉できます。
 [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L1255][hs-cycle]] を使うと、親のブロックを畳む、入れ子のブロックだけを畳む、全部開く、の3つを順に切り替えられます。
+畳む操作のキーと設定変数の一覧は [[https://emacs-doc.conao3.com/emacs/Hideshow][マニュアル日本語訳のHideshow]] にあります。
 
 ** 全角の英数字を半角に、半角を全角にする
 
@@ -29832,6 +29841,7 @@ diffを見たあとも置換の問い合わせは続いているので、その�
 ** 端末のEmacsでも子フレームを出す
 
 子フレームは親のフレームの中に重ねて出す小さなフレームです。
+親フレームとの位置関係や制約は [[https://emacs-doc.conao3.com/elisp/Child-Frames][Emacs Lispリファレンス日本語訳のChild Frames]] で説明されています。
 GUIではCorfuやPosframeが補完の候補やポップアップに使っていて、Emacs 31.1では =emacs -nw= の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L117][端末でも子フレームを作れます]]。
 
 端末で子フレームが使えるかは =(featurep 'tty-child-frames)= で分かります。
@@ -31051,6 +31061,7 @@ $ emacs --batch -Q -l regex-bench.el    # Emacs 32.0.50 (caf462d)
 
 Emacs 31.1では4文字増えるごとに約7倍かかり、36文字で6秒近く止まりましたが、開発版はどの長さでも1ミリ秒未満で終わりました。
 NEWSには例外も書かれていて、後方参照と =\{N,M\}= の繰り返しを使う正規表現は今も指数的な時間がかかることがあります。
+Emacs 31以前でも速くマッチする正規表現の書き方は [[https://emacs-doc.conao3.com/elisp/Regexp-Problems][Emacs Lispリファレンス日本語訳のRegexp Problems]] にまとまっています。
 
 ** 置換の結果を、打つそばから画面で見る
 
@@ -31083,6 +31094,7 @@ Emacs 31.1には =C-S-a= が =C-a= として届いていて、開発版にはGUI
 
 [[https://github.com/emacs-mirror/emacs/blob/caf462d7415cdd1ba4bcf23df69be3455165accc/etc/NEWS#L406][outline-use-comment-regexp]] を =t= にすると、 =outline-minor-mode= が =;;; *= や =;;; **= のようにコメントで始まる行を見出しとして扱います。
 見出しの深さは =*= の数で決まります。
+畳む操作のキーは [[https://emacs-doc.conao3.com/emacs/Outline-Minor-Mode][GNU Emacsマニュアル日本語訳のOutline Minor Mode]] で確認できます。
 
 #+begin_src emacs-lisp
 (setopt outline-use-comment-regexp t)
@@ -37749,6 +37761,7 @@ Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気�
 1つ目は =treesit-enabled-modes= に =setq= ではなく必ず =setopt= (またはCustomize)を使う点です。
 =treesit-enabled-modes= は =:set= 関数の中で =major-mode-remap-alist= を書き換えるため、手元のEmacs 31.1で =(setq treesit-enabled-modes t)= を評価しても =major-mode-remap-alist= は0件のままでした。
 =(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
+=major-mode-remap-alist= を含むモード選択の順序は [[https://emacs-doc.conao3.com/emacs/Choosing-Modes][GNU Emacsマニュアル日本語訳のChoosing Modes]] で確認できます。
 
 2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
 文法ライブラリが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
@@ -46986,6 +46999,7 @@ Emacs 29で =use-package= と =eglot= と =package-vc= が入り、Emacs 30で =
 
 さらにEmacs 31.1では =treesit-enabled-modes= による組み込みTree-sitterモードの一括切替と、自作の小さなElispを置くだけで自動読み込みできる =user-lisp-directory= が加わっています。
 既定の =~/.emacs.d/user-lisp/= にファイルを置けば =load-path= の設定や手動の =autoload= 宣言を書かずに自作コマンドを呼び出せます。
+起動時に行われる処理の一覧は [[https://emacs-doc.conao3.com/emacs/User-Lisp-Directory][GNU Emacsマニュアル日本語訳のUser Lisp Directory]] にあります。
 
 ** 標準機能だけで組む31行のinit.el
 
@@ -47028,6 +47042,7 @@ Emacs 29で =use-package= と =eglot= と =package-vc= が入り、Emacs 30で =
 
 既存の =~/.emacs.d= を変更せずに試すには、一時ディレクトリへ =init.el= として保存して =--init-directory= 付きで起動します。
 単体ファイルのまま動作確認したい場合は =-Q -l= でも動かせます。
+これらの起動オプションは [[https://emacs-doc.conao3.com/emacs/Initial-Options][マニュアル日本語訳のInitial Options]] で確認できます。
 
 #+begin_src bash
 mkdir -p /tmp/emacs31-builtin
@@ -47040,6 +47055,7 @@ emacs --init-directory=/tmp/emacs31-builtin
 [[./resources/public/img/a5ff01-builtin-ui.png]]
 
 入力位置のすぐ右に灰色の候補が出るので =TAB= を押すだけでシンボルを確定できます。
+この補完プレビューの動作は [[https://emacs-doc.conao3.com/emacs/Symbol-Completion][マニュアル日本語訳のSymbol Completion]] で説明されています。
 また =C-x p= を押して少し待つと標準の =project.el= のキー一覧が下部に表示されるため、キーバインドを暗記していなくてもプロジェクト内の検索やファイル移動ができます。
 
 この31行で日常の編集に必要な機能は揃いますが、ミニバッファの絞り込みや検索機能には不足があります。
