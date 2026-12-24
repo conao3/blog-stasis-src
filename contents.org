@@ -13961,7 +13961,7 @@ Emacs29から =use-package= がbuiltinになったため、 =leaf= がインス�
 現代のソフトウェアとして求められている挙動に近づくように設定する。
 
 *** cus-edit - customizeの設定
-customizeの保存先を =init.el= から分ける =custom-file= の仕様は [[https://emacs-doc.conao3.com/emacs/Saving-Customizations][GNU Emacsマニュアル日本語訳のSaving Customizations]] にあります。
+customizeで変えた設定の保存先を =init.el= から分ける =custom-file= の使い方は [[https://emacs-doc.conao3.com/emacs/Saving-Customizations][GNU Emacsマニュアル日本語訳のSaving Customizations]] で説明されています。
 
 #+begin_src elisp :tangle "~/dev/repo/.emacs.d.2025/init.el"
 (leaf cus-edit
@@ -14041,7 +14041,7 @@ customizeの保存先を =init.el= から分ける =custom-file= の仕様は [[
 #+end_src
 
 *** files - ファイル入出力の設定
-開いているファイルへ直接自動保存する =auto-save-visited-mode= は [[https://emacs-doc.conao3.com/emacs/Auto-Save-Files][マニュアル日本語訳のAuto Save Files]] 、バックアップの保存先は [[https://emacs-doc.conao3.com/emacs/Backup][Backup]] で説明されています。
+開いているファイルへ直接自動保存する =auto-save-visited-mode= は [[https://emacs-doc.conao3.com/emacs/Auto-Save-Files][マニュアル日本語訳のAuto Save Files]] 、バックアップの保存先を変える =backup-directory-alist= は [[https://emacs-doc.conao3.com/emacs/Backup][Backup]] で説明されています。
 
 #+begin_src elisp :tangle "~/dev/repo/.emacs.d.2025/init.el"
 (leaf files
@@ -24595,7 +24595,7 @@ For page-sized queries that feed a screen, the length of the generated SQL had n
 Queries with permission expressions and subscriptions both ended up as one SQL query, so when you can't tell what Hasura does, you can find out by reading the SQL that the Explain API returns.
 For a Clojure GraphQL engine I built around inspecting SQL and authorization plans before execution, see [[/blog/2026/05b32a][the Grafir post]].
 
-* e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを44法令で出すritsulintを作った
+* e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを43法令で出すritsulintを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/2a0865
 :export_date: 2026-11-17 16:37
@@ -24613,7 +24613,8 @@ e-Govが収録する憲法、法律、政令、勅令、府省令、規則は202
 その本則をすべて読んで13種類の検査にかけるのにCore i5-8400の1スレッドで約90秒かかります。
 
 引用が引用先の条文のどこにもない読み替え規定が30法令で見つかりました。
-指す先の項がない「前条第二項」のような参照も14法令にあり、この44法令は警告を条文と照らして読み食い違いを確かめたものです。
+指す先の項がない「前条第二項」のような参照も14法令にあり、そのうち鉄道事業法施行規則は読み替え規定の食い違いも含みます。
+合わせて43法令あり、どれも警告を条文と照らして読み食い違いを確かめたものです。
 
 警告の一覧は [[https://ritsulint.conao3.com/][ritsulint.conao3.com]] で公開しています。
 リポジトリは [[https://github.com/conao3/rust-ritsulint][conao3/rust-ritsulint]] で、ライセンスはApache-2.0です。
@@ -24798,7 +24799,7 @@ XMLから条文を取り出す処理や項を句に分ける処理、LeanからR
 
 改正案を作る段階で同じ検査にかければ、取り残された引用は公布の前に見つかります。
 
-* ritsulint: a linter for Japanese law that checks all 8,986 e-Gov statutes in 90 seconds, with conflicts confirmed in 44
+* ritsulint: a linter for Japanese law that checks all 8,986 e-Gov statutes in 90 seconds, with conflicts confirmed in 43
 :properties:
 :export_file_name: generated/contents/blog/2026/28ac3e
 :export_date: 2026-11-27 19:38
@@ -24817,7 +24818,8 @@ As of 2026-11-17, e-Gov holds 8,986 statutes: the Constitution, Acts, Cabinet Or
 Reading the main provisions of all of them and running 13 kinds of checks takes about 90 seconds on one thread of a Core i5-8400.
 ritsulint found read-as provisions in 30 statutes whose quotation appears nowhere in the quoted provision.
 14 statutes also have references like "paragraph 2 of the preceding Article" that point to a paragraph that doesn't exist.
-For these 44 statutes, I read each warning against the provisions and confirmed the conflict.
+One of the 14, the Ordinance for Enforcement of the Railway Business Act, is also among the 30, which makes 43 statutes in total.
+For all of them, I read each warning against the provisions and confirmed the conflict.
 
 The list of warnings is public at [[https://ritsulint.conao3.com/][ritsulint.conao3.com]].
 The repository is [[https://github.com/conao3/rust-ritsulint][conao3/rust-ritsulint]], under the Apache-2.0 license.
@@ -29794,7 +29796,7 @@ Emacs 31.1の標準機能と =leaf= で組む2026年版の最小 =init.el= は [
 変更はバッファに入るだけなのでファイルへの保存は =C-x s= で行います。
 
 Occurモードの =e= と同じ操作で、grepの結果からまとめて直せます。
-=grep= や =rgrep= など検索コマンド側の使い方は [[https://emacs-doc.conao3.com/emacs/Grep-Searching][GNU Emacsマニュアル日本語訳のGrep Searching]] を参照してください。
+=grep= や =rgrep= などの検索コマンドの使い方は [[https://emacs-doc.conao3.com/emacs/Grep-Searching][GNU Emacsマニュアル日本語訳のGrep Searching]] を参照してください。
 
 ** 置換する前に、置換した後のdiffを見る
 
@@ -29841,8 +29843,8 @@ diffを見たあとも置換の問い合わせは続いているので、その�
 ** 端末のEmacsでも子フレームを出す
 
 子フレームは親のフレームの中に重ねて出す小さなフレームです。
-親フレームとの位置関係や制約は [[https://emacs-doc.conao3.com/elisp/Child-Frames][Emacs Lispリファレンス日本語訳のChild Frames]] で説明されています。
 GUIではCorfuやPosframeが補完の候補やポップアップに使っていて、Emacs 31.1では =emacs -nw= の [[https://github.com/emacs-mirror/emacs/blob/emacs-31.1/etc/NEWS#L117][端末でも子フレームを作れます]]。
+子フレームの性質と操作は [[https://emacs-doc.conao3.com/elisp/Child-Frames][Emacs Lispリファレンス日本語訳のChild Frames]] で説明されています。
 
 端末で子フレームが使えるかは =(featurep 'tty-child-frames)= で分かります。
 NEWSによると、新しいバージョンのPosframeとCorfuは端末で子フレームが使えるときはそれを使います。
@@ -31061,7 +31063,7 @@ $ emacs --batch -Q -l regex-bench.el    # Emacs 32.0.50 (caf462d)
 
 Emacs 31.1では4文字増えるごとに約7倍かかり、36文字で6秒近く止まりましたが、開発版はどの長さでも1ミリ秒未満で終わりました。
 NEWSには例外も書かれていて、後方参照と =\{N,M\}= の繰り返しを使う正規表現は今も指数的な時間がかかることがあります。
-Emacs 31以前でも後戻りを減らして速くマッチさせる正規表現の書き方は、orパターンの並べ方や重複する繰り返しの避け方も含めて [[https://emacs-doc.conao3.com/elisp/Regexp-Problems][Emacs Lispリファレンス日本語訳のRegexp Problems]] にまとまっています。
+Emacs 31以前では正規表現の書き方で後戻りを減らすのが対策になり、orパターンの並べ方や入れ子の繰り返しの避け方は [[https://emacs-doc.conao3.com/elisp/Regexp-Problems][Emacs Lispリファレンス日本語訳のRegexp Problems]] にまとまっています。
 
 ** 置換の結果を、打つそばから画面で見る
 
@@ -31094,7 +31096,7 @@ Emacs 31.1には =C-S-a= が =C-a= として届いていて、開発版にはGUI
 
 [[https://github.com/emacs-mirror/emacs/blob/caf462d7415cdd1ba4bcf23df69be3455165accc/etc/NEWS#L406][outline-use-comment-regexp]] を =t= にすると、 =outline-minor-mode= が =;;; *= や =;;; **= のようにコメントで始まる行を見出しとして扱います。
 見出しの深さは =*= の数で決まります。
-キー操作は [[https://emacs-doc.conao3.com/emacs/Outline-Minor-Mode][Outline Minor Modeの日本語訳]] にあります。
+見出しを畳むキー操作は [[https://emacs-doc.conao3.com/emacs/Outline-Minor-Mode][GNU Emacsマニュアル日本語訳のOutline Minor Mode]] で確認できます。
 
 #+begin_src emacs-lisp
 (setopt outline-use-comment-regexp t)
@@ -37762,7 +37764,7 @@ Emacs 31.1の =emacs --batch -Q= で挙動を確かめると、移行時に気�
 =treesit-enabled-modes= は =:set= 関数の中で =major-mode-remap-alist= を書き換えるため、手元のEmacs 31.1で =(setq treesit-enabled-modes t)= を評価しても =major-mode-remap-alist= は0件のままでした。
 =(setopt treesit-enabled-modes t)= に変えると26件すべてが即座に登録されます。
 
-=major-mode-remap-alist= を含むモード選択の順序は [[https://emacs-doc.conao3.com/emacs/Choosing-Modes][GNU Emacsマニュアル日本語訳のChoosing Modes]] で確認できます。
+ファイルを開いたときに =major-mode-remap-alist= がどの段階で参照されるかは [[https://emacs-doc.conao3.com/emacs/Choosing-Modes][GNU Emacsマニュアル日本語訳のChoosing Modes]] で確認できます。
 
 2つ目は =treesit-auto-install-grammar= を =never= にした状態で =treesit-enabled-modes= を =t= にする組み合わせです。
 文法ライブラリが入っていない =emacs -Q= 環境で両方を設定して =.py= 、 =.rs= 、 =.json= 、 =.toml= を開いたところ、 =python-ts-mode= や =rust-ts-mode= はパーサなしで開いた一方、 =json-ts-mode= では =File mode specification error: (error "Tree-sitter for JSON isn’t available")= が発生しました。
@@ -47000,7 +47002,7 @@ Emacs 29で =use-package= と =eglot= と =package-vc= が入り、Emacs 30で =
 
 さらにEmacs 31.1では =treesit-enabled-modes= による組み込みTree-sitterモードの一括切替と、自作の小さなElispを置くだけで自動読み込みできる =user-lisp-directory= が加わっています。
 既定の =~/.emacs.d/user-lisp/= にファイルを置けば =load-path= の設定や手動の =autoload= 宣言を書かずに自作コマンドを呼び出せます。
-起動時に行われる処理の一覧は [[https://emacs-doc.conao3.com/emacs/User-Lisp-Directory][GNU Emacsマニュアル日本語訳のUser Lisp Directory]] にあります。
+起動時にこのディレクトリのファイルへ行われる処理は [[https://emacs-doc.conao3.com/emacs/User-Lisp-Directory][GNU Emacsマニュアル日本語訳のUser Lisp Directory]] にまとまっています。
 
 ** 標準機能だけで組む31行のinit.el
 
@@ -47043,7 +47045,7 @@ Emacs 29で =use-package= と =eglot= と =package-vc= が入り、Emacs 30で =
 
 既存の =~/.emacs.d= を変更せずに試すには、一時ディレクトリへ =init.el= として保存して =--init-directory= 付きで起動します。
 単体ファイルのまま動作確認したい場合は =-Q -l= でも動かせます。
-これらの起動オプションは [[https://emacs-doc.conao3.com/emacs/Initial-Options][マニュアル日本語訳のInitial Options]] で確認できます。
+=--init-directory= と =-Q= の詳しい動作は [[https://emacs-doc.conao3.com/emacs/Initial-Options][マニュアル日本語訳のInitial Options]] で確認できます。
 
 #+begin_src bash
 mkdir -p /tmp/emacs31-builtin
@@ -47056,8 +47058,8 @@ emacs --init-directory=/tmp/emacs31-builtin
 [[./resources/public/img/a5ff01-builtin-ui.png]]
 
 入力位置のすぐ右に灰色の候補が出るので =TAB= を押すだけでシンボルを確定できます。
-この補完プレビューの動作は [[https://emacs-doc.conao3.com/emacs/Symbol-Completion][マニュアル日本語訳のSymbol Completion]] で説明されています。
 また =C-x p= を押して少し待つと標準の =project.el= のキー一覧が下部に表示されるため、キーバインドを暗記していなくてもプロジェクト内の検索やファイル移動ができます。
+補完プレビューの動作は [[https://emacs-doc.conao3.com/emacs/Symbol-Completion][マニュアル日本語訳のSymbol Completion]] で説明されています。
 
 この31行で日常の編集に必要な機能は揃いますが、ミニバッファの絞り込みや検索機能には不足があります。
 標準の =fido-vertical-mode= を使えば候補を縦に並べられるものの、空白区切りで語順を問わずに絞り込むことや、プロジェクト全体を =ripgrep= で検索しながらリアルタイムに中身をプレビューすることには標準だけでは対応していません。
