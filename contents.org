@@ -56113,6 +56113,121 @@ Passing leandantic's constraint proofs into handler arithmetic is also a nice re
 Run the demo server to try =/openapi.json=, =/scalar=, and the 422 error output yourself.
 You can browse the full source at [[https://github.com/conao3/lean-leanbolt][conao3/lean-leanbolt]].
 
+* Cloudflare WorkersのネイティブgRPCをフルTypeScriptで試す: 全二重Bidiの実測と、Unaryの応答が固定長で壊れる条件
+:properties:
+:export_file_name: generated/contents/blog/2026/5fe090
+:export_date: 2026-12-24 14:34
+:export_updated: 2026-12-24 14:34
+:export_draft: t
+:export_summary: Cloudflare WorkersのネイティブgRPCを両側TypeScriptで書き、無料プランで試しました。全二重Bidiの往復実測と、Unaryの応答を固定長で返すとトレーラー変換が崩れる条件をまとめます。
+:export_tags: cloudflare cloudflare-workers grpc grpc-web typescript connect-es nodejs http2 stream networking protobuf
+:end:
+
+2026-12-23にCloudflareから [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][gRPC on Workers]] と [[https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers/][Changelog]] が公開され、Client streamingと全二重Bidirectional streamingを含む4方式が使えるようになりました。
+
+ContainerやSpectrumを立てずに =fetch()= ハンドラだけでHTTP/2のネイティブgRPCを受けられるのは面白いですね。
+Workersの =fetch()= だけで、こちらが送り終わる前に返事が届くのか気になりました。
+
+そこで両側をTypeScriptで書いて無料プランで試してみました。
+全二重の双方向ストリームは問題なく動き、1通目の返事を待ってから同じRPCで2通目を送れました。
+
+[[./resources/public/img/5fe090-bidi-timeline.svg]]
+
+時刻はNode.js側で記録した経過時間です。
+もうひとつ、Unaryで応答を作り直したときにステータスが本文へ残るケースも確認できたので、合わせて整理します。
+
+** フルTypeScriptで全二重Bidiまで動かした記録
+
+WorkersのFetch APIはHTTP/2 Trailersを直接扱えません。
+そのためエッジがネイティブgRPCのリクエストをgRPC-Webに変換してWorkerの =fetch()= に渡します。
+
+Worker側のConnect-ESは応答本文の末尾に =0x80= フラグのフレームで =grpc-status= を付けます。
+これをエッジがHTTP/2 Trailersに戻してクライアントへ返す仕組みです。
+
+サーバー側はConnect-ESの =createConnectRouter= で =grpcWeb: true= を有効にします。
+あとは =createFetchHandler= で受けるだけで動きます。
+
+手順とサンプルコードは [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][公式のgRPCドキュメント]] にあるので、ここでは実測結果とコード以外の設定に絞ります。
+
+全二重Bidiの =/hello.Greeter/Chat= は =@connectrpc/connect-node= の =createGrpcTransport= で試しました。
+入力ストリームを閉じないまま ="Ana"= を送り、1通目の返信を待ってから ="Sam"= を送っています。
+
+実測では =+32ms= で ="Ana"= を送信して =+61ms= で ="Hello, Ana!"= を受信できました。
+続けて =+61ms= で ="Sam"= を送信すると =+69ms= で ="Hello, Sam!"= が返ってきました。
+
+Unaryの =SayHello= も =@connectrpc/connect-node= と =@grpc/grpc-js= の両方で成功しています。
+今回実測したのはUnaryと全二重Bidiの2方式です。
+
+コード以外では、カスタムドメインを付与したうえでゾーンのNetwork設定からgRPCをOnにする必要があります。
+[[https://developers.cloudflare.com/network/grpc-connections/][gRPC connections]] の通りFreeを含む全プランで使えますが、SSL/TLS暗号化モードはFull以上、ポートは443が要件です。
+
+無料プラン全体の上限感覚は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲]] も参考になると思います。
+
+gRPC設定がOffのままだとエッジはHTMLで =403 Forbidden= を返します。
+
+その場合 =@connectrpc/connect-node= は =[permission_denied] HTTP 403= になります。
+=@grpc/grpc-js= では ~code=7 Received HTTP status code 403~ が返ります。
+
+また [[https://developers.cloudflare.com/network/grpc-connections/#limitations][Limitations]] の通りCloudflare Accessはプロキシ経由のgRPCを保護しません。
+認証が必要な場合はサービス側で行います。
+
+今回は2026-12-24に個人アカウントのWorkers無料プランと未利用ゾーンの =conao3.dev= で検証しました。
+環境は =wrangler= 4.62.0とNode v24.22.3です。
+
+パッケージは =@connectrpc/connect= 2.4.2と =@connectrpc/connect-node= 2.4.2を使いました。
+あわせて =@grpc/grpc-js= 1.14.7と =@bufbuild/protobuf= 2.11.0も入れています。
+
+ブラウザ側の制約は実測ではなく、公式の [[https://developers.cloudflare.com/workers/runtime-apis/grpc/#supported-features][Supported features]] の内容です。
+Workerへ直接gRPC-Webでつなぐ場合、双方向通信は半二重です。
+
+ブラウザ向けの =createGrpcWebTransport= は双方向通信に対応していません。
+そのため個人的には、Node.jsのCLIやバックエンドから全二重ストリームを使いたい場面で活きると思います。
+
+** Unaryの応答を固定長で返すとどうなるか
+
+公式ドキュメントでは、Unaryでもハンドラーのストリーミング =Response= をそのまま返すよう書かれています。
+=arrayBuffer()= で読み込んで固定長で返すと =invalid envelope flags 128= が出ることがあるそうです。
+
+そこで本文をまとめて読み込んだあとにストリームで返したらどうなるのか試してみました。
+同じ挨拶を返すUnaryのメソッドを4つ用意して、どれにも名前は =Workers= を渡しました。
+
+| 応答の返し方 | 結果 | 観測したヘッダと本文 |
+|---+---+---|
+| ハンドラーの =Response= をそのまま返す | 成功 | =content-length= なし、本文22バイト、Trailersに =grpc-status: 0= |
+| =arrayBuffer()= で読み、 =ArrayBuffer= のまま返す | 失敗 | 自動で =content-length: 43= 、本文43バイト、Trailersなし |
+| =arrayBuffer()= 後に1チャンクの =ReadableStream= で返す | 成功 | =content-length= なし、本文22バイト、Trailersに =grpc-status: 0= |
+| =FixedLengthStream= にパイプして返す | 失敗 | =content-length: 43= 、本文43バイト、Trailersなし |
+
+一度すべて読み込んでも、普通の =ReadableStream= で返すと成功しました。
+
+逆に読み込まずに =FixedLengthStream= へ流すと、 =headers.delete("content-length")= でヘッダーを削っても =content-length: 43= が付き、トレーラーが本文に残りました。
+
+Workersのランタイムは本文の種類から =Content-Length= を決めます。
+そのため =ArrayBuffer= や文字列から =new Response(...)= を作り直すと固定長になります。
+
+ここはうっかり踏みやすいので、ハンドラーの =Response= をそのまま返すのが無難ですね。
+
+成功時の本文はメッセージの22バイトだけです。
+失敗時はその後ろに非圧縮トレーラーを示す先頭 =0x80= の1バイト、長さの4バイト、 =grpc-status: 0\r\n= の16バイトが残り、合計43バイトでした。
+
+同じ応答を受け取っても、エラーはクライアントごとに違いました。
+公式の例と同じ =buf curl= では =invalid envelope flags 128= を再現できました。
+
+これはGo製 =connect-go= の [[https://github.com/connectrpc/connect-go/blob/dcc1bc86f35b9608569b9ce26e3c1e6116cb005a/connecthttp/protocol_grpc.go#L645][connecthttp/protocol_grpc.go L645]] にある文言です。
+TypeScriptクライアントでは同じ失敗が次のエラーとして現れます。
+
+- =@connectrpc/connect-node= は =[internal] parse binary: illegal tag: field no 12 wire type 7= になる
+- =@grpc/grpc-js= は ~code=13 Received RST_STREAM with code 0 (Call ended without gRPC status)~ になる
+
+connect-nodeでは本文に残った =grpc-status: 0\r\n= の先頭 ='g'= が =0x67= になります。
+これがProtobufのタグとしてフィールド番号 =12= とwire type =7= の不正タグに解釈される仕組みです。
+
+一方のgrpc-jsでは、HTTP/2 Trailersに =grpc-status= が来ないままストリームが終了してエラーになります。
+TypeScriptでこれらに当たったら、応答が固定長になっていないか疑うと切り分けが速いと思います。
+
+Containerなしで無料プランのWorkersからフルTypeScriptで全二重gRPCまで動くのは手軽で良いですね。
+Node.jsのCLIやバックエンドからWorkersへつなぐ選択肢として、かなり面白く感じました。
+
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

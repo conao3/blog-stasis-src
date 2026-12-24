@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <style>text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }</style>
+  <defs>
+    <marker id="grpc-arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f4c81"/>
+    </marker>
+    <marker id="grpc-arr-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#136f45"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="560" rx="16" fill="#fff"/>
+
+  <!-- Actor 1: Client -->
+  <rect x="30" y="24" width="302" height="92" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="181" y="62" font-size="22" font-weight="700" text-anchor="middle" fill="#0f4c81">TypeScriptクライアント</text>
+  <text x="181" y="96" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">connect-node (HTTP/2)</text>
+
+  <!-- Actor 2: Edge -->
+  <rect x="392" y="24" width="316" height="92" rx="12" fill="#f1ecfa" stroke="#5b3a99" stroke-width="2.5"/>
+  <text x="550" y="62" font-size="22" font-weight="700" text-anchor="middle" fill="#5b3a99">Cloudflareエッジ</text>
+  <text x="550" y="96" font-size="20" text-anchor="middle" fill="#1f2328">gRPC と gRPC-Web を変換</text>
+
+  <!-- Actor 3: Worker -->
+  <rect x="768" y="24" width="302" height="92" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="919" y="62" font-size="22" font-weight="700" text-anchor="middle" fill="#136f45">Workers fetch()</text>
+  <text x="919" y="96" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">Connect-ES (gRPC-Web)</text>
+
+  <!-- Lifelines -->
+  <line x1="181" y1="116" x2="181" y2="532" stroke="#444" stroke-width="2" stroke-dasharray="6,6"/>
+  <line x1="550" y1="116" x2="550" y2="532" stroke="#444" stroke-width="2" stroke-dasharray="6,6"/>
+  <line x1="919" y1="116" x2="919" y2="532" stroke="#444" stroke-width="2" stroke-dasharray="6,6"/>
+
+  <!-- Step 1: +32ms send Ana -->
+  <rect x="30" y="160" width="128" height="40" rx="8" fill="#e8eef7" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="94" y="187" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#0f4c81">+32 ms</text>
+  <text x="365" y="170" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">send "Ana"</text>
+  <line x1="181" y1="182" x2="540" y2="182" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#grpc-arr-r)"/>
+  <text x="735" y="170" font-size="20" text-anchor="middle" fill="#1f2328">gRPC-Webで転送</text>
+  <line x1="550" y1="182" x2="909" y2="182" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#grpc-arr-r)"/>
+
+  <!-- Step 2: +61ms recv Hello, Ana! -->
+  <rect x="30" y="264" width="128" height="40" rx="8" fill="#e7f5ee" stroke="#136f45" stroke-width="1.5"/>
+  <text x="94" y="291" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#136f45">+61 ms</text>
+  <text x="735" y="274" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">yield "Hello, Ana!"</text>
+  <line x1="919" y1="286" x2="560" y2="286" stroke="#136f45" stroke-width="2.5" marker-end="url(#grpc-arr-l)"/>
+  <text x="365" y="274" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">recv "Hello, Ana!"</text>
+  <line x1="550" y1="286" x2="191" y2="286" stroke="#136f45" stroke-width="2.5" marker-end="url(#grpc-arr-l)"/>
+  <text x="365" y="318" font-size="20" text-anchor="middle" fill="#136f45">送信完了前に受信</text>
+
+  <!-- Step 3: +61ms send Sam -->
+  <rect x="30" y="378" width="128" height="40" rx="8" fill="#e8eef7" stroke="#0f4c81" stroke-width="1.5"/>
+  <text x="94" y="405" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#0f4c81">+61 ms</text>
+  <text x="365" y="388" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">send "Sam"</text>
+  <line x1="181" y1="400" x2="540" y2="400" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#grpc-arr-r)"/>
+  <text x="735" y="388" font-size="20" text-anchor="middle" fill="#1f2328">同一ストリームで転送</text>
+  <line x1="550" y1="400" x2="909" y2="400" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#grpc-arr-r)"/>
+
+  <!-- Step 4: +69ms recv Hello, Sam! -->
+  <rect x="30" y="482" width="128" height="40" rx="8" fill="#e7f5ee" stroke="#136f45" stroke-width="1.5"/>
+  <text x="94" y="509" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#136f45">+69 ms</text>
+  <text x="735" y="492" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">yield "Hello, Sam!"</text>
+  <line x1="919" y1="504" x2="560" y2="504" stroke="#136f45" stroke-width="2.5" marker-end="url(#grpc-arr-l)"/>
+  <text x="365" y="492" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#1f2328">recv "Hello, Sam!"</text>
+  <line x1="550" y1="504" x2="191" y2="504" stroke="#136f45" stroke-width="2.5" marker-end="url(#grpc-arr-l)"/>
+</svg>
