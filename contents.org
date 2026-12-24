@@ -56119,30 +56119,30 @@ You can browse the full source at [[https://github.com/conao3/lean-leanbolt][con
 :export_date: 2026-12-24 14:34
 :export_updated: 2026-12-24 15:35
 :export_draft: t
-:export_summary: Cloudflare WorkersのネイティブgRPCを両側TypeScriptで書き、無料プランで双方向ストリーミングの送受信を実測しました。クライアント実装の要点と、コード以外に必須のゾーン設定をまとめます。
+:export_summary: Cloudflare WorkersのネイティブgRPCをサーバーとクライアントの両方TypeScriptで書き、無料プランで双方向ストリーミングの送受信を実測しました。クライアント実装の要点と、コード以外に必須のゾーン設定をまとめます。
 :export_tags: cloudflare cloudflare-workers grpc grpc-web typescript connect-es nodejs http2 stream networking protobuf
 :end:
 
 2026-12-23にCloudflareから [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][gRPC on Workers]] と [[https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers/][Changelog]] が公開されました。
 これでClient streamingと双方向ストリーミングを含む4方式が使えるようになったようです。
 
-ContainerやSpectrumなしで =fetch()= だけで送り終える前に返事が届くのか気になりました。
-そこで両側をTypeScriptで書き、とりあえずWorkers無料プランで試してみました。
+ContainerやSpectrumを立てずに、 =fetch()= だけでこちらが送り終わる前に返事が届くのか気になりました。
+そこでサーバーもクライアントもTypeScriptで書いて、まずはWorkers無料プランで試してみました。
 
-結果として1通目の返信を受けてから同じRPCで2通目を送るやり取りがそのまま動きました。
+試したところ、1通目の返信を受け取ってから同じRPCで2通目を送れました。
 
 [[./resources/public/img/5fe090-bidi-timeline.svg]]
 
 Node.js側で呼び出し準備を始めた時点を =0ms= としました。
-送信時刻は名前を =yield= する直前、受信時刻は返信をループで受け取ったときです。
+送信時刻は名前を =yield= する直前、受信時刻はループで返信を受け取った時点です。
 
 ** エッジ変換の仕組みと双方向ストリーミングの実測
 
-WorkersのFetch APIはHTTP/2 Trailersを直接は扱えません。
-そのためエッジがネイティブgRPCのリクエストをgRPC-Webへ変換してWorkerの =fetch()= へ渡します。
+WorkersのFetch APIはHTTP/2 Trailersを直接扱えません。
+そのためエッジがネイティブgRPCのリクエストをgRPC-Webに変換してWorkerの =fetch()= へ渡します。
 
-応答はConnect-ESが本文末尾に =0x80= フラグのフレームで =grpc-status= を付けます。
-エッジがそれをHTTP/2 Trailersへ戻して返す仕組みですね。
+応答側ではConnect-ESが本文の末尾に =grpc-status= を含んだ =0x80= フラグのフレームを付けます。
+それをエッジがHTTP/2 Trailersに戻して返す仕組みですね。
 
 サーバー側は =createConnectRouter= で =grpcWeb: true= を有効にし、 =createFetchHandler= で受けるだけです。
 詳しい手順は [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][公式のgRPCドキュメント]] に譲ります。
@@ -56150,7 +56150,7 @@ WorkersのFetch APIはHTTP/2 Trailersを直接は扱えません。
 *** 双方向クライアントの実装と実測
 
 クライアントは =@connectrpc/connect-node= の =createGrpcTransport= で書きました。
-公式例から生成した =Greeter= とデプロイ先の =baseUrl= を使い、ここでは記録部分を簡略化しています。
+公式例から生成した =Greeter= とデプロイ先の =baseUrl= を使い、ここでは計測用の処理を簡略化しています。
 
 #+begin_src ts
 const transport = createGrpcTransport({ baseUrl });
@@ -56178,37 +56178,39 @@ for await (const reply of client.chat(sendNames())) {
 開始を =0ms= として =+32ms= で ="Ana"= を送ると =+61ms= で ="Hello, Ana!"= が返りました。
 1通目の往復は29msですね。
 
-入力を閉じずに =+61ms= で ="Sam"= を送ると =+69ms= で ="Hello, Sam!"= を受信しました。
-確立済みストリーム上の2通目は8msで返っており、送信を閉じずに双方向でやり取りできています。
+そのまま入力を閉じずに =+61ms= で ="Sam"= を送ると、 =+69ms= で ="Hello, Sam!"= が返ってきました。
+すでにつながっているストリームなので2通目は8msと速く、双方向でやり取りできています。
 
 ちなみにUnaryの =SayHello= も =@connectrpc/connect-node= と =@grpc/grpc-js= の両方で成功しました。
 
-なおUnaryの応答を作り直して固定長になるとトレーラー変換が崩れる現象は [[/blog/2026/b8dd0d][Cloudflare WorkersのgRPCでUnary応答が固定長になると壊れる条件とTypeScriptクライアントのエラー]] にまとめています。
+なおUnaryの応答を作り直して固定長になるとトレーラーが本文に残る現象は [[/blog/2026/b8dd0d][Cloudflare WorkersのgRPCでUnary応答が固定長になると壊れる条件とTypeScriptクライアントのエラー]] にまとめています。
 
-検証は2026-12-24に個人アカウントの無料プランと未利用ゾーンの =conao3.dev= で行いました。
+検証は2026-12-24に個人アカウントの無料プランと、使っていなかった =conao3.dev= のゾーンで行いました。
 環境は =wrangler= 4.62.0、Node v24.22.3、 =@connectrpc/connect= 2.4.2、 =@connectrpc/connect-node= 2.4.2、 =@grpc/grpc-js= 1.14.7、 =@bufbuild/protobuf= 2.11.0です。
 
-無料プラン全体の上限感覚は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲]] も参考になると思います。
+無料プラン全体でどこまで動くかの目安は [[/blog/2026/940f0e][Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲]] も参考になると思います。
 
 ** コード以外に必要な設定と403の挙動
 
 今回は公式例と同じくCustom Domainを付け、そのゾーンのNetwork設定からgRPCをOnにしました。
 [[https://developers.cloudflare.com/network/grpc-connections/][gRPC connections]] の通りFreeを含む全プランで使えます。
-SSL/TLS暗号化モードはFull以上、ポートは443が要件ですね。
+SSL/TLS暗号化モードはFull以上、ポートは443が条件ですね。
 
-設定がOffのままだとエッジはHTMLで =403 Forbidden= を返します。
+設定がOffのままだとエッジはHTMLの =403 Forbidden= を返します。
 その場合 =@connectrpc/connect-node= は =[permission_denied] HTTP 403= 、 =@grpc/grpc-js= は ~code=7 Received HTTP status code 403~ になります。
 
 ** 導入前に押さえておきたい制約と使いどころ
 
 [[https://developers.cloudflare.com/network/grpc-connections/#limitations][Limitations]] の通りCloudflare Accessはプロキシ経由のgRPCを保護しません。
-認証が必要ならサービス側で行う必要があります。
+認証を入れるならサービス側で対応する必要があります。
 
-また [[https://developers.cloudflare.com/workers/runtime-apis/grpc/#supported-features][Supported features]] の通りWorkerへ直接gRPC-Webでつなぐときの双方向通信は半二重です。
-ブラウザ向けの =createGrpcWebTransport= も双方向通信には非対応なので、Node.jsのCLIやバックエンドから双方向ストリームを使いたい場面で便利だと思います。
+また [[https://developers.cloudflare.com/workers/runtime-apis/grpc/#supported-features][Supported features]] の通り、Workerへ直接gRPC-Webでつなぐときの双方向通信は半二重になります。
+ブラウザ向けの =createGrpcWebTransport= も双方向通信には対応していません。
+
+そのため今は、Node.jsのCLIやバックエンドからネイティブgRPCで双方向ストリームを使いたい場面に向いていると思います。
 
 Containerを立てずに無料プランのWorkersで双方向gRPCまで動くのは手軽で良いですね。
-ちょっと試すだけでも面白いので気になる方はぜひ触ってみてください。
+手元のNode.jsクライアントからすぐ試せるので、気になっている方は一度動かしてみると面白いはずです。
 
 * Cloudflare WorkersのgRPCでUnary応答が固定長になると壊れる条件とTypeScriptクライアントのエラー
 :properties:
@@ -56216,24 +56218,24 @@ Containerを立てずに無料プランのWorkersで双方向gRPCまで動くの
 :export_date: 2026-12-24 15:35
 :export_updated: 2026-12-24 15:35
 :export_draft: t
-:export_summary: Cloudflare WorkersのgRPCでUnary応答を包み直すと起きるトレーラー変換崩れを4経路で切り分けました。固定Content-Lengthの条件、TypeScriptクライアントで出るエラーの違い、ReadableStreamによる回避策をまとめます。
+:export_summary: Cloudflare WorkersのgRPCでUnary応答を包み直すとトレーラーが本文に残る現象を4通りの返し方で切り分けました。固定Content-Lengthになる条件、TypeScriptクライアントで出るエラーの違い、ReadableStreamによる回避策をまとめます。
 :export_tags: cloudflare cloudflare-workers grpc grpc-web typescript connect-es nodejs http2 protobuf debugging
 :end:
 
 別記事の [[/blog/2026/5fe090][Cloudflare WorkersのネイティブgRPCをフルTypeScriptで動かす]] でWorkers無料プランのネイティブgRPCを試しました。
 通常はエッジがgRPC-Webの本文末尾からステータスを取り出し、HTTP/2のトレーラーへ移します。
 
-[[https://developers.cloudflare.com/workers/runtime-apis/grpc/#serve-grpc-requests][公式ドキュメント]] には、本文をバッファして固定長で返すとクライアントによっては =invalid envelope flags 128= が出ることがあるとあります。
-試してみると、一度本文を読み込んでもサイズ未指定の =ReadableStream= で返せば成功しました。
+[[https://developers.cloudflare.com/workers/runtime-apis/grpc/#serve-grpc-requests][公式ドキュメント]] には、本文をバッファして固定長で返すとクライアントによっては =invalid envelope flags 128= が出ると書かれています。
+ただ実際に試してみると、一度本文を読み込んでもサイズ未指定の =ReadableStream= で返せば成功しました。
 
-ログ記録やヘッダ加工で応答を作り直したい場面は実務でもありますね。
-本文の読み込みと固定長のどちらが分かれ目か、TypeScriptクライアントで何のエラーが出るかを4経路で切り分けました。
+ログ出力やヘッダ加工で応答を作り直したい場面は実務でもありますね。
+本文の読み込みと固定長のどちらが分かれ目になるのか、TypeScriptクライアントでどんなエラーが出るのかを4通りの返し方で切り分けました。
 
 [[./resources/public/img/b8dd0d-frame-leak.svg]]
 
-** 4通りの返し方で境界を切り分ける
+** 4通りの返し方で壊れる条件を切り分ける
 
-同じ挨拶を返すUnaryメソッドのうち、本文の読み込みと固定長の有無を組み合わせた4通りを比べました。
+同じ挨拶を返すUnaryメソッドで、本文の読み込みと固定長の有無を組み合わせた4通りを比べました。
 名前にはどれも =Workers= を渡し、個人アカウントのWorkers無料プランで実測しています。
 
 2026-12-24に =conao3.dev= で測定しました。
@@ -56242,7 +56244,7 @@ Containerを立てずに無料プランのWorkersで双方向gRPCまで動くの
 クライアントは =@connectrpc/connect= 2.4.2と =@connectrpc/connect-node= 2.4.2を使いました。
 あわせて =@grpc/grpc-js= 1.14.7と =buf curl= 1.69.0も比べています。
 
-HTTP/2のヘッダと本文は独立した =node:http2= クライアントで記録しました。
+HTTP/2のヘッダと本文は別の =node:http2= クライアントで記録しました。
 
 | 応答の返し方 | 結果 | 実際に返ったHTTP/2応答 |
 |---+---+---|
@@ -56251,45 +56253,45 @@ HTTP/2のヘッダと本文は独立した =node:http2= クライアントで記
 | =arrayBuffer()= 後に1チャンクの =ReadableStream= で返す | 成功 | =content-length= なし、本文22バイト、Trailersに =grpc-status: 0= |
 | =FixedLengthStream= にパイプして返す | 失敗 | =content-length: 43= 、本文43バイト、Trailersなし |
 
-一度 =arrayBuffer()= で本文を読んでも、サイズ未指定の =ReadableStream= で包み直せば成功するんです。
+一度 =arrayBuffer()= で本文を読んでも、サイズ未指定の =ReadableStream= で包み直せば成功しました。
 
-逆に本文をメモリにまとめて取り込まずに =FixedLengthStream= へ流すと失敗します。
-=headers.delete("content-length")= で削っても =content-length: 43= が付き、トレーラーが本文に残りました。
+逆に本文をメモリにまとめて取り込まずに =FixedLengthStream= へ流すと失敗しました。
+=headers.delete("content-length")= で消しても =content-length: 43= が付き、トレーラーが本文に残りました。
 
 [[https://developers.cloudflare.com/workers/runtime-apis/response/#set-the-content-length-header][WorkersのResponse仕様]] の通り、ランタイムは本文の種類から =Content-Length= を決めます。
 =ArrayBuffer= や文字列から =new Response(...)= を作り直すと固定長になります。
 実測ではこのときにトレーラー変換が止まりました。
 
-回避策はシンプルで、基本はハンドラーの =Response= をそのまま返します。
+回避策として、基本はハンドラーの =Response= をそのまま返すのが確実です。
 
-ログ出力や検査で本文を読むときも、サイズ未指定の =ReadableStream= で包み直せばエッジのトレーラー変換を維持できます。
+ログ出力や検査で本文を読むときも、サイズ未指定の =ReadableStream= で包み直せばエッジによるトレーラー変換がそのまま動きます。
 
 ** 同じ43バイトの応答で3つのクライアントが返したエラー
 
 成功時の本文はヘッダ込みで22バイトだけです。
-失敗時は後ろに非圧縮トレーラーの =0x80= が1バイト、長さ =16= が4バイト、 =grpc-status: 0\r\n= が16バイト残ります。
+失敗時はその後ろに、非圧縮トレーラーを示す =0x80= が1バイト、長さ =16= が4バイト、 =grpc-status: 0\r\n= が16バイト残ります。
 
 合計は43バイトです。
 このときHTTP/2 Trailersは空になります。
-末尾の21バイトは2個目のgRPCフレームと同じ5バイトヘッダ構造なので、同じ応答でもクライアントごとに止まる段階とエラー文言が違いました。
+末尾の21バイトは通常のgRPCフレームと同じく5バイトのヘッダを持つ構造なので、クライアントごとに止まる段階とエラー文言が違いました。
 
-公式例の =buf curl --protocol grpc= は2個目のフレームを読み取ったあと、Protobuf解析前にフラグ =0x80= を弾きます。
-実測版に同梱された =connect-go= v1.19.2の [[https://github.com/connectrpc/connect-go/blob/v1.19.2/protocol_grpc.go#L609-L623][protocol_grpc.go]] で拒否され =invalid envelope flags 128= になります。
+公式例の =buf curl --protocol grpc= は2個目のフレームを読み取ったあと、Protobufの解析前にフラグ =0x80= を弾きます。
+使った =buf curl= に含まれる =connect-go= v1.19.2の [[https://github.com/connectrpc/connect-go/blob/v1.19.2/protocol_grpc.go#L609-L623][protocol_grpc.go]] で拒否され、 =invalid envelope flags 128= になります。
 
-一方 =@connectrpc/connect-node= は [[https://github.com/connectrpc/connect-es/blob/v2.4.2/packages/connect/src/protocol/envelope.ts#L238-L255][envelope.ts]] で圧縮ビットしか見ません。
-[[https://github.com/connectrpc/connect-es/blob/v2.4.2/packages/connect/src/protocol-grpc/transport.ts#L124-L140][transport.ts]] も終了フラグを指定せずにパーサーへ渡します。
+一方 =@connectrpc/connect-node= は、フレームを読む [[https://github.com/connectrpc/connect-es/blob/v2.4.2/packages/connect/src/protocol/envelope.ts#L238-L255][envelope.ts]] で圧縮ビットしか見ていません。
+呼び出し元の [[https://github.com/connectrpc/connect-es/blob/v2.4.2/packages/connect/src/protocol-grpc/transport.ts#L124-L140][transport.ts]] でも終了フラグを指定せずにフレームをパーサーへ渡しています。
 
-そのため続く16バイトをProtobufとして読もうとして先頭の ='g'= で失敗します。
+そのため続く16バイトをProtobufとして読もうとして、先頭の ='g'= で失敗します。
 
-='g'= の =0x67= は =0x67 >>> 3= がフィールド番号 =12= 、 =0x67 & 7= が未定義のwire type =7= になります。
+='g'= の文字コードは =0x67= で、 =0x67 >>> 3= がフィールド番号 =12= 、 =0x67 & 7= が未定義のwire type =7= になります。
 その結果 =[internal] parse binary: illegal tag: field no 12 wire type 7= で落ちます。
 
-=@grpc/grpc-js= はHTTP/2 Trailersに =grpc-status= が届かないままストリームが閉じます。
+=@grpc/grpc-js= ではHTTP/2 Trailersに =grpc-status= が届かないままストリームが閉じます。
 そのため ~code=13 Received RST_STREAM with code 0 (Call ended without gRPC status)~ になります。
 
-上の2つのエラーに当たったら固定 =Content-Length= が付いていないか見ると切り分けが速いと思います。
+上の2つのエラーに当たったら、固定の =Content-Length= が付いていないか確認すると切り分けが速いと思います。
 
-一見すると無関係なProtobufのタグエラーや =RST_STREAM= が、実は末尾の =0x80= フレーム残留に結びついていたのが面白かったですね。
+一見すると無関係に見えるProtobufのタグエラーや =RST_STREAM= が、実は末尾に残った =0x80= のフレームが原因だったのが面白かったですね。
 同じエラーを踏んだときの助けになれば嬉しいです。
 
 * COMMENT Local variables
