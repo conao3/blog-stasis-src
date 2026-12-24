@@ -56119,17 +56119,17 @@ You can browse the full source at [[https://github.com/conao3/lean-leanbolt][con
 :export_date: 2026-12-24 14:34
 :export_updated: 2026-12-24 15:35
 :export_draft: t
-:export_summary: Cloudflare WorkersのネイティブgRPCを両側TypeScriptで書き、無料プランで双方向ストリーミングの全二重往復を実測しました。クライアント実装の要点と、コード以外に必須のゾーン設定をまとめます。
+:export_summary: Cloudflare WorkersのネイティブgRPCを両側TypeScriptで書き、無料プランで双方向ストリーミングの送受信を実測しました。クライアント実装の要点と、コード以外に必須のゾーン設定をまとめます。
 :export_tags: cloudflare cloudflare-workers grpc grpc-web typescript connect-es nodejs http2 stream networking protobuf
 :end:
 
 2026-12-23にCloudflareから [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][gRPC on Workers]] と [[https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers/][Changelog]] が公開されました。
-これでClient streamingと全二重の双方向ストリーミングを含む4方式が使えるようになったようです。
+これでClient streamingと双方向ストリーミングを含む4方式が使えるようになったようです。
 
 ContainerやSpectrumなしで =fetch()= だけで送り終える前に返事が届くのか気になりました。
 そこで両側をTypeScriptで書き、とりあえずWorkers無料プランで試してみました。
 
-結果として1通目の返信を受けてから同じRPCで2通目を送る全二重往復が動きました。
+結果として1通目の返信を受けてから同じRPCで2通目を送るやり取りがそのまま動きました。
 
 [[./resources/public/img/5fe090-bidi-timeline.svg]]
 
@@ -56147,7 +56147,7 @@ WorkersのFetch APIはHTTP/2 Trailersを直接は扱えません。
 サーバー側は =createConnectRouter= で =grpcWeb: true= を有効にし、 =createFetchHandler= で受けるだけです。
 詳しい手順は [[https://developers.cloudflare.com/workers/runtime-apis/grpc/][公式のgRPCドキュメント]] に譲ります。
 
-*** 全二重クライアントの実装と実測
+*** 双方向クライアントの実装と実測
 
 クライアントは =@connectrpc/connect-node= の =createGrpcTransport= で書きました。
 公式例から生成した =Greeter= とデプロイ先の =baseUrl= を使い、ここでは記録部分を簡略化しています。
@@ -56179,7 +56179,7 @@ for await (const reply of client.chat(sendNames())) {
 1通目の往復は29msですね。
 
 入力を閉じずに =+61ms= で ="Sam"= を送ると =+69ms= で ="Hello, Sam!"= を受信しました。
-確立済みストリーム上の2通目は8msで返っており全二重で動いています。
+確立済みストリーム上の2通目は8msで返っており、送信を閉じずに双方向でやり取りできています。
 
 ちなみにUnaryの =SayHello= も =@connectrpc/connect-node= と =@grpc/grpc-js= の両方で成功しました。
 
@@ -56205,9 +56205,9 @@ SSL/TLS暗号化モードはFull以上、ポートは443が要件ですね。
 認証が必要ならサービス側で行う必要があります。
 
 また [[https://developers.cloudflare.com/workers/runtime-apis/grpc/#supported-features][Supported features]] の通りWorkerへ直接gRPC-Webでつなぐときの双方向通信は半二重です。
-ブラウザ向けの =createGrpcWebTransport= も双方向通信には非対応なので、Node.jsのCLIやバックエンドから全二重ストリームを使いたい場面で便利だと思います。
+ブラウザ向けの =createGrpcWebTransport= も双方向通信には非対応なので、Node.jsのCLIやバックエンドから双方向ストリームを使いたい場面で便利だと思います。
 
-正直なところContainerなしで無料プランのWorkersからフルTypeScriptで全二重gRPCが動くのは手軽で良いですね。
+正直なところContainerなしで無料プランのWorkersからフルTypeScriptで双方向gRPCが動くのは手軽で良いですね。
 ちょっと試すだけでも面白いので気になる方はぜひ触ってみてください。
 
 * Cloudflare WorkersのgRPCでUnary応答が固定長になると壊れる条件とTypeScriptクライアントのエラー
