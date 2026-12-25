@@ -157,17 +157,32 @@
     (let [process (-> (ProcessBuilder. ["node" script])
                       (.redirectError java.lang.ProcessBuilder$Redirect/INHERIT)
                       .start)]
-      {:writer (io/writer (.getOutputStream process))
+      {:script script
+       :process process
+       :writer (io/writer (.getOutputStream process))
        :reader (io/reader (.getInputStream process))})))
 
 
 (defn node-request
   [worker request]
-  (let [{:keys [writer reader]} @worker]
+  (let [{:keys [script process writer reader]} @worker
+        stopped (fn [cause]
+                  (let [exit (when (.waitFor process 5 java.util.concurrent.TimeUnit/SECONDS)
+                               (.exitValue process))]
+                    (ex-info (str "Node worker stopped: " script
+                                  " (exit code " (or exit "unknown") ", see stderr above; run `npm ci` if a package is missing)")
+                             {:script script :exit exit}
+                             cause)))]
     (locking worker
-      (.write writer (str (json/write-str request) "\n"))
-      (.flush writer)
-      (json/read-str (.readLine reader) :key-fn keyword))))
+      (let [line (try
+                   (.write writer (str (json/write-str request) "\n"))
+                   (.flush writer)
+                   (.readLine reader)
+                   (catch java.io.IOException e
+                     (throw (stopped e))))]
+        (when-not line
+          (throw (stopped nil)))
+        (json/read-str line :key-fn keyword)))))
 
 
 (def highlighter (node-worker "bin/highlight.mjs"))
@@ -486,6 +501,30 @@
     path))
 
 
+(def metadata-date-pattern
+  #"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?")
+
+
+(defn validate-entry-metadata
+  "Check the header of the post or article at PATH.
+  A draft may omit its title and dates."
+  [path {:keys [title date updated draft]}]
+  (let [fail (fn [message] (throw (ex-info (str message ": " path) {:path path})))
+        draft? (= "true" (some-> draft str/lower-case))]
+    (doseq [[field value] [["Date" date] ["Updated" updated]]
+            :when value]
+      (when-not (and (re-matches metadata-date-pattern value)
+                     (try (rfc3339 value)
+                          (catch java.time.format.DateTimeParseException _ nil)))
+        (fail (str "Invalid " field " (expected YYYY-MM-DD or YYYY-MM-DD HH:MM, got " (pr-str value) ")"))))
+    (when-not draft?
+      (when (str/blank? title)
+        (fail "Missing Title"))
+      (when-not (or date (and updated (article-path? path)))
+        (fail (if (article-path? path) "Missing Date or Updated" "Missing Date"))))
+    path))
+
+
 (defn content-entry?
   [page]
   (or (:post? page) (:article? page)))
@@ -508,9 +547,38 @@
   (str/trim (String. (.decode (java.util.Base64/getDecoder) s) "UTF-8")))
 
 
-(defn plain-markdown
+(defn split-fenced-code
+  "Split Markdown into [code? text] segments that concatenate back to BODY.
+  The newline after a closing fence starts the next segment.
+  A fence without a closing line runs to the end, as in CommonMark."
   [body]
-  (-> body
+  (loop [[line & more] (re-seq #"[^\n]*\n|[^\n]+" body)
+         fence nil
+         code? false
+         current []
+         segments []]
+    (let [flush-segment #(cond-> segments (seq current) (conj [code? (apply str current)]))]
+      (cond
+        (nil? line)
+        (flush-segment)
+
+        fence
+        (let [[_ closing] (re-matches #"\s*(`{3,}|~{3,})\s*" line)]
+          (if (and closing (= (first closing) (first fence)) (<= (count fence) (count closing)))
+            (recur more nil false
+                   (if (str/ends-with? line "\n") ["\n"] [])
+                   (conj segments [true (str (apply str current) (str/trim-newline line))]))
+            (recur more fence true (conj current line) segments)))
+
+        :else
+        (if-let [[_ backticks tildes] (re-matches #"(?s)\s*(?:(`{3,})[^`]*|(~{3,}).*)" line)]
+          (recur more (or backticks tildes) true [line] (flush-segment))
+          (recur more nil false (conj current line) segments))))))
+
+
+(defn plain-markdown-prose
+  [text]
+  (-> text
       (str/replace #"<div class=\"github-card\" data-repo=\"([^\"]+)\"><a href=\"([^\"]+)\">.*?(?:<span class=\"github-card-description\">(.*?)</span>.*?)?</a></div>"
                    (fn [[_ repo href description]]
                      (str "[" repo "](" href ")" (when description (str ": " description)))))
@@ -536,8 +604,17 @@
       (str/replace #"(?m)^<sup><a id=\"fn\.(\d+)\" href=\"#fnr\.\d+\">\d+</a></sup> " "[^$1]: ")
       (str/replace #"\]\((?:\.\./)+resources/public/" (str "](" site-url "/"))
       (str/replace #"\]\(/" (str "](" site-url "/"))
-      (str/replace #"\n{3,}" "\n\n")
-      str/trim))
+      (str/replace #"\n{3,}" "\n\n")))
+
+
+(defn plain-markdown
+  "Rewrite cards, math, footnotes and site links as plain Markdown.
+  Fenced code is kept as written."
+  [body]
+  (->> (split-fenced-code body)
+       (map (fn [[code? text]] (if code? text (plain-markdown-prose text))))
+       (apply str)
+       str/trim))
 
 
 (defn tag-path
@@ -1874,6 +1951,7 @@
                                    path (str (subs k 0 (- (count k) 3)) ".html")
                                    article? (article-path? path)
                                    _ (when article? (validate-article-path path))
+                                   _ (when-not (= path "/index.html") (validate-entry-metadata path (:metadata p)))
                                    obj {:title (:title (:metadata p))
                                         :path path
                                         :url (page-url path)

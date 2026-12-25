@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
-import { extname, join, relative, resolve } from "node:path"
+import { basename, extname, join, relative, resolve } from "node:path"
 
 const targets = [
+  ".github",
   "src",
+  "test",
   "docs",
   "scripts",
   "bin",
@@ -11,10 +13,15 @@ const targets = [
   "resources/maps",
   "resources/contributions/config.json",
   "resources/contributions/records.json",
+  "Makefile",
   "README.md",
+  "deps.edn",
+  "flake.nix",
+  "package.json",
+  "wrangler.toml",
 ]
 
-const textExtensions = new Set([".clj", ".cljs", ".css", ".html", ".js", ".json", ".md", ".mjs", ".sh", ".svg", ".txt", ".xml"])
+const textExtensions = new Set([".clj", ".cljs", ".css", ".edn", ".el", ".html", ".js", ".json", ".md", ".mjs", ".nix", ".sh", ".svg", ".toml", ".txt", ".xml", ".yml"])
 const forbidden = [
   { char: "\u00b7", code: "U+00B7" },
   { char: "\u30fb", code: "U+30FB" },
@@ -25,7 +32,7 @@ function* walk(target) {
   const full = resolve(target)
   const info = statSync(full)
   if (info.isFile()) {
-    if (textExtensions.has(extname(full))) yield full
+    if (basename(full) === "Makefile" || textExtensions.has(extname(full))) yield full
     return
   }
   for (const name of readdirSync(full)) {
