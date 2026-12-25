@@ -13,8 +13,8 @@ A static blog built with [Stasis](https://github.com/magnars/stasis), a simple a
 ## Requirements
 
 - [Nix](https://nixos.org/) with flakes enabled
-- Clojure
-- Node.js (for Wrangler CLI)
+
+The development shell provides the JDK, Clojure, and Node.js.
 
 ## Getting Started
 
@@ -46,20 +46,33 @@ The screenshots in this README show sample data.
 
 ```
 .
-├── contents.org          # Blog articles (Org-mode source)
+├── contents.org          # Blog posts (Org-mode source)
+├── articles.org          # Articles that are kept up to date (Org-mode source)
 ├── deps.edn              # Clojure dependencies
 ├── flake.nix             # Nix flake configuration
-├── Makefile              # Development server and build tasks
+├── Makefile              # Development server, build, test, and check tasks
 ├── package.json          # Node.js dependencies
+├── wrangler.toml         # Cloudflare Worker configuration
+├── bin/
+│   ├── highlight.mjs     # Code highlighting worker used by the build
+│   └── og-image.mjs      # Card image worker used by the build
+├── scripts/              # Checks, generators, and the Org exporter
 ├── src/
 │   └── blog_clojure/
-│       └── core.clj      # Main application logic
+│       ├── core.clj      # Pages, feeds, export, and development server
+│       ├── contributions.clj # OSS contribution pages
+│       ├── oss_map.clj   # Interactive maps
+│       ├── portfolio.clj # Portfolio pages
+│       └── sites.clj     # Site list page
+├── test/
+│   └── blog_clojure/     # Clojure tests
 ├── dev/
 │   └── user.clj          # Development utilities
 ├── resources/
 │   └── public/           # Static assets (images, etc.)
 └── generated/
     ├── contents/         # Markdown files exported from Org-mode
+    ├── post-index.json   # Catalog of published posts and articles
     └── spectrum/         # Adobe Spectrum design tokens
 ```
 
@@ -70,7 +83,7 @@ The screenshots in this README show sample data.
 ![Tag index with the number of posts for each tag](images/tags.png)
 
 1. Add a new top-level heading in `contents.org`
-2. Set the required properties:
+2. Set the properties:
    - `export_title` - Article title
    - `export_file_name` - Output filename
    - `export_date` - Publication date
@@ -87,7 +100,11 @@ make build
 
 ## Deployment
 
-The site is the Cloudflare Worker `blog-stasis-src`, which serves `target/` as static assets on the custom domain s.conao3.com (`wrangler.toml`). Deploy by running the `deploy` workflow (`.github/workflows/deploy.yml`) on `master`; it runs `make build` and then `npx wrangler deploy`.
+The site is the Cloudflare Worker `blog-stasis-src`, which serves `target/` as static assets on the custom domain s.conao3.com (`wrangler.toml`). Deploy by running the `deploy` workflow (`.github/workflows/deploy.yml`) on `master`:
+
+1. `make build` generates `target/`, and `make package` packs it into `build/dist.tar.gz` and writes its checksum to `SITE_SHA256`.
+2. The archive is uploaded to the `site` GitHub release.
+3. `SITE_SHA256` is committed to the `deploy` branch. Workers Builds runs `make fetch-site`, which downloads the archive, verifies the checksum, and unpacks it into `target/`.
 
 The Worker has no script, so every request is served from the static assets and does not count toward the Workers request limit. Content negotiation is two Cloudflare Transform Rules (URL rewrites) on the `conao3.com` zone, defined in `cloudflare/request-transform.json`: a request for `/` or a post whose `Accept` header contains `text/markdown` is rewritten to the Markdown version (`<path>.md`, built from `generated/contents/`). After changing the file, apply it with `PUT /zones/<zone ID>/rulesets/phases/http_request_transform/entrypoint`. Response headers come from `resources/_headers`, which the build copies to `target/_headers`: every response has `Vary: Accept` and a `Link` header pointing to `sitemap.xml` and `llms.txt`, the top page also links to its Markdown version (posts link to theirs from the HTML `<head>`), Markdown versions link to their HTML page as canonical, `.md` and `.org` sources are served as UTF-8 text, preview pages under `/preview/` carry `X-Robots-Tag: noindex`, and images, card images and `/assets/` are cached for an hour. The build also writes `robots.txt`, `sitemap.xml`, `llms.txt`, an Atom feed (`feed.xml`, the latest 30 posts), and JSON-LD (`WebSite` and `Person` on the top page, `BlogPosting` and `BreadcrumbList` on posts, `ProfilePage` on the portfolio). Every page has a canonical URL, OGP and Twitter card tags, and the portfolio pages link each other with `hreflang`. Headings in a post body start at `h2`, so the post title is the only `h1`.
 
@@ -97,13 +114,24 @@ The build reads the Markdown files committed under `generated/contents/`, so a p
 
 ### Checks
 
-Run image checks, symbol checks, and contribution updater tests:
+Run every test:
+
+```bash
+make test
+```
+
+`make test-node` runs the script tests and `make test-clojure` runs the site generator tests. Run the content and format checks:
 
 ```bash
 make check-images
 make check-symbols
-node --test scripts/update-contributions.test.mjs
+make check-svg-fonts
+make check-post-index
+make check-golden
+nix fmt -- --ci
 ```
+
+After changing a published post, run `make post-index` and commit `generated/post-index.json`.
 
 ### OSS Contributions
 

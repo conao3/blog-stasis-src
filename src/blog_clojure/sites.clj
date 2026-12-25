@@ -37,13 +37,20 @@
     :lang "ja"
     :text "JSON Schema の変更前と変更後を比較し、後方互換性を壊す変更と、通らなくなる値の例を返すツール。Lean 4 で作った leanpact をブラウザ内で動かします。"
     :source "https://github.com/conao3/lean-leanpact"}
+   {:name "Money Split"
+    :host "s.conao3.com/tools/money-split"
+    :url "https://s.conao3.com/tools/money-split/"
+    :lang "en"
+    :text "Lean 4 で合計保存と丸めを証明した金額計算ライブラリ leancent の按分計算シミュレータ。等分、比率、日割り、返金の計算をブラウザ内で行います。"
+    :source "https://github.com/conao3/lean-leancent"}
    {:name "GNU Emacs マニュアル (機械翻訳)"
     :host "emacs-doc.conao3.com"
     :lang "ja"
     :text "GNU Emacs に同梱のマニュアルを PLaMo 翻訳で日本語に機械翻訳したもの。Emacs の開発版 (master) に合わせて毎日更新します。"
     :source "https://github.com/conao3/emacs-doc"}
    {:name "ritsulint"
-    :host "ritsulint.conao3.com"
+    :host "s.conao3.com/tools/ritsulint"
+    :url "https://s.conao3.com/tools/ritsulint/"
     :lang "ja"
     :text "日本の法令の linter。e-Gov 法令検索の法令 XML を読み、読替えの引用、位置で指す参照、番号、目次が条文と合わない箇所を一覧にします。"
     :source "https://github.com/conao3/rust-ritsulint"}
@@ -52,7 +59,8 @@
     :lang "en"
     :text "トピックごとに 1 冊の本として書く、個人の知識ベース。英語の語彙、Org Mode、pstack などのガイドを置いています。"}
    {:name "Cloudflare Agents samples"
-    :host "cloudflare-agents-sample.conao3.com"
+    :host "s.conao3.com/tools/cloudflare-agents"
+    :url "https://s.conao3.com/tools/cloudflare-agents/"
     :lang "en"
     :text "Cloudflare Agents のプラットフォームで作ったサンプルを並べたダッシュボード。"
     :source "https://github.com/conao3/cloudflare-agents-sample"}])

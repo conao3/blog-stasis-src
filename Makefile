@@ -11,11 +11,24 @@ dev:
 build:
 	clojure -X blog-clojure.core/export
 
+.PHONY: test
+test: test-node test-clojure
+
+.PHONY: test-node
+test-node:
+	node --test scripts/*.test.mjs
+
+.PHONY: test-clojure
+test-clojure:
+	clojure -M:test
+
 .PHONY: package
 package:
 	mkdir -p build
 	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --pax-option=delete=atime,delete=ctime \
-	  -C target -cf - . | gzip -n -9 > $(SITE_ARCHIVE)
+	  -C target -cf $(SITE_ARCHIVE:.gz=) .
+	gzip -n -9 -c $(SITE_ARCHIVE:.gz=) > $(SITE_ARCHIVE)
+	rm -f $(SITE_ARCHIVE:.gz=)
 	sha256sum $(SITE_ARCHIVE) | cut -d" " -f1 > SITE_SHA256
 
 .PHONY: fetch-site

@@ -1,8 +1,14 @@
+// Check that every image in published posts and articles exists under resources/public.
+//
+// Usage:
+//   node scripts/check-images.mjs
+//
+// Exits 1 when any image is missing or external.
+
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-
-const root = resolve("generated/contents")
-const publicDir = resolve("resources/public")
+import { pathToFileURL } from "node:url"
+import { parseHeader, stripFences } from "./post-index.mjs"
 
 function* markdownFiles(dir) {
   for (const name of readdirSync(dir)) {
@@ -12,27 +18,46 @@ function* markdownFiles(dir) {
   }
 }
 
-const problems = []
-let count = 0
-for (const file of markdownFiles(root)) {
-  const text = readFileSync(file, "utf8")
-  const header = text.split(/\n\s*\n/)[0]
-  if (/^Draft:\s*true$/m.test(header)) continue
-  const prose = text
-    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
-    .replace(/`[^`\n]*`/g, "")
-  for (const [, target] of prose.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)/g)) {
-    count++
-    const where = relative(".", file)
-    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
-      problems.push(`${where}: ${target} is not in resources/public`)
-      continue
-    }
-    const path = resolve(dirname(file), decodeURI(target.split(/[?#]/)[0]))
-    if (!path.startsWith(publicDir + "/")) problems.push(`${where}: ${target} is not in resources/public`)
-    else if (!existsSync(path)) problems.push(`${where}: ${target} does not exist`)
-  }
+export function imageTargets(body) {
+  const prose = stripFences(body).replace(/`[^`\n]*`/g, "")
+  return [
+    ...[...prose.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)/g)].map((m) => m[1]),
+    ...[...prose.matchAll(/<img\b[^>]*?\ssrc=(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]),
+  ]
 }
-for (const problem of problems) console.log(problem)
-console.log(`${count} images, ${problems.length} problems`)
-process.exit(problems.length ? 1 : 0)
+
+export function checkImage(target, file, publicDir) {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) return `${target} is not in resources/public`
+  let name
+  try {
+    name = decodeURIComponent(target.split(/[?#]/)[0])
+  } catch {
+    return `${target} has an invalid percent escape`
+  }
+  const path = name.startsWith("/") ? join(publicDir, name) : resolve(dirname(file), name)
+  if (!path.startsWith(publicDir + "/")) return `${target} is not in resources/public`
+  if (!existsSync(path)) return `${target} does not exist`
+  return null
+}
+
+export function main(root = process.cwd()) {
+  const publicDir = resolve(root, "resources/public")
+  const problems = []
+  let count = 0
+  for (const file of markdownFiles(resolve(root, "generated/contents"))) {
+    const { meta, body } = parseHeader(readFileSync(file, "utf8"))
+    if (meta.draft) continue
+    for (const target of imageTargets(body)) {
+      count++
+      const problem = checkImage(target, file, publicDir)
+      if (problem) problems.push(`${relative(root, file)}: ${problem}`)
+    }
+  }
+  for (const problem of problems) console.log(problem)
+  console.log(`${count} images, ${problems.length} problems`)
+  return problems.length ? 1 : 0
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  process.exitCode = main()
+}

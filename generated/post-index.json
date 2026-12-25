@@ -1,5 +1,77 @@
 [
   {
+    "url": "/blog/2026/c25b30",
+    "kind": "blog",
+    "id": "c25b30",
+    "lang": "en",
+    "pair": "/blog/2026/5fe090",
+    "date": "2026-12-25",
+    "datetime": "2026-12-25T17:30",
+    "updated": "2026-12-25",
+    "title": "Native gRPC on Cloudflare Workers in Full TypeScript",
+    "tags": [
+      "cloudflare",
+      "cloudflare-workers",
+      "grpc",
+      "grpc-web",
+      "typescript",
+      "connect-es",
+      "nodejs",
+      "http2",
+      "stream",
+      "networking",
+      "protobuf"
+    ],
+    "summary": "I tested bidirectional gRPC streaming on the Cloudflare Workers Free Plan in TypeScript, plus the fixed Content-Length trap and zone setup.",
+    "headings": [
+      "Edge Translation and Bidirectional Streaming Measurements",
+      "Bidirectional Client Code and Measured Timings",
+      "Fixed-Length Response Failures and Client Errors",
+      "Required Zone Settings and 403 Responses",
+      "Limits and Practical Fit"
+    ],
+    "linksTo": [
+      "/blog/2026/300455"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/5fe090",
+    "kind": "blog",
+    "id": "5fe090",
+    "lang": "ja",
+    "pair": "/blog/2026/c25b30",
+    "date": "2026-12-24",
+    "datetime": "2026-12-24T14:34",
+    "updated": "2026-12-25",
+    "title": "Cloudflare WorkersのネイティブgRPCをフルTypeScriptで動かす: 無料プランでの双方向ストリーミング実測と必須設定",
+    "tags": [
+      "cloudflare",
+      "cloudflare-workers",
+      "grpc",
+      "grpc-web",
+      "typescript",
+      "connect-es",
+      "nodejs",
+      "http2",
+      "stream",
+      "networking",
+      "protobuf"
+    ],
+    "summary": "Cloudflare WorkersのネイティブgRPCをフルTypeScriptで書き、無料プランで双方向ストリーミングを実測しました。応答が固定長になると壊れる条件と各クライアントのエラー、必須のゾーン設定もまとめます。",
+    "headings": [
+      "エッジ変換の仕組みと双方向ストリーミングの実測",
+      "双方向クライアントの実装と実測",
+      "応答を固定長にすると壊れる条件とエラーの見え方",
+      "コード以外に必要な設定と403の挙動",
+      "導入前に押さえておきたい制約と使いどころ"
+    ],
+    "linksTo": [
+      "/blog/2026/940f0e"
+    ],
+    "inboundCount": 1
+  },
+  {
     "url": "/blog/2026/caac34",
     "kind": "blog",
     "id": "caac34",
@@ -1760,9 +1832,10 @@
       "Closing"
     ],
     "linksTo": [
-      "/blog/2026/bb15df"
+      "/blog/2026/bb15df",
+      "/blog/2026/c25b30"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/940f0e",
@@ -1798,9 +1871,10 @@
       "おわりに"
     ],
     "linksTo": [
+      "/blog/2026/5fe090",
       "/blog/2026/62c78e"
     ],
-    "inboundCount": 3
+    "inboundCount": 4
   },
   {
     "url": "/blog/2026/c973c6",
@@ -4802,7 +4876,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:38",
     "updated": "2026-12-21",
-    "title": "ritsulint: a linter for Japanese law that checks all 8,986 e-Gov statutes in 90 seconds, with conflicts confirmed in 44",
+    "title": "ritsulint: a linter for Japanese law that checks all 8,986 e-Gov statutes in 90 seconds, with conflicts confirmed in 43",
     "tags": [
       "rust",
       "lean",
@@ -5876,7 +5950,7 @@
     "date": "2026-11-17",
     "datetime": "2026-11-17T16:37",
     "updated": "2026-12-21",
-    "title": "e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを44法令で出すritsulintを作った",
+    "title": "e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを43法令で出すritsulintを作った",
     "tags": [
       "rust",
       "lean",

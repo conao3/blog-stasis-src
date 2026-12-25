@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif">
+  <style>text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }</style>
+  <defs>
+    <marker id="sq-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f4c81"/>
+    </marker>
+    <marker id="sq-arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#136f45"/>
+    </marker>
+    <marker id="sq-arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="600" rx="16" fill="#fff"/>
+
+  <!-- Single RPC Outer Frame -->
+  <rect x="28" y="36" width="904" height="536" rx="16" fill="#fafbff" stroke="#5b3a99" stroke-width="2"/>
+  <rect x="320" y="16" width="320" height="40" rx="10" fill="#f3effb" stroke="#5b3a99" stroke-width="2"/>
+  <text x="480" y="43" font-size="22" font-weight="700" text-anchor="middle" fill="#5b3a99">2 round-trips on 1 RPC</text>
+
+  <!-- Highlight Band: Reply received while still able to send next message -->
+  <rect x="52" y="218" width="856" height="176" rx="12" fill="#fef9e7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+  <!-- Actors -->
+  <rect x="152" y="72" width="216" height="58" rx="12" fill="#e8eef7" stroke="#0f4c81" stroke-width="2.5"/>
+  <text x="260" y="109" font-size="22" font-weight="700" text-anchor="middle" fill="#0f4c81">Node.js</text>
+
+  <rect x="636" y="72" width="268" height="58" rx="12" fill="#e7f5ee" stroke="#136f45" stroke-width="2.5"/>
+  <text x="770" y="109" font-size="22" font-weight="700" text-anchor="middle" fill="#136f45">Cloudflare Workers</text>
+
+  <!-- Lifelines -->
+  <line x1="260" y1="130" x2="260" y2="542" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,6"/>
+  <line x1="770" y1="130" x2="770" y2="542" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,6"/>
+
+  <!-- Row 1: +32 ms send "Ana" -->
+  <text x="164" y="189" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="end" fill="#0f4c81">+32 ms</text>
+  <circle cx="260" cy="182" r="6" fill="#0f4c81"/>
+  <line x1="268" y1="182" x2="760" y2="182" stroke="#0f4c81" stroke-width="3.2" marker-end="url(#sq-arr-blue)"/>
+  <text x="515" y="168" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#0f4c81">"Ana"</text>
+
+  <!-- Row 2: +61 ms recv "Hello, Ana!" -->
+  <text x="164" y="269" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="end" fill="#136f45">+61 ms</text>
+  <circle cx="260" cy="262" r="6" fill="#136f45"/>
+  <line x1="766" y1="262" x2="274" y2="262" stroke="#136f45" stroke-width="3.2" marker-end="url(#sq-arr-green)"/>
+  <text x="515" y="248" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#136f45">"Hello, Ana!"</text>
+
+  <!-- Continuity arrow on Node.js lifeline + middle callout -->
+  <line x1="260" y1="274" x2="260" y2="350" stroke="#b45309" stroke-width="3" marker-end="url(#sq-arr-amber)"/>
+  <rect x="280" y="284" width="470" height="38" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="515" y="310" font-size="20" font-weight="700" text-anchor="middle" fill="#92400e">After reply, send next name on same RPC</text>
+
+  <!-- Row 3: +61 ms send "Sam" -->
+  <text x="164" y="371" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="end" fill="#0f4c81">+61 ms</text>
+  <circle cx="260" cy="364" r="6" fill="#0f4c81"/>
+  <line x1="268" y1="364" x2="760" y2="364" stroke="#0f4c81" stroke-width="3.2" marker-end="url(#sq-arr-blue)"/>
+  <text x="515" y="350" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#0f4c81">"Sam"</text>
+
+  <!-- Send-side close marker on Node.js lifeline -->
+  <path d="M251,419 L269,437 M269,419 L251,437" fill="none" stroke="#0f4c81" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="284" y="435" font-size="20" font-weight="700" fill="#0f4c81">End send</text>
+
+  <!-- Row 4: +69 ms recv "Hello, Sam!" -->
+  <text x="164" y="493" font-size="20" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="end" fill="#136f45">+69 ms</text>
+  <circle cx="260" cy="486" r="6" fill="#136f45"/>
+  <line x1="766" y1="486" x2="274" y2="486" stroke="#136f45" stroke-width="3.2" marker-end="url(#sq-arr-green)"/>
+  <text x="515" y="472" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace" text-anchor="middle" fill="#136f45">"Hello, Sam!"</text>
+
+  <!-- RPC End Footer -->
+  <line x1="260" y1="542" x2="770" y2="542" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="440" y="524" width="150" height="36" rx="8" fill="#f3effb" stroke="#5b3a99" stroke-width="1.5"/>
+  <text x="515" y="549" font-size="20" font-weight="700" text-anchor="middle" fill="#5b3a99">RPC end</text>
+</svg>
