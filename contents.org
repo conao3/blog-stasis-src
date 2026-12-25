@@ -56271,7 +56271,7 @@ return new Response(stream, { status: res.status, headers });
 こちらは問題なく成功しました。
 基本はハンドラーの =Response= をそのまま返すべきですが、本文を読みたいときはこの形で回避できます。
 
-メモリへの読み込みと固定長のどちらが分かれ目か確かめるため、Unaryメソッドで4通りを比べました。
+メモリへの読み込みと固定長のどちらが原因か確かめるため、Unaryメソッドで4通りを比べました。
 
 | 応答の返し方 | 結果 | 返ったHTTP/2応答 |
 |---+---+---|
@@ -56302,7 +56302,7 @@ return new Response(readable, { status: res.status, headers });
 =headers.delete("content-length")= を呼んでも =content-length: 43= が付きました。
 [[https://developers.cloudflare.com/workers/runtime-apis/response/#set-the-content-length-header][WorkersのResponse仕様]] の通り、ランタイムは =ArrayBuffer= や文字列、 =FixedLengthStream= から =Content-Length= を自動で補います。
 
-今回のUnary応答では、分かれ目はバッファリングではなく固定長になるかどうかでした。
+今回のUnary応答では、バッファリングそのものではなく固定長になるかどうかが原因でした。
 
 今回の実測は2026-12-24に =conao3.dev= のWorkers無料プランで =Workers= を渡したUnary応答で行いました。
 環境は =wrangler= 4.62.0、Node v24.22.3、 =@connectrpc/connect= 2.4.2、 =@connectrpc/connect-node= 2.4.2、 =@bufbuild/protobuf= 2.11.0、 =@grpc/grpc-js= 1.14.7、 =buf curl= 1.69.0です。
@@ -56310,7 +56310,7 @@ return new Response(readable, { status: res.status, headers });
 ** 同じ43バイトの応答で3つのクライアントが出すエラー
 
 失敗時の応答はどのクライアントでも同じ43バイトです。
-それでも3つのクライアントで次のようにエラーが分かれました。
+それでも3つのクライアントでそれぞれ違うエラーが出ました。
 
 #+begin_src text
 buf curl --protocol grpc:
@@ -56323,13 +56323,13 @@ protocol error: invalid envelope flags 128
 code=13 Received RST_STREAM with code 0 (Call ended without gRPC status)
 #+end_src
 
-この差は43バイトの内訳を見るとすっきりします。
+なぜエラーが違うのかは、43バイトの内訳を見ると分かります。
 成功時の本文は、先頭 =0x00= の1バイト、長さ4バイト、メッセージ17バイトの計22バイトです。
 
 失敗時はその後ろに =0x80= の1バイト、長さ =16= の4バイト、 =grpc-status: 0\r\n= の16バイトが残り計43バイトになります。
 このときHTTP/2のTrailersは空です。
 
-末尾の21バイトも5バイトヘッダを持つフレーム構造なので、クライアントごとに止まる段階が変わりました。
+末尾の21バイトも5バイトヘッダを持つフレーム構造なので、クライアントごとに引っかかる場所が違います。
 
 =buf curl --protocol grpc= は2個目のフレームでProtobuf解析前にフラグ =0x80= を弾きます。
 同梱の =connect-go= v1.19.2の [[https://github.com/connectrpc/connect-go/blob/v1.19.2/protocol_grpc.go#L609-L623][protocol_grpc.go]] が拒否するため、 =invalid envelope flags 128= になります。
@@ -56340,7 +56340,7 @@ code=13 Received RST_STREAM with code 0 (Call ended without gRPC status)
 そのため =grpc-status: 0\r\n= を2個目のProtobufメッセージとして読み始めます。
 先頭 ='g'= は =0x67= で、 ~0x67 >>> 3 = 12~ がフィールド番号、 ~0x67 & 7 = 7~ が未定義のwire typeです。
 
-こうして =[internal] parse binary: illegal tag: field no 12 wire type 7= が起きます。
+こうして =[internal] parse binary: illegal tag: field no 12 wire type 7= で失敗します。
 謎のフィールド番号12とwire type 7は、実は ='g'= の1バイトだったのですね。
 
 =@grpc/grpc-js= はTrailersに =grpc-status= が届かないままストリームが閉じます。
@@ -56397,7 +56397,8 @@ req.end(frame);
 当てはまれば、Workerやミドルウェアで =arrayBuffer()= や文字列、 =FixedLengthStream= から =Response= を作り直していないか確認すると速いと思います。
 元の =Response= をそのまま返すか、サイズ未指定の =ReadableStream= へ包み直せば解消します。
 
-無関係に見えるProtobufのタグエラーや =RST_STREAM= が、実は末尾の =0x80= フレームから起きていたのが面白かったですね。
+無関係に見えるProtobufのタグエラーや =RST_STREAM= も、元をたどると末尾に残った =0x80= フレームが原因でした。
+実際にフレームを追ってみると、クライアントごとの挙動の違いがはっきり見えてきますね。
 同じエラーを踏んだときの助けになれば嬉しいです。
 
 * COMMENT Local variables
