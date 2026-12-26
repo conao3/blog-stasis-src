@@ -25909,7 +25909,7 @@ bbはタスクごとにgit worktreeでリポジトリの作業ディレクトリ
 ほかのPCのエージェントもheliosからT3 CodeとbbそれぞれのCLIで動かします。
 bbはほかのPCをつないでそのPCでスレッドを動かせるので、heliosのbbにeosをつないでおき、 =bb thread spawn --machine conao-nixos-eos= でeosにスレッドを立てます。
 
-T3 CodeはGUIからなら接続した別のPCにスレッドを立てられるので、CLIの =t3 thread= でも接続先を指定できるように [[https://github.com/conao3/nixos-configuration/blob/bb949af/pkgs/t3code-thread-cli-environment.patch][パッチ]] で =--environment= を加えました。
+T3 CodeはGUIからなら接続した別のPCにスレッドを立てられるので、CLIの =t3 thread= でも接続先を指定できるように [[https://github.com/conao3/nixos-configuration/blob/542018f/pkgs/t3code-thread-cli-environment.patch][パッチ]] で =--environment= を加えました。
 heliosで =t3 thread start --environment <eosの接続先のID>= を実行すると、eosのT3 Codeにスレッドが立ちます。
 
 ** ターンの終わりで状態を決める
@@ -25922,7 +25922,7 @@ BLOCKED: <the question for the owner and the options, with the one you recommend
 FAILED: <what you tried and why you could not go on>
 #+end_example
 
-ワーカーのターンが終わると、管理サーバーは最終メッセージを [[https://github.com/conao3/nixos-configuration/blob/767db70/pkgs/agent-board-server.py#L387-L393][次の関数]] に渡します。
+ワーカーのターンが終わると、管理サーバーは最終メッセージを [[https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py#L387-L393][次の関数]] に渡します。
 
 #+begin_src python
 def outcome(text):
@@ -26073,7 +26073,7 @@ bb creates a separate working directory of the repository with git worktree for 
 helios also runs the agents on the other PC through the T3 Code and bb CLIs.
 bb can connect another PC and run threads on it, so I connected eos to bb on helios and open threads on eos with =bb thread spawn --machine conao-nixos-eos=.
 
-T3 Code can open a thread on another connected PC from its GUI, so I added =--environment= with a [[https://github.com/conao3/nixos-configuration/blob/bb949af/pkgs/t3code-thread-cli-environment.patch][patch]] so that the CLI's =t3 thread= can name the target PC too.
+T3 Code can open a thread on another connected PC from its GUI, so I added =--environment= with a [[https://github.com/conao3/nixos-configuration/blob/542018f/pkgs/t3code-thread-cli-environment.patch][patch]] so that the CLI's =t3 thread= can name the target PC too.
 Running =t3 thread start --environment <eos environment ID>= on helios opens a thread in T3 Code on eos.
 
 ** Setting the state at the end of the turn
@@ -26086,7 +26086,7 @@ BLOCKED: <the question for the owner and the options, with the one you recommend
 FAILED: <what you tried and why you could not go on>
 #+end_example
 
-Once a worker's turn ends, the management server passes the final message to [[https://github.com/conao3/nixos-configuration/blob/767db70/pkgs/agent-board-server.py#L387-L393][this function]].
+Once a worker's turn ends, the management server passes the final message to [[https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py#L387-L393][this function]].
 
 #+begin_src python
 def outcome(text):
@@ -36921,7 +36921,7 @@ Nixや [[/blog/2026/a2aa98][Home Manager]] を毎日使っていて困ってい�
 技術的に動かなかったわけではありません。
 作ってみて初めて、Nixpkgsと公式キャッシュに乗る限り避けられない3つの壁に気づきました。
 
-リポジトリは [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] で、実機の設定は [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]] に置いています。
+リポジトリは [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] で、実機の設定は [[https://github.com/conao3/nixos-configuration/tree/ff231d177d3631ce6487dd5eeda5408e39327135][conao3/nixos-configuration]] に置いています。
 
 [[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
 
@@ -36946,7 +36946,7 @@ Nixpkgsの更新を待てない例外パッケージだけを別レジストリ�
 一連の流れは実機で通りました。
 実際に [[https://github.com/conao3/vug-packages/pull/187][Brave 1.100.62のPR]] は人手のレビューなしで自動マージされ、別のNixOS端末からR2経由で署名を検証して起動できています。
 
-自分の環境でも [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][38モジュールの移行一覧]] のうち6モジュールと34パッケージ、39個の設定ファイルを =vug= へ移しました。
+自分の環境でも38モジュールの移行一覧のうち6モジュールと34パッケージ、39個の設定ファイルを =vug= へ移しました。
 =make switch= から =vug switch --os-candidate= を呼ぶ形にして、OS側に差分がないときはsudoなしで切り替わる運用まで動かしています。
 
 ** 1つ目の壁: Nixpkgsと公式キャッシュに乗る限り、Nixの悩みは減らない
@@ -37048,7 +37048,7 @@ Once I ran and measured it, the current =vug= gave too little differentiation ov
 The implementation worked on real hardware.
 Building it exposed 3 walls that appear as soon as you build on top of Nixpkgs and the official cache.
 
-The source lives in [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]], [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]], and [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]], with my host setup in [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]].
+The source lives in [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]], [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]], and [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]], with my host setup in [[https://github.com/conao3/nixos-configuration/tree/ff231d177d3631ce6487dd5eeda5408e39327135][conao3/nixos-configuration]].
 
 [[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
 
@@ -37072,7 +37072,7 @@ The 3 repositories split the work like this:
 The whole pipeline ran end to end on my machines.
 [[https://github.com/conao3/vug-packages/pull/187][The Brave 1.100.62 PR]] merged with no manual review, and a second NixOS host verified the R2 signature and launched the binary.
 
-On my own hosts, I moved 6 modules, 34 packages, and 39 config files out of the [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][38-module migration inventory]] into =vug=.
+On my own hosts, I moved 6 modules, 34 packages, and 39 config files out of the 38-module migration inventory into =vug=.
 =make switch= calls =vug switch --os-candidate= and skips sudo when the NixOS generation has no diff.
 
 ** Wall 1: Riding Nixpkgs and the Official Cache Keeps Nix's Pain Points
