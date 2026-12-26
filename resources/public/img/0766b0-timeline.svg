@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 724" width="1100" height="724" role="img" aria-label="2026年のLLMサブスクと無料枠のタイムライン">
+  <style>
+    .bg { fill: #111111; }
+    .row-alt { fill: #161616; }
+    .grid { stroke: #272727; stroke-width: 1; }
+    .grid-q { stroke: #3a3a3a; stroke-width: 1.2; }
+    .axis { stroke: #484848; stroke-width: 1.5; }
+    .bar-paid { fill: #1f5380; stroke: #5ba4e5; stroke-width: 1.5; rx: 5; }
+    .bar-free { fill: #1e5938; stroke: #54bd7e; stroke-width: 1.5; rx: 5; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .month {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #cfcfcf;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .svc {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .bar-text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #f0f6fc;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #c4d3e3;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note-free {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #9ce0b7;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1100" height="724" />
+
+  <!-- Title & Legend -->
+  <text class="title" x="20" y="40">2026年のLLMサブスクと無料枠のタイムライン</text>
+
+  <rect class="bar-paid" x="20" y="58" width="24" height="18" />
+  <text class="svc" x="52" y="75">有料サブスク</text>
+
+  <rect class="bar-free" x="210" y="58" width="24" height="18" />
+  <text class="svc" x="242" y="75">無料特典 / OSS Program / 無料クレジット枠</text>
+
+  <!-- Alternating row stripes (13 rows, y=132..704, pitch=44) -->
+  <rect class="row-alt" x="16" y="132" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="220" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="308" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="396" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="484" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="572" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="660" width="1068" height="44" />
+
+  <!-- Month gridlines (x0=296, monthW=65, x1=1076) -->
+  <line class="grid-q" x1="296" y1="100" x2="296" y2="704" />
+  <line class="grid" x1="361" y1="100" x2="361" y2="704" />
+  <line class="grid" x1="426" y1="100" x2="426" y2="704" />
+  <line class="grid-q" x1="491" y1="100" x2="491" y2="704" />
+  <line class="grid" x1="556" y1="100" x2="556" y2="704" />
+  <line class="grid" x1="621" y1="100" x2="621" y2="704" />
+  <line class="grid-q" x1="686" y1="100" x2="686" y2="704" />
+  <line class="grid" x1="751" y1="100" x2="751" y2="704" />
+  <line class="grid" x1="816" y1="100" x2="816" y2="704" />
+  <line class="grid-q" x1="881" y1="100" x2="881" y2="704" />
+  <line class="grid" x1="946" y1="100" x2="946" y2="704" />
+  <line class="grid" x1="1011" y1="100" x2="1011" y2="704" />
+  <line class="grid-q" x1="1076" y1="100" x2="1076" y2="704" />
+
+  <!-- Month labels -->
+  <text class="month" x="328" y="118" text-anchor="middle">1月</text>
+  <text class="month" x="393" y="118" text-anchor="middle">2月</text>
+  <text class="month" x="458" y="118" text-anchor="middle">3月</text>
+  <text class="month" x="523" y="118" text-anchor="middle">4月</text>
+  <text class="month" x="588" y="118" text-anchor="middle">5月</text>
+  <text class="month" x="653" y="118" text-anchor="middle">6月</text>
+  <text class="month" x="718" y="118" text-anchor="middle">7月</text>
+  <text class="month" x="783" y="118" text-anchor="middle">8月</text>
+  <text class="month" x="848" y="118" text-anchor="middle">9月</text>
+  <text class="month" x="913" y="118" text-anchor="middle">10月</text>
+  <text class="month" x="978" y="118" text-anchor="middle">11月</text>
+  <text class="month" x="1043" y="118" text-anchor="middle">12月</text>
+
+  <line class="axis" x1="16" y1="130" x2="1084" y2="130" />
+
+  <!-- Row 1: Claude (有料) 1/2 - 9/1 -->
+  <text class="svc" x="24" y="161">Claude (有料)</text>
+  <rect class="bar-paid" x="298" y="140" width="517" height="28" />
+  <text class="bar-text" x="310" y="161">Max 5x → 20x</text>
+
+  <!-- Row 2: Claude (OSS枠) 7/18 - 12/31 -->
+  <text class="svc" x="24" y="205">Claude (OSS枠)</text>
+  <rect class="bar-free" x="719" y="184" width="357" height="28" />
+  <text class="bar-text" x="731" y="205">OSS Program (→1/18)</text>
+
+  <!-- Row 3: PLaMo翻訳 Lite 1/11 - 12/31 -->
+  <text class="svc" x="24" y="249">PLaMo翻訳 Lite</text>
+  <rect class="bar-paid" x="317" y="228" width="759" height="28" />
+  <text class="bar-text" x="329" y="249">年間継続 (1月終了)</text>
+
+  <!-- Row 4: ChatGPT Pro 2/23 - 10/23, 11/12 - 12/31 -->
+  <text class="svc" x="24" y="293">ChatGPT Pro</text>
+  <rect class="bar-paid" x="409" y="272" width="517" height="28" />
+  <text class="bar-text" x="421" y="293">Pro (11月からPro 100で再開)</text>
+  <rect class="bar-paid" x="969" y="272" width="107" height="28" />
+
+  <!-- Row 5: Cursor Pro 3/30 - 8/30 -->
+  <text class="svc" x="24" y="337">Cursor Pro</text>
+  <rect class="bar-paid" x="484" y="316" width="327" height="28" />
+  <text class="note" x="823" y="337">3/30〜8/30</text>
+
+  <!-- Row 6: SuperGrok Heavy 5/15 - 10/15 -->
+  <text class="svc" x="24" y="381">SuperGrok Heavy</text>
+  <rect class="bar-paid" x="582" y="360" width="327" height="28" />
+  <text class="note" x="921" y="381">5/15〜10/15</text>
+
+  <!-- Row 7: Rork Max 6/18 - 10/17 -->
+  <text class="svc" x="24" y="425">Rork Max</text>
+  <text class="note" x="643" y="425" text-anchor="end">6/18〜10/17</text>
+  <rect class="bar-paid" x="655" y="404" width="259" height="28" />
+
+  <!-- Row 8: Sakana Fugu Max 6/22 - 7/22 -->
+  <text class="svc" x="24" y="469">Sakana Fugu Max</text>
+  <rect class="bar-paid" x="664" y="448" width="64" height="28" />
+  <text class="note" x="740" y="469">6/22〜7/22</text>
+
+  <!-- Row 9: Modal Starter 11/6 - 12/31 -->
+  <text class="svc" x="24" y="513">Modal Starter</text>
+  <text class="note-free" x="944" y="513" text-anchor="end">月間無料クレジット (支払上限0)</text>
+  <rect class="bar-free" x="956" y="492" width="120" height="28" />
+
+  <!-- Row 10: OpenCode Go 11/9 - 12/9 -->
+  <text class="svc" x="24" y="557">OpenCode Go</text>
+  <text class="note" x="951" y="557" text-anchor="end">11/9〜12/9</text>
+  <rect class="bar-paid" x="963" y="536" width="64" height="28" />
+
+  <!-- Row 11: Devin 11/19 - 12/19 (Free Max) -> 12/19 - 12/31 (Pro) -->
+  <text class="svc" x="24" y="601">Devin</text>
+  <text class="note-free" x="972" y="601" text-anchor="end">Max 1か月無料 → Pro (→1/19)</text>
+  <rect class="bar-free" x="984" y="580" width="64" height="28" />
+  <rect class="bar-paid" x="1048" y="580" width="28" height="28" />
+
+  <!-- Row 12: Google AI Ultra 11/29 - 12/31 -->
+  <text class="svc" x="24" y="645">Google AI Ultra</text>
+  <text class="note" x="993" y="645" text-anchor="end">11/29〜 (GCPクレジット付帯)</text>
+  <rect class="bar-paid" x="1005" y="624" width="71" height="28" />
+
+  <!-- Row 13: Boundless Inference 12/20 - 12/31 -->
+  <text class="svc" x="24" y="689">Boundless Inference</text>
+  <text class="note" x="1038" y="689" text-anchor="end">12/20〜 Max Unlimited</text>
+  <rect class="bar-paid" x="1050" y="668" width="26" height="28" />
+</svg>
