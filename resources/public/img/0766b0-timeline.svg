@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 724" width="1100" height="724" role="img" aria-label="2026年のLLMサブスクと無料枠のタイムライン">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 684" width="1100" height="684" role="img" aria-label="2026年のLLMサブスクと無料枠のタイムライン">
   <style>
     .bg { fill: #111111; }
     .row-alt { fill: #161616; }
-    .grid { stroke: #272727; stroke-width: 1; }
-    .grid-q { stroke: #3a3a3a; stroke-width: 1.2; }
+    .grid { stroke: #252525; stroke-width: 1; }
+    .grid-q { stroke: #363636; stroke-width: 1.2; }
     .axis { stroke: #484848; stroke-width: 1.5; }
-    .bar-paid { fill: #1f5380; stroke: #5ba4e5; stroke-width: 1.5; rx: 5; }
-    .bar-free { fill: #1e5938; stroke: #54bd7e; stroke-width: 1.5; rx: 5; }
+    .bar-high { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; rx: 5; }
+    .bar-mid { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; rx: 5; }
+    .bar-light { fill: #3d3566; stroke: #a396e6; stroke-width: 1.5; rx: 5; }
+    .bar-free { fill: #1d5d3b; stroke: #55c484; stroke-width: 1.5; rx: 5; }
     .title {
       font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
       font-size: 24px;
@@ -38,7 +40,7 @@
       font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
       font-size: 20px;
       font-weight: 400;
-      fill: #f0f6fc;
+      fill: #f4f7fa;
       font-variant-ligatures: none;
       font-feature-settings: "liga" 0, "clig" 0;
       text-rendering: geometricPrecision;
@@ -47,7 +49,7 @@
       font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
       font-size: 20px;
       font-weight: 400;
-      fill: #c4d3e3;
+      fill: #c8d6e5;
       font-variant-ligatures: none;
       font-feature-settings: "liga" 0, "clig" 0;
       text-rendering: geometricPrecision;
@@ -63,121 +65,130 @@
     }
   </style>
 
-  <rect class="bg" x="0" y="0" width="1100" height="724" />
+  <rect class="bg" x="0" y="0" width="1100" height="684" />
 
-  <!-- Title & Legend -->
-  <text class="title" x="20" y="40">2026年のLLMサブスクと無料枠のタイムライン</text>
+  <!-- Title & 4-tier color legend -->
+  <text class="title" x="20" y="38">2026年のLLMサブスクと無料枠のタイムライン</text>
 
-  <rect class="bar-paid" x="20" y="58" width="24" height="18" />
-  <text class="svc" x="52" y="75">有料サブスク</text>
+  <rect class="bar-high" x="20" y="54" width="22" height="18" />
+  <text class="svc" x="50" y="71">上位プラン</text>
 
-  <rect class="bar-free" x="210" y="58" width="24" height="18" />
-  <text class="svc" x="242" y="75">無料特典 / OSS Program / 無料クレジット枠</text>
+  <rect class="bar-mid" x="190" y="54" width="22" height="18" />
+  <text class="svc" x="220" y="71">中位プラン</text>
 
-  <!-- Alternating row stripes (13 rows, y=132..704, pitch=44) -->
-  <rect class="row-alt" x="16" y="132" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="220" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="308" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="396" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="484" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="572" width="1068" height="44" />
-  <rect class="row-alt" x="16" y="660" width="1068" height="44" />
+  <rect class="bar-light" x="360" y="54" width="22" height="18" />
+  <text class="svc" x="390" y="71">軽量プラン</text>
 
-  <!-- Month gridlines (x0=296, monthW=65, x1=1076) -->
-  <line class="grid-q" x1="296" y1="100" x2="296" y2="704" />
-  <line class="grid" x1="361" y1="100" x2="361" y2="704" />
-  <line class="grid" x1="426" y1="100" x2="426" y2="704" />
-  <line class="grid-q" x1="491" y1="100" x2="491" y2="704" />
-  <line class="grid" x1="556" y1="100" x2="556" y2="704" />
-  <line class="grid" x1="621" y1="100" x2="621" y2="704" />
-  <line class="grid-q" x1="686" y1="100" x2="686" y2="704" />
-  <line class="grid" x1="751" y1="100" x2="751" y2="704" />
-  <line class="grid" x1="816" y1="100" x2="816" y2="704" />
-  <line class="grid-q" x1="881" y1="100" x2="881" y2="704" />
-  <line class="grid" x1="946" y1="100" x2="946" y2="704" />
-  <line class="grid" x1="1011" y1="100" x2="1011" y2="704" />
-  <line class="grid-q" x1="1076" y1="100" x2="1076" y2="704" />
+  <rect class="bar-free" x="530" y="54" width="22" height="18" />
+  <text class="svc" x="560" y="71">無料枠 / OSS Program</text>
+
+  <!-- Alternating row stripes (13 rows, y=124..670, pitch=42) -->
+  <rect class="row-alt" x="16" y="124" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="208" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="292" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="376" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="460" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="544" width="1068" height="42" />
+  <rect class="row-alt" x="16" y="628" width="1068" height="42" />
+
+  <!-- Month gridlines (x0=204, monthW=72, x1=1068) -->
+  <line class="grid-q" x1="204" y1="94" x2="204" y2="670" />
+  <line class="grid" x1="276" y1="94" x2="276" y2="670" />
+  <line class="grid" x1="348" y1="94" x2="348" y2="670" />
+  <line class="grid-q" x1="420" y1="94" x2="420" y2="670" />
+  <line class="grid" x1="492" y1="94" x2="492" y2="670" />
+  <line class="grid" x1="564" y1="94" x2="564" y2="670" />
+  <line class="grid-q" x1="636" y1="94" x2="636" y2="670" />
+  <line class="grid" x1="708" y1="94" x2="708" y2="670" />
+  <line class="grid" x1="780" y1="94" x2="780" y2="670" />
+  <line class="grid-q" x1="852" y1="94" x2="852" y2="670" />
+  <line class="grid" x1="924" y1="94" x2="924" y2="670" />
+  <line class="grid" x1="996" y1="94" x2="996" y2="670" />
+  <line class="grid-q" x1="1068" y1="94" x2="1068" y2="670" />
 
   <!-- Month labels -->
-  <text class="month" x="328" y="118" text-anchor="middle">1月</text>
-  <text class="month" x="393" y="118" text-anchor="middle">2月</text>
-  <text class="month" x="458" y="118" text-anchor="middle">3月</text>
-  <text class="month" x="523" y="118" text-anchor="middle">4月</text>
-  <text class="month" x="588" y="118" text-anchor="middle">5月</text>
-  <text class="month" x="653" y="118" text-anchor="middle">6月</text>
-  <text class="month" x="718" y="118" text-anchor="middle">7月</text>
-  <text class="month" x="783" y="118" text-anchor="middle">8月</text>
-  <text class="month" x="848" y="118" text-anchor="middle">9月</text>
-  <text class="month" x="913" y="118" text-anchor="middle">10月</text>
-  <text class="month" x="978" y="118" text-anchor="middle">11月</text>
-  <text class="month" x="1043" y="118" text-anchor="middle">12月</text>
+  <text class="month" x="240" y="112" text-anchor="middle">1月</text>
+  <text class="month" x="312" y="112" text-anchor="middle">2月</text>
+  <text class="month" x="384" y="112" text-anchor="middle">3月</text>
+  <text class="month" x="456" y="112" text-anchor="middle">4月</text>
+  <text class="month" x="528" y="112" text-anchor="middle">5月</text>
+  <text class="month" x="600" y="112" text-anchor="middle">6月</text>
+  <text class="month" x="672" y="112" text-anchor="middle">7月</text>
+  <text class="month" x="744" y="112" text-anchor="middle">8月</text>
+  <text class="month" x="816" y="112" text-anchor="middle">9月</text>
+  <text class="month" x="888" y="112" text-anchor="middle">10月</text>
+  <text class="month" x="960" y="112" text-anchor="middle">11月</text>
+  <text class="month" x="1032" y="112" text-anchor="middle">12月</text>
 
-  <line class="axis" x1="16" y1="130" x2="1084" y2="130" />
+  <line class="axis" x1="16" y1="122" x2="1084" y2="122" />
 
-  <!-- Row 1: Claude (有料) 1/2 - 9/1 -->
-  <text class="svc" x="24" y="161">Claude (有料)</text>
-  <rect class="bar-paid" x="298" y="140" width="517" height="28" />
-  <text class="bar-text" x="310" y="161">Max 5x → 20x</text>
+  <!-- Row 1: Claude (Max 5x -> Max 20x) -->
+  <text class="svc" x="24" y="152">Claude</text>
+  <rect class="bar-mid" x="206" y="131" width="427" height="28" />
+  <text class="bar-text" x="218" y="152">Max 5x</text>
+  <rect class="bar-high" x="633" y="131" width="146" height="28" />
+  <text class="bar-text" x="645" y="152">20x</text>
 
-  <!-- Row 2: Claude (OSS枠) 7/18 - 12/31 -->
-  <text class="svc" x="24" y="205">Claude (OSS枠)</text>
-  <rect class="bar-free" x="719" y="184" width="357" height="28" />
-  <text class="bar-text" x="731" y="205">OSS Program (→1/18)</text>
+  <!-- Row 2: Claude (OSS) -->
+  <text class="svc" x="24" y="194">Claude (OSS)</text>
+  <rect class="bar-free" x="673" y="173" width="395" height="28" />
+  <text class="bar-text" x="685" y="194">OSS Program</text>
 
-  <!-- Row 3: PLaMo翻訳 Lite 1/11 - 12/31 -->
-  <text class="svc" x="24" y="249">PLaMo翻訳 Lite</text>
-  <rect class="bar-paid" x="317" y="228" width="759" height="28" />
-  <text class="bar-text" x="329" y="249">年間継続 (1月終了)</text>
+  <!-- Row 3: PLaMo翻訳 -->
+  <text class="svc" x="24" y="236">PLaMo翻訳</text>
+  <rect class="bar-light" x="228" y="215" width="840" height="28" />
+  <text class="bar-text" x="240" y="236">Lite</text>
 
-  <!-- Row 4: ChatGPT Pro 2/23 - 10/23, 11/12 - 12/31 -->
-  <text class="svc" x="24" y="293">ChatGPT Pro</text>
-  <rect class="bar-paid" x="409" y="272" width="517" height="28" />
-  <text class="bar-text" x="421" y="293">Pro (11月からPro 100で再開)</text>
-  <rect class="bar-paid" x="969" y="272" width="107" height="28" />
+  <!-- Row 4: ChatGPT (Pro -> Pro 100) -->
+  <text class="svc" x="24" y="278">ChatGPT</text>
+  <rect class="bar-high" x="329" y="257" width="573" height="28" />
+  <text class="bar-text" x="341" y="278">Pro</text>
+  <rect class="bar-mid" x="950" y="257" width="118" height="28" />
+  <text class="bar-text" x="962" y="278">100</text>
 
-  <!-- Row 5: Cursor Pro 3/30 - 8/30 -->
-  <text class="svc" x="24" y="337">Cursor Pro</text>
-  <rect class="bar-paid" x="484" y="316" width="327" height="28" />
-  <text class="note" x="823" y="337">3/30〜8/30</text>
+  <!-- Row 5: Cursor -->
+  <text class="svc" x="24" y="320">Cursor</text>
+  <rect class="bar-light" x="412" y="299" width="362" height="28" />
+  <text class="bar-text" x="424" y="320">Pro</text>
 
-  <!-- Row 6: SuperGrok Heavy 5/15 - 10/15 -->
-  <text class="svc" x="24" y="381">SuperGrok Heavy</text>
-  <rect class="bar-paid" x="582" y="360" width="327" height="28" />
-  <text class="note" x="921" y="381">5/15〜10/15</text>
+  <!-- Row 6: Grok -->
+  <text class="svc" x="24" y="362">Grok</text>
+  <rect class="bar-mid" x="521" y="341" width="362" height="28" />
+  <text class="bar-text" x="533" y="362">Heavy</text>
 
-  <!-- Row 7: Rork Max 6/18 - 10/17 -->
-  <text class="svc" x="24" y="425">Rork Max</text>
-  <text class="note" x="643" y="425" text-anchor="end">6/18〜10/17</text>
-  <rect class="bar-paid" x="655" y="404" width="259" height="28" />
+  <!-- Row 7: Rork -->
+  <text class="svc" x="24" y="404">Rork</text>
+  <rect class="bar-high" x="602" y="383" width="286" height="28" />
+  <text class="bar-text" x="614" y="404">Max</text>
 
-  <!-- Row 8: Sakana Fugu Max 6/22 - 7/22 -->
-  <text class="svc" x="24" y="469">Sakana Fugu Max</text>
-  <rect class="bar-paid" x="664" y="448" width="64" height="28" />
-  <text class="note" x="740" y="469">6/22〜7/22</text>
+  <!-- Row 8: Sakana AI -->
+  <text class="svc" x="24" y="446">Sakana AI</text>
+  <rect class="bar-high" x="611" y="425" width="71" height="28" />
+  <text class="note" x="694" y="446">Fugu Max</text>
 
-  <!-- Row 9: Modal Starter 11/6 - 12/31 -->
-  <text class="svc" x="24" y="513">Modal Starter</text>
-  <text class="note-free" x="944" y="513" text-anchor="end">月間無料クレジット (支払上限0)</text>
-  <rect class="bar-free" x="956" y="492" width="120" height="28" />
+  <!-- Row 9: Modal -->
+  <text class="svc" x="24" y="488">Modal</text>
+  <text class="note-free" x="924" y="488" text-anchor="end">Starter</text>
+  <rect class="bar-free" x="936" y="467" width="132" height="28" />
 
-  <!-- Row 10: OpenCode Go 11/9 - 12/9 -->
-  <text class="svc" x="24" y="557">OpenCode Go</text>
-  <text class="note" x="951" y="557" text-anchor="end">11/9〜12/9</text>
-  <rect class="bar-paid" x="963" y="536" width="64" height="28" />
+  <!-- Row 10: OpenCode -->
+  <text class="svc" x="24" y="530">OpenCode</text>
+  <text class="note" x="931" y="530" text-anchor="end">Go</text>
+  <rect class="bar-light" x="943" y="509" width="71" height="28" />
 
-  <!-- Row 11: Devin 11/19 - 12/19 (Free Max) -> 12/19 - 12/31 (Pro) -->
-  <text class="svc" x="24" y="601">Devin</text>
-  <text class="note-free" x="972" y="601" text-anchor="end">Max 1か月無料 → Pro (→1/19)</text>
-  <rect class="bar-free" x="984" y="580" width="64" height="28" />
-  <rect class="bar-paid" x="1048" y="580" width="28" height="28" />
+  <!-- Row 11: Devin (Max free -> Pro) -->
+  <text class="svc" x="24" y="572">Devin</text>
+  <text class="note-free" x="955" y="572" text-anchor="end">Max無料 → Pro</text>
+  <rect class="bar-free" x="967" y="551" width="71" height="28" />
+  <rect class="bar-light" x="1038" y="551" width="30" height="28" />
 
-  <!-- Row 12: Google AI Ultra 11/29 - 12/31 -->
-  <text class="svc" x="24" y="645">Google AI Ultra</text>
-  <text class="note" x="993" y="645" text-anchor="end">11/29〜 (GCPクレジット付帯)</text>
-  <rect class="bar-paid" x="1005" y="624" width="71" height="28" />
+  <!-- Row 12: Google AI -->
+  <text class="svc" x="24" y="614">Google AI</text>
+  <text class="note" x="979" y="614" text-anchor="end">Ultra</text>
+  <rect class="bar-high" x="991" y="593" width="77" height="28" />
 
-  <!-- Row 13: Boundless Inference 12/20 - 12/31 -->
-  <text class="svc" x="24" y="689">Boundless Inference</text>
-  <text class="note" x="1038" y="689" text-anchor="end">12/20〜 Max Unlimited</text>
-  <rect class="bar-paid" x="1050" y="668" width="26" height="28" />
+  <!-- Row 13: Boundless -->
+  <text class="svc" x="24" y="656">Boundless</text>
+  <text class="note" x="1028" y="656" text-anchor="end">Unlimited</text>
+  <rect class="bar-high" x="1040" y="635" width="28" height="28" />
 </svg>
