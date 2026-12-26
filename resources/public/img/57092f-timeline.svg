@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" width="1100" height="740" role="img" aria-label="2026 LLM subscriptions and free tiers timeline">
+  <style>
+    .bg { fill: #111111; }
+    .row-alt { fill: #161616; }
+    .grid { stroke: #252525; stroke-width: 1; }
+    .grid-q { stroke: #363636; stroke-width: 1.2; }
+    .axis { stroke: #484848; stroke-width: 1.5; }
+    .bar-high { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
+    .bar-mid { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; }
+    .bar-light { fill: #3d3566; stroke: #a396e6; stroke-width: 1.5; }
+    .bar-free { fill: #1d5d3b; stroke: #55c484; stroke-width: 1.5; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .month {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #cfcfcf;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .svc {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .bar-text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #f4f7fa;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #c8d6e5;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note-free {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #9ce0b7;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1100" height="740" />
+
+  <!-- Title & 4-tier color legend -->
+  <text class="title" x="20" y="38">2026 LLM Subscriptions and Free Tiers</text>
+
+  <rect class="bar-high" x="20" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="50" y="71">Top tier</text>
+
+  <rect class="bar-mid" x="175" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="205" y="71">Mid tier</text>
+
+  <rect class="bar-light" x="330" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="360" y="71">Light tier</text>
+
+  <rect class="bar-free" x="500" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="530" y="71">Free / OSS Program</text>
+
+  <!-- Alternating row stripes (15 rows, y=124..724, pitch=40) -->
+  <rect class="row-alt" x="16" y="124" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="204" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="284" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="364" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="444" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="524" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="604" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="684" width="1068" height="40" />
+
+  <!-- Month gridlines (x0=204, monthW=72, x1=1068) -->
+  <line class="grid-q" x1="204" y1="94" x2="204" y2="724" />
+  <line class="grid" x1="276" y1="94" x2="276" y2="724" />
+  <line class="grid" x1="348" y1="94" x2="348" y2="724" />
+  <line class="grid-q" x1="420" y1="94" x2="420" y2="724" />
+  <line class="grid" x1="492" y1="94" x2="492" y2="724" />
+  <line class="grid" x1="564" y1="94" x2="564" y2="724" />
+  <line class="grid-q" x1="636" y1="94" x2="636" y2="724" />
+  <line class="grid" x1="708" y1="94" x2="708" y2="724" />
+  <line class="grid" x1="780" y1="94" x2="780" y2="724" />
+  <line class="grid-q" x1="852" y1="94" x2="852" y2="724" />
+  <line class="grid" x1="924" y1="94" x2="924" y2="724" />
+  <line class="grid" x1="996" y1="94" x2="996" y2="724" />
+  <line class="grid-q" x1="1068" y1="94" x2="1068" y2="724" />
+
+  <!-- Month labels -->
+  <text class="month" x="240" y="112" text-anchor="middle">Jan</text>
+  <text class="month" x="312" y="112" text-anchor="middle">Feb</text>
+  <text class="month" x="384" y="112" text-anchor="middle">Mar</text>
+  <text class="month" x="456" y="112" text-anchor="middle">Apr</text>
+  <text class="month" x="528" y="112" text-anchor="middle">May</text>
+  <text class="month" x="600" y="112" text-anchor="middle">Jun</text>
+  <text class="month" x="672" y="112" text-anchor="middle">Jul</text>
+  <text class="month" x="744" y="112" text-anchor="middle">Aug</text>
+  <text class="month" x="816" y="112" text-anchor="middle">Sep</text>
+  <text class="month" x="888" y="112" text-anchor="middle">Oct</text>
+  <text class="month" x="960" y="112" text-anchor="middle">Nov</text>
+  <text class="month" x="1032" y="112" text-anchor="middle">Dec</text>
+
+  <line class="axis" x1="16" y1="122" x2="1084" y2="122" />
+
+  <!-- Row 1: Claude #1 -->
+  <text class="svc" x="24" y="151">Claude #1</text>
+  <rect class="bar-mid" x="206" y="131" width="144" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="218" y="151">Max 5x</text>
+  <rect class="bar-free" x="673" y="131" width="395" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="685" y="151">OSS Program</text>
+
+  <!-- Row 2: Claude #2 -->
+  <text class="svc" x="24" y="191">Claude #2</text>
+  <rect class="bar-mid" x="327" y="171" width="284" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="339" y="191">Max 5x</text>
+  <rect class="bar-high" x="633" y="171" width="146" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="645" y="191">20x</text>
+
+  <!-- Row 3: Claude #3 -->
+  <text class="svc" x="24" y="231">Claude #3</text>
+  <rect class="bar-mid" x="512" y="211" width="144" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="524" y="231">Max 5x</text>
+
+  <!-- Row 4: PLaMo -->
+  <text class="svc" x="24" y="271">PLaMo</text>
+  <rect class="bar-light" x="228" y="251" width="840" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="240" y="271">Lite</text>
+
+  <!-- Row 5: ChatGPT #1 -->
+  <text class="svc" x="24" y="311">ChatGPT #1</text>
+  <rect class="bar-high" x="329" y="291" width="573" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="341" y="311">Pro</text>
+  <rect class="bar-mid" x="950" y="291" width="118" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="962" y="311">100</text>
+
+  <!-- Row 6: ChatGPT #2 -->
+  <text class="svc" x="24" y="351">ChatGPT #2</text>
+  <rect class="bar-high" x="374" y="331" width="74" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="411" y="351" text-anchor="middle">Pro</text>
+  <rect class="bar-high" x="642" y="331" width="147" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="654" y="351">Pro</text>
+
+  <!-- Row 7: Cursor -->
+  <text class="svc" x="24" y="391">Cursor</text>
+  <rect class="bar-light" x="412" y="371" width="362" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="424" y="391">Pro</text>
+
+  <!-- Row 8: Grok -->
+  <text class="svc" x="24" y="431">Grok</text>
+  <rect class="bar-mid" x="521" y="411" width="362" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="533" y="431">Heavy</text>
+
+  <!-- Row 9: Rork -->
+  <text class="svc" x="24" y="471">Rork</text>
+  <rect class="bar-high" x="602" y="451" width="286" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="614" y="471">Max</text>
+
+  <!-- Row 10: Sakana AI -->
+  <text class="svc" x="24" y="511">Sakana AI</text>
+  <rect class="bar-high" x="611" y="491" width="71" height="26" rx="5" ry="5" />
+  <text class="note" x="694" y="511">Fugu Max</text>
+
+  <!-- Row 11: Modal -->
+  <text class="svc" x="24" y="551">Modal</text>
+  <rect class="bar-free" x="936" y="531" width="132" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="948" y="551">Starter</text>
+
+  <!-- Row 12: OpenCode -->
+  <text class="svc" x="24" y="591">OpenCode</text>
+  <rect class="bar-light" x="943" y="571" width="71" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="978" y="591" text-anchor="middle">Go</text>
+
+  <!-- Row 13: Devin -->
+  <text class="svc" x="24" y="631">Devin</text>
+  <text class="note-free" x="955" y="631" text-anchor="end">Max (Free) → Pro</text>
+  <rect class="bar-free" x="967" y="611" width="71" height="26" rx="5" ry="5" />
+  <rect class="bar-light" x="1038" y="611" width="30" height="26" rx="5" ry="5" />
+
+  <!-- Row 14: Google AI -->
+  <text class="svc" x="24" y="671">Google AI</text>
+  <rect class="bar-high" x="991" y="651" width="77" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="1029" y="671" text-anchor="middle">Ultra</text>
+
+  <!-- Row 15: Boundless -->
+  <text class="svc" x="24" y="711">Boundless</text>
+  <text class="note" x="1028" y="711" text-anchor="end">Unlimited</text>
+  <rect class="bar-high" x="1040" y="691" width="28" height="26" rx="5" ry="5" />
+</svg>

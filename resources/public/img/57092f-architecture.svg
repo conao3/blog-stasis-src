@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" role="img" aria-label="My LLM setup architecture as of late December 2026">
+  <style>
+    .bg { fill: #111111; }
+    .panel { fill: #1b1b1b; stroke: #3a3a3a; stroke-width: 1.5; }
+    .panel-local { fill: #171717; stroke: #4e4e4e; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .panel-accent { fill: #16222c; stroke: #2c6ea8; stroke-width: 2; }
+    .box { fill: #242424; stroke: #4a4a4a; stroke-width: 1.2; }
+    .box-primary { fill: #1b2c3b; stroke: #4a90cc; stroke-width: 1.8; }
+    .box-local { fill: #1f1f1f; stroke: #424242; stroke-width: 1.2; }
+    .box-sub { fill: #1c241d; stroke: #3b7a4a; stroke-width: 1.5; }
+    .box-gpu { fill: #282018; stroke: #a66f28; stroke-width: 1.5; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .heading {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .label {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #dedede;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .code {
+      font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #8cd3ff;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .edge-label {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #cfe2f5;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .arrow { fill: none; stroke: #9bb8d3; stroke-width: 2.2; marker-end: url(#arrowhead); }
+    .arrow-both { fill: none; stroke: #9bb8d3; stroke-width: 2.2; marker-start: url(#arrowhead-rev); marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#9bb8d3" />
+    </marker>
+    <marker id="arrowhead-rev" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <polygon points="10 0, 0 3.5, 10 7" fill="#9bb8d3" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="600" />
+
+  <text class="title" x="20" y="42">My LLM Setup (Late December 2026)</text>
+
+  <!-- Left column top: 2 NixOS machines -->
+  <rect class="panel" x="16" y="68" width="304" height="256" rx="10" ry="10" />
+  <text class="heading" x="32" y="100">Two NixOS Machines</text>
+
+  <rect class="box" x="28" y="116" width="280" height="90" rx="8" ry="8" />
+  <text class="heading" x="42" y="148">Travel Laptop</text>
+  <text class="label" x="42" y="182">64GB / Integrated GPU</text>
+
+  <rect class="box" x="28" y="218" width="280" height="90" rx="8" ry="8" />
+  <text class="heading" x="42" y="250">Home Desktop</text>
+  <text class="label" x="42" y="284">48GB / Radeon 8GB</text>
+
+  <!-- Left column bottom: Standalone local lightweight inference -->
+  <rect class="panel-local" x="16" y="344" width="304" height="232" rx="10" ry="10" />
+  <text class="heading" x="32" y="378">Light Local Tasks</text>
+
+  <rect class="box-local" x="28" y="396" width="280" height="162" rx="8" ry="8" />
+  <text class="label" x="42" y="428">Ollama (qwen3:8b)</text>
+  <text class="label" x="42" y="462">PLaMo 3 local CLI</text>
+  <text class="label" x="42" y="496">whisper.cpp voice</text>
+  <text class="label" x="42" y="530">livecaptions subtitles</text>
+
+  <!-- Center column: Harness & Infrastructure -->
+  <rect class="panel-accent" x="418" y="68" width="304" height="508" rx="10" ry="10" />
+  <text class="heading" x="434" y="100">Harness &amp; Tooling</text>
+
+  <rect class="box-primary" x="430" y="116" width="280" height="148" rx="8" ry="8" />
+  <text class="heading" x="444" y="148">T3 Code</text>
+  <text class="label" x="444" y="182">Unified multi-CLI UI</text>
+  <text class="label" x="444" y="214">28 local patches</text>
+  <text class="label" x="444" y="246">Auto model routing</text>
+
+  <rect class="box" x="430" y="284" width="280" height="122" rx="8" ry="8" />
+  <text class="heading" x="444" y="316">Board &amp; Aux Tools</text>
+  <text class="label" x="444" y="350">Vercel Board / bb</text>
+  <text class="label" x="444" y="382">DeepSeek Harness</text>
+
+  <rect class="box" x="430" y="426" width="280" height="132" rx="8" ry="8" />
+  <text class="heading" x="444" y="458">Declarative &amp; Quota</text>
+  <text class="code" x="444" y="494">nix-agents</text>
+  <text class="code" x="444" y="528">rust-llm-quota</text>
+
+  <!-- Right column top: Subscriptions -->
+  <rect class="panel" x="780" y="68" width="304" height="270" rx="10" ry="10" />
+  <text class="heading" x="796" y="100">Subscriptions (Priority)</text>
+
+  <rect class="box-sub" x="792" y="116" width="280" height="204" rx="8" ry="8" />
+  <text class="label" x="806" y="150">1. Claude Max</text>
+  <text class="label" x="806" y="186">2. ChatGPT Pro 100</text>
+  <text class="label" x="806" y="222">3. Google AI Ultra</text>
+  <text class="label" x="806" y="258">Boundless Inference</text>
+  <text class="label" x="806" y="294">Devin Pro (SWE-2.1)</text>
+
+  <!-- Right column bottom: API & On-demand GPU -->
+  <rect class="panel" x="780" y="358" width="304" height="218" rx="10" ry="10" />
+  <text class="heading" x="796" y="390">APIs &amp; Cloud GPU</text>
+
+  <rect class="box-gpu" x="792" y="406" width="280" height="152" rx="8" ry="8" />
+  <text class="label" x="806" y="438">Vertex AI (Decision)</text>
+  <text class="label" x="806" y="472">Sakura AI Engine</text>
+  <text class="label" x="806" y="506">Modal + vLLM (L40S)</text>
+  <text class="label" x="806" y="540">cgpu (120s idle stop)</text>
+
+  <!-- Arrows -->
+  <line class="arrow-both" x1="322" y1="192" x2="416" y2="192" />
+  <text class="edge-label" x="369" y="178" text-anchor="middle">Tailscale</text>
+
+  <line class="arrow" x1="710" y1="164" x2="778" y2="164" />
+  <path class="arrow" d="M 710 222 L 751 222 L 751 468 L 778 468" />
+</svg>
