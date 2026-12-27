@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 444" width="1100" height="444" role="img" aria-label="2026年のChatGPTモデルリリースと契約のタイムライン">
+  <style>
+    .bg { fill: #111111; }
+    .section-band { fill: #151a22; }
+    .row-alt { fill: #161616; }
+    .grid { stroke: #252525; stroke-width: 1; }
+    .grid-q { stroke: #363636; stroke-width: 1.2; }
+    .axis { stroke: #484848; stroke-width: 1.5; }
+    .gen-old { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; }
+    .gen-new { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
+    .gen-special { fill: #3d3566; stroke: #a396e6; stroke-width: 1.5; }
+    .bar-high { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
+    .bar-mid { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; }
+    .bar-light { fill: #3d3566; stroke: #a396e6; stroke-width: 1.5; }
+    .bar-free { fill: #1d5d3b; stroke: #55c484; stroke-width: 1.5; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .month {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #cfcfcf;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .section-heading {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #f0c36d;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .svc {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .bar-text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #f4f7fa;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #c8d6e5;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1100" height="444" />
+
+  <!-- Title & model legend -->
+  <text class="title" x="20" y="38">2026年のChatGPT / OpenAIモデルと契約のタイムライン</text>
+
+  <rect class="gen-old" x="20" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="50" y="71">GPT-5系</text>
+
+  <rect class="gen-new" x="166" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="196" y="71">GPT-6系</text>
+
+  <rect class="gen-special" x="312" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="342" y="71">Codex Spark (研究プレビュー)</text>
+
+  <!-- Alternating row stripes: models (4 lanes, y=124..300, pitch=44) -->
+  <rect class="row-alt" x="16" y="124" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="212" width="1068" height="44" />
+
+  <!-- Section divider band for subscriptions (y=306..346) -->
+  <rect class="section-band" x="16" y="306" width="1068" height="40" rx="0" ry="0" />
+
+  <!-- Alternating row stripes: subscriptions (2 lanes, y=348..428, pitch=40) -->
+  <rect class="row-alt" x="16" y="348" width="1068" height="40" />
+
+  <!-- Month gridlines (x0=192, monthW=72, x1=1056) -->
+  <line class="grid-q" x1="192" y1="90" x2="192" y2="306" />
+  <line class="grid" x1="264" y1="90" x2="264" y2="306" />
+  <line class="grid" x1="336" y1="90" x2="336" y2="306" />
+  <line class="grid-q" x1="408" y1="90" x2="408" y2="306" />
+  <line class="grid" x1="480" y1="90" x2="480" y2="306" />
+  <line class="grid" x1="552" y1="90" x2="552" y2="306" />
+  <line class="grid-q" x1="624" y1="90" x2="624" y2="306" />
+  <line class="grid" x1="696" y1="90" x2="696" y2="306" />
+  <line class="grid" x1="768" y1="90" x2="768" y2="306" />
+  <line class="grid-q" x1="840" y1="90" x2="840" y2="306" />
+  <line class="grid" x1="912" y1="90" x2="912" y2="306" />
+  <line class="grid" x1="984" y1="90" x2="984" y2="306" />
+  <line class="grid-q" x1="1056" y1="90" x2="1056" y2="306" />
+
+  <line class="grid-q" x1="192" y1="346" x2="192" y2="428" />
+  <line class="grid" x1="264" y1="346" x2="264" y2="428" />
+  <line class="grid" x1="336" y1="346" x2="336" y2="428" />
+  <line class="grid-q" x1="408" y1="346" x2="408" y2="428" />
+  <line class="grid" x1="480" y1="346" x2="480" y2="428" />
+  <line class="grid" x1="552" y1="346" x2="552" y2="428" />
+  <line class="grid-q" x1="624" y1="346" x2="624" y2="428" />
+  <line class="grid" x1="696" y1="346" x2="696" y2="428" />
+  <line class="grid" x1="768" y1="346" x2="768" y2="428" />
+  <line class="grid-q" x1="840" y1="346" x2="840" y2="428" />
+  <line class="grid" x1="912" y1="346" x2="912" y2="428" />
+  <line class="grid" x1="984" y1="346" x2="984" y2="428" />
+  <line class="grid-q" x1="1056" y1="346" x2="1056" y2="428" />
+
+  <!-- Month labels (left-aligned, 12px padding from month gridline) -->
+  <text class="month" x="204" y="108">1月</text>
+  <text class="month" x="276" y="108">2月</text>
+  <text class="month" x="348" y="108">3月</text>
+  <text class="month" x="420" y="108">4月</text>
+  <text class="month" x="492" y="108">5月</text>
+  <text class="month" x="564" y="108">6月</text>
+  <text class="month" x="636" y="108">7月</text>
+  <text class="month" x="708" y="108">8月</text>
+  <text class="month" x="780" y="108">9月</text>
+  <text class="month" x="852" y="108">10月</text>
+  <text class="month" x="924" y="108">11月</text>
+  <text class="month" x="996" y="108">12月</text>
+
+  <line class="axis" x1="16" y1="119" x2="1084" y2="119" />
+  <line class="axis" x1="16" y1="306" x2="1084" y2="306" />
+  <line class="axis" x1="16" y1="346" x2="1084" y2="346" />
+
+  <!-- Model Row 1: Astra / GPT-5 -->
+  <text class="svc" x="24" y="153">Astra / GPT-5</text>
+  <rect class="gen-old" x="192" y="132" width="80" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="204" y="153">← 5.2</text>
+  <rect class="gen-old" x="274" y="132" width="69" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="286" y="153">5.3</text>
+  <rect class="gen-old" x="345" y="132" width="114" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="357" y="153">5.4</text>
+  <rect class="gen-old" x="461" y="132" width="310" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="473" y="153">5.5</text>
+  <rect class="gen-new" x="773" y="132" width="175" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="785" y="153">6 Astra</text>
+  <rect class="gen-new" x="950" y="132" width="55" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="962" y="153">6.2</text>
+  <rect class="gen-new" x="1007" y="132" width="49" height="28" rx="5" ry="5" />
+  <text class="note" x="1064" y="153">6.3</text>
+
+  <!-- Model Row 2: Sol -->
+  <text class="svc" x="24" y="197">Sol</text>
+  <rect class="gen-old" x="643" y="176" width="173" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="655" y="197">5.6</text>
+  <rect class="gen-new" x="818" y="176" width="15" height="28" rx="4" ry="4" />
+  <rect class="gen-new" x="835" y="176" width="113" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="847" y="197">6.1</text>
+  <rect class="gen-new" x="950" y="176" width="106" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="962" y="197">6.2</text>
+
+  <!-- Model Row 3: Terra -->
+  <text class="svc" x="24" y="241">Terra</text>
+  <rect class="gen-old" x="643" y="220" width="253" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="655" y="241">5.6</text>
+  <rect class="gen-new" x="898" y="220" width="158" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="910" y="241">6.1</text>
+
+  <!-- Model Row 4: Luna / Mini -->
+  <text class="svc" x="24" y="285">Luna / Mini</text>
+  <rect class="gen-special" x="292" y="264" width="79" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="304" y="285">Spark</text>
+  <rect class="gen-old" x="373" y="264" width="268" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="385" y="285">5.4 mini</text>
+  <rect class="gen-old" x="643" y="264" width="173" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="655" y="285">5.6</text>
+  <rect class="gen-new" x="818" y="264" width="238" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="830" y="285">6</text>
+
+  <!-- Subscription section heading & legend -->
+  <text class="section-heading" x="24" y="333">契約枠</text>
+
+  <rect class="bar-high" x="192" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="222" y="334">Pro ($200)</text>
+
+  <rect class="bar-mid" x="356" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="386" y="334">Pro 100 ($100)</text>
+
+  <rect class="bar-free" x="562" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="592" y="334">Plus (無料)</text>
+
+  <!-- Sub Row 1: ChatGPT #1 (Plus free 2/21-2/23, Pro 2/23-10/23, Pro 100 11/12-12/12, 12/15-12/31) -->
+  <text class="svc" x="24" y="375">ChatGPT #1</text>
+  <rect class="bar-free" x="315" y="355" width="6" height="26" rx="3" ry="3" />
+  <rect class="bar-high" x="321" y="355" width="570" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="333" y="375">Pro</text>
+  <rect class="bar-mid" x="938" y="355" width="72" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="950" y="375">100</text>
+  <rect class="bar-mid" x="1017" y="355" width="39" height="26" rx="5" ry="5" />
+
+  <!-- Sub Row 2: ChatGPT #2 (Pro 3/14-4/14, Pro 7/5-9/5) -->
+  <text class="svc" x="24" y="415">ChatGPT #2</text>
+  <rect class="bar-high" x="366" y="395" width="73" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="378" y="415">Pro</text>
+  <rect class="bar-high" x="633" y="395" width="145" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="645" y="415">Pro</text>
+</svg>

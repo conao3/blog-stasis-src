@@ -25909,7 +25909,7 @@ bbはタスクごとにgit worktreeでリポジトリの作業ディレクトリ
 ほかのPCのエージェントもheliosからT3 CodeとbbそれぞれのCLIで動かします。
 bbはほかのPCをつないでそのPCでスレッドを動かせるので、heliosのbbにeosをつないでおき、 =bb thread spawn --machine conao-nixos-eos= でeosにスレッドを立てます。
 
-T3 CodeはGUIからなら接続した別のPCにスレッドを立てられるので、CLIの =t3 thread= でも接続先を指定できるように [[https://github.com/conao3/nixos-configuration/blob/bb949af/pkgs/t3code-thread-cli-environment.patch][パッチ]] で =--environment= を加えました。
+T3 CodeはGUIからなら接続した別のPCにスレッドを立てられるので、CLIの =t3 thread= でも接続先を指定できるように [[https://github.com/conao3/nixos-configuration/blob/542018f/pkgs/t3code-thread-cli-environment.patch][パッチ]] で =--environment= を加えました。
 heliosで =t3 thread start --environment <eosの接続先のID>= を実行すると、eosのT3 Codeにスレッドが立ちます。
 
 ** ターンの終わりで状態を決める
@@ -25922,7 +25922,7 @@ BLOCKED: <the question for the owner and the options, with the one you recommend
 FAILED: <what you tried and why you could not go on>
 #+end_example
 
-ワーカーのターンが終わると、管理サーバーは最終メッセージを [[https://github.com/conao3/nixos-configuration/blob/767db70/pkgs/agent-board-server.py#L387-L393][次の関数]] に渡します。
+ワーカーのターンが終わると、管理サーバーは最終メッセージを [[https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py#L387-L393][次の関数]] に渡します。
 
 #+begin_src python
 def outcome(text):
@@ -26073,7 +26073,7 @@ bb creates a separate working directory of the repository with git worktree for 
 helios also runs the agents on the other PC through the T3 Code and bb CLIs.
 bb can connect another PC and run threads on it, so I connected eos to bb on helios and open threads on eos with =bb thread spawn --machine conao-nixos-eos=.
 
-T3 Code can open a thread on another connected PC from its GUI, so I added =--environment= with a [[https://github.com/conao3/nixos-configuration/blob/bb949af/pkgs/t3code-thread-cli-environment.patch][patch]] so that the CLI's =t3 thread= can name the target PC too.
+T3 Code can open a thread on another connected PC from its GUI, so I added =--environment= with a [[https://github.com/conao3/nixos-configuration/blob/542018f/pkgs/t3code-thread-cli-environment.patch][patch]] so that the CLI's =t3 thread= can name the target PC too.
 Running =t3 thread start --environment <eos environment ID>= on helios opens a thread in T3 Code on eos.
 
 ** Setting the state at the end of the turn
@@ -26086,7 +26086,7 @@ BLOCKED: <the question for the owner and the options, with the one you recommend
 FAILED: <what you tried and why you could not go on>
 #+end_example
 
-Once a worker's turn ends, the management server passes the final message to [[https://github.com/conao3/nixos-configuration/blob/767db70/pkgs/agent-board-server.py#L387-L393][this function]].
+Once a worker's turn ends, the management server passes the final message to [[https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py#L387-L393][this function]].
 
 #+begin_src python
 def outcome(text):
@@ -36921,7 +36921,7 @@ Nixや [[/blog/2026/a2aa98][Home Manager]] を毎日使っていて困ってい�
 技術的に動かなかったわけではありません。
 作ってみて初めて、Nixpkgsと公式キャッシュに乗る限り避けられない3つの壁に気づきました。
 
-リポジトリは [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] で、実機の設定は [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]] に置いています。
+リポジトリは [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]] と [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]] と [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]] で、実機の設定は [[https://github.com/conao3/nixos-configuration/tree/ff231d177d3631ce6487dd5eeda5408e39327135][conao3/nixos-configuration]] に置いています。
 
 [[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
 
@@ -36946,7 +36946,7 @@ Nixpkgsの更新を待てない例外パッケージだけを別レジストリ�
 一連の流れは実機で通りました。
 実際に [[https://github.com/conao3/vug-packages/pull/187][Brave 1.100.62のPR]] は人手のレビューなしで自動マージされ、別のNixOS端末からR2経由で署名を検証して起動できています。
 
-自分の環境でも [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][38モジュールの移行一覧]] のうち6モジュールと34パッケージ、39個の設定ファイルを =vug= へ移しました。
+自分の環境でも38モジュールの移行一覧のうち6モジュールと34パッケージ、39個の設定ファイルを =vug= へ移しました。
 =make switch= から =vug switch --os-candidate= を呼ぶ形にして、OS側に差分がないときはsudoなしで切り替わる運用まで動かしています。
 
 ** 1つ目の壁: Nixpkgsと公式キャッシュに乗る限り、Nixの悩みは減らない
@@ -37048,7 +37048,7 @@ Once I ran and measured it, the current =vug= gave too little differentiation ov
 The implementation worked on real hardware.
 Building it exposed 3 walls that appear as soon as you build on top of Nixpkgs and the official cache.
 
-The source lives in [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]], [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]], and [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]], with my host setup in [[https://github.com/conao3/nixos-configuration/tree/29fc51ae94a538a3c7ff11bad7362513161ad3bd][conao3/nixos-configuration]].
+The source lives in [[https://github.com/conao3/rust-vug/tree/e2e7048ab2eabe54682b924385bc5218246941cb][conao3/rust-vug]], [[https://github.com/conao3/vug-packages/tree/9bd1fa97e9447716f15b99ca771bed297dabd55b][conao3/vug-packages]], and [[https://github.com/conao3/ts-vug-gate/tree/95029b314871640d360e8e2f2b0ad403f683ee4d][conao3/ts-vug-gate]], with my host setup in [[https://github.com/conao3/nixos-configuration/tree/ff231d177d3631ce6487dd5eeda5408e39327135][conao3/nixos-configuration]].
 
 [[github:conao3/rust-vug::Rust][Declarative user environments from signed Nix closures]]
 
@@ -37072,7 +37072,7 @@ The 3 repositories split the work like this:
 The whole pipeline ran end to end on my machines.
 [[https://github.com/conao3/vug-packages/pull/187][The Brave 1.100.62 PR]] merged with no manual review, and a second NixOS host verified the R2 signature and launched the binary.
 
-On my own hosts, I moved 6 modules, 34 packages, and 39 config files out of the [[https://github.com/conao3/nixos-configuration/blob/29fc51ae94a538a3c7ff11bad7362513161ad3bd/vug/README.md][38-module migration inventory]] into =vug=.
+On my own hosts, I moved 6 modules, 34 packages, and 39 config files out of the 38-module migration inventory into =vug=.
 =make switch= calls =vug switch --os-candidate= and skips sudo when the NixOS generation has no diff.
 
 ** Wall 1: Riding Nixpkgs and the Official Cache Keeps Nix's Pain Points
@@ -38504,6 +38504,7 @@ in
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
 CIから =codex exec --json= を非対話実行するときの終了コードとイベント判定は [[/blog/2026/8d8953][Codex CLI 0.178.0のCI検証記事]] にまとめています。
+ハーネスや複数サブスクを含めた2026年全体の運用構成は [[/blog/2026/0766b0][2026年のLLM利用状況]] に書いています。
 
 * Run Claude Code and Codex CLI on NixOS Without nix-ld
 :properties:
@@ -38807,6 +38808,7 @@ This setup manages the CLI binaries and their config files, leaving three bounda
 Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
 Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and =programs.codex=, then look at [[https://github.com/conao3/nix-agents][nix-agents]] once you need multiple accounts or shared MCP definitions.
 For parsing =codex exec --json= exit codes and events reliably in CI, see [[/blog/2026/d1eb2e][Codex CLI 0.178.0 in CI]].
+For the broader setup across harnesses, subscriptions, and Modal GPUs, see [[/blog/2026/7cb0d1][My 2026 LLM Setup]].
 
 * Cloudflare Workers無料プランで静的サイトをAgent-Readyにする
 :properties:
@@ -56372,6 +56374,508 @@ Today this fits Node.js CLIs and backend services that talk native gRPC over bid
 
 Running full-duplex gRPC in TypeScript on the Workers Free Plan with no Containers makes small streaming services easy to test.
 You can spin up a Node.js client and verify the round-trip in a few minutes.
+
+* 2026年のLLM利用状況
+:properties:
+:export_file_name: generated/contents/blog/2026/0766b0
+:export_date: 2026-12-27 02:20
+:export_updated: 2026-12-27 02:20
+:export_summary: 時雨堂のvoluntasさんの記事をきっかけに、2026年のLLM利用状況をハーネス、サブスク、API、ローカルLLMとサーバーレスGPUの4つに分けて振り返ります。
+:export_tags: llm ai-agent claude-code codex t3-code nixos nix home-manager vercel-board emacs nix-agents rust-llm-quota rust-overhear rust-plamo-tr-local bb-agent-el gemini opencode ollama modal vllm devin cursor
+:end:
+
+時雨堂のvoluntasさんが書いた [[https://voluntas.ghost.io/2026-12-llm-2/][2026年12月のLLM利用状況]] を読んで、私も2026年のLLM利用状況をメモとして残しておくことにしました。
+試したツールや契約の移り変わりはすぐ忘れてしまいますからね。
+
+2025年からClaude Codeを使い続けていて、2026年は単体CLIの併用からT3 CodeとNixOSで複数サブスクをまとめて扱う構成へ移りました。
+手元にCUDA対応のGPUがないため、ローカルは軽い処理に絞って重い処理はModalのオンデマンドGPUへ逃がしています。
+
+[[tweet:voluntas/2136746086060761297::Asia/Tokyo::V][2026 年 12 月の LLM 利用状況
+https://voluntas.ghost.io/2026-12-llm-2/ Ollama Cloud と Fireworks Nexus 素晴らしい。ローカル LLM 快適。人間が書きました。]]
+
+[[./resources/public/img/0766b0-architecture.svg]]
+
+** ハーネス
+
+ここではエージェント本体だけでなく、NixOSによる宣言管理や残量監視といった周辺環境も含めてまとめます。
+
+[[./resources/public/img/0766b0-harness-timeline.svg]]
+
+*** T3 Code
+
+2026年10月下旬からは [[https://github.com/pingdotgg/t3code][T3 Code]] を開発の中心に置いています。
+MITライセンスのオープンソースアプリで、Claude CodeやCodexに加えオープンソースCLIのOpenCodeとGoogleのAntigravity、Devinを1画面から扱えます。
+
+自宅に置いて24時間動かしているデスクトップPCと持ち歩き用のノートPCの2台をTailscale経由でつないでいます。
+複数のエージェントCLIを1画面に束ねて2台のPCから同じ操作感で扱える点が決め手でした。
+
+NixOS側で28本のローカルパッチを当てて自分好みに調整して使っています。
+不要なMCPツールの絞り込みや完了スレッドの移動、 =tok/s= の表示などを追加しました。
+
+12月下旬からはタスク内容に応じてモデルを自動で選ぶ仕組みも入れています。
+詳細は別記事にまとめる予定です。
+
+*** NixOSとnix-agents、rust-llm-quota
+
+複数エージェントCLIの設定やMCPの定義は自作の [[https://github.com/conao3/nix-agents][conao3/nix-agents]] と [[https://github.com/conao3/nixos-configuration][conao3/nixos-configuration]] で宣言的に管理しています。
+仕組みの詳細は [[/blog/2026/a2aa98][NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する記事]] に書きました。
+
+ClaudeやCodex、AntigravityやGrokといった主要枠の残量は自作の [[https://github.com/conao3/rust-llm-quota][conao3/rust-llm-quota]] で取得しています。
+それ以外のサービスも補助スクリプトでまとめてダッシュボードで監視しています。
+
+残量を一目で追えるので正直ここが一番助かっています。
+
+[[./resources/public/img/0766b0-ai-dashboard.png]]
+
+*** Vercel Boardとbb
+
+11月からはエージェントと人が共有する掲示板のVercel Boardをタスク管理に併用していて、構成は [[/blog/2026/a80aa6][Vercel Boardで2台のPCのエージェントを回した記事]] にまとめました。
+同じ時期にマルチエージェント向けアプリのbbも試し、Emacsからスレッドを触れる [[https://github.com/conao3/bb-agent.el][bb-agent.el]] を作って [[/blog/2026/b3e7d9][紹介記事]] も書いています。
+
+10月末からはMetaの常時稼働AIエージェントのMuseも併用しています。
+AnthropicのClaude DuetやOpenAIのDots、Devin Botといった常時稼働エージェントも試したのですが、普段の常時稼働役は結局Museに食われましたね。
+
+年末にはDeepSeek Harnessも試し始めました。
+面白そうなので年明けもしばらく触ってみるつもりです。
+
+*** 途中で外したハーネス
+
+自律実行の実験として2月から5月はOpenClawを試し、5月から9月は仮想マシン上でHermes Agentを動かしていました。
+3月から11月まで動かしていたSymphonyはT3 CodeとVercel Boardの構成へ集約したタイミングで外しました。
+
+** サブスク
+
+各社から優秀なモデルが出ているため複数社を契約しています。
+人間とやり取りするインターフェース役には中間管理職としてコミュニケーション力が一番高いモデルを選び、空いている枠をワーカーモデルとして割り当てる運用です。
+
+Neonが出るまではClaude Opusをインターフェース役にして、ワーカーとしてCodexに振っていました。
+Neonが登場してからはNeonがインターフェース役となり、ClaudeとCodexをワーカーに回しています。
+
+話題になったサービスも随時契約して試しており、T3 Code側の自動振り分けもこの優先順に沿って空き枠のある経路に流しています。
+今年1年の契約の移り変わりは下の図にまとめました。
+
+[[./resources/public/img/0766b0-timeline.svg]]
+
+*** Claude
+
+2025年から継続して主力の1つで、2026年は8月まで有料プランのMax 5xからMax 20xを使いました。
+7月中旬からはClaude for Open Source Programの6か月無料ギフトを受け、現在はClaude Ultra相当を利用できています。
+
+[[./resources/public/img/0766b0-claude-timeline.svg]]
+
+ずっとOpusを使っていたのですが、4.7の後期あたりから挙動がおかしくなり始めました。
+4.8になると猜疑心が強くなり、ツールコールをプロンプトインジェクションと疑ったりユーザー発言を勝手に捏造して突き進んだりする場面が目立ちました。
+
+[[tweet:conao_3/2064376696393138479::Asia/Tokyo][すーごいな。ここまでOpusが狂ったのは初めて見た。(Opus 4.8)
+下手なSFより読み応えがある。一人でAWSを作ってると狂うっていうのが分かった。(作ってたのは https://github.com/conao3/bun-bunsai/]]
+
+そのため明示的に4.7を指定したり、ときには4.6まで戻したりしてやり過ごす時期がありました。
+
+[[tweet:Lize_san_suki/2079104628625637771::Asia/Tokyo::まはー👑][Opus4.8、お前もうコーディングエージェントやめろ]]
+
+何かの拍子にツールコールが全滅すると、そのセッションは諦めた方が早いという状況にもよく当たりました。
+=-c= で引き継いでも直らないため、自前で引き継ぎ文書を作らせて新規セッションで読み直させる運用でしのいでいました。
+
+そこへ彗星のごとくFable 5が登場しました。
+Mythosの評判で期待が高まるなかようやく触れてみると、圧倒的な賢さに驚きました。
+
+2週間の期間限定リリースだったため、即日で追加アカウントを契約しました。
+
+[[tweet:conao_3/2064965127020187829::Asia/Tokyo][Fableくん期間限定なら今倍プッシュするべきでは？？
+ということで$200追い課金した]]
+
+ところが直後に全ユーザーへの停止措置が発表されてしまいます。
+追加した新規アカウントはOpus 4.8にサポート交渉を任せて全額返金してもらいました。
+
+[[tweet:conao_3/2065630084841775590::Asia/Tokyo][ClaudeのMaxプラン($220/月)を契約2日で全額返金してもらった。しかも返金交渉はClaude Code (Opus 4.8) に丸投げ。AnthropicのAIがAnthropicのサポートと話して、Anthropicから返金を受けることができた。やり方も書くので真似できます。以下詳細。
+【何が起きたか】
+・6/11の夜にMaxを契約
+・翌6/13の朝、米政府の輸出規制でFable 5が全ユーザー停止と発表
+・自分がMaxに上げた目的はFable 5。実質1日しか使えないまま消えた
+・契約直後の仕様変更だし返金案件だろ、とサポートに連絡した
+【交渉はClaude Codeにやらせた】
+・手を動かしたのは自分じゃなくClaude Code (Opus 4.8)
+・ブラウザ操作系のMCPを繋いで、ログイン済みのChromeをそのまま操作させた
+・http://claude.aiのサポートチャットを開いて返金フローを最後まで完走
+・自分は送る文面を承認して横で見てただけ
+・向こうの対応もAI。結局AIが申請してAIが承認した。すごい時代だ。
+【自分でやるには】
+・Claude Code (またはブラウザを操作できるエージェント) を用意
+・ブラウザ操作MCP (Chrome DevTools MCP など) を繋ぐ
+・自分がログイン済みのChromeを remote-debugging 付きで起動して、そのプロファイルに接続させる
+・あとは勝手にコミュニケーション取ってるのを見るだけ
+【手順(返金フロー本体・Web課金の場合)】
+・http://claude.ai 左下メニュー → Get help
+・Send us a message → Accept
+・カテゴリで「Claude Refund Request」を選択
+・対象プランを確認
+・理由は定型に該当しないので「Other」＋自由記述
+【通すコツ】
+・盛らないこと。「全モデルが使えない」とは言わない (Opus 4.8などは普通に使える)
+・契約直後 × ほぼ未使用 × 主要モデル停止、この3点に絞って事実だけ書く
+・公式の情報源もOpusに渡すと状況理解が早い。ref: https://x.com/ClaudeDevs/status/2065597942602531163
+・実際に送ったのは「6/11契約・利用は実質1日・主目的のFable 5が全停止・重大な仕様変更なので全額返金と解約を希望」程度の短文
+【結果】
+・$220全額返金が承認
+・請求履歴のステータスも「Refunded」に変わった
+【注意点】
+・規約上は原則「非返金」。それでも上の条件が揃えば全額返金の余地はある
+・解約は即時反映。期間末まで使えるわけじゃなく、返金と引き換えにMaxは即失効
+・iOS課金はApple、Android(Play)は原則返金不可で窓口が別。Web(Stripe)はこのフローでいける
+返金額そのものより、ブラウザを握らせたらサポート交渉まで勝手に走り切ったのが一番面白かった。同じ状況の人は、このツイートをエージェントに読ませて「やって」って言うだけでいけます。]]
+
+一時的に3アカウントまで増やしていたのですが、このFable撤回騒動ですっかり冷めて契約を整理しました。
+7月1日に1週間限定の予定でFableが帰ってきたのに合わせて当時のMax 20xを再契約したところ、結果的にはそのままずっと使えるようになりました。
+
+その間にOSS ProgramでUltra相当をもらえたうえ、8月から休職に入ったこともあって手出し分のアカウントはすべて解約しました。
+
+Opus 5や5.5になって一度は持ち直したかと思いきや、11月ごろから返答に英語が大量に混ざるようになりました。
+出力の品質自体も私の基準を下回る場面が増えていました。
+
+そんななかで救世主になったのが11月18日リリースのGemini 4 Neonです。
+評判を見て11月29日に契約し、即日レギュラー入りしました。
+
+1月中旬でOSS Programが切れるので、新規モデルが出なければ再契約はしないかなと思っています。
+
+*** ChatGPT
+
+Claude派としてもOpenAI側でCodexを率いるTiboさんによる利用枠リセット、いわゆるTibo神のリセットが羨ましくて契約し始めました。
+惰性で続けていた時期もあったのですが一度整理し、年末のリセットを期待してPro 100で再契約しています。
+
+実際12月26日から28日にかけて3日連続でリセットされました。
+Tibo神を信仰します。
+
+[[./resources/public/img/0766b0-chatgpt-timeline.svg]]
+
+*** Google AI
+
+Claudeの節にも書いたとおり、今一番コミュニケーション力が高いモデルがNeonです。
+Google Cloudの月間クレジットが付帯しているのも嬉しい点ですね。
+
+ブログもNeonの下書きがないと手直しが無限にかかるため、Antigravityの枠を使い切るとブログを書けない状態になっています。
+
+3番手の立場なので、OpenAIほどではなくても利用枠リセットが来る可能性に期待できます。
+このままサブスクは継続するかなと思っています。
+
+[[./resources/public/img/0766b0-gemini-timeline.svg]]
+
+*** Fireworks Nexus
+
+12月下旬からNexus Proの無料試用を始めて、OpenCode経由でT3 Codeへつないでいます。
+1,500 tok/sの速度は魅力的なものの、ワーカーとして使うなら後述するBoundless Inferenceの方が優秀だと感じたため契約しない予定です。
+
+*** Boundless Inference
+
+11月にOpenCode Goを1か月試したあと、12月下旬にMax Unlimitedプランを入れました。
+OpenCode経由で、DeepSeek V4.1 Flash 1214などを軽量な探索や量産タスクの受け皿にしています。
+
+LLMの使い放題枠としては当初DevinのSWE-2.1を当てにしていましたが、60 tok/sほどで遅すぎるためやめました。
+Boundlessなら実測で130 tok/sほど出るので、ワーカー用途にはこれで十分かなと思っています。
+
+*** その他と解約したもの
+
+Devinは11月中旬から1か月間のDevin Max無料特典を試したあと、12月にProへ切り替えました。
+軽量モデルSWE-2.1の無料枠を目当てにしていましたが速度面でBoundlessへ移ったため、1月にFreeプランへ戻す予定です。
+
+Museは10月末からFreeプランで使い始め、11月から1か月だけPowerプランを試したあと12月中旬にFreeプランへ戻しています。
+PLaMo翻訳Liteは英語記事の下訳に使っていたのですが、後述するローカル版へ移して1月で終了します。
+
+2026年の途中で試して解約したものにはCursor ProとSuperGrok Heavy、Rork Max、OpenCode Go、Sakana AI Fugu Maxがあります。
+
+** API
+
+3月にAnthropicやOpenAIのAPI、10月にはVercel AI Gatewayも単発で購入して試しました。
+ただ普段の実装は定額サブスクで回しているため、12月末時点では振り分け判断と無料枠で足りる単発推論に絞っています。
+
+*** Vertex AIの判断モデル
+
+T3 Codeの自動振り分けでは選択肢と確信度を返す判断モデルの =gemini-decision-2= を呼び、タスクごとに能力クラスを決めています。
+利用料はGoogle Cloudのクレジット枠内に収まっているので助かります。
+
+*** さくらのAI Engine
+
+無償プランの月3,000リクエスト枠を使い、OpenCodeからGLM-5.3-Flashを単発の検証で呼んでいます。
+サブスク枠を減らさず試せるのがありがたいところです。
+
+** ローカルLLMとサーバーレスGPU
+
+*** 手元のマシン構成
+
+持ち歩き用のノートPCはメモリ64GBのThinkPad E16 Gen 3で、GPUは内蔵のみです。
+自宅デスクトップもメモリ48GBにVRAM 8GBの古いRadeonなのでCUDA対応のGPUがありません。
+
+*** ローカルで動かしているもの
+
+語学学習アプリ [[https://github.com/conao3/rust-overhear][conao3/rust-overhear]] の字幕翻訳では、OllamaのCPU推論で =qwen3:8b= を試しています。
+英語記事の翻訳パイプラインにはPLaMo 3 Translateをローカルから呼ぶ [[https://github.com/conao3/rust-plamo-tr-local][plamo-tr-local]] を組んでいて、詳細は [[/blog/2026/33d2c2][紹介記事]] に書きました。
+
+音声認識まわりはローカルで完結させています。
+ホットキーの音声入力は =whisper.cpp= のVulkan版、リアルタイム字幕は =livecaptions= で動かしていて気に入っています。
+
+*** ModalのサーバーレスGPU
+
+11月からModalのStarter枠にある月間無料クレジットで推論サーバーのvLLMをオンデマンド起動しています。
+起動には自作ラッパーの =cgpu= を使い、Modal側の支払上限を0ドルに固定しているので無料枠を超えず安心です。
+
+=Qwen/Qwen3.6-35B-A3B= や =Qwen/Qwen3.8-27B-FP8= をL40S 1枚と128Kコンテキストで必要なときだけ起動する仕組みです。
+無通信120秒で自動停止するよう設定して、OpenCode経由でT3 Codeから呼んでいます。
+
+** おわりに
+
+2026年はハーネスもサブスクも何度も入れ替えて、なかなか忙しい1年でした。
+1月にいくつか契約を見直すので、2027年の年末に読み返したときどう変わっているか楽しみです。
+
+* My 2026 LLM Setup: T3 Code, Subscriptions, and Modal GPUs
+:properties:
+:export_file_name: generated/contents/blog/2026/7cb0d1
+:export_date: 2026-12-27 02:20
+:export_updated: 2026-12-27 02:20
+:export_lang: en
+:export_original: /blog/2026/0766b0
+:export_summary: A 2026 log of my LLM setup across harnesses, subscriptions, APIs, local models, and Modal serverless GPUs, inspired by voluntas's year-end recap.
+:export_tags: llm ai-agent claude-code codex t3-code nixos nix home-manager vercel-board emacs nix-agents rust-llm-quota rust-overhear rust-plamo-tr-local bb-agent-el gemini opencode ollama modal vllm devin cursor
+:end:
+
+After reading [[https://voluntas.ghost.io/2026-12-llm-2/][December 2026 LLM usage]] by voluntas of Shiguredo, I decided to write down my own 2026 LLM setup.
+Tools and subscriptions blur together fast if I don't log them.
+
+I've used Claude Code since 2025, and in 2026 I moved from juggling standalone CLIs to running multiple subscriptions through T3 Code and NixOS.
+Since I don't own a CUDA-capable GPU, I keep local inference light and offload heavy runs to on-demand GPUs on Modal.
+
+[[tweet:voluntas/2136746086060761297::Asia/Tokyo::V][2026 年 12 月の LLM 利用状況
+https://voluntas.ghost.io/2026-12-llm-2/ Ollama Cloud と Fireworks Nexus 素晴らしい。ローカル LLM 快適。人間が書きました。]]
+
+[[./resources/public/img/7cb0d1-architecture.svg]]
+
+** Harnesses
+
+This section covers the agent harnesses themselves along with the surrounding setup, including declarative NixOS configuration and quota monitoring.
+
+[[./resources/public/img/7cb0d1-harness-timeline.svg]]
+
+*** T3 Code
+
+Since late October 2026, [[https://github.com/pingdotgg/t3code][T3 Code]] has been the center of my development workflow.
+It's an MIT-licensed open-source app that puts Claude Code, Codex, the open-source CLI OpenCode, Google's Antigravity, and Devin in a single window.
+
+I connect my 24/7 home desktop and my travel laptop over Tailscale.
+Bundling multiple agent CLIs into one UI with the same workflow across both machines sold me on it.
+
+I maintain 28 local patches on top of it in NixOS to shape it to my habits.
+Those patches trim unused MCP tools, move completed threads out of the way, and show =tok/s= in the UI.
+
+In late December, I added automatic model routing based on the task.
+I plan to write up the details in a separate post.
+
+*** NixOS, nix-agents, and rust-llm-quota
+
+I manage my agent CLI configs and MCP definitions as declarative Nix configs in [[https://github.com/conao3/nix-agents][conao3/nix-agents]] and [[https://github.com/conao3/nixos-configuration][conao3/nixos-configuration]].
+I covered the details in [[/blog/2026/baa5a7][my post on declarative Claude Code and Codex CLI management with NixOS and Home Manager]].
+
+For remaining quota across Claude, Codex, Antigravity, and Grok, I built [[https://github.com/conao3/rust-llm-quota][conao3/rust-llm-quota]].
+Helper scripts pull in the other services so I can watch everything on one dashboard.
+
+Seeing all my remaining quotas at a glance has saved me more time than anything else in this setup.
+
+[[./resources/public/img/0766b0-ai-dashboard.png]]
+
+*** Vercel Board and bb
+
+In November, I started using Vercel Board, a shared message board for agents and humans, for task tracking, and wrote up the workflow in [[/blog/2026/048a8b][my post on coordinating agents across 2 PCs with Vercel Board]].
+Around the same time, I tried the multi-agent app bb, built [[https://github.com/conao3/bb-agent.el][bb-agent.el]] to interact with its threads from Emacs, and published an [[/blog/2026/3c93a5][introductory post]].
+
+Since late October, I've also been running Muse, Meta's always-on AI agent.
+I tried other always-on agents like Anthropic's Claude Duet, OpenAI's Dots, and Devin Bot, and Muse ended up taking over the day-to-day always-on slot.
+
+At the end of the year, I started testing DeepSeek Harness as well.
+It looks promising, so I'll keep poking at it into the new year.
+
+*** Harnesses I Dropped
+
+For autonomous execution experiments, I tried OpenClaw from February to May and ran Hermes Agent inside a VM from May to September.
+I also ran Symphony from March to November before dropping it once I consolidated on T3 Code and Vercel Board.
+
+** Subscriptions
+
+Every major lab now ships strong models, so I subscribe to several at once.
+I pick the strongest communicator as my middle-manager interface to talk to, and assign whatever quota is free to worker models.
+
+Before Neon arrived, Claude Opus handled that interface role while Codex did the worker tasks.
+Once Neon launched, Neon took over the interface role, and both Claude and Codex moved to worker duty.
+
+I also subscribe to new services as they pick up buzz, and T3 Code's auto-router sends tasks down this priority list to whichever route has remaining quota.
+The chart below tracks how my subscriptions shifted over the year.
+
+[[./resources/public/img/7cb0d1-timeline.svg]]
+
+*** Claude
+
+Claude has been one of my mainstays since 2025, and through August 2026 I paid for plans ranging from Max 5x to Max 20x.
+In mid-July, I received a 6-month free gift through the Claude for Open Source Program, which gives me Claude Ultra-equivalent access.
+
+[[./resources/public/img/7cb0d1-claude-timeline.svg]]
+
+I'd been running Opus all along, until it started acting strange late in the 4.7 cycle.
+By 4.8, it had turned paranoid, suspecting its own tool calls of prompt injection and fabricating user messages to charge ahead on its own.
+
+[[tweet:conao_3/2064376696393138479::Asia/Tokyo][すーごいな。ここまでOpusが狂ったのは初めて見た。(Opus 4.8)
+下手なSFより読み応えがある。一人でAWSを作ってると狂うっていうのが分かった。(作ってたのは https://github.com/conao3/bun-bunsai/]]
+
+For a stretch, I survived by pinning 4.7 or even rolling back to 4.6.
+
+[[tweet:Lize_san_suki/2079104628625637771::Asia/Tokyo::まはー👑][Opus4.8、お前もうコーディングエージェントやめろ]]
+
+I also kept hitting sessions where every tool call broke at once, at which point abandoning the session was faster than trying to recover.
+Resuming with =-c= didn't fix it, so I had the model write a handoff doc and loaded it into a fresh session.
+
+Then Fable 5 dropped out of nowhere.
+After all the hype around Mythos, I got my hands on it and was blown away by how sharp it was.
+
+Since it launched as a 2-week limited release, I signed up for an extra account the same day.
+
+[[tweet:conao_3/2064965127020187829::Asia/Tokyo][Fableくん期間限定なら今倍プッシュするべきでは？？
+ということで$200追い課金した]]
+
+Right after that, Anthropic announced a shutdown for all users.
+I handed the support negotiation for that extra account to Opus 4.8 and got a full $220 refund from Anthropic's AI support.
+
+[[tweet:conao_3/2065630084841775590::Asia/Tokyo][ClaudeのMaxプラン($220/月)を契約2日で全額返金してもらった。しかも返金交渉はClaude Code (Opus 4.8) に丸投げ。AnthropicのAIがAnthropicのサポートと話して、Anthropicから返金を受けることができた。やり方も書くので真似できます。以下詳細。
+【何が起きたか】
+・6/11の夜にMaxを契約
+・翌6/13の朝、米政府の輸出規制でFable 5が全ユーザー停止と発表
+・自分がMaxに上げた目的はFable 5。実質1日しか使えないまま消えた
+・契約直後の仕様変更だし返金案件だろ、とサポートに連絡した
+【交渉はClaude Codeにやらせた】
+・手を動かしたのは自分じゃなくClaude Code (Opus 4.8)
+・ブラウザ操作系のMCPを繋いで、ログイン済みのChromeをそのまま操作させた
+・http://claude.aiのサポートチャットを開いて返金フローを最後まで完走
+・自分は送る文面を承認して横で見てただけ
+・向こうの対応もAI。結局AIが申請してAIが承認した。すごい時代だ。
+【自分でやるには】
+・Claude Code (またはブラウザを操作できるエージェント) を用意
+・ブラウザ操作MCP (Chrome DevTools MCP など) を繋ぐ
+・自分がログイン済みのChromeを remote-debugging 付きで起動して、そのプロファイルに接続させる
+・あとは勝手にコミュニケーション取ってるのを見るだけ
+【手順(返金フロー本体・Web課金の場合)】
+・http://claude.ai 左下メニュー → Get help
+・Send us a message → Accept
+・カテゴリで「Claude Refund Request」を選択
+・対象プランを確認
+・理由は定型に該当しないので「Other」＋自由記述
+【通すコツ】
+・盛らないこと。「全モデルが使えない」とは言わない (Opus 4.8などは普通に使える)
+・契約直後 × ほぼ未使用 × 主要モデル停止、この3点に絞って事実だけ書く
+・公式の情報源もOpusに渡すと状況理解が早い。ref: https://x.com/ClaudeDevs/status/2065597942602531163
+・実際に送ったのは「6/11契約・利用は実質1日・主目的のFable 5が全停止・重大な仕様変更なので全額返金と解約を希望」程度の短文
+【結果】
+・$220全額返金が承認
+・請求履歴のステータスも「Refunded」に変わった
+【注意点】
+・規約上は原則「非返金」。それでも上の条件が揃えば全額返金の余地はある
+・解約は即時反映。期間末まで使えるわけじゃなく、返金と引き換えにMaxは即失効
+・iOS課金はApple、Android(Play)は原則返金不可で窓口が別。Web(Stripe)はこのフローでいける
+返金額そのものより、ブラウザを握らせたらサポート交渉まで勝手に走り切ったのが一番面白かった。同じ状況の人は、このツイートをエージェントに読ませて「やって」って言うだけでいけます。]]
+
+At my peak I held 3 accounts, though the Fable rollback killed my enthusiasm and I trimmed my subscriptions back.
+When Fable returned on July 1 for a planned 1-week window, I resubscribed to Max 20x, and it ended up staying available after all.
+
+Meanwhile, the OSS Program granted me Ultra-equivalent access, and since I went on leave starting in August, I canceled every paid account.
+
+Opus 5 and 5.5 looked like a comeback at first, then around November the replies started bleeding heavy chunks of English into Japanese responses.
+Output quality itself also slipped below my bar more often.
+
+Gemini 4 Neon, released on November 18, saved the day.
+I saw the buzz, subscribed on November 29, and put it in my main rotation the same day.
+
+My OSS Program access expires in mid-January, and unless Anthropic ships a new model, I probably won't resubscribe.
+
+*** ChatGPT
+
+Even as a Claude user, I subscribed out of envy for the quota resets from Tibo, who leads Codex at OpenAI (the community calls them "Tibo resets").
+I kept the plan going on autopilot for a while, canceled during a cleanup, and resubscribed to Pro 100 hoping for a year-end reset.
+
+Sure enough, my quota reset 3 days in a row from December 26 to 28.
+Praise Tibo.
+
+[[./resources/public/img/7cb0d1-chatgpt-timeline.svg]]
+
+*** Google AI
+
+As I mentioned in the Claude section, Neon is the top communicator right now.
+The included monthly Google Cloud credits are a nice bonus too.
+
+Without a Neon draft, my blog posts turn into endless rewrites, so running out of Antigravity quota stops me from writing altogether.
+
+Sitting in 3rd place also means Google might still hand out quota resets, even if less often than OpenAI.
+I plan to keep this subscription running.
+
+[[./resources/public/img/7cb0d1-gemini-timeline.svg]]
+
+*** Fireworks Nexus
+
+In late December, I started a free trial of Nexus Pro and wired it into T3 Code through OpenCode.
+At 1,500 tok/s the speed is tempting, though Boundless Inference (below) performs better as a worker, so I don't plan to pay for it.
+
+*** Boundless Inference
+
+After trying OpenCode Go for 1 month in November, I signed up for the Max Unlimited plan in late December.
+Through OpenCode, I route lightweight exploration and high-volume tasks to models like DeepSeek V4.1 Flash 1214.
+
+I first counted on Devin's SWE-2.1 for unlimited inference, then dropped it because ~60 tok/s was too slow.
+Boundless hits around 130 tok/s in practice, which is plenty fast for worker tasks.
+
+*** Other Tools and Canceled Plans
+
+For Devin, I used a 1-month free Devin Max perk starting in mid-November and switched to Pro in December.
+I only kept it for the free SWE-2.1 allowance, and since I moved to Boundless for speed, I plan to drop back to the Free plan in January.
+
+I started using Muse on the Free plan in late October, tried the Power plan for 1 month in November, and dropped back to Free in mid-December.
+I used PLaMo Translate Lite for rough English blog drafts, and I'm canceling it in January now that I've moved to the local version covered below.
+
+Other plans I tried and canceled during 2026 include Cursor Pro, SuperGrok Heavy, Rork Max, OpenCode Go, and Sakana AI Fugu Max.
+
+** APIs
+
+I bought one-off credits for the Anthropic and OpenAI APIs in March, and tried Vercel AI Gateway in October.
+Since flat-rate subscriptions cover my daily coding, by late December I'd pared API usage down to routing decisions and one-off calls that fit inside free tiers.
+
+*** Vertex AI Decision Model
+
+T3 Code's auto-router calls =gemini-decision-2=, a decision model that returns a choice and confidence score, to pick the capability tier for each task.
+Usage stays within my monthly Google Cloud credits, which helps.
+
+*** Sakura AI Engine
+
+I use the free tier's 3,000 monthly requests to call GLM-5.3-Flash from OpenCode for quick experiments.
+It lets me test ideas without burning through subscription quota.
+
+** Local LLMs and Serverless GPUs
+
+*** Local Hardware
+
+My travel laptop is a ThinkPad E16 Gen 3 with 64 GB of RAM and integrated graphics only.
+My home desktop has 48 GB of RAM and an older 8 GB VRAM Radeon card, so neither machine has a CUDA-capable GPU.
+
+*** Running Locally
+
+For subtitle translation in my language-learning app [[https://github.com/conao3/rust-overhear][conao3/rust-overhear]], I've been testing =qwen3:8b= on Ollama CPU inference.
+For my English blog translation pipeline, I built [[https://github.com/conao3/rust-plamo-tr-local][plamo-tr-local]] to call PLaMo 3 Translate on my machine, and wrote up the details in an [[/blog/2026/c5f673][introductory post]].
+
+Speech recognition runs on-device end to end.
+I use the Vulkan build of =whisper.cpp= for hotkey voice input and =livecaptions= for real-time captions, and I'm happy with both.
+
+*** Serverless GPUs on Modal
+
+Since November, I've been spinning up vLLM on demand using the monthly free credits on Modal's Starter tier.
+I launch instances through my wrapper =cgpu= and cap Modal's billing limit at $0 so I never overshoot the free tier.
+
+It boots =Qwen/Qwen3.6-35B-A3B= or =Qwen/Qwen3.8-27B-FP8= on a single L40S with a 128K context window whenever I need them.
+The container shuts down after 120 seconds of idle time, and I call it from T3 Code via OpenCode.
+
+** Closing
+
+I swapped harnesses and subscriptions more times than I can count in 2026, making for a busy year.
+I'm pruning a few plans in January, and I'm curious to see how different this list looks when I read it back at the end of 2027.
 
 * COMMENT Local variables
 # Local Variables:

@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 842" width="1100" height="842" role="img" aria-label="2026年のハーネスと周辺ツールのタイムライン">
+  <style>
+    .bg { fill: #111111; }
+    .event-band { fill: #151a22; }
+    .row-alt { fill: #161616; }
+    .grid { stroke: #252525; stroke-width: 1; }
+    .grid-q { stroke: #363636; stroke-width: 1.2; }
+    .axis { stroke: #484848; stroke-width: 1.5; }
+    .event-stem { stroke: #8aa4bf; stroke-width: 1.5; }
+    .event-guide { stroke: #3f4f60; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .event-dot { fill: #f0c36d; stroke: #111111; stroke-width: 1.5; }
+    .bar-high { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
+    .bar-mid { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; }
+    .bar-free { fill: #1d5d3b; stroke: #55c484; stroke-width: 1.5; }
+    .bar-stopped { fill: #2b303a; stroke: #8b949e; stroke-width: 1.5; stroke-dasharray: 4 2; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .month {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #cfcfcf;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .svc {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .event-heading {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #f0c36d;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .event-label {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #f2e5c6;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .bar-text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #f4f7fa;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .bar-text-stopped {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #c9d1d9;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #c8d6e5;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1100" height="842" />
+
+  <!-- Title & 4-category color legend -->
+  <text class="title" x="20" y="38">2026年のハーネスと周辺ツールのタイムライン</text>
+
+  <rect class="bar-high" x="20" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="50" y="71">統合UI / 常駐</text>
+
+  <rect class="bar-mid" x="215" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="245" y="71">エージェントCLI</text>
+
+  <rect class="bar-free" x="430" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="460" y="71">宣言管理 / 監視</text>
+
+  <rect class="bar-stopped" x="635" y="54" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="665" y="71">途中で終了</text>
+
+  <!-- Model releases band background (y=120..226, height=106) -->
+  <rect class="event-band" x="16" y="120" width="1068" height="106" rx="0" ry="0" />
+
+  <!-- Alternating row stripes (15 rows, y=228..828, pitch=40) -->
+  <rect class="row-alt" x="16" y="228" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="308" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="388" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="468" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="548" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="628" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="708" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="788" width="1068" height="40" />
+
+  <!-- Month gridlines (x0=204, monthW=72, x1=1068) -->
+  <line class="grid-q" x1="204" y1="90" x2="204" y2="828" />
+  <line class="grid" x1="276" y1="90" x2="276" y2="828" />
+  <line class="grid" x1="348" y1="90" x2="348" y2="828" />
+  <line class="grid-q" x1="420" y1="90" x2="420" y2="828" />
+  <line class="grid" x1="492" y1="90" x2="492" y2="828" />
+  <line class="grid" x1="564" y1="90" x2="564" y2="828" />
+  <line class="grid-q" x1="636" y1="90" x2="636" y2="828" />
+  <line class="grid" x1="708" y1="90" x2="708" y2="828" />
+  <line class="grid" x1="780" y1="90" x2="780" y2="828" />
+  <line class="grid-q" x1="852" y1="90" x2="852" y2="828" />
+  <line class="grid" x1="924" y1="90" x2="924" y2="828" />
+  <line class="grid" x1="996" y1="90" x2="996" y2="828" />
+  <line class="grid-q" x1="1068" y1="90" x2="1068" y2="828" />
+
+  <!-- Month labels (left-aligned, 12px padding from month gridline) -->
+  <text class="month" x="216" y="108">1月</text>
+  <text class="month" x="288" y="108">2月</text>
+  <text class="month" x="360" y="108">3月</text>
+  <text class="month" x="432" y="108">4月</text>
+  <text class="month" x="504" y="108">5月</text>
+  <text class="month" x="576" y="108">6月</text>
+  <text class="month" x="648" y="108">7月</text>
+  <text class="month" x="720" y="108">8月</text>
+  <text class="month" x="792" y="108">9月</text>
+  <text class="month" x="864" y="108">10月</text>
+  <text class="month" x="936" y="108">11月</text>
+  <text class="month" x="1008" y="108">12月</text>
+
+  <line class="axis" x1="16" y1="119" x2="1084" y2="119" />
+  <line class="axis" x1="16" y1="227" x2="1084" y2="227" />
+
+  <!-- Model release vertical stems & dashed guides (behind bars) -->
+  <line class="event-stem" x1="286" y1="143" x2="286" y2="227" />
+  <line class="event-guide" x1="286" y1="227" x2="286" y2="828" />
+  <line class="event-stem" x1="357" y1="173" x2="357" y2="227" />
+  <line class="event-guide" x1="357" y1="227" x2="357" y2="828" />
+  <line class="event-stem" x1="583" y1="143" x2="583" y2="227" />
+  <line class="event-guide" x1="583" y1="227" x2="583" y2="828" />
+  <line class="event-stem" x1="636" y1="173" x2="636" y2="227" />
+  <line class="event-guide" x1="636" y1="227" x2="636" y2="828" />
+  <line class="event-stem" x1="785" y1="203" x2="785" y2="227" />
+  <line class="event-guide" x1="785" y1="227" x2="785" y2="828" />
+  <line class="event-stem" x1="830" y1="203" x2="830" y2="227" />
+  <line class="event-guide" x1="830" y1="227" x2="830" y2="828" />
+  <line class="event-stem" x1="965" y1="173" x2="965" y2="227" />
+  <line class="event-guide" x1="965" y1="227" x2="965" y2="828" />
+  <line class="event-stem" x1="1019" y1="143" x2="1019" y2="227" />
+  <line class="event-guide" x1="1019" y1="227" x2="1019" y2="828" />
+
+  <!-- Model release markers & labels (3 tiers, 0 line crossings) -->
+  <text class="event-heading" x="24" y="180">モデルリリース</text>
+
+  <circle class="event-dot" cx="286" cy="143" r="5" />
+  <text class="event-label" x="296" y="150">Opus 4.6 / GPT-5.3</text>
+
+  <circle class="event-dot" cx="583" cy="143" r="5" />
+  <text class="event-label" x="593" y="150">Fable 5 (6/12停止)</text>
+
+  <circle class="event-dot" cx="1019" cy="143" r="5" />
+  <text class="event-label" x="1009" y="150" text-anchor="end">GPT-6.3 Astra</text>
+
+  <circle class="event-dot" cx="357" cy="173" r="5" />
+  <text class="event-label" x="367" y="180">GPT-5.4</text>
+
+  <circle class="event-dot" cx="636" cy="173" r="5" />
+  <text class="event-label" x="646" y="180">Fable 5 再開</text>
+
+  <circle class="event-dot" cx="965" cy="173" r="5" />
+  <text class="event-label" x="955" y="180" text-anchor="end">Gemini 4 Neon</text>
+
+  <circle class="event-dot" cx="785" cy="203" r="5" />
+  <text class="event-label" x="775" y="210" text-anchor="end">GPT-6 Astra</text>
+
+  <circle class="event-dot" cx="830" cy="203" r="5" />
+  <text class="event-label" x="840" y="210">Opus 5.5</text>
+
+  <!-- Row 1: Claude Code (2025/5/11 - 12/31) -->
+  <text class="svc" x="24" y="255">Claude Code</text>
+  <rect class="bar-mid" x="204" y="235" width="864" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="216" y="255">← 2025年5月〜</text>
+
+  <!-- Row 2: Codex (2/21 - 12/31) -->
+  <text class="svc" x="24" y="295">Codex</text>
+  <rect class="bar-mid" x="327" y="275" width="741" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="339" y="295">CLI</text>
+
+  <!-- Row 3: OpenClaw (2/21 - 5/9 stopped) -->
+  <text class="svc" x="24" y="335">OpenClaw</text>
+  <rect class="bar-stopped" x="327" y="315" width="184" height="26" rx="5" ry="5" />
+  <text class="bar-text-stopped" x="339" y="335">自律実験</text>
+
+  <!-- Row 4: rust-llm-quota (3/1 - 12/31) -->
+  <text class="svc" x="24" y="375">rust-llm-quota</text>
+  <rect class="bar-free" x="348" y="355" width="720" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="360" y="375">残量監視</text>
+
+  <!-- Row 5: Symphony (3/9 - 11/26 stopped) -->
+  <text class="svc" x="24" y="415">Symphony</text>
+  <rect class="bar-stopped" x="367" y="395" width="617" height="26" rx="5" ry="5" />
+  <text class="bar-text-stopped" x="379" y="415">自律実行</text>
+
+  <!-- Row 6: Hermes Agent (5/5 - 9/4 stopped) -->
+  <text class="svc" x="24" y="455">Hermes Agent</text>
+  <rect class="bar-stopped" x="501" y="435" width="286" height="26" rx="5" ry="5" />
+  <text class="bar-text-stopped" x="513" y="455">VM常駐</text>
+
+  <!-- Row 7: T3 Code (10/22 - 12/31) -->
+  <text class="svc" x="24" y="495">T3 Code</text>
+  <rect class="bar-high" x="901" y="475" width="167" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="913" y="495">主力UI</text>
+
+  <!-- Row 8: Meta Muse (10/29 - 12/31) -->
+  <text class="svc" x="24" y="535">Meta Muse</text>
+  <rect class="bar-high" x="917" y="515" width="151" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="929" y="535">常時稼働</text>
+
+  <!-- Row 9: nix-agents (10/30 - 12/31) -->
+  <text class="svc" x="24" y="575">nix-agents</text>
+  <rect class="bar-free" x="919" y="555" width="149" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="931" y="575">宣言管理</text>
+
+  <!-- Row 10: OpenCode (11/6 - 12/31) -->
+  <text class="svc" x="24" y="615">OpenCode</text>
+  <rect class="bar-mid" x="936" y="595" width="132" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="948" y="615">CLI</text>
+
+  <!-- Row 11: bb (11/16 - 12/31) -->
+  <text class="svc" x="24" y="655">bb</text>
+  <rect class="bar-high" x="960" y="635" width="108" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="972" y="655">併用UI</text>
+
+  <!-- Row 12: Devin CLI (11/19 - 12/31) -->
+  <text class="svc" x="24" y="695">Devin CLI</text>
+  <rect class="bar-mid" x="967" y="675" width="101" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="979" y="695">CLI</text>
+
+  <!-- Row 13: Vercel Board (11/21 - 12/31) -->
+  <text class="svc" x="24" y="735">Vercel Board</text>
+  <rect class="bar-high" x="972" y="715" width="96" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="984" y="735">キュー</text>
+
+  <!-- Row 14: Antigravity (11/29 - 12/31) -->
+  <text class="svc" x="24" y="775">Antigravity</text>
+  <rect class="bar-mid" x="991" y="755" width="77" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="1003" y="775">CLI</text>
+
+  <!-- Row 15: DeepSeek Harness (12/25 - 12/31) -->
+  <text class="svc" x="24" y="815">DeepSeek Harness</text>
+  <text class="note" x="1040" y="815" text-anchor="end">試用</text>
+  <rect class="bar-high" x="1052" y="795" width="16" height="26" rx="4" ry="4" />
+</svg>

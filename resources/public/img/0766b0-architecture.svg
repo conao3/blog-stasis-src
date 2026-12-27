@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" role="img" aria-label="2026年12月末のLLM利用構成図">
+  <style>
+    .bg { fill: #111111; }
+    .panel { fill: #1b1b1b; stroke: #3a3a3a; stroke-width: 1.5; }
+    .panel-local { fill: #171717; stroke: #4e4e4e; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .panel-accent { fill: #16222c; stroke: #2c6ea8; stroke-width: 2; }
+    .box { fill: #242424; stroke: #4a4a4a; stroke-width: 1.2; }
+    .box-primary { fill: #1b2c3b; stroke: #4a90cc; stroke-width: 1.8; }
+    .box-local { fill: #1f1f1f; stroke: #424242; stroke-width: 1.2; }
+    .box-sub { fill: #1c241d; stroke: #3b7a4a; stroke-width: 1.5; }
+    .box-gpu { fill: #282018; stroke: #a66f28; stroke-width: 1.5; }
+    .title {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #f2f2f2;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .heading {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      fill: #e8e8e8;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .label {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #dedede;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .code {
+      font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #8cd3ff;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .edge-label {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #cfe2f5;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .arrow { fill: none; stroke: #9bb8d3; stroke-width: 2.2; marker-end: url(#arrowhead); }
+    .arrow-both { fill: none; stroke: #9bb8d3; stroke-width: 2.2; marker-start: url(#arrowhead-rev); marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#9bb8d3" />
+    </marker>
+    <marker id="arrowhead-rev" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <polygon points="10 0, 0 3.5, 10 7" fill="#9bb8d3" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="600" />
+
+  <text class="title" x="20" y="42">2026年12月末のLLM利用構成</text>
+
+  <!-- Left column top: 2 NixOS machines -->
+  <rect class="panel" x="16" y="68" width="304" height="256" rx="10" ry="10" />
+  <text class="heading" x="32" y="100">手元のNixOS 2台</text>
+
+  <rect class="box" x="28" y="116" width="280" height="90" rx="8" ry="8" />
+  <text class="heading" x="42" y="148">持ち歩きノートPC</text>
+  <text class="label" x="42" y="182">64GB / 内蔵GPU</text>
+
+  <rect class="box" x="28" y="218" width="280" height="90" rx="8" ry="8" />
+  <text class="heading" x="42" y="250">自宅デスクトップPC</text>
+  <text class="label" x="42" y="284">48GB / Radeon 8GB</text>
+
+  <!-- Left column bottom: Standalone local lightweight inference -->
+  <rect class="panel-local" x="16" y="344" width="304" height="232" rx="10" ry="10" />
+  <text class="heading" x="32" y="378">ローカルの軽い処理</text>
+
+  <rect class="box-local" x="28" y="396" width="280" height="162" rx="8" ry="8" />
+  <text class="label" x="42" y="428">Ollama (qwen3:8b)</text>
+  <text class="label" x="42" y="462">PLaMo 3 ローカル翻訳</text>
+  <text class="label" x="42" y="496">whisper.cpp 音声入力</text>
+  <text class="label" x="42" y="530">livecaptions 字幕</text>
+
+  <!-- Center column: Harness & Infrastructure -->
+  <rect class="panel-accent" x="418" y="68" width="304" height="508" rx="10" ry="10" />
+  <text class="heading" x="434" y="100">ハーネスと運用基盤</text>
+
+  <rect class="box-primary" x="430" y="116" width="280" height="148" rx="8" ry="8" />
+  <text class="heading" x="444" y="148">T3 Code</text>
+  <text class="label" x="444" y="182">複数CLIを1画面で統合</text>
+  <text class="label" x="444" y="214">ローカルパッチ28本</text>
+  <text class="label" x="444" y="246">自動振り分け対応</text>
+
+  <rect class="box" x="430" y="276" width="280" height="142" rx="8" ry="8" />
+  <text class="heading" x="444" y="308">掲示板と補助ツール</text>
+  <text class="label" x="444" y="340">Vercel Board / bb</text>
+  <text class="label" x="444" y="372">Meta Muse (常時稼働)</text>
+  <text class="label" x="444" y="404">DeepSeek Harness</text>
+
+  <rect class="box" x="430" y="432" width="280" height="126" rx="8" ry="8" />
+  <text class="heading" x="444" y="464">宣言管理と残量監視</text>
+  <text class="code" x="444" y="498">nix-agents</text>
+  <text class="code" x="444" y="532">rust-llm-quota</text>
+
+  <!-- Right column top: Subscriptions & free tiers -->
+  <rect class="panel" x="780" y="68" width="304" height="286" rx="10" ry="10" />
+  <text class="heading" x="796" y="100">サブスクと無料枠</text>
+
+  <rect class="box-sub" x="792" y="116" width="280" height="226" rx="8" ry="8" />
+  <text class="label" x="806" y="148">1. Claude Ultra</text>
+  <text class="label" x="806" y="182">2. ChatGPT Pro 100</text>
+  <text class="label" x="806" y="216">3. Google AI Ultra</text>
+  <text class="label" x="806" y="250">Fireworks Nexus (試用)</text>
+  <text class="label" x="806" y="284">Boundless Inference</text>
+  <text class="label" x="806" y="318">Devin Pro (軽量枠)</text>
+
+  <!-- Right column bottom: API & On-demand GPU -->
+  <rect class="panel" x="780" y="368" width="304" height="208" rx="10" ry="10" />
+  <text class="heading" x="796" y="400">APIとオンデマンドGPU</text>
+
+  <rect class="box-gpu" x="792" y="414" width="280" height="150" rx="8" ry="8" />
+  <text class="label" x="806" y="446">Vertex AI (判断モデル)</text>
+  <text class="label" x="806" y="480">さくらのAI Engine</text>
+  <text class="label" x="806" y="514">Modal + vLLM (L40S)</text>
+  <text class="label" x="806" y="548">cgpu (120秒自動停止)</text>
+
+  <!-- Arrows -->
+  <line class="arrow-both" x1="322" y1="192" x2="416" y2="192" />
+  <text class="edge-label" x="369" y="178" text-anchor="middle">Tailscale</text>
+
+  <line class="arrow" x1="710" y1="164" x2="778" y2="164" />
+  <path class="arrow" d="M 710 222 L 751 222 L 751 472 L 778 472" />
+</svg>

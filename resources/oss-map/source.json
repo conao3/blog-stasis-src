@@ -30,7 +30,11 @@
         "rust-migraft",
         "rust-cljember",
         "lean-pekopuzzle",
-        "clojure-grafir-ddb"
+        "clojure-grafir-ddb",
+        "lean-leanact",
+        "lean-leanbolt",
+        "lean-leanquill",
+        "sample-cljsound-content-mapper"
       ]
     },
     {
@@ -163,7 +167,9 @@
         "rust-cloaksh",
         "cargo-unkernel",
         "rust-wirebench",
-        "llm-sdk-weight-bench"
+        "llm-sdk-weight-bench",
+        "rust-llmtape",
+        "rust-mcp-touchstone"
       ]
     }
   ],
@@ -711,6 +717,31 @@
     "lean-leanpact": [
       "JSON Schema の後方互換性を証明し、違反例を提示",
       "Prove schema compatibility or get a counterexample"
+    ],
+    "lean-leanact": [
+      "Lean 4 の検証付き React UI と状態遷移",
+      "Verified React UI and state machines in Lean 4"
+    ],
+    "lean-leanbolt": [
+      "型付き HTTP ハンドラと OpenAPI を生成",
+      "Typed HTTP handlers and OpenAPI for Lean 4"
+    ],
+    "lean-leanquill": [
+      "型付き SQL クエリと検証付き SQLite コンパイラ",
+      "Typed SQL builder and proved SQLite compiler"
+    ],
+    "sample-cljsound-content-mapper": {
+      "ja": "cljsound で ClojureScript の型を検査する例",
+      "en": "Sample ClojureScript type checks with cljsound",
+      "label": "sample-cljsound"
+    },
+    "rust-llmtape": [
+      "LLM API のローカルエミュレータと録画再生",
+      "Local LLM API emulator and cassette recorder"
+    ],
+    "rust-mcp-touchstone": [
+      "MCP の適合性検証クライアントとプロキシ",
+      "Strict MCP conformance checker and proxy"
     ]
   },
   "edges": [
@@ -1037,6 +1068,36 @@
       "lean-leanfran",
       "4 言語のコードを生成",
       "generates bindings with"
+    ],
+    [
+      "lean-leanact",
+      "lean-leanfran",
+      "TypeScript の生成に利用",
+      "generates TypeScript with"
+    ],
+    [
+      "lean-leanbolt",
+      "lean-leandantic",
+      "モデル定義を利用",
+      "builds on models from"
+    ],
+    [
+      "sample",
+      "lean-leanact",
+      "タスク管理を実行",
+      "manages tasks with"
+    ],
+    [
+      "sample",
+      "lean-leanquill",
+      "SQL をコンパイル",
+      "compiles SQL with"
+    ],
+    [
+      "sample-cljsound-content-mapper",
+      "rust-cljsound",
+      "型検査に利用",
+      "type-checks with"
     ]
   ]
 }
