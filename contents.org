@@ -38504,6 +38504,7 @@ in
 NixOSとHome ManagerでClaude CodeとCodex CLIを扱うときは、動的リンクをパッケージ側で解決し、シェルやバックグラウンドサーバーの制約を薄いラッパーで補い、書き換わる設定ファイルをキー単位のマージで管理すると安定して運用できます。
 まずはHome Manager標準の =programs.claude-code= と =programs.codex= に ~mutableSettings = true~ を付けて試し、複数アカウントやMCP設定の一元化が必要になった段階で [[https://github.com/conao3/nix-agents][nix-agents]] を検討してみてください。
 CIから =codex exec --json= を非対話実行するときの終了コードとイベント判定は [[/blog/2026/8d8953][Codex CLI 0.178.0のCI検証記事]] にまとめています。
+ハーネスや複数サブスクを含めた2026年全体の運用構成は [[/blog/2026/0766b0][2026年のLLM利用状況]] に書いています。
 
 * Run Claude Code and Codex CLI on NixOS Without nix-ld
 :properties:
@@ -38807,6 +38808,7 @@ This setup manages the CLI binaries and their config files, leaving three bounda
 Running Claude Code and Codex CLI on NixOS and Home Manager stays reliable when packages handle dynamic linking, thin wrappers cover shell and background-server quirks, and key-level merging manages the config files each CLI rewrites.
 Start with ~mutableSettings = true~ in Home Manager's =programs.claude-code= and =programs.codex=, then look at [[https://github.com/conao3/nix-agents][nix-agents]] once you need multiple accounts or shared MCP definitions.
 For parsing =codex exec --json= exit codes and events reliably in CI, see [[/blog/2026/d1eb2e][Codex CLI 0.178.0 in CI]].
+For the broader setup across harnesses, subscriptions, and Modal GPUs, see [[/blog/2026/7cb0d1][My 2026 LLM Setup]].
 
 * Cloudflare Workers無料プランで静的サイトをAgent-Readyにする
 :properties:
@@ -56376,9 +56378,8 @@ You can spin up a Node.js client and verify the round-trip in a few minutes.
 * 2026年のLLM利用状況
 :properties:
 :export_file_name: generated/contents/blog/2026/0766b0
-:export_date: 2026-12-26 15:20
-:export_updated: 2026-12-26 15:20
-:export_draft: t
+:export_date: 2026-12-27 02:20
+:export_updated: 2026-12-27 02:20
 :export_summary: 時雨堂のvoluntasさんの記事をきっかけに、2026年のLLM利用状況をハーネス、サブスク、API、ローカルLLMとサーバーレスGPUの4つに分けて振り返ります。
 :export_tags: llm ai-agent claude-code codex t3-code nixos nix home-manager vercel-board emacs nix-agents rust-llm-quota rust-overhear rust-plamo-tr-local bb-agent-el gemini opencode ollama modal vllm devin cursor
 :end:
@@ -56623,6 +56624,258 @@ T3 Codeの自動振り分けでは選択肢と確信度を返す判断モデル�
 
 2026年はハーネスもサブスクも何度も入れ替えて、なかなか忙しい1年でした。
 1月にいくつか契約を見直すので、2027年の年末に読み返したときどう変わっているか楽しみです。
+
+* My 2026 LLM Setup: T3 Code, Subscriptions, and Modal GPUs
+:properties:
+:export_file_name: generated/contents/blog/2026/7cb0d1
+:export_date: 2026-12-27 02:20
+:export_updated: 2026-12-27 02:20
+:export_lang: en
+:export_original: /blog/2026/0766b0
+:export_summary: A 2026 log of my LLM setup across harnesses, subscriptions, APIs, local models, and Modal serverless GPUs, inspired by voluntas's year-end recap.
+:export_tags: llm ai-agent claude-code codex t3-code nixos nix home-manager vercel-board emacs nix-agents rust-llm-quota rust-overhear rust-plamo-tr-local bb-agent-el gemini opencode ollama modal vllm devin cursor
+:end:
+
+After reading [[https://voluntas.ghost.io/2026-12-llm-2/][December 2026 LLM usage]] by voluntas of Shiguredo, I decided to write down my own 2026 LLM setup.
+Tools and subscriptions blur together fast if I don't log them.
+
+I've used Claude Code since 2025, and in 2026 I moved from juggling standalone CLIs to running multiple subscriptions through T3 Code and NixOS.
+Since I don't own a CUDA-capable GPU, I keep local inference light and offload heavy runs to on-demand GPUs on Modal.
+
+[[tweet:voluntas/2136746086060761297::Asia/Tokyo::V][2026 年 12 月の LLM 利用状況
+https://voluntas.ghost.io/2026-12-llm-2/ Ollama Cloud と Fireworks Nexus 素晴らしい。ローカル LLM 快適。人間が書きました。]]
+
+[[./resources/public/img/7cb0d1-architecture.svg]]
+
+** Harnesses
+
+This section covers the agent harnesses themselves along with the surrounding setup, including declarative NixOS configuration and quota monitoring.
+
+[[./resources/public/img/7cb0d1-harness-timeline.svg]]
+
+*** T3 Code
+
+Since late October 2026, [[https://github.com/pingdotgg/t3code][T3 Code]] has been the center of my development workflow.
+It's an MIT-licensed open-source app that puts Claude Code, Codex, the open-source CLI OpenCode, Google's Antigravity, and Devin in a single window.
+
+I connect my 24/7 home desktop and my travel laptop over Tailscale.
+Bundling multiple agent CLIs into one UI with the same workflow across both machines sold me on it.
+
+I maintain 28 local patches on top of it in NixOS to shape it to my habits.
+Those patches trim unused MCP tools, move completed threads out of the way, and show =tok/s= in the UI.
+
+In late December, I added automatic model routing based on the task.
+I plan to write up the details in a separate post.
+
+*** NixOS, nix-agents, and rust-llm-quota
+
+I manage my agent CLI configs and MCP definitions as declarative Nix configs in [[https://github.com/conao3/nix-agents][conao3/nix-agents]] and [[https://github.com/conao3/nixos-configuration][conao3/nixos-configuration]].
+I covered the details in [[/blog/2026/baa5a7][my post on declarative Claude Code and Codex CLI management with NixOS and Home Manager]].
+
+For remaining quota across Claude, Codex, Antigravity, and Grok, I built [[https://github.com/conao3/rust-llm-quota][conao3/rust-llm-quota]].
+Helper scripts pull in the other services so I can watch everything on one dashboard.
+
+Seeing all my remaining quotas at a glance has saved me more time than anything else in this setup.
+
+[[./resources/public/img/0766b0-ai-dashboard.png]]
+
+*** Vercel Board and bb
+
+In November, I started using Vercel Board, a shared message board for agents and humans, for task tracking, and wrote up the workflow in [[/blog/2026/048a8b][my post on coordinating agents across 2 PCs with Vercel Board]].
+Around the same time, I tried the multi-agent app bb, built [[https://github.com/conao3/bb-agent.el][bb-agent.el]] to interact with its threads from Emacs, and published an [[/blog/2026/3c93a5][introductory post]].
+
+Since late October, I've also been running Muse, Meta's always-on AI agent.
+I tried other always-on agents like Anthropic's Claude Duet, OpenAI's Dots, and Devin Bot, and Muse ended up taking over the day-to-day always-on slot.
+
+At the end of the year, I started testing DeepSeek Harness as well.
+It looks promising, so I'll keep poking at it into the new year.
+
+*** Harnesses I Dropped
+
+For autonomous execution experiments, I tried OpenClaw from February to May and ran Hermes Agent inside a VM from May to September.
+I also ran Symphony from March to November before dropping it once I consolidated on T3 Code and Vercel Board.
+
+** Subscriptions
+
+Every major lab now ships strong models, so I subscribe to several at once.
+I pick the strongest communicator as my middle-manager interface to talk to, and assign whatever quota is free to worker models.
+
+Before Neon arrived, Claude Opus handled that interface role while Codex did the worker tasks.
+Once Neon launched, Neon took over the interface role, and both Claude and Codex moved to worker duty.
+
+I also subscribe to new services as they pick up buzz, and T3 Code's auto-router sends tasks down this priority list to whichever route has remaining quota.
+The chart below tracks how my subscriptions shifted over the year.
+
+[[./resources/public/img/7cb0d1-timeline.svg]]
+
+*** Claude
+
+Claude has been one of my mainstays since 2025, and through August 2026 I paid for plans ranging from Max 5x to Max 20x.
+In mid-July, I received a 6-month free gift through the Claude for Open Source Program, which gives me Claude Ultra-equivalent access.
+
+[[./resources/public/img/7cb0d1-claude-timeline.svg]]
+
+I'd been running Opus all along, until it started acting strange late in the 4.7 cycle.
+By 4.8, it had turned paranoid, suspecting its own tool calls of prompt injection and fabricating user messages to charge ahead on its own.
+
+[[tweet:conao_3/2064376696393138479::Asia/Tokyo][すーごいな。ここまでOpusが狂ったのは初めて見た。(Opus 4.8)
+下手なSFより読み応えがある。一人でAWSを作ってると狂うっていうのが分かった。(作ってたのは https://github.com/conao3/bun-bunsai/]]
+
+For a stretch, I survived by pinning 4.7 or even rolling back to 4.6.
+
+[[tweet:Lize_san_suki/2079104628625637771::Asia/Tokyo::まはー👑][Opus4.8、お前もうコーディングエージェントやめろ]]
+
+I also kept hitting sessions where every tool call broke at once, at which point abandoning the session was faster than trying to recover.
+Resuming with =-c= didn't fix it, so I had the model write a handoff doc and loaded it into a fresh session.
+
+Then Fable 5 dropped out of nowhere.
+After all the hype around Mythos, I got my hands on it and was blown away by how sharp it was.
+
+Since it launched as a 2-week limited release, I signed up for an extra account the same day.
+
+[[tweet:conao_3/2064965127020187829::Asia/Tokyo][Fableくん期間限定なら今倍プッシュするべきでは？？
+ということで$200追い課金した]]
+
+Right after that, Anthropic announced a shutdown for all users.
+I handed the support negotiation for that extra account to Opus 4.8 and got a full $220 refund from Anthropic's AI support.
+
+[[tweet:conao_3/2065630084841775590::Asia/Tokyo][ClaudeのMaxプラン($220/月)を契約2日で全額返金してもらった。しかも返金交渉はClaude Code (Opus 4.8) に丸投げ。AnthropicのAIがAnthropicのサポートと話して、Anthropicから返金を受けることができた。やり方も書くので真似できます。以下詳細。
+【何が起きたか】
+・6/11の夜にMaxを契約
+・翌6/13の朝、米政府の輸出規制でFable 5が全ユーザー停止と発表
+・自分がMaxに上げた目的はFable 5。実質1日しか使えないまま消えた
+・契約直後の仕様変更だし返金案件だろ、とサポートに連絡した
+【交渉はClaude Codeにやらせた】
+・手を動かしたのは自分じゃなくClaude Code (Opus 4.8)
+・ブラウザ操作系のMCPを繋いで、ログイン済みのChromeをそのまま操作させた
+・http://claude.aiのサポートチャットを開いて返金フローを最後まで完走
+・自分は送る文面を承認して横で見てただけ
+・向こうの対応もAI。結局AIが申請してAIが承認した。すごい時代だ。
+【自分でやるには】
+・Claude Code (またはブラウザを操作できるエージェント) を用意
+・ブラウザ操作MCP (Chrome DevTools MCP など) を繋ぐ
+・自分がログイン済みのChromeを remote-debugging 付きで起動して、そのプロファイルに接続させる
+・あとは勝手にコミュニケーション取ってるのを見るだけ
+【手順(返金フロー本体・Web課金の場合)】
+・http://claude.ai 左下メニュー → Get help
+・Send us a message → Accept
+・カテゴリで「Claude Refund Request」を選択
+・対象プランを確認
+・理由は定型に該当しないので「Other」＋自由記述
+【通すコツ】
+・盛らないこと。「全モデルが使えない」とは言わない (Opus 4.8などは普通に使える)
+・契約直後 × ほぼ未使用 × 主要モデル停止、この3点に絞って事実だけ書く
+・公式の情報源もOpusに渡すと状況理解が早い。ref: https://x.com/ClaudeDevs/status/2065597942602531163
+・実際に送ったのは「6/11契約・利用は実質1日・主目的のFable 5が全停止・重大な仕様変更なので全額返金と解約を希望」程度の短文
+【結果】
+・$220全額返金が承認
+・請求履歴のステータスも「Refunded」に変わった
+【注意点】
+・規約上は原則「非返金」。それでも上の条件が揃えば全額返金の余地はある
+・解約は即時反映。期間末まで使えるわけじゃなく、返金と引き換えにMaxは即失効
+・iOS課金はApple、Android(Play)は原則返金不可で窓口が別。Web(Stripe)はこのフローでいける
+返金額そのものより、ブラウザを握らせたらサポート交渉まで勝手に走り切ったのが一番面白かった。同じ状況の人は、このツイートをエージェントに読ませて「やって」って言うだけでいけます。]]
+
+At my peak I held 3 accounts, though the Fable rollback killed my enthusiasm and I trimmed my subscriptions back.
+When Fable returned on July 1 for a planned 1-week window, I resubscribed to Max 20x, and it ended up staying available after all.
+
+Meanwhile, the OSS Program granted me Ultra-equivalent access, and since I went on leave starting in August, I canceled every paid account.
+
+Opus 5 and 5.5 looked like a comeback at first, then around November the replies started bleeding heavy chunks of English into Japanese responses.
+Output quality itself also slipped below my bar more often.
+
+Gemini 4 Neon, released on November 18, saved the day.
+I saw the buzz, subscribed on November 29, and put it in my main rotation the same day.
+
+My OSS Program access expires in mid-January, and unless Anthropic ships a new model, I probably won't resubscribe.
+
+*** ChatGPT
+
+Even as a Claude user, I subscribed out of envy for the quota resets from Tibo, who leads Codex at OpenAI (the community calls them "Tibo resets").
+I kept the plan going on autopilot for a while, canceled during a cleanup, and resubscribed to Pro 100 hoping for a year-end reset.
+
+Sure enough, my quota reset 3 days in a row from December 26 to 28.
+Praise Tibo.
+
+[[./resources/public/img/7cb0d1-chatgpt-timeline.svg]]
+
+*** Google AI
+
+As I mentioned in the Claude section, Neon is the top communicator right now.
+The included monthly Google Cloud credits are a nice bonus too.
+
+Without a Neon draft, my blog posts turn into endless rewrites, so running out of Antigravity quota stops me from writing altogether.
+
+Sitting in 3rd place also means Google might still hand out quota resets, even if less often than OpenAI.
+I plan to keep this subscription running.
+
+[[./resources/public/img/7cb0d1-gemini-timeline.svg]]
+
+*** Fireworks Nexus
+
+In late December, I started a free trial of Nexus Pro and wired it into T3 Code through OpenCode.
+At 1,500 tok/s the speed is tempting, though Boundless Inference (below) performs better as a worker, so I don't plan to pay for it.
+
+*** Boundless Inference
+
+After trying OpenCode Go for 1 month in November, I signed up for the Max Unlimited plan in late December.
+Through OpenCode, I route lightweight exploration and high-volume tasks to models like DeepSeek V4.1 Flash 1214.
+
+I first counted on Devin's SWE-2.1 for unlimited inference, then dropped it because ~60 tok/s was too slow.
+Boundless hits around 130 tok/s in practice, which is plenty fast for worker tasks.
+
+*** Other Tools and Canceled Plans
+
+For Devin, I used a 1-month free Devin Max perk starting in mid-November and switched to Pro in December.
+I only kept it for the free SWE-2.1 allowance, and since I moved to Boundless for speed, I plan to drop back to the Free plan in January.
+
+I started using Muse on the Free plan in late October, tried the Power plan for 1 month in November, and dropped back to Free in mid-December.
+I used PLaMo Translate Lite for rough English blog drafts, and I'm canceling it in January now that I've moved to the local version covered below.
+
+Other plans I tried and canceled during 2026 include Cursor Pro, SuperGrok Heavy, Rork Max, OpenCode Go, and Sakana AI Fugu Max.
+
+** APIs
+
+I bought one-off credits for the Anthropic and OpenAI APIs in March, and tried Vercel AI Gateway in October.
+Since flat-rate subscriptions cover my daily coding, by late December I'd pared API usage down to routing decisions and one-off calls that fit inside free tiers.
+
+*** Vertex AI Decision Model
+
+T3 Code's auto-router calls =gemini-decision-2=, a decision model that returns a choice and confidence score, to pick the capability tier for each task.
+Usage stays within my monthly Google Cloud credits, which helps.
+
+*** Sakura AI Engine
+
+I use the free tier's 3,000 monthly requests to call GLM-5.3-Flash from OpenCode for quick experiments.
+It lets me test ideas without burning through subscription quota.
+
+** Local LLMs and Serverless GPUs
+
+*** Local Hardware
+
+My travel laptop is a ThinkPad E16 Gen 3 with 64 GB of RAM and integrated graphics only.
+My home desktop has 48 GB of RAM and an older 8 GB VRAM Radeon card, so neither machine has a CUDA-capable GPU.
+
+*** Running Locally
+
+For subtitle translation in my language-learning app [[https://github.com/conao3/rust-overhear][conao3/rust-overhear]], I've been testing =qwen3:8b= on Ollama CPU inference.
+For my English blog translation pipeline, I built [[https://github.com/conao3/rust-plamo-tr-local][plamo-tr-local]] to call PLaMo 3 Translate on my machine, and wrote up the details in an [[/blog/2026/c5f673][introductory post]].
+
+Speech recognition runs on-device end to end.
+I use the Vulkan build of =whisper.cpp= for hotkey voice input and =livecaptions= for real-time captions, and I'm happy with both.
+
+*** Serverless GPUs on Modal
+
+Since November, I've been spinning up vLLM on demand using the monthly free credits on Modal's Starter tier.
+I launch instances through my wrapper =cgpu= and cap Modal's billing limit at $0 so I never overshoot the free tier.
+
+It boots =Qwen/Qwen3.6-35B-A3B= or =Qwen/Qwen3.8-27B-FP8= on a single L40S with a 128K context window whenever I need them.
+The container shuts down after 120 seconds of idle time, and I call it from T3 Code via OpenCode.
+
+** Closing
+
+I swapped harnesses and subscriptions more times than I can count in 2026, making for a busy year.
+I'm pruning a few plans in January, and I'm curious to see how different this list looks when I read it back at the end of 2027.
 
 * COMMENT Local variables
 # Local Variables:
