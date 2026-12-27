@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 336" width="1100" height="336" role="img" aria-label="2026年のClaudeモデルリリースのタイムライン">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 564" width="1100" height="564" role="img" aria-label="2026年のClaudeモデルリリースと契約のタイムライン">
   <style>
     .bg { fill: #111111; }
+    .section-band { fill: #151a22; }
     .row-alt { fill: #161616; }
     .grid { stroke: #252525; stroke-width: 1; }
     .grid-q { stroke: #363636; stroke-width: 1.2; }
@@ -9,6 +10,10 @@
     .gen-5 { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
     .gen-fable { fill: #3d3566; stroke: #a396e6; stroke-width: 1.5; }
     .bar-paused { fill: #3d2020; stroke: #d97777; stroke-width: 1.5; stroke-dasharray: 4 2; }
+    .bar-high { fill: #1d5ca0; stroke: #6bb6ff; stroke-width: 1.5; }
+    .bar-mid { fill: #6b4816; stroke: #dfa449; stroke-width: 1.5; }
+    .bar-free { fill: #1d5d3b; stroke: #55c484; stroke-width: 1.5; }
+    .bar-refund { fill: #3d2020; stroke: #d97777; stroke-width: 1.5; stroke-dasharray: 4 2; }
     .title {
       font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
       font-size: 24px;
@@ -23,6 +28,15 @@
       font-size: 20px;
       font-weight: 700;
       fill: #cfcfcf;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .section-heading {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      fill: #f0c36d;
       font-variant-ligatures: none;
       font-feature-settings: "liga" 0, "clig" 0;
       text-rendering: geometricPrecision;
@@ -54,12 +68,30 @@
       font-feature-settings: "liga" 0, "clig" 0;
       text-rendering: geometricPrecision;
     }
+    .note-free {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #9ce0b7;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+    .note-refund {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      fill: #eb9d9d;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
   </style>
 
-  <rect class="bg" x="0" y="0" width="1100" height="336" />
+  <rect class="bg" x="0" y="0" width="1100" height="564" />
 
-  <!-- Title & 4-category legend -->
-  <text class="title" x="20" y="38">2026年のClaudeモデルリリースのタイムライン</text>
+  <!-- Title & model legend -->
+  <text class="title" x="20" y="38">2026年のClaudeモデルと契約のタイムライン</text>
 
   <rect class="gen-4" x="20" y="54" width="22" height="18" rx="4" ry="4" />
   <text class="svc" x="50" y="71">Claude 4系</text>
@@ -73,24 +105,48 @@
   <rect class="bar-paused" x="562" y="54" width="22" height="18" rx="4" ry="4" />
   <text class="svc" x="592" y="71">一時停止 (6/12〜7/1)</text>
 
-  <!-- Alternating row stripes (4 lanes, y=124..316, pitch=48) -->
-  <rect class="row-alt" x="16" y="124" width="1068" height="48" />
-  <rect class="row-alt" x="16" y="220" width="1068" height="48" />
+  <!-- Alternating row stripes: models (4 lanes, y=124..300, pitch=44) -->
+  <rect class="row-alt" x="16" y="124" width="1068" height="44" />
+  <rect class="row-alt" x="16" y="212" width="1068" height="44" />
+
+  <!-- Section divider band for subscriptions (y=306..346) -->
+  <rect class="section-band" x="16" y="306" width="1068" height="40" rx="0" ry="0" />
+
+  <!-- Alternating row stripes: subscriptions (5 lanes, y=348..548, pitch=40) -->
+  <rect class="row-alt" x="16" y="348" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="428" width="1068" height="40" />
+  <rect class="row-alt" x="16" y="508" width="1068" height="40" />
 
   <!-- Month gridlines (x0=192, monthW=72, x1=1056) -->
-  <line class="grid-q" x1="192" y1="90" x2="192" y2="316" />
-  <line class="grid" x1="264" y1="90" x2="264" y2="316" />
-  <line class="grid" x1="336" y1="90" x2="336" y2="316" />
-  <line class="grid-q" x1="408" y1="90" x2="408" y2="316" />
-  <line class="grid" x1="480" y1="90" x2="480" y2="316" />
-  <line class="grid" x1="552" y1="90" x2="552" y2="316" />
-  <line class="grid-q" x1="624" y1="90" x2="624" y2="316" />
-  <line class="grid" x1="696" y1="90" x2="696" y2="316" />
-  <line class="grid" x1="768" y1="90" x2="768" y2="316" />
-  <line class="grid-q" x1="840" y1="90" x2="840" y2="316" />
-  <line class="grid" x1="912" y1="90" x2="912" y2="316" />
-  <line class="grid" x1="984" y1="90" x2="984" y2="316" />
-  <line class="grid-q" x1="1056" y1="90" x2="1056" y2="316" />
+  <!-- Top section (y=90..306) -->
+  <line class="grid-q" x1="192" y1="90" x2="192" y2="306" />
+  <line class="grid" x1="264" y1="90" x2="264" y2="306" />
+  <line class="grid" x1="336" y1="90" x2="336" y2="306" />
+  <line class="grid-q" x1="408" y1="90" x2="408" y2="306" />
+  <line class="grid" x1="480" y1="90" x2="480" y2="306" />
+  <line class="grid" x1="552" y1="90" x2="552" y2="306" />
+  <line class="grid-q" x1="624" y1="90" x2="624" y2="306" />
+  <line class="grid" x1="696" y1="90" x2="696" y2="306" />
+  <line class="grid" x1="768" y1="90" x2="768" y2="306" />
+  <line class="grid-q" x1="840" y1="90" x2="840" y2="306" />
+  <line class="grid" x1="912" y1="90" x2="912" y2="306" />
+  <line class="grid" x1="984" y1="90" x2="984" y2="306" />
+  <line class="grid-q" x1="1056" y1="90" x2="1056" y2="306" />
+
+  <!-- Bottom section (y=346..548) -->
+  <line class="grid-q" x1="192" y1="346" x2="192" y2="548" />
+  <line class="grid" x1="264" y1="346" x2="264" y2="548" />
+  <line class="grid" x1="336" y1="346" x2="336" y2="548" />
+  <line class="grid-q" x1="408" y1="346" x2="408" y2="548" />
+  <line class="grid" x1="480" y1="346" x2="480" y2="548" />
+  <line class="grid" x1="552" y1="346" x2="552" y2="548" />
+  <line class="grid-q" x1="624" y1="346" x2="624" y2="548" />
+  <line class="grid" x1="696" y1="346" x2="696" y2="548" />
+  <line class="grid" x1="768" y1="346" x2="768" y2="548" />
+  <line class="grid-q" x1="840" y1="346" x2="840" y2="548" />
+  <line class="grid" x1="912" y1="346" x2="912" y2="548" />
+  <line class="grid" x1="984" y1="346" x2="984" y2="548" />
+  <line class="grid-q" x1="1056" y1="346" x2="1056" y2="548" />
 
   <!-- Month labels (left-aligned, 12px padding from month gridline) -->
   <text class="month" x="204" y="108">1月</text>
@@ -107,54 +163,100 @@
   <text class="month" x="996" y="108">12月</text>
 
   <line class="axis" x1="16" y1="119" x2="1084" y2="119" />
+  <line class="axis" x1="16" y1="306" x2="1084" y2="306" />
+  <line class="axis" x1="16" y1="346" x2="1084" y2="346" />
 
-  <!-- Row 1: Fable / Mythos (4/7 Mythos Preview, 6/9-6/12 Fable 5, 6/12-7/1 paused, 7/1 Fable 5, 9/1 5.1, 11/9 5.2) -->
-  <text class="svc" x="24" y="155">Fable / Mythos</text>
-  <rect class="gen-fable" x="422" y="133" width="12" height="30" rx="4" ry="4" />
-  <text class="note" x="444" y="155">Preview</text>
-  <rect class="gen-fable" x="571" y="133" width="7" height="30" rx="3" ry="3" />
-  <rect class="bar-paused" x="579" y="133" width="43" height="30" rx="4" ry="4" />
-  <rect class="gen-fable" x="624" y="133" width="142" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="636" y="155">5 再開</text>
-  <rect class="gen-fable" x="768" y="133" width="161" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="780" y="155">5.1</text>
-  <rect class="gen-fable" x="931" y="133" width="125" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="943" y="155">5.2</text>
+  <!-- Model Row 1: Fable / Mythos -->
+  <text class="svc" x="24" y="153">Fable / Mythos</text>
+  <rect class="gen-fable" x="422" y="132" width="12" height="28" rx="4" ry="4" />
+  <text class="note" x="444" y="153">Preview</text>
+  <rect class="gen-fable" x="571" y="132" width="7" height="28" rx="3" ry="3" />
+  <rect class="bar-paused" x="579" y="132" width="43" height="28" rx="4" ry="4" />
+  <rect class="gen-fable" x="624" y="132" width="142" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="636" y="153">5 再開</text>
+  <rect class="gen-fable" x="768" y="132" width="161" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="780" y="153">5.1</text>
+  <rect class="gen-fable" x="931" y="132" width="125" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="943" y="153">5.2</text>
 
-  <!-- Row 2: Opus (<-4.5, 2/5 4.6, 4/16 4.7, 5/28 4.8, 7/24 5, 9/22 5.5, 12/21 5.6) -->
-  <text class="svc" x="24" y="203">Opus</text>
-  <rect class="gen-4" x="192" y="181" width="80" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="204" y="203">← 4.5</text>
-  <rect class="gen-4" x="274" y="181" width="168" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="286" y="203">4.6</text>
-  <rect class="gen-4" x="444" y="181" width="97" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="456" y="203">4.7</text>
-  <rect class="gen-4" x="543" y="181" width="132" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="555" y="203">4.8</text>
-  <rect class="gen-5" x="677" y="181" width="139" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="689" y="203">5</text>
-  <rect class="gen-5" x="818" y="181" width="210" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="830" y="203">5.5</text>
-  <rect class="gen-5" x="1030" y="181" width="26" height="30" rx="5" ry="5" />
-  <text class="note" x="1064" y="203">5.6</text>
+  <!-- Model Row 2: Opus -->
+  <text class="svc" x="24" y="197">Opus</text>
+  <rect class="gen-4" x="192" y="176" width="80" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="204" y="197">← 4.5</text>
+  <rect class="gen-4" x="274" y="176" width="168" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="286" y="197">4.6</text>
+  <rect class="gen-4" x="444" y="176" width="97" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="456" y="197">4.7</text>
+  <rect class="gen-4" x="543" y="176" width="132" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="555" y="197">4.8</text>
+  <rect class="gen-5" x="677" y="176" width="139" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="689" y="197">5</text>
+  <rect class="gen-5" x="818" y="176" width="210" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="830" y="197">5.5</text>
+  <rect class="gen-5" x="1030" y="176" width="26" height="28" rx="5" ry="5" />
+  <text class="note" x="1064" y="197">5.6</text>
 
-  <!-- Row 3: Sonnet (<-4.5, 2/17 4.6, 6/30 5, 9/28 5.5, 12/21 5.6) -->
-  <text class="svc" x="24" y="251">Sonnet</text>
-  <rect class="gen-4" x="192" y="229" width="111" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="204" y="251">← 4.5</text>
-  <rect class="gen-4" x="305" y="229" width="315" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="317" y="251">4.6</text>
-  <rect class="gen-5" x="622" y="229" width="209" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="634" y="251">5</text>
-  <rect class="gen-5" x="833" y="229" width="195" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="845" y="251">5.5</text>
-  <rect class="gen-5" x="1030" y="229" width="26" height="30" rx="5" ry="5" />
-  <text class="note" x="1064" y="251">5.6</text>
+  <!-- Model Row 3: Sonnet -->
+  <text class="svc" x="24" y="241">Sonnet</text>
+  <rect class="gen-4" x="192" y="220" width="111" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="204" y="241">← 4.5</text>
+  <rect class="gen-4" x="305" y="220" width="315" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="317" y="241">4.6</text>
+  <rect class="gen-5" x="622" y="220" width="209" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="634" y="241">5</text>
+  <rect class="gen-5" x="833" y="220" width="195" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="845" y="241">5.5</text>
+  <rect class="gen-5" x="1030" y="220" width="26" height="28" rx="5" ry="5" />
+  <text class="note" x="1064" y="241">5.6</text>
 
-  <!-- Row 4: Haiku (<-4.5, 10/7 5.5) -->
-  <text class="svc" x="24" y="299">Haiku</text>
-  <rect class="gen-4" x="192" y="277" width="660" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="204" y="299">← 4.5</text>
-  <rect class="gen-5" x="854" y="277" width="202" height="30" rx="5" ry="5" />
-  <text class="bar-text" x="866" y="299">5.5</text>
+  <!-- Model Row 4: Haiku -->
+  <text class="svc" x="24" y="285">Haiku</text>
+  <rect class="gen-4" x="192" y="264" width="660" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="204" y="285">← 4.5</text>
+  <rect class="gen-5" x="854" y="264" width="202" height="28" rx="5" ry="5" />
+  <text class="bar-text" x="866" y="285">5.5</text>
+
+  <!-- Subscription section heading & legend -->
+  <text class="section-heading" x="24" y="333">契約枠</text>
+
+  <rect class="bar-high" x="192" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="222" y="334">Max 20x</text>
+
+  <rect class="bar-mid" x="332" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="362" y="334">Max 5x</text>
+
+  <rect class="bar-free" x="458" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="488" y="334">無料枠 / OSS Program</text>
+
+  <rect class="bar-refund" x="716" y="317" width="22" height="18" rx="4" ry="4" />
+  <text class="svc" x="746" y="334">返金</text>
+
+  <!-- Sub Row 1: Claude #1 (Max 5x <-3/3, OSS Program Ultra 7/18-12/31) -->
+  <text class="svc" x="24" y="375">Claude #1</text>
+  <rect class="bar-mid" x="192" y="355" width="149" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="204" y="375">← Max 5x</text>
+  <rect class="bar-free" x="663" y="355" width="393" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="675" y="375">OSS Program (Ultra)</text>
+
+  <!-- Sub Row 2: Claude #2 (Max 5x 2/22-6/22, Max 20x 7/1-9/1) -->
+  <text class="svc" x="24" y="415">Claude #2</text>
+  <rect class="bar-mid" x="318" y="395" width="284" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="330" y="415">Max 5x</text>
+  <rect class="bar-high" x="624" y="395" width="144" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="636" y="415">20x</text>
+
+  <!-- Sub Row 3: Claude #3 (Max 5x 5/11-7/11) -->
+  <text class="svc" x="24" y="455">Claude #3</text>
+  <rect class="bar-mid" x="503" y="435" width="144" height="26" rx="5" ry="5" />
+  <text class="bar-text" x="515" y="455">Max 5x</text>
+
+  <!-- Sub Row 4: Claude #4 (Max 20x 6/11-6/13 refunded) -->
+  <text class="svc" x="24" y="495">Claude #4</text>
+  <rect class="bar-refund" x="576" y="475" width="12" height="26" rx="4" ry="4" />
+  <text class="note-refund" x="600" y="495">20x (返金)</text>
+
+  <!-- Sub Row 5: Claude Duet (Promo 12/1-12/31) -->
+  <text class="svc" x="24" y="535">Claude Duet</text>
+  <text class="note-free" x="972" y="535" text-anchor="end">プロモ枠</text>
+  <rect class="bar-free" x="984" y="515" width="72" height="26" rx="5" ry="5" />
 </svg>
