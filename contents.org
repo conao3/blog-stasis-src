@@ -24616,7 +24616,7 @@ e-Govが収録する憲法、法律、政令、勅令、府省令、規則は202
 指す先の項がない「前条第二項」のような参照も14法令にあり、そのうち鉄道事業法施行規則は読み替え規定の食い違いも含みます。
 合わせて43法令あり、どれも警告を条文と照らして読み食い違いを確かめたものです。
 
-警告の一覧は [[https://ritsulint.conao3.com/][ritsulint.conao3.com]] で公開しています。
+警告の一覧は [[https://s.conao3.com/tools/ritsulint/][ritsulint]] で公開しています。
 リポジトリは [[https://github.com/conao3/rust-ritsulint][conao3/rust-ritsulint]] で、ライセンスはApache-2.0です。
 
 [[github:conao3/rust-ritsulint::Rust][A linter for Japanese statutes (e-Gov law XML): quotations, references, numbers, tables of contents, brackets and defined terms that do not agree with the text. Rules for reading provisions are written in Lean 4 and compiled to Rust.]]
@@ -24821,7 +24821,7 @@ ritsulint found read-as provisions in 30 statutes whose quotation appears nowher
 One of the 14, the Ordinance for Enforcement of the Railway Business Act, is also among the 30, which makes 43 statutes in total.
 For all of them, I read each warning against the provisions and confirmed the conflict.
 
-The list of warnings is public at [[https://ritsulint.conao3.com/][ritsulint.conao3.com]].
+The list of warnings is public at [[https://s.conao3.com/tools/ritsulint/][ritsulint]].
 The repository is [[https://github.com/conao3/rust-ritsulint][conao3/rust-ritsulint]], under the Apache-2.0 license.
 
 [[github:conao3/rust-ritsulint::Rust][A linter for Japanese statutes (e-Gov law XML): quotations, references, numbers, tables of contents, brackets and defined terms that do not agree with the text. Rules for reading provisions are written in Lean 4 and compiled to Rust.]]
@@ -36675,7 +36675,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-GitHub ActionsのWebhook通知を中継する [[https://gh-lookout.conao3.com/][gh-lookout]] の [[/blog/2026/bc0993][イベント状態機械]] には =lean!= マクロを、日本の法令XMLを検査する [[https://ritsulint.conao3.com/][ritsulint]] の [[/blog/2026/2a0865][条文パーサと読み替え意味論]] には =lake= プロジェクトからの =leanfran generate= を使っています。
+GitHub ActionsのWebhook通知を中継する [[https://gh-lookout.conao3.com/][gh-lookout]] の [[/blog/2026/bc0993][イベント状態機械]] には =lean!= マクロを、日本の法令XMLを検査する [[https://s.conao3.com/tools/ritsulint/][ritsulint]] の [[/blog/2026/2a0865][条文パーサと読み替え意味論]] には =lake= プロジェクトからの =leanfran generate= を使っています。
 いずれの方式も生成済みファイルをcommitしてしまえばLeanの入っていない環境で =cargo test= が通り、手元の検証では =rustc= と =cargo= だけの環境で =step-02-theorems= 、 =step-09-lake-project= 、 =step-10-ensures= の全テストが10秒で完了しました。
 
 ** 既存のRust関数をLeanで検証する
@@ -36847,7 +36847,7 @@ path = "crate::generated"
 modules = ["Stats.*"]
 #+end_src
 
-I use the =lean!= macro for the [[/blog/2026/abbc02][event state machine]] in [[https://gh-lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the [[/blog/2026/28ac3e][Japanese legal XML parser and statutory reading rules]] in [[https://ritsulint.conao3.com/][ritsulint]].
+I use the =lean!= macro for the [[/blog/2026/abbc02][event state machine]] in [[https://gh-lookout.conao3.com/][gh-lookout]] (a GitHub Actions webhook relay), and =leanfran generate= from a =lake= project for the [[/blog/2026/28ac3e][Japanese legal XML parser and statutory reading rules]] in [[https://s.conao3.com/tools/ritsulint/][ritsulint]].
 In both workflows, committing the generated files lets =cargo test= pass without Lean on the machine.
 In my local check with =rustc= and =cargo= alone, the full test suites for =step-02-theorems=, =step-09-lake-project=, and =step-10-ensures= finished in 10 seconds.
 
@@ -42442,10 +42442,10 @@ Try it on two of your own DDL files.
 :end:
 
 自作のEmacsパッケージをMELPAへ登録するとき、ファイル先頭の書式やライセンス表示、シンボル接頭辞、関数のクォート記法まで規約が複数の文書に分かれて書かれているため、初回レビューで差し戻されがちです。
-自作のパッケージ検索サイト [[https://elispore.conao3.com/][Elispore]] でMELPA、GNU ELPA、NonGNU ELPA、GitHubの7,481パッケージを検査したところ、すべての必須規約を満たしていたのはMELPA登録済みで33.1%、GitHub未登録パッケージでは15.8%にとどまりました。
+自作のパッケージ検索サイト [[https://s.conao3.com/tools/elispore/][Elispore]] でMELPA、GNU ELPA、NonGNU ELPA、GitHubの7,481パッケージを検査したところ、すべての必須規約を満たしていたのはMELPA登録済みで33.1%、GitHub未登録パッケージでは15.8%にとどまりました。
 
 この記事では7,481パッケージの実測データから特に違反が多い規約を整理し、Emacs本体の検査に通る最小の =.el= テンプレート、Elisporeの静的検査と [[https://github.com/riscy/melpazoid][melpazoid]] を組み合わせた2段階の確認手順をまとめます。
-各規約の原文引用と出典は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeの検査ルール一覧]] に、検査器の実装は [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]] に置いています。
+各規約の原文引用と出典は [[https://s.conao3.com/tools/elispore/about/#package-checks-about][Elisporeの検査ルール一覧]] に、検査器の実装は [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]] に置いています。
 
 [[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
 
@@ -42542,7 +42542,7 @@ MELPAへ提出する前の自動検査は、Emacsを起動せずに規約を網�
 | 2段目 | Emacs本体 / =package-lint= / =melpazoid= | バイトコンパイル警告、 =checkdoc= 、 =check-declare= 、 =package-lint= 、ファイル読み込み、URL疎通 | リポジトリ横断の一括比較やカタログ掲載確認 |
 
 1段目の確認はブラウザとCLIのどちらでも行えます。
-公開リポジトリへGitHubトピックの =emacs-package= を付けておくと日次更新で [[https://elispore.conao3.com/][Elispore]] のカタログへ掲載され、検索欄でパッケージ名の重複を確かめながら検査結果を一覧できます。
+公開リポジトリへGitHubトピックの =emacs-package= を付けておくと日次更新で [[https://s.conao3.com/tools/elispore/][Elispore]] のカタログへ掲載され、検索欄でパッケージ名の重複を確かめながら検査結果を一覧できます。
 
 push直後に手元からすぐ結果を見たいときは、 =owner/repo= を書いたテキストファイルを渡して =elispore-check= を実行します。
 
@@ -42590,7 +42590,7 @@ emacs --batch -Q \
 MELPAへの登録準備は規約を暗記するより、必須項目を揃えた最小テンプレートから書き始めて1段目の =elispore-check= と2段目のEmacs本体検査を回すほうが確実です。
 特にGitHub公開時点で違反が多いライセンス表示、接頭辞、シャープクォート、1行目の書式を先に解消しておけば、レビューでは設計や使い勝手の議論へ集中できます。
 
-各規約の原文出典と既存パッケージの検査結果は [[https://elispore.conao3.com/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://elispore.conao3.com/][パッケージ検索画面]] で確認できます。
+各規約の原文出典と既存パッケージの検査結果は [[https://s.conao3.com/tools/elispore/about/#package-checks-about][Elisporeのルール解説ページ]] と [[https://s.conao3.com/tools/elispore/][パッケージ検索画面]] で確認できます。
 Emacs Lisp自体の補完や保存時の検査をLSPで回したいときは [[/blog/2026/27ed9e][Emacs LispのLSPサーバーのelsmith]] も使えます。
 
 * Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package
@@ -42604,10 +42604,10 @@ Emacs Lisp自体の補完や保存時の検査をLSPで回したいときは [[/
 :end:
 
 Submitting a new Emacs package to MELPA triggers review round-trips because the required rules span separate documents covering file headers, license lines, symbol prefixes, and function quoting.
-I checked 7,481 packages across MELPA, GNU ELPA, NonGNU ELPA, and GitHub through my package directory [[https://elispore.conao3.com/][Elispore]], and 33.1% of MELPA packages and 15.8% of GitHub-only packages pass their applicable required rules.
+I checked 7,481 packages across MELPA, GNU ELPA, NonGNU ELPA, and GitHub through my package directory [[https://s.conao3.com/tools/elispore/][Elispore]], and 33.1% of MELPA packages and 15.8% of GitHub-only packages pass their applicable required rules.
 
 This guide covers the top failure points from those 7,481 packages, a minimal =.el= template that passes Emacs batch checks, and a two-step verification workflow combining Elispore with [[https://github.com/riscy/melpazoid][melpazoid]].
-The quoted sources for each rule live on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]], and the checker source code lives in [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]].
+The quoted sources for each rule live on the [[https://s.conao3.com/tools/elispore/about/#package-checks-about][Elispore rule reference page]], and the checker source code lives in [[https://github.com/conao3/ts-elispore][conao3/ts-elispore]].
 
 [[github:conao3/ts-elispore::TypeScript][Find Emacs packages hosted on GitHub]]
 
@@ -42704,7 +42704,7 @@ Splitting pre-submission checks into static scanning without Emacs and runtime c
 | Step 2 | Emacs / =package-lint= / =melpazoid= | Byte-compile warnings, =checkdoc=, =check-declare=, =package-lint=, file loading, URL reachability | Cross-repository catalog comparison |
 
 Step 1 works in a browser or from the command line.
-Add the GitHub topic =emacs-package= to a public repository so the daily catalog refresh indexes it on [[https://elispore.conao3.com/][Elispore]], where you can search for existing package names and inspect rule results in one view.
+Add the GitHub topic =emacs-package= to a public repository so the daily catalog refresh indexes it on [[https://s.conao3.com/tools/elispore/][Elispore]], where you can search for existing package names and inspect rule results in one view.
 
 Run =elispore-check= against a text file listing =owner/repo= lines to verify changes right after pushing.
 
@@ -42752,7 +42752,7 @@ Running 20 of my own Emacs packages through Elispore surfaced four practical hab
 Starting from a compliant minimal template, scanning with =elispore-check=, and running Emacs batch checks removes the routine formatting blockers from MELPA review.
 Clearing license headers, prefixes, sharp-quotes, and line-1 headers upfront lets reviewers focus on design and usability.
 
-Browse the full rule citations on the [[https://elispore.conao3.com/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://elispore.conao3.com/][Elispore directory]].
+Browse the full rule citations on the [[https://s.conao3.com/tools/elispore/about/#package-checks-about][Elispore rule reference page]] or check existing packages in the [[https://s.conao3.com/tools/elispore/][Elispore directory]].
 For LSP completion and on-save diagnostics while writing Emacs Lisp packages, see [[/blog/2026/68dcf3][elsmith: an Emacs Lisp LSP server written in Rust]].
 
 * V8のTemporal実装をLean 4で形式化して4件の仕様違反を見つけた
@@ -43960,7 +43960,7 @@ GNU Emacsのマーカー管理 =BUF_MARKERS= は単方向リストになって�
 
 2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
 提出した [[https://debbugs.gnu.org/82440][bug#82440]] と [[https://debbugs.gnu.org/82441][bug#82441]] の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
-最新のGNU Emacs本体とパッケージ動向は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[https://elispore.conao3.com/][Elispore]] でも確認できます。
+最新のGNU Emacs本体とパッケージ動向は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[https://s.conao3.com/tools/elispore/][Elispore]] でも確認できます。
 
 * Romacs vs GNU Emacs (.eln): Real Benchmarks and 16.6x Fixes
 :properties:
@@ -44100,7 +44100,7 @@ Missing pieces include =make-thread= and =calc=, and =require= paired with macro
 
 Rebuilding buffer marker structures or off-thread GUI rendering belongs to a clean-slate runtime like Rust, while many of the headline gaps shrink with targeted Emacs Lisp and default fixes in GNU Emacs.
 I will follow up on [[https://debbugs.gnu.org/82440][bug#82440]] and [[https://debbugs.gnu.org/82441][bug#82441]] and keep tackling practical speedups upstream.
-For more on recent GNU Emacs releases and packages, see [[/blog/2026/26ed0f][Seven fun new features in Emacs 31]] and [[https://elispore.conao3.com/][Elispore]].
+For more on recent GNU Emacs releases and packages, see [[/blog/2026/26ed0f][Seven fun new features in Emacs 31]] and [[https://s.conao3.com/tools/elispore/][Elispore]].
 
 * Safari (JavaScriptCore) のTemporal実装をLean 4で形式化して仕様違反を見つけ、3大エンジンを比較した
 :properties:
@@ -45561,11 +45561,12 @@ In the follow-up post, [[/blog/2026/7c9712][Breaking and Fixing a Lean 4-Proved 
 :export_date: 2026-12-13 19:52
 :export_updated: 2026-12-13 19:52
 :export_tags: cloudflare cloudflare-workers durable-objects ai-agent mcp typescript cloudflare-agents-sample deployment llm security sandbox pnpm
+:export_summary: Cloudflare Agents SDKで36サンプルを作り、34本をWorkers無料プランで公開。課金が必要な機能と本番運用の制限、回避策をまとめます。
 :end:
 Cloudflareの [[https://agents.cloudflare.com/][Agents SDK]] はDurable ObjectsやWorkflows、Workers AI、Vectorize、Browser Run、MCPを横断して使うため、公式の料金表を読んだだけでは無料プランに収まる範囲がつかみにくいです。
 そこで =agents@0.36.0= を使い、単体33本と組み合わせ3本の計36サンプルを実装してWorkers無料プランへ本番公開しました。
 
-結果として、公式Quick Startの既定モデルやDynamic Workers、Sandbox SDKは有料プランまたは別課金が必要ですが、残る34サンプルは無料プランのまま公開サイト [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で動かせました。
+結果として、公式Quick Startの既定モデルやDynamic Workers、Sandbox SDKは有料プランまたは別課金が必要ですが、残る34サンプルは無料プランのまま公開サイト [[https://s.conao3.com/tools/cloudflare-agents/][s.conao3.com/tools/cloudflare-agents]] で動かせました。
 
 リポジトリは [[https://github.com/conao3/cloudflare-agents-sample][conao3/cloudflare-agents-sample]] で、ライセンスはApache-2.0です。
 同じWorkers無料プランで静的サイトをAgent-Readyにする構成は [[/blog/2026/62c78e][Cloudflare Workers無料プランで静的サイトをAgent-Readyにする]] に書いています。
@@ -45710,7 +45711,7 @@ Vectorizeインデックスの =cfas-rag= もローカルの =wrangler dev= と�
 ** おわりに
 
 Cloudflare Agents SDKは36サンプルのうち34本までWorkers無料プランで本番稼働でき、有料プランが要る機能も上位モデルとDynamic Workers、Sandbox SDK周辺に限られます。
-各サンプルの実動作は [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
+各サンプルの実動作は [[https://s.conao3.com/tools/cloudflare-agents/][s.conao3.com/tools/cloudflare-agents]] で試せるほか、全36本の対応ブロックと無料枠の詳細は [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]] にまとめています。
 
 Workers無料プランでネイティブgRPCの双方向ストリーミングを試した結果は [[/blog/2026/5fe090][Cloudflare WorkersのネイティブgRPCをフルTypeScriptで動かす]] にまとめています。
 
@@ -45729,7 +45730,7 @@ Cloudflare's [[https://agents.cloudflare.com/][Agents SDK]] spans Durable Object
 I built 36 samples on =agents@0.36.0= (33 single-feature and 3 combined) and deployed them to a Cloudflare Workers Free Plan account.
 
 The Quick Start default models, Dynamic Workers, and Sandbox SDK require a paid plan or billing credits.
-The remaining 34 samples run on the Free Plan at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]].
+The remaining 34 samples run on the Free Plan at [[https://s.conao3.com/tools/cloudflare-agents/][s.conao3.com/tools/cloudflare-agents]].
 
 All code lives in [[https://github.com/conao3/cloudflare-agents-sample][conao3/cloudflare-agents-sample]] under the Apache-2.0 license.
 For a companion Free Plan setup that makes a static site Agent-Ready without Worker scripts, see [[/blog/2026/bb15df][Making a Static Site Agent-Ready on the Cloudflare Workers Free Plan]].
@@ -45874,7 +45875,7 @@ After testing 36 samples on a Free account, I use three rules to decide when to 
 ** Closing
 
 Out of 36 Cloudflare Agents SDK samples, 34 run in production on the Workers Free Plan, leaving paid requirements confined to flagship models, Dynamic Workers, and Sandbox SDK containers.
-You can try the live demos at [[https://cloudflare-agents-sample.conao3.com/][cloudflare-agents-sample.conao3.com]] and check the full feature matrix in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]].
+You can try the live demos at [[https://s.conao3.com/tools/cloudflare-agents/][s.conao3.com/tools/cloudflare-agents]] and check the full feature matrix in [[https://github.com/conao3/cloudflare-agents-sample/blob/e456500/docs/catalog.md][docs/catalog.md]].
 
 For another Free Plan test covering bidirectional native gRPC streaming in TypeScript, see [[/blog/2026/c25b30][Native gRPC on Cloudflare Workers in Full TypeScript]].
 
@@ -47194,7 +47195,7 @@ S式の構造的な括弧編集が必要になった段階でMELPAの =puni= を
 LSPの言語サーバー本体は =eglot= が自動導入しないため、使う言語のサーバーだけをOS側へ入れて =PATH= を通したうえで =M-x eglot= を実行します。
 
 標準機能の仕様を詳しく調べるときは [[https://emacs-doc.conao3.com/emacs/Init-File][GNU Emacsマニュアル日本語訳のInit File]] や [[https://emacs-doc.conao3.com/emacs/Packages][Packages]] や [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] が役立ちます。
-外部パッケージを探すときは [[https://elispore.conao3.com/][Elispore]] で更新状況と対応バージョンを確認でき、Emacs 31の個別機能は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] で詳しく扱っています。
+外部パッケージを探すときは [[https://s.conao3.com/tools/elispore/][Elispore]] で更新状況と対応バージョンを確認でき、Emacs 31の個別機能は [[/blog/2026/a0c17f][Emacs 31の新機能紹介記事]] と [[/blog/2026/64079b][Tree-sitterの最小限の設定記事]] で詳しく扱っています。
 自作minor modeで大規模バッファのoverlay描画が重くなる罠と対策は [[/blog/2026/c4143e][Emacsのoverlay二重管理を調べた記事]] にまとめています。
 
 * Modern Emacs 31 init.el in 2026: Built-ins, leaf, 4 Packages
@@ -47419,7 +47420,7 @@ Install =puni= from MELPA if you write Lisp and want structural parenthesis edit
 Because =eglot= does not install language servers on its own, install the language server for your target language on =PATH= and run =M-x eglot=.
 
 For built-in behavior, check [[https://emacs-doc.conao3.com/emacs/Init-File][Init File]], [[https://emacs-doc.conao3.com/emacs/Packages][Packages]], and [[https://emacs-doc.conao3.com/emacs/Projects][Projects]] in the Japanese GNU Emacs manual mirror.
-Use [[https://elispore.conao3.com/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
+Use [[https://s.conao3.com/tools/elispore/][Elispore]] to check external package activity and compatibility, and read [[/blog/2026/26ed0f][Seven Fun New Features in Emacs 31]] and [[/blog/2026/092152][Minimal Tree-sitter Setup in Emacs 31]] for deeper Emacs 31 guides.
 For overlay performance pitfalls when writing minor modes on large buffers, see [[/blog/2026/3bbd37][Quadratic Emacs Overlay Bugs and Minor-Mode Traps]].
 
 * Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
@@ -48688,7 +48689,7 @@ Emacsの [[https://emacs-doc.conao3.com/elisp/Overlays.html][overlay]] でMarkdo
 [[./resources/public/img/c4143e-demo.png]]
 
 記号部分だけを [[https://emacs-doc.conao3.com/elisp/Invisible-Text.html][invisible]] にして元テキストを残すので、カーソルを置けばモードを切らずにそのまま編集できます。
-実装や周辺パッケージのコードは [[https://elispore.conao3.com/?q=repo:conao3/richmd-mode.el][elispore]] からも検索できます。
+実装や周辺パッケージのコードは [[https://s.conao3.com/tools/elispore/?q=repo:conao3/richmd-mode.el][elispore]] からも検索できます。
 
 ** 罠1: overlay二重管理の2乗劣化とevaporateの即削除
 
@@ -48926,7 +48927,7 @@ It draws scaled headings with rules, box-drawn GFM tables, shaded code blocks, G
 [[./resources/public/img/c4143e-demo.png]]
 
 The mode hides syntax markers via [[https://emacs-doc.conao3.com/elisp/Invisible-Text.html][invisible]] properties while keeping the source text intact, so you can move point and edit without turning the mode off.
-You can browse the source and related packages on [[https://elispore.conao3.com/?q=repo:conao3/richmd-mode.el][elispore]].
+You can browse the source and related packages on [[https://s.conao3.com/tools/elispore/?q=repo:conao3/richmd-mode.el][elispore]].
 
 ** Trap 1: Quadratic Overlay Tracking and Zero-Length Evaporation
 

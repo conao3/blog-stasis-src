@@ -69,12 +69,12 @@
 (defn page
   []
   {:title "サイト"
-   :description "conao3.com のサブドメインで公開しているサイトの一覧。"
+   :description "conao3.com 配下で公開しているサイトとツールの一覧。"
    :body (hiccup/html
            [:article
             [:header [:h1 "サイト"]]
             [:div {:class "content"}
-             [:p "このブログのほかに、conao3.com のサブドメインで公開しているサイトです。"]
+             [:p "このブログのほかに、conao3.com 配下で公開しているサイトとツールです。"]
              [:ul {:class "site-list"}
               (for [{:keys [name host url lang text source]} sites]
                 [:li

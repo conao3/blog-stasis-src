@@ -77,3 +77,30 @@
           (core/check-internal-links false (into {} [(page a link)]))))
     (is (thrown-with-msg? clojure.lang.ExceptionInfo #"links to draft"
           (core/check-internal-links false (into {} [(page a link) (page b "" :draft? true)]))))))
+
+
+(deftest robots-txt-declares-tool-sitemaps
+  (let [txt core/robots-txt]
+    (doseq [url ["https://s.conao3.com/sitemap.xml"
+                 "https://s.conao3.com/tools/elispore/sitemap.xml"
+                 "https://s.conao3.com/tools/json-schema-diff/sitemap.xml"
+                 "https://s.conao3.com/tools/money-split/sitemap.xml"
+                 "https://s.conao3.com/tools/ritsulint/sitemap.xml"
+                 "https://s.conao3.com/tools/cloudflare-agents/sitemap.xml"]]
+      (is (str/includes? txt (str "Sitemap: " url "\n"))))))
+
+
+(deftest llms-txt-lists-tools
+  (let [txt (core/llms-txt [] [])
+        tools-index (str/index-of txt "## Tools")
+        pages-index (str/index-of txt "## Pages")
+        blogs-index (str/index-of txt "## Blogs")]
+    (is (some? tools-index))
+    (is (< pages-index tools-index blogs-index))
+    (is (str/includes? txt "## Tools\n\n"))
+    (doseq [url ["https://s.conao3.com/tools/elispore/"
+                 "https://s.conao3.com/tools/json-schema-diff/"
+                 "https://s.conao3.com/tools/money-split/"
+                 "https://s.conao3.com/tools/ritsulint/"
+                 "https://s.conao3.com/tools/cloudflare-agents/"]]
+      (is (str/includes? txt (str "](" url ")"))))))
