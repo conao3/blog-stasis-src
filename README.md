@@ -48,3 +48,7 @@ make test
 ## Docs
 
 - [docs/portfolio-map.md](docs/portfolio-map.md) documents the portfolio mapping layout.
+
+## License
+
+Licensed under the [Apache-2.0](LICENSE) License.
