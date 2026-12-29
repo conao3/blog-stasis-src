@@ -339,5 +339,9 @@ test("style/golden.json lists existing files with matching hashes and valid mark
   const c = compileMarkers(golden.markers)
   assert.ok(c.narrator.test("と思います。"))
   assert.ok(c.defensive.test("ただし"))
+  c.defensive.lastIndex = 0
+  assert.ok(c.defensive.test("未提供"))
+  c.defensive.lastIndex = 0
+  assert.ok(c.defensive.test("対象外"))
   assert.equal(hasSpecLead(["ライセンスはApache-2.0です。", "リポジトリはxです。"], c.specLead, 6), false)
 })
