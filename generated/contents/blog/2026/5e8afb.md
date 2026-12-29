@@ -4,6 +4,7 @@ Updated: 2026-11-27 22:55
 Lang: en
 Original: /blog/2026/664e4a
 Tags: emacs release-notes emacs-28 emacs-lisp init-el tutorial keybinding completion emoji cheat-sheet color-theme performance
+Summary: Seven practical features from Emacs 28 shown in Emacs 28.2 screenshots, covering vertical minibuffer completions, annotations, repeat keys, and quick docs.
 
 
 I picked seven new features from the Emacs 28 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 28.2.

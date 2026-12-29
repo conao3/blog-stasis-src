@@ -22,7 +22,7 @@
   </defs>
   <rect x="0" y="0" width="1100" height="610" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">V8とSpiderMonkeyの層構造とバグ集中箇所の対比</text>
-  <text x="28" y="84" class="sub">同じ4層に並べると、2言語FFIを持つV8は境界へ、純C++のSpiderMonkeyは分岐へ偏る</text>
+  <text x="28" y="84" class="sub">同じ4層に並べると、V8はC++整形とFFIと非ISO暦へ、純C++のSpiderMonkeyは分岐へ出る</text>
   <rect x="28" y="102" width="236" height="34" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
   <text x="146" y="126" class="bad" text-anchor="middle">赤: TC39違反を再現</text>
   <rect x="280" y="102" width="236" height="34" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
@@ -56,7 +56,7 @@
   <rect x="24" y="502" width="188" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="118" y="551" class="t" text-anchor="middle">数値と丸めコア</text>
   <rect x="224" y="502" width="420" height="82" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-  <text x="434" y="551" class="ok" text-anchor="middle">temporal_rs 暦と9丸め (TC39一致)</text>
+  <text x="434" y="551" class="ok" text-anchor="middle">ISO暦変換と9丸め (TC39一致)</text>
   <rect x="656" y="502" width="420" height="82" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
   <text x="866" y="551" class="ok" text-anchor="middle">Int96と1970年以前floor (TC39一致)</text>
 </svg>

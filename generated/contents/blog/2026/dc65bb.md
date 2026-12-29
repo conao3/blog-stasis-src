@@ -1,7 +1,8 @@
 Title: Lean 4で証明した関数をPythonから呼べるlean-pyを作った
 Date: 2026-11-11 13:59
-Updated: 2026-11-11 13:59
+Updated: 2026-12-29 12:57
 Tags: lean python formal-verification code-generation property-based-testing pydantic fastapi release lean-py lean-leanfran
+Summary: Lean 4で証明した関数をPythonから呼び出せるlean-pyの3つの使い方を解説します。Pythonファイル内でのLean記述、pydanticモデル変換、関数の証明に対応します。
 
 
 Lean 4で書いて証明した関数をPythonから呼べるようにするlean-pyを作りました。
@@ -9,7 +10,7 @@ Leanのstructureと帰納型はpydanticのmodelになるのでFastAPIのリク�
 
 リポジトリは [conao3/lean-py](https://github.com/conao3/lean-py) で、ライセンスはApache-2.0です。
 PyPIには `lean-python` の名前で公開していて、この記事は0.2.0で動かした結果をもとに書いています。
-lean-pyは現在 [leanfran](/blog/2026/23d62c) のPythonのバックエンドになっていて、リポジトリは [conao3/lean-leanfranのlangs/Python/](https://github.com/conao3/lean-leanfran/tree/master/langs/Python)、パッケージの名前は `leanfran` です。
+lean-pyは現在 [leanfran](/blog/2026/23d62c) のPythonのバックエンドになっていて、リポジトリは [conao3/lean-leanfranのlangs/Python/](https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Python)、パッケージの名前は `leanfran` です。
 
 lean-pyはLeanのコンパイラの中間表現をPythonのソースに変換していて、生成したPythonは `lean-python` のパッケージとpydanticだけで動くので、実行するときにLeanは要りません。
 [lean-clj](/blog/2026/4e5aa2) と [lean-rs](/blog/2026/b43a06) はLeanの関数をClojureとRustから呼ぶもので、lean-pyは同じ仕組みをPythonに移したものです。
@@ -36,8 +37,8 @@ lean-pyの使い方は3つあります。
 CLIはnixで入れられます。
 
 ```console
-$ uv add lean-python
-$ nix profile install github:conao3/lean-py
+$ uv add lean-python==0.2.0
+$ nix profile install github:conao3/lean-py/v0.2.0
 ```
 
 証明を検査するときはLeanのビルドツールであるLean 4.35.0の `lake` も `PATH` に要ります。
@@ -160,7 +161,7 @@ Leanの型とPythonの型は次のように対応します。
 
 <tr>
 <td class="org-left">structure</td>
-<td class="org-left">frozen・strictなpydanticのmodel</td>
+<td class="org-left">frozenかつstrictなpydanticのmodel</td>
 </tr>
 
 <tr>
@@ -217,7 +218,7 @@ structure LeanPythonModels.pricing.models.LineItem where
 `Field` の制約は証明を持つフィールドになるので、Leanの証明の中で `1 ≤ qty` を前提として使えます。
 また下限が0以上の `int` はLeanの `Nat` になります。
 
-次の例は `LineItem` とLeanの帰納型 `Discount` をFastAPIのリクエストの型にしたもので、サンプルの [pricing-api](https://github.com/conao3/lean-py/tree/master/samples/pricing-api) から抜き出しています。
+次の例は `LineItem` とLeanの帰納型 `Discount` をFastAPIのリクエストの型にしたもので、サンプルの [pricing-api](https://github.com/conao3/lean-py/tree/v0.2.0/samples/pricing-api) から抜き出しています。
 
 ```python
 pricing = lean("pricing", r"""
@@ -381,5 +382,5 @@ Leanの組み込みの関数はLeanのCのruntimeの [lean.h](https://github.com
 # おわりに
 
 LeanでPythonの関数を書けるようにして、Leanの型をpydanticのmodelにし、Pythonの関数をLeanで証明できるようにしました。
-使い方を1つずつ試せるサンプルは [samples](https://github.com/conao3/lean-py/tree/master/samples) にあります。
+使い方を1つずつ試せるサンプルは [samples](https://github.com/conao3/lean-py/tree/v0.2.0/samples) にあります。
 

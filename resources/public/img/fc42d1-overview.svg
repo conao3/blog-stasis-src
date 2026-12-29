@@ -18,7 +18,7 @@
 
   <rect x="0" y="0" width="1100" height="600" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="28" y="48" class="title">Rustで決定論的テストを自作したコスト内訳と実プロセスでの裏取り</text>
-  <text x="28" y="84" class="sub">探索エンジンは286行と小さいが、相手モックとシナリオが本番規模を超え実プロセス検証が要る</text>
+  <text x="28" y="84" class="sub">探索エンジンは286行と小さいが、相手モックとシナリオが本番規模を超え実プロセス検証が必要</text>
 
   <!-- Left: Cost breakdown -->
   <rect x="24" y="114" width="330" height="220" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
@@ -58,5 +58,5 @@
   <text x="48" y="408" class="h">修正と実プロセスでの最終確認 (6e0bed6 / d2e645c)</text>
   <text x="48" y="446" class="d">1. fatal受信時に現在版の保留要求が残っていれば、即座に空のdidChangeを送るよう修正</text>
   <text x="48" y="482" class="d">2. SIGSTOPとSIGKILLによる実プロセス競合試験で、修正後は8/8すべて復旧 (ハング0)</text>
-  <text x="48" y="518" class="ok">3. Lean変異体425件見逃し0は真理値表の確認であり、すれ違い解消の裏づけは実プロセス試験とDST</text>
+  <text x="48" y="518" class="ok">3. 変異体425件 (定理390 + 型棄却35) は真理値表の確認、すれ違い解消は実プロセス試験とDST</text>
 </svg>

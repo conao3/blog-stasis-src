@@ -1,9 +1,10 @@
 Title: A day at a MongoDB hackathon with 20 AI threads
 Date: 2026-11-14 20:15
-Updated: 2026-11-14 20:15
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/bd0d48
 Tags: mongodb t3-code ai-agent hackathon claude-code ts-payproof typescript codex llm security testing github-pages
+Summary: A solo developer log from the Toronto MongoDB hackathon running 20 AI threads in T3 Code to build the PayProof invoice app, demo video, site, and slides.
 
 
 I joined the MongoDB hackathon in Toronto as a solo participant.
@@ -50,7 +51,7 @@ PayProof stores permissions, accounts on file, invoice versions, approvals and t
 Later in the day I added speech recognition and text-to-speech from [ElevenLabs](https://elevenlabs.io/).
 You can ask by voice "Why is this payment held?", and PayProof answers with reasons grounded in the Atlas records.
 
-I published the [project site](https://conao3.github.io/ts-payproof/), the [slides](https://conao3.github.io/ts-payproof/slides/), the [cue sheet for my phone](https://conao3.github.io/ts-payproof/cue/) and the [one-minute video I submitted](https://www.youtube.com/watch?v=QneL7pynr7k).
+I published the [project site](https://conao3.github.io/ts-payproof/), the [slides](https://conao3.github.io/ts-payproof/slides/), the [archived cue sheet for my phone](https://github.com/conao3/ts-payproof/blob/4a25636/docs/cue/index.html) and the [one-minute video I submitted](https://www.youtube.com/watch?v=QneL7pynr7k).
 The source code is licensed under Apache-2.0.
 
 <div class="youtube-card" data-id="QneL7pynr7k"><a href="https://www.youtube.com/watch?v=QneL7pynr7k"><span class="youtube-card-thumb"><img src="/img/youtube-QneL7pynr7k.jpg" alt="動画のサムネイル" loading="lazy"><svg class="youtube-card-play" viewBox="0 0 68 48" aria-hidden="true"><path class="youtube-card-play-bg" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z"/><path fill="#fff" d="M45 24 27 14v20z"/></svg></span><span class="youtube-card-title">PayProof | Verify bank changes before invoice payments | MongoDB Toronto Hackathon</span></a></div>
@@ -407,8 +408,8 @@ PayProof stopped at forcing an approval procedure on the agent, and I think it n
 
 At the results announcement from 20:54, Legacy Siege took first place, suture second and Musory third.
 
-ElevenLabs judges its special prize separately and will announce it on Discord later.
-Only the top three overall were decided that evening, and the special prize is still pending.
+ElevenLabs judged its special prize separately for a later announcement on Discord.
+Only the top three overall were decided at the venue, leaving the special prize pending at the end of that evening.
 
 
 # Looking back

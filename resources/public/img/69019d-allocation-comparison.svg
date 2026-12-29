@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1036" width="1100" height="1036" role="img" aria-label="How five money implementations diverge on the same allocation inputs (3 property violations and 2 policy differences)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1036" width="1100" height="1036" role="img" aria-label="How five money implementations diverge on the same allocation inputs">
   <defs>
     <style>
       .sans { font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
@@ -24,16 +24,16 @@
   <rect x="28" y="60" width="16" height="16" rx="4" fill="#34d399"/>
   <text x="52" y="75" class="sans legend">Matches leancent</text>
   <rect x="256" y="60" width="16" height="16" rx="4" fill="#f87171"/>
-  <text x="280" y="75" class="sans legend">Violates basic property</text>
-  <rect x="536" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
-  <text x="560" y="75" class="sans legend">Differs by rounding policy</text>
+  <text x="280" y="75" class="sans legend">Differs on quota, 0-weight, or sign</text>
+  <rect x="616" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
+  <text x="640" y="75" class="sans legend">Differs by remainder placement</text>
 
   <rect x="24" y="97" width="6" height="22" rx="3" fill="#f87171"/>
-  <text x="40" y="115" class="sans group-bad">1. Property violations in existing libraries</text>
+  <text x="40" y="115" class="sans group-bad">1. Quota, zero-weight, and refund-symmetry differences</text>
 
   <rect x="24" y="128" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="160" class="sans row-input">2 cents by <tspan class="mono">[2, 1, 1]</tspan></text>
-  <text x="560" y="160" class="sans row-bad">Violation: error under 1 cent</text>
+  <text x="560" y="160" class="sans row-bad">Property: error strictly under 1 cent</text>
   <line x1="40" y1="172" x2="1060" y2="172" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="182" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="214" class="mono val-left">[1, 1, 0]</text>
@@ -57,7 +57,7 @@
 
   <rect x="24" y="292" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="324" class="sans row-input">5 cents by <tspan class="mono">[0, 1, 1]</tspan></text>
-  <text x="560" y="324" class="sans row-bad">Violation: zero weight gets 0 cents</text>
+  <text x="560" y="324" class="sans row-bad">Property: zero weight gets 0 cents</text>
   <line x1="40" y1="336" x2="1060" y2="336" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="346" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="378" class="mono val-left">[0, 3, 2]</text>
@@ -85,7 +85,7 @@
 
   <rect x="24" y="456" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="488" class="sans row-input">-10 cents by <tspan class="mono">[1, 1, 1]</tspan></text>
-  <text x="560" y="488" class="sans row-bad">Violation: symmetric on sign flip</text>
+  <text x="560" y="488" class="sans row-bad">Property: symmetric on sign flip</text>
   <line x1="40" y1="500" x2="1060" y2="500" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="510" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="542" class="mono val-left">[-4, -3, -3]</text>
@@ -97,7 +97,7 @@
   <text x="576" y="578" class="sans libs">Dinero.js 1.9, rusty-money</text>
 
   <rect x="24" y="637" width="6" height="22" rx="3" fill="#fbbf24"/>
-  <text x="40" y="655" class="sans group-diff">2. Policy differences, not violations</text>
+  <text x="40" y="655" class="sans group-diff">2. Remainder placement policy differences</text>
 
   <rect x="24" y="668" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="700" class="sans row-input">2 cents by <tspan class="mono">[1, 1, 1, 1]</tspan></text>

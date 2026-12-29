@@ -1,6 +1,6 @@
-Title: Leanで仕様に厳格なLSPのクライアントとサーバーを作り、既存のOSSに仕様違反を見つけた
+Title: LSPの通信を仕様と照らして検査するlsp-touchstoneを作った
 Date: 2026-11-09 17:30
-Updated: 2026-11-09 17:30
+Updated: 2026-12-29 12:57
 Tags: lean rust lsp formal-verification testing release rust-lsp-touchstone lean-rs lean-leanfran cli emacs vscode
 Summary: LSPの通信が仕様どおりかを検査するRust製ツールlsp-touchstoneを紹介。Leanで証明した判定も使い、lsp-mode、Neovim、VS Code、rust-analyzerに見つけた仕様違反を解説します。
 
@@ -9,7 +9,7 @@ Summary: LSPの通信が仕様どおりかを検査するRust製ツールlsp-tou
 いろいろなエディタと言語サーバーを使っていてどれも仕様の細かいところを少しずつ外しているように感じていたのですが、LSPには公式の適合テストがなく、サーバーの一部を検査する道具はあってもクライアントを検査する道具は見つかりませんでした。
 
 そこで仕様に厳格なクライアントとサーバーを作って通信が仕様どおりかを判定できるようにしました。
-判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、[lean-rs](/blog/2026/b43a06) でRustに変換しています。
+判定のうち計算を間違えやすい3つの部分はLean 4で書いて性質を証明し、現在は [leanfran](/blog/2026/23d62c) に統合された [lean-rs](/blog/2026/b43a06) でRustに変換しています。
 これを5つのエディタとrust-analyzerにつないでみたところ、lsp-mode、Neovim、VS Code、rust-analyzerには仕様が禁じる動きがあり、eglotとHelixにも仕様の読み方が分かれる動きがありました。
 
 作った道具はlsp-touchstoneで、リポジトリは [conao3/rust-lsp-touchstone](https://github.com/conao3/rust-lsp-touchstone)、ライセンスはApache-2.0です。
@@ -30,8 +30,8 @@ proxyはエディタと言語サーバーのあいだに入り、すべてのメ
 serverはエディタの言語サーバーとして動き、仕様にあるサーバーからのリクエストと通知を順に送ります。
 3つとも同じ検査を使っています。
 
-検査に使う型と各メソッドがどのcapability (クライアントとサーバーが初期化のときに宣言する、自分が扱える機能) に対応するかはLSP 3.18の仕様のメタモデル [metaModel.json](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel) から読んでいます。
-指摘は80種類あり (一覧は [docs/rules.md](https://github.com/conao3/rust-lsp-touchstone/blob/89ca481/docs/rules.md) にあります)、仕様が禁じることはerrorに、仕様が許していても実装によって読み方が分かれることはwarningにしています。
+検査に使う型と初期化時にクライアントとサーバーが互いの対応機能を宣言するcapabilityのうち、各メソッドがどれに対応するかはLSP 3.18の仕様のメタモデル [metaModel.json](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#metaModel) から読んでいます。
+[docs/rules.md](https://github.com/conao3/rust-lsp-touchstone/blob/89ca481/docs/rules.md) に一覧があるとおり指摘は80種類あり、仕様が禁じることはerrorに、仕様が許していても実装によって読み方が分かれることはwarningにしています。
 
 
 # Leanで証明した部分
@@ -46,7 +46,7 @@ LSPの位置は行と文字のオフセットで表し、UTF-8、UTF-16、UTF-32
 範囲の前後が残ることと新しい文字列がその位置に入ること、さらに長さが期待どおりになることを証明しています。
 
 3つ目は進捗の状態の移り方で、サーバーは進捗を `begin` と何回かの `report` と `end` の順に送ります。
-進捗の部分は次のように書いています ( `TokenState` と `ProgressKind` の型の定義と、ほかの定理は省いています)。
+`TokenState` と `ProgressKind` の型定義とほかの定理を省くと、進捗の部分は次のように書いています。
 `lean!` の中のコードはビルドのときにLeanが証明を検査してlean-rsがRustの関数にします。
 
 ```rust
@@ -89,7 +89,7 @@ LSPではクライアントが `shutdown` を送り応答を受けてから `exi
 
 > Clients must not send any requests or notifications other than `exit` to a server to which they have sent a shutdown request. Clients should also wait with sending the `exit` notification until they have received a response from the `shutdown` request.
 
-6つの実装はそれぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorです (「回によって」と書いたものは、何回か実行したうちの一部で出たものです)。
+6つの実装はそれぞれ違う形でこの手順から外れていて、eglotとHelixのものはwarning、ほかの4つのものはerrorで、表の「回によって」は何回か実行したうちの一部で出た項目です。
 
 eglotは `exit` に `"params": {}` を付けて送ります。
 [仕様のexit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#exit) はparamsを持たない通知なのでwarningにしています。

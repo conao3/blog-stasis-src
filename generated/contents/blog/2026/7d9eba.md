@@ -2,6 +2,7 @@ Title: async/awaitで書いた関数をEdebugでステップ実行できるEmacs
 Date: 2026-11-27 14:47
 Updated: 2026-11-27 18:05
 Tags: emacs emacs-lisp async macro promise edebug release vow-el emacs-31 javascript process leaf-el
+Summary: promise.elを書き直して作ったEmacs Lispのasync/awaitライブラリvowを紹介します。Edebugでステップ実行できる使い方と、vow-awaitで中断して再開する仕組みを解説します。
 
 
 chuntaroさんの [promise.el](https://github.com/chuntaro/emacs-promise) を書き直して、vowというライブラリを作りました。

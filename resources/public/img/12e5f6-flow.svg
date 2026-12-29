@@ -20,7 +20,7 @@
     <text x="535" y="174" text-anchor="middle" font-family="monospace" font-size="20">dist.tar.zst</text>
 
     <rect x="50" y="320" width="240" height="100" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
-    <text x="170" y="360" text-anchor="middle" font-weight="bold">master</text>
+    <text x="170" y="360" text-anchor="middle" font-weight="bold">deploy ブランチ</text>
     <text x="170" y="394" text-anchor="middle" font-family="monospace" font-size="20">SITE_SHA256</text>
 
     <rect x="780" y="320" width="250" height="100" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
@@ -42,11 +42,11 @@
 
   <g font-size="20" fill="#222">
     <text x="300" y="138">① 上書き</text>
-    <text x="182" y="256">② SHA-256 を</text>
-    <text x="182" y="282">commit と push</text>
-    <text x="330" y="358">③ push でビルドが始まる</text>
-    <text x="430" y="250">④ curl で取り、</text>
-    <text x="430" y="276">SHA-256 を照らす</text>
+    <text x="182" y="256">② master commitと</text>
+    <text x="182" y="282">deploy へ push</text>
+    <text x="330" y="358">③ deploy更新でビルド開始</text>
+    <text x="430" y="250">④ curlで取り、</text>
+    <text x="430" y="276">SHA-256を照合</text>
     <text x="915" y="266">⑤ deploy</text>
   </g>
 </svg>

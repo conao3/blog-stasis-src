@@ -1,5 +1,5 @@
 {
- "width": 1555.6,
+ "width": 2291.2,
  "height": 576,
  "nodeWidth": 208,
  "nodeHeight": 72,
@@ -9,7 +9,7 @@
    "en": "Runtime and standard library",
    "x": 0,
    "y": 0,
-   "width": 696,
+   "width": 920,
    "height": 140
   },
   {
@@ -17,7 +17,7 @@
    "en": "Runtime boundary and static checking",
    "x": 0,
    "y": 172,
-   "width": 677.2,
+   "width": 1035.2,
    "height": 232
   },
   {
@@ -31,9 +31,9 @@
   {
    "ja": "共通の検証と変換の基盤",
    "en": "Shared verification foundation",
-   "x": 936.4,
-   "y": 290,
-   "width": 619.2,
+   "x": 1310.4,
+   "y": 296,
+   "width": 980.8,
    "height": 232
   }
  ],
@@ -43,7 +43,10 @@
    "group": 0,
    "ja": "Lean 4と差分テストで不具合を報告",
    "en": "Bugs reported via Lean 4 and diff tests",
-   "url": "/ja/contributions/",
+   "url": {
+    "ja": "/ja/contributions/",
+    "en": "/en/contributions/"
+   },
    "label": {
     "ja": "Clojure本体への報告",
     "en": "Clojure core reports"
@@ -60,16 +63,40 @@
    "y": 48
   },
   {
+   "id": "clojure-guava",
+   "group": 0,
+   "ja": "guava-testlibで並列Stream検査",
+   "en": "Parallel Stream bugs via guava-testlib",
+   "url": {
+    "ja": "/blog/2026/e17f91",
+    "en": "/blog/2026/2d73c1"
+   },
+   "label": {
+    "ja": "Guava適合テスト",
+    "en": "Guava test suite"
+   },
+   "post": {
+    "ja": "/blog/2026/e17f91",
+    "en": "/blog/2026/2d73c1"
+   },
+   "section": {
+    "ja": "clojure本体の検証と報告",
+    "en": "verifying-clojure-core-and-upstream-bug-reports"
+   },
+   "x": 244,
+   "y": 48
+  },
+  {
    "id": "lean-leanclove",
    "group": 0,
-   "ja": "clojure.coreの48関数を定理つきでLean 4へ",
-   "en": "48 clojure.core functions in Lean 4",
+   "ja": "clojure.core等を定理つきでLean 4へ",
+   "en": "clojure.core functions & proofs in Lean 4",
    "url": "https://github.com/conao3/lean-leanclove",
    "section": {
     "ja": "clojurecoreの数式化とlean-4定義",
     "en": "math-specs-and-lean-4-definitions-for-clojurecore"
    },
-   "x": 244,
+   "x": 468,
    "y": 48
   },
   {
@@ -77,7 +104,10 @@
    "group": 0,
    "ja": "clojure.coreの入出力を数式で整理",
    "en": "clojure.core specs in math notation",
-   "url": "/blog/2026/76293c",
+   "url": {
+    "ja": "/blog/2026/76293c",
+    "en": "/blog/2026/315a71"
+   },
    "label": {
     "ja": "clojure.core数式早見表",
     "en": "clojure.core cheat sheet"
@@ -90,7 +120,7 @@
     "ja": "clojurecoreの数式化とlean-4定義",
     "en": "math-specs-and-lean-4-definitions-for-clojurecore"
    },
-   "x": 468,
+   "x": 692,
    "y": 48
   },
   {
@@ -107,7 +137,7 @@
     "ja": "clantic",
     "en": "clantic"
    },
-   "x": 20,
+   "x": 378,
    "y": 220
   },
   {
@@ -124,7 +154,7 @@
     "ja": "2-malliを軸にした実行時境界と静的型検査",
     "en": "2-runtime-validation-and-static-type-checking-around-malli"
    },
-   "x": 449.2,
+   "x": 807.2,
    "y": 232
   },
   {
@@ -141,6 +171,27 @@
     "ja": "cljsound",
     "en": "cljsound"
    },
+   "x": 378,
+   "y": 312
+  },
+  {
+   "id": "sample-cljsound-content-mapper",
+   "group": 1,
+   "ja": "TypeScript 7.1で.cljの型検査とLSP",
+   "en": "TypeScript 7.1 checks & LSP on .clj",
+   "url": "https://github.com/conao3/sample-cljsound-content-mapper",
+   "label": {
+    "ja": "Content Mappers",
+    "en": "Content Mappers"
+   },
+   "post": {
+    "ja": "/blog/2026/8ac927",
+    "en": "/blog/2026/491a1a"
+   },
+   "section": {
+    "ja": "cljsound",
+    "en": "cljsound"
+   },
    "x": 20,
    "y": 312
   },
@@ -150,6 +201,10 @@
    "ja": "EDN実行計画とLean 4コアのGraphQLエンジン",
    "en": "EDN plan-IR GraphQL engine with Lean 4 core",
    "url": "https://github.com/conao3/clojure-grafir",
+   "post": {
+    "ja": "/blog/2026/0e2216",
+    "en": "/blog/2026/05b32a"
+   },
    "section": {
     "ja": "3-検証済みコアを持つ実用ライブラリ",
     "en": "3-practical-libraries-with-verified-cores"
@@ -171,8 +226,8 @@
     "ja": "leanfran",
     "en": "leanfran"
    },
-   "x": 976.4,
-   "y": 338
+   "x": 1712,
+   "y": 344
   },
   {
    "id": "lean-leanassay",
@@ -188,8 +243,8 @@
     "ja": "leanassay",
     "en": "leanassay"
    },
-   "x": 976.4,
-   "y": 430
+   "x": 1712,
+   "y": 436
   },
   {
    "id": "rust-lsp-touchstone",
@@ -205,8 +260,29 @@
     "ja": "lsp-touchstone",
     "en": "lsp-touchstone"
    },
-   "x": 1327.6,
-   "y": 430
+   "x": 2063.2,
+   "y": 436
+  },
+  {
+   "id": "rust-cljember",
+   "group": 3,
+   "ja": "AI向けTree-sitter探索と常駐nREPL",
+   "en": "Tree-sitter search & warm nREPL CLI",
+   "url": "https://github.com/conao3/rust-cljember",
+   "label": {
+    "ja": "rust-cljember",
+    "en": "rust-cljember"
+   },
+   "post": {
+    "ja": "/blog/2026/002908",
+    "en": "/blog/2026/f5300d"
+   },
+   "section": {
+    "ja": "cljember",
+    "en": "cljember"
+   },
+   "x": 1330.4,
+   "y": 391
   }
  ],
  "edges": [
@@ -217,16 +293,16 @@
    "en": "converts via c/->malli",
    "points": [
     [
-     228,
+     586,
      256
     ],
     [
-     449.2,
+     807.2,
      256
     ]
    ],
    "label": [
-    343.6,
+    701.6,
     268
    ]
   },
@@ -237,25 +313,45 @@
    "en": "reads schemas statically",
    "points": [
     [
-     228,
+     586,
      330
     ],
     [
-     439.2,
+     797.2,
      330
     ],
     [
-     439.2,
+     797.2,
      280
     ],
     [
-     449.2,
+     807.2,
      280
     ]
    ],
    "label": [
-    343.6,
+    701.6,
     342
+   ]
+  },
+  {
+   "from": "sample-cljsound-content-mapper",
+   "to": "rust-cljsound",
+   "ja": "cljsoundで変換",
+   "en": "emits .d.clj.ts",
+   "points": [
+    [
+     228,
+     348
+    ],
+    [
+     378,
+     348
+    ]
+   ],
+   "label": [
+    303,
+    360
    ]
   },
   {
@@ -265,24 +361,24 @@
    "en": "generates Rust with",
    "points": [
     [
-     228,
+     586,
      348
     ],
     [
-     248,
+     606,
      348
     ],
     [
-     248,
+     606,
      362
     ],
     [
-     976.4,
+     1712,
      362
     ]
    ],
    "label": [
-    798.8,
+    1156.8,
     348
    ]
   },
@@ -293,40 +389,48 @@
    "en": "tests theorems with",
    "points": [
     [
-     228,
+     586,
      366
     ],
     [
-     238,
+     596,
      366
     ],
     [
-     238,
+     596,
      373
     ],
     [
-     706.2,
+     1064.2,
      373
     ],
     [
-     706.2,
+     1064.2,
      445
     ],
     [
-     891.4,
+     1281.4,
      445
     ],
     [
-     891.4,
-     454
+     1281.4,
+     497
     ],
     [
-     976.4,
-     454
+     1702,
+     497
+    ],
+    [
+     1702,
+     490
+    ],
+    [
+     1712,
+     490
     ]
    ],
    "label": [
-    798.8,
+    1156.8,
     459
    ]
   },
@@ -341,24 +445,16 @@
      508
     ],
     [
-     891.4,
+     1249.4,
      508
     ],
     [
-     891.4,
-     464
+     1249.4,
+     380
     ],
     [
-     966.4,
-     464
-    ],
-    [
-     966.4,
-     386
-    ],
-    [
-     976.4,
-     386
+     1712,
+     380
     ]
    ],
    "label": [
@@ -377,16 +473,24 @@
      532
     ],
     [
-     907.4,
+     1265.4,
      532
     ],
     [
-     907.4,
-     478
+     1265.4,
+     486
     ],
     [
-     976.4,
-     478
+     1692,
+     486
+    ],
+    [
+     1692,
+     472
+    ],
+    [
+     1712,
+     472
     ]
    ],
    "label": [
@@ -401,17 +505,73 @@
    "en": "tests theorems",
    "points": [
     [
-     1184.4,
-     466
+     1920,
+     472
     ],
     [
-     1327.6,
-     466
+     2063.2,
+     472
     ]
    ],
    "label": [
-    1256,
-    478
+    1991.6,
+    484
+   ]
+  },
+  {
+   "from": "rust-cljember",
+   "to": "lean-leanfran",
+   "ja": "計画器を生成",
+   "en": "generates planner",
+   "points": [
+    [
+     1538.4,
+     415
+    ],
+    [
+     1692,
+     415
+    ],
+    [
+     1692,
+     398
+    ],
+    [
+     1712,
+     398
+    ]
+   ],
+   "label": [
+    1620.2,
+    427
+   ]
+  },
+  {
+   "from": "rust-cljember",
+   "to": "lean-leanassay",
+   "ja": "定理を検査",
+   "en": "tests theorems",
+   "points": [
+    [
+     1538.4,
+     439
+    ],
+    [
+     1548.4,
+     439
+    ],
+    [
+     1548.4,
+     454
+    ],
+    [
+     1712,
+     454
+    ]
+   ],
+   "label": [
+    1620.2,
+    466
    ]
   }
  ]

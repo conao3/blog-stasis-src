@@ -16,8 +16,8 @@
   </style>
   </defs>
   <rect x="0" y="0" width="1100" height="632" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="48" class="title">Romacs vs GNU Emacs Speed Spectrum and 2 Upstream Patches</text>
-  <text x="28" y="84" class="sub">Median gap is 1.6x on 22 everyday ops; outliers cluster in 4 ops, 2 patched upstream</text>
+  <text x="28" y="48" class="title">Romacs vs GNU Emacs Speed Spectrum and 2 Bottleneck Fixes</text>
+  <text x="28" y="84" class="sub">Median gap is 1.6x on 22 everyday ops; outliers cluster in 4 ops, 2 sped up by patch &amp; config</text>
 
   <!-- Top panel: Exact log10 ratio spectrum -->
   <rect x="24" y="106" width="1052" height="248" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -57,23 +57,23 @@
 
   <!-- Bottom panel: Patch Before/After Bars -->
   <rect x="24" y="372" width="1052" height="236" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="44" y="408" class="h">Impact of 2 Upstream GNU Emacs Patches (lower is faster)</text>
+  <text x="44" y="408" class="h">Impact of Merged keep-lines Patch and c-ts-mode Option (lower is faster)</text>
 
-  <!-- Left chart: bug#82440 keep-lines (11.97s -> 0.72s, scale max 12s = 320px) -->
-  <text x="44" y="448" class="t">bug#82440: keep-lines (16.6x faster)</text>
+  <!-- Left chart: bug#82440 keep-lines "defun" (5.7s -> 2.4s, scale max 6s = 300px) -->
+  <text x="44" y="448" class="t">bug#82440: keep-lines "defun" (2.4x faster)</text>
   <text x="44" y="492" class="d">Before</text>
-  <rect x="130" y="470" width="319" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
-  <text x="458" y="493" class="bad">11.97 s</text>
+  <rect x="130" y="470" width="285" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="425" y="493" class="bad">5.7 s</text>
   <text x="44" y="538" class="d">After</text>
-  <rect x="130" y="516" width="19" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
-  <text x="160" y="539" class="ok">0.72 s</text>
+  <rect x="130" y="516" width="120" height="30" rx="5" fill="#86efac" stroke="#166534" stroke-width="1.5"/>
+  <text x="260" y="539" class="ok">2.4 s</text>
   <text x="44" y="582" class="d">Other 2: syntax-ppss Elisp proto / marker delete in C</text>
 
   <!-- Divider -->
   <line x1="560" y1="426" x2="560" y2="586" stroke="#cbd5e1" stroke-width="1.5"/>
 
   <!-- Right chart: bug#82441 c-ts-mode (4.51s -> 2.53s, Romacs 1.92s; scale max 5s = 300px) -->
-  <text x="584" y="448" class="t">bug#82441: c-ts-mode 15MB (~2x faster)</text>
+  <text x="584" y="448" class="t">c-ts-mode 15MB (emacs-sources nil, 1.8x)</text>
   <text x="584" y="492" class="d">Before</text>
   <rect x="670" y="470" width="271" height="30" rx="5" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
   <text x="950" y="493" class="bad">4.51 s</text>

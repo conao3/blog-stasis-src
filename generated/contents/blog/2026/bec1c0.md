@@ -4,6 +4,7 @@ Updated: 2026-11-27 18:04
 Lang: en
 Original: /blog/2026/bfc7fe
 Tags: lean paper formal-verification ai-agent lean-ritsuryo japanese-law aixiv tax claude-code llm cli latex
+Summary: Notes on writing and submitting an English paper about the Lean 4 library lean-ritsuryo to aiXiv, covering what aiXiv is, the submission, and what was cut.
 
 
 I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in [an earlier post](/blog/2026/232531), and submitted it to aiXiv.

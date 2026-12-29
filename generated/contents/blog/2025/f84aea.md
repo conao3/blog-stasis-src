@@ -1,7 +1,8 @@
 Title: 日本語レポートから始めるorg-modeとEmacs
 Date: 2025-12-02
-Updated: 2025-12-02
+Updated: 2026-12-29 12:57
 Tags: emacs org-mode nix advent-calendar tutorial markdown c melpa nixpkgs shell org-babel literate-programming
+Summary: Emacsとorg-modeで日本語レポートを書き始める手順を、起動やファイル準備から見出しの作成、基本文法まで画面の流れに沿って解説します。
 
 
 この記事は [Emacs Advent Calendar 2025](https://qiita.com/advent-calendar/2025/emacs) の4日目の記事です。
@@ -314,11 +315,11 @@ int main() {
 なお、筆者はこの機能でLaTeXにエクスポートし卒論を書きました。
 
 さらにはコミュニティにより他にも様々なフォーマットへの変換がサポートされています。
-エクスポートパッケージは `ox`- を付けることが慣習のため、[MELPAでこのクエリを入れて検索](https://melpa.org/#/?q=ox-) すると追加で実に40種ほどのエクスポート先を利用することができます。
+エクスポートパッケージは `ox-` を付けることが慣習のため、[MELPAでこのクエリを入れて検索](https://melpa.org/#/?q=ox-) すると追加で実に40種ほどのエクスポート先を利用することができます。
 その中には私が作成した [ox-zenn](/blog/2020/6dae6b) もあります。
 
 今回は簡単にテキストフォーマットのエクスポートを試してみましょう。
-org-modeの文書を開いた状態で、 `C-c C-t (org-export-dispatch)` を実行します。
+org-modeの文書を開いた状態で、 `C-c C-e (org-export-dispatch)` を実行します。
 
 ![img](../../../../resources/public/img/07531bdc-3d0d-4137-8f18-c297e5d5f2d7.png)
 
@@ -500,8 +501,8 @@ printf("36 = %d * %d\n", 3, 12);
 
 抽出したソースファイルの場所も当然のことながら指定できるため、つまりorg文書というドキュメントから複数のソースファイルを書き出せるという機能です。
 
-tangleの利用例についてはたけてぃが最近は活発に記事を書いてくれているので興味があればぜひ。
-<https://www.google.com/search?q=tangle+site%253Ahttps%253A%252F%252Fwww.takeokunn.org>
+tangleの利用例についてはたけてぃさんが最近は活発に記事を書いてくれているので興味があればぜひ。
+<https://www.google.com/search?q=tangle+site%3Atakeokunn.org>
 
 org-modeの機能は今回扱った文書としての使い方が大きなものではありますが、同じくらい大きな機能として本格的なGTD (Getting Things Done) での利用に耐えうる程のタスク管理機能があります。
 正直筆者もまだ使いこなせていないので手に馴染んだらまた紹介しようと思います。

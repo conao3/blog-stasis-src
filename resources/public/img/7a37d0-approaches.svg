@@ -14,14 +14,14 @@
   <text x="40" y="50" class="h">Three ways to combine Lean 4 and Rust</text>
   <rect x="30" y="76" width="1040" height="212" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="56" y="116" class="sec">1. Link via C FFI</text>
-  <text x="56" y="152" class="d">Needs Lean runtime at run time</text>
+  <text x="56" y="152" class="d">Needs Lean toolchain and C runtime at build time</text>
   <text x="56" y="182" class="d">Calls full Lean features and Mathlib</text>
   <rect x="56" y="202" width="250" height="66" rx="10" fill="#e8eef7" stroke="#0f4c81" stroke-width="2"/>
   <text x="181" y="243" text-anchor="middle" class="node" fill="#0f4c81">Lean 4</text>
   <rect x="794" y="202" width="250" height="66" rx="10" fill="#f8ece4" stroke="#a0410d" stroke-width="2"/>
   <text x="919" y="243" text-anchor="middle" class="node" fill="#a0410d">Rust (FFI)</text>
   <line x1="314" y1="246" x2="786" y2="246" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
-  <text x="550" y="232" text-anchor="middle" class="lbl">C code + libleanshared</text>
+  <text x="550" y="232" text-anchor="middle" class="lbl">C code + Lean C runtime</text>
   <rect x="30" y="308" width="1040" height="212" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="56" y="348" class="sec">2. Generate Rust from Lean</text>
   <text x="56" y="384" class="d">Builds with cargo alone once cached</text>

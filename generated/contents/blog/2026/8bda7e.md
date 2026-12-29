@@ -1,7 +1,8 @@
-Title: Clojure本体をLeanと差分テストで調べて、HAMTとvector-ofに未報告の不具合を見つけた
+Title: Clojure 1.12.7本体をLean 4と差分テストで調べて、vector-ofとJava連携の不具合を見つけた
 Date: 2026-11-24 12:16
-Updated: 2026-11-24 12:16
+Updated: 2026-12-29 12:57
 Tags: clojure lean formal-verification testing differential-testing data-structure property-based-testing lisp standard-library compiler java hamt
+Summary: Clojure 1.12.7本体をLean 4のbv_decideと差分テストで検証し、vector-ofの無限reduceや型ヒントで結果が変わるJava連携の不具合を報告した記録です。
 
 
 Koukyosyumeiさんの「[著名なRust製OSSをLean 4で形式検証してみたら、めちゃめちゃバグが見つかった話](https://zenn.dev/koukyosyumei/articles/31c8fcf4da45b7)」を読みました。
@@ -17,6 +18,15 @@ Clojureの永続データ構造も1.0のころから多くの人に使われて�
 
 その結果、ClojureのJIRAとask.clojure.orgで見つからない不具合が17件ありました。
 `vector-of` の `reduce` やHAMTのハッシュ衝突ノード、型ヒントの無い関数型インターフェースの呼び出しなどです。
+
+このうち主要な7件をask.clojure.orgへ報告しました。
+Clojure 1.13.0-alpha12までに、 `vector-of` の `reduce` 無限ループである [CLJ-2994](https://clojure.atlassian.net/browse/CLJ-2994)、 `vector-of` の `reduce-kv` を扱う [CLJ-2996](https://clojure.atlassian.net/browse/CLJ-2996)、リフレクション経由の関数型インターフェース真偽値変換の [CLJ-2997](https://clojure.atlassian.net/browse/CLJ-2997) の3件が修正されています。
+
+HAMTの `HashCollisionNode.without` に関する [CLJ-2995](https://clojure.atlassian.net/browse/CLJ-2995) はDuplicateで閉じられました。
+等しいキーは同じ `hash` を持つべきというClojure側の前提から、 `ArrayList` とベクタのハッシュ不一致を扱う [CLJ-1372](https://clojure.atlassian.net/browse/CLJ-1372) と同じ問題と扱われたためです。
+
+残る3件はJIRAでOpenとして追跡されています。
+`StringSeq.drop` などの `int` 加算あふれを扱う [CLJ-3004](https://clojure.atlassian.net/browse/CLJ-3004)、 `SubVector.assocN` の負添字の [CLJ-3006](https://clojure.atlassian.net/browse/CLJ-3006)、3引数以上の関数型インターフェースで `int` 返り値が切り詰められる [CLJ-3007](https://clojure.atlassian.net/browse/CLJ-3007) です。
 
 一方でHAMTの本体には300万回の操作の差分テストでも食い違いが出ず、vectorの木の本体にも境界の前後の差分テストで食い違いが出ませんでした。
 不具合は木の外側にある別の実装や、 `=` とハッシュの関係のように2つの仕組みが組み合わさるところに残っていました。
@@ -40,7 +50,7 @@ Leanに写せるのは整数とビットの計算に切り出せる小さな関�
 乱数で作った操作の列を `PersistentHashMap` と `java.util.HashMap` の両方に当てて、結果を比べます。
 HAMTでは5bitごとの各段で部分的に衝突するキーと、ハッシュがまったく同じキーを混ぜて2000通りの種で1500回ずつ操作しています。
 
-vectorでは木の段が変わる32・1056・32800・1048608の前後で操作を当てて、結果を `ArrayList` と比べました。
+vectorでは木の段が変わる32、1056、32800、1048608の前後で操作を実行し、結果を `ArrayList` と比べました。
 当てた操作は `conj` と `pop` と `assoc` と、transientの操作です。
 
 同じ報告が既に無いかは、ClojureのJIRAとask.clojure.orgで探しました。
@@ -299,6 +309,8 @@ vectorの木の境界の前後でも `ArrayList` との食い違いは出ませ�
 
 Leanで証明した性質はどれも記事に書いたモデルの上で成り立つものです。
 モデルが実際のJavaのコードと同じ意味かは、ソースと再現の結果を突き合わせて確かめています。
+
 ClojureやTypeScriptやRustやPythonからLean 4の証明済み関数を直接呼び出したい場合は [leanfran](/blog/2026/23d62c) や、それを使ってブラウザで動く例を作った [ぺこらを探せ](/blog/2026/2ce74f) の記事も参照してください。
-JDKの適合テストキットをClojureの永続コレクションへ当てて並列Streamの不具合を見つけた続編は [Guavaコレクションテストの検証記事](/blog/2026/e17f91) にまとめています。
+GoogleのGuavaが持つコレクション適合テストキット `guava-testlib` をClojureの永続コレクションへ適用して並列Streamの不具合を見つけた続編は [Guavaコレクションテストの検証記事](/blog/2026/e17f91) にまとめています。
+Clojureエコシステム向けの取り組み全体は [ClojureエコシステムにLean 4とRustで貢献するための全体地図](/article/clojure-ecosystem) で整理しています。
 

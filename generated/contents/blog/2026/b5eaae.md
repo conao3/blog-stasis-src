@@ -4,6 +4,7 @@ Updated: 2026-12-15 23:25
 Lang: en
 Original: /blog/2026/6032e7
 Tags: cloudflare cloudflare-workers static-site lean lean-pekopuzzle lean-leanfran typescript analytics performance puzzle spa mobile seo formal-verification
+Summary: First-week traffic from Find Pekora on Cloudflare Free: 1.81M X views, 430K pageviews, 5.8M requests, and why unhashed SVGs made half HTTP 304.
 
 
 On 2026-12-09 I launched [Find Pekora](https://pekopuzzle.conao3.com/), a 9x9 logic puzzle built with Lean 4 proofs compiled to browser TypeScript.
