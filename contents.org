@@ -57117,16 +57117,18 @@ I'm pruning a few plans in January, and I'm curious to see how different this li
 :end:
 
 前回の [[/blog/2026/2175c6][TypeScript 7.1のContent Mappersで.leanを直接importしてLeanの定義に飛ぶ]] では、自作の [[/blog/2026/23d62c][leanfran]] にTypeScript 7.1向けのContent Mapperを実装しました。
-これによりエディタ上で未保存の =.lean= を型検査しつつ、元の定義へ飛べるようになっています。
+エディタ上で未保存の =.lean= を型検査しつつ元の定義へ飛べるようになっています。
 
-ただContent Mappersは =tsc= とLSPに仮想TypeScriptを渡す仕組みなので、実行用のJavaScriptは出力されません。
-別経路でJSをビルドし忘れると、Leanの実装を変えても型エラーが出ないまま古い計算結果が返り続けてしまい、ちょっと不便でした。
+ただContent Mappersは =tsc= とLSPに仮想TypeScriptを渡す仕組みなので実行用のJSは出ません。
+別経路でJSをビルドし忘れると、Leanの実装を変えても型エラーなしで古い計算結果が返り続けてしまいちょっと不便でした。
 
-そこで私はどのツールでも =.lean= を変換できる共通規格がないか調べてみました。
-するとバンドラ横断の共通アダプタである [[https://github.com/unjs/unplugin][unplugin]] を使えば、1つの実装でViteやVitest、esbuild、webpackに対応できると分かりました。
+そこで私はどのツールでも =.lean= を変換できる共通の仕組みがないか調べてみました。
+するとバンドラ横断のアダプタとして [[https://github.com/unjs/unplugin][unplugin]] があると分かりました。
+
+これを使えば1つの実装でViteやVitest、esbuild、webpackに対応できます。
 
 今回は [[https://github.com/conao3/lean-leanfran/releases/tag/v0.33.0][leanfran 0.33.0]] としてバンドラプラグインを公開しました。
-すぐに手元で動かせるサンプルの [[https://github.com/conao3/sample-leanfran-unplugin][sample-leanfran-unplugin]] もあわせて用意しています。
+手元ですぐ動かせるサンプルの [[https://github.com/conao3/sample-leanfran-unplugin][sample-leanfran-unplugin]] も用意してあります。
 
 [[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig & C++, plus Verilog & SQL synthesis. Verify host functions and boundaries.]]
 
@@ -57134,16 +57136,15 @@ I'm pruning a few plans in January, and I'm curious to see how different this li
 
 ** 古い生成JSが残る落とし穴をプラグインでなくす
 
-前回の記事と同じく =Domain.lean= に ~twice (x : Nat) : Nat := x + x~ と定理 =le_twice= を書いた例を考えます。
+前回と同じく =Domain.lean= に ~twice (x : Nat) : Nat := x + x~ と定理 =le_twice= を書いた例を考えます。
 TypeScript側からは =import { twice } from "./Domain.lean"= で =twice(21)= を呼び出します。
 
-前回の構成では =Domain.lean= の実装を =x + x + 1= に、証明を =by unfold twice; omega= へ変えても関数の型は変わりません。
-そのため =tsc --runExternalCode= は終了コード0で通ってしまいました。
+前回の構成では =Domain.lean= の実装を =x + x + 1= に変え、証明を =by unfold twice; omega= にしても関数の型は変わりません。
+そのため =tsc --runExternalCode= は終了コード0で通ってしまいます。
 
-この状態で別経路のJSビルドを忘れると、型検査は通っているのに実行結果だけ古い =42n= が返り続けます。
+ここで別経路のJSビルドを忘れると、型検査は通っているのに実行結果だけ古い =42n= が返り続けます。
 
-そこで =vite.config.ts= に =leanfran/vite= を追加して =vite build= を実行します。
-バンドラが =.lean= から最新のJSモジュールを直接生成するため、出力されたバンドルを =node= で動かすと別コマンドなしで =43n= へ切り替わります。
+そこで =vite.config.ts= の =plugins= に =leanfran/vite= を追加します。
 
 #+begin_src typescript
 import leanfran from "leanfran/vite"
@@ -57154,17 +57155,18 @@ export default defineConfig({
 })
 #+end_src
 
-サンプルに対するVite 8.4.6の本番ビルドは1秒未満で完了しました。
-ランタイム込みのサイズは36.9 kBです。
+これで =vite build= を実行すると、バンドラが =.lean= から最新のJSモジュールを直接生成します。
+ビルドされた出力を動かすと、別コマンドなしで =43n= に切り替わります。
 
-gzip圧縮後では10.9 kBになります。
-Viteの開発サーバーでもファイル監視とHMRが動作します。
+サンプルのVite 8.4.6本番ビルドは1秒未満で終わりました。
+ランタイム込みのサイズは36.9 kBで、gzip圧縮後だと10.9 kBになります。
 
-初回変換は約437ミリ秒、編集後の再変換は約325ミリ秒で更新されます。
+Viteの開発サーバーでもファイル監視とHMRが動きます。
+初回変換は約437ミリ秒、編集後の再変換は約325ミリ秒です。
 
 ** 導入手順とVitestでの境界テスト
 
-手元ですぐ試すには、サンプルリポジトリをcloneして [[https://github.com/leanprover/elan][elan]] と =pnpm= で実行できます。
+手元で試すときはサンプルリポジトリをcloneして [[https://github.com/leanprover/elan][elan]] と =pnpm= で動かせます。
 
 #+begin_src sh
 git clone https://github.com/conao3/sample-leanfran-unplugin
@@ -57177,19 +57179,14 @@ pnpm run build
 pnpm start
 #+end_src
 
-Nixを使う環境では =nix develop --command make check= で型検査からテスト、ビルドまで一括実行できます。
-初回は =leanfran= のビルドが走るため数分かかります。
+Nixを使っているなら =nix develop --command make check= で型検査からテスト、ビルドまで一括実行できます。
 
-配布バイナリの対応環境はLinuxとmacOSです。
-この記事を書いた時点でWindows向けは未提供です。
-
-ちなみにNixOSではサンプルの =flake.nix= のように、Nixでビルドした =leanfran= を使います。
 既存のプロジェクトへnpmから導入する手順は次の通りです。
 
-1. [[https://github.com/leanprover/elan][elan]] 環境で =elan default leanprover/lean4:v4.37.1= を設定し、直下の =lean-toolchain= にも =leanprover/lean4:v4.37.1= を書いてLeanを =4.37.1= に揃えます。別バージョンでは =.olean= の =incompatible header= エラーになります。
+1. [[https://github.com/leanprover/elan][elan]] 環境で =elan default leanprover/lean4:v4.37.1= を設定し、直下の =lean-toolchain= にも =leanprover/lean4:v4.37.1= を書いてLeanを =4.37.1= に揃えます。
 2. =pnpm add leanfran@0.33.0= と =pnpm add -D typescript unplugin vite vitest= でパッケージを入れます。
-3. =pnpm exec leanfran setup= で約70 MBの配布コンパイラを取得し、 =pnpm exec leanfran doctor= で =ok= を確認します。
-4. =vite.config.ts= に =leanfran()= を追加し、TypeScript 7.1の =tsconfig.json= に =contentMappers= を設定します。 =fast-check= を使わない環境では ~"skipLibCheck": true~ も有効にします。
+3. =pnpm exec leanfran setup= で配布コンパイラを取得し、 =pnpm exec leanfran doctor= で =ok= を確認します。
+4. =vite.config.ts= に =leanfran()= を追加し、TypeScript 7.1の =tsconfig.json= に =contentMappers= を設定します。
 
 #+begin_src json
 {
@@ -57252,76 +57249,58 @@ test("Discount rejects a rate over 100", () => {
 })
 #+end_src
 
-=pnpm test= を実行すると、 =.lean= を変更した直後は約750ミリ秒、変更がない2回目以降は約160ミリ秒で通過します。
+=pnpm test= は =.lean= を変更した直後で約750ミリ秒、変更がない2回目以降は約160ミリ秒で通ります。
 
 *** TypeScript 5.9やvp lintを使う場合
 
 TypeScript 5.9や =vp lint --type-check= では =leanfran({ dts: true })= を指定します。
-バンドル時に =Domain.d.lean.ts= が出力される仕組みです。
+するとビルド時に =Domain.d.lean.ts= が出力されます。
 
-=tsconfig.json= から =contentMappers= を外して ~"allowArbitraryExtensions": true~ を有効にすれば、 =--runExternalCode= なしで型検査できます。
-
-宣言ファイルを先に作るため、 =vite build= を =tsc= より先に実行します。
-=option= や =tagKey= などの出力設定を既定値から変えるときも、Content Mappersではなく =dts: true= を使います。
+=contentMappers= の代わりに ~"allowArbitraryExtensions": true~ を設定します。
+これでビルド後に =--runExternalCode= なしで型検査できます。
 
 ** 証明エラーとsorryの挙動、Lakeプロジェクトの依存追従
 
-定理の証明が壊れた状態でビルドすると、Leanのエラーメッセージと =.lean= の行番号が出てバンドル自体が停止します。
-サンプルの =make demo-broken= で証明を =rfl= に壊した =examples/BrokenProof.lean= をビルドすると、次のエラーで止まります。
+定理の証明が壊れた状態でビルドすると、Leanのエラーメッセージと =.lean= の行番号が出てバンドル自体が止まります。
+
+サンプルの =make demo-broken= は証明を =rfl= に壊した =examples/BrokenProof.lean= をビルドします。
+実行すると次のエラーが出ます。
 
 #+begin_src text
 [leanfran] examples/BrokenProof.lean:5:0: Not a definitional equality: the conclusion should be an equality, but is `x.le (twice x)`
 #+end_src
 
-一方で証明に =by sorry= を使った場合、Content Mapperは警告を除外するためエディタ上はエラーになりません。
-バンドラ側には ~[plugin leanfran] declaration uses `sorry`~ が表示されたうえで、ビルドは終了コード0で通ります。
-
-未完成の証明を残さないよう、バンドラのビルドログやLean側の検査で警告を確認します。
+証明の途中に =by sorry= を置いた場合、Content Mapperは警告を除外するためエディタ上ではエラーになりません。
+バンドラ側には ~[plugin leanfran] declaration uses `sorry`~ が表示されたうえでビルドが通ります。
 
 *** 複数ファイルのLakeプロジェクト
 
-サンプルには含めていませんが、 =lakefile.toml= を持つ複数ファイルのLakeプロジェクトにも対応しています。
+=lakefile.toml= を持つ複数ファイルのLakeプロジェクトでも同じ設定で動きます。
 プラグインが =lake setup-file= で依存先を解決し、import先の =.lean= や設定ファイルも監視対象へ登録します。
 
-=Shop/Basic.lean= を =Shop/Api.lean= からimportする構成で試したところ、 =Shop/Basic.lean= の計算式を書き換えると呼び出し側のバンドル結果も自動で更新されました。
+=Shop/Basic.lean= を =Shop/Api.lean= からimportする構成で試してみました。
+=Shop/Basic.lean= を書き換えるだけで =Shop/Api.lean= のバンドル結果も自動で更新されました。
+
 モジュール分割して開発したいときも便利ですね。
 
-=import { discounted }= のように関数をトップレベルでimportできるかは名前空間で決まります。
-=Shop/Api.lean= でファイルパスに合わせた =namespace Shop.Api= を使えばトップレベルにexportされます。
-
-ちなみに =namespace Shop= のように別名にすると、 =Shop= オブジェクトでexportされます。
-
-** Content Mappersとunpluginを組み合わせる3系統の役割分担
+** Content Mappersとunpluginの役割分担
 
 [[./resources/public/img/c1cc47-flow.svg]]
 
-冒頭で触れたとおり、TypeScriptで独自拡張子を扱う経路は次の3系統に分かれています。
+ここまでの仕組みを整理すると、編集時の型検査とLSPはTypeScript 7.1のContent Mappersまたは =.d.lean.ts= が担います。
+実行用の変換はバンドラとテストランナーが受け持ちます。
 
-1つ目は編集時の型検査とLSPを担うTypeScript 7.1のContent Mappersまたは =.d.lean.ts= です。
-2つ目はバンドラとテストランナー、3つ目はNode単体の実行時ローダーになります。
+バンドラ側はRollup系のプラグインAPI、webpackとRspackのローダー系、esbuildとBunの =onLoad= 系の3種類に分かれています。
+[[https://github.com/unjs/unplugin][unplugin]] はRollup風のフックを1つ書くだけでこれらへ変換してくれるので、バンドラごとに書き分けずに済んで助かりますね。
 
-バンドラ側もRollup系のプラグインAPI、webpackとRspackのローダー系、esbuildとBunの =onLoad= 系の3種類に分かれています。
-[[https://github.com/unjs/unplugin][unplugin]] はRollup風のフックを1つ書くだけでこれら3種類へ変換してくれるので、バンドラごとに書き分けずに済んで助かりますね。
-
-=leanfran= も単一の実装から =leanfran/vite= や =leanfran/esbuild= など7つのサブパスを提供しています。
-
-一方でNode単体実行向けの =unloader= は同期フック専用のため、非同期でLeanコンパイラを呼ぶ本プラグインでは対象外です。
-またNext.jsのTurbopackもwebpackプラグインを受け付けずローダーのみ対応のため、こちらも対象外になります。
-
-| サブパス | 確認したツールとバージョン | 入力とバンドル条件 |
-|---+---+---|
-| =leanfran/vite= | Vite 8.4.6とVitest 5.1.2 | =entry.ts= 、ランタイム同梱 |
-| =leanfran/rolldown= | Rolldown 1.6.0 | =entry.ts= 、ランタイム同梱 |
-| =leanfran/esbuild= | esbuild 0.28.2 | =entry.ts= 、ランタイム同梱 |
-| =leanfran/bun= | Bun 1.4.5 | =entry.ts= 、 =Bun.build= でランタイム同梱 |
-| =leanfran/rollup= | Rollup 5.2.1 | =entry.mjs= 、ランタイムを =external= 指定 |
-| =leanfran/webpack= と =leanfran/rspack= | webpack 5.114.4とRspack 2.3.7 | =entry.mjs= 、ランタイム同梱 |
+=leanfran= も単一の実装から7つのサブパスを提供しています。
+具体的には =leanfran/vite= と =rolldown= と =rollup= 、さらに =webpack= と =rspack= と =esbuild= と =bun= です。
 
 =.lean= という拡張子のモジュールIDはViteなどの標準のTypeScript変換の対象になりません。
 そこでプラグイン内部では =oxc-parser= を使い、型注釈だけを同じ文字数の空白に置き換えてJSへ変換しています。
 
 この方法ならNode標準の =stripTypeScriptTypes= と違って、Node 26でも =ExperimentalWarning= が出ません。
-さらにトークンの行と列がずれないので、Source Mapの位置計算もそのまま保てます。
+さらにトークンの行と列がずれないので、Source Mapの位置計算も保てます。
 
 ** 直接importとleanfran syncの使い分け
 
@@ -57336,15 +57315,12 @@ TypeScript内に =lean(...)= でLeanを埋め込み、 =leanfran --lang typescri
 [[/blog/2026/2ce74f][ぺこらを探せ]] のように生成物をコミットしてLeanなしのCIで配信したい場合は =leanfran sync= が向いています。
 既存のTypeScript関数をLeanモデルへ翻訳して証明したいときも、こちらの方式を選ぶとよいと思います。
 
-詳しいオプションは [[https://github.com/conao3/lean-leanfran/blob/v0.33.0/docs/typescript-guide.md][TypeScriptガイド]] と [[/blog/2026/23d62c][leanfranの紹介記事]] にまとめてあります。
-
-もちろんLeanの定理が保証するのはLeanモデル上の性質までです。
-そこでTypeScriptへの変換器と実行時ライブラリは、LeanのCバックエンドとの差分テストで検証しています。
+詳しいオプションや対応環境は [[https://github.com/conao3/lean-leanfran/blob/v0.33.0/docs/typescript-guide.md][TypeScriptガイド]] に、全体像は [[/blog/2026/23d62c][leanfranの紹介記事]] にまとめてあります。
 
 エディタで =.lean= を書き換えてそのままVitestやViteが走ると、とても気持ちが良いですね。
-興味があれば [[https://github.com/conao3/sample-leanfran-unplugin][conao3/sample-leanfran-unplugin]] をcloneしてみてください。
+興味があれば [[https://github.com/conao3/sample-leanfran-unplugin][conao3/sample-leanfran-unplugin]] をぜひcloneしてみてください。
 
-まずは証明エラーでビルドが止まる =pnpm run demo:broken= や =nix develop --command make demo-broken= からぜひ試してみるのが私のおすすめです。
+まずは証明エラーでビルドが止まる =pnpm run demo:broken= や =nix develop --command make demo-broken= から試してみるのが私のおすすめです。
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"

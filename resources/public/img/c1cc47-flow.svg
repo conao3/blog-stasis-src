@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" aria-label="Domain.leanを単一の定義元として、編集時の型検査を担うContent Mapperと実行用バンドルを担うunpluginプラグインを分け、Node単体実行とTurbopackを対象外とする3系統の構成図">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 436" width="1100" height="436" role="img" aria-label="Domain.leanを単一の定義元として、編集時の型検査を担うContent Mapperと実行用バンドルを担うunpluginプラグインを組み合わせる構成図">
   <defs>
     <style>
       .sans {
@@ -22,7 +22,7 @@
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="540" rx="14" ry="14" fill="#16181d"/>
+  <rect x="0" y="0" width="1100" height="436" rx="14" ry="14" fill="#16181d"/>
 
   <!-- Left shared source box -->
   <rect x="22" y="22" width="234" height="392" rx="12" ry="12" fill="#181f2c" stroke="#476299" stroke-width="1.5"/>
@@ -71,9 +71,4 @@
   <text x="732" y="308" class="sans" font-size="20" fill="#e6edf3">webpack系: webpack, Rspack</text>
   <text x="732" y="340" class="sans" font-size="20" fill="#e6edf3">esbuild系: esbuild, Bun</text>
   <text x="732" y="372" class="sans" font-size="20" fill="#5ce0c3">古い生成JSが残らない</text>
-
-  <!-- Lane 3: Out of scope runtime/custom loaders -->
-  <rect x="22" y="430" width="1056" height="88" rx="12" ry="12" fill="#1c1d22" stroke="#4a4f5c" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="42" y="463" class="sans" font-size="22" font-weight="700" fill="#d0d7de">対象外の実行経路</text>
-  <text x="42" y="497" class="sans" font-size="20" fill="#b6c2d2">Node単体の実行はフックが同期のみで非対応、Next.js Turbopackはwebpackプラグイン非対応</text>
 </svg>
