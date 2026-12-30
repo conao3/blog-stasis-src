@@ -15,6 +15,12 @@
     :lang "ja"
     :text "Lean 4 で可解性と一意性を形式証明し、leanfran で TypeScript へ変換して動かす仮定法なしの 9×9 ロジックパズル。無料かつ広告なしでブラウザから遊べます。"
     :source "https://github.com/conao3/lean-pekopuzzle"}
+   {:name "puchicade"
+    :host "s.conao3.com/games"
+    :url "https://s.conao3.com/games/"
+    :lang "en"
+    :text "開いたらすぐ始まる 1 回 1 分ほどのブラウザミニゲーム集。スライムを斬る連鎖アクション、60 秒の氷上釣り、山を崩す物理パズルを登録やインストールなしで遊べます。"
+    :source "https://github.com/conao3/ts-puchicade"}
    {:name "jprs-secom-revoke"
     :host "jprs-secom-revoke.conao3.com"
     :lang "ja"
