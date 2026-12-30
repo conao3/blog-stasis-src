@@ -61,12 +61,14 @@ function countMdBold(text) {
 }
 
 export function orgProse(article) {
+  const allLines = article.split("\n")
+  const titleLen = orgDisplayText((allLines[0] ?? "").replace(/^\*+\s+/, "")).trim().length
   const lines = []
   let inBlock = false
   let inBullet = false
   let bulletChars = 0
   let boldCount = 0
-  for (const line of article.split("\n").slice(1)) {
+  for (const line of allLines.slice(1)) {
     const head = line.trimStart().toLowerCase()
     if (head.startsWith("#+begin")) {
       inBlock = true
@@ -104,7 +106,7 @@ export function orgProse(article) {
     if (/^\[\[[^\]]*\](\[[^\]]*\])?\]$/.test(trimmed)) continue
     boldCount += countOrgBold(trimmed)
   }
-  return { paragraphs: orgParagraphs(article), tables: groupTables(lines, orgDisplayText), bulletChars, boldCount }
+  return { titleLen, paragraphs: orgParagraphs(article), tables: groupTables(lines, orgDisplayText), bulletChars, boldCount }
 }
 
 function isBulletBlock(block) {
@@ -127,7 +129,9 @@ function htmlTables(body) {
 }
 
 export function mdProse(text) {
-  const body = stripFences(parseHeader(text).body)
+  const parsed = parseHeader(text)
+  const titleLen = cleanInline(parsed.meta.title).trim().length
+  const body = stripFences(parsed.body)
   const paragraphs = []
   let bulletChars = 0
   let boldCount = 0
@@ -145,7 +149,7 @@ export function mdProse(text) {
     const cleaned = cleanInline(block.split("\n").map((line) => line.trim()).join(""))
     if (cleaned) paragraphs.push(cleaned)
   }
-  return { paragraphs, tables: [...groupTables(body.split("\n"), cleanInline), ...htmlTables(body)], bulletChars, boldCount }
+  return { titleLen, paragraphs, tables: [...groupTables(body.split("\n"), cleanInline), ...htmlTables(body)], bulletChars, boldCount }
 }
 
 export function percentile(values, p) {
@@ -183,6 +187,7 @@ export function measure(prose, markers) {
   const totalChars = chars + bulletChars
   const perKilo = (pattern) => (chars ? (countMatches(text, pattern) / chars) * 1000 : 0)
   return {
+    titleLen: prose.titleLen ?? 0,
     chars,
     sentences: sentences.length,
     perParagraph: prose.paragraphs.length ? sentences.length / prose.paragraphs.length : 0,
@@ -226,12 +231,13 @@ export function judge(metrics, bands, thresholds) {
   rows.push(upper("bulletShare", thresholds.bulletShareMax))
   rows.push(upper("tables", thresholds.tablesMax))
   rows.push(upper("maxTableCell", thresholds.maxTableCellMax))
+  if (thresholds.titleLenMax !== undefined) rows.push(upper("titleLen", thresholds.titleLenMax))
   rows.push({ key: "specLead", value: metrics.specLead, limit: null, dir: metrics.specLead ? "↑" : null })
   return rows.map((row) => ({ ...row, status: row.dir ? "WARN" : "OK" }))
 }
 
 export function summarizeTrend(entries) {
-  const keys = ["chars", "sentences", ...BAND_METRICS, "over90Rate", "commaRate", "boldRate", "bulletShare", "tables", "maxTableCell"]
+  const keys = ["titleLen", "chars", "sentences", ...BAND_METRICS, "over90Rate", "commaRate", "boldRate", "bulletShare", "tables", "maxTableCell"]
   const metrics = Object.fromEntries(keys.map((key) => [key, median(entries.map((e) => e.metrics[key]))]))
   return {
     ids: entries.map((e) => e.id),
@@ -242,7 +248,7 @@ export function summarizeTrend(entries) {
 }
 
 export function diffMetrics(before, after, bands, thresholds) {
-  const keys = ["chars", "sentences", ...BAND_METRICS, "over90Rate", "commaRate", "boldRate", "bulletShare", "tables", "maxTableCell"]
+  const keys = ["titleLen", "chars", "sentences", ...BAND_METRICS, "over90Rate", "commaRate", "boldRate", "bulletShare", "tables", "maxTableCell"]
   const rows = keys.map((key) => ({ key, before: before[key], after: after[key], delta: after[key] - before[key] }))
   rows.push({ key: "specLead", before: before.specLead, after: after.specLead, delta: null })
   const warnings = []
@@ -286,7 +292,7 @@ export function goldenBands(golden, root, markers) {
 
 function fmt(key, value) {
   if (typeof value === "boolean") return value ? "yes" : "no"
-  if (["chars", "sentences", "tables", "maxTableCell"].includes(key)) return String(Math.round(value))
+  if (["titleLen", "chars", "sentences", "tables", "maxTableCell"].includes(key)) return String(Math.round(value))
   if (["over90Rate", "bulletShare"].includes(key)) return `${(value * 100).toFixed(1)}%`
   if (key === "cv") return value.toFixed(3)
   return value.toFixed(2)
@@ -297,7 +303,7 @@ function signed(value, digits) {
 }
 
 function fmtDelta(key, value) {
-  if (["chars", "sentences", "tables", "maxTableCell"].includes(key)) return signed(value, 0)
+  if (["titleLen", "chars", "sentences", "tables", "maxTableCell"].includes(key)) return signed(value, 0)
   if (["over90Rate", "bulletShare"].includes(key)) return `${signed(value * 100, 1)}pt`
   return signed(value, key === "cv" ? 3 : 2)
 }
@@ -327,9 +333,18 @@ export function formatTrend(summary, bands, thresholds) {
     commaRate: { low: null, high: thresholds.commaRateMax },
     boldRate: { low: null, high: thresholds.boldRateMax },
     bulletShare: { low: null, high: thresholds.bulletShareMax },
+    ...(thresholds.titleLenMax !== undefined ? { titleLen: { low: null, high: thresholds.titleLenMax } } : {}),
   }
   let warnings = 0
-  for (const key of [...BAND_METRICS, "over90Rate", "commaRate", "boldRate", "bulletShare"]) {
+  const checkedKeys = [
+    ...BAND_METRICS,
+    "over90Rate",
+    "commaRate",
+    "boldRate",
+    "bulletShare",
+    ...(thresholds.titleLenMax !== undefined ? ["titleLen"] : []),
+  ]
+  for (const key of checkedKeys) {
     const value = summary.metrics[key]
     const limit = limits[key]
     const dir = limit.low === null ? (value > limit.high ? "↑" : null) : side(value, limit)
