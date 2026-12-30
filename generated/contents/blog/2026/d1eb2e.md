@@ -1,9 +1,10 @@
-Title: Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed
+Title: Codex CLI 0.178.0 in CI: Why Failures Emit turn.completed
 Date: 2026-12-16 14:45
-Updated: 2026-12-16 14:45
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/8d8953
 Tags: codex ai-agent cli ci json jq shell linux testing release-notes
+Summary: Parsing Codex CLI 0.178.0 codex exec --json in GitHub Actions CI: why failed runs still emit turn.completed, new JSONL events, and reliable exit checks.
 
 
 CI pipelines such as GitHub Actions and automation scripts run Codex CLI non-interactively with `codex exec --json` and judge each run from its JSONL stream and exit code.
@@ -151,7 +152,7 @@ I pointed both versions at a local mock server returning the same response seque
 <td class="org-left">function_call_output</td>
 <td class="org-left">Not emitted</td>
 <td class="org-left">Added</td>
-<td class="org-left">Emits name; omitted for new calls</td>
+<td class="org-left">Existing tool-output item newly streamed in 0.178.0</td>
 </tr>
 
 <tr>
@@ -188,7 +189,6 @@ In the mock comparison, `view_image` produced zero JSONL lines in `0.177.1` and 
 For `exec_command`, `0.177.1` emitted a failed `command_execution` with exit code 7, whereas `0.178.0` emitted a single completed `tool_call` line that hid both the failure and exit code 7.
 
 Across the three live traces, I observed `tool_call`, `sub_agent_activity`, and `severity: "warning"`.
-Coverage of `hook_prompt` and `function_call_output` rests on reading the `0.178.0` source code and tests.
 
 Three details matter when you write a parser for these logs.
 

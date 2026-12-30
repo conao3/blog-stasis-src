@@ -1,6 +1,6 @@
 Title: Agent-Ready Static Sites on the Cloudflare Workers Free Plan
 Date: 2026-12-08 13:12
-Updated: 2026-12-08 13:12
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/62c78e
 Tags: cloudflare cloudflare-workers ai-agent static-site deployment blog-stasis-src blog stasis clojure markdown github-actions ci
@@ -153,13 +153,13 @@ Each Markdown document opens with the title, publish date, update date, tags, UR
 ```sh
 $ curl -s -H 'Accept: text/markdown' https://s.conao3.com/blog/2026/baa5a7 \
   | head -n 7
-# Managing Claude Code and Codex CLI on NixOS and Home Manager Without nix-ld
+# Run Claude Code and Codex CLI on NixOS Without nix-ld
 
 Date: 2026-12-08
 Updated: 2026-12-08
-Tags: nix, home-manager, ai-agent, claude-code, codex, nix-agents
+Tags: nix, home-manager, ai-agent, claude-code, codex, nix-agents, linux, mcp, security, dotfiles, cli, tutorial
 URL: https://s.conao3.com/blog/2026/baa5a7
-Author: conao3 (Naoya Yamashita)
+Author: conao3
 ```
 
 During the build, embedded GitHub cards, X post cards, and YouTube cards expand into standard Markdown links and inline text.

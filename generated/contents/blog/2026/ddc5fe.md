@@ -1,6 +1,6 @@
 Title: leanbolt: Typed Lean 4 Web APIs with OpenAPI 3.1 and Docs
 Date: 2026-12-22 10:56
-Updated: 2026-12-22 10:56
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/caac34
 Tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
@@ -28,7 +28,7 @@ The repository includes an in-memory inventory API server.
 With Nix installed, you can launch it in one command without cloning the repository.
 
 ```sh
-nix run github:conao3/lean-leanbolt
+nix run github:conao3/lean-leanbolt/v0.1.0
 ```
 
 On a machine with Lean 4.35.0, Lake, and a C compiler, `lake exe leanbolt-demo` runs the same server from a checkout.
@@ -364,7 +364,7 @@ In the MIT-licensed space, [ecyrbe/leanio](https://github.com/ecyrbe/leanio) bui
 Each library fits a different job: pick leanapi for full-stack auth and databases, leanio for streaming and middleware, or leanbolt when you want small JSON APIs backed by leandantic models and automatic OpenAPI 3.1.
 
 leanbolt targets local tools and small JSON APIs, so it leaves out `Authorization` header access and CORS.
-See the [README](https://github.com/conao3/lean-leanbolt#operational-limits) for the full list of current limits.
+See the [README](https://github.com/conao3/lean-leanbolt/blob/v0.1.0/README.md#operational-limits) for the full list of current limits.
 
 
 # Installation and Wrapping Up

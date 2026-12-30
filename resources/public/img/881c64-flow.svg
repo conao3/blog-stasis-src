@@ -20,7 +20,7 @@
     <text x="535" y="174" text-anchor="middle" font-family="monospace" font-size="20">dist.tar.zst</text>
 
     <rect x="50" y="320" width="240" height="100" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
-    <text x="170" y="360" text-anchor="middle" font-weight="bold">master</text>
+    <text x="170" y="360" text-anchor="middle" font-weight="bold">deploy branch</text>
     <text x="170" y="394" text-anchor="middle" font-family="monospace" font-size="20">SITE_SHA256</text>
 
     <rect x="780" y="320" width="250" height="100" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
@@ -42,9 +42,9 @@
 
   <g font-size="20" fill="#222">
     <text x="300" y="138">① replace</text>
-    <text x="182" y="256">② commit and push</text>
-    <text x="182" y="282">the SHA-256</text>
-    <text x="330" y="358">③ a push starts a build</text>
+    <text x="182" y="256">② commit to master,</text>
+    <text x="182" y="282">push deploy branch</text>
+    <text x="330" y="358">③ deploy push starts build</text>
     <text x="430" y="250">④ download with curl</text>
     <text x="430" y="276">and check the SHA-256</text>
     <text x="915" y="266">⑤ deploy</text>

@@ -1,6 +1,6 @@
 Title: leanassay: Mutation Testing for Lean 4 Theorems and Code
 Date: 2026-11-27 19:13
-Updated: 2026-11-27 19:13
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/51d6b7
 Tags: lean formal-verification testing mutation-testing release lean-leanassay rust-lsp-touchstone lean-leanfran rust-leanwisp rust-leansail rust-leankeel rust-leanwake rust-ritsuryo rust-ritsulint
@@ -22,7 +22,7 @@ I also ran it on six of my tools that turn Lean functions into Rust, and in the 
 Two holes remain, in [leanwisp](/blog/2026/184d80)'s `fields`, which I left out of the audit.
 
 The tool, leanassay, is at [conao3/lean-leanassay](https://github.com/conao3/lean-leanassay) under the Apache-2.0 license.
-The results in this post come from Lean 4.35.0 and leanassay at commit [ef054d7](https://github.com/conao3/lean-leanassay/commit/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb), whose Lean code is the same as in 0.2.0.
+Current releases rename the module to `Leanassay`; the results in this post come from Lean 4.35.0 and leanassay at commit [ef054d7](https://github.com/conao3/lean-leanassay/commit/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb), whose Lean code matches 0.2.0.
 
 <div class="github-card" data-repo="conao3/lean-leanassay"><a href="https://github.com/conao3/lean-leanassay"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>conao3/<strong>lean-leanassay</strong></span></span><span class="github-card-description">Check whether your Lean theorems pin down your implementation, by running broken implementations against them</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #3d6ac9"></span>Lean</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
 
@@ -167,7 +167,7 @@ Based on these results, I added three theorems to lsp-touchstone.
 -   The width of one character equals Lean's `Char.utf8Size` in UTF-8; in UTF-16, only characters of 4 bytes in UTF-8 have width 2; in UTF-32, it is 1.
 
 With these theorems, none of the 19 progress mutations or the 72 position mutations remain as holes.
-The [commit that adds the theorems](https://github.com/conao3/rust-lsp-touchstone/commit/f77cc2b) and the [audit results](https://github.com/conao3/lean-leanassay/tree/master/AssayTest) from before and after are in the repositories.
+The [commit that adds the theorems](https://github.com/conao3/rust-lsp-touchstone/commit/f77cc2b) and the [audit results](https://github.com/conao3/lean-leanassay/tree/ef054d7c45ab4f9e14a201ae7e3bfbe9dd080abb/AssayTest) from before and after are in the repositories.
 
 
 # Results on my other tools

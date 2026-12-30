@@ -139,13 +139,46 @@ const middleDotRe = /[\u30fb\u00b7]/
 const dashRe = /[\u2014\u2015\u2013]|&[mn]dash;/
 const brokenOrgCodeRe = /`[^`]+`\s+[^`\n]{1,60}=(?:\s|[。、,.）)\]]|$)/
 const parensRe = /[（(]([^()（）]{2,})[）)]/g
+const brokenTableSepRe = /<td[^>]*>\s*(?:---|&mdash;)\s*<\/td>/
+const enInlineCodeSpaceRe = /(?:`[^`\n]+`\s+[.,;:)]|\(\s+`[^`\n]+`)/
+const realNameRe = /Naoya\s+Yamashita|山下\s*直哉/
+const goldenSummaryExempt = new Set([
+  "generated/contents/blog/2026/0e2216.md",
+  "generated/contents/blog/2026/2ce74f.md",
+])
 
 for (const { relPath, text, isEn } of targets) {
+  const header = text.split("\n\n", 1)[0]
+  if (
+    !parensLegacyPrefixes.some((p) => relPath.startsWith(p)) &&
+    realNameRe.test(text)
+  ) {
+    problems.push(`${relPath}:1: [real-name] real name string found in published content`)
+  }
+  if (
+    (relPath.startsWith("generated/contents/blog/2026/") ||
+      relPath.startsWith("generated/contents/article/")) &&
+    !goldenSummaryExempt.has(relPath) &&
+    !header.split("\n").some((line) => line.startsWith("Summary: ") && line.slice(9).trim().length > 0)
+  ) {
+    problems.push(`${relPath}:1: [missing-summary] missing Summary header`)
+  }
   for (const m of text.matchAll(/resources\/public\/img\/([^\s)"']+\.svg)/g)) {
     pubSvgs.add(`resources/public/img/${m[1]}`)
   }
 
   for (const { lineno, line, isTitle } of iterProseLines(text)) {
+    if (!isTitle && brokenTableSepRe.test(line)) {
+      problems.push(`${relPath}:${lineno}: [broken-table-separator] ${line.trim().slice(0, 120)}`)
+    }
+    if (
+      isEn &&
+      !isTitle &&
+      !line.trimStart().startsWith("<") &&
+      enInlineCodeSpaceRe.test(line)
+    ) {
+      problems.push(`${relPath}:${lineno}: [en-code-space] ${line.trim().slice(0, 120)}`)
+    }
     const cleaned = stripInline(line)
 
     // flag-patterns.txt

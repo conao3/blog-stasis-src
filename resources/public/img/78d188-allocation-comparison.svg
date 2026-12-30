@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1036" width="1100" height="1036" role="img" aria-label="同じ按分入力で割れる5実装の結果（性質違反3例と方式の違い2例）">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1036" width="1100" height="1036" role="img" aria-label="同じ按分入力で割れる5実装の結果">
   <defs>
     <style>
       .sans { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; text-rendering: geometricPrecision; }
@@ -22,18 +22,18 @@
   <text x="28" y="42" class="sans title">同じ按分入力で割れる5実装の結果</text>
 
   <rect x="28" y="60" width="16" height="16" rx="4" fill="#34d399"/>
-  <text x="52" y="75" class="sans legend">leancent と一致</text>
+  <text x="52" y="75" class="sans legend">leancentと一致</text>
   <rect x="252" y="60" width="16" height="16" rx="4" fill="#f87171"/>
-  <text x="276" y="75" class="sans legend">基本性質に反する出力</text>
-  <rect x="536" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
-  <text x="560" y="75" class="sans legend">方式の違いで異なる出力</text>
+  <text x="276" y="75" class="sans legend">割当や符号で差が出る出力</text>
+  <rect x="560" y="60" width="16" height="16" rx="4" fill="#fbbf24"/>
+  <text x="584" y="75" class="sans legend">端数位置の規則で異なる出力</text>
 
   <rect x="24" y="97" width="6" height="22" rx="3" fill="#f87171"/>
-  <text x="40" y="115" class="sans group-bad">1. 既存ライブラリが基本性質に反する例</text>
+  <text x="40" y="115" class="sans group-bad">1. 理想値との差、重み0、符号反転で割れる例</text>
 
   <rect x="24" y="128" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="160" class="sans row-input">2セントを <tspan class="mono">[2, 1, 1]</tspan></text>
-  <text x="560" y="160" class="sans row-bad">違反: 誤差は1セント未満</text>
+  <text x="560" y="160" class="sans row-bad">焦点: 理想値との差が1セント未満か</text>
   <line x1="40" y1="172" x2="1060" y2="172" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="182" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="214" class="mono val-left">[1, 1, 0]</text>
@@ -57,7 +57,7 @@
 
   <rect x="24" y="292" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="324" class="sans row-input">5セントを <tspan class="mono">[0, 1, 1]</tspan></text>
-  <text x="560" y="324" class="sans row-bad">違反: 重み0は0セント</text>
+  <text x="560" y="324" class="sans row-bad">焦点: 重み0の要素が0セントになるか</text>
   <line x1="40" y1="336" x2="1060" y2="336" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="346" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="378" class="mono val-left">[0, 3, 2]</text>
@@ -85,7 +85,7 @@
 
   <rect x="24" y="456" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="488" class="sans row-input">-10セントを <tspan class="mono">[1, 1, 1]</tspan></text>
-  <text x="560" y="488" class="sans row-bad">違反: 符号反転で対称</text>
+  <text x="560" y="488" class="sans row-bad">焦点: 符号反転で端数位置が対称か</text>
   <line x1="40" y1="500" x2="1060" y2="500" stroke="#2d3139" stroke-width="1"/>
   <rect x="40" y="510" width="500" height="86" rx="8" fill="#12211c" stroke="#1f5e47" stroke-width="1.5"/>
   <text x="56" y="542" class="mono val-left">[-4, -3, -3]</text>
@@ -97,7 +97,7 @@
   <text x="576" y="578" class="sans libs">Dinero.js 1.9、rusty-money</text>
 
   <rect x="24" y="637" width="6" height="22" rx="3" fill="#fbbf24"/>
-  <text x="40" y="655" class="sans group-diff">2. 破綻ではなく方式の違いで割れる例</text>
+  <text x="40" y="655" class="sans group-diff">2. 余りを配る位置の規則で割れる例</text>
 
   <rect x="24" y="668" width="1052" height="152" rx="10" fill="#1a1c20" stroke="#2d3139" stroke-width="1.5"/>
   <text x="42" y="700" class="sans row-input">2セントを <tspan class="mono">[1, 1, 1, 1]</tspan></text>

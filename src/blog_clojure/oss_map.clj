@@ -66,15 +66,17 @@
           [:ul
            (for [node (:nodes data)
                  :when (= i (:group node))
-                 :let [post (localized (:post node) ja?)]]
-             [:li [:a {:href (:url node)} (node-label node ja?)] (label "：" ": ") (text node)
-              (when (and post (not= post (:url node)))
+                 :let [url (localized (:url node) ja?)
+                       post (localized (:post node) ja?)]]
+             [:li [:a {:href url} (node-label node ja?)] (label "：" ": ") (text node)
+              (when (and post (not= post url))
                 (list " " [:a {:href post} (label "（記事）" "(post)")]))
               (when-let [edges (seq (filter #(= (:id node) (:from %)) (:edges data)))]
                 [:ul
                  (for [edge edges
-                       :let [target (by-id (:to edge))]]
-                   [:li "→ " [:a {:href (:url target)} (node-label target ja?)]
+                       :let [target (by-id (:to edge))
+                             target-url (localized (:url target) ja?)]]
+                   [:li "→ " [:a {:href target-url} (node-label target ja?)]
                     (label (str "（" (:ja edge) "）") (str " (" (:en edge) ")"))])])])]))]
      [:script {:type "application/json" :class "oss-map-data"} (hiccup/raw (json/write-str data :escape-unicode false))]]))
 
@@ -107,7 +109,7 @@
   (let [ja? (= lang :ja)
         text (fn [item] (if ja? (:ja item) (:en item)))
         by-id (into {} (map (juxt :id identity) (:nodes data)))
-        link (fn [node] (str "[" (node-label node ja?) "](" (absolute-url (:url node)) ")"))]
+        link (fn [node] (str "[" (node-label node ja?) "](" (absolute-url (localized (:url node) ja?)) ")"))]
     (str/join
       "\n\n"
       (concat
@@ -116,9 +118,10 @@
                (str/join "\n"
                          (for [node (:nodes data)
                                :when (= i (:group node))
-                               :let [post (localized (:post node) ja?)]]
+                               :let [url (localized (:url node) ja?)
+                                     post (localized (:post node) ja?)]]
                            (str "- " (link node) (if ja? "：" ": ") (text node)
-                                (when (and post (not= post (:url node)))
+                                (when (and post (not= post url))
                                   (str " ([" (if ja? "記事" "post") "](" (absolute-url post) "))")))))))
         (when (seq (:edges data))
           [(str "**" (if ja? "つながり" "Relationships") "**\n\n"

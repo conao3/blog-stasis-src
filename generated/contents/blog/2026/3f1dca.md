@@ -1,19 +1,24 @@
-Title: 「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした
+Title: 「最大181倍」のRomacsとGNU Emacs 31.1の.elnを実測比較: Lispループは最大7.5倍速く、keep-linesの2.4倍高速化パッチもマージ
 Date: 2026-12-11 11:59
-Updated: 2026-12-11 11:59
+Updated: 2026-12-29 12:57
 Tags: emacs emacs-lisp rust tree-sitter performance emacs-31 romacs byte-compile differential-testing testing oss-contribution c
+Summary: Romacs v0.1.2とGNU Emacs 31.1の.elnを実測比較。Lispループは.elnが最大7.5倍速い処理もあり、解析からkeep-linesの2.4倍高速化パッチbug#82440が取り込まれました。
 
 
 RustでEmacs Lispランタイムを実装した [Romacs](https://github.com/romacs-org/romacs) について、作者のThanos Apolloさんが書いた [紹介記事](https://thanosapollo.org/posts/romacs-intro/) が [Hacker News](https://news.ycombinator.com/item?id=50823234) で話題になっていました。
-紹介記事のタイトルには「180x Faster」とあり、Romacsの [公式ベンチマーク](https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md) にも構文解析で最大181倍、巨大なCヘッダを開く処理で147倍という数字が並んでいます。
+紹介記事のタイトルには「180x Faster」と掲げられています。
+Romacsの [公式ベンチマーク](https://github.com/romacs-org/romacs/blob/8f4ae40bf82f/doc/benchmarks.md) にも構文解析で最大181倍、巨大なCヘッダを開く処理で147倍という数字が並んでいます。
 
 HNのコメント欄には、平均の180倍は `keep-lines` の特殊ケースが1200倍速くなっていることで引き上げられていて、中央値は2.4倍だという [指摘](https://news.ycombinator.com/item?id=50846417) も付いていました。
 ファイル入出力やスクロール、カーソル移動のような日常の操作では1.4倍に近く、こうした見せ方では道具を信用しにくくなるという内容です。
 
-公式の数字と日常の操作の差がどこから来ているのかを確かめるため、 [Romacs v0.1.2](https://github.com/romacs-org/romacs/releases/tag/v0.1.2) とGNU Emacs 31.1を独立したクラウド環境で並べて測りました。
+公式の数字と日常の操作の差を確かめるため、 [Romacs v0.1.2](https://github.com/romacs-org/romacs/releases/tag/v0.1.2) とGNU Emacs 31.1を独立したクラウド環境で並べて測りました。
 
-実測すると日常の編集操作は中央値1.6倍にとどまり、大きく差が開くのは特定の4つの処理に集中していました。
-そのうちGNU Emacs側のElispと既定値で直せる2件をパッチに仕上げ、 `bug-gnu-emacs@gnu.org` へ提出しました。
+日常の編集操作は中央値1.6倍でした。
+大きく差が開くのは特定の4つの処理に集中しており、そのうちGNU Emacs側のElispと設定で扱える2件を [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) として送りました。
+
+`keep-lines` の高速化パッチは23 MBのLispソースで約2.4倍速くなり、Emacs `master` のコミット `cc899472f0b3` にマージされました。
+`c-ts-mode-emacs-sources-support` もコミット `f8150ad1515a` でdocstringに案内が入り、Emacs本体以外のCファイルでは `nil` へ設定すれば解決します。
 
 <div class="github-card" data-repo="romacs-org/romacs"><a href="https://github.com/romacs-org/romacs"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>romacs-org/<strong>romacs</strong></span></span><span class="github-card-description">A Lisp machine in Rust with native agent orchestration.</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #c065db"></span>Emacs Lisp</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
 
@@ -27,8 +32,8 @@ Romacsリポジトリの [perfbench.el](https://github.com/romacs-org/romacs/blo
 
 ![img](../../../../resources/public/img/3f1dca-bench-compare.svg)
 
-結果を並べると、極端な倍率が出る処理とふだんの編集操作では傾向がはっきり分かれます。
-日常操作22項目の中央値は1.6倍で、 `dired` や `ORG-NEWS` のハイライト、 `c-mode` でのキー入力など7項目とプロセス起動ではGNU Emacsのほうが速く終わりました。
+傾向ははっきり2つに分かれます。
+日常操作22項目の中央値は1.6倍にとどまり、 `dired` や `ORG-NEWS` のハイライト、 `c-mode` でのキー入力など7項目とプロセス起動ではGNU Emacsのほうが速く終わりました。
 
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
 
@@ -281,36 +286,42 @@ Romacsリポジトリの [perfbench.el](https://github.com/romacs-org/romacs/blo
 ![img](../../../../resources/public/img/3f1dca-emacs-patches.svg)
 
 
-## keep-lines の1行スキップ
+## keep-lines の行頭再走査を省く高速化
 
 1つ目は [lisp/replace.el](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/replace.el#L1266) の `keep-lines` です。
-現行のループは一致した末尾から検索を再開するので、619,744行の23.4 MBテキストへ `[a-z]` をかけると1,428万回も正規表現検索が回ります。
+従来のループは一致した末尾から検索を再開し、一致のたびに行頭を探し直します。
 
-改行を含まない正規表現なら、同じ行の中で2回目以降に一致しても残る行は増えません。
-そこで改行に一致し得る構文と検索開始位置に依存する `\=` を保守的に弾く `replace--keep-lines-can-skip-p` を足し、安全と分かるパターンだけ次の行頭へ飛ばすパッチを作りました。
+[bug#82440](https://debbugs.gnu.org/82440) に最初に出した正規表現解析版では、改行に一致しないパターンを `replace--keep-lines-can-skip-p` で判定して次の行頭へ飛ばしました。
+この案は23.4 MBコーパスを11.97秒から0.72秒へ16.6倍速くしましたが、審査で反例が出ました。
 
-Emacsの正規表現エンジンは `[[:lower:]]` と `[[:upper:]]` で `case-fold-search` が `nil` でも現在のcase tableを参照するため、非標準のcase tableは無条件に除外します。
-さらに `parse-sexp-lookup-properties` が有効なバッファで改行に単語構文の `syntax-table` テキストプロパティが付いていると `\w` が改行に一致するので、 `\w` を含むときもテキストプロパティの有無を調べています。
+Juri Linkovさんから、 `syntax-propertize-function` が改行へ単語構文を付けたバッファで `"x\|a\wb"` を検索する例が示されました。
+1行目の `x` 一致だけで次行へ飛ぶと、改行をまたぐ2行目の一致を取りこぼします。
 
-このパッチで23.4 MBの `(keep-lines "[a-z]")` はネイティブ版で11.97秒から0.72秒へ16.6倍、バイトコード版でも13.33秒から0.76秒へ17.5倍速くなりました。
-検索回数も14,276,023回から530,149回へ減り、既存の `replace-tests.el` 37件と10,502件の差分テストを通して [bug#82440](https://debbugs.gnu.org/82440) として提出しました。
+そこで正規表現の中身を一切解析しないv2パッチへ書き直しました。
+一致の終端が行頭 `start` より前にある間は毎回の `(forward-line 0)` を省き、1行分の削除をまとめて処理する方式です。
+
+この修正で23 MBのEmacs Lispソース全体に対する `(keep-lines "defun")` は5.7秒から2.4秒へ約2.4倍速くなりました。
+20,000件の差分テストで不一致0件を確認し、Emacs `master` の [cc899472f0b3](https://github.com/emacs-mirror/emacs/commit/cc899472f0b3) としてマージされています。
 
 
 ## c-ts-mode の第2パーサをEmacsソース限定にする
 
 2つ目は [lisp/progmodes/c-ts-mode.el](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L209) の `c-ts-mode-emacs-sources-support` です。
-既定値が `t` になっているため、Emacs本体以外の普通のCファイルでも `FOR_EACH_*` マクロ用の第2 Cパーサが動き、 [`c-ts-mode--emacs-set-ranges`](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359) を含むパース処理がファイルオープン時間を2倍に膨らませています。
+既定値が `t` のため、Emacs本体以外の普通のCファイルでも `FOR_EACH_*` マクロ用の第2パーサが動き、 [`c-ts-mode--emacs-set-ranges`](https://github.com/emacs-mirror/emacs/blob/ded982d4836c/lisp/progmodes/c-ts-mode.el#L1359) を含む処理がファイルを開く時間を約2倍にします。
 
-この設定は当初 [b3603b84bd9c](https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c) でYuan Fuさんが既定 `nil` の軽量な `DEFUN` 検出として入れたもので、 [200dbf7d302e](https://github.com/emacs-mirror/emacs/commit/200dbf7d302e) でEli Zaretskiiさんが改名して既定を `t` に変えました。
-その後の [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載っており、Debbugsの [bug#82146](https://debbugs.gnu.org/82146) でもYuan FuさんがEmacsのCソースを編集しないなら無効にするよう勧めています。
+この設定は [b3603b84bd9c](https://github.com/emacs-mirror/emacs/commit/b3603b84bd9c) でYuan Fuさんが既定 `nil` の軽量な `DEFUN` 検出として追加しました。
+その後に [200dbf7d302e](https://github.com/emacs-mirror/emacs/commit/200dbf7d302e) でEli Zaretskiiさんが改名して既定を `t` に変え、 [31b58161bb5e](https://github.com/emacs-mirror/emacs/commit/31b58161bb5e) と [21361d056352](https://github.com/emacs-mirror/emacs/commit/21361d056352) で重い第2パーサも同じオプションに載りました。
 
-ただEmacs本体のソースは既定でサポートしたい方針があり、 `.dir-locals.el` はメジャーモード本体より後に読まれるため反映されません。
-そこで既定値を `auto` へ変え、親ディレクトリに `src/lisp.h` があるバッファだけ自動で `t` にするパッチを作りました。
+Debbugsの [bug#82146](https://debbugs.gnu.org/82146) でも、Yuan FuさんはEmacsのCソースを編集しないなら無効にするよう勧めています。
+そこで親ディレクトリに `src/lisp.h` があるバッファだけ自動で `t` にする `auto` 既定値パッチを作り、 [bug#82441](https://debbugs.gnu.org/82441) として提案しました。
 
-このパッチでEmacsソース外の15 MBヘッダは4.51秒から2.53秒へ短縮され、外部の `xdisp.c` も339 msから209 msへ縮みました。
-中盤での20キー編集も `fileio.c` が463 msから238 msへ、 `xdisp.c` が330 msから167 msへほぼ半減しました。
+ただEmacsツリー外の単体ファイルへの対応や判定ヒューリスティクスの複雑さから、Eli Zaretskiiさんの判断で `auto` 案は見送りになりました。
+代わりに `c-ts-mode-emacs-sources-support` のdocstringへEmacs自身のCソースを編集しないなら `nil` に設定すると高速になる旨を明記する修正 [f8150ad1515a](https://github.com/emacs-mirror/emacs/commit/f8150ad1515a) で完了しています。
 
-Emacsツリー内の `src/xdisp.c` は391 ms対394 msと変わらず2パーサ構成を維持し、 `c-ts-mode-tests.el` 4件も通ったため [bug#82441](https://debbugs.gnu.org/82441) として提出しています。
+手元の設定に `(setopt c-ts-mode-emacs-sources-support nil)` を1行足すだけで効果が出ます。
+外部の15 MBヘッダは4.51秒から2.53秒へ、外部の `xdisp.c` は339 msから209 msへ短縮されました。
+中盤での20キー編集も `fileio.c` が463 msから238 msへ、 `xdisp.c` が330 msから167 msへほぼ半減します。
+
 Emacs 31でのTree-sitter全体の導入設定は [Emacs 31のTree-sitter設定記事](/blog/2026/64079b) に、組み込みモードの仕様は [emacs-docのTree-sitter Major Modes](https://emacs-doc.conao3.com/elisp/Tree_002dsitter-Major-Modes) にまとめています。
 
 
@@ -337,7 +348,8 @@ GNU Emacsのマーカー管理 `BUF_MARKERS` は単方向リストになって�
 手元でパッケージ互換性も試したところ、 `cl-lib` やEIEIO、 `pcase` 、JSONとSQLite、Tree-sitterに加え、 `dash` と `s` 、 `markdown-mode` と `gptel` 、OrgのASCII書き出しはそのまま動きました。
 一方で `make-thread` や `calc` は未実装で、 `load` 中の同一トップレベルフォーム内で `require` とマクロ展開を並べると失敗する制約が残っています。
 
-2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと既定値の見直しだけでも大きく縮まります。
-提出した [bug#82440](https://debbugs.gnu.org/82440) と [bug#82441](https://debbugs.gnu.org/82441) の反応を見ながら、GNU Emacs側の高速化を引き続き進めていきます。
-最新のGNU Emacs本体とパッケージ動向は [Emacs 31の新機能紹介記事](/blog/2026/a0c17f) と [Elispore](https://elispore.conao3.com/) でも確認できます。
+2万マーカーのCデータ構造やGUIの別スレッド描画はRustで設計から組み直せる領域ですが、ベンチマークで目立っていた差の多くはGNU Emacs側のElispと設定の見直しだけでも大きく縮まります。
+[bug#82440](https://debbugs.gnu.org/82440) の `keep-lines` 高速化は `master` へ入り、 [bug#82441](https://debbugs.gnu.org/82441) もdocstringの案内と `(setopt c-ts-mode-emacs-sources-support nil)` の設定で解消できる状態です。
+
+最新のGNU Emacs本体とパッケージ動向は [Emacs 31の新機能紹介記事](/blog/2026/a0c17f) と [Elispore](https://s.conao3.com/tools/elispore/) でも確認できます。
 

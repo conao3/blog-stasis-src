@@ -1,6 +1,6 @@
 Title: Lean 4の関数の引数名と型から入力検証とOpenAPI 3.1を生成するWeb APIライブラリleanboltを作った
 Date: 2026-12-22 10:56
-Updated: 2026-12-22 10:56
+Updated: 2026-12-29 12:57
 Tags: lean fastapi pydantic json json-schema openapi http web-framework validation release lean-leanbolt lean-leandantic lean-leanassay testing macro
 Summary: Lean 4でFastAPI風にWeb APIを書けるライブラリleanboltを紹介。関数の引数名と型から入力検証とOpenAPI 3.1を生成し、Swagger UI、ReDoc、Scalarも自動で開けます。
 
@@ -28,7 +28,7 @@ Lean 4の標準ライブラリには `Std.Http` が入っているので、外�
 Nixがあればクローンなしで1コマンドから起動できるので、ちょっと試したいときもすぐ動かせます。
 
 ```sh
-nix run github:conao3/lean-leanbolt
+nix run github:conao3/lean-leanbolt/v0.1.0
 ```
 
 Lean 4.35.0とLakeとCコンパイラが入っている環境なら、 `lake exe leanbolt-demo` でも動きます。
@@ -365,7 +365,7 @@ leanapiは `v0.8.0` から `LeanApi.Core` と `app%` を正規の書き方にし
 leandanticモデルと自動OpenAPI 3.1で小さなJSON APIを書きたいなら、leanboltが合うと思います。
 
 なお今のleanboltはローカルツールや小規模JSON API向けに割り切っていて、認証ヘッダーの読み取りやCORSには対応していません。
-未対応の機能や細かな制限は [README](https://github.com/conao3/lean-leanbolt#operational-limits) にまとめています。
+未対応の機能や細かな制限は [README](https://github.com/conao3/lean-leanbolt/blob/v0.1.0/README.md#operational-limits) にまとめています。
 
 
 # 導入とおわりに

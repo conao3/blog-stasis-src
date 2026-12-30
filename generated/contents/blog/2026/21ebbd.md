@@ -1,23 +1,23 @@
 Title: leanfran: Call Lean 4 from Rust, Python, TypeScript & Clojure
 Date: 2026-11-27 19:13
-Updated: 2026-11-27 19:13
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/23d62c
 Tags: lean rust python typescript clojure formal-verification code-generation release lean-leanfran cli testing differential-testing
-Summary: Generate Rust, Python, TypeScript, and Clojure libraries from proved Lean 4 functions, and translate code back into Lean 4 for verification with leanfran.
+Summary: leanfran is a bidirectional Lean 4 compiler for 16 languages including Rust, Python, TypeScript, Go, Clojure, and Java for proved codegen and checks.
 
 
-I built leanfran, which lets you call functions written and proved in Lean 4 from Rust, Python, TypeScript, and Clojure.
-It also works the other way: it translates functions written in each of those languages into Lean so you can prove their properties, so you can both build implementations proved in Lean into your application and verify in Lean the implementations you write in your usual language.
+I built leanfran, which lets you call functions written and proved in Lean 4 from 16 languages: Rust, Python, TypeScript, Go, C, C++, Clojure, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig, and PHP, plus standalone targets such as Emacs Lisp, WebAssembly, Verilog-2001, SQL, and DynamoDB.
+It also works the other way: for supported languages, it translates functions written in your application language into Lean so you can prove their properties, letting you both build proved Lean implementations into an application and verify code written in your usual language.
 
 To generate code from Lean, leanfran reads the compiler's intermediate representation and builds a library for each language, and the generated code runs on that language's runtime with leanfran's runtime library.
 
 The repository is [conao3/lean-leanfran](https://github.com/conao3/lean-leanfran), under the Apache-2.0 license.
-This post covers the features of v0.6.0.
+This post covers the features of v0.32.0.
 For a comparison of Rust integration approaches, see [Three Ways to Combine Lean 4 and Rust](/blog/2026/7a37d0); for a live TypeScript puzzle compiled from Lean 4, see [Proving Guess-Free Logic Puzzles in Lean 4](/blog/2026/968559).
 For direct `.lean` imports in TypeScript 7.1, see [Importing .lean Files via TypeScript 7.1 Content Mappers](/blog/2026/714c77).
 
-<div class="github-card" data-repo="conao3/lean-leanfran"><a href="https://github.com/conao3/lean-leanfran"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>conao3/<strong>lean-leanfran</strong></span></span><span class="github-card-description">Write and prove functions in Lean 4, run them as Rust, Python, TypeScript and Clojure</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #3d6ac9"></span>Lean</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
+<div class="github-card" data-repo="conao3/lean-leanfran"><a href="https://github.com/conao3/lean-leanfran"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>conao3/<strong>lean-leanfran</strong></span></span><span class="github-card-description">Write and prove functions in Lean 4, run them across 16 languages including Rust, Python, TypeScript, Go, and Clojure</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #3d6ac9"></span>Lean</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
 
 ![img](../../../../resources/public/img/21ebbd-backends.svg)
 
@@ -47,8 +47,9 @@ For example, [leancent](/blog/2026/69019d) generates money allocation packages f
 
 # Supported languages
 
-leanfran supports Rust, Python, TypeScript, and Clojure, and for each language it can generate code from Lean and translate that language's functions into Lean to verify them.
-Each package is on that language's registry.
+leanfran supports 16 languages: Rust, Python, TypeScript, Go, C, C++, Clojure, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig, and PHP, plus standalone targets such as Emacs Lisp, WebAssembly, Verilog-2001, SQL, and DynamoDB.
+The full matrix of packages, source directories, and verification support is in the [supported languages table](https://github.com/conao3/lean-leanfran/blob/v0.32.0/README.md#supported-languages).
+The four packages below are the initial set published on each language's registry.
 
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
 
@@ -71,32 +72,32 @@ Each package is on that language's registry.
 <tr>
 <td class="org-left">Rust</td>
 <td class="org-left"><a href="https://crates.io/crates/leanfran">leanfran</a></td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/master/langs/Rust">langs/Rust/</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Rust">langs/Rust/</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Python</td>
 <td class="org-left"><a href="https://pypi.org/project/leanfran/">leanfran</a></td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/master/langs/Python">langs/Python/</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Python">langs/Python/</a></td>
 </tr>
 
 <tr>
 <td class="org-left">TypeScript</td>
 <td class="org-left"><a href="https://www.npmjs.com/package/leanfran">leanfran</a></td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript">langs/TypeScript/</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/TypeScript">langs/TypeScript/</a></td>
 </tr>
 
 <tr>
 <td class="org-left">Clojure</td>
 <td class="org-left"><a href="https://clojars.org/io.github.conao3/leanfran">io.github.conao3/leanfran</a></td>
-<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/master/langs/Clojure">langs/Clojure/</a></td>
+<td class="org-left"><a href="https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Clojure">langs/Clojure/</a></td>
 </tr>
 </tbody>
 </table>
 
-Every backend uses Lean 4.35.0, and I release all of them with the same version number.
+Every backend uses Lean 4.37.1, and I release all of them with the same version number.
 Each backend can load Lean code from a separate file or embed it in the source of the target language.
-Later additions are covered in the [PHP backend](/blog/2026/88e5f5), [Go backend](/blog/2026/3b66b5), [Java backend](/blog/2026/47c295), and [Ruby backend](/blog/2026/ec4a99) posts, alongside the earlier single-language posts on [lean-rs](/blog/2026/1ff994), [lean-py](/blog/2026/f29ae0), and [lean-clj](/blog/2026/311be4).
+Individual backends are also covered in the [PHP backend](/blog/2026/88e5f5), [Go backend](/blog/2026/3b66b5), [Java backend](/blog/2026/47c295), and [Ruby backend](/blog/2026/ec4a99) posts, alongside the earlier single-language posts on [lean-rs](/blog/2026/1ff994), [lean-py](/blog/2026/f29ae0), and [lean-clj](/blog/2026/311be4).
 
 In TypeScript, for example, saving the following code as `src/arith.ts` embeds the function and theorem from above.
 
@@ -118,8 +119,8 @@ theorem double_eq (n : Nat) : double n = 2 * n := by
 console.log(arith.double(21n))
 ```
 
-When you run `leanfran sync`, Lean checks the theorem and leanfran generates the function in `_lean/arith.ts`; after that you can call the generated function from TypeScript, and this example prints `42n`.
-The setup steps are in the [TypeScript README](https://github.com/conao3/lean-leanfran/blob/master/langs/TypeScript/README.md#install), and an example with structures is in the [guide to types and schemas](https://github.com/conao3/lean-leanfran/blob/master/docs/typescript-guide.md#structures-inductive-types-and-standard-schema).
+When you run `leanfran --lang typescript sync`, Lean checks the theorem and leanfran generates the function in `_lean/arith.ts`; after that you can call the generated function from TypeScript, and this example prints `42n`.
+The setup steps are in the [TypeScript README](https://github.com/conao3/lean-leanfran/blob/v0.32.0/langs/TypeScript/README.md#install), and an example with structures is in the [guide to types and schemas](https://github.com/conao3/lean-leanfran/blob/v0.32.0/docs/typescript-guide.md#structures-inductive-types-and-standard-schema).
 
 
 # Types and input validation
@@ -129,7 +130,7 @@ leanfran converts not only the computation but also the arguments and return val
 In TypeScript, it generates TypeScript types and a Standard Schema compatible schema from the Lean types, so you can pass that schema to Hono's validator to check HTTP requests, and the other way around, you can turn a schema you already have, such as a zod schema, into a Lean structure and use its constraints as premises of a proof.
 In Python, you can handle the data as pydantic models.
 
-There are concrete examples in [the TypeScript pricing-api](https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/pricing-api) and [the Python pricing-api](https://github.com/conao3/lean-leanfran/tree/master/langs/Python/samples/pricing-api).
+There are concrete examples in [the TypeScript pricing-api](https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/TypeScript/samples/pricing-api) and [the Python pricing-api](https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Python/samples/pricing-api).
 
 Input validation here means checking the values the application receives to confirm that they meet the conditions the Lean proofs assume; for example, if you use a proof that assumes the lower bound is at most the upper bound, values from outside must meet that condition too.
 
@@ -141,7 +142,7 @@ In the other direction, you can compare functions written in Rust and the other 
 In Rust, leanfran translates functions marked with `#[leanfran::model]` into Lean models with [Charon](https://github.com/AeneasVerif/charon) and [Aeneas](https://github.com/AeneasVerif/aeneas).
 Charon extracts the Rust compiler's intermediate representation, and Aeneas translates it into Lean functions.
 In the example below, `Std.U32`, `step*`, and `scalar_tac` are a type and tactics that Aeneas provides.
-The next example is a function that doubles its input and returns `u32::MAX` when the result would exceed the limit, taken from the [10-ensures sample](https://github.com/conao3/lean-leanfran/tree/master/langs/Rust/samples/steps/10-ensures).
+The next example is a function that doubles its input and returns `u32::MAX` when the result would exceed the limit, taken from the [10-ensures sample](https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/Rust/samples/steps/10-ensures).
 
 ```rust
 #[leanfran::model(ensures(ge = double::ge))]
@@ -175,7 +176,7 @@ The application runs the function written in Rust as it is, and you verify its p
 TypeScript supports verification in the same direction: you mark a function with `model` and give `refines` for agreement with a specification or `ensures` for a condition on the return value.
 
 Here, though, you prove properties of the function translated into Lean, so to carry the result over to running in the original language, the translation has to preserve meaning and you have to keep the assumptions the translation makes.
-For example, when it verifies a TypeScript `number` as an integer, it assumes that the arguments and intermediate values stay within the safe integer range, and the [guide to verifying functions](https://github.com/conao3/lean-leanfran/blob/master/docs/typescript-guide.md#verifying-typescript-functions) describes the supported syntax and the assumptions.
+For example, when it verifies a TypeScript `number` as an integer, it assumes that the arguments and intermediate values stay within the safe integer range, and the [guide to verifying functions](https://github.com/conao3/lean-leanfran/blob/v0.32.0/docs/typescript-guide.md#verifying-typescript-functions) describes the supported syntax and the assumptions.
 
 
 # How the conversion works and what the proofs cover
@@ -198,5 +199,5 @@ For now, what you can use is generating code from Lean for each language and ver
 These cross-language calls are still only an idea.
 
 If you want to try it, start from the README for your language and run one short function and its proof.
-The [step-by-step leanfran samples](https://github.com/conao3/lean-leanfran/tree/master/langs/TypeScript/samples/steps) walk through calling functions, types, input validation, and verifying functions, in that order.
+The [step-by-step leanfran samples](https://github.com/conao3/lean-leanfran/tree/v0.32.0/langs/TypeScript/samples/steps) cover calling functions, types, input validation, and verifying functions, in that order.
 

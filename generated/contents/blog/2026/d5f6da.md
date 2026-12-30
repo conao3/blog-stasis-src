@@ -1,7 +1,8 @@
 Title: Dockerもsudoも使わずにcargo test内で実Linuxのネットワーク障害を検証するwirebenchを作った
 Date: 2026-12-10 13:58
-Updated: 2026-12-10 13:58
+Updated: 2026-12-29 12:57
 Tags: rust cargo linux webassembly wasmtime testing networking docker snapshot performance tokio release rust-wirebench unkernel unkernel-rs
+Summary: Dockerもsudoも使わずcargo test内で実Linux 7.x上のL2回線切断や遅延、MTUとPMTUD、NAT障害を再現できるRust製テストハーネスwirebenchの構成と無改造Tokioテスト例を解説します。
 
 
 Rustで書いたネットワーククライアントの再接続やタイムアウトを本物のLinuxカーネル上でテストしようとすると、Dockerやroot権限の `tc` や `netns` を整える手間がかかります。
@@ -11,9 +12,9 @@ Rustで書いたネットワーククライアントの再接続やタイムア�
 通常の `cargo test` の中で複数のLinuxノードと仮想L2ケーブルを組み、無改造の `aarch64-unknown-linux-musl` バイナリを動かしながら回線断や遅延、パケットドロップやMTU制限とNAT障害を検証できます。
 
 起動直後のメモリ状態はローカルとプロセス内にキャッシュします。
-Linux x86\_64環境で2ノードのトポロジを立ち上げる時間はコールドブートの3.35秒から68 msまで縮まります。
+Linux x86\_64環境で2ノードのトポロジを立ち上げる時間はコールドブートの約3.4秒から、初回ディスクキャッシュ復元で376 ms、同一プロセス内のメモリキャッシュ復元では68 msまで縮まります。
 
-wirebenchはApache-2.0ライセンスで公開しており、 [crates.ioのwirebench v0.1.2](https://crates.io/crates/wirebench) と [GitHub Releasesのv0.1.2](https://github.com/conao3/rust-wirebench/releases/tag/v0.1.2) から利用できます。
+wirebenchはApache-2.0ライセンスで公開しており、 [crates.ioのwirebench v0.1.3](https://crates.io/crates/wirebench) と [GitHub Releasesのv0.1.3](https://github.com/conao3/rust-wirebench/releases/tag/v0.1.3) から利用できます。
 姉妹ツールの [cargo-unkernel](/blog/2026/820c48) が単一ノードのCargoランナーを担うのに対し、wirebenchは複数ノード間のL2ネットワークと障害注入を扱います。
 
 <div class="github-card" data-repo="conao3/rust-wirebench"><a href="https://github.com/conao3/rust-wirebench"><span class="github-card-name"><svg class="github-card-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>conao3/<strong>rust-wirebench</strong></span></span><span class="github-card-description">Test unmodified Rust network binaries across real Linux 7.x micro-VMs with programmable L2 fault injection inside cargo test</span><span class="github-card-footer"><span class="github-card-language"><span class="github-card-language-color" style="background-color: #dea584"></span>Rust</span><span class="github-card-star"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span>Star</span><span class="github-card-star-count" hidden></span></span></span></a></div>
@@ -29,11 +30,8 @@ Rustの分散システム向けシミュレータである [turmoil](https://git
 逆にDockerコンテナと `tc netem` や `iptables` を組み合わせると実カーネルの挙動を再現できますが、Dockerデーモンや特権コンテナが前提となりmacOSや権限制限のあるCIでは扱いにくくなります。
 そこでWasmtime上で本物のLinux 7.3.4+を通常の1プロセスとして動かせる `unkernel-rs` に注目しました。
 
-しかしupstreamの `unkernel-rs v0.11.3` に備わる `VirtualSwitch` は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックを差し込めませんでした。
-またスナップショット復元時にノードごとのネットワークデバイスを差し替える手段もありませんでした。
-
-wirebenchではupstreamの `unkernel-rs` に対して `NetDeviceFactory` と `RamSnapshot::restore_with_config` の約55行のフックだけを加えた内部クレート `wirebench-unkernel` を用意し、その上にグラフ型のL2仮想ファブリックを実装しています。
-差分はリポジトリ内の [unkernel-rs-net-device-hook.patch](https://github.com/conao3/rust-wirebench/blob/main/patches/unkernel-rs-net-device-hook.patch) として切り出しています。
+ただ `unkernel-rs` 標準の `VirtualSwitch` は単一のL2ブロードキャストドメインを前提としており、ケーブル単位の非対称障害やMTU制限、カスタムのパケット検査フックまでは備えていません。
+wirebenchでは公式の `unkernel-rs` 0.17系へ直接依存し、スナップショット復元時のネットワークデバイス差し替え機構を使って、その上にグラフ型のL2仮想ファブリックを実装しています。
 
 
 # 最小限の導入と無改造Tokioバイナリのテスト
@@ -151,21 +149,15 @@ Linux x86\_64環境で測った起動時間です。
 
 <col  class="org-left" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">起動パターン</th>
+<th scope="col" class="org-left">VMの起動と復元</th>
+<th scope="col" class="org-left">ゲストのネットワーク設定</th>
+<th scope="col" class="org-left">合計起動時間</th>
+</tr>
+</thead>
 <tbody>
-<tr>
-<td class="org-left">起動パターン</td>
-<td class="org-left">VMの起動と復元</td>
-<td class="org-left">ゲストのネットワーク設定</td>
-<td class="org-left">合計起動時間</td>
-</tr>
-
-<tr>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-</tr>
-
 <tr>
 <td class="org-left">2ノードのコールドブート</td>
 <td class="org-left">3299から3358 ms</td>
@@ -215,23 +207,16 @@ Linux x86\_64環境で測った起動時間です。
 
 <col  class="org-left" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">手法</th>
+<th scope="col" class="org-left">必要なインフラ</th>
+<th scope="col" class="org-left">対象バイナリの改変</th>
+<th scope="col" class="org-left">実Linux TCP/IP</th>
+<th scope="col" class="org-left">主な使いどころ</th>
+</tr>
+</thead>
 <tbody>
-<tr>
-<td class="org-left">手法</td>
-<td class="org-left">必要なインフラ</td>
-<td class="org-left">対象バイナリの改変</td>
-<td class="org-left">実Linux TCP/IP</td>
-<td class="org-left">主な使いどころ</td>
-</tr>
-
-<tr>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-</tr>
-
 <tr>
 <td class="org-left"><code>wirebench</code></td>
 <td class="org-left">なし</td>
@@ -269,15 +254,13 @@ Linux x86\_64環境で測った起動時間です。
 
 # 現在の制約と今後の展開
 
-この記事を書いた時点のv0.1.2では `aarch64` Linuxのみ対応しています。
+v0.1.3では `aarch64` Linuxのみ対応しています。
 ゲストのアーキテクチャを `unkernel-rs` に合わせているためです。
 
 Wasmtime上でエミュレーション実行するため、数Gbpsのスループット計測や重いCPU負荷試験にはネイティブのLinuxマシンやコンテナが向きます。
 
-決定論性にも明確な境界があり、ケーブル側のパケットドロップ率やジッタや複製判定は `LabBuilder::seed` から派生したPRNGで決定的である一方、複数のLinux VMがホストの実時間で並行動作するためTCP再送タイマーの発火順序やカーネル乱数は実機と同じ非決定性を残します。
-
-また現時点ではupstreamの `unkernel-rs` にネットワークデバイス差し替えフックがないため、パッチ済みの `wirebench-unkernel` をワークスペース内から公開しています。
-この差分は55行ほどなのでupstreamへPRとして還元し、取り込まれた段階で公式の `unkernel-rs` へ直接依存する形へ切り替える予定です。
+決定論性にも明確な境界があります。
+ケーブル側のパケットドロップ率やジッタや複製判定は `LabBuilder::seed` から派生したPRNGで決定的である一方、複数のLinux VMがホストの実時間で並行動作するためTCP再送タイマーの発火順序やカーネル乱数は実機と同じ非決定性を残します。
 
 今後は `unkernel-rs` の `time_warp` とケーブルの遅延スケジューラを仮想クロックで連動させ、数分かかるTCP keepaliveやNATアイドルタイムアウトのテストを数ミリ秒へ短縮したいと考えています。
 

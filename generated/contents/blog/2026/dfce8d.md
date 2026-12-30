@@ -1,7 +1,8 @@
 Title: MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った
 Date: 2026-12-08 23:00
-Updated: 2026-12-08 23:00
+Updated: 2026-12-29 12:57
 Tags: clojure malli pydantic lean rust lsp formal-verification release clojure-clantic rust-cljsound lean-leanfran
+Summary: Malliスキーマを軸にClojureの実行時変換と検証を1呼び出しで済ませるclanticと、JVMなしで契約を静的に検査するcljsoundの設計と使い方を紹介します。
 
 
 ClojureでWebアプリやCLIを書いていると、外部入力を変換する決まりきった記述と関数内部で起きるNullPointerExceptionの両方が負担になります。
@@ -170,7 +171,7 @@ src/app/core.clj:10:5: error [definite-type-error]: `inc` expects Int64, got Nil
 </tbody>
 </table>
 
-誤検知はすべて0件でした。
+スキーマ未注釈の既存コードに対する誤った警告はすべて0件でした。
 68ファイル規模の `clojure-lsp` でも約132 msで終わり、 `clojure-lsp` と併用するアドオンLSPとしてエディタ上のホバー型表示とリアルタイム診断にも使えます。
 
 

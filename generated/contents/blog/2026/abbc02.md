@@ -1,9 +1,10 @@
-Title: I Built gh-lookout to Wait for GitHub Actions CI Without Hitting API Limits
+Title: gh-lookout: Wait for GitHub Actions CI Without API Limits
 Date: 2026-12-06 00:15
-Updated: 2026-12-21 01:26
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/bc0993
 Tags: rust lean github-actions ci ai-agent cloudflare formal-verification release gh-lookout lean-leanfran lean-leanassay
+Summary: gh-lookout waits for GitHub Actions CI runs without polling API limits, cutting gh run watch calls across parallel AI agents and OSS repos.
 
 
 Multiple AI agents working in parallel stack up `gh run watch` calls after each push.
@@ -12,7 +13,7 @@ As shown in its [source](https://github.com/cli/cli/blob/v2.105.0/pkg/cmd/run/wa
 Three agents waiting at once reach 7,200 requests per hour, passing the [5,000-request hourly REST API limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for signed-in users.
 I built gh-lookout, a `gh` extension that receives GitHub webhooks on the public service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) and notifies your CLI.
 
-You run no local daemon and make zero API requests while waiting.
+You run no local daemon, and repositories with the GitHub App installed make zero GitHub API requests while waiting.
 Even on external open-source repositories where you cannot install the GitHub App, the same `gh lookout wait` command works.
 
 The source lives at [conao3/gh-lookout](https://github.com/conao3/gh-lookout) under the [Apache-2.0](https://github.com/conao3/gh-lookout/blob/v0.2.0/LICENSE) license.
@@ -71,7 +72,7 @@ gh lookout status conao3/gh-lookout
 # How It Works
 
 The hosted service [gh-lookout.conao3.com](https://gh-lookout.conao3.com/) runs on Cloudflare Workers and Durable Objects.
-For repositories with the public [gh-lookout](https://github.com/apps/gh-lookout) GitHub App installed, Lookout receives `workflow_run` webhooks from GitHub and saves the run state.
+For repositories with the public [gh-lookout](https://github.com/apps/gh-lookout) GitHub App installed, Lookout receives `workflow_run` webhooks from GitHub and retains the run state for 14 days.
 
 Lookout tracks commits by SHA instead of pull requests, so direct pushes to `master` work the same way.
 

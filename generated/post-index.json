@@ -1,5 +1,167 @@
 [
   {
+    "url": "/blog/2026/69993d",
+    "kind": "blog",
+    "id": "69993d",
+    "lang": "en",
+    "pair": "/blog/2026/c1cc47",
+    "date": "2026-12-29",
+    "datetime": "2026-12-29T21:52",
+    "updated": "2026-12-29",
+    "title": "Bundle and Test .lean Imports with leanfran's unplugin",
+    "tags": [
+      "lean",
+      "lean-4",
+      "typescript",
+      "typescript-7",
+      "vite",
+      "vitest",
+      "unplugin",
+      "content-mappers",
+      "esbuild",
+      "code-generation",
+      "formal-verification",
+      "release",
+      "lean-leanfran",
+      "sample-leanfran-unplugin",
+      "testing"
+    ],
+    "summary": "Import and bundle Lean 4 .lean files in Vite, Vitest, esbuild, and webpack with leanfran 0.33.0's unplugin alongside TypeScript 7.1 Content Mappers.",
+    "headings": [
+      "Stop Stale Generated JS with a Bundler Plugin",
+      "Setup and Boundary Tests with Vitest",
+      "Using TypeScript 5.9 or vp lint",
+      "Proof Errors and sorry Behavior",
+      "Multi-file Lake Projects",
+      "Splitting Work Between Content Mappers and unplugin",
+      "Direct Imports vs. leanfran sync"
+    ],
+    "linksTo": [
+      "/blog/2026/21ebbd",
+      "/blog/2026/714c77",
+      "/blog/2026/968559"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/blog/2026/c1cc47",
+    "kind": "blog",
+    "id": "c1cc47",
+    "lang": "ja",
+    "pair": "/blog/2026/69993d",
+    "date": "2026-12-29",
+    "datetime": "2026-12-29T21:52",
+    "updated": "2026-12-29",
+    "title": ".leanを直接importできるleanfranのunpluginを作った",
+    "tags": [
+      "lean",
+      "lean-4",
+      "typescript",
+      "typescript-7",
+      "vite",
+      "vitest",
+      "unplugin",
+      "content-mappers",
+      "esbuild",
+      "code-generation",
+      "formal-verification",
+      "release",
+      "lean-leanfran",
+      "sample-leanfran-unplugin",
+      "testing"
+    ],
+    "summary": "Lean 4の.leanをViteやVitestから直接importしてバンドルとテストを実行するleanfranのバンドラプラグインを公開。TypeScript 7.1のContent Mappersとの分担や導入手順を解説します。",
+    "headings": [
+      "古い生成JSが残る落とし穴をプラグインでなくす",
+      "導入手順とVitestでの境界テスト",
+      "TypeScript 5.9やvp lintを使う場合",
+      "証明エラーとsorryの挙動",
+      "複数ファイルのLakeプロジェクト",
+      "Content Mappersとunpluginの役割分担",
+      "直接importとleanfran syncの使い分け"
+    ],
+    "linksTo": [
+      "/blog/2026/2175c6",
+      "/blog/2026/23d62c",
+      "/blog/2026/2ce74f"
+    ],
+    "inboundCount": 1
+  },
+  {
+    "url": "/article/clojure-ecosystem",
+    "kind": "article",
+    "id": "clojure-ecosystem",
+    "lang": "ja",
+    "pair": "/article/en/clojure-ecosystem",
+    "date": "2026-12-29",
+    "datetime": "2026-12-29T12:57",
+    "updated": "2026-12-29",
+    "title": "ClojureエコシステムにLean 4とRustで貢献するための全体地図",
+    "tags": [],
+    "summary": "Clojureエコシステム向けに公開しているLean 4形式検証とRust製ツール群の全体地図。clanticやcljsound、Grafir、cljember、leancloveの役割と本体への不具合報告を整理しています。",
+    "headings": [
+      "問題意識とアプローチ",
+      "1. 処理系と標準ライブラリの検証",
+      "Clojure本体の検証と報告",
+      "clojure.coreの数式化とLean 4定義",
+      "2. Malliを軸にした実行時境界と静的型検査",
+      "clantic",
+      "cljsound",
+      "3. 検証済みコアを持つ実用ライブラリ"
+    ],
+    "linksTo": [
+      "/blog/2026/002908",
+      "/blog/2026/0e2216",
+      "/blog/2026/23d62c",
+      "/blog/2026/4e5aa2",
+      "/blog/2026/51d6b7",
+      "/blog/2026/76293c",
+      "/blog/2026/8ac927",
+      "/blog/2026/8bda7e",
+      "/blog/2026/ccc5ed",
+      "/blog/2026/dfce8d",
+      "/blog/2026/e17f91"
+    ],
+    "inboundCount": 5
+  },
+  {
+    "url": "/article/en/clojure-ecosystem",
+    "kind": "article",
+    "id": "clojure-ecosystem",
+    "lang": "en",
+    "pair": "/article/clojure-ecosystem",
+    "date": "2026-12-29",
+    "datetime": "2026-12-29T12:57",
+    "updated": "2026-12-29",
+    "title": "A Map of My Clojure Ecosystem Work with Lean 4 and Rust",
+    "tags": [],
+    "summary": "Map of Clojure ecosystem tools built with Lean 4 and Rust, covering clantic, cljsound, Grafir, cljember, leanclove, and upstream Clojure core bug reports.",
+    "headings": [
+      "Problem and approach",
+      "1. Verifying the Clojure runtime and standard library",
+      "Verifying Clojure core and upstream bug reports",
+      "Math specs and Lean 4 definitions for clojure.core",
+      "2. Runtime validation and static type checking around Malli",
+      "clantic",
+      "cljsound",
+      "3. Practical libraries with verified cores"
+    ],
+    "linksTo": [
+      "/blog/2026/05b32a",
+      "/blog/2026/21ebbd",
+      "/blog/2026/2d73c1",
+      "/blog/2026/311be4",
+      "/blog/2026/315a71",
+      "/blog/2026/45f8b5",
+      "/blog/2026/491a1a",
+      "/blog/2026/771955",
+      "/blog/2026/e3d3ca",
+      "/blog/2026/e4f733",
+      "/blog/2026/f5300d"
+    ],
+    "inboundCount": 5
+  },
+  {
     "url": "/blog/2026/0766b0",
     "kind": "blog",
     "id": "0766b0",
@@ -7,7 +169,7 @@
     "pair": "/blog/2026/7cb0d1",
     "date": "2026-12-27",
     "datetime": "2026-12-27T02:20",
-    "updated": "2026-12-27",
+    "updated": "2026-12-29",
     "title": "2026年のLLM利用状況",
     "tags": [
       "llm",
@@ -60,7 +222,7 @@
     "pair": "/blog/2026/0766b0",
     "date": "2026-12-27",
     "datetime": "2026-12-27T02:20",
-    "updated": "2026-12-27",
+    "updated": "2026-12-29",
     "title": "My 2026 LLM Setup: T3 Code, Subscriptions, and Modal GPUs",
     "tags": [
       "llm",
@@ -185,7 +347,7 @@
     "pair": "/blog/2026/ddc5fe",
     "date": "2026-12-22",
     "datetime": "2026-12-22T10:56",
-    "updated": "2026-12-22",
+    "updated": "2026-12-29",
     "title": "Lean 4の関数の引数名と型から入力検証とOpenAPI 3.1を生成するWeb APIライブラリleanboltを作った",
     "tags": [
       "lean",
@@ -229,7 +391,7 @@
     "pair": "/blog/2026/caac34",
     "date": "2026-12-22",
     "datetime": "2026-12-22T10:56",
-    "updated": "2026-12-22",
+    "updated": "2026-12-29",
     "title": "leanbolt: Typed Lean 4 Web APIs with OpenAPI 3.1 and Docs",
     "tags": [
       "lean",
@@ -273,7 +435,7 @@
     "pair": "/blog/2026/8ac927",
     "date": "2026-12-22",
     "datetime": "2026-12-22T00:24",
-    "updated": "2026-12-23",
+    "updated": "2026-12-29",
     "title": "Type-Checking ClojureScript Reagent Props with TypeScript 7.1",
     "tags": [
       "clojurescript",
@@ -304,7 +466,7 @@
       "/blog/2026/714c77",
       "/blog/2026/771955"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/8ac927",
@@ -314,7 +476,7 @@
     "pair": "/blog/2026/491a1a",
     "date": "2026-12-22",
     "datetime": "2026-12-22T00:24",
-    "updated": "2026-12-23",
+    "updated": "2026-12-29",
     "title": "ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方",
     "tags": [
       "clojurescript",
@@ -345,7 +507,7 @@
       "/blog/2026/2175c6",
       "/blog/2026/dfce8d"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/714c77",
@@ -383,9 +545,10 @@
     "linksTo": [
       "/blog/2026/21ebbd",
       "/blog/2026/491a1a",
+      "/blog/2026/69993d",
       "/blog/2026/968559"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/ec4a99",
@@ -463,9 +626,10 @@
     "linksTo": [
       "/blog/2026/23d62c",
       "/blog/2026/2ce74f",
-      "/blog/2026/8ac927"
+      "/blog/2026/8ac927",
+      "/blog/2026/c1cc47"
     ],
-    "inboundCount": 2
+    "inboundCount": 3
   },
   {
     "url": "/blog/2026/640cb4",
@@ -515,7 +679,7 @@
     "pair": "/blog/2026/78d188",
     "date": "2026-12-20",
     "datetime": "2026-12-20T10:30",
-    "updated": "2026-12-20",
+    "updated": "2026-12-29",
     "title": "Fixing Money Allocation & Rounding in Lean 4 with leancent",
     "tags": [
       "lean",
@@ -535,7 +699,7 @@
     ],
     "summary": "leancent defines one money allocation rule in Lean 4, proves its split totals and rounding, and generates TypeScript, Python, Rust, and Go packages from it.",
     "headings": [
-      "Bugs and Drift in Existing Money Libraries",
+      "How Existing Money Libraries Differ on Remainders",
       "Proving One Rule in Lean 4 and Emitting Four Languages",
       "Prorating with mulDiv and Blocking Currency Mixing",
       "Try the Browser Demo",
@@ -561,8 +725,8 @@
     "pair": "/blog/2026/69019d",
     "date": "2026-12-20",
     "datetime": "2026-12-20T10:30",
-    "updated": "2026-12-20",
-    "title": "金額按分の端数破綻と言語間の1セントずれをLean 4で解決するleancentを作った",
+    "updated": "2026-12-29",
+    "title": "金額按分の端数のずれと言語間の1セント差をLean 4で防ぐleancentを作った",
     "tags": [
       "lean",
       "formal-verification",
@@ -581,7 +745,7 @@
     ],
     "summary": "金額を重みで按分するときの端数処理をLean 4で証明し、TypeScript、Python、Rust、Goのライブラリを生成するleancentを紹介。Dinero.jsやgo-moneyなどとの比較も掲載。",
     "headings": [
-      "既存の金額ライブラリは何が問題なのか",
+      "既存の金額ライブラリで起きる端数のずれ",
       "Lean 4の証明と4言語への単一出力で解決する",
       "日割りのmulDivと通貨混在の防ぎ方",
       "ブラウザデモで試す",
@@ -633,7 +797,8 @@
       "Wrapping up"
     ],
     "linksTo": [
-      "/blog/2026/21ebbd"
+      "/blog/2026/21ebbd",
+      "/blog/2026/d53f99"
     ],
     "inboundCount": 1
   },
@@ -671,7 +836,8 @@
       "おわりに"
     ],
     "linksTo": [
-      "/blog/2026/23d62c"
+      "/blog/2026/23d62c",
+      "/blog/2026/f2f2df"
     ],
     "inboundCount": 1
   },
@@ -716,7 +882,7 @@
       "/blog/2026/771955",
       "/blog/2026/ddc5fe"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/f2f2df",
@@ -759,7 +925,7 @@
       "/blog/2026/caac34",
       "/blog/2026/dfce8d"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/47c295",
@@ -809,7 +975,7 @@
     "pair": "/blog/2026/8f510c",
     "date": "2026-12-17",
     "datetime": "2026-12-17T04:25",
-    "updated": "2026-12-17",
+    "updated": "2026-12-29",
     "title": "EFX Counterexample: 3 Agents, 8 Items, and 6,561 Splits",
     "tags": [
       "math",
@@ -824,7 +990,7 @@
       "linux",
       "browser"
     ],
-    "summary": "Fair division of indivisible items, such as estates or rooms, cannot avoid envy if two people want one single object.",
+    "summary": "Interactive 3-agent, 8-item fair division counterexample across 6,561 splits, showing EF1 vs EFX and how 24 EFX allocations vanish 8 at a time to zero.",
     "headings": [
       "EF1 vs EFX with a Watch, a Camera, and a Book",
       "The 3-Agent, 8-Item Score Table and 6,561 Splits in Your Browser",
@@ -846,7 +1012,7 @@
     "pair": "/blog/2026/25a11d",
     "date": "2026-12-17",
     "datetime": "2026-12-17T04:25",
-    "updated": "2026-12-17",
+    "updated": "2026-12-29",
     "title": "EFXを満たす配分が24通りから0通りへ消えるまで: 3人と8個のアイテムで試す公平分配の反例",
     "tags": [
       "math",
@@ -861,7 +1027,7 @@
       "linux",
       "browser"
     ],
-    "summary": "遺産や部屋の割り当てのように切り分けられないアイテムを分けるとき、2人とも欲しいものが1個だけあれば、誰も相手を羨まない分け方は成り立ちません。",
+    "summary": "3人と8個のアイテムの点数表でEF1とEFXの違いを解説。全6,561通りの配分をブラウザで試しながら、EFXを満たす24通りが8通りずつ消えて0通りになる公平分配の反例を段階的に追います。",
     "headings": [
       "時計、カメラ、本でわかるEF1とEFXの違い",
       "3人と8個の点数表と、ブラウザで試す全6,561通り",
@@ -883,11 +1049,15 @@
     "pair": "/blog/2026/e17f91",
     "date": "2026-12-17",
     "datetime": "2026-12-17T03:20",
-    "updated": "2026-12-17",
-    "title": "Running Guava's collection test kit on Clojure catches a parallel Stream bug in vectors",
+    "updated": "2026-12-29",
+    "title": "Guava Collection Tests Catch a Clojure Vector Stream Bug",
     "tags": [
       "guava",
+      "guava-testlib",
       "testing",
+      "conformance-testing",
+      "regression",
+      "parallel-stream",
       "clojure",
       "java",
       "jvm",
@@ -895,7 +1065,7 @@
       "stream",
       "collection"
     ],
-    "summary": "Clojure's persistent collections implement java.util.List, Collection, Map, and Spliterator.",
+    "summary": "Running guava-testlib on Clojure persistent collections exposed a 35-element vector parallel Stream bug after trySplit and why core tests missed it.",
     "headings": [
       "Running guava-testlib on Clojure collections",
       "How a 35-element vector corrupts reads after splitting",
@@ -908,7 +1078,7 @@
       "/blog/2026/b435e7",
       "/blog/2026/e4f733"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/e17f91",
@@ -918,11 +1088,15 @@
     "pair": "/blog/2026/2d73c1",
     "date": "2026-12-17",
     "datetime": "2026-12-17T03:20",
-    "updated": "2026-12-17",
-    "title": "GuavaのコレクションテストをClojureに当てたら、ベクタの並列Streamが違う要素を返す不具合が落ちた",
+    "updated": "2026-12-29",
+    "title": "GuavaのコレクションテストでClojureベクタの並列Streamの不具合を見つけた",
     "tags": [
       "guava",
+      "guava-testlib",
       "testing",
+      "conformance-testing",
+      "regression",
+      "parallel-stream",
       "clojure",
       "java",
       "jvm",
@@ -930,7 +1104,7 @@
       "stream",
       "collection"
     ],
-    "summary": "Clojureの永続コレクションは java.util.List や Collection 、 Map 、 Spliterator を実装しています。",
+    "summary": "guava-testlibをClojureの永続コレクションで動かしたところ、35要素のベクタで並列Streamの分割後に読み出しが化ける不具合を発見。既存テストを通過した理由とtrySplitの2行修正を解説します。",
     "headings": [
       "guava-testlibをClojureのコレクションに当てる",
       "35要素のベクタで分割後の読み出しが化ける",
@@ -943,7 +1117,7 @@
       "/blog/2026/8bda7e",
       "/blog/2026/fa9ab7"
     ],
-    "inboundCount": 1
+    "inboundCount": 2
   },
   {
     "url": "/blog/2026/9e1c24",
@@ -969,7 +1143,7 @@
       "testing",
       "property-based-testing"
     ],
-    "summary": "Lean 4で証明した関数と証明つきの型をJava 21から呼べるleanfranのJava版を作りました。",
+    "summary": "Lean 4の証明つき関数と型をJava 21のrecordとsealed interfaceにするleanfranのJava版を紹介。JavaへのLean記述から既存メソッドの証明つき置き換えまで3つの使い方を解説します。",
     "headings": [
       "3つの使い方",
       "JavaのクラスにLeanを書く",
@@ -993,7 +1167,7 @@
     "pair": "/blog/2026/fc42d1",
     "date": "2026-12-16",
     "datetime": "2026-12-16T23:31",
-    "updated": "2026-12-16",
+    "updated": "2026-12-29",
     "title": "Catching a Lean LSP Hang With a 2,571-Line Rust DST Harness",
     "tags": [
       "lean",
@@ -1009,7 +1183,7 @@
       "mutation-testing",
       "code-generation"
     ],
-    "summary": "In my previous post, I proved an inventory allocator in Lean 4, generated Go code, and ran k1LoW/detest against it to catch a double allocation after a lost ACK.",
+    "summary": "A 2,571-line single-threaded Rust DST harness for rust-leansail caught a lean --server hover and fatal pipe race hang missed by 385 theorem-killed mutants.",
     "headings": [
       "Why I Built a Custom DST Harness and Where the Lines Went",
       "Two Counterexamples Decided by Peer Mock Fidelity",
@@ -1032,7 +1206,7 @@
     "pair": "/blog/2026/291461",
     "date": "2026-12-16",
     "datetime": "2026-12-16T23:31",
-    "updated": "2026-12-16",
+    "updated": "2026-12-29",
     "title": "本番コードの1.6倍書いたRustの決定論的テストで見つけたLeanサーバーとの永久ハング",
     "tags": [
       "lean",
@@ -1048,7 +1222,7 @@
       "mutation-testing",
       "code-generation"
     ],
-    "summary": "前回の記事 では、Lean 4で証明してGoコードへ生成した在庫引き当てを k1LoW/detest に掛け、ACK喪失による二重引き当てを見つけました。",
+    "summary": "rust-leansail向けに2,571行の単一スレッドRust決定論的テストを書き、385個の変異テストをすり抜けたlean --serverのhoverとfatal通知の競合による永久ハングを再現して修正した記録です。",
     "headings": [
       "自前DSTを選んだ理由と実装コストの内訳",
       "相手モックの忠実度で決まる2件の反例",
@@ -1089,7 +1263,7 @@
       "rust-migraft",
       "clojure-grafir"
     ],
-    "summary": "When you write Lean 4 functions and theorems and lake build passes, the implementation can look locked down.",
+    "summary": "Two gaps surviving a green Lean 4 lake build: unexpected axioms or attributes blocked in CI by leankeel, and weak theorems caught by leanassay.",
     "headings": [
       "Problem 1: Code with unexpected axioms or attributes that passes lake build",
       "Stopping axioms and attributes in CI with leankeel",
@@ -1130,7 +1304,7 @@
       "rust-migraft",
       "clojure-grafir"
     ],
-    "summary": "Lean 4で関数と定理を書いて lake build が通ると、実装が正しく守られたように見えます。",
+    "summary": "Lean 4でlake buildが通っても残る想定外の公理や属性と弱い定理の2つの課題を解説。CIで公理と属性を止めるleankeelと、変異テストで定理の強度を測るleanassayの使い方を紹介します。",
     "headings": [
       "問題1: lake buildは通るのに想定外の公理や属性があるコード",
       "leankeelで公理と属性をCIで止める",
@@ -1153,7 +1327,7 @@
     "pair": "/blog/2026/d1eb2e",
     "date": "2026-12-16",
     "datetime": "2026-12-16T14:45",
-    "updated": "2026-12-16",
+    "updated": "2026-12-29",
     "title": "Codex CLI 0.178.0のcodex exec --jsonをCIで読む: コマンド失敗でもturn.completedが出る理由",
     "tags": [
       "codex",
@@ -1167,7 +1341,7 @@
       "testing",
       "release-notes"
     ],
-    "summary": "GitHub ActionsなどのCIや自動実行スクリプトからCodex CLIを非対話で動かすときは、 codex exec --json で実行ログを受け取り、終了コードやログ内容から成否を判定します。",
+    "summary": "Codex CLI 0.178.0のcodex exec --jsonをCIで扱う際の注意点を解説。コマンド失敗でもturn.completedが出る仕様や新イベントで省略される情報、終了コードを保った成否判定の方法を紹介します。",
     "headings": [
       "警告を除外してもCIの成否は決まらない",
       "0.178.0で増えたイベントと省略される情報",
@@ -1188,8 +1362,8 @@
     "pair": "/blog/2026/8d8953",
     "date": "2026-12-16",
     "datetime": "2026-12-16T14:45",
-    "updated": "2026-12-16",
-    "title": "Codex CLI 0.178.0 codex exec --json in CI: Why Failures Emit turn.completed",
+    "updated": "2026-12-29",
+    "title": "Codex CLI 0.178.0 in CI: Why Failures Emit turn.completed",
     "tags": [
       "codex",
       "ai-agent",
@@ -1202,7 +1376,7 @@
       "testing",
       "release-notes"
     ],
-    "summary": "CI pipelines such as GitHub Actions and automation scripts run Codex CLI non-interactively with codex exec --json and judge each run from its JSONL stream and exit code.",
+    "summary": "Parsing Codex CLI 0.178.0 codex exec --json in GitHub Actions CI: why failed runs still emit turn.completed, new JSONL events, and reliable exit checks.",
     "headings": [
       "Filtering Out Warnings Does Not Decide CI Status",
       "New 0.178.0 Events and What They Omit",
@@ -1240,7 +1414,7 @@
       "linker",
       "binary-size"
     ],
-    "summary": "On 2026-12-15, Joseph Liu published The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB, sparking a long Hacker News thread and pushing OpenAI and Anthropic to ship…",
+    "summary": "Measuring OpenAI and Anthropic SDK bloat across Go, TypeScript, and Rust, and why Go http.Handler, slog, and gin still add 40 MB after SDK fixes.",
     "headings": [
       "Go: Conditions Where http.Handler, slog, and gin Add 40 MB After the Fixes",
       "How the Go Linker Works and What OpenAI and Anthropic Changed",
@@ -1279,7 +1453,7 @@
       "linker",
       "binary-size"
     ],
-    "summary": "2026-12-15にJoseph Liuさんが公開した記事 The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB が Hacker News で話題になり、OpenAIとAnthropicはそれぞれGo…",
+    "summary": "OpenAIとAnthropicのSDKのバイナリ肥大化をGoとTypeScriptとRustで実測。Goの修正後もhttp.Handlerやslogやginで40MB増える条件とリンカの未使用コード削除を解説します。",
     "headings": [
       "Go: 修正後もhttp.Handlerとslogとginで40MB膨らむ条件",
       "Goリンカの仕組みとOpenAIとAnthropicの修正内容",
@@ -1301,7 +1475,7 @@
     "pair": "/blog/2026/eb246d",
     "date": "2026-12-16",
     "datetime": "2026-12-16T11:40",
-    "updated": "2026-12-16",
+    "updated": "2026-12-29",
     "title": "How Review Caught CPython's PowerSort Shift UB in atlas-lean",
     "tags": [
       "lean",
@@ -1318,7 +1492,7 @@
       "lean-leanfran",
       "code-proof"
     ],
-    "summary": "CPython landed a one-line cast in python/cpython#158487 to fix a bit-shift undefined behavior bug in Python 3.15.0's list.sort() implementation.",
+    "summary": "Analyzing python/cpython#158487 in Python 3.15.0 list.sort PowerSort: why transcription review, not Lean 4 proofs, caught the bit-shift UB in atlas-lean.",
     "headings": [
       "The one-line fix in CPython list.sort() and its shift width boundaries",
       "What the review caught and the value Lean gave large shifts",
@@ -1341,7 +1515,7 @@
     "pair": "/blog/2026/bd9d78",
     "date": "2026-12-16",
     "datetime": "2026-12-16T11:40",
-    "updated": "2026-12-16",
+    "updated": "2026-12-29",
     "title": "CPythonのPowerSort修正とMeta atlas-lean: Lean 4の証明器ではなく転写レビューが拾った1行",
     "tags": [
       "lean",
@@ -1358,7 +1532,7 @@
       "lean-leanfran",
       "code-proof"
     ],
-    "summary": "Python 3.15.0の list.sort() にあったビットシフトの未定義動作に対し、型キャストを1行だけ足す修正 python/cpython#158487 が入りました。",
+    "summary": "Python 3.15.0のlist.sortのPowerSortビットシフト未定義動作修正python/cpython#158487を分析。Lean 4の証明器ではなく転写レビューが境界を拾った経緯とatlas-leanを解説します。",
     "headings": [
       "CPythonのlist.sort()に入った1行修正と評価幅の境界",
       "証明器ではなくレビューで見つかった境界とLeanが大きなシフトに与えた値",
@@ -1382,7 +1556,7 @@
     "date": "2026-12-16",
     "datetime": "2026-12-16T00:24",
     "updated": "2026-12-16",
-    "title": "0.26s to Enable, Seconds to Redraw: Quadratic Emacs Overlay Bugs and Minor-Mode Traps",
+    "title": "Emacs Overlay Lag: 0.26s Enable vs 9s Quadratic Redraws",
     "tags": [
       "emacs",
       "emacs-lisp",
@@ -1398,7 +1572,7 @@
       "byte-compile",
       "data-structure"
     ],
-    "summary": "I tested richmd-mode.el, my Emacs package that renders Markdown with overlays, on a 4,080-line document.",
+    "summary": "Why richmd-mode.el enabled in 0.26s on a 4,080-line buffer yet stalled up to 9s on redraws: tracing quadratic delq overlay tracking and minor-mode traps.",
     "headings": [
       "How richmd-mode.el Renders Markdown",
       "Trap 1: Quadratic Overlay Tracking and Zero-Length Evaporation",
@@ -1441,7 +1615,7 @@
       "byte-compile",
       "data-structure"
     ],
-    "summary": "Emacsの overlay でMarkdownをリッチ描画する自作パッケージ richmd-mode.el を大きな文書で動かしたところ、初回有効化は約0.26秒で終わるのに、編集後の再描画だけ約2.8秒から9秒も固まる現象にぶつかりました。",
+    "summary": "EmacsのoverlayでMarkdownを描画するrichmd-mode.elで初回0.26秒なのに再描画が数秒固まった原因を解析。delqの2乗劣化やevaporateの罠、minor modeの落とし穴と対策を解説します。",
     "headings": [
       "richmd-mode.elの仕組みと描画対象",
       "罠1: overlay二重管理の2乗劣化とevaporateの即削除",
@@ -1468,7 +1642,7 @@
     "date": "2026-12-15",
     "datetime": "2026-12-15T23:30",
     "updated": "2026-12-15",
-    "title": "Using Meta's code-proof to Find Two nginx QUIC Parser Bugs",
+    "title": "Meta code-proof: Rediscovering 2 Past nginx QUIC Parser Bugs",
     "tags": [
       "lean",
       "formal-verification",
@@ -1482,7 +1656,7 @@
       "rfc9000",
       "ai-agent"
     ],
-    "summary": "Meta released code-proof on December 14, 2026, giving coding agents a Lean 4 formal verification skill that finds bugs in C code and proves properties about it.",
+    "summary": "Evaluated Meta's Lean 4 skill code-proof on 3 pre-fix nginx QUIC parser commits using RFC 9000 specs to test whether an AI agent rediscovers 2 past C bugs.",
     "headings": [
       "Two nginx QUIC Parser Bugs and 28 Unchanged Lines",
       "Verification Setup and Writing the RFC 9000 Spec Blind",
@@ -1503,7 +1677,7 @@
     "date": "2026-12-15",
     "datetime": "2026-12-15T23:30",
     "updated": "2026-12-15",
-    "title": "Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた",
+    "title": "Metaのcode-proofで修正前nginxのQUICパーサを検証し、既知の修正済みバグ2件を再検出した",
     "tags": [
       "lean",
       "formal-verification",
@@ -1517,7 +1691,7 @@
       "rfc9000",
       "ai-agent"
     ],
-    "summary": "Metaが2026年12月14日に公開した code-proof は、コーディングエージェントがLean 4を使ってCコードのバグ検出や正しさの証明を行う形式検証スキルです。",
+    "summary": "MetaのLean 4形式検証スキルcode-proofを修正前nginxのQUICパーサで検証。RFC 9000の仕様から既知の修正済みCパーサバグ2件をAIエージェントが再検出できるか3リビジョンで実測しました。",
     "headings": [
       "実験の題材となるnginxのバグ2件と不変の28行",
       "検証の設計とRFC 9000からの仕様書き起こし",
@@ -1555,7 +1729,7 @@
       "seo",
       "formal-verification"
     ],
-    "summary": "2026-12-09に公開した9×9ロジックパズル ぺこらを探せ は、Xの初報ポストが約181万表示まで伸び、最初の1週間で約43万PVと累計約580万リクエストを集めました。",
+    "summary": "ロジックパズル「ぺこらを探せ」公開1週間で181万表示と43万PV、580万リクエストを記録した実測データを分析。非ハッシュSVGや_headers設定による304再検証の落とし穴と対策を解説します。",
     "headings": [
       "Xでの広がりと1週間のアクセス実測",
       "反省と知見1: 580万リクエストの半分は再検証だった",
@@ -1599,7 +1773,7 @@
       "seo",
       "formal-verification"
     ],
-    "summary": "On 2026-12-09 I launched Find Pekora, a 9x9 logic puzzle built with Lean 4 proofs compiled to browser TypeScript.",
+    "summary": "First-week traffic from Find Pekora on Cloudflare Free: 1.81M X views, 430K pageviews, 5.8M requests, and why unhashed SVGs made half HTTP 304.",
     "headings": [
       "X Reach and First-Week Traffic Measurements",
       "Lesson 1: Half of the 5.8M Requests Were HTTP 304 Revalidations",
@@ -1723,7 +1897,7 @@
       "leaf-keywords-el",
       "elpa"
     ],
-    "summary": "My 2024 guide, Getting Started with Emacs for 2025 (Japanese), depended on 16 external packages outside language-specific tools.",
+    "summary": "Modern Emacs 31.1 init.el guide replacing 16 external packages from 2024 with built-ins, featuring a 31-line zero-package config and a 73-line leaf setup.",
     "headings": [
       "External Packages Replaced by Emacs 31.1 Built-ins",
       "A 31-Line Built-in Only init.el",
@@ -1766,7 +1940,7 @@
       "leaf-keywords-el",
       "elpa"
     ],
-    "summary": "2024年に公開した 2025年からを生きるためのEmacs入門 では、言語固有のツールを除いても16個の外部パッケージを前提に init.el を組みました。",
+    "summary": "Emacs 31標準機能で2024年版の外部16パッケージをどこまで削れるか検証。標準機能のみの31行init.elと、leafと外部4パッケージで組む73行の実用init.elを起動時間とともに紹介します。",
     "headings": [
       "2024年構成から削れた外部パッケージと標準機能の対応",
       "標準機能だけで組む31行のinit.el",
@@ -1791,8 +1965,8 @@
     "pair": "/blog/2026/9087ca",
     "date": "2026-12-14",
     "datetime": "2026-12-14T11:32",
-    "updated": "2026-12-14",
-    "title": "Breaking and Fixing a Lean 4-Proved Go Inventory Allocator with k1LoW/detest Lost ACKs",
+    "updated": "2026-12-29",
+    "title": "Breaking a Lean 4-Proved Go Allocator With k1LoW/detest",
     "tags": [
       "lean",
       "formal-verification",
@@ -1808,7 +1982,7 @@
       "mutation-testing",
       "idempotency"
     ],
-    "summary": "You model business logic in Lean 4, prove its properties, generate Go code from it, and guard database reads with FOR UPDATE.",
+    "summary": "Testing a Lean 4-proved Go inventory allocator with k1LoW/detest lost ACKs shows why FOR UPDATE and unique keys still break orders until remodeled.",
     "headings": [
       "The proved stock sum holds while a lost ACK breaks orders",
       "Rewriting the Lean model beyond a DB unique constraint",
@@ -1832,7 +2006,7 @@
     "pair": "/blog/2026/7c9712",
     "date": "2026-12-14",
     "datetime": "2026-12-14T02:01",
-    "updated": "2026-12-14",
+    "updated": "2026-12-29",
     "title": "Lean 4で証明したGoの在庫引き当てをk1LoW/detestのACK喪失で壊して直してみた",
     "tags": [
       "lean",
@@ -1849,7 +2023,7 @@
       "mutation-testing",
       "idempotency"
     ],
-    "summary": "Lean 4で業務ロジックをモデル化して定理を証明し、そのままGoコードへ生成してDBの FOR UPDATE で保護すれば、在庫引き当てのような処理は安全に動くように見えます。",
+    "summary": "Lean 4で証明して生成したGoの在庫引き当て処理をk1LoW/detestのACK喪失で検証。DBのFOR UPDATEや一意制約だけでは注文が壊れる原因と、Leanモデルの書き直しから再探索までを解説します。",
     "headings": [
       "証明した保存則は破れないのに、ACK喪失で注文が壊れる",
       "なぜDBの一意制約だけでは足りず、Leanモデルを書き直すのか",
@@ -1873,8 +2047,8 @@
     "pair": "/blog/2026/c973c6",
     "date": "2026-12-14",
     "datetime": "2026-12-14T00:51",
-    "updated": "2026-12-14",
-    "title": "Modeling k1LoW/detest's DPOR Scheduler and In-Memory DB Locks in Lean 4",
+    "updated": "2026-12-29",
+    "title": "k1LoW/detest in Lean 4: DPOR Scheduler and DB Lock Proofs",
     "tags": [
       "lean",
       "formal-verification",
@@ -1887,7 +2061,7 @@
       "innodb",
       "concurrency"
     ],
-    "summary": "I model existing code in Lean 4 to verify edge cases, including the Temporal implementations in V8, Firefox, and Safari.",
+    "summary": "Modeled k1LoW/detest 3-rule Sleep Sets and PostgreSQL or InnoDB lock rules in Lean 4, confirming core DPOR designs and finding 5 edge cases fixed upstream.",
     "headings": [
       "Time-Ordered Concurrency in detest vs. Static Proofs in Lean 4",
       "Verifying 3-Rule Sleep Sets and Database Lock Rules in Lean 4",
@@ -1912,7 +2086,7 @@
     "pair": "/blog/2026/940f0e",
     "date": "2026-12-13",
     "datetime": "2026-12-13T20:52",
-    "updated": "2026-12-13",
+    "updated": "2026-12-29",
     "title": "Cloudflare Agents SDK on Workers Free Plan: 36 Samples Tested",
     "tags": [
       "cloudflare",
@@ -1928,9 +2102,9 @@
       "sandbox",
       "pnpm"
     ],
-    "summary": "I built 36 Cloudflare Agents SDK samples and got 34 live on the Workers Free Plan. See which features need billing, plus production limits and workarounds.",
+    "summary": "Tested all 36 Cloudflare Agents SDK samples on Workers Free Plan: 33 live demos, 3 local-only, 5 billing-gated features, and service binding workarounds.",
     "headings": [
-      "34 Samples Live on Free, 5 Features Blocked by Billing",
+      "33 Demos Live on Free, 5 Features Blocked by Billing",
       "Four Standout Designs Among the 36 Samples",
       "Serving 35 Workers Behind One Domain via Service Bindings",
       "Four Production Constraints and Workarounds on the Free Plan",
@@ -1951,7 +2125,7 @@
     "pair": "/blog/2026/300455",
     "date": "2026-12-13",
     "datetime": "2026-12-13T19:52",
-    "updated": "2026-12-13",
+    "updated": "2026-12-29",
     "title": "Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番公開して分かった無料で動く範囲",
     "tags": [
       "cloudflare",
@@ -1967,9 +2141,9 @@
       "sandbox",
       "pnpm"
     ],
-    "summary": "Cloudflareの Agents SDK はDurable ObjectsやWorkflows、Workers AI、Vectorize、Browser Run、MCPを横断して使うため、公式の料金表を読んだだけでは無料プランに収まる範囲がつかみにくいです。",
+    "summary": "Cloudflare Agents SDKの36サンプルをWorkers無料プランで本番検証し33本を公開。64 MiB制限や課金で弾かれる5機能、35本のWorkerを1ドメインに束ねるservice binding構成を解説します。",
     "headings": [
-      "無料プランで動く34サンプルと弾かれる5つの機能",
+      "無料プランで公開できた33デモと弾かれる5つの機能",
       "36本の中で特に面白かった4つのサンプル",
       "35本のWorkerを1ドメインで公開するservice binding構成",
       "無料プランの本番運用で踏んだ4つの制約と回避策",
@@ -1990,7 +2164,7 @@
     "pair": "/blog/2026/978d10",
     "date": "2026-12-13",
     "datetime": "2026-12-13T18:03",
-    "updated": "2026-12-13",
+    "updated": "2026-12-29",
     "title": "時系列の並行テストを支えるk1LoW/detestの設計をLean 4で読み解いて検証してみた",
     "tags": [
       "lean",
@@ -2004,7 +2178,7 @@
       "innodb",
       "concurrency"
     ],
-    "summary": "私は普段 V8 や Firefox や Safari のTemporal実装といった既存のコードをLean 4でモデル化して検証しています。",
+    "summary": "Goの決定論的並行テスト基盤k1LoW/detestのSleep SetsやDBロック規則をLean 4で形式化。中核設計の妥当性を確認し、upstreamで修正された5件の境界ケースを解説します。",
     "headings": [
       "Lean 4が苦手な時系列の並行実行と、detestが解いている課題",
       "3ルールSleep SetsやDBロックの設計をLean 4で確かめる",
@@ -2029,7 +2203,7 @@
     "pair": "/blog/2026/a4d49c",
     "date": "2026-12-13",
     "datetime": "2026-12-13T09:30",
-    "updated": "2026-12-17",
+    "updated": "2026-12-29",
     "title": "SECOM & JPRS Certificate Revocation Checker & SHA1PRNG Lab",
     "tags": [
       "typescript",
@@ -2044,7 +2218,7 @@
       "release",
       "ts-jprs-secom-revoke"
     ],
-    "summary": "Batch-check domains affected by the JPRS and SECOM Passport for Web OV RSA CA 2024 revocations via web or CLI, plus an interactive Java SHA1PRNG lab.",
+    "summary": "TypeScript web app and CLI jprs-secom-revoke batch-checks Dec 2026 revoked SECOM, JPRS, and NII UPKI certs via Workers TLS 1.2 probing and SHA1PRNG.",
     "headings": [
       "What happened",
       "Using the web app and CLI",
@@ -2065,7 +2239,7 @@
     "pair": "/blog/2026/97c448",
     "date": "2026-12-13",
     "datetime": "2026-12-13T09:30",
-    "updated": "2026-12-17",
+    "updated": "2026-12-29",
     "title": "JPRSとセコム証明書の強制失効をまとめて確認できるjprs-secom-revokeをTypeScriptで作った",
     "tags": [
       "typescript",
@@ -2080,7 +2254,7 @@
       "release",
       "ts-jprs-secom-revoke"
     ],
-    "summary": "JPRS OV RSA CA 2024 G1など、JPRS、SECOM、NII UPKIの証明書が強制失効の対象かをWebとCLIで一括確認できるツールを紹介。12月22日への一部延期とSHA1PRNGの再現も解説。",
+    "summary": "2026年12月強制失効のSECOMやJPRS、NII UPKI証明書を一括確認できるTypeScript製WebとCLIのjprs-secom-revokeを解説。Workers上の検証とJava SHA1PRNG再現も紹介します。",
     "headings": [
       "何が起きているのか",
       "Web版とCLIの使い方",
@@ -2101,7 +2275,7 @@
     "pair": "/blog/2026/e0a60d",
     "date": "2026-12-11",
     "datetime": "2026-12-11T12:45",
-    "updated": "2026-12-11",
+    "updated": "2026-12-29",
     "title": "Safari (JavaScriptCore) のTemporal実装をLean 4で形式化して仕様違反を見つけ、3大エンジンを比較した",
     "tags": [
       "lean",
@@ -2118,7 +2292,7 @@
       "intl",
       "browser"
     ],
-    "summary": "SafariのJavaScriptエンジンであるJavaScriptCoreのTemporal実装と Intl 連携をLean 4で形式化したところ、最新HEADに残る複数の仕様違反を反例付きで見つけました。",
+    "summary": "SafariのJavaScriptCoreのTemporal実装をLean 4で形式化し、2^128付近の折り返しなど3件の仕様違反を報告。V8とSpiderMonkeyを含めた3大エンジンのバグ傾向も比較します。",
     "headings": [
       "JavaScriptCoreのTemporal構成とLean 4での検証方針",
       "Durationのnanosecondsが2^128付近で負の値へ折り返す問題",
@@ -2141,8 +2315,8 @@
     "pair": "/blog/2026/253ef6",
     "date": "2026-12-11",
     "datetime": "2026-12-11T12:45",
-    "updated": "2026-12-11",
-    "title": "Formalizing Safari (JavaScriptCore) Temporal in Lean 4 Found Spec Violations and Completed a 3-Engine Comparison",
+    "updated": "2026-12-29",
+    "title": "Safari JavaScriptCore Temporal in Lean 4: 3 Bugs & Comparison",
     "tags": [
       "lean",
       "formal-verification",
@@ -2158,9 +2332,9 @@
       "intl",
       "browser"
     ],
-    "summary": "Formalizing JavaScriptCore's Temporal implementation and Intl integration in Lean 4 turned up multiple spec violations at WebKit HEAD, each backed by a concrete counterexample.",
+    "summary": "Formalizing Safari JavaScriptCore Temporal in Lean 4 found 3 spec violations near 2^128 bounds and compared bug patterns across V8, SpiderMonkey, and JSC.",
     "headings": [
-      "JavaScriptCore Temporal Architecture and Lean 4 Audit Setup",
+      "JavaScriptCore Temporal Architecture and Lean 4 Verification Setup",
       "Duration Nanoseconds Near 2^128 Wrap Into a Negative Duration",
       "Pre-1970 Sub-Millisecond Locale Formatting Truncates Toward Zero",
       "PlainMonthDay Clamps ISO Years to int32\\_t Before Checking Leap Years",
@@ -2181,8 +2355,8 @@
     "pair": "/blog/2026/60f065",
     "date": "2026-12-11",
     "datetime": "2026-12-11T11:59",
-    "updated": "2026-12-11",
-    "title": "「最大181倍」のRomacsを実測するとGNU Emacs(.eln)が最大7.5倍速い処理もあり、遅い2箇所もパッチで16.6倍と2倍速くした",
+    "updated": "2026-12-29",
+    "title": "「最大181倍」のRomacsとGNU Emacs 31.1の.elnを実測比較: Lispループは最大7.5倍速く、keep-linesの2.4倍高速化パッチもマージ",
     "tags": [
       "emacs",
       "emacs-lisp",
@@ -2197,12 +2371,12 @@
       "oss-contribution",
       "c"
     ],
-    "summary": "RustでEmacs Lispランタイムを実装した Romacs について、作者のThanos Apolloさんが書いた 紹介記事 が Hacker News で話題になっていました。",
+    "summary": "Romacs v0.1.2とGNU Emacs 31.1の.elnを実測比較。Lispループは.elnが最大7.5倍速い処理もあり、解析からkeep-linesの2.4倍高速化パッチbug#82440が取り込まれました。",
     "headings": [
       "RomacsとGNU Emacs 31.1の実測比較",
       "未コンパイル32倍の内訳と15 MBヘッダの実測",
       "GNU Emacs側の4ボトルネックと改善",
-      "keep-lines の1行スキップ",
+      "keep-lines の行頭再走査を省く高速化",
       "c-ts-mode の第2パーサをEmacsソース限定にする",
       "syntax-ppss のキャッシュ再同期を試作する",
       "2万マーカー保持時の削除とCデータ構造",
@@ -2222,8 +2396,8 @@
     "pair": "/blog/2026/3f1dca",
     "date": "2026-12-11",
     "datetime": "2026-12-11T11:59",
-    "updated": "2026-12-11",
-    "title": "Romacs vs GNU Emacs (.eln): Real Benchmarks and 16.6x Fixes",
+    "updated": "2026-12-29",
+    "title": "Romacs vs GNU Emacs 31.1 (.eln) and a 2.4x keep-lines Fix",
     "tags": [
       "emacs",
       "emacs-lisp",
@@ -2238,12 +2412,12 @@
       "oss-contribution",
       "c"
     ],
-    "summary": "Real benchmarks of Romacs (\"up to 181x\") vs GNU Emacs 31.1 (.eln): where GNU Emacs is up to 7.5x faster, plus patches that speed up bottlenecks 16.6x.",
+    "summary": "Benchmarking Romacs v0.1.2 vs GNU Emacs 31.1 .eln shows .eln running Lisp loops up to 7.5x faster, alongside a merged 2.4x keep-lines speedup in bug#82440.",
     "headings": [
       "Benchmarking Romacs against GNU Emacs 31.1",
       "Breaking down the 32x uncompiled Elisp figure and the 15 MB C header",
       "Four bottlenecks in GNU Emacs and how to fix them",
-      "Skipping the rest of a line in keep-lines",
+      "Skipping repeated line-start scans in keep-lines",
       "Restricting the second c-ts-mode parser to Emacs sources",
       "Prototyping cache resynchronization in syntax-ppss",
       "Marker list scans during mass deletions",
@@ -2263,8 +2437,8 @@
     "pair": "/blog/2026/fd8f47",
     "date": "2026-12-11",
     "datetime": "2026-12-11T10:20",
-    "updated": "2026-12-11",
-    "title": "Formalizing Firefox (SpiderMonkey) Temporal in Lean 4 Found 3 Spec Violations",
+    "updated": "2026-12-29",
+    "title": "Firefox SpiderMonkey Temporal in Lean 4: 3 Spec Violations",
     "tags": [
       "lean",
       "formal-verification",
@@ -2278,9 +2452,9 @@
       "intl",
       "browser"
     ],
-    "summary": "Formalizing SpiderMonkey's Temporal implementation and Intl integration in Lean 4 turned up 3 spec violations at HEAD, each with a concrete counterexample.",
+    "summary": "Formalizing Firefox SpiderMonkey Temporal in Lean 4 found 3 spec violations in non-ISO PlainMonthDay and Intl.DurationFormat while Int96 core math held.",
     "headings": [
-      "SpiderMonkey Temporal Architecture and Lean 4 Audit Setup",
+      "SpiderMonkey Temporal Architecture and Lean 4 Verification Setup",
       "Non-ISO PlainMonthDay Keeps Unconstrained Leap Month Codes and Days",
       "Non-ISO PlainMonthDay Rejects Valid Dates in Boundary ISO Years",
       "Intl.DurationFormat Rounds Unsafe-Integer Sub-Seconds Through Double",
@@ -2301,7 +2475,7 @@
     "pair": "/blog/2026/41d947",
     "date": "2026-12-11",
     "datetime": "2026-12-11T10:20",
-    "updated": "2026-12-11",
+    "updated": "2026-12-29",
     "title": "Firefox (SpiderMonkey) のTemporal実装をLean 4で形式化して3件の仕様違反を見つけた",
     "tags": [
       "lean",
@@ -2316,7 +2490,7 @@
       "intl",
       "browser"
     ],
-    "summary": "FirefoxのJavaScriptエンジンであるSpiderMonkeyのTemporal実装と Intl 連携を対象にLean 4で形式化したところ、最新HEADに残る3件の仕様違反を反例付きで見つけました。",
+    "summary": "Firefox SpiderMonkeyのTemporal実装をLean 4で形式化し、非ISOのPlainMonthDayやIntl.DurationFormatで3件の仕様違反を発見。Bugzilla報告とパッチを解説します。",
     "headings": [
       "SpiderMonkeyのTemporal構成とLean 4での検証方針",
       "非ISO PlainMonthDayで平年の閏月コードと日数が丸められない問題",
@@ -2339,7 +2513,7 @@
     "pair": "/blog/2026/f5300d",
     "date": "2026-12-11",
     "datetime": "2026-12-11T10:12",
-    "updated": "2026-12-11",
+    "updated": "2026-12-29",
     "title": "ClojureのAIエージェント向けTree-sitter探索と常駐nREPL CLIのcljemberを作った",
     "tags": [
       "clojure",
@@ -2357,7 +2531,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "Claude CodeなどのAIコーディングエージェントでClojureリポジトリを編集すると、巨大ファイルの探索と検証ごとのJVM起動で待ち時間が積み上がります。",
+    "summary": "ClojureのAIエージェント向けRust製単一バイナリCLIのcljemberを解説。JVM不要のTree-sitter探索と設定不要の常駐nREPLでmalli上575msの応答を実現し、138回のOSS計測も掲載します。",
     "headings": [
       "AIエージェントのClojure開発でボトルネックになる2点",
       "最小限の導入と単発レイテンシ",
@@ -2383,8 +2557,8 @@
     "pair": "/blog/2026/002908",
     "date": "2026-12-11",
     "datetime": "2026-12-11T10:12",
-    "updated": "2026-12-11",
-    "title": "Building cljember: A Zero-Config Warm nREPL and Tree-sitter CLI for Clojure AI Agents",
+    "updated": "2026-12-29",
+    "title": "cljember: Warm nREPL and Tree-sitter CLI for Clojure Agents",
     "tags": [
       "clojure",
       "nrepl",
@@ -2401,7 +2575,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "Editing a Clojure repository with AI coding agents such as Claude Code stacks up two delays: searching multi-thousand-line files and booting a fresh JVM on each test run.",
+    "summary": "cljember is a single-binary Rust CLI for Clojure AI agents with zero-JVM Tree-sitter slicing, warm nREPL in 575 ms on malli, and 138 OSS runs.",
     "headings": [
       "Two Bottlenecks in Clojure AI Agent Workflows",
       "Minimal Setup and Single-Edit Latency",
@@ -2427,7 +2601,7 @@
     "pair": "/blog/2026/82365f",
     "date": "2026-12-10",
     "datetime": "2026-12-10T23:20",
-    "updated": "2026-12-11",
+    "updated": "2026-12-29",
     "title": "Formalizing V8 Temporal in Lean 4 Found 4 Spec Violations",
     "tags": [
       "lean",
@@ -2443,9 +2617,9 @@
       "intl",
       "browser"
     ],
-    "summary": "Formalizing numeric conversions and rounding in V8's Temporal implementation and its embedded Rust crate temporal_rs with Lean 4 turned up 4 spec violations at HEAD, each with a…",
+    "summary": "Formalizing V8 Temporal and temporal_rs in Lean 4 uncovered 4 spec violations across C++, Diplomat FFI, and calendar rounding, landing 3 upstream fixes.",
     "headings": [
-      "V8 Temporal Architecture and Lean 4 Audit Setup",
+      "V8 Temporal Architecture and Lean 4 Verification Setup",
       "Undefined Behavior in Intl.DurationFormat Double-to-int64\\_t Casts",
       "Pre-1970 PlainDateTime Locale Formatting Off by 1 Millisecond",
       "Pre-1970 System Clocks Break Temporal.Now Time Methods",
@@ -2467,7 +2641,7 @@
     "pair": "/blog/2026/09b9a4",
     "date": "2026-12-10",
     "datetime": "2026-12-10T23:20",
-    "updated": "2026-12-11",
+    "updated": "2026-12-29",
     "title": "V8のTemporal実装をLean 4で形式化して4件の仕様違反を見つけた",
     "tags": [
       "lean",
@@ -2483,7 +2657,7 @@
       "intl",
       "browser"
     ],
-    "summary": "V8のTemporal実装と組み込みRustライブラリ temporal_rs を対象に数値変換や丸め処理をLean 4で形式化したところ、最新HEADに残る4件の仕様違反を反例付きで見つけました。",
+    "summary": "V8のTemporalとtemporal_rsをLean 4で形式化し、Intl.DurationFormatの未定義動作など4件の仕様違反を発見。V8とboa-dev/temporalで3件が修正された検証手順を解説します。",
     "headings": [
       "V8のTemporalの構成とLean 4での検証方針",
       "Intl.DurationFormatのdoubleからint64\\_tへの変換によるUB",
@@ -2507,12 +2681,13 @@
     "pair": "/blog/2026/972250",
     "date": "2026-12-10",
     "datetime": "2026-12-10T22:33",
-    "updated": "2026-12-10",
+    "updated": "2026-12-29",
     "title": "自作EmacsパッケージをMELPA規約とmelpazoidに通すチェックリスト",
     "tags": [
       "emacs",
       "emacs-lisp",
       "melpa",
+      "melpazoid",
       "package-management",
       "tutorial",
       "ts-elispore",
@@ -2523,7 +2698,7 @@
       "leaf-el",
       "cl-lib"
     ],
-    "summary": "自作のEmacsパッケージをMELPAへ登録するとき、ファイル先頭の書式やライセンス表示、シンボル接頭辞、関数のクォート記法まで規約が複数の文書に分かれて書かれているため、初回レビューで差し戻されがちです。",
+    "summary": "7,481件のパッケージ実測から見えたMELPA規約のつまずきやすい点と最小構成を整理。Elisporeとmelpazoidの2段階確認で自作Emacsパッケージの初回レビュー差し戻しを防ぎます。",
     "headings": [
       "7,481パッケージの実測で見えたつまずきやすい規約",
       "MELPA規約を満たす最小のパッケージ構成",
@@ -2544,12 +2719,13 @@
     "pair": "/blog/2026/28f423",
     "date": "2026-12-10",
     "datetime": "2026-12-10T22:33",
-    "updated": "2026-12-10",
-    "title": "Checklist for Passing MELPA Rules and melpazoid on Your Emacs Package",
+    "updated": "2026-12-29",
+    "title": "MELPA and melpazoid Checklist for New Emacs Packages",
     "tags": [
       "emacs",
       "emacs-lisp",
       "melpa",
+      "melpazoid",
       "package-management",
       "tutorial",
       "ts-elispore",
@@ -2560,7 +2736,7 @@
       "leaf-el",
       "cl-lib"
     ],
-    "summary": "Submitting a new Emacs package to MELPA triggers review round-trips because the required rules span separate documents covering file headers, license lines, symbol prefixes, and…",
+    "summary": "MELPA and melpazoid checklist grounded in 7,481 real Emacs packages, covering file headers, licenses, symbol prefixes, and a passing skeleton.",
     "headings": [
       "Where 7,481 real packages fail MELPA rules",
       "Minimal package skeleton that passes MELPA rules",
@@ -2581,7 +2757,7 @@
     "pair": "/blog/2026/537ee1",
     "date": "2026-12-10",
     "datetime": "2026-12-10T15:29",
-    "updated": "2026-12-10",
+    "updated": "2026-12-29",
     "title": "DB不要で2つのPostgreSQL DDLから安全なマイグレーションを生成するmigraftを作った",
     "tags": [
       "postgresql",
@@ -2596,7 +2772,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "PostgreSQLのスキーマ変更では理想のDDLと手書きのマイグレーションSQLが食い違いやすく、 CREATE INDEX で書き込みが止まる動作や SET NOT NULL の全表走査も本番適用前に見落としがちです。",
+    "summary": "DB接続なしで2つのPostgreSQL DDLから安全なマイグレーションを生成するRustとLean 4製のmigraftを解説。11段階の依存順解決と静的なロックやデータ損失の診断機能を紹介します。",
     "headings": [
       "2つのDDLからマイグレーションを作るときの課題",
       "最小限の使い方とオンライン移行の比較",
@@ -2617,8 +2793,8 @@
     "pair": "/blog/2026/48a0c3",
     "date": "2026-12-10",
     "datetime": "2026-12-10T15:29",
-    "updated": "2026-12-10",
-    "title": "migraft: Generate Safe PostgreSQL Migrations from Two Local DDLs with Lean 4 and Rust",
+    "updated": "2026-12-29",
+    "title": "migraft: Safe PostgreSQL Migrations From Two DDLs via Lean 4",
     "tags": [
       "postgresql",
       "rust",
@@ -2632,7 +2808,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "Target PostgreSQL DDL and hand-written migration SQL drift apart as schemas evolve.",
+    "summary": "migraft builds offline PostgreSQL migrations from two local DDLs in Rust and Lean 4 with pg_query diffing, 11-phase ordering, and lock checks.",
     "headings": [
       "Why Diffing Two PostgreSQL DDLs Is Still Painful",
       "Minimal Usage and Online Migration Comparison",
@@ -2670,7 +2846,7 @@
       "lean-leanassay",
       "unkernel"
     ],
-    "summary": "Rust製などのCLIやTUIツールをREADMEから試せるようにするには、コンテナの常駐サーバーを維持するか、静止画やGIFにとどめるか、WASI向けに書き直す必要がありました。",
+    "summary": "Rust製などのCLIやTUIをサーバー不要のGitHub Pages実機デモに変えるcli2webを紹介。HTTP RangeとOverlayFSによる軽量起動とLean 4でのコア検証、ライセンス分離の設計を解説します。",
     "headings": [
       "ブラウザでCLIやTUIを動かすときの課題",
       "最小限の使い方と実機デモ",
@@ -2694,7 +2870,7 @@
     "date": "2026-12-10",
     "datetime": "2026-12-10T14:54",
     "updated": "2026-12-10",
-    "title": "I Built cli2web to Turn CLI and TUI Tools into Zero-Server GitHub Pages Demos",
+    "title": "cli2web: Zero-Server GitHub Pages Demos for CLI and TUI Tools",
     "tags": [
       "rust",
       "cli",
@@ -2710,7 +2886,7 @@
       "lean-leanassay",
       "unkernel"
     ],
-    "summary": "Letting readers try a Rust CLI or TUI tool from a README used to force an awkward trade-off: run a persistent container server, settle for static images or GIFs, or rewrite the…",
+    "summary": "cli2web turns Rust CLI and TUI tools into zero-server GitHub Pages live demos using HTTP Range and OverlayFS, without container servers or WASI.",
     "headings": [
       "Challenges of Running CLI and TUI Tools in a Browser",
       "Minimal Usage and Live Demo",
@@ -2733,8 +2909,8 @@
     "pair": "/blog/2026/d5f6da",
     "date": "2026-12-10",
     "datetime": "2026-12-10T14:19",
-    "updated": "2026-12-10",
-    "title": "wirebench: test real Linux network faults inside cargo test without Docker or sudo",
+    "updated": "2026-12-29",
+    "title": "wirebench: Test Real Linux Network Faults in cargo test",
     "tags": [
       "rust",
       "cargo",
@@ -2752,7 +2928,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "Testing reconnect loops and timeouts in a Rust network client against a real Linux kernel takes extra setup with Docker, root tc rules, or netns namespaces.",
+    "summary": "wirebench tests real Linux 7.x network faults inside cargo test via Wasmtime, injecting L2 cable cuts, delay, PMTUD, and NAT faults without Docker.",
     "headings": [
       "Barriers to testing network faults without mocks or Docker",
       "Minimal setup and testing an unmodified Tokio binary",
@@ -2773,7 +2949,7 @@
     "pair": "/blog/2026/b7c044",
     "date": "2026-12-10",
     "datetime": "2026-12-10T13:58",
-    "updated": "2026-12-10",
+    "updated": "2026-12-29",
     "title": "Dockerもsudoも使わずにcargo test内で実Linuxのネットワーク障害を検証するwirebenchを作った",
     "tags": [
       "rust",
@@ -2792,7 +2968,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "Rustで書いたネットワーククライアントの再接続やタイムアウトを本物のLinuxカーネル上でテストしようとすると、Dockerやroot権限の tc や netns を整える手間がかかります。",
+    "summary": "Dockerもsudoも使わずcargo test内で実Linux 7.x上のL2回線切断や遅延、MTUとPMTUD、NAT障害を再現できるRust製テストハーネスwirebenchの構成と無改造Tokioテスト例を解説します。",
     "headings": [
       "モックもDockerも使わずにネットワーク障害をテストするときの壁",
       "最小限の導入と無改造Tokioバイナリのテスト",
@@ -2806,76 +2982,6 @@
     "inboundCount": 1
   },
   {
-    "url": "/article/clojure-ecosystem",
-    "kind": "article",
-    "id": "clojure-ecosystem",
-    "lang": "ja",
-    "pair": "/article/en/clojure-ecosystem",
-    "date": "2026-12-10",
-    "datetime": "2026-12-10T13:57",
-    "updated": "2026-12-10",
-    "title": "ClojureエコシステムにLean 4とRustで貢献するための全体地図",
-    "tags": [],
-    "summary": "このページはClojureエコシステムで解決したい課題、公開OSS、Clojure本体への不具合報告のつながりを整理した地図です。",
-    "headings": [
-      "問題意識とアプローチ",
-      "1. 処理系と標準ライブラリの検証",
-      "Clojure本体の検証と報告",
-      "clojure.coreの数式化とLean 4定義",
-      "2. Malliを軸にした実行時境界と静的型検査",
-      "clantic",
-      "cljsound",
-      "3. 検証済みコアを持つ実用ライブラリ"
-    ],
-    "linksTo": [
-      "/blog/2026/002908",
-      "/blog/2026/0e2216",
-      "/blog/2026/23d62c",
-      "/blog/2026/4e5aa2",
-      "/blog/2026/51d6b7",
-      "/blog/2026/76293c",
-      "/blog/2026/8bda7e",
-      "/blog/2026/ccc5ed",
-      "/blog/2026/dfce8d"
-    ],
-    "inboundCount": 4
-  },
-  {
-    "url": "/article/en/clojure-ecosystem",
-    "kind": "article",
-    "id": "clojure-ecosystem",
-    "lang": "en",
-    "pair": "/article/clojure-ecosystem",
-    "date": "2026-12-10",
-    "datetime": "2026-12-10T13:57",
-    "updated": "2026-12-10",
-    "title": "A Map of My Clojure Ecosystem Work with Lean 4 and Rust",
-    "tags": [],
-    "summary": "This page maps out the problems I want to solve in the Clojure ecosystem, the open-source projects I have published, and my bug reports to Clojure core.",
-    "headings": [
-      "Problem and approach",
-      "1. Verifying the Clojure runtime and standard library",
-      "Verifying Clojure core and upstream bug reports",
-      "Math specs and Lean 4 definitions for clojure.core",
-      "2. Runtime validation and static type checking around Malli",
-      "clantic",
-      "cljsound",
-      "3. Practical libraries with verified cores"
-    ],
-    "linksTo": [
-      "/blog/2026/05b32a",
-      "/blog/2026/21ebbd",
-      "/blog/2026/311be4",
-      "/blog/2026/315a71",
-      "/blog/2026/45f8b5",
-      "/blog/2026/771955",
-      "/blog/2026/e3d3ca",
-      "/blog/2026/e4f733",
-      "/blog/2026/f5300d"
-    ],
-    "inboundCount": 4
-  },
-  {
     "url": "/blog/2026/22b43f",
     "kind": "blog",
     "id": "22b43f",
@@ -2883,8 +2989,8 @@
     "pair": "/blog/2026/f8e42f",
     "date": "2026-12-10",
     "datetime": "2026-12-10T12:02",
-    "updated": "2026-12-10",
-    "title": "cloaksh: a hybrid Linux shell for AI agents with host-side secrets and up to 330x faster tool pipelines",
+    "updated": "2026-12-29",
+    "title": "cloaksh: Agent Linux Shell With Host Secrets & 330x Pipelines",
     "tags": [
       "rust",
       "linux",
@@ -2903,7 +3009,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "Running AI agent shell commands on your host leaves real files open to accidental deletion and exposes local credentials.",
+    "summary": "cloaksh is a hybrid Linux shell for AI agents pairing host-side secret isolation and 330x faster native rg/git/jq pipelines with Wasmtime Linux 7.x.",
     "headings": [
       "Two barriers in AI agent shells",
       "Capabilities and basic usage",
@@ -2925,7 +3031,7 @@
     "pair": "/blog/2026/22b43f",
     "date": "2026-12-10",
     "datetime": "2026-12-10T12:02",
-    "updated": "2026-12-10",
+    "updated": "2026-12-29",
     "title": "秘密鍵をVM外に隔離しつつ最大330倍速でツールを合成できるAIエージェント向けLinuxシェルcloakshを作った",
     "tags": [
       "rust",
@@ -2945,7 +3051,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "AIエージェントがホストで直接コマンドを動かすと誤削除や認証情報の漏えいを防ぎにくくなるのですが、コンテナや仮想マシンへ隔離するとAPIトークンをゲストの環境変数へ渡すことになり、エミュレーションではファイル検索に時間もかかります。",
+    "summary": "秘密鍵をホスト側に隔離しつつrgやgitやjqのネイティブ速度とWasmtime上のLinux 7.xサンドボックスを両立するAIエージェント向けシェルcloakshの仕組みと最大330倍速の実測を紹介します。",
     "headings": [
       "AIエージェント向けシェルが抱える2つの課題",
       "できることと基本的な使い方",
@@ -2968,7 +3074,7 @@
     "date": "2026-12-10",
     "datetime": "2026-12-10T10:02",
     "updated": "2026-12-10",
-    "title": "Grafir: a Clojure GraphQL engine with EDN execution plans and a Lean 4 verified kernel",
+    "title": "Grafir: Clojure GraphQL Engine with a Lean 4 Kernel",
     "tags": [
       "clojure",
       "graphql",
@@ -2982,7 +3088,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "Most Clojure developers reach for Lacinia to serve GraphQL APIs.",
+    "summary": "Grafir is a Clojure GraphQL engine with inspectable EDN execution plans, Ring mounting, Malli type reuse, and a Lean 4 verified execution kernel.",
     "headings": [
       "Inspecting execution plans as EDN",
       "Writing schemas and mounting in Ring",
@@ -3051,7 +3157,7 @@
     "pair": "/blog/2026/d2c999",
     "date": "2026-12-10",
     "datetime": "2026-12-10T09:04",
-    "updated": "2026-12-10",
+    "updated": "2026-12-29",
     "title": "DockerなしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを作った",
     "tags": [
       "rust",
@@ -3069,7 +3175,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "macOSやWindowsでRustのLinux向けコードをテストしようとすると、Docker DesktopやWSL2や仮想マシンの導入と維持が必要になります。",
+    "summary": "Docker DesktopやWSL2なしでLinux 7.xカーネル上のRustテストを動かすcargo-unkernelを紹介。macOSやWindowsでの最小導入と複数テストバイナリの高速化手法を解説します。",
     "headings": [
       "DockerなしでLinux向けテストを動かすときの壁",
       "最小限の導入と動かし方",
@@ -3092,8 +3198,8 @@
     "pair": "/blog/2026/820c48",
     "date": "2026-12-10",
     "datetime": "2026-12-10T09:04",
-    "updated": "2026-12-10",
-    "title": "cargo-unkernel: run Rust Linux tests on a real Linux 7.x kernel without Docker or VMs",
+    "updated": "2026-12-29",
+    "title": "cargo-unkernel: Rust Tests on Linux 7.x Without Docker or VMs",
     "tags": [
       "rust",
       "cargo",
@@ -3110,7 +3216,7 @@
       "unkernel",
       "unkernel-rs"
     ],
-    "summary": "Testing Linux-specific Rust code on macOS or Windows forces you to install and maintain Docker Desktop, WSL2, or a virtual machine.",
+    "summary": "cargo-unkernel runs Linux-specific Rust tests on a real Linux 7.x kernel from macOS or Windows without Docker Desktop, WSL2, or full virtual machines.",
     "headings": [
       "Why running Linux tests without Docker takes extra glue",
       "Minimal setup and usage",
@@ -3133,8 +3239,8 @@
     "pair": "/blog/2026/dfce8d",
     "date": "2026-12-09",
     "datetime": "2026-12-09T19:40",
-    "updated": "2026-12-09",
-    "title": "Connecting Runtime Validation and Static Type Checking in Clojure with Malli: clantic and cljsound",
+    "updated": "2026-12-29",
+    "title": "clantic and cljsound: Malli Validation & Types in Clojure",
     "tags": [
       "clojure",
       "malli",
@@ -3148,7 +3254,7 @@
       "rust-cljsound",
       "lean-leanfran"
     ],
-    "summary": "Building web apps or CLIs in Clojure brings two recurring headaches: repetitive coercion code at input boundaries, and runtime NullPointerException crashes inside business logic.",
+    "summary": "clantic and cljsound unify Clojure Malli schemas for one-call runtime coercion and validation plus JVM-free static contract checks against NPEs.",
     "headings": [
       "Two gaps across runtime boundaries and static checks",
       "One-call coercion and validation with clantic",
@@ -3202,7 +3308,7 @@
       "/blog/2026/62c78e",
       "/blog/2026/8f510c"
     ],
-    "inboundCount": 5
+    "inboundCount": 6
   },
   {
     "url": "/blog/2026/968559",
@@ -3212,7 +3318,7 @@
     "pair": "/blog/2026/2ce74f",
     "date": "2026-12-09",
     "datetime": "2026-12-09T00:25",
-    "updated": "2026-12-09",
+    "updated": "2026-12-29",
     "title": "Guess-Free Logic Puzzles Proved in Lean 4, Run in TypeScript",
     "tags": [
       "lean",
@@ -3243,7 +3349,7 @@
       "/blog/2026/b5eaae",
       "/blog/2026/bb15df"
     ],
-    "inboundCount": 5
+    "inboundCount": 6
   },
   {
     "url": "/blog/2026/dfce8d",
@@ -3253,7 +3359,7 @@
     "pair": "/blog/2026/771955",
     "date": "2026-12-08",
     "datetime": "2026-12-08T23:00",
-    "updated": "2026-12-08",
+    "updated": "2026-12-29",
     "title": "MalliスキーマでClojureの実行時検証と静的型検査をつなぐclanticとcljsoundを作った",
     "tags": [
       "clojure",
@@ -3268,7 +3374,7 @@
       "rust-cljsound",
       "lean-leanfran"
     ],
-    "summary": "ClojureでWebアプリやCLIを書いていると、外部入力を変換する決まりきった記述と関数内部で起きるNullPointerExceptionの両方が負担になります。",
+    "summary": "Malliスキーマを軸にClojureの実行時変換と検証を1呼び出しで済ませるclanticと、JVMなしで契約を静的に検査するcljsoundの設計と使い方を紹介します。",
     "headings": [
       "実行時境界と静的検査の2つの課題",
       "1呼び出しで変換と検証を済ませるclantic",
@@ -3291,7 +3397,7 @@
     "pair": "/blog/2026/62c78e",
     "date": "2026-12-08",
     "datetime": "2026-12-08T13:12",
-    "updated": "2026-12-08",
+    "updated": "2026-12-29",
     "title": "Agent-Ready Static Sites on the Cloudflare Workers Free Plan",
     "tags": [
       "cloudflare",
@@ -3332,7 +3438,7 @@
     "pair": "/blog/2026/bb15df",
     "date": "2026-12-08",
     "datetime": "2026-12-08T12:08",
-    "updated": "2026-12-08",
+    "updated": "2026-12-29",
     "title": "Cloudflare Workers無料プランで静的サイトをAgent-Readyにする",
     "tags": [
       "cloudflare",
@@ -3348,7 +3454,7 @@
       "github-actions",
       "ci"
     ],
-    "summary": "Cloudflareの Markdown for Agents はPro以上の有料プラン向け機能で、無料プランのゾーンでは使えません。",
+    "summary": "Cloudflare Workers無料プランで静的サイトをAgent-Readyにする構成を解説。Workerスクリプトを書かずTransform Rulesと_headersでAccept: text/markdownに応答します。",
     "headings": [
       "Workerスクリプトを書かずに静的アセットだけで配信する",
       "Transform RulesでAccept: text/markdownを出し分ける",
@@ -3374,7 +3480,7 @@
     "pair": "/blog/2026/a2aa98",
     "date": "2026-12-08",
     "datetime": "2026-12-08T00:04",
-    "updated": "2026-12-08",
+    "updated": "2026-12-29",
     "title": "Run Claude Code and Codex CLI on NixOS Without nix-ld",
     "tags": [
       "nix",
@@ -3417,7 +3523,7 @@
     "pair": "/blog/2026/baa5a7",
     "date": "2026-12-07",
     "datetime": "2026-12-07T23:38",
-    "updated": "2026-12-07",
+    "updated": "2026-12-29",
     "title": "NixOSとHome ManagerでClaude CodeとCodex CLIを宣言的に管理する",
     "tags": [
       "nix",
@@ -3433,7 +3539,7 @@
       "cli",
       "tutorial"
     ],
-    "summary": "NixOSとHome ManagerでClaude CodeとCodex CLIを日常運用するとき、動的リンクの違いと、Home Managerが作る読み取り専用の設定ファイルでつまずきがちです。",
+    "summary": "NixOSとHome ManagerでClaude CodeとCodex CLIを管理する方法を解説。autoPatchelf済みflakeとmusl静的バイナリ、書き込み可能な設定管理で動的リンクや読み取り専用の問題を回避します。",
     "headings": [
       "パッケージの選び方と動的リンク対策",
       "Claude CodeはautoPatchelf済みのflakeを使う",
@@ -3445,6 +3551,7 @@
       "Codexフックのtrusted\\_hashをNixで計算する"
     ],
     "linksTo": [
+      "/blog/2025/b1a436",
       "/blog/2026/0766b0",
       "/blog/2026/1c4c27",
       "/blog/2026/26583e",
@@ -3460,8 +3567,8 @@
     "pair": "/blog/2026/1c4c27",
     "date": "2026-12-06",
     "datetime": "2026-12-06T09:55",
-    "updated": "2026-12-06",
-    "title": "Three Walls I Hit Building vug, a Custom Environment Manager on Nix, in 16 Days",
+    "updated": "2026-12-29",
+    "title": "vug on Nix: Three Walls Building an Environment Manager",
     "tags": [
       "rust",
       "nix",
@@ -3476,7 +3583,7 @@
       "lean-leanfran",
       "home-manager"
     ],
-    "summary": "I listed the pain points from my day-to-day Nix and Home Manager setup and ended up with 101 issues.",
+    "summary": "After building the Rust environment manager vug on Nix for 16 days across two NixOS hosts, here are the three architectural walls that led to retiring it.",
     "headings": [
       "What I Built and How Far It Ran",
       "Wall 1: Riding Nixpkgs and the Official Cache Keeps Nix's Pain Points",
@@ -3499,7 +3606,7 @@
     "pair": "/blog/2026/126d56",
     "date": "2026-12-06",
     "datetime": "2026-12-06T09:55",
-    "updated": "2026-12-06",
+    "updated": "2026-12-29",
     "title": "Nixの上に独自の環境マネージャvugを16日間作って見えた3つの壁",
     "tags": [
       "rust",
@@ -3515,7 +3622,7 @@
       "lean-leanfran",
       "home-manager"
     ],
-    "summary": "Nixや Home Manager を毎日使っていて困っていたことを洗い出したところ、101件の課題がありました。",
+    "summary": "Nixの上にRust製の独自環境マネージャvugを16日間作り、2台のNixOSホストで運用して撤退するまでに見えたNixpkgsと公式キャッシュ、安全性制約など3つの壁を解説します。",
     "headings": [
       "何を作って、どこまで動いたか",
       "1つ目の壁: Nixpkgsと公式キャッシュに乗る限り、Nixの悩みは減らない",
@@ -3538,8 +3645,8 @@
     "pair": "/blog/2026/bc0993",
     "date": "2026-12-06",
     "datetime": "2026-12-06T00:15",
-    "updated": "2026-12-21",
-    "title": "I Built gh-lookout to Wait for GitHub Actions CI Without Hitting API Limits",
+    "updated": "2026-12-29",
+    "title": "gh-lookout: Wait for GitHub Actions CI Without API Limits",
     "tags": [
       "rust",
       "lean",
@@ -3553,7 +3660,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "Multiple AI agents working in parallel stack up gh run watch calls after each push.",
+    "summary": "gh-lookout waits for GitHub Actions CI runs without polling API limits, cutting gh run watch calls across parallel AI agents and OSS repos.",
     "headings": [
       "Zero API Requests While Waiting",
       "Usage",
@@ -3576,7 +3683,7 @@
     "pair": "/blog/2026/abbc02",
     "date": "2026-12-05",
     "datetime": "2026-12-05T16:27",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "GitHub ActionsのCI待ちでAPI上限を使い切らないgh-lookoutを作った",
     "tags": [
       "rust",
@@ -3591,7 +3698,7 @@
       "lean-leanfran",
       "lean-leanassay"
     ],
-    "summary": "複数のAIエージェントに作業を任せていると、pushのあとに gh run watch でGitHub Actionsの終わりを待つ場面が重なります。",
+    "summary": "複数のAIエージェントがgh run watchでGitHub ActionsのCI待ちを重ねてAPI上限に達する問題を防ぎ、ポーリングのAPI呼び出しをゼロにするツールgh-lookoutの仕組みと使い方を解説します。",
     "headings": [
       "API呼び出しをゼロにする",
       "使い方",
@@ -3614,7 +3721,7 @@
     "pair": "/blog/2026/64079b",
     "date": "2026-12-05",
     "datetime": "2026-12-05T00:32",
-    "updated": "2026-12-05",
+    "updated": "2026-12-29",
     "title": "Minimal Tree-sitter Setup in Emacs 31",
     "tags": [
       "emacs",
@@ -3650,7 +3757,7 @@
     "pair": "/blog/2026/092152",
     "date": "2026-12-05",
     "datetime": "2026-12-05T00:32",
-    "updated": "2026-12-05",
+    "updated": "2026-12-29",
     "title": "Emacs 31でTree-sitterを使う最小限の設定",
     "tags": [
       "emacs",
@@ -3665,7 +3772,7 @@
       "release-notes",
       "git"
     ],
-    "summary": "Emacs 31.1では treesit-enabled-modes と treesit-auto-install-grammar が標準に追加され、各組み込み *-ts-mode が文法取得レシピも内蔵するようになりました。",
+    "summary": "Emacs 31.1のtreesit-enabled-modesとtreesit-auto-install-grammarによるTree-sitter最小設定と、Emacs 29や30からの変化や手動設定が必要な場面を解説します。",
     "headings": [
       "最小限の設定とEmacs 29や30からの変化",
       "treesit-auto-install-grammarと配置先の選び方",
@@ -3688,7 +3795,7 @@
     "date": "2026-12-04",
     "datetime": "2026-12-04T22:47",
     "updated": "2026-12-04",
-    "title": "unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの89%まで高速化した技術要素",
+    "title": "unsafe禁止のPure Rust製ZstdをWebAssemblyでEmscriptenの85〜89%まで高速化した技術要素",
     "tags": [
       "rust",
       "webassembly",
@@ -3703,7 +3810,7 @@
       "security",
       "compression"
     ],
-    "summary": "時雨堂さんのPure Rust製Zstandardライブラリ shiguredo/zstd-rs に対し、 #![forbid(unsafe_code)] と #![no_std] と依存0の制約をすべて守ったままWebAssemblyでの圧縮を52.6%、復号を70.7%高速化し…",
+    "summary": "unsafe禁止のPure Rust製Zstdクレートzstd-rsをWebAssemblyでEmscripten比の圧縮85%、復号89%まで高速化した64シーケンス2相バッチ復号や16バイト統合テーブルを解説します。",
     "headings": [
       "制約条件とベンチマーク結果",
       "復号を70.7%伸ばした技術要素",
@@ -3728,7 +3835,7 @@
     "date": "2026-12-04",
     "datetime": "2026-12-04T22:47",
     "updated": "2026-12-04",
-    "title": "Optimizing Pure Rust Zstd in WebAssembly to 89% of Emscripten Without Unsafe",
+    "title": "Pure Rust Zstd in WebAssembly at 85-89% of Emscripten Speed",
     "tags": [
       "rust",
       "webassembly",
@@ -3743,7 +3850,7 @@
       "security",
       "compression"
     ],
-    "summary": "For Shiguredo's Pure Rust Zstandard library shiguredo/zstd-rs, I assembled an optimization proposal in conao3/zstd-rs commit 92aa3fc that speeds up WebAssembly compression by…",
+    "summary": "How zstd-rs without unsafe reached 85% compression and 89% decompression speed of Emscripten in WebAssembly via two-phase batching and unified tables.",
     "headings": [
       "Constraints and benchmark results",
       "Changes that raised decompression speed by 70.7%",
@@ -3784,7 +3891,7 @@
       "testing",
       "v8"
     ],
-    "summary": "時雨堂さんが開発しているPure Rust製のZstandardライブラリ shiguredo/zstd-rs に対してWebAssembly向けの性能改善提案を作り、upstreamの 最適化コミット へ取り込まれて READMEのパフォーマンスコントリビューター欄 へ名前を載せていただきました。",
+    "summary": "コードを1行も書かずローカルとWeb版のGemini 4 Neonを連携させ、Pure Rust製Zstdのshiguredo/zstd-rsをWebAssemblyで高速化してupstreamへ採用された6回の指示と検証記録です。",
     "headings": [
       "きっかけになった2つのポスト",
       "私が実際に出した6回の指示",
@@ -3807,7 +3914,7 @@
     "date": "2026-12-04",
     "datetime": "2026-12-04T22:46",
     "updated": "2026-12-04",
-    "title": "Speeding Up zstd-rs Without Writing Code by Pairing Local and Web Gemini 4 Neon",
+    "title": "Speeding Up zstd-rs with Local and Web Gemini 4 Neon",
     "tags": [
       "rust",
       "webassembly",
@@ -3823,7 +3930,7 @@
       "testing",
       "v8"
     ],
-    "summary": "I prepared a WebAssembly performance proposal for Shiguredo's Pure Rust Zstandard library shiguredo/zstd-rs.",
+    "summary": "Optimizing Shiguredo's Pure Rust zstd-rs for WebAssembly without writing code by pairing local and Web Gemini 4 Neon across six prompts to an upstream PR.",
     "headings": [
       "Two posts that started the experiment",
       "Six prompts from start to finish",
@@ -3845,7 +3952,7 @@
     "pair": "/blog/2026/7a37d0",
     "date": "2026-12-04",
     "datetime": "2026-12-04T03:46",
-    "updated": "2026-12-04",
+    "updated": "2026-12-29",
     "title": "Lean 4とRustを組み合わせる3つの方法と使い分け",
     "tags": [
       "lean",
@@ -3861,7 +3968,7 @@
       "differential-testing",
       "webassembly"
     ],
-    "summary": "Lean 4とRustを組み合わせるには、C FFIでLeanのランタイムをリンクする方法、LeanのIRからRustのコードを生成する方法、既存のRust実装をLeanのモデルへ抽出して検証する方法の3つがあります。",
+    "summary": "Lean 4とRustを組み合わせるC FFI、leanfranコード生成、CharonとAeneas抽出の3手法を比較し、leanfran v0.32.0とLean 4.37での最小導入手順と使い分けを解説します。",
     "headings": [
       "3つの方法と選び方",
       "Leanで書いてRustから呼ぶ最小手順",
@@ -3889,7 +3996,7 @@
     "pair": "/blog/2026/339dac",
     "date": "2026-12-04",
     "datetime": "2026-12-04T03:46",
-    "updated": "2026-12-04",
+    "updated": "2026-12-29",
     "title": "Three Ways to Combine Lean 4 and Rust",
     "tags": [
       "lean",
@@ -3933,7 +4040,7 @@
     "pair": "/blog/2026/68dcf3",
     "date": "2026-12-02",
     "datetime": "2026-12-02T13:54",
-    "updated": "2026-12-02",
+    "updated": "2026-12-29",
     "title": "Emacs LispのLSPサーバーのelsmithをRustで作った",
     "tags": [
       "emacs",
@@ -3948,7 +4055,7 @@
       "lean-leanassay",
       "rust-lsp-touchstone"
     ],
-    "summary": "Emacs LispのLSPサーバーのelsmithをRustで作りました。補完やhoverや定義へのジャンプのような普段の操作はRust側で数ミリ秒のうちに返し、標準ライブラリの読み込みとファイル保存時のチェックだけを使い捨ての emacs -Q --batch に任せています。",
+    "summary": "Rust製のEmacs Lisp用LSPサーバーelsmithを紹介します。補完や定義ジャンプをRustで数ミリ秒で返し、標準ライブラリ読込と保存時検査をemacs -Q --batchへ分担する設計です。",
     "headings": [
       "なぜ作ったか",
       "導入と使い方",
@@ -3974,7 +4081,7 @@
     "pair": "/blog/2026/27ed9e",
     "date": "2026-12-02",
     "datetime": "2026-12-02T13:54",
-    "updated": "2026-12-02",
+    "updated": "2026-12-29",
     "title": "elsmith: an Emacs Lisp LSP server written in Rust",
     "tags": [
       "emacs",
@@ -3989,7 +4096,7 @@
       "lean-leanassay",
       "rust-lsp-touchstone"
     ],
-    "summary": "I built elsmith, an Emacs Lisp LSP server written in Rust.",
+    "summary": "elsmith is a Rust-based Emacs Lisp LSP server that serves completions and jump-to-definition in milliseconds while delegating batch checks to emacs -Q.",
     "headings": [
       "Why I built it",
       "Install and usage",
@@ -4068,7 +4175,7 @@
       "bb-agent-el",
       "ts-bb-events"
     ],
-    "summary": "Claude CodeやCodexをスレッドとして動かすbbを、EmacsからbbのGUIと同じ使い方で操作できるbb-agent.elというパッケージを作りました。",
+    "summary": "Claude CodeやCodexのスレッドを管理するbbを、EmacsからGUIと同じ操作感で扱えるパッケージbb-agent.elを紹介します。概要、導入方法、スレッド一覧の操作を解説します。",
     "headings": [
       "bbとは",
       "bb-agent.elでできること",
@@ -4093,7 +4200,7 @@
     "pair": "/blog/2026/15007e",
     "date": "2026-11-28",
     "datetime": "2026-11-28T01:40",
-    "updated": "2026-11-28",
+    "updated": "2026-12-29",
     "title": "Lean 4 in Emacs: leaner-ts-mode Brings VS Code Infoview",
     "tags": [
       "emacs",
@@ -4133,7 +4240,7 @@
     "pair": "/blog/2026/7a84c4",
     "date": "2026-11-28",
     "datetime": "2026-11-28T01:07",
-    "updated": "2026-11-28",
+    "updated": "2026-12-29",
     "title": "EmacsでVS Codeと同じLean 4のinfoviewを使えるleaner-ts-modeを作った",
     "tags": [
       "emacs",
@@ -4149,7 +4256,7 @@
       "leaf-el",
       "package-management"
     ],
-    "summary": "EmacsでLean 4を書くためのメジャーモードleaner-ts-modeを作り、VS Codeの拡張と同じinfoviewをEmacsのバッファに出せるようにしました。",
+    "summary": "EmacsでLean 4を書くためのメジャーモードleaner-ts-modeを紹介します。導入手順からVS Codeと同じinfoviewのバッファ表示、widgetを使ったタクティク作成まで解説します。",
     "headings": [
       "leaner-ts-modeでできること",
       "leaner-ts-modeを入れる",
@@ -4173,7 +4280,7 @@
     "pair": "/blog/2026/d711ab",
     "date": "2026-11-27",
     "datetime": "2026-11-27T23:30",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "New Features in Emacs 32 (master), Shown in Screenshots",
     "tags": [
       "emacs",
@@ -4217,7 +4324,7 @@
     "pair": "/blog/2026/4d4a52",
     "date": "2026-11-27",
     "datetime": "2026-11-27T23:30",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "Emacs開発版の新機能から、動かして楽しいものを画面つきで紹介する",
     "tags": [
       "emacs",
@@ -4233,7 +4340,7 @@
       "keybinding",
       "shell"
     ],
-    "summary": "Emacsの開発版 (次のEmacs 32になるmaster) のNEWSから、動かしてすぐに違いが分かる新機能を選び、実際の画面と一緒に紹介します。",
+    "summary": "次のEmacs 32となる開発版masterのNEWSから、すぐ違いが分かる新機能を画面つきで紹介します。線形時間の正規表現マッチ、置換のリアルタイム表示、端末での修飾キー識別を扱います。",
     "headings": [
       "試した版",
       "正規表現が入力の長さに比例する時間でマッチする",
@@ -4276,7 +4383,7 @@
       "completion",
       "emoji"
     ],
-    "summary": "I picked seven new features from the Emacs 27 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 27.2.",
+    "summary": "Seven useful features from Emacs 27 shown in Emacs 27.2 screenshots, covering tab-bar layouts, fill-column indicators, match counts, and color emoji.",
     "headings": [
       "Switch window layouts with tabs",
       "Draw a vertical line at the fill column",
@@ -4319,7 +4426,7 @@
       "completion",
       "emoji"
     ],
-    "summary": "Emacs 27のNEWSから動かしてすぐに違いが分かる新機能を7つ選び、Emacs 27.2の実際の画面と一緒に紹介します。",
+    "summary": "Emacs 27.2の画面つきでEmacs 27のNEWSから7つの新機能を紹介します。タブによるウィンドウ配置の切り替え、fill-columnの縦線表示、検索件数表示、カラー絵文字対応を扱います。",
     "headings": [
       "ウィンドウの配置をタブで切り替える",
       "fill-columnの位置に縦線を引く",
@@ -4363,7 +4470,7 @@
       "color-theme",
       "performance"
     ],
-    "summary": "I picked seven new features from the Emacs 28 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 28.2.",
+    "summary": "Seven practical features from Emacs 28 shown in Emacs 28.2 screenshots, covering vertical minibuffer completions, annotations, repeat keys, and quick docs.",
     "headings": [
       "List minibuffer completions vertically",
       "Add the kind and the first doc line to completions",
@@ -4407,7 +4514,7 @@
       "color-theme",
       "performance"
     ],
-    "summary": "Emacs 28のNEWSから動かしてすぐに違いが分かる新機能を7つ選び、Emacs 28.2の実際の画面と一緒に紹介します。",
+    "summary": "Emacs 28.2の画面つきでEmacs 28のNEWSから7つの新機能を紹介します。ミニバッファ補完の縦表示、補完候補の種類と説明表示、連続キー操作、関数早見表などを確認できます。",
     "headings": [
       "ミニバッファの補完を縦に並べる",
       "補完の候補に、種類と説明の1行目を添える",
@@ -4451,7 +4558,7 @@
       "keybinding",
       "cheat-sheet"
     ],
-    "summary": "Emacs 29のNEWSから動かしてすぐに違いが分かる新機能を7つ選び、Emacs 29.4の実際の画面と一緒に紹介します。",
+    "summary": "Emacs 29.4の実際の画面とともにEmacs 29のNEWSから7つの新機能を紹介します。tree-sitterによる構文解析と色付け、EglotのLSP連携、use-package標準搭載、絵文字入力を扱います。",
     "headings": [
       "tree-sitterで構文木を見ながら色を付ける",
       "Eglotで言語サーバーにつなぐ",
@@ -4496,7 +4603,7 @@
       "keybinding",
       "cheat-sheet"
     ],
-    "summary": "I picked seven new features from the Emacs 29 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 29.4.",
+    "summary": "Seven notable features from Emacs 29 shown in Emacs 29.4 screenshots, covering built-in tree-sitter highlighting, Eglot LSP, use-package, and emoji.",
     "headings": [
       "Highlight code with tree-sitter and look at the syntax tree",
       "Connect to a language server with Eglot",
@@ -4525,7 +4632,7 @@
     "pair": "/blog/2026/771a69",
     "date": "2026-11-27",
     "datetime": "2026-11-27T22:40",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "Seven fun new features in Emacs 30, shown in screenshots",
     "tags": [
       "emacs",
@@ -4541,7 +4648,7 @@
       "linter",
       "byte-compile"
     ],
-    "summary": "I picked seven new features from the Emacs 30 NEWS that you notice the moment you use them, and this post shows each one in a screenshot of Emacs 30.2.",
+    "summary": "Seven hands-on features from Emacs 30 shown in Emacs 30.2 screenshots, including built-in which-key, faint inline completions, wrapped indent, and themes.",
     "headings": [
       "List the keys that can follow a prefix with which-key",
       "See a faint completion as you type",
@@ -4569,7 +4676,7 @@
     "pair": "/blog/2026/516114",
     "date": "2026-11-27",
     "datetime": "2026-11-27T22:40",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "Emacs 30の新機能から、動かして楽しいものを7つ画面つきで紹介する",
     "tags": [
       "emacs",
@@ -4585,7 +4692,7 @@
       "linter",
       "byte-compile"
     ],
-    "summary": "Emacs 30のNEWSから動かしてすぐに違いが分かる新機能を7つ選び、Emacs 30.2の実際の画面と一緒に紹介します。",
+    "summary": "Emacs 30.2の画面つきでEmacs 30のNEWSから楽しい新機能を7つ紹介します。which-keyのキー一覧、入力横の薄い補完表示、折り返し字下げ、Modusテーマ拡充などを確認できます。",
     "headings": [
       "which-keyで、続けて押せるキーの一覧を出す",
       "打つそばに、補完の候補を薄い字で出す",
@@ -4677,7 +4784,7 @@
       "color-theme",
       "lisp"
     ],
-    "summary": "Emacs 31.1のNEWSから、動かしてすぐに違いが分かる新機能を7つ選び、実際の画面と一緒に紹介します。",
+    "summary": "Emacs 31.1のNEWSから動かしてすぐ違いが分かる新機能を7つ厳選し、画面つきで紹介します。入力時の補完絞り込み、ウィンドウ配置の反転、grep結果の編集などを扱います。",
     "headings": [
       "補完の候補が、打つそばから絞り込まれる",
       "ウィンドウの配置を、回す、裏返す、縦横を入れ替える",
@@ -4709,7 +4816,7 @@
     "pair": "/blog/2026/315a71",
     "date": "2026-11-27",
     "datetime": "2026-11-27T20:55",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "clojure.coreの関数を数式で表したClojureのチートシート",
     "tags": [
       "clojure",
@@ -4724,7 +4831,7 @@
       "blog-stasis-src",
       "clojure-core"
     ],
-    "summary": "Clojureの clojure.core のうちseqとコレクションと関数を扱う163個の関数を、1つずつ小さな式で書いたチートシートを作りました。",
+    "summary": "Clojureのclojure.coreからseq、コレクション、関数を扱う163個の関数を選び、1つずつ短い数式で表したチートシートです。記法の読み方と分類からすぐ引けます。",
     "headings": [
       "記法の読み方",
       "関数の分け方",
@@ -4762,7 +4869,7 @@
       "linux",
       "turing-complete"
     ],
-    "summary": "git fetch はチューリング完全で、次の1行はそれで動くプログラムです。Gitはこれをfetchのrefspecとremoteのグループと1つのincludeを書いた .git/config から動かします。",
+    "summary": "git fetchがチューリング完全であることを示し、ref名をメモリ、refspecを書き換え規則として.git/configだけで計算機を動かす構成を解説します。",
     "headings": [
       "全体像",
       "作る機械",
@@ -4825,7 +4932,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T20:06",
     "updated": "2026-11-27",
-    "title": "A software factory on Vercel Board: I talk to one thread, and coding agents work on two PCs",
+    "title": "Vercel Board Software Factory: One Thread, Two Agent PCs",
     "tags": [
       "ai-agent",
       "vercel-board",
@@ -4840,7 +4947,7 @@
       "python",
       "cli"
     ],
-    "summary": "I looked into software factory cases in the previous post, so I built my own software factory with Vercel Board.",
+    "summary": "How I built a personal software factory on Vercel Board where one thread dispatches tasks to coding agents on two PCs, covering setup and worker state.",
     "headings": [
       "The overall setup",
       "Putting tasks on the Board",
@@ -4864,8 +4971,8 @@
     "pair": "/blog/2026/ec8faf",
     "date": "2026-11-27",
     "datetime": "2026-11-27T20:06",
-    "updated": "2026-11-27",
-    "title": "leanfran for PHP: call Lean 4 functions from PHP, and prove PHP functions in Lean",
+    "updated": "2026-12-29",
+    "title": "leanfran for PHP: Call Lean 4 from PHP and Prove PHP Code",
     "tags": [
       "lean",
       "php",
@@ -4880,7 +4987,7 @@
       "property-based-testing",
       "parser"
     ],
-    "summary": "I built the PHP version of leanfran, which lets you call functions written and proved in Lean 4 from PHP classes.",
+    "summary": "leanfran for PHP lets you write Lean 4 inside PHP classes, map Lean types to PHP classes, call verified functions from PHP, and prove PHP code in Lean.",
     "headings": [
       "Three ways to use it",
       "Writing Lean in a PHP class",
@@ -4902,7 +5009,7 @@
     "pair": "/blog/2026/bab1ba",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:50",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "AI software factories: how far parallel coding agents have come",
     "tags": [
       "ai-agent",
@@ -4918,7 +5025,7 @@
       "nix",
       "compiler"
     ],
-    "summary": "More and more people call it a \"software factory\" when many coding agents run in parallel and PRs get merged with almost no human looking at them.",
+    "summary": "An overview of AI software factories running parallel coding agents with minimal human review, tracing 2023 to early 2026 shifts and published results.",
     "headings": [
       "2023 to 2025: from one agent to many in parallel",
       "January and February 2026: two kinds of posts",
@@ -4943,7 +5050,7 @@
     "pair": "/blog/2026/d8ac45",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:50",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "Leanwake: Find Slow Lean 4 Proofs and Tactics in 1 Command",
     "tags": [
       "lean",
@@ -4959,7 +5066,7 @@
       "cli",
       "ci"
     ],
-    "summary": "I wrote Leanwake, a CLI that profiles a Lean 4 project and lists the slowest proofs from the top with one command.",
+    "summary": "Leanwake profiles a Lean 4 project in one command to rank slow proofs and tactics, covering two-pass measurement, breakdown output, and heartbeats.",
     "headings": [
       "Listing the slowest proofs",
       "Reading the breakdown",
@@ -4983,8 +5090,8 @@
     "pair": "/blog/2026/2a0865",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:38",
-    "updated": "2026-12-21",
-    "title": "ritsulint: a linter for Japanese law that checks all 8,986 e-Gov statutes in 90 seconds, with conflicts confirmed in 43",
+    "updated": "2026-12-29",
+    "title": "ritsulint: Linting 8,986 Japanese e-Gov Statutes in 90s",
     "tags": [
       "rust",
       "lean",
@@ -5000,7 +5107,7 @@
       "mutation-testing",
       "testing"
     ],
-    "summary": "I built ritsulint, a linter for Japanese law. It reads the statute XML that e-Gov Law Search distributes and warns where provisions conflict with each other.",
+    "summary": "ritsulint parses all 8,986 Japanese e-Gov statute XML files in 90 seconds and flags broken read-as quotes and article references confirmed in 43 statutes.",
     "headings": [
       "A read-as quotation that isn't in the provision",
       "\"The preceding Article\" points to a different article",
@@ -5024,7 +5131,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:38",
     "updated": "2026-11-27",
-    "title": "How Hasura compiles a GraphQL query into one SQL query for PostgreSQL",
+    "title": "How Hasura Compiles GraphQL Into One PostgreSQL SQL Query",
     "tags": [
       "hasura",
       "graphql",
@@ -5038,7 +5145,7 @@
       "json",
       "authorization"
     ],
-    "summary": "Hasura is a server that builds a GraphQL API from PostgreSQL tables.",
+    "summary": "How Hasura translates a GraphQL query into a single PostgreSQL SQL statement, tracing server architecture, query flow, GraphQL-to-SQL mapping, and roles.",
     "headings": [
       "Architecture",
       "The path of one query",
@@ -5061,7 +5168,7 @@
     "pair": "/blog/2026/d60a7d",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:28",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "leanwisp: A Lean 4 Code Formatter Built on Lean's Parser",
     "tags": [
       "lean",
@@ -5099,7 +5206,7 @@
     "pair": "/blog/2026/060bea",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:28",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "Leansail: A 730x Faster Drop-In Lean 4 Language Server",
     "tags": [
       "lean",
@@ -5113,7 +5220,7 @@
       "lean-leanfran",
       "rust-lsp-touchstone"
     ],
-    "summary": "I wrote Leansail, a language server for Lean 4. It embeds Lean.Server, the language server that ships with Lean, and changes only the parts that I measured as slow on Mathlib.",
+    "summary": "Leansail embeds Lean.Server and speeds up bottlenecks measured on Mathlib up to 730x while verifying identical LSP responses to upstream Lean.",
     "headings": [
       "Architecture",
       "How to use Leansail",
@@ -5135,7 +5242,7 @@
     "pair": "/blog/2026/23d62c",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:13",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "leanfran: Call Lean 4 from Rust, Python, TypeScript & Clojure",
     "tags": [
       "lean",
@@ -5151,7 +5258,7 @@
       "testing",
       "differential-testing"
     ],
-    "summary": "Generate Rust, Python, TypeScript, and Clojure libraries from proved Lean 4 functions, and translate code back into Lean 4 for verification with leanfran.",
+    "summary": "leanfran is a bidirectional Lean 4 compiler for 16 languages including Rust, Python, TypeScript, Go, Clojure, and Java for proved codegen and checks.",
     "headings": [
       "Using proved functions in an application",
       "Supported languages",
@@ -5174,7 +5281,7 @@
       "/blog/2026/ec4a99",
       "/blog/2026/f29ae0"
     ],
-    "inboundCount": 30
+    "inboundCount": 33
   },
   {
     "url": "/blog/2026/e3d3ca",
@@ -5184,7 +5291,7 @@
     "pair": "/blog/2026/51d6b7",
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:13",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "leanassay: Mutation Testing for Lean 4 Theorems and Code",
     "tags": [
       "lean",
@@ -5246,7 +5353,7 @@
       "systemd",
       "qemu"
     ],
-    "summary": "As an Emacs user, you sometimes want to edit a file from the shell in the Emacs instance that is already running, and emacsclient lets you do that.",
+    "summary": "Run Emacs as a background server on NixOS with services.emacs and edit shell files in the running instance via emacsclient, covering setup and key options.",
     "headings": [
       "How emacsclient works",
       "Test environment",
@@ -5271,7 +5378,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T19:02",
     "updated": "2026-11-27",
-    "title": "cpython-pep638: PEP 638 syntactic macros for Python, implemented in CPython 3.15.2",
+    "title": "cpython-pep638: PEP 638 Syntactic Macros in CPython 3.15.2",
     "tags": [
       "python",
       "cpython",
@@ -5286,7 +5393,7 @@
       "testing",
       "nix"
     ],
-    "summary": "PEP 638 proposes syntactic macros for Python. You write a macro in the form name!, and at compile time a function written in Python expands it and rewrites the AST.",
+    "summary": "An implementation of PEP 638 syntactic macros in CPython 3.15.2, detailing name! macro syntax, compile-time AST expansion, and StmtExpr expression support.",
     "headings": [
       "Writing and using a macro",
       "Macro syntax",
@@ -5306,8 +5413,8 @@
     "pair": "/blog/2026/ccc5ed",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:50",
-    "updated": "2026-11-27",
-    "title": "lsp-touchstone: a strict LSP client and server, with parts proved in Lean 4, that finds spec violations in editors and rust-analyzer",
+    "updated": "2026-12-29",
+    "title": "lsp-touchstone: Lean 4 Verified LSP Spec Checker for Editors",
     "tags": [
       "lean",
       "rust",
@@ -5322,7 +5429,7 @@
       "emacs",
       "vscode"
     ],
-    "summary": "Editors and language servers talk to each other over the Language Server Protocol, or LSP for short.",
+    "summary": "lsp-touchstone is a strict LSP client and server with Lean 4 verified parts that checks editor and rust-analyzer protocol behavior, including shutdown.",
     "headings": [
       "What I built",
       "The parts proved in Lean",
@@ -5334,7 +5441,8 @@
       "How to use it"
     ],
     "linksTo": [
-      "/blog/2026/1ff994"
+      "/blog/2026/1ff994",
+      "/blog/2026/21ebbd"
     ],
     "inboundCount": 4
   },
@@ -5346,8 +5454,8 @@
     "pair": "/blog/2026/dc65bb",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:50",
-    "updated": "2026-11-27",
-    "title": "lean-py: call Lean 4 functions from Python, and prove Python functions in Lean",
+    "updated": "2026-12-29",
+    "title": "lean-py: Call Lean 4 from Python and Prove Python Code",
     "tags": [
       "lean",
       "python",
@@ -5360,7 +5468,7 @@
       "lean-py",
       "lean-leanfran"
     ],
-    "summary": "I wrote lean-py, which lets you call functions written and proved in Lean 4 from Python.",
+    "summary": "lean-py lets you write Lean 4 inside Python files, map Lean types to pydantic models, call verified functions from Python, and prove Python code in Lean.",
     "headings": [
       "Three ways to use it",
       "Write Lean in a Python file",
@@ -5384,7 +5492,7 @@
     "pair": "/blog/2026/b43a06",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:40",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "lean-rs: Call Lean 4 from Rust and Prove Rust Functions",
     "tags": [
       "lean",
@@ -5426,8 +5534,8 @@
     "pair": "/blog/2026/c4f11a",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:40",
-    "updated": "2026-11-27",
-    "title": "rust-ritsuryo: Japanese date and tax calculations proved in Lean 4, as a Rust crate and a web page",
+    "updated": "2026-12-29",
+    "title": "rust-ritsuryo: Lean 4 Tax and Date Math in Rust and Web",
     "tags": [
       "lean",
       "rust",
@@ -5442,7 +5550,7 @@
       "webassembly",
       "crates-io"
     ],
-    "summary": "lean-ritsuryo is a library that computes the periods and tax amounts set by Japanese law in Lean 4, with proofs that the calculations match a specification transcribed from the…",
+    "summary": "rust-ritsuryo packages Lean 4 verified Japanese statutory date and tax calculations as a Rust crate and a browser tool, showing how to call and build it.",
     "headings": [
       "Calculate in the browser",
       "Call it from Rust",
@@ -5450,6 +5558,7 @@
     ],
     "linksTo": [
       "/blog/2026/1ff994",
+      "/blog/2026/21ebbd",
       "/blog/2026/232531"
     ],
     "inboundCount": 2
@@ -5498,8 +5607,8 @@
     "pair": "/blog/2026/7fe084",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:26",
-    "updated": "2026-11-27",
-    "title": "Auto-Syncing awsr with Daily AWS CLI v2 Releases in CI",
+    "updated": "2026-12-29",
+    "title": "Auto-Syncing awsr with Weekly AWS CLI v2 Releases in CI",
     "tags": [
       "rust",
       "aws",
@@ -5514,11 +5623,11 @@
       "cargo",
       "release"
     ],
-    "summary": "How GitHub Actions tracks daily AWS CLI v2 releases for awsr, diffs only changed services against the official CLI, and opens compatibility check PRs.",
+    "summary": "How awsr tracks AWS CLI v2 SDK model updates in GitHub Actions: regenerating Rust definitions, diffing only changed services, and gating releases.",
     "headings": [
       "What changes when you bump the version",
       "The version bump script",
-      "The daily workflow",
+      "The weekly workflow",
       "Comparing only the services that changed",
       "What I ported in 2.39.5",
       "A difference that showed up only on the runner"
@@ -5536,8 +5645,8 @@
     "pair": "/blog/2026/5499a8",
     "date": "2026-11-27",
     "datetime": "2026-11-27T18:04",
-    "updated": "2026-11-27",
-    "title": "lean-ritsuryo: Japanese statutory deadline and tax calculations in Lean 4, with proofs",
+    "updated": "2026-12-29",
+    "title": "lean-ritsuryo: Japanese Law Deadlines and Taxes in Lean 4",
     "tags": [
       "lean",
       "formal-verification",
@@ -5552,7 +5661,7 @@
       "nix",
       "testing"
     ],
-    "summary": "I built lean-ritsuryo, a Lean 4 library and CLI that computes the periods and tax amounts set by Japanese law.",
+    "summary": "lean-ritsuryo is a Lean 4 library and CLI for Japanese statutory deadlines and income tax calculations, with proofs matching the transcribed statute rules.",
     "headings": [
       "Trying it out",
       "Appeal period",
@@ -5594,7 +5703,7 @@
       "cli",
       "latex"
     ],
-    "summary": "I wrote an English paper on lean-ritsuryo, the Lean 4 library I introduced in an earlier post, and submitted it to aiXiv.",
+    "summary": "Notes on writing and submitting an English paper about the Lean 4 library lean-ritsuryo to aiXiv, covering what aiXiv is, the submission, and what was cut.",
     "headings": [
       "The invitation email",
       "What aiXiv is",
@@ -5617,7 +5726,7 @@
     "pair": "/blog/2026/12e5f6",
     "date": "2026-11-27",
     "datetime": "2026-11-27T17:50",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "Deploy GitHub Actions to Cloudflare Workers Without Tokens",
     "tags": [
       "github-actions",
@@ -5639,7 +5748,7 @@
       "What the emacs-doc build needs",
       "Build on GitHub Actions and deploy with Workers Builds",
       "1. Build the site and upload it to the release",
-      "2. Commit the SHA-256 to master",
+      "2. Commit the SHA-256 and advance the deploy branch",
       "3. Download and deploy the archive with Workers Builds",
       "What this setup means for deployments",
       "Similar setups on GitHub Pages"
@@ -5660,7 +5769,7 @@
     "date": "2026-11-27",
     "datetime": "2026-11-27T17:24",
     "updated": "2026-11-27",
-    "title": "vow: async/await for Emacs Lisp that you can step through in Edebug",
+    "title": "vow: Async/Await for Emacs Lisp With Edebug Stepping",
     "tags": [
       "emacs",
       "emacs-lisp",
@@ -5675,7 +5784,7 @@
       "process",
       "leaf-el"
     ],
-    "summary": "I rewrote chuntaro's promise.el into a library called vow. With vow, you can step through Emacs Lisp async/await functions in Edebug.",
+    "summary": "vow rewrites promise.el to bring async/await to Emacs Lisp with full Edebug stepping, explaining usage and how vow-await pauses and resumes execution.",
     "headings": [
       "What vow does",
       "Writing async/await in Emacs Lisp",
@@ -5715,7 +5824,7 @@
       "process",
       "leaf-el"
     ],
-    "summary": "chuntaroさんの promise.el を書き直して、vowというライブラリを作りました。",
+    "summary": "promise.elを書き直して作ったEmacs Lispのasync/awaitライブラリvowを紹介します。Edebugでステップ実行できる使い方と、vow-awaitで中断して再開する仕組みを解説します。",
     "headings": [
       "vowでできること",
       "Emacs Lispでasync/awaitを書く",
@@ -5755,7 +5864,7 @@
       "property-based-testing",
       "performance"
     ],
-    "summary": "Lean 4で書いて証明した関数をGoのパッケージから呼べるようにするleanfranのGo版を作りました。",
+    "summary": "Lean 4で証明した関数をGoパッケージから呼び出し、Goの関数もLeanで証明できるleanfranのGo版を紹介します。型変換やLeanの値をGo側で保持する4つの使い方を解説します。",
     "headings": [
       "4つの使い方",
       "GoのパッケージにLeanを書く",
@@ -5779,7 +5888,7 @@
     "pair": "/blog/2026/76293c",
     "date": "2026-11-25",
     "datetime": "2026-11-25T01:17",
-    "updated": "2026-11-25",
+    "updated": "2026-12-29",
     "title": "A Clojure core cheat sheet in math notation",
     "tags": [
       "clojure",
@@ -5794,7 +5903,7 @@
       "blog-stasis-src",
       "clojure-core"
     ],
-    "summary": "I wrote down 163 functions from clojure.core that work on sequences, collections and functions, each as a small formula.",
+    "summary": "A Clojure cheat sheet expressing 163 clojure.core functions for sequences, collections, and higher-order operations as compact math formulas by category.",
     "headings": [
       "Reading the notation",
       "How I grouped the functions",
@@ -5816,8 +5925,8 @@
     "pair": "/blog/2026/e4f733",
     "date": "2026-11-24",
     "datetime": "2026-11-24T12:16",
-    "updated": "2026-11-24",
-    "title": "Clojure本体をLeanと差分テストで調べて、HAMTとvector-ofに未報告の不具合を見つけた",
+    "updated": "2026-12-29",
+    "title": "Clojure 1.12.7本体をLean 4と差分テストで調べて、vector-ofとJava連携の不具合を見つけた",
     "tags": [
       "clojure",
       "lean",
@@ -5832,7 +5941,7 @@
       "java",
       "hamt"
     ],
-    "summary": "Koukyosyumeiさんの「著名なRust製OSSをLean 4で形式検証してみたら、めちゃめちゃバグが見つかった話」を読みました。",
+    "summary": "Clojure 1.12.7本体をLean 4のbv_decideと差分テストで検証し、vector-ofの無限reduceや型ヒントで結果が変わるJava連携の不具合を報告した記録です。",
     "headings": [
       "調べ方",
       "vector-ofのreduceが終わらない",
@@ -5843,6 +5952,7 @@
       "見つからなかったところ"
     ],
     "linksTo": [
+      "/article/clojure-ecosystem",
       "/blog/2026/23d62c",
       "/blog/2026/2ce74f",
       "/blog/2026/e17f91"
@@ -5857,8 +5967,8 @@
     "pair": "/blog/2026/8bda7e",
     "date": "2026-11-24",
     "datetime": "2026-11-24T12:16",
-    "updated": "2026-11-24",
-    "title": "I checked Clojure's core with Lean and differential testing and found unreported bugs in HAMT and vector-of",
+    "updated": "2026-12-29",
+    "title": "Checking Clojure Core with Lean 4 and Differential Testing",
     "tags": [
       "clojure",
       "lean",
@@ -5873,7 +5983,7 @@
       "java",
       "hamt"
     ],
-    "summary": "I read Koukyosyumei's article \"著名なRust製OSSをLean 4で形式検証してみたら、めちゃめちゃバグが見つかった話\" (in Japanese; the title means \"I formally verified well-known Rust OSS with Lean 4 and found a lot of…",
+    "summary": "Checking Clojure 1.12.7 core with Lean 4 bv_decide and differential testing uncovered vector-of reduce and reflective FI bugs, with three fixed in 1.13.",
     "headings": [
       "How I checked",
       "reduce on vector-of never finishes",
@@ -5884,6 +5994,7 @@
       "Where I found nothing"
     ],
     "linksTo": [
+      "/article/en/clojure-ecosystem",
       "/blog/2026/21ebbd",
       "/blog/2026/2d73c1",
       "/blog/2026/968559"
@@ -5898,7 +6009,7 @@
     "pair": "/blog/2026/88e5f5",
     "date": "2026-11-23",
     "datetime": "2026-11-23T01:00",
-    "updated": "2026-11-23",
+    "updated": "2026-12-29",
     "title": "Lean 4で証明した関数をPHPから呼べて、PHPの関数をLeanで証明できるleanfranのPHP版を作った",
     "tags": [
       "lean",
@@ -5914,7 +6025,7 @@
       "property-based-testing",
       "parser"
     ],
-    "summary": "Lean 4で書いて証明した関数をPHPのクラスから呼べるようにするleanfranのPHP版を作りました。",
+    "summary": "Lean 4で書いて証明した関数をPHPクラスから呼び出し、PHPの関数もLeanで証明できるleanfranのPHP版を紹介します。3つの使い方とPHPクラスへの型変換を解説します。",
     "headings": [
       "3つの使い方",
       "PHPのクラスにLeanを書く",
@@ -5976,7 +6087,7 @@
     "pair": "/blog/2026/5e0ecc",
     "date": "2026-11-21",
     "datetime": "2026-11-21T14:20",
-    "updated": "2026-11-21",
+    "updated": "2026-12-29",
     "title": "AIの「ソフトウェア工場」はいまどこまで来たのか",
     "tags": [
       "ai-agent",
@@ -5992,7 +6103,7 @@
       "nix",
       "compiler"
     ],
-    "summary": "コーディングエージェントを何体も並べて動かし、人がほとんど見ないままPRがマージされる開発を「ソフトウェア工場」と呼ぶ人が増えました。",
+    "summary": "複数のコーディングエージェントを並列に動かしてPRをマージするAIのソフトウェア工場について、2023年から2026年初頭までの推移と実例の報告を整理します。",
     "headings": [
       "2023年から2025年、1体から並列へ",
       "2026年の1月と2月、2つの動き",
@@ -6017,7 +6128,7 @@
     "pair": "/blog/2026/ca523a",
     "date": "2026-11-18",
     "datetime": "2026-11-18T18:08",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "Lean 4で時間のかかっている証明とtacticの位置を1コマンドで出すLeanwakeを作った",
     "tags": [
       "lean",
@@ -6033,7 +6144,7 @@
       "cli",
       "ci"
     ],
-    "summary": "Lean 4のプロジェクトで、時間のかかっている証明を1コマンドで上から順に出すCLI、Leanwakeを作りました。",
+    "summary": "Lean 4プロジェクトで遅い証明とtacticの位置を1コマンドで特定するCLIのLeanwakeを作りました。内訳の読み方、2回計測する理由、時間とheartbeatの違いを解説します。",
     "headings": [
       "時間のかかっている証明を出す",
       "内訳の読み方",
@@ -6057,7 +6168,7 @@
     "pair": "/blog/2026/28ac3e",
     "date": "2026-11-17",
     "datetime": "2026-11-17T16:37",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "e-Govの法令8,986件を90秒で検査して、条文を読んで確かめた食い違いを43法令で出すritsulintを作った",
     "tags": [
       "rust",
@@ -6074,7 +6185,7 @@
       "mutation-testing",
       "testing"
     ],
-    "summary": "日本の法令を検査するlinterのritsulintを作りました。e-Gov法令検索 が配っている法令XMLを読み、条文どうしが食い違っている箇所を警告として出します。",
+    "summary": "e-Gov法令検索のXML全8,986件を90秒で検査し、読み替え引用の欠落や前条の参照ずれなど43法令の食い違いを検出する日本の法令linterのritsulintを解説します。",
     "headings": [
       "読み替えの引用が条文にない",
       "「前条」が指す条が変わる",
@@ -6097,7 +6208,7 @@
     "pair": "/blog/2026/7fdcef",
     "date": "2026-11-17",
     "datetime": "2026-11-17T14:45",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "Lean本体と応答が同じで最大730倍速い言語サーバーLeansailを作った",
     "tags": [
       "lean",
@@ -6111,7 +6222,7 @@
       "lean-leanfran",
       "rust-lsp-touchstone"
     ],
-    "summary": "Leanの言語サーバーLeansailを作りました。Lean本体の言語サーバー Lean.Server をそのまま組み込んで、Mathlibで計測して遅いと分かった処理だけを直しています。",
+    "summary": "Lean本体のLean.Serverを組み込み、応答の一致を保ったままMathlibで最大730倍速く動作する言語サーバーLeansailの構成と計測に基づく高速化手法を解説します。",
     "headings": [
       "構成",
       "使い方",
@@ -6133,7 +6244,7 @@
     "pair": "/blog/2026/e3d3ca",
     "date": "2026-11-17",
     "datetime": "2026-11-17T12:43",
-    "updated": "2026-11-28",
+    "updated": "2026-12-29",
     "title": "おい、 LeanでMutation Test をやれ。定理品質を、測るために",
     "tags": [
       "lean",
@@ -6151,7 +6262,7 @@
       "rust-ritsuryo",
       "rust-ritsulint"
     ],
-    "summary": "mizchiさんの おい、 Mutation Test をやれ。テスト品質を、測るために は、AIで上げたカバレッジに安心する前にコードを書き換えたミュータントを作ってテストが落ちるかを見て、テストの品質を測ろうという記事です。",
+    "summary": "Lean 4の証明品質を測るミューテーションテストツールleanassayを解説します。実装を壊しても通る定理を検出し、lsp-touchstoneで検証した結果を紹介します。",
     "headings": [
       "証明が通る壊れた実装",
       "leanassayがすること",
@@ -6180,7 +6291,7 @@
     "pair": "/blog/2026/184d80",
     "date": "2026-11-17",
     "datetime": "2026-11-17T07:00",
-    "updated": "2026-12-21",
+    "updated": "2026-12-29",
     "title": "Lean 4をLean本体のparserで整形するleanwispを作った",
     "tags": [
       "lean",
@@ -6196,7 +6307,7 @@
       "linter",
       "nix"
     ],
-    "summary": "Lean 4のフォーマッタleanwispを作りました。Lean本体のparserで読んでLeanのformatterが作る文書をLeanの標準ライブラリとMathlibのスタイルガイドから決めた形に並べ直します。",
+    "summary": "Lean本体のparserを使ってLean 4コードを整形するフォーマッタleanwispを作りました。標準ライブラリとMathlibのスタイル規則、出力を壊さない検査方法を解説します。",
     "headings": [
       "整形の例",
       "Lean本体のparserを使う理由",
@@ -6233,7 +6344,7 @@
       "json",
       "authorization"
     ],
-    "summary": "HasuraはPostgreSQLのテーブルからGraphQLのAPIを作るサーバーで、気に入って使っているのですが、HasuraがどのようにSQLを生成するのかはこれまで調べていませんでした。",
+    "summary": "HasuraがGraphQLクエリをPostgreSQL向けの1本のSQLへコンパイルする仕組みを解説します。サーバー構成、クエリ処理の流れ、GraphQLとSQLの対応、権限の扱いまで追います。",
     "headings": [
       "構成",
       "クエリ1件の流れ",
@@ -6272,7 +6383,7 @@
       "testing",
       "nix"
     ],
-    "summary": "PEP 638 はPythonに構文マクロを足す提案で、 name! の形で書いたマクロをコンパイルするときにPythonで書いた関数が展開してASTを書き換えます。",
+    "summary": "Pythonに構文マクロを追加するPEP 638をCPython 3.15.2に実装しました。マクロの構文、コンパイル時のAST展開レイヤー、式内で文を動かすStmtExprを解説します。",
     "headings": [
       "マクロを書いて使う",
       "マクロの構文",
@@ -6292,7 +6403,7 @@
     "pair": "/blog/2026/bd0d48",
     "date": "2026-11-14",
     "datetime": "2026-11-14T20:15",
-    "updated": "2026-11-14",
+    "updated": "2026-12-29",
     "title": "A day at a MongoDB hackathon with 20 AI threads",
     "tags": [
       "mongodb",
@@ -6308,7 +6419,7 @@
       "testing",
       "github-pages"
     ],
-    "summary": "I joined the MongoDB hackathon in Toronto as a solo participant.",
+    "summary": "A solo developer log from the Toronto MongoDB hackathon running 20 AI threads in T3 Code to build the PayProof invoice app, demo video, site, and slides.",
     "headings": [
       "The event and what I built",
       "My setup in T3 Code",
@@ -6330,7 +6441,7 @@
     "pair": "/blog/2026/2baf8e",
     "date": "2026-11-14",
     "datetime": "2026-11-14T20:15",
-    "updated": "2026-11-14",
+    "updated": "2026-12-29",
     "title": "20のAIスレッドと参加したMongoDBハッカソンの一日",
     "tags": [
       "mongodb",
@@ -6346,7 +6457,7 @@
       "testing",
       "github-pages"
     ],
-    "summary": "トロントのMongoDBハッカソンに1人で参加してT3 Codeで複数のAIエージェントを動かしながら、PayProofという請求書処理アプリとその動画、サイト、発表資料を作りました。",
+    "summary": "トロントのMongoDBハッカソンに1人で参加し、T3 Codeで20のAIスレッドを並列稼働させて請求書処理アプリPayProofと発表資料を作り上げた1日の記録です。",
     "headings": [
       "イベントと作ったもの",
       "T3 Codeでの体制",
@@ -6368,7 +6479,7 @@
     "pair": "/blog/2026/21ebbd",
     "date": "2026-11-13",
     "datetime": "2026-11-13T12:21",
-    "updated": "2026-11-13",
+    "updated": "2026-12-29",
     "title": "LeanとRust、Python、TypeScript、Clojureを双方向につなぐleanfranを作った",
     "tags": [
       "lean",
@@ -6384,7 +6495,7 @@
       "testing",
       "differential-testing"
     ],
-    "summary": "Lean 4で書いて証明した関数をRust、Python、TypeScript、Clojureから呼べるleanfranを作りました。",
+    "summary": "Lean 4とRust、Python、TypeScript、Go、Clojureなど16言語を双方向につなぐトランスパイラleanfranを解説します。型と入力の検査や普段の言語での検証を扱います。",
     "headings": [
       "証明した関数をアプリケーションで使う",
       "対応する言語",
@@ -6407,7 +6518,7 @@
       "/blog/2026/dc65bb",
       "/blog/2026/ec8faf"
     ],
-    "inboundCount": 30
+    "inboundCount": 33
   },
   {
     "url": "/blog/2026/dc65bb",
@@ -6417,7 +6528,7 @@
     "pair": "/blog/2026/f29ae0",
     "date": "2026-11-11",
     "datetime": "2026-11-11T13:59",
-    "updated": "2026-11-11",
+    "updated": "2026-12-29",
     "title": "Lean 4で証明した関数をPythonから呼べるlean-pyを作った",
     "tags": [
       "lean",
@@ -6431,7 +6542,7 @@
       "lean-py",
       "lean-leanfran"
     ],
-    "summary": "Lean 4で書いて証明した関数をPythonから呼べるようにするlean-pyを作りました。",
+    "summary": "Lean 4で証明した関数をPythonから呼び出せるlean-pyの3つの使い方を解説します。Pythonファイル内でのLean記述、pydanticモデル変換、関数の証明に対応します。",
     "headings": [
       "3つの使い方",
       "PythonのファイルにLeanを書く",
@@ -6455,8 +6566,8 @@
     "pair": "/blog/2026/45f8b5",
     "date": "2026-11-09",
     "datetime": "2026-11-09T17:30",
-    "updated": "2026-11-09",
-    "title": "Leanで仕様に厳格なLSPのクライアントとサーバーを作り、既存のOSSに仕様違反を見つけた",
+    "updated": "2026-12-29",
+    "title": "LSPの通信を仕様と照らして検査するlsp-touchstoneを作った",
     "tags": [
       "lean",
       "rust",
@@ -6483,6 +6594,7 @@
       "使い方"
     ],
     "linksTo": [
+      "/blog/2026/23d62c",
       "/blog/2026/b43a06"
     ],
     "inboundCount": 4
@@ -6495,7 +6607,7 @@
     "pair": "/blog/2026/c37a82",
     "date": "2026-11-09",
     "datetime": "2026-11-09T14:40",
-    "updated": "2026-11-09",
+    "updated": "2026-12-29",
     "title": "Leanで証明した日付と税計算を、RustのcrateとWebページにした",
     "tags": [
       "lean",
@@ -6511,13 +6623,14 @@
       "webassembly",
       "crates-io"
     ],
-    "summary": "lean-ritsuryo は日本の法令が定める期間と税額の計算をLean 4で書き条文を写した仕様と一致することを証明したライブラリです。",
+    "summary": "日本の法令に基づく期間と税額の計算をLean 4で証明したlean-ritsuryoを、Rustのcrateとブラウザ上で動かせるWebページとして使える形にした仕組みを解説します。",
     "headings": [
       "ブラウザで計算する",
       "Rustから呼ぶ",
       "仕組み"
     ],
     "linksTo": [
+      "/blog/2026/23d62c",
       "/blog/2026/5499a8",
       "/blog/2026/b43a06"
     ],
@@ -6531,7 +6644,7 @@
     "pair": "/blog/2026/1ff994",
     "date": "2026-11-09",
     "datetime": "2026-11-09T09:58",
-    "updated": "2026-11-09",
+    "updated": "2026-12-29",
     "title": "Lean 4で証明した関数をRustから呼べるlean-rsを作った",
     "tags": [
       "lean",
@@ -6573,8 +6686,8 @@
     "pair": "/blog/2026/0fe13b",
     "date": "2026-11-06",
     "datetime": "2026-11-06T04:27",
-    "updated": "2026-11-06",
-    "title": "Rust製AWS CLI互換awsrの毎日追従CI: 本家v2との出力差分を自動検証",
+    "updated": "2026-12-29",
+    "title": "Rust製AWS CLI互換awsrの毎週追従CI: 本家v2との出力差分を自動検証",
     "tags": [
       "rust",
       "aws",
@@ -6589,11 +6702,11 @@
       "cargo",
       "release"
     ],
-    "summary": "AWS CLI v2互換のRust製CLI awsrで、本家の新バージョンに毎日追従するGitHub Actions互換テストCIを解説。差分のあるサービスだけを比較してPRを自動作成する仕組み。",
+    "summary": "Rust製AWS CLI互換ツールawsrで本家AWS CLI v2のSDKモデル更新に追従するGitHub Actions CIを解説。定義の再生成から変更サービスだけの出力差分比較、リリース判定まで自動化しています。",
     "headings": [
       "バージョンを上げると変わるもの",
       "バージョンを上げるスクリプト",
-      "毎日回すworkflow",
+      "毎週回すworkflow",
       "変わったサービスだけを比べる",
       "2.39.5で移植したもの",
       "runnerの上でだけ見つかった差分"
@@ -6612,7 +6725,7 @@
     "date": "2026-11-05",
     "datetime": "2026-11-05T20:05",
     "updated": "2026-11-05",
-    "title": "lean-clj: call Lean 4 functions from Clojure, and prove Clojure functions in Lean",
+    "title": "lean-clj: Call Lean 4 from Clojure and Prove Clojure Code",
     "tags": [
       "lean",
       "clojure",
@@ -6627,7 +6740,7 @@
       "malli",
       "cli"
     ],
-    "summary": "I wrote lean-clj, a library that lets you call functions written and proved in Lean 4 from Clojure, and prove properties of Clojure functions in Lean.",
+    "summary": "lean-clj lets you call Lean 4 verified functions from Clojure, compile Lean projects into Clojure namespaces, and prove properties of Clojure code in Lean.",
     "headings": [
       "Three ways to use it",
       "Write in Lean, call from Clojure",
@@ -6668,7 +6781,7 @@
       "malli",
       "cli"
     ],
-    "summary": "Lean 4で書いて証明した関数をClojureから呼びClojureで書いた関数の性質をLeanで証明するためのライブラリとしてlean-cljを作りました。",
+    "summary": "Lean 4で書いて証明した関数をClojureから呼び出し、Clojure関数の性質もLeanで証明できるライブラリlean-cljの3つの使い方と仕組みを紹介します。",
     "headings": [
       "3つの使い方",
       "Leanで書いてClojureから呼ぶ",
@@ -6693,7 +6806,7 @@
     "pair": "/blog/2026/f681b9",
     "date": "2026-11-05",
     "datetime": "2026-11-05T18:56",
-    "updated": "2026-11-05",
+    "updated": "2026-12-29",
     "title": "awsr: AWS CLI v2 in Rust, Same Output and Up to 550x Faster",
     "tags": [
       "rust",
@@ -6733,7 +6846,7 @@
     "pair": "/blog/2026/87e5cb",
     "date": "2026-11-05",
     "datetime": "2026-11-05T18:21",
-    "updated": "2026-11-05",
+    "updated": "2026-12-29",
     "title": "AWS CLI v2と出力が同じで最大550倍速いawsrをRustで作った",
     "tags": [
       "rust",
@@ -6749,7 +6862,7 @@
       "testing",
       "nix"
     ],
-    "summary": "AWS CLI v2のコマンドラインをそのまま受け付け、本家とバイト単位で同じ出力を返すCLI awsr をRustで作りました。",
+    "summary": "AWS CLI v2の引数をそのまま受け取り、バイト単位で同一の出力を最大550倍速く返すRust製CLIのawsrと、解析済みモデル埋め込みによる高速化手法を解説します。",
     "headings": [
       "使い方",
       "速さ",
@@ -6809,7 +6922,7 @@
     "pair": "/blog/2026/881c64",
     "date": "2026-11-04",
     "datetime": "2026-11-04T20:32",
-    "updated": "2026-11-27",
+    "updated": "2026-12-29",
     "title": "APIトークンを持たずにGitHub ActionsのビルドをCloudflare Workersへデプロイする",
     "tags": [
       "github-actions",
@@ -6825,14 +6938,14 @@
       "gettext",
       "make"
     ],
-    "summary": "GNU Emacsのマニュアルを日本語に機械翻訳したサイト https://emacs-doc.conao3.com をCloudflare Workersで公開していて、リポジトリの conao3/emacs-doc はpublicにしています。",
+    "summary": "APIトークンをSecretsに置かず、GitHub Actionsでビルドした成果物をGitHub Releaseとdeployブランチ経由でCloudflare Workersへデプロイする構成を解説します。",
     "headings": [
       "よくある方法はトークンをSecretsに置く",
       "Workers Buildsではemacs-docをビルドできない",
       "ビルドとデプロイを分ける",
       "1. Actionsがサイトを作ってReleaseに上げる",
-      "2. SHA-256をmasterにcommitする",
-      "3. Workers Buildsがtarを取ってデプロイする",
+      "2. SHA-256をmasterにcommitしてdeployブランチを更新する",
+      "3. Workers Buildsがdeployブランチからtarを取ってデプロイする",
       "この構成の性質",
       "似た構成の実例"
     ],
@@ -6928,7 +7041,7 @@
     "pair": "/blog/2026/232531",
     "date": "2026-11-03",
     "datetime": "2026-11-03T04:36",
-    "updated": "2026-11-03",
+    "updated": "2026-12-29",
     "title": "Leanで書く証明付きの日付と税計算",
     "tags": [
       "lean",
@@ -7023,13 +7136,13 @@
       "shell",
       "nix-update"
     ],
-    "summary": "nixpkgsに登録されているclj-kondoが少し古いバージョンだった。nixpkgsを更新するために調べたのでメモ。",
+    "summary": "nixpkgsの古いパッケージを新しい版へ更新する手順をclj-kondoを例に記録しました。更新作業の結論とPR作成時に役立つTipsを確認できます。",
     "headings": [
       "結論",
       "Tips"
     ],
     "linksTo": [],
-    "inboundCount": 0
+    "inboundCount": 1
   },
   {
     "url": "/blog/2025/f84aea",
@@ -7039,7 +7152,7 @@
     "pair": null,
     "date": "2025-12-02",
     "datetime": "2025-12-02",
-    "updated": "2025-12-02",
+    "updated": "2026-12-29",
     "title": "日本語レポートから始めるorg-modeとEmacs",
     "tags": [
       "emacs",
@@ -7055,7 +7168,7 @@
       "org-babel",
       "literate-programming"
     ],
-    "summary": "この記事は Emacs Advent Calendar 2025 の4日目の記事です。",
+    "summary": "Emacsとorg-modeで日本語レポートを書き始める手順を、起動やファイル準備から見出しの作成、基本文法まで画面の流れに沿って解説します。",
     "headings": [
       "日本語レポートの題材",
       "Emacsの起動とファイルの準備",

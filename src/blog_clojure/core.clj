@@ -714,6 +714,18 @@
        (post-list-markdown posts) "\n"))
 
 
+(defn tool-sites
+  []
+  (filter #(and (:url %) (str/starts-with? (:url %) (str site-url "/tools/"))) sites/sites))
+
+
+(defn tools-markdown
+  []
+  (->> (tool-sites)
+       (map (fn [{:keys [name url text]}] (str "- [" name "](" url "): " text)))
+       (str/join "\n")))
+
+
 (defn llms-txt
   [posts articles]
   (str "# " blog-name "\n\n"
@@ -733,6 +745,8 @@
        "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
        "- [サイト](" site-url sites/url ")\n"
        "- [Articles](" site-url "/article/)\n\n"
+       "## Tools\n\n"
+       (tools-markdown) "\n\n"
        (when (seq articles)
          (str "## Articles\n\n"
               (summary-list-markdown articles article-date) "\n\n"))
@@ -938,7 +952,9 @@
        "Content-Signal: search=yes, ai-input=yes, ai-train=no\n"
        "Disallow: /support/\n"
        "Allow: /\n\n"
-       "Sitemap: " site-url "/sitemap.xml\n"))
+       "Sitemap: " site-url "/sitemap.xml\n"
+       (apply str (map #(str "Sitemap: " (:url %) "sitemap.xml\n")
+                       (tool-sites)))))
 
 
 (defn json-ld

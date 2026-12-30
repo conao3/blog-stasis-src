@@ -152,11 +152,12 @@
         const external = !href.startsWith('/');
         htmlElement('a', { href, class: cls, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, links, label);
       };
-      if (node.url.startsWith('https://github.com/')) link(node.url, t('GitHub で見る', 'View on GitHub'), 'oss-map-github');
-      else if (node.url.startsWith('/')) link(node.url, t('ページを見る', 'Open page'), 'oss-map-page');
-      else link(node.url, t('リンクを開く', 'Open link'), 'oss-map-external');
+      const url = localized(node.url);
+      if (url.startsWith('https://github.com/')) link(url, t('GitHub で見る', 'View on GitHub'), 'oss-map-github');
+      else if (url.startsWith('/')) link(url, t('ページを見る', 'Open page'), 'oss-map-page');
+      else link(url, t('リンクを開く', 'Open link'), 'oss-map-external');
       const post = localized(node.post);
-      if (post && post !== node.url) link(post, t('記事を読む', 'Read post'), 'oss-map-post');
+      if (post && post !== url) link(post, t('記事を読む', 'Read post'), 'oss-map-post');
       const section = localized(node.section);
       if (section && document.getElementById(section)) {
         const jump = htmlElement('a', { href: `#${section}`, class: 'oss-map-section-link' }, links, t('本文の該当節へ', 'Jump to section'));

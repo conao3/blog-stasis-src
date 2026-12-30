@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 436" width="1100" height="436" role="img" aria-label="Domain.leanを単一の定義元として、編集時の型検査を担うContent Mapperと実行用バンドルを担うunpluginプラグインを組み合わせる構成図">
+  <defs>
+    <style>
+      .sans {
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+        font-variant-ligatures: none;
+        font-feature-settings: "liga" 0, "clig" 0;
+        text-rendering: geometricPrecision;
+      }
+      .mono {
+        font-family: Menlo, Consolas, 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+        font-variant-ligatures: none;
+        font-feature-settings: "liga" 0, "clig" 0;
+        text-rendering: geometricPrecision;
+      }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5681ff"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0cad8e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="436" rx="14" ry="14" fill="#16181d"/>
+
+  <!-- Left shared source box -->
+  <rect x="22" y="22" width="234" height="392" rx="12" ry="12" fill="#181f2c" stroke="#476299" stroke-width="1.5"/>
+  <text x="40" y="64" class="mono" font-size="20" font-weight="700" fill="#e6edf3">Domain.lean</text>
+  <text x="40" y="110" class="sans" font-size="20" fill="#b6c2d2">定理付きの関数</text>
+  <text x="40" y="142" class="mono" font-size="20" fill="#8fb3ff">applyDiscount</text>
+  <text x="40" y="192" class="sans" font-size="20" fill="#b6c2d2">制約付きの構造体</text>
+  <text x="40" y="224" class="mono" font-size="20" fill="#8fb3ff">Discount</text>
+  <text x="40" y="286" class="sans" font-size="20" fill="#5ce0c3">単一の定義元</text>
+  <text x="40" y="320" class="sans" font-size="20" fill="#b6c2d2">生成TSを置かない</text>
+
+  <!-- Source -> Lane 1 arrow -->
+  <line x1="256" y1="116" x2="295" y2="116" stroke="#5681ff" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Source -> Lane 2 arrow -->
+  <line x1="256" y1="319" x2="295" y2="319" stroke="#0cad8e" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+  <!-- Lane 1: Edit time & Type checking -->
+  <rect x="298" y="22" width="780" height="154" rx="12" ry="12" fill="#1c212b" stroke="#314266" stroke-width="1.5"/>
+  <text x="318" y="55" class="sans" font-size="22" font-weight="700" fill="#8fb3ff">編集時の型検査とLSP: Content Mapper</text>
+
+  <rect x="318" y="72" width="350" height="88" rx="10" ry="10" fill="#131720" stroke="#476299" stroke-width="1.5"/>
+  <text x="336" y="106" class="mono" font-size="20" font-weight="700" fill="#e6edf3">leanfran content-mapper</text>
+  <text x="336" y="140" class="sans" font-size="20" fill="#b6c2d2">仮想TSと位置対応を返す</text>
+
+  <line x1="668" y1="116" x2="706" y2="116" stroke="#5681ff" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <rect x="714" y="72" width="344" height="88" rx="10" ry="10" fill="#131720" stroke="#5681ff" stroke-width="2"/>
+  <text x="732" y="106" class="sans" font-size="20" font-weight="700" fill="#e6edf3">TypeScript 7.1のtscとLSP</text>
+  <text x="732" y="140" class="sans" font-size="20" fill="#8fb3ff">型検査と.leanへの定義移動</text>
+
+  <!-- Lane 2: Bundlers & Test runners -->
+  <rect x="298" y="192" width="780" height="222" rx="12" ry="12" fill="#172422" stroke="#0cad8e" stroke-width="2"/>
+  <text x="318" y="225" class="sans" font-size="22" font-weight="700" fill="#5ce0c3">バンドルとテスト実行: leanfranのunpluginプラグイン</text>
+
+  <rect x="318" y="242" width="350" height="154" rx="10" ry="10" fill="#111a19" stroke="#2d7a69" stroke-width="1.5"/>
+  <text x="336" y="276" class="mono" font-size="20" font-weight="700" fill="#e6edf3">leanfran/vite など</text>
+  <text x="336" y="308" class="sans" font-size="20" fill="#b6c2d2">Lean検査とTSコード生成</text>
+  <text x="336" y="340" class="sans" font-size="20" fill="#b6c2d2">oxc-parserで型を空白消去</text>
+  <text x="336" y="372" class="sans" font-size="20" fill="#5ce0c3">最新ESMとSource Map出力</text>
+
+  <line x1="668" y1="319" x2="706" y2="319" stroke="#0cad8e" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+  <rect x="714" y="242" width="344" height="154" rx="10" ry="10" fill="#111a19" stroke="#0cad8e" stroke-width="2"/>
+  <text x="732" y="276" class="sans" font-size="20" font-weight="700" fill="#e6edf3">Rollup系: Vite, Vitest</text>
+  <text x="732" y="308" class="sans" font-size="20" fill="#e6edf3">webpack系: webpack, Rspack</text>
+  <text x="732" y="340" class="sans" font-size="20" fill="#e6edf3">esbuild系: esbuild, Bun</text>
+  <text x="732" y="372" class="sans" font-size="20" fill="#5ce0c3">古い生成JSが残らない</text>
+</svg>

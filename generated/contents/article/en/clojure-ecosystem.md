@@ -1,7 +1,8 @@
 Title: A Map of My Clojure Ecosystem Work with Lean 4 and Rust
-Updated: 2026-12-10 13:57
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /article/clojure-ecosystem
+Summary: Map of Clojure ecosystem tools built with Lean 4 and Rust, covering clantic, cljsound, Grafir, cljember, leanclove, and upstream Clojure core bug reports.
 
 
 This page maps out the problems I want to solve in the Clojure ecosystem, the open-source projects I have published, and my bug reports to Clojure core.
@@ -27,8 +28,7 @@ Problems tend to show up in four areas.
 -   In GraphQL resolver layers, it is hard to see which SQL queries will run and where authorization checks might be missing before running the query.
 -   In `clojure.core` itself, edge-case bugs remain in areas that ordinary unit tests rarely exercise.
 
-I am not building a new statically typed Lisp or forcing heavy type annotations onto existing codebases.
-Instead, I write only the error-prone core logic in Lean 4, prove its properties there, and deliver tools that plug directly into existing Clojure code and Malli schemas.
+I write only the error-prone core logic in Lean 4, prove its properties there, and ship tools that plug directly into existing Clojure code and Malli schemas without requiring heavy type annotations.
 
 A custom compiler translates the proved functions into Clojure or Rust.
 Users get the benefits without installing Lean 4.
@@ -43,13 +43,17 @@ At the runtime layer, I check the behavior of Clojure itself and its standard li
 The target is Clojure 1.12.7.
 
 I checked integer and bit operations in the Java implementation and `gvec.clj` with Lean 4's `bv_decide`, and ran differential tests against persistent data structures and Java interop.
-That work surfaced bugs such as these.
+That work surfaced bugs including non-termination when calling `reduce` on a dropped `vector-of` of 65505 or more elements, along with issues in `reduce-kv` and functional interface adapters.
 
--   Calling `reduce` on a dropped `vector-of` never terminates when the vector has 65505 or more elements.
--   Calling `dissoc` on a HAMT hash collision node can make another key unreachable.
+Among the filed tickets, `CLJ-2994`, `CLJ-2996`, and `CLJ-2997` are fixed in Clojure 1.13.0-alpha12.
+`CLJ-2995` on HAMT `HashCollisionNode.without` was closed as a duplicate of `CLJ-1372` because equal keys are expected to share the same `hash`, while `CLJ-3004`, `CLJ-3006`, and `CLJ-3007` remain open.
 
-I reported these two issues on ask.clojure.org, and other bugs from the same investigation covering `vector-of` with `reduce-kv` and functional interface adapters were filed in Clojure's JIRA as `CLJ-2996` and `CLJ-2997`.
 Full reproduction steps and verification details are in [my post on checking Clojure's core with Lean and differential testing](/blog/2026/e4f733).
+
+I also ran Guava's collection conformance test suite `guava-testlib` against Clojure collections.
+That testing caught missing and duplicated elements in persistent vector parallel `Stream` splits via `spliterator`, which I reported as [CLJ-3009](https://clojure.atlassian.net/browse/CLJ-3009).
+
+The test harness and reproduction details are in [Guava Collection Tests Catch a Clojure Vector Stream Bug](/blog/2026/2d73c1).
 
 
 ## Math specs and Lean 4 definitions for clojure.core
@@ -58,7 +62,7 @@ To document standard library behavior concisely, I published [a Clojure core che
 Every example in the table is executed and verified against Clojure itself.
 
 On the Lean 4 side, I maintain [conao3/lean-leanclove](https://github.com/conao3/lean-leanclove).
-It defines 46 functions such as `partition-all` and `frequencies` in Lean 4 along with reusable theorems about their properties.
+It defines functions from `clojure.core` along with string, set, and transducer functions in Lean 4, each paired with reusable theorems about their properties.
 
 
 # 2. Runtime validation and static type checking around Malli
@@ -84,10 +88,13 @@ Its type-checking core is proved sound in Lean 4.
 It ships as a native Rust binary and LSP server that runs in milliseconds without a JVM.
 It reads `:malli/schema` metadata and `m/=>` schemas directly across namespaces.
 
-Tested against 124 files from real Clojure OSS repositories, it produced zero false positives.
+Tested against 124 unannotated files from real Clojure OSS repositories, it emitted zero false warnings, confirming that unannotated code stays free of noise.
 
 It also provides SARIF output for GitHub Code Scanning and a GitHub Action.
 Usage examples and benchmark numbers are in [the clantic and cljsound post](/blog/2026/771955).
+
+I also built a prototype that pairs `cljsound` with TypeScript 7.1 Content Mappers to run `tsc --noEmit` and editor go-to-definition directly on `.clj` files.
+The setup and results are in [TypeScript 7.1 Content Mappers and cljsound for Clojure](/blog/2026/491a1a).
 
 
 # 3. Practical libraries with verified cores
@@ -127,6 +134,15 @@ Details and measurements are in [the leanassay post](/blog/2026/e3d3ca).
 Its design and findings are described in [the lsp-touchstone post](/blog/2026/45f8b5).
 
 
+## cljember
+
+[conao3/rust-cljember](https://github.com/conao3/rust-cljember) is a CLI that combines Tree-sitter code exploration and warm nREPL management for AI agents.
+
+It supports `deps.edn`, `project.clj`, and `bb.edn` projects, keeping project inspection and REPL evaluation fast.
+
+Design details and usage are in [the cljember post](/blog/2026/f5300d).
+
+
 # Design boundaries and limits
 
 
@@ -144,7 +160,7 @@ Rather than replacing them, my tools build on their output and Malli schemas to 
 ## Expand from a zero-false-positive core
 
 Trying to type-check every Clojure macro and dynamic reflection pattern leads to noisy false positives that developers end up ignoring.
-Instead, I expand from the subset where a warning means a definite bug with zero false positives.
+I grow coverage from the subset where a warning signals a definite bug with zero false positives.
 
 Where a type cannot be determined statically, the checker emits no warning.
 
@@ -193,8 +209,15 @@ Here is how each project and post fits together.
 
 <tr>
 <td class="org-left">Runtime and stdlib</td>
+<td class="org-left">Guava test suite</td>
+<td class="org-left">Parallel Stream bug finding via guava-testlib</td>
+<td class="org-left"><a href="/blog/2026/2d73c1">Post</a> / <a href="/en/contributions/">Reports</a></td>
+</tr>
+
+<tr>
+<td class="org-left">Runtime and stdlib</td>
 <td class="org-left">conao3/lean-leanclove</td>
-<td class="org-left">48 clojure.core functions defined in Lean 4 with theorems</td>
+<td class="org-left">clojure.core, string, set, and transducer functions defined in Lean 4 with theorems</td>
 <td class="org-left"><a href="https://github.com/conao3/lean-leanclove">GitHub</a></td>
 </tr>
 
@@ -217,6 +240,13 @@ Here is how each project and post fits together.
 <td class="org-left">conao3/rust-cljsound</td>
 <td class="org-left">Static Malli schema checking with a Lean 4 verified core</td>
 <td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="/blog/2026/771955">Post</a></td>
+</tr>
+
+<tr>
+<td class="org-left">Static typing and LSP</td>
+<td class="org-left">TypeScript 7.1 Content Mappers</td>
+<td class="org-left">TypeScript 7.1 type checking and LSP on .clj via cljsound</td>
+<td class="org-left"><a href="/blog/2026/491a1a">Post</a></td>
 </tr>
 
 <tr>
@@ -246,6 +276,13 @@ Here is how each project and post fits together.
 <td class="org-left">Strict LSP client and server specification testing</td>
 <td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="/blog/2026/45f8b5">Post</a></td>
 </tr>
+
+<tr>
+<td class="org-left">Shared foundation</td>
+<td class="org-left">conao3/rust-cljember</td>
+<td class="org-left">Tree-sitter code exploration and warm nREPL CLI for deps.edn, project.clj, and bb.edn</td>
+<td class="org-left"><a href="https://github.com/conao3/rust-cljember">GitHub</a> / <a href="/blog/2026/f5300d">Post</a></td>
+</tr>
 </tbody>
 </table>
 
@@ -253,7 +290,6 @@ Here is how each project and post fits together.
 # Ongoing updates
 
 Going forward, I plan to widen cljsound's coverage of real-world Clojure idioms and add more verified-core examples across practical libraries including clantic and Grafir.
-For AI-agent development speed, I also published [the cljember post](/blog/2026/f5300d) covering Tree-sitter code slicing and warm nREPL management.
 
 As coverage grows and new Clojure projects are released, I will keep this map and the [portfolio OSS map](/en/portfolio/) up to date together.
 

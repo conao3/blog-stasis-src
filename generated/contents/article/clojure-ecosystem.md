@@ -1,5 +1,6 @@
 Title: ClojureエコシステムにLean 4とRustで貢献するための全体地図
-Updated: 2026-12-10 13:57
+Updated: 2026-12-29 12:57
+Summary: Clojureエコシステム向けに公開しているLean 4形式検証とRust製ツール群の全体地図。clanticやcljsound、Grafir、cljember、leancloveの役割と本体への不具合報告を整理しています。
 
 
 このページはClojureエコシステムで解決したい課題、公開OSS、Clojure本体への不具合報告のつながりを整理した地図です。
@@ -37,16 +38,21 @@ Clojureではマップやベクタといった不変データをそのまま扱�
 
 ## Clojure本体の検証と報告
 
-まず処理系の層では、Clojure本体と標準ライブラリ `clojure.core` の振る舞いを確かめています。
+処理系の層では、Clojure本体と標準ライブラリ `clojure.core` の振る舞いを確かめています。
 対象はClojure 1.12.7です。
 
-Java実装と `gvec.clj` の整数やビット演算をLean 4の `bv_decide` で検査し、永続データ構造とJava相互運用を差分テストで調べたところ、次の不具合が見つかりました。
+Java実装と `gvec.clj` の整数やビット演算をLean 4の `bv_decide` で検査し、永続データ構造とJava相互運用を差分テストで調べました。
+その結果、 `vector-of` を `drop` してから `reduce` すると65505件以上で処理が終わらなくなる件や、 `reduce-kv` と関数型インターフェース周りの不具合が見つかりました。
 
--   `vector-of` を `drop` してから `reduce` すると、65505件以上で処理が終わらなくなります。
--   HAMTのハッシュ衝突ノードから `dissoc` したときに、別のキーが取り出せなくなることがあります。
+報告したチケットのうち `CLJ-2994` と `CLJ-2996` 、 `CLJ-2997` の3件はClojure 1.13.0-alpha12で修正済みです。
+HAMTの `HashCollisionNode.without` に関する `CLJ-2995` は等しいキーが同じ `hash` を持つ前提から `CLJ-1372` のDuplicateとしてクローズされ、 `CLJ-3004` と `CLJ-3006` 、 `CLJ-3007` はOpenの状態です。
 
-この2件はask.clojure.orgへ報告し、同じ調査で見つかった `vector-of` と `reduce-kv` の件や関数型インターフェースの件もClojureのJIRAに `CLJ-2996` と `CLJ-2997` として登録されました。
 検証手順と再現コードの詳細は [Clojure本体をLeanと差分テストで調べた記事](/blog/2026/8bda7e) にまとめています。
+
+さらにGuavaのコレクション適合テストである `guava-testlib` をClojureのコレクションへ適用する検証も行いました。
+この調査では永続ベクタの並列 `Stream` を支える `spliterator` で要素の欠落や重複が起きる不具合が見つかり、 [CLJ-3009](https://clojure.atlassian.net/browse/CLJ-3009) として報告しています。
+
+再現手順とテストの組み立て方は [GuavaのコレクションテストでClojureベクタの並列Streamの不具合を見つけた](/blog/2026/e17f91) に書いています。
 
 
 ## clojure.coreの数式化とLean 4定義
@@ -55,7 +61,7 @@ Java実装と `gvec.clj` の整数やビット演算をLean 4の `bv_decide` で
 掲載した例はすべてClojure実機で確かめています。
 
 Lean 4側で使える関数群として [conao3/lean-leanclove](https://github.com/conao3/lean-leanclove) も公開しています。
-ライブラリには `partition-all` や `frequencies` など46個の関数をLean 4上に定義し、再利用できる性質の定理を付けています。
+`clojure.core` や文字列、集合、トランスデューサの関数を定理つきでLean 4に定義しています。
 
 
 # 2. Malliを軸にした実行時境界と静的型検査
@@ -81,10 +87,14 @@ Lean 4側で使える関数群として [conao3/lean-leanclove](https://github.c
 ネイティブRustバイナリとして配布する静的型チェッカー兼LSPサーバーで、JVMなしでミリ秒単位で動きます。
 関数に書かれた `:malli/schema` メタデータや `m/=>` のスキーマを名前空間をまたいで読み取ります。
 
-実在するClojure OSSの124ファイルで試したところ、誤検知は0件でした。
+スキーマ未注釈の実在Clojure OSS 124ファイルへ適用したところ、誤った警告は0件でした。
+未注釈の既存コードにノイズを出さないことを確かめています。
 
 GitHub Code Scanning向けのSARIF出力とGitHub Actionも用意しています。
 詳しい使い方と実測結果は [clanticとcljsoundの紹介記事](/blog/2026/dfce8d) に書いています。
+
+TypeScript 7.1のContent Mappersと組み合わせた試作も公開しています。
+`cljsound` の出力を通じて `.clj` ファイル上で `tsc --noEmit` による型検査やエディタの定義ジャンプを動かす構成で、詳細は [TypeScript 7.1のContent MappersとcljsoundでClojureに型検査とLSPを通す](/blog/2026/8ac927) にまとめています。
 
 
 # 3. 検証済みコアを持つ実用ライブラリ
@@ -124,6 +134,15 @@ LSPサーバーとクライアントの通信が仕様どおりかを厳格に�
 設計の詳細は [lsp-touchstoneの紹介記事](/blog/2026/ccc5ed) に書いています。
 
 
+## cljember
+
+AIエージェント向けのTree-sitterコード探索と常駐nREPLを1つにまとめたCLIが [conao3/rust-cljember](https://github.com/conao3/rust-cljember) です。
+
+`deps.edn` と `project.clj` 、 `bb.edn` に対応しており、プロジェクト構成の読み取りとREPL評価の起動コストを抑えられます。
+
+設計と使い方は [cljemberの紹介記事](/blog/2026/002908) にまとめています。
+
+
 # 設計の方針と限界
 
 
@@ -148,7 +167,7 @@ Clojureのマクロや動的なリフレクションまで無理に型で扱お�
 
 ## 形式証明の対象外をテストで補う
 
-Lean 4で証明できるのはLean上のモデルが持つ性質までです。
+Lean 4で証明できる範囲はLean上のモデルが持つ性質までです。
 変換器、JVMランタイム、Clojure実機との一致は証明の対象外になるため、次のテストで動作を確かめています。
 
 -   cljsoundでClojure 1.12.7の実機と結果を比べるテスト
@@ -190,8 +209,15 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 
 <tr>
 <td class="org-left">処理系と標準ライブラリ</td>
+<td class="org-left">Guava適合テスト</td>
+<td class="org-left">guava-testlibによる並列Streamの不具合検証</td>
+<td class="org-left"><a href="/blog/2026/e17f91">検証記事</a> / <a href="/ja/contributions/">報告一覧</a></td>
+</tr>
+
+<tr>
+<td class="org-left">処理系と標準ライブラリ</td>
 <td class="org-left">conao3/lean-leanclove</td>
-<td class="org-left">clojure.coreの48関数を定理つきでLean 4に定義</td>
+<td class="org-left">clojure.coreや文字列、集合、トランスデューサの関数を定理つきでLean 4に定義</td>
 <td class="org-left"><a href="https://github.com/conao3/lean-leanclove">GitHub</a></td>
 </tr>
 
@@ -214,6 +240,13 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <td class="org-left">conao3/rust-cljsound</td>
 <td class="org-left">Lean 4で証明したコアでMalliスキーマを静的に検査</td>
 <td class="org-left"><a href="https://github.com/conao3/rust-cljsound">GitHub</a> / <a href="/blog/2026/dfce8d">紹介記事</a></td>
+</tr>
+
+<tr>
+<td class="org-left">静的型検査とLSP</td>
+<td class="org-left">TypeScript 7.1 Content Mappers連携</td>
+<td class="org-left">cljsoundと連携して.clj上でtsc型検査とLSPを実行</td>
+<td class="org-left"><a href="/blog/2026/8ac927">試作記事</a></td>
 </tr>
 
 <tr>
@@ -243,6 +276,13 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 <td class="org-left">LSPクライアントとサーバーの仕様検査</td>
 <td class="org-left"><a href="https://github.com/conao3/rust-lsp-touchstone">GitHub</a> / <a href="/blog/2026/ccc5ed">紹介記事</a></td>
 </tr>
+
+<tr>
+<td class="org-left">共通基盤</td>
+<td class="org-left">conao3/rust-cljember</td>
+<td class="org-left">deps.edn、project.clj、bb.edn対応のTree-sitter探索と常駐nREPL CLI</td>
+<td class="org-left"><a href="https://github.com/conao3/rust-cljember">GitHub</a> / <a href="/blog/2026/002908">紹介記事</a></td>
+</tr>
 </tbody>
 </table>
 
@@ -250,7 +290,6 @@ Lean 4で証明できるのはLean上のモデルが持つ性質までです。
 # これからの更新
 
 今後はcljsoundで検査できる実コードの範囲を広げ、clanticやGrafirを含む実用ライブラリの検証事例も増やす予定です。
-AIエージェント向けのTree-sitter探索と常駐nREPLをまとめた [cljemberの紹介記事](/blog/2026/002908) も公開しています。
 
 対応範囲の拡大や新しいClojure向けツールの公開にあわせて、このページと [ポートフォリオのOSS関係図](/ja/portfolio/) も更新します。
 

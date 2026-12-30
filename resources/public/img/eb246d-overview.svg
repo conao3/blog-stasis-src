@@ -22,15 +22,15 @@
   </defs>
 
   <rect x="0" y="0" width="1100" height="860" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="28" y="44" class="title">同じ 1 &lt;&lt; mr_e で評価幅が食い違い、証明器ではなくレビューで見つかった</text>
-  <text x="28" y="76" class="sub">CPython の merge_init と Meta atlas-lean の照合境界（int 32-bit、Py_ssize_t 64-bit 環境）</text>
+  <text x="28" y="44" class="title">同じ1 &lt;&lt; mr_eで評価幅が食い違い、証明器ではなくレビューで見つかった</text>
+  <text x="28" y="76" class="sub">CPythonのmerge_initとMeta atlas-leanの照合境界: int 32-bit、Py_ssize_t 64-bit環境</text>
 
   <!-- Top Flow: 3 Stages (each width=322, inner padding 18px => 286px usable) -->
   <rect x="28" y="102" width="322" height="168" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
   <rect x="46" y="118" width="286" height="36" rx="8" fill="#475569"/>
-  <text x="189" y="143" class="badge" text-anchor="middle">1. CPython の実コード</text>
+  <text x="189" y="143" class="badge" text-anchor="middle">1. CPythonの実コード</text>
   <text x="46" y="188" class="node code">(1 &lt;&lt; mr_e) - 1</text>
-  <text x="46" y="220" class="desc">定数 1 は 32-bit int</text>
+  <text x="46" y="220" class="desc">定数1は32-bit int</text>
   <text x="46" y="250" class="desc">抜粋はバイト一致検査</text>
 
   <line x1="350" y1="186" x2="385" y2="186" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-slate)"/>
@@ -39,50 +39,50 @@
   <rect x="407" y="118" width="286" height="36" rx="8" fill="#dc2626"/>
   <text x="550" y="143" class="badge" text-anchor="middle">2. 抜粋とモデルの照合</text>
   <text x="407" y="188" class="warn">人手レビューで指摘</text>
-  <text x="407" y="220" class="desc">C は 32-bit、初版は 64-bit</text>
-  <text x="407" y="250" class="desc">保証範囲を README へ</text>
+  <text x="407" y="220" class="desc">Cは32-bit、初版は64-bit</text>
+  <text x="407" y="250" class="desc">保証範囲をREADMEへ</text>
 
   <line x1="711" y1="186" x2="746" y2="186" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
 
   <rect x="750" y="102" width="322" height="168" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
   <rect x="768" y="118" width="286" height="36" rx="8" fill="#059669"/>
-  <text x="911" y="143" class="badge" text-anchor="middle">3. Lean 4 の証明器</text>
+  <text x="911" y="143" class="badge" text-anchor="middle">3. Lean 4の証明器</text>
   <text x="768" y="188" class="ok">モデル内部の定理を検査</text>
-  <text x="768" y="220" class="desc">minrun 1〜64 を証明</text>
-  <text x="768" y="250" class="desc">C との一致は対象外</text>
+  <text x="768" y="220" class="desc">minrun 1〜64を証明</text>
+  <text x="768" y="250" class="desc">Cとの一致は対象外</text>
 
   <!-- Bottom Section: 4 Width Comparisons (2-tier rows so code and description never collide or clip) -->
-  <text x="28" y="314" class="sec">4 つの式で変わるシフトの評価幅と格納時の扱い（e は mr_e の略）</text>
+  <text x="28" y="314" class="sec">4つの式で変わるシフトの評価幅と格納時の扱い、eはmr_eの略</text>
 
   <!-- Row 1: Old C -->
   <rect x="28" y="332" width="1044" height="114" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
   <rect x="46" y="348" width="156" height="36" rx="8" fill="#dc2626"/>
-  <text x="124" y="373" class="badge" text-anchor="middle">修正前の C</text>
+  <text x="124" y="373" class="badge" text-anchor="middle">修正前のC</text>
   <text x="224" y="373" class="node code">(1 &lt;&lt; mr_e) - 1</text>
-  <text x="224" y="405" class="desc">32-bit int で計算し、e &lt;= 30 は値を保って 64-bit へ格納</text>
-  <text x="224" y="433" class="warn">e = 31 は表現不能、e &gt;= 32 はシフト数過大で未定義動作</text>
+  <text x="224" y="405" class="desc">32-bit intで計算し、e &lt;= 30は値を保って64-bitへ格納</text>
+  <text x="224" y="433" class="warn">e = 31は表現不能、e &gt;= 32はシフト数過大で未定義動作</text>
 
   <!-- Row 2: Lean initial -->
   <rect x="28" y="460" width="1044" height="114" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
   <rect x="46" y="476" width="156" height="36" rx="8" fill="#2563eb"/>
-  <text x="124" y="501" class="badge" text-anchor="middle">Lean 初版</text>
+  <text x="124" y="501" class="badge" text-anchor="middle">Lean初版</text>
   <text x="224" y="501" class="node code">(1 &lt;&lt;&lt; e) - 1</text>
-  <text x="224" y="533" class="desc">64-bit BitVec で計算してそのまま格納</text>
-  <text x="224" y="561" class="desc">C 側の 32-bit 評価との差は定理の対象外</text>
+  <text x="224" y="533" class="desc">64-bit BitVecで計算してそのまま格納</text>
+  <text x="224" y="561" class="desc">C側の32-bit評価との差は定理の対象外</text>
 
   <!-- Row 3: Lean revised -->
   <rect x="28" y="588" width="1044" height="114" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
   <rect x="46" y="604" width="156" height="36" rx="8" fill="#d97706"/>
-  <text x="124" y="629" class="badge" text-anchor="middle">Lean 変更後</text>
+  <text x="124" y="629" class="badge" text-anchor="middle">Lean変更後</text>
   <text x="224" y="629" class="node code">((((1 : BitVec 32) &lt;&lt;&lt; e) - 1).zeroExtend 64)</text>
-  <text x="224" y="661" class="desc">32-bit で減算後に 64-bit へゼロ拡張する独自モデル規約</text>
-  <text x="224" y="689" class="amber">e &gt;= 32 は 4294967295 固定。e = 33 で修正後 C と初めて乖離</text>
+  <text x="224" y="661" class="desc">32-bitで減算後に64-bitへゼロ拡張する独自モデル規約</text>
+  <text x="224" y="689" class="amber">e &gt;= 32は4294967295固定。e = 33で修正後Cと初めて乖離</text>
 
   <!-- Row 4: Fixed C -->
   <rect x="28" y="716" width="1044" height="114" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
   <rect x="46" y="732" width="156" height="36" rx="8" fill="#059669"/>
-  <text x="124" y="757" class="badge" text-anchor="middle">修正後の C</text>
+  <text x="124" y="757" class="badge" text-anchor="middle">修正後のC</text>
   <text x="224" y="757" class="node code">((Py_ssize_t)1 &lt;&lt; mr_e) - 1</text>
-  <text x="224" y="789" class="desc">64-bit Py_ssize_t で計算してそのまま格納</text>
-  <text x="224" y="817" class="ok">意図どおり 64-bit 幅で計算し未定義動作を解消</text>
+  <text x="224" y="789" class="desc">64-bit Py_ssize_tで計算してそのまま格納</text>
+  <text x="224" y="817" class="ok">意図どおり64-bit幅で計算し未定義動作を解消</text>
 </svg>

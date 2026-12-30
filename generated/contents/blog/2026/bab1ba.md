@@ -1,7 +1,8 @@
 Title: AIの「ソフトウェア工場」はいまどこまで来たのか
 Date: 2026-11-21 14:20
-Updated: 2026-11-21 14:20
+Updated: 2026-12-29 12:57
 Tags: ai-agent history vercel-board software-factory claude-code codex llm git testing linter nix compiler
+Summary: 複数のコーディングエージェントを並列に動かしてPRをマージするAIのソフトウェア工場について、2023年から2026年初頭までの推移と実例の報告を整理します。
 
 
 コーディングエージェントを何体も並べて動かし、人がほとんど見ないままPRがマージされる開発を「ソフトウェア工場」と呼ぶ人が増えました。
@@ -74,9 +75,10 @@ Simon Willisonの [紹介](https://simonwillison.net/2026/Feb/7/software-factory
 同じ2か月のあいだには工場という言葉を使わない報告も3本出ています。
 
 1月にCursorが長時間の自律コーディングの [報告](https://cursor.com/blog/scaling-agents) を出しました。
-最初は全員が同じ立場でロックを取り合う構成を試したものの、20体いても2、3体ぶんの速さしか出なかったと書いています。
+最初は全員が対等な立場でロックファイルを取り合う構成を試したものの、20体が2、3体分の速さに落ちたと書いています。
 
-階層をなくす構成もうまくいかず、最終的に計画役と作業役と判定役に分けてブラウザを一から作らせました。
+次にロックを楽観的並行制御へ置き換えた構成も試しましたが、階層なしでは作業が噛み合いませんでした。
+最終的に計画役と作業役と判定役に分けてブラウザを一から作らせています。
 品質を見る統合役も置いたのですが、そこで作業が滞ったので外したそうです。
 
 2月にはAnthropicが [Cコンパイラの実験](https://www.anthropic.com/engineering/building-c-compiler) を公開しました。
@@ -193,8 +195,8 @@ Symphonyのように検査を終えた仕事を人が受け入れる事例もあ
 
 OpenAIとStrongDMとAnthropicの報告では、コードを書く仕事がエージェントに移り、人は仕様と検査と環境を用意しています。
 
-Lauren Tanは [講演](https://ai.engineer/code/2026/talks/lauren-tan) で、エージェントが同じ失敗を繰り返すなら注意書きを増やすより型やlintやテストで防ぐよう勧めました。
-月に約11,000件のPRで差し戻しが約0.5%だったとも報告しています。
+Lauren Tanさんは [講演](https://ai.engineer/code/2026/talks/lauren-tan) で、エージェントが同じ失敗を繰り返すなら注意書きを増やすより型やlintやテストで防ぐよう勧めました。
+前月1か月間にマージされた約11,000件のPRのうち、revertされた割合が約0.5%だったとも報告しています。
 
 ただ工場の成果を示す数字はどれも当事者が公表したものです。
 VercelはBoardで作り直したv0の工場がPRの50%超をマージしていると公表していますが、分母と集計期間と差し戻しの割合は示していません。
@@ -256,8 +258,8 @@ Symphonyがタスクごとに用意する作業場や冒頭のポストの図に
 デスクトップの管理サーバーは着手できる状態のタスクを取り出して、ラベルで指定されたPCでワーカーのエージェントを起動します。
 1台のPCが同時に受け持つタスクは5件までで、ワーカーのターンが終わると管理サーバーは結果をタスクの状態に反映して指揮役に通知します。
 
-設定とコードは [agent-board.nix](https://github.com/conao3/nixos-configuration/blob/master/home-manager/features/agent-board.nix) と [agent-board-server.py](https://github.com/conao3/nixos-configuration/blob/master/pkgs/agent-board-server.py) に置いてあります。
-自分で書いたのは約500行のPythonの管理サーバーだけで、タスクを並べることと同じタスクを複数のワーカーに渡さないこと、結果を記録することはBoardに任せました。
+設定とコードは [agent-board.nix](https://github.com/conao3/nixos-configuration/blob/80e9298/home-manager/features/agent-board.nix) と [agent-board-server.py](https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py) に置いてあります。
+自分で書いた当時の管理サーバーは約500行のPythonで、タスクを並べることと同じタスクを複数のワーカーに渡さないこと、結果を記録することはBoardに任せました。
 
 タスクのスレッドに返信すると同じワーカーが続きを進め、作業の途中ならワーカーはそのターンの中で返信を受け取ります。
 ブラウザで依頼を書いて返事をするだけで仕事を進められます。

@@ -1,9 +1,10 @@
 Title: AI software factories: how far parallel coding agents have come
 Date: 2026-11-27 19:50
-Updated: 2026-11-27 19:50
+Updated: 2026-12-29 12:57
 Lang: en
 Original: /blog/2026/bab1ba
 Tags: ai-agent history vercel-board software-factory claude-code codex llm git testing linter nix compiler
+Summary: An overview of AI software factories running parallel coding agents with minimal human review, tracing 2023 to early 2026 shifts and published results.
 
 
 More and more people call it a "software factory" when many coding agents run in parallel and PRs get merged with almost no human looking at them.
@@ -76,10 +77,11 @@ StrongDM gives a cost guideline: if you are not spending $1,000 on tokens per en
 In the same two months three reports came out that do not use the word factory.
 
 In January Cursor published a [report](https://cursor.com/blog/scaling-agents) on long-running autonomous coding.
-Cursor first tried a setup where all agents had equal standing and competed for locks, and wrote that 20 agents ran only as fast as 2 or 3.
+Cursor first tried equal-status agents coordinating through a lock file, which slowed 20 agents to the throughput of 2 or 3.
 
-A setup without a hierarchy did not work either, and in the end Cursor split the agents into planners, workers and a judge and had them build a browser from scratch.
-Cursor also added an integrator to check quality, but removed it because the work piled up there.
+Next it tried replacing locks with optimistic concurrency control, but the work still struggled without a hierarchy.
+In the end Cursor split the agents into planners, workers, and a judge to build a browser from scratch.
+It also added a separate integrator role to check quality, then removed it after it became a bottleneck.
 
 In February Anthropic published its [C compiler experiment](https://www.anthropic.com/engineering/building-c-compiler).
 
@@ -195,8 +197,8 @@ In some cases, as with Symphony, a human accepts the work after it passes the ch
 
 In the reports from OpenAI, StrongDM and Anthropic, the work of writing code moved to the agents, and humans prepare the specifications, the checks and the environment.
 
-In a [talk](https://ai.engineer/code/2026/talks/lauren-tan), Lauren Tan recommended that when an agent repeats the same mistake, you prevent it with types, lints or tests instead of adding more warnings to the instructions.
-She also reported about 11,000 PRs a month with about 0.5% of them sent back.
+In a [talk](https://ai.engineer/code/2026/talks/lauren-tan), Lauren Tan recommended that when an agent repeats the same mistake, you prevent it with types, lints, or tests instead of adding more warnings to the instructions.
+She also reported roughly 11,000 PRs merged in the previous month, with about 0.5% of them reverted.
 
 The numbers that show what these factories achieve all come from the people who run them.
 Vercel says the v0 factory it rebuilt on Board merges more than 50% of its PRs, but gives neither the denominator, the period, nor the share of PRs sent back.
@@ -258,8 +260,8 @@ The orchestrator splits the work into units that a worker can finish in one turn
 The management server on the desktop takes the tasks that are ready to start and starts a worker agent on the PC that the task's label names.
 One PC takes up to 5 tasks at a time, and when a worker's turn ends, the management server writes the result to the state of the task and notifies the orchestrator.
 
-The configuration and the code are in [agent-board.nix](https://github.com/conao3/nixos-configuration/blob/master/home-manager/features/agent-board.nix) and [agent-board-server.py](https://github.com/conao3/nixos-configuration/blob/master/pkgs/agent-board-server.py).
-I wrote only the management server, about 500 lines of Python, and left queuing the tasks, keeping one task from going to several workers, and recording the results to Board.
+The configuration and the code are in [agent-board.nix](https://github.com/conao3/nixos-configuration/blob/80e9298/home-manager/features/agent-board.nix) and [agent-board-server.py](https://github.com/conao3/nixos-configuration/blob/80e9298/pkgs/agent-board-server.py).
+At that commit, I wrote only the management server in about 500 lines of Python, and left queuing the tasks, keeping one task from going to several workers, and recording the results to Board.
 
 When I reply in the thread of a task, the same worker continues the work, and if the worker is in the middle of a turn, it receives the reply within that turn.
 I can move the work forward by writing a request in the browser and replying.

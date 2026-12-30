@@ -1,9 +1,10 @@
-Title: vow: async/await for Emacs Lisp that you can step through in Edebug
+Title: vow: Async/Await for Emacs Lisp With Edebug Stepping
 Date: 2026-11-27 17:24
 Updated: 2026-11-27 18:05
 Lang: en
 Original: /blog/2026/7d9eba
 Tags: emacs emacs-lisp async macro promise edebug release vow-el emacs-31 javascript process leaf-el
+Summary: vow rewrites promise.el to bring async/await to Emacs Lisp with full Edebug stepping, explaining usage and how vow-await pauses and resumes execution.
 
 
 I rewrote chuntaro's [promise.el](https://github.com/chuntaro/emacs-promise) into a library called vow.

@@ -1,7 +1,8 @@
-Title: Metaのcode-proofでnginxのQUICパーサをバグ探索し、サニタイザでは検出できないバグ2件を見つけた
+Title: Metaのcode-proofで修正前nginxのQUICパーサを検証し、既知の修正済みバグ2件を再検出した
 Date: 2026-12-15 23:30
 Updated: 2026-12-15 23:30
 Tags: lean formal-verification c nginx quic code-proof differential-testing testing sanitizer rfc9000 ai-agent
+Summary: MetaのLean 4形式検証スキルcode-proofを修正前nginxのQUICパーサで検証。RFC 9000の仕様から既知の修正済みCパーサバグ2件をAIエージェントが再検出できるか3リビジョンで実測しました。
 
 
 Metaが2026年12月14日に公開した [code-proof](https://github.com/facebookresearch/code-proof) は、コーディングエージェントがLean 4を使ってCコードのバグ検出や正しさの証明を行う形式検証スキルです。
