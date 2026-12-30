@@ -82,6 +82,7 @@
 (deftest robots-txt-declares-tool-sitemaps
   (let [txt core/robots-txt]
     (doseq [url ["https://s.conao3.com/sitemap.xml"
+                 "https://s.conao3.com/games/sitemap.xml"
                  "https://s.conao3.com/tools/elispore/sitemap.xml"
                  "https://s.conao3.com/tools/json-schema-diff/sitemap.xml"
                  "https://s.conao3.com/tools/money-split/sitemap.xml"
@@ -98,7 +99,8 @@
     (is (some? tools-index))
     (is (< pages-index tools-index blogs-index))
     (is (str/includes? txt "## Tools\n\n"))
-    (doseq [url ["https://s.conao3.com/tools/elispore/"
+    (doseq [url ["https://s.conao3.com/games/"
+                 "https://s.conao3.com/tools/elispore/"
                  "https://s.conao3.com/tools/json-schema-diff/"
                  "https://s.conao3.com/tools/money-split/"
                  "https://s.conao3.com/tools/ritsulint/"

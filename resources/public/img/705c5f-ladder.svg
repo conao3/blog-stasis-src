@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 910" width="1100" height="910" fill="#0f172a">
+<defs>
+  <style>
+    text {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      text-rendering: geometricPrecision;
+    }
+  </style>
+  <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 1 1 L 9 5 L 1 9 z" fill="#1e293b"/>
+  </marker>
+  <marker id="arr-l" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 9 1 L 1 5 L 9 9 z" fill="#1e293b"/>
+  </marker>
+  <marker id="arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 1 1 L 9 5 L 1 9 z" fill="#334155"/>
+  </marker>
+</defs>
+<rect width="1100" height="910" fill="#ffffff"/>
+
+<text x="24" y="44" font-size="24" font-weight="700" fill="#0f172a">三角関数から GL_n ラングランズへ: 方程式の言語と波の言語</text>
+<text x="24" y="76" font-size="20" fill="#1e293b">単位円 e^(iθ) の角度を 2 cos θ で読む発想が類体論から一般階数 GL_n まで貫く</text>
+
+<rect x="24" y="96" width="1062" height="84" rx="8" ry="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+<rect x="38" y="112" width="160" height="52" rx="6" ry="6" fill="#e2e8f0"/>
+<text x="118" y="145" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">鍵となる発想</text>
+<text x="216" y="132" font-size="21" font-weight="700" fill="#0f172a">2 cos θ = e^(iθ) + e^(-iθ) は複素単位円上の回転固有値の和</text>
+<text x="216" y="164" font-size="20" fill="#1e293b">実数の余弦では複雑な累乗則が、複素固有値 z = e^(iθ) なら掛け算 z^k になる</text>
+
+<rect x="34" y="198" width="192" height="40" rx="6" ry="6" fill="#e2e8f0"/>
+<text x="130" y="225" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">例を読む順</text>
+
+<rect x="238" y="198" width="318" height="40" rx="6" ry="6" fill="#e2e8f0"/>
+<text x="397" y="225" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">方程式の言語 (ガロア側)</text>
+
+<rect x="564" y="198" width="196" height="40" rx="6" ry="6" fill="#f1f5f9"/>
+<text x="662" y="225" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">一致データ</text>
+
+<rect x="768" y="198" width="318" height="40" rx="6" ry="6" fill="#dbeafe"/>
+<text x="927" y="225" font-size="20" font-weight="700" text-anchor="middle" fill="#1e3a8a">波の言語 (保型側)</text>
+
+<line x1="18" y1="264" x2="18" y2="854" stroke="#334155" stroke-width="2.5" marker-end="url(#arr-down)"/>
+
+
+<rect x="34" y="254" width="192" height="134" rx="8" ry="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="130" y="306" font-size="20" font-weight="700" text-anchor="middle" fill="#0369a1">階数 1 (可換)</text>
+<text x="130" y="346" font-size="20" text-anchor="middle" fill="#0f172a">GL₁ 類体論 (定理)</text>
+
+<rect x="238" y="254" width="318" height="134" rx="8" ry="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="252" y="306" font-size="21" font-weight="700" fill="#0f172a">x² + 1 ≡ 0 (mod p)</text>
+<text x="252" y="348" font-size="20" fill="#1e293b">奇素数 p で解 ⇔ p = u² + v²</text>
+
+<line x1="564" y1="321.0" x2="760" y2="321.0" stroke="#1e293b" stroke-width="2.2" marker-start="url(#arr-l)" marker-end="url(#arr-r)"/>
+<rect x="570" y="272" width="184" height="34" rx="4" ry="4" fill="#ffffff"/>
+<text x="662" y="296" font-size="20" font-weight="700" text-anchor="middle" fill="#0369a1">符号 ±1 一致</text>
+<text x="662" y="360" font-size="20" text-anchor="middle" fill="#1e293b">Dirichlet L</text>
+
+<rect x="768" y="254" width="318" height="134" rx="8" ry="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="782" y="306" font-size="21" font-weight="700" fill="#0f172a">周期 4 の指標 χ₋₄(p)</text>
+<text x="782" y="348" font-size="20" fill="#1e293b">χ₋₄(p) = sin(πp/2)</text>
+
+
+<rect x="34" y="408" width="192" height="134" rx="8" ry="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="130" y="460" font-size="20" font-weight="700" text-anchor="middle" fill="#0f766e">階数 2 (非可換)</text>
+<text x="130" y="500" font-size="20" text-anchor="middle" fill="#0f172a">GL₂ 重み 1 (定理)</text>
+
+<rect x="238" y="408" width="318" height="134" rx="8" ry="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="252" y="460" font-size="21" font-weight="700" fill="#0f172a">x³ - 2 ≡ 0 (mod p)</text>
+<text x="252" y="502" font-size="20" fill="#1e293b">S₃: 合同条件で分類不可</text>
+
+<line x1="564" y1="475.0" x2="760" y2="475.0" stroke="#1e293b" stroke-width="2.2" marker-start="url(#arr-l)" marker-end="url(#arr-r)"/>
+<rect x="570" y="426" width="184" height="34" rx="4" ry="4" fill="#ffffff"/>
+<text x="662" y="450" font-size="20" font-weight="700" text-anchor="middle" fill="#0f766e">根の数 - 1 = a_p</text>
+<text x="662" y="514" font-size="20" text-anchor="middle" fill="#1e293b">p > 3 で一致</text>
+
+<rect x="768" y="408" width="318" height="134" rx="8" ry="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="782" y="460" font-size="21" font-weight="700" fill="#0f172a">重み 1 形式 η(6z)η(18z)</text>
+<text x="782" y="502" font-size="20" fill="#1e293b">a₇ = -1 (0個), a₃₁ = 2 (3個)</text>
+
+
+<rect x="34" y="562" width="192" height="138" rx="8" ry="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="130" y="614" font-size="20" font-weight="700" text-anchor="middle" fill="#1d4ed8">階数 2 (幾何)</text>
+<text x="130" y="654" font-size="20" text-anchor="middle" fill="#0f172a">GL₂ 保型性 (定理)</text>
+
+<rect x="238" y="562" width="318" height="138" rx="8" ry="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="252" y="614" font-size="21" font-weight="700" fill="#0f172a">楕円曲線 E の解の個数</text>
+<text x="252" y="656" font-size="20" fill="#1e293b">a_p = 2√p cos θ_p (良素数)</text>
+
+<line x1="564" y1="631.0" x2="760" y2="631.0" stroke="#1e293b" stroke-width="2.2" marker-start="url(#arr-l)" marker-end="url(#arr-r)"/>
+<rect x="570" y="580" width="184" height="34" rx="4" ry="4" fill="#ffffff"/>
+<text x="662" y="604" font-size="20" font-weight="700" text-anchor="middle" fill="#1d4ed8">角度 θ_p 一致</text>
+<text x="662" y="668" font-size="20" text-anchor="middle" fill="#1e293b">Hasse-Weil L</text>
+
+<rect x="768" y="562" width="318" height="138" rx="8" ry="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="782" y="614" font-size="21" font-weight="700" fill="#0f172a">重み 2 新形式 (Γ₀(N) 商)</text>
+<text x="782" y="656" font-size="20" fill="#1e293b">ヘッケ作用素の同時固有波</text>
+
+
+<rect x="34" y="720" width="192" height="146" rx="8" ry="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+<text x="130" y="772" font-size="20" font-weight="700" text-anchor="middle" fill="#c2410c">任意階数 n</text>
+<text x="130" y="812" font-size="20" text-anchor="middle" fill="#0f172a">全 GL_n (予想)</text>
+
+<rect x="238" y="720" width="318" height="146" rx="8" ry="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+<text x="252" y="772" font-size="21" font-weight="700" fill="#0f172a">既約な方程式の行列データ</text>
+<text x="252" y="814" font-size="20" fill="#1e293b">n 次元ガロア表現</text>
+
+<line x1="564" y1="793.0" x2="760" y2="793.0" stroke="#1e293b" stroke-width="2.2" marker-start="url(#arr-l)" marker-end="url(#arr-r)"/>
+<rect x="570" y="738" width="184" height="34" rx="4" ry="4" fill="#ffffff"/>
+<text x="662" y="762" font-size="20" font-weight="700" text-anchor="middle" fill="#c2410c">全良素数で一致</text>
+<text x="662" y="826" font-size="20" text-anchor="middle" fill="#1e293b">代数的範囲 1対1</text>
+
+<rect x="768" y="720" width="318" height="146" rx="8" ry="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+<text x="782" y="772" font-size="21" font-weight="700" fill="#0f172a">代数的な GL_n 保型表現</text>
+<text x="782" y="814" font-size="20" fill="#1e293b">全素数で同時固有な波</text>
+
+</svg>

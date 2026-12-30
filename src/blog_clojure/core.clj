@@ -716,7 +716,10 @@
 
 (defn tool-sites
   []
-  (filter #(and (:url %) (str/starts-with? (:url %) (str site-url "/tools/"))) sites/sites))
+  (filter #(and (:url %)
+                (or (str/starts-with? (:url %) (str site-url "/tools/"))
+                    (str/starts-with? (:url %) (str site-url "/games/"))))
+          sites/sites))
 
 
 (defn tools-markdown
