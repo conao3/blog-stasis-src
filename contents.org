@@ -57541,9 +57541,8 @@ Start with =pnpm run demo:broken= or =nix develop --command make demo-broken= to
 * 三角関数を複素数で見る感覚で、ラングランズ予想が正しい世界を覗く
 :properties:
 :export_file_name: generated/contents/blog/2026/705c5f
-:export_date: 2026-12-29 23:40
-:export_updated: 2026-12-29 23:40
-:export_draft: t
+:export_date: 2026-12-30 00:58
+:export_updated: 2026-12-30 00:58
 :export_tags: math number-theory langlands modular-forms elliptic-curves lean formal-verification python katex trigonometry complex-analysis blog-stasis-src
 :export_summary: 三角関数を複素単位円で見直す感覚を出発点に、楕円曲線のフロベニウス角、3次方程式とモジュラー形式、対称べき関手性によるラマヌジャン予想の背理法まで、数体上のGL_nラングランズ予想が正しい世界を検算コードと図で解説します。
 :end:
@@ -57873,7 +57872,341 @@ Leanのカーネルを通過しても、仮定が空虚になっていないか�
 まずは上のPythonコードを手元で動かして、素数ごとに\(2\cos\theta_p\)と無限積の係数が揃う感触を味わってみてください。
 
 なるほど分からん。
+* Exploring a World Where the Langlands Conjecture Holds Through Trigonometry and Complex Numbers
+:properties:
+:export_file_name: generated/contents/blog/2026/a0cd4f
+:export_date: 2026-12-30 00:58
+:export_updated: 2026-12-30 00:58
+:export_lang: en
+:export_original: /blog/2026/705c5f
+:export_tags: math number-theory langlands modular-forms elliptic-curves lean formal-verification python katex trigonometry complex-analysis blog-stasis-src
+:export_summary: From complex unit-circle trig to Frobenius angles, modular forms, and symmetric-power functoriality, explore the GL_n Langlands conjecture with Python checks and diagrams.
+:end:
 
+Real trigonometric functions make far more sense once you view them as rotations on the complex unit circle \(e^{i\theta}\).
+That same intuition leads straight into \(a_p = 2\sqrt{p}\cos\theta_p\), the gateway equation for looking at the Langlands conjecture.
+
+Here \(\mathrm{GL}_n\) denotes the group of invertible \(n \times n\) matrices, and \(n\) is called the rank.
+On the equation side, each prime \(p\) produces an \(n \times n\) matrix.
+
+On the wave side, highly symmetric functions such as modular forms and automorphic representations, written as series in \(q = e^{2\pi i z}\), produce their own coefficients.
+The Langlands conjecture claims that the eigenvalue data on both sides match at every prime.
+
+On 2026-12-29, the anonymous repository =constantterm/gln= published a suite of Lean 4 proofs totaling roughly 18.16 million lines.
+In this post, we trace what a world where the \(\mathrm{GL}_n\) Langlands conjecture holds over number fields looks like, using Python verification scripts and diagrams.
+At the end, we also check where the verification of =constantterm/gln= currently stands based on primary sources.
+
+[[./resources/public/img/a0cd4f-ladder.svg]]
+
+** The Core Idea: \(\cos\theta\) as the Trace of \(e^{i\theta}\) on the Complex Unit Circle
+
+A real cosine can be rewritten in terms of a point \(z = e^{i\theta}\) on the complex unit circle:
+
+\[
+\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad 2\cos\theta = z + z^{-1}
+\]
+
+The trace (the sum of diagonal entries) of a 2D real rotation matrix is exactly \(2\cos\theta\).
+If you only stare at real \(\cos\theta\), addition formulas and \(k\)-tuple angle identities look messy.
+
+Lift the picture to the underlying complex eigenvalues \(z = e^{i\theta}\) and \(z^{-1} = e^{-i\theta}\), and the view clears up.
+Multiplying an angle by \(k\) becomes taking the \(k\)-th power \(z^k\).
+
+Reading observed real numbers as sums of eigenvalues on the complex unit circle is the single thread running through this entire post.
+
+** From the Commutative Rank-1 World to Non-Commutative Territory
+
+Start with the quadratic congruence \(x^2 + 1 \equiv 0 \pmod p\).
+The even prime \(p = 2\) is an exception, so we restrict to odd primes \(p\).
+
+An odd prime \(p\) admits a solution if and only if \(p = u^2 + v^2\) is a sum of two squares.
+That condition matches the period-4 multiplicative character \(\chi_{-4}(p) = \sin(\pi p/2)\).
+The number of solutions is exactly \(1 + \chi_{-4}(p)\).
+
+\begin{equation*}
+\chi_{-4}(p) = \sin\!\left(\frac{\pi p}{2}\right) =
+\begin{cases}
++1 & (p \equiv 1 \pmod 4) \\
+-1 & (p \equiv 3 \pmod 4)
+\end{cases}
+\end{equation*}
+
+A period-4 wave obtained by sampling a sine function at integer points decides whether the equation has solutions \(\bmod p\).
+
+Whenever an equation has a commutative Galois group, its splitting behavior across primes always reduces to a congruence condition modulo some period \(N\).
+That is the rank-1 (\(\mathrm{GL}_1\)) world of class field theory.
+
+*** The Non-Commutative Wall in the Cubic \(x^3 - 2\)
+
+Raise the degree by 1 to \(x^3 - 2 \equiv 0 \pmod p\), and the rules change.
+For primes \(p > 3\), the congruence has 0, 1, or 3 roots.
+
+Its Galois group is the non-commutative symmetric group \(S_3\) permuting the 3 roots.
+Because of that, no congruence condition \(p \bmod N\) for any modulus \(N\) can classify the root count.
+
+Take \(p = 7\) and \(p = 31\): both satisfy \(p \equiv 1 \pmod 3\).
+Yet \(p = 7\) has 0 roots, while \(p = 31\) has 3 roots (\(x = 4, 7, 20\)).
+
+A 1D periodic congruence wave cannot capture this behavior, so a weight-1 cusp modular form steps in:
+
+\[
+\eta(6z)\eta(18z) = q\prod_{n=1}^{\infty}(1 - q^{6n})(1 - q^{18n}) = \sum_{n=1}^{\infty} a_n q^n
+\]
+
+Expand this infinite product and read off the coefficient \(a_p\) of \(q^p\); for every prime \(p > 3\), \((\text{number of roots}) - 1 = a_p\) holds.
+
+The corresponding \(2 \times 2\) matrix has eigenvalues given by roots of unity on the unit circle: \((1, 1)\), \((1, -1)\), or \((\omega, \omega^2)\).
+Their sums are \(2, 0, -1\), which fixes \(a_p\) to those exact 3 values.
+
+That puts this cubic equation inside the rank-2 framework.
+The numbers line up cleanly: \(a_5 = 0\) gives 1 root, \(a_7 = -1\) gives 0 roots, and \(a_{31} = 2\) gives 3 roots.
+
+[[./resources/public/img/a0cd4f-chi4-and-s3.svg]]
+
+** Why Counting Points on an Elliptic Curve Produces \(\cos\theta_p\)
+
+Move one step further to the conductor-11 elliptic curve \(E: y^2 + y = x^3 - x^2\).
+This is one of the most basic elliptic curves, listed as [[https://www.lmfdb.org/EllipticCurve/Q/11/a/3][LMFDB 11.a3]].
+
+For each prime \(p \neq 11\) of good reduction, count the solutions \((x, y)\) over the finite field \(\mathbb{F}_p\).
+Add 1 point at infinity to get the projective point count \(\#E(\mathbb{F}_p)\), and define the deviation from the expected count \(p + 1\) as \(a_p = p + 1 - \#E(\mathbb{F}_p)\).
+
+On the wave side sits a normalized weight-2 cuspidal newform:
+
+\[
+f(z) = q\prod_{n=1}^{\infty}(1 - q^n)^2(1 - q^{11n})^2 = \sum_{n=1}^{\infty} a_n q^n
+\]
+
+By the modularity theorem for elliptic curves, the coefficient of \(q^p\) in \(f(z)\) equals the curve's \(a_p\) for every good prime \(p \neq 11\).
+
+This correspondence also sits at the heart of the proof of Fermat's Last Theorem.
+A hypothetical counterexample yields a semistable Frey curve, which modularity maps to an automorphic wave.
+
+Applying Ribet's level lowering then forces a nonzero weight-2 cusp form of level 2 to exist.
+That space is 0-dimensional, giving a contradiction.
+
+*** Verifying Both Matches Locally in Python
+
+A short Python script verifies both the conductor-11 elliptic curve and the cubic \(x^3 - 2\) directly.
+
+#+begin_src python
+import math
+
+def expand_q_product(factors, limit):
+    c = [0] * (limit + 1)
+    c[1] = 1
+    for step, power in factors:
+        for _ in range(power):
+            for n in range(1, limit // step + 1):
+                for k in range(limit, n * step, -1):
+                    c[k] -= c[k - n * step]
+    return c
+
+f11 = expand_q_product([(1, 2), (11, 2)], 25)
+print("=== Elliptic curve y^2 + y = x^3 - x^2 (conductor 11) ===")
+for p in [2, 3, 5, 7, 13, 17, 19]:
+    pts = 1 + sum((y*y + y - x*x*x + x*x) % p == 0 for x in range(p) for y in range(p))
+    ap = p + 1 - pts
+    print(f"p={p:2d}: #E(Fp)={pts:2d}, a_p={ap:+2d}, q^p coeff={f11[p]:+2d}, 2cos(θ_p)={ap / math.sqrt(p):+.4f}")
+print(f"p= 5, k=2: a_25={f11[25]:+d}, a_25/5={f11[25] / 5:+.4f}")
+
+eta_6_18 = expand_q_product([(6, 1), (18, 1)], 44)
+print("\n=== Cubic equation x^3 - 2 ≡ 0 (mod p) ===")
+for p in [5, 7, 13, 19, 31, 37, 43]:
+    roots = sum((x*x*x - 2) % p == 0 for x in range(p))
+    print(f"p={p:2d} (mod 3={p % 3}): roots={roots}, roots-1={roots - 1:+2d}, a_p={eta_6_18[p]:+2d}")
+#+end_src
+
+Running the script prints the counted solutions side by side with the infinite-product coefficients, matching at every prime.
+
+#+begin_example
+=== Elliptic curve y^2 + y = x^3 - x^2 (conductor 11) ===
+p= 2: #E(Fp)= 5, a_p=-2, q^p coeff=-2, 2cos(θ_p)=-1.4142
+p= 3: #E(Fp)= 5, a_p=-1, q^p coeff=-1, 2cos(θ_p)=-0.5774
+p= 5: #E(Fp)= 5, a_p=+1, q^p coeff=+1, 2cos(θ_p)=+0.4472
+p= 7: #E(Fp)=10, a_p=-2, q^p coeff=-2, 2cos(θ_p)=-0.7559
+p=13: #E(Fp)=10, a_p=+4, q^p coeff=+4, 2cos(θ_p)=+1.1094
+p=17: #E(Fp)=20, a_p=-2, q^p coeff=-2, 2cos(θ_p)=-0.4851
+p=19: #E(Fp)=20, a_p=+0, q^p coeff=+0, 2cos(θ_p)=+0.0000
+p= 5, k=2: a_25=-4, a_25/5=-0.8000
+
+=== Cubic equation x^3 - 2 ≡ 0 (mod p) ===
+p= 5 (mod 3=2): roots=1, roots-1=+0, a_p=+0
+p= 7 (mod 3=1): roots=0, roots-1=-1, a_p=-1
+p=13 (mod 3=1): roots=0, roots-1=-1, a_p=-1
+p=19 (mod 3=1): roots=0, roots-1=-1, a_p=-1
+p=31 (mod 3=1): roots=3, roots-1=+2, a_p=+2
+p=37 (mod 3=1): roots=0, roots-1=-1, a_p=-1
+p=43 (mod 3=1): roots=3, roots-1=+2, a_p=+2
+#+end_example
+
+*** Frobenius Angles \(\theta_p\) and Symmetric-Power Trigonometry
+
+[[./resources/public/img/a0cd4f-frobenius-angles.svg]]
+
+Why does a cosine show up when we count points on an elliptic curve?
+The answer lies in the two roots of the quadratic \(X^2 - a_p X + p = 0\).
+
+These two roots are the Frobenius eigenvalues, and by Hasse's theorem they are complex conjugates of absolute value \(\sqrt{p}\).
+Dividing both roots by \(\sqrt{p}\) moves them onto the unit circle as \(\alpha_p = e^{i\theta_p}\) and \(\beta_p = e^{-i\theta_p}\).
+
+Adding them brings back our opening cosine identity:
+
+\[
+\frac{a_p}{\sqrt{p}} = \alpha_p + \beta_p = e^{i\theta_p} + e^{-i\theta_p} = 2\cos\theta_p
+\]
+
+For \(p = 2\), we have \(a_2 / \sqrt{2} = -\sqrt{2}\), which puts the angle at \(\theta_2 = 135^\circ\) on the nose.
+For \(p = 5\), we get \(2\cos\theta_5 = 1/\sqrt{5}\).
+
+This angle governs more than the prime-index coefficients.
+At a good prime \(p\), dividing the \(p^k\)-th coefficient of the \(q\)-expansion by \(p^{k/2}\) produces the trace of the \(k\)-th symmetric power:
+
+\[
+\frac{a_{p^k}}{p^{k/2}} = \frac{\sin((k + 1)\theta_p)}{\sin\theta_p}
+\]
+
+Plug in \(p = 5\) and \(k = 2\), and you get \(a_{25}/5 = (2\cos\theta_5)^2 - 1 = -4/5\).
+That agrees with =a_25=-4= in the Python output above.
+Lifting the data to an angle \(\theta_p\) on the complex unit circle locks down all higher prime-power coefficients at once.
+
+** The Exact Scope of \(\mathrm{GL}_n\) Reciprocity at Arbitrary Rank
+
+Extending this correspondence to arbitrary rank \(n\) gives the \(\mathrm{GL}_n\) Langlands reciprocity conjecture over number fields.
+Restricting the equation side to irreducible representations and the wave side to algebraic forms (those meeting an integrality condition) produces a 1-to-1 correspondence.
+
+On the equation side, the conductor-11 isogeny class [[https://www.lmfdb.org/EllipticCurve/Q/11/a/][11.a]] contains 3 elliptic curves that are non-isomorphic over \(\mathbb{Q}\), and all 3 map to the same single newform.
+On the wave side, Maass cusp forms with Laplacian eigenvalue \(\lambda > 1/4\) fall outside this correspondence.
+
+Here the rank \(n\) is the matrix size on the equation side.
+Meanwhile, the waves live on the arithmetic quotient \(\Gamma\backslash X_n\), obtained by quotienting \(\mathrm{SL}_n(\mathbb{R})/\mathrm{SO}(n)\) by a discrete group.
+That space has real dimension 2 when \(n = 2\), and real dimension 5 when \(n = 3\).
+
+Number theory enters this continuous space through two mechanisms.
+First, folding the space by a discrete group such as \(\Gamma_0(N)\) or \(\mathrm{SL}_n(\mathbb{Z})\).
+Second, simultaneously diagonalizing the Hecke operators \(T_p\) across all primes \(p\).
+
+Discrete prime-by-prime arithmetic data emerges straight out of the eigenmodes of a continuous geometric space.
+
+[[./resources/public/img/a0cd4f-gln-scope.svg]]
+
+** How Symmetric \(k\)-th Power Functoriality Corners the Ramanujan Conjecture
+
+If reciprocity translates between the language of equations and the language of waves, functoriality maps waves to higher-rank waves.
+Here the complex unit circle \(e^{i\theta_p}\) takes center stage again.
+
+[[./resources/public/img/a0cd4f-functoriality.svg]]
+
+For elliptic curves and holomorphic cusp forms of weight 2 or higher, Deligne already proved the Ramanujan conjecture in 1974 via the Weil conjectures.
+For non-CM holomorphic newforms of weight at least 2 over \(\mathbb{Q}\), Newton and Thorne proved symmetric-power automorphy itself in 2021.
+
+As a result, the open target for the \(\mathrm{Sym}^k: \mathrm{GL}_2 \to \mathrm{GL}_{k+1}\) proof by contradiction is Maass cusp forms.
+Note that \(\mathrm{Sym}^k\) is one instance of general functoriality.
+
+*** The Dual-Group Homomorphism \(\mathrm{Sym}^k\) and the Proof by Contradiction
+
+Functoriality asks whether a global automorphic object exists along the dual-group homomorphism \(\mathrm{Sym}^k: \mathrm{GL}_2(\mathbb{C}) \to \mathrm{GL}_{k+1}(\mathbb{C})\).
+Locally, it sends the Satake parameters \(\{\alpha_p, \beta_p\}\) to the \(k + 1\) values \(\{\alpha_p^k, \alpha_p^{k-1}\beta_p, \dots, \beta_p^k\}\).
+
+The Ramanujan conjecture states that \(|\alpha_p| = |\beta_p| = 1\), meaning the eigenvalues are pure rotations on the unit circle.
+Let's trace the proof by contradiction showing how \(\mathrm{Sym}^k\) functoriality for every \(k\) forces this:
+
+1. Fix a unitary \(\mathrm{GL}_2\) cuspidal automorphic representation and a good prime \(p\), taking \(\alpha_p\beta_p = 1\) for simplicity. For the Hecke eigenvalue \(\lambda_p = \alpha_p + \beta_p\), the numbers \(\alpha_p\) and \(\beta_p\) are the two roots of \(X^2 - \lambda_p X + 1 = 0\).
+2. Under unitary normalization, any counterexample to the Ramanujan conjecture appears as a reciprocal pair on the real axis.
+3. In that case, \(\cos\theta_p\) turns into the hyperbolic cosine \(\cosh t\): one parameter slips inside the unit circle while the other pushes outside.
+4. Assume that for every \(k \ge 1\), the transfer exists as a direct sum of unitary cuspidal representations carrying the \(k + 1\) parameters above.
+5. By the 1981 uniform bound of Jacquet and Shalika, every individual Satake parameter \(\gamma\) of each constituent satisfies \(p^{-1/2} < |\gamma| < p^{1/2}\), independent of the rank \(k + 1\).
+
+If \(r = \max(|\alpha_p|, |\beta_p|) > 1\), then the extremal parameter \(r^k\) grows exponentially with \(k\).
+
+For a concrete example, take \(p = 101\) and suppose \(r = 1.10\).
+Since \(1.10\) is smaller than the best known bound \(101^{7/64} \approx 1.66\), the known theorems for \(k \le 4\) cannot rule it out.
+
+Push to \(k = 25\), however, and \(1.10^{25} \approx 10.83\).
+That breaks past the rank-independent ceiling \(\sqrt{101} \approx 10.05\), yielding a contradiction.
+
+*** How Research Stepped Down the Exponent Bound \(\vartheta\)
+
+[[./resources/public/img/a0cd4f-ramanujan-history.svg]]
+
+This mechanism mirrors the actual history of analytic number theory.
+Write the upper bound for Maass cusp forms as \(|\alpha_p| \le p^\vartheta\).
+
+Each time automorphy was proved for a higher \(k\), pairing it with extra analytic estimates pushed the exponent ceiling \(\vartheta\) even lower than the naive \(1/(2k)\):
+
+- \(\mathrm{Sym}^2\) gave \(1/4\) via Gelbart and Jacquet (1978)
+- \(\mathrm{Sym}^3\) gave \(5/34\) via Kim and Shahidi (2002)
+- \(\mathrm{Sym}^4\) gave \(7/64\) via Kim (2003) combined with Kim and Sarnak's estimate
+
+In a world where functoriality holds for every \(k\), this ceiling collapses to 0, pinning the eigenvalues onto the unit circle at every prime.
+
+** What Follows From the Conjecture, and What Does Not
+
+In a world where \(\mathrm{GL}_n\) reciprocity and functoriality hold over number fields, major results and conjectures fall into three groups:
+
+| Category | Representative results and conjectures |
+|---+---|
+| Already theorems | Class field theory, modularity of elliptic curves, Ramanujan conjecture for holomorphic forms |
+| Follow from reciprocity and functoriality | Ramanujan conjecture for Maass forms and general \(\mathrm{GL}_n\), Artin conjecture, general Sato-Tate distribution |
+| Do not follow | Generalized Riemann Hypothesis (GRH), Birch and Swinnerton-Dyer (BSD) conjecture |
+
+The Ramanujan conjecture for Maass forms in the middle row is the direct payoff of the contradiction argument above.
+
+*** GRH and the Real World of Function Fields
+
+The Generalized Riemann Hypothesis (GRH) follows from neither reciprocity nor functoriality.
+Both \(\mathrm{GL}_1\) class field theory and the modularity of elliptic curves over \(\mathbb{Q}\) are already theorems, yet GRH for their \(L\)-functions remains open.
+
+Comparing three statements about error bounds makes the separation clear:
+
+1. Bounding the point-count deviation at a single prime \(p\) is already settled by Hasse's theorem and the Weil conjectures.
+2. The limiting distribution of angles as \(p\) varies connects to symmetric-power automorphy through the Sato-Tate distribution and the Chebotarev density theorem.
+3. Square-root cancellation in sums over \(p \le x\), such as \(O(\sqrt{x}\log x)\), is the content of GRH, an independent open problem.
+
+Over function fields (curves over finite fields), Laurent Lafforgue proved general \(\mathrm{GL}_n\) reciprocity in 2002.
+Combined with Deligne's theorem, function fields already form a real world where everything from the Ramanujan conjecture to GRH is a proved theorem.
+
+In the geometric Langlands setting over complex algebraic curves, Gaitsgory, Raskin, and collaborators announced a categorical proof in 2024.
+Neither primes nor \(L\)-functions appear in that setting.
+
+Over number fields such as \(\mathbb{Q}\), the geometric machinery from function fields stops applying directly.
+Infinite places and Maass forms also enter the picture, leaving number fields as the hardest frontier.
+
+** Current Status of constantterm/gln and the 2026-12-29 Verification Record
+
+Finally, let's summarize where [[https://github.com/constantterm/gln/tree/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474][constantterm/gln]] stands based on primary sources from 2026-12-29.
+
+The verification targets commit =2e2c0bfdd88e=.
+It comprises roughly 130,000 Lean files and about 18.16 million lines built on Lean v4.34.1 and Mathlib v4.34.1.
+
+Its 29 claimed main theorems go well beyond \(\mathrm{GL}_n\) reciprocity and functoriality over number fields.
+The list includes the Ramanujan conjecture, the Selberg eigenvalue conjecture, GRH, and the classical Riemann Hypothesis.
+It also claims automorphy of motives, the Fontaine-Mazur conjecture for abelian varieties, and the anabelian section conjecture.
+
+*** Kernel Re-Verification Logs and the Boundary of Definition Audits
+
+According to MIT mathematician [[https://math.mit.edu/~drew/gln/][Andrew V. Sutherland's kernel re-verification page]], the status as of 2026-12-29 is as follows.
+
+Five checks have passed: =challenge export=, =con-leche=, =con-leche --compare=, =nanoda=, and =Lean paranoid=.
+There have been 0 rejections.
+
+=comparator=, which checks that only permitted axioms are used, is still running.
+=con-ron= and =con-ron --compare= returned no verdict on the full 99.7 GB export because they hit an expression limit.
+A separate check slicing out the first 69% of declarations did pass.
+
+The key distinction here is that kernel checking and definition auditing are separate stages.
+Because Mathlib does not yet define automorphic representations, motives, or functoriality, [[https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean][Challenge.lean]] builds them from scratch across roughly 38,000 lines.
+
+Passing the Lean kernel still leaves open whether hypotheses are vacuous or whether the Lean definitions capture the intended mathematical objects.
+That split between kernel verification and auditing definitions is the same issue I covered in my earlier [[/blog/2026/e3d3ca][post on leanassay]].
+
+By contrast, the classical Riemann Hypothesis section in [[https://github.com/constantterm/gln/blob/2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474/Challenge.lean#L37637][Challenge.lean]] references Mathlib's own =_root_.RiemannHypothesis= directly.
+Because of that, this section needs no audit of custom definitions, leaving =comparator= completion and the soundness of the verification pipeline as the remaining questions.
+
+Unit-circle intuition connects cubic equations, elliptic curves, and the symmetric \(k\)-th power contradiction into a single line.
+Run the Python script above on your own machine to watch \(2\cos\theta_p\) and the infinite-product coefficients lock together prime by prime.
+
+Got it. (I still have no idea what's going on.)
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
