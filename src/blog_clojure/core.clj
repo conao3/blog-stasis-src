@@ -926,6 +926,7 @@
   (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n"
        (->> pages
+            (remove (fn [[_ page]] (or (:not-found? page) (:preview? page) (:robots page))))
             (sort-by first)
             (map (fn [[path {:keys [date updated alternates]}]]
                    (str "  <url><loc>" (page-url path) "</loc>"
@@ -1050,7 +1051,7 @@
 
 
 (defn render-page
-  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? markdown? post? article? datetime updated-datetime alternates feeds inline-css] :as page}]
+  [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? robots markdown? post? article? datetime updated-datetime alternates feeds inline-css] :as page}]
   (open-external-links-in-new-tab
    (hiccup.page/html5 {:lang (or lang "ja")}
                      [:head
@@ -1071,8 +1072,8 @@
                         [:link {:rel "canonical" :href (page-url path)}])
                       (when markdown?
                         [:link {:rel "alternate" :type "text/markdown" :href (markdown-path path)}])
-                      (when (or not-found? preview?)
-                        [:meta {:name "robots" :content "noindex"}])
+                      (when-let [robots-content (or robots (when (or not-found? preview?) "noindex"))]
+                        [:meta {:name "robots" :content robots-content}])
                       (when description
                         [:meta {:name "description" :content description}])
                       [:meta {:property "og:title" :content title}]
@@ -1203,6 +1204,14 @@
   #"<h([23])\b([^>]*\bid=\"([^\"]+)\"[^>]*)>(.*?)</h\1>")
 
 
+(defn strip-non-math-tags
+  [s]
+  (-> (or s "")
+      (str/replace #"(?i)<span\s+class=\"math\"\s+data-tex=\"[^\"]*\"></span\s*>|<[^>]+>"
+                   (fn [m] (if (str/starts-with? (str/lower-case m) "<span") m "")))
+      str/trim))
+
+
 (defn extract-headings
   [html]
   (->> (re-seq heading-pattern (or html ""))
@@ -1210,7 +1219,7 @@
                (when-not (= id "footnotes")
                  {:level (parse-long level)
                   :id id
-                  :html-label (str/trim (str/replace inner #"<[^>]+>" ""))})))
+                  :html-label (strip-non-math-tags inner)})))
        vec))
 
 
@@ -1610,19 +1619,21 @@
                             [:a (cond-> {:href (page-href (tag-path tag))} (= 1 n) (assoc :class "tag-single"))
                              (str "#" tag) [:span {:class "tag-count"} n]]])]]])}}
             (map (fn [[tag tagged]]
-                   (let [feeds (tag-feed-entries tag tagged)]
+                   (let [feeds (tag-feed-entries tag tagged)
+                         single? (= 1 (count (listed-posts tagged)))]
                      [(tag-path tag)
-                      {:title (str "#" tag)
-                       :description (str "タグ「" tag "」を付けた記事の一覧。")
-                       :date (latest-date tagged)
-                       :feeds (mapv (fn [{:keys [title path]}] {:title title :href path}) feeds)
-                       :body (hiccup/html
-                               [:article
-                                [:header [:h1 (str "#" tag)]]
-                                [:section {:class "post-list"}
-                                 (post-list-items tagged {:feed-href (str "/feed/?tag=" tag)
-                                                          :feed-tag tag})]
-                                [:p [:a {:href "/tags/"} "All tags"]]])}])))
+                      (cond-> {:title (str "#" tag)
+                               :description (str "タグ「" tag "」を付けた記事の一覧。")
+                               :date (latest-date tagged)
+                               :feeds (mapv (fn [{:keys [title path]}] {:title title :href path}) feeds)
+                               :body (hiccup/html
+                                       [:article
+                                        [:header [:h1 (str "#" tag)]]
+                                        [:section {:class "post-list"}
+                                         (post-list-items tagged {:feed-href (str "/feed/?tag=" tag)
+                                                                  :feed-tag tag})]
+                                        [:p [:a {:href "/tags/"} "All tags"]]])}
+                        single? (assoc :robots "noindex, follow"))])))
             by-tag))))
 
 
