@@ -115,3 +115,22 @@
                  "https://s.conao3.com/tools/ritsulint/"
                  "https://s.conao3.com/tools/cloudflare-agents/"]]
       (is (str/includes? txt (str "](" url ")"))))))
+
+
+(deftest single-post-tags-noindex-and-excluded-from-sitemap
+  (let [posts {"/blog/2026/aaaaaa.html" {:post? true :title "Post A" :date "2026-12-01" :lang "ja" :tags ["shared" "only-one"]}
+               "/blog/2026/aaaaab.html" {:post? true :title "Post A EN" :date "2026-12-01" :lang "en" :original "/blog/2026/aaaaaa.html" :tags ["shared" "only-one"]}
+               "/blog/2026/bbbbbb.html" {:post? true :title "Post B" :date "2026-12-02" :lang "ja" :tags ["shared"]}}
+        pages (core/tag-pages posts)
+        single-page (get pages "/tags/only-one.html")
+        shared-page (get pages "/tags/shared.html")
+        single-html (core/render-page "/tags/only-one.html" single-page)
+        shared-html (core/render-page "/tags/shared.html" shared-page)
+        xml (core/sitemap-xml pages)]
+    (is (= "noindex, follow" (:robots single-page)))
+    (is (nil? (:robots shared-page)))
+    (is (str/includes? single-html "<meta content=\"noindex, follow\" name=\"robots\">"))
+    (is (not (str/includes? shared-html "name=\"robots\"")))
+    (is (str/includes? xml "<loc>https://s.conao3.com/tags/</loc>"))
+    (is (str/includes? xml "<loc>https://s.conao3.com/tags/shared</loc>"))
+    (is (not (str/includes? xml "/tags/only-one")))))
