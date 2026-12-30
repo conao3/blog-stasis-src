@@ -54825,6 +54825,7 @@ npmの =leanfran= パッケージ自体が =leanfran content-mapper= を提供�
 TypeScript 7.1とLean 4を併用している方は、 =leanfran= 0.24.0からそのまま試してみてください。
 
 同じContent Mappersの仕組みでClojureScriptのReagentコードを型検査する例は [[/blog/2026/8ac927][ClojureScriptのReagentコードをTypeScript 7.1で型検査するcljsound content-mapperの使い方]] にまとめています。
+続編の [[/blog/2026/c1cc47][.leanを直接importできるleanfranのunpluginを作った]] では、ViteやVitestなどのバンドラで実行用JSも直接生成するプラグインを公開しました。
 * Importing .lean Files via TypeScript 7.1 Content Mappers
 :properties:
 :export_file_name: generated/contents/blog/2026/714c77
@@ -55073,6 +55074,7 @@ Runtime JS output belongs in the build pipeline, yet watching TypeScript flag un
 If you use TypeScript 7.1 alongside Lean 4, install =leanfran= 0.24.0 and try importing =.lean= files in your editor.
 
 For another example using the same Content Mappers mechanism to type-check ClojureScript Reagent code, see [[/blog/2026/491a1a][Type-Checking ClojureScript Reagent Props with TypeScript 7.1]].
+In the follow-up post [[/blog/2026/69993d][Bundle and Test .lean Imports with leanfran's unplugin]], I shipped a bundler plugin that compiles runtime JS in Vite and Vitest.
 * Bidirectional Lean 4 and Ruby integration with leanfran
 :properties:
 :export_file_name: generated/contents/blog/2026/ec4a99
@@ -57109,9 +57111,8 @@ I'm pruning a few plans in January, and I'm curious to see how different this li
 * .leanを直接importできるleanfranのunpluginを作った
 :properties:
 :export_file_name: generated/contents/blog/2026/c1cc47
-:export_date: 2026-12-29 16:18
-:export_updated: 2026-12-29 16:18
-:export_draft: t
+:export_date: 2026-12-29 21:52
+:export_updated: 2026-12-29 21:52
 :export_tags: lean lean-4 typescript typescript-7 vite vitest unplugin content-mappers esbuild code-generation formal-verification release lean-leanfran sample-leanfran-unplugin testing
 :export_summary: Lean 4の.leanをViteやVitestから直接importしてバンドルとテストを実行するleanfranのバンドラプラグインを公開。TypeScript 7.1のContent Mappersとの分担や導入手順を解説します。
 :end:
@@ -57324,9 +57325,8 @@ TypeScript内に =lean(...)= でLeanを埋め込み、 =leanfran --lang typescri
 * Bundle and Test .lean Imports with leanfran's unplugin
 :properties:
 :export_file_name: generated/contents/blog/2026/69993d
-:export_date: 2026-12-29 16:18
-:export_updated: 2026-12-29 16:18
-:export_draft: t
+:export_date: 2026-12-29 21:52
+:export_updated: 2026-12-29 21:52
 :export_lang: en
 :export_original: /blog/2026/c1cc47
 :export_tags: lean lean-4 typescript typescript-7 vite vitest unplugin content-mappers esbuild code-generation formal-verification release lean-leanfran sample-leanfran-unplugin testing
