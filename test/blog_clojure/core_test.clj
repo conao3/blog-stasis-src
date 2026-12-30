@@ -172,13 +172,33 @@
       (is (str/includes? en "<a href=\"/en/privacy/\">Privacy Policy</a></footer>")))))
 
 
-(deftest adsense-tags-are-omitted-by-default
-  (let [pages @default-site]
-    (is (nil? core/*adsense-client*))
-    (doseq [path (filter #(str/ends-with? % ".html") (keys pages))]
-      (let [html (rendered-page pages path)]
-        (is (not (str/includes? html "adsbygoogle.js")) (str path))
-        (is (not (str/includes? html "google-adsense-account")) (str path))))))
+(deftest adsense-default-configuration-and-ads-txt
+  (let [pages @default-site
+        ja-html (rendered-page pages "/article/clojure-ecosystem.html")
+        not-found (rendered-page pages "/404.html")
+        preview-path (first (filter #(str/starts-with? % "/preview/") (keys pages)))
+        preview (rendered-page pages preview-path)]
+    (is (= "ca-pub-6967466971667895" core/*adsense-client*))
+    (is (= "7222965884" core/*adsense-post-slot*))
+    (is (= "google.com, pub-6967466971667895, DIRECT, f08c47fec0942fa0\n"
+           (rendered-page pages "/ads.txt")))
+    (is (str/includes? ja-html "adsbygoogle.js?client=ca-pub-6967466971667895"))
+    (is (str/includes? ja-html "data-ad-slot=\"7222965884\""))
+    (doseq [html [not-found preview]]
+      (is (not (str/includes? html "adsbygoogle.js")))
+      (is (not (str/includes? html "google-adsense-account")))
+      (is (not (str/includes? html "class=\"ad-slot\""))))))
+
+
+(deftest adsense-tags-are-omitted-when-unconfigured
+  (binding [core/*adsense-client* nil
+            core/*adsense-post-slot* nil]
+    (let [pages (core/site {:drafts? false})]
+      (is (nil? (get pages "/ads.txt")))
+      (doseq [path (filter #(str/ends-with? % ".html") (keys pages))]
+        (let [html (rendered-page pages path)]
+          (is (not (str/includes? html "adsbygoogle.js")) (str path))
+          (is (not (str/includes? html "google-adsense-account")) (str path)))))))
 
 
 (deftest adsense-tags-render-for-public-pages
