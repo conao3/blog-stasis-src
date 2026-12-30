@@ -6,6 +6,7 @@
     [blog-clojure.contributions :as contributions]
     [blog-clojure.oss-map :as oss-map]
     [blog-clojure.portfolio :as portfolio]
+    [blog-clojure.privacy :as privacy]
     [blog-clojure.sites :as sites]
     [clojure.set :as set]
     [clojure.string :as str]
@@ -23,6 +24,26 @@
 (def site-url "https://s.conao3.com")
 (def site-description
   "conao3 の技術ブログ。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript で作ったものと調べたことを書いています。")
+(def adsense-client nil)
+(def adsense-post-slot nil)
+
+
+(defn- valid-adsense-client
+  [client]
+  (when client
+    (when-not (re-matches #"^ca-pub-\d{16}$" client)
+      (throw (ex-info "Invalid AdSense client ID" {:value client})))
+    client))
+
+
+(def ^:dynamic *adsense-client*
+  (valid-adsense-client (or adsense-client (not-empty (System/getenv "ADSENSE_CLIENT")))))
+
+
+(def ^:dynamic *adsense-post-slot*
+  (or adsense-post-slot (not-empty (System/getenv "ADSENSE_POST_SLOT"))))
+
+
 (def stasis-config {:stasis/ignore-nil-pages? true})
 
 
@@ -704,6 +725,8 @@
        "- OSS Contributions (English): " site-url (contributions/urls :en) "\n"
        "- OSS コントリビューション: " site-url (contributions/urls :ja) "\n"
        "- サイト: " site-url sites/url "\n"
+       "- Privacy Policy (English): " site-url (privacy/urls :en) "\n"
+       "- プライバシーポリシー: " site-url (privacy/urls :ja) "\n"
        "- Articles: " site-url "/article/\n"
        "- GitHub: https://github.com/conao3\n"
        "- X: https://x.com/conao_3\n"
@@ -747,6 +770,8 @@
        "- [OSS Contributions (English)](" site-url (contributions/urls :en) ")\n"
        "- [OSS コントリビューション](" site-url (contributions/urls :ja) ")\n"
        "- [サイト](" site-url sites/url ")\n"
+       "- [Privacy Policy](" site-url (privacy/urls :en) ")\n"
+       "- [プライバシーポリシー](" site-url (privacy/urls :ja) ")\n"
        "- [Articles](" site-url "/article/)\n\n"
        "## Tools\n\n"
        (tools-markdown) "\n\n"
@@ -1050,6 +1075,15 @@
   (str/replace html external-link "<a $1 target=\"_blank\" rel=\"noopener noreferrer\">"))
 
 
+(defn- adsense-eligible?
+  [page]
+  (and *adsense-client*
+       (not (or (:not-found? page)
+                (:preview? page)
+                (:draft? page)
+                (and (:robots page) (str/includes? (:robots page) "noindex"))))))
+
+
 (defn render-page
   [path {:keys [title body description lang og-type draft? portfolio-href contributions-href not-found? preview? robots markdown? post? article? datetime updated-datetime alternates feeds inline-css] :as page}]
   (open-external-links-in-new-tab
@@ -1097,6 +1131,12 @@
                       [:meta {:name "twitter:card" :content "summary_large_image"}]
                       [:meta {:name "twitter:site" :content "@conao_3"}]
                       [:meta {:name "twitter:creator" :content "@conao_3"}]
+                      (when (adsense-eligible? page)
+                        (list
+                          [:meta {:name "google-adsense-account" :content *adsense-client*}]
+                          [:script {:async true
+                                    :src (str "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" *adsense-client*)
+                                    :crossorigin "anonymous"}]))
                       (when-let [data (json-ld path page)]
                         [:script {:type "application/ld+json"}
                          (hiccup/raw (str/replace (json/write-str data :escape-slash false :escape-unicode false) "</" "<\\/"))])
@@ -1146,7 +1186,9 @@
                       [:main {:id "main"} (hiccup/raw body)]
                       [:footer
                        [:a {:href "/"} blog-name]
-                       [:span "© conao3"]]])))
+                       [:span "© conao3"]
+                       [:a {:href (if (= lang "en") (privacy/urls :en) (privacy/urls :ja))}
+                        (if (= lang "en") "Privacy Policy" "プライバシーポリシー")]]])))
 
 
 (def calendar-icon
@@ -1300,8 +1342,21 @@
               :fill "none" :stroke-linecap "round" :stroke-linejoin "round"}]]]]])
 
 
+(defn ad-slot
+  [en? client slot]
+  [:aside {:class "ad-slot" :aria-label (if en? "Advertisements" "広告")}
+   [:span {:class "ad-slot-label" :aria-hidden "true"} (if en? "Advertisements" "広告")]
+   [:ins {:class "adsbygoogle"
+          :style "display:block"
+          :data-ad-client client
+          :data-ad-slot slot
+          :data-ad-format "auto"
+          :data-full-width-responsive "true"}]
+   [:script (hiccup/raw "(adsbygoogle = window.adsbygoogle || []).push({});")]])
+
+
 (defn render-content
-  [{:keys [title body date datetime updated updated-datetime url post? article? tags tag-counts sources lang translations backlinks related-posts prev-post next-post canvas-map] :as page}]
+  [{:keys [title body date datetime updated updated-datetime url post? article? tags tag-counts sources lang translations backlinks related-posts prev-post next-post canvas-map draft?] :as page}]
   (let [page-lang (or lang "ja")
         en? (= page-lang "en")
         entry? (content-entry? page)
@@ -1354,6 +1409,8 @@
                                [:a {:href (str "#" id)} (hiccup/raw html-label)]])]]]))
                      [:div {:class "content"} (hiccup/raw rendered-body)]
                      (when entry? (sponsor-card (:path page) en?))
+                     (when (and *adsense-client* *adsense-post-slot* (not draft?))
+                       (ad-slot en? *adsense-client* *adsense-post-slot*))
                      (post-ref-section "backlinks" (if en? "Referenced by" "この記事へのリンク") page-lang backlinks))]
          (if split?
            [:div {:class "canvas-article-split"}
@@ -2020,7 +2077,13 @@
                                                  :draft? (get-in portfolio/pages [lang :draft?])
                                                  :portfolio? true
                                                  :body (portfolio/body lang portfolio-langs contribution-data)}]))
-                                   (select-keys portfolio/paths portfolio-langs)))
+                                   (select-keys portfolio/paths portfolio-langs))
+                              (into {}
+                                    (map (fn [[lang path]]
+                                           [path (assoc (privacy/pages lang)
+                                                        :privacy? true
+                                                        :body (privacy/body lang))]))
+                                    privacy/paths))
                       check-originals
                       (check-internal-links drafts?)
                       (remove (fn [[_ page]] (and (:draft? page) (not drafts?))))
@@ -2087,6 +2150,10 @@
                                (when (< 1 (count langs))
                                  (concat (map (fn [lang] [(name lang) (portfolio/urls lang)]) langs)
                                          [["x-default" (portfolio/urls :en)]])))
+        privacy-alternates (let [langs (filter #(contains? contents (privacy/paths %)) [:en :ja])]
+                             (when (< 1 (count langs))
+                               (concat (map (fn [lang] [(name lang) (privacy/urls lang)]) langs)
+                                       [["x-default" (privacy/urls :en)]])))
         contents (-> contents
                      (update "/index.html" assoc
                              :description site-description
@@ -2104,6 +2171,7 @@
                                   contributions/paths))
                      (update-vals #(cond-> %
                                      (:portfolio? %) (assoc :alternates portfolio-alternates)
+                                     (:privacy? %) (assoc :alternates privacy-alternates)
                                      (:translations %) (assoc :alternates (translation-alternates %)))))]
     {:sponsor-redirects (sponsor-redirects entries)
      :pages
