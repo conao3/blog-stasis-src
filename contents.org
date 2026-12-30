@@ -57321,6 +57321,222 @@ TypeScript内に =lean(...)= でLeanを埋め込み、 =leanfran --lang typescri
 興味があれば [[https://github.com/conao3/sample-leanfran-unplugin][conao3/sample-leanfran-unplugin]] をぜひcloneしてみてください。
 
 まずは証明エラーでビルドが止まる =pnpm run demo:broken= や =nix develop --command make demo-broken= から試してみるのが私のおすすめです。
+* Bundle and Test .lean Imports with leanfran's unplugin
+:properties:
+:export_file_name: generated/contents/blog/2026/69993d
+:export_date: 2026-12-29 16:18
+:export_updated: 2026-12-29 16:18
+:export_draft: t
+:export_lang: en
+:export_original: /blog/2026/c1cc47
+:export_tags: lean lean-4 typescript typescript-7 vite vitest unplugin content-mappers esbuild code-generation formal-verification release lean-leanfran sample-leanfran-unplugin testing
+:export_summary: Import and bundle Lean 4 .lean files in Vite, Vitest, esbuild, and webpack with leanfran 0.33.0's unplugin alongside TypeScript 7.1 Content Mappers.
+:end:
+
+In my previous post, [[/blog/2026/714c77][Importing .lean Files via TypeScript 7.1 Content Mappers]], I added a TypeScript 7.1 Content Mapper to [[/blog/2026/21ebbd][leanfran]].
+You can type-check unsaved =.lean= files in your editor and jump to their Lean definitions.
+
+Content Mappers feed virtual TypeScript to =tsc= and the LSP, so they don't emit runtime JS.
+If you forget to run a separate JS build after editing a Lean function, your code still passes type checking while returning stale results.
+
+I wanted a single adapter that transforms =.lean= files across build tools.
+[[https://github.com/unjs/unplugin][unplugin]] solves this as a cross-bundler plugin layer.
+
+One implementation covers Vite, Vitest, esbuild, and webpack.
+
+I've released this bundler plugin in [[https://github.com/conao3/lean-leanfran/releases/tag/v0.33.0][leanfran 0.33.0]].
+I also put together [[https://github.com/conao3/sample-leanfran-unplugin][sample-leanfran-unplugin]] so you can clone and run it on your machine.
+
+[[github:conao3/lean-leanfran::Lean][Embed Lean 4 proofs in Rust, Python, TypeScript, Go, C, Clojure, PHP, Java, Ruby, Swift, C#, Elixir, Kotlin, Dart, Zig & C++, plus Verilog & SQL synthesis. Verify host functions and boundaries.]]
+
+[[github:conao3/sample-leanfran-unplugin::TypeScript][Bundle and test .lean files directly in Vite and Vitest]]
+
+** Stop Stale Generated JS with a Bundler Plugin
+
+Take the same =Domain.lean= example from last time, with ~twice (x : Nat) : Nat := x + x~ and the theorem =le_twice=.
+From TypeScript, you call =twice(21)= via =import { twice } from "./Domain.lean"=.
+
+Suppose you change the body in =Domain.lean= to =x + x + 1= and update the proof to =by unfold twice; omega=.
+The function's type stays the same, so =tsc --runExternalCode= exits with code 0.
+
+If you forget to rebuild the JS through a separate step, type checking passes while runtime execution keeps returning the stale =42n=.
+
+Add =leanfran/vite= to =plugins= in =vite.config.ts= to fix this.
+
+#+begin_src typescript
+import leanfran from "leanfran/vite"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  plugins: [leanfran()],
+})
+#+end_src
+
+Now =vite build= compiles fresh JS modules straight from =.lean= files.
+Running the output returns =43n= without any extra build command.
+
+The sample's Vite 8.4.6 production build finishes in under a second.
+The bundle weighs 36.9 kB with the runtime included, or 10.9 kB gzipped.
+
+Vite's dev server also supports file watching and HMR.
+The first transform takes about 437 ms, and re-transforms after an edit take about 325 ms.
+
+** Setup and Boundary Tests with Vitest
+
+To try it on your machine, clone the sample repository and run it with [[https://github.com/leanprover/elan][elan]] and =pnpm=.
+
+#+begin_src sh
+git clone https://github.com/conao3/sample-leanfran-unplugin
+cd sample-leanfran-unplugin
+elan default leanprover/lean4:v4.37.1
+pnpm install
+pnpm exec leanfran setup
+pnpm test
+pnpm run build
+pnpm start
+#+end_src
+
+If you use Nix, =nix develop --command make check= runs type checking, tests, and the production build in one command.
+
+Follow these steps to add the plugin to an existing npm project:
+
+1. Run =elan default leanprover/lean4:v4.37.1= with [[https://github.com/leanprover/elan][elan]] and put =leanprover/lean4:v4.37.1= in =lean-toolchain= in the project root to pin Lean to =4.37.1=.
+2. Install the packages with =pnpm add leanfran@0.33.0= and =pnpm add -D typescript unplugin vite vitest=.
+3. Fetch the prebuilt compiler with =pnpm exec leanfran setup= and verify =ok= with =pnpm exec leanfran doctor=.
+4. Add =leanfran()= to =vite.config.ts= and configure =contentMappers= in TypeScript 7.1's =tsconfig.json=.
+
+#+begin_src json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "contentMappers": [{ "package": "leanfran" }]
+}
+#+end_src
+
+Below are =Discount= and =applyDiscount= from the sample's =src/Domain.lean=.
+The =Discount= structure carries a proof field =le_hundred : rate ≤ 100= that bounds =rate= to at most 100.
+
+The =applyDiscount= function comes with the theorem =applyDiscount_le=, proving that the discounted price never exceeds the original price.
+
+#+begin_src lean
+namespace Domain
+
+structure Discount where
+  rate : Nat
+  le_hundred : rate ≤ 100
+
+def applyDiscount (price : Nat) (d : Discount) : Nat :=
+  price * (100 - d.rate) / 100
+
+theorem applyDiscount_le (price : Nat) (d : Discount) :
+    applyDiscount price d ≤ price := by
+  unfold applyDiscount
+  have h : price * (100 - d.rate) ≤ price * 100 :=
+    Nat.mul_le_mul_left price (by omega)
+  omega
+
+end Domain
+#+end_src
+
+The generated =Discount= schema implements [[https://standardschema.dev/][Standard Schema]].
+You can pass it straight into Hono or tRPC input validation with no wrapper code.
+
+This trimmed version of the sample test suite runs in Vitest:
+
+#+begin_src typescript
+import { fromJSON } from "leanfran/schema"
+import { expect, test } from "vitest"
+import { Discount, applyDiscount } from "../src/Domain.lean"
+
+test("applyDiscount calculates discounted price", () => {
+  expect(applyDiscount(2000, fromJSON(Discount, { rate: 15 }))).toBe(1700n)
+})
+
+test("Discount rejects a rate over 100", () => {
+  const result = Discount["~standard"].validate({ rate: 120 })
+  expect(result).toHaveProperty("issues")
+  expect(() => applyDiscount(2000, { rate: 120n })).toThrow()
+})
+#+end_src
+
+=pnpm test= finishes in about 750 ms right after a =.lean= edit, and about 160 ms on cached reruns with no changes.
+
+*** Using TypeScript 5.9 or vp lint
+
+For TypeScript 5.9 or =vp lint --type-check=, pass =leanfran({ dts: true })= so the build emits =Domain.d.lean.ts=.
+
+Replace =contentMappers= with ~"allowArbitraryExtensions": true~ in =tsconfig.json=.
+After a build, you can type-check without =--runExternalCode=.
+
+** Proof Errors and sorry Behavior
+
+If a theorem proof breaks, the build fails and prints Lean's error message along with the =.lean= line number.
+
+Running =make demo-broken= in the sample builds =examples/BrokenProof.lean=, where =rfl= breaks the proof.
+You get this error:
+
+#+begin_src text
+[leanfran] examples/BrokenProof.lean:5:0: Not a definitional equality: the conclusion should be an equality, but is `x.le (twice x)`
+#+end_src
+
+If you leave =by sorry= inside a proof, the Content Mapper filters out the warning so your editor stays clean.
+The bundler prints ~[plugin leanfran] declaration uses `sorry`~ and still completes the build.
+
+*** Multi-file Lake Projects
+
+The same config works for multi-file Lake projects with a =lakefile.toml=.
+The plugin resolves dependencies through =lake setup-file= and adds imported =.lean= files and config files to its watch list.
+
+I tested a setup where =Shop/Api.lean= imports =Shop/Basic.lean=.
+Editing =Shop/Basic.lean= triggers a fresh rebuild of =Shop/Api.lean= with no extra wiring.
+
+That makes splitting your Lean models across modules smooth to work with.
+
+** Splitting Work Between Content Mappers and unplugin
+
+[[./resources/public/img/69993d-flow.svg]]
+
+TypeScript 7.1's Content Mappers (or =.d.lean.ts=) handle type checking and LSP features while you edit.
+Your bundler and test runner handle runtime compilation.
+
+JavaScript bundlers split into three plugin models: Rollup-style hooks, webpack/Rspack loaders, and esbuild/Bun =onLoad= hooks.
+[[https://github.com/unjs/unplugin][unplugin]] translates a single Rollup-style hook into all three, so I don't have to maintain separate implementations per bundler.
+
+=leanfran= exports seven subpaths from that single core.
+You can import =leanfran/vite=, =rolldown=, =rollup=, =webpack=, =rspack=, =esbuild=, or =bun=.
+
+Vite and other bundlers skip their default TypeScript transform for module IDs ending in =.lean=.
+Inside the plugin, I use =oxc-parser= to replace each type annotation with spaces of the exact same length, turning the output into plain JS.
+
+Unlike Node's built-in =stripTypeScriptTypes=, this avoids =ExperimentalWarning= even on Node 26.
+Each token keeps its original line and column, so source map positions stay accurate.
+
+** Direct Imports vs. leanfran sync
+
+=leanfran= also supports a second workflow.
+You embed Lean inside TypeScript with =lean(...)= and write generated files to =_lean/= using =leanfran --lang typescript sync=.
+
+| Method | Lean in Dev and CI | Generated TS in Repo | Best Fit |
+|---+---+---+---|
+| Direct =.lean= =import= | Required | None | App development with Vite or Vitest without committed generated files |
+| =lean(...)= and =leanfran sync= | On code edits | Commit =_lean/= | Lean-free CI or distribution, or verifying handwritten TS via =model(...)= |
+
+Choose =leanfran sync= when you want to commit generated files and ship from a Lean-free CI, as I did in [[/blog/2026/968559][Find Pekora]].
+It's also the right fit when you want to translate existing TypeScript functions into Lean models and prove properties about them.
+
+Read the [[https://github.com/conao3/lean-leanfran/blob/v0.33.0/docs/typescript-guide.md][TypeScript Guide]] for full options and supported environments, or check the [[/blog/2026/21ebbd][leanfran overview post]] for the bigger picture.
+
+Editing a =.lean= file and watching Vitest or Vite pick it up on the spot feels great.
+If you're curious, clone [[https://github.com/conao3/sample-leanfran-unplugin][conao3/sample-leanfran-unplugin]] and give it a spin.
+
+Start with =pnpm run demo:broken= or =nix develop --command make demo-broken= to watch a broken proof halt the build.
 * COMMENT Local variables
 # Local Variables:
 # org-download-image-dir: "./resources/public/img"
