@@ -24,8 +24,8 @@
 (def site-url "https://s.conao3.com")
 (def site-description
   "conao3 の技術ブログ。Emacs Lisp、Lean 4、Clojure、Rust、Python、TypeScript で作ったものと調べたことを書いています。")
-(def adsense-client nil)
-(def adsense-post-slot nil)
+(def adsense-client "ca-pub-6967466971667895")
+(def adsense-post-slot "7222965884")
 
 
 (defn- valid-adsense-client
@@ -34,6 +34,12 @@
     (when-not (re-matches #"^ca-pub-\d{16}$" client)
       (throw (ex-info "Invalid AdSense client ID" {:value client})))
     client))
+
+
+(defn ads-txt
+  [client]
+  (when-let [c (valid-adsense-client client)]
+    (str "google.com, " (subs c 3) ", DIRECT, f08c47fec0942fa0\n")))
 
 
 (def ^:dynamic *adsense-client*
@@ -2218,6 +2224,8 @@
                          "/robots.txt" robots-txt
                          "/llms.txt" (fn [_] (llms-txt posts articles))
                          "/llms-full.txt" (fn [_] (llms-full-txt posts articles))}
+                        (when-let [txt (ads-txt *adsense-client*)]
+                          {"/ads.txt" txt})
                         all-site-feeds)
          :tag-feeds (into {}
                           (for [[tag tagged] (posts-by-tag posts)
