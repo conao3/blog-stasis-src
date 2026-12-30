@@ -886,7 +886,8 @@ pre code {
     width: max-content;
 }
 
-.content .math:not(.display) {
+.content .math:not(.display),
+.toc .math:not(.display) {
     margin-inline: 0.25em;
 }
 
@@ -894,8 +895,14 @@ pre code {
     margin-inline: 0;
 }
 
-.content .math .katex {
+.content .math .katex,
+.toc .math .katex {
     font-size: 1.35em;
+}
+
+.content h2 .math .katex,
+.content h3 .math .katex {
+    font-size: 1.15em;
 }
 
 .content .katex-display {

@@ -1203,6 +1203,14 @@
   #"<h([23])\b([^>]*\bid=\"([^\"]+)\"[^>]*)>(.*?)</h\1>")
 
 
+(defn strip-non-math-tags
+  [s]
+  (-> (or s "")
+      (str/replace #"(?i)<span\s+class=\"math\"\s+data-tex=\"[^\"]*\"></span\s*>|<[^>]+>"
+                   (fn [m] (if (str/starts-with? (str/lower-case m) "<span") m "")))
+      str/trim))
+
+
 (defn extract-headings
   [html]
   (->> (re-seq heading-pattern (or html ""))
@@ -1210,7 +1218,7 @@
                (when-not (= id "footnotes")
                  {:level (parse-long level)
                   :id id
-                  :html-label (str/trim (str/replace inner #"<[^>]+>" ""))})))
+                  :html-label (strip-non-math-tags inner)})))
        vec))
 
 

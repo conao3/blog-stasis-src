@@ -91,6 +91,15 @@
       (is (str/includes? txt (str "Sitemap: " url "\n"))))))
 
 
+(deftest extract-headings-preserves-inline-math
+  (let [html "<h2 id=\"gln\">任意階数<span class=\"math\" data-tex=\"XG1hdGhybXtHTH1fbg==\"></span>の<code>相互律</code></h2>"
+        headings (core/extract-headings html)]
+    (is (= [{:level 2
+             :id "gln"
+             :html-label "任意階数<span class=\"math\" data-tex=\"XG1hdGhybXtHTH1fbg==\"></span>の相互律"}]
+           headings))))
+
+
 (deftest llms-txt-lists-tools
   (let [txt (core/llms-txt [] [])
         tools-index (str/index-of txt "## Tools")
