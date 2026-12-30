@@ -886,6 +886,18 @@ pre code {
     width: max-content;
 }
 
+.content .math:not(.display) {
+    margin-inline: 0.25em;
+}
+
+.content td > .math:not(.display):only-child {
+    margin-inline: 0;
+}
+
+.content .math .katex {
+    font-size: 1.35em;
+}
+
 .content .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
