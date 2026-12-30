@@ -57122,8 +57122,8 @@ I'm pruning a few plans in January, and I'm curious to see how different this li
 ただContent Mappersは =tsc= とLSPに仮想TypeScriptを渡す仕組みなので実行用のJSは出ません。
 別経路でJSをビルドし忘れると、Leanの実装を変えても型エラーなしで古い計算結果が返り続けてしまいちょっと不便でした。
 
-そこで私はどのツールでも =.lean= を変換できる共通の仕組みがないか調べてみました。
-するとバンドラ横断のアダプタとして [[https://github.com/unjs/unplugin][unplugin]] があると分かりました。
+そこで私はどのツールでも =.lean= を変換できる共通の仕組みがほしいと思っていました。
+そのとき [[https://github.com/ryoppippi][ryoppippi]] さんにバンドラ横断のアダプタとして [[https://github.com/unjs/unplugin][unplugin]] を教えてもらいました。
 
 これを使えば1つの実装でViteやVitest、esbuild、webpackに対応できます。
 
@@ -57340,7 +57340,7 @@ Content Mappers feed virtual TypeScript to =tsc= and the LSP, so they don't emit
 If you forget to run a separate JS build after editing a Lean function, your code still passes type checking while returning stale results.
 
 I wanted a single adapter that transforms =.lean= files across build tools.
-[[https://github.com/unjs/unplugin][unplugin]] solves this as a cross-bundler plugin layer.
+[[https://github.com/ryoppippi][ryoppippi]] pointed me to [[https://github.com/unjs/unplugin][unplugin]], a cross-bundler plugin layer.
 
 One implementation covers Vite, Vitest, esbuild, and webpack.
 
