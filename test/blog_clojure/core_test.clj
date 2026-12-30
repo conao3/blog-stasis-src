@@ -134,3 +134,79 @@
     (is (str/includes? xml "<loc>https://s.conao3.com/tags/</loc>"))
     (is (str/includes? xml "<loc>https://s.conao3.com/tags/shared</loc>"))
     (is (not (str/includes? xml "/tags/only-one")))))
+
+
+(def ^:private default-site
+  (delay (core/site {:drafts? false})))
+
+
+(defn- rendered-page
+  [pages path]
+  (when-let [page (get pages path)]
+    (if (fn? page) (page nil) (str page))))
+
+
+(deftest privacy-policy-pages
+  (let [pages @default-site
+        ja (rendered-page pages "/ja/privacy/index.html")
+        en (rendered-page pages "/en/privacy/index.html")]
+    (is (some? ja))
+    (is (some? en))
+    (doseq [html [ja en]]
+      (is (str/includes? html "Google AdSense"))
+      (is (re-find #"(?i)cookie" html))
+      (is (str/includes? html "https://adssettings.google.com/"))
+      (is (str/includes? html "https://www.aboutads.info/choices/"))
+      (is (str/includes? html "https://policies.google.com/technologies/ads"))
+      (doseq [name [(str "Yama" "shita") (str (char 0x5C71) (char 0x4E0B))]]
+        (is (not (str/includes? html name))))
+      (doseq [code [0x00B7 0x30FB 0x2014]]
+        (is (not (str/includes? html (str (char code)))))))
+    (testing "mutual hreflang alternates"
+      (doseq [html [ja en]]
+        (is (re-find #"<link[^>]*hreflang=\"en\"[^>]*href=\"https://s\.conao3\.com/en/privacy/\"|<link[^>]*href=\"https://s\.conao3\.com/en/privacy/\"[^>]*hreflang=\"en\"" html))
+        (is (re-find #"<link[^>]*hreflang=\"ja\"[^>]*href=\"https://s\.conao3\.com/ja/privacy/\"|<link[^>]*href=\"https://s\.conao3\.com/ja/privacy/\"[^>]*hreflang=\"ja\"" html))
+        (is (re-find #"<link[^>]*hreflang=\"x-default\"[^>]*href=\"https://s\.conao3\.com/en/privacy/\"|<link[^>]*href=\"https://s\.conao3\.com/en/privacy/\"[^>]*hreflang=\"x-default\"" html))))
+    (testing "footer links"
+      (is (str/includes? ja "<a href=\"/ja/privacy/\">プライバシーポリシー</a></footer>"))
+      (is (str/includes? en "<a href=\"/en/privacy/\">Privacy Policy</a></footer>")))))
+
+
+(deftest adsense-tags-are-omitted-by-default
+  (let [pages @default-site]
+    (is (nil? core/*adsense-client*))
+    (doseq [path (filter #(str/ends-with? % ".html") (keys pages))]
+      (let [html (rendered-page pages path)]
+        (is (not (str/includes? html "adsbygoogle.js")) (str path))
+        (is (not (str/includes? html "google-adsense-account")) (str path))))))
+
+
+(deftest adsense-tags-render-for-public-pages
+  (binding [core/*adsense-client* "ca-pub-1234567890123456"
+            core/*adsense-post-slot* "1234567890"]
+    (let [pages (core/site {:drafts? false})
+          ja-html (rendered-page pages "/article/clojure-ecosystem.html")
+          en-html (rendered-page pages "/article/en/clojure-ecosystem.html")
+          privacy-html (rendered-page pages "/ja/privacy/index.html")
+          not-found (rendered-page pages "/404.html")
+          preview-path (first (filter #(str/starts-with? % "/preview/") (keys pages)))
+          preview (rendered-page pages preview-path)]
+      (doseq [html [ja-html en-html privacy-html]]
+        (is (str/includes? html "name=\"google-adsense-account\""))
+        (is (str/includes? html "content=\"ca-pub-1234567890123456\""))
+        (is (str/includes? html "adsbygoogle.js?client=ca-pub-1234567890123456"))
+        (is (str/includes? html "crossorigin=\"anonymous\"")))
+      (is (re-find #"\.ad-slot\{[^}]*min-height:280px" ja-html))
+      (is (str/includes? ja-html "class=\"ad-slot\""))
+      (is (str/includes? ja-html ">広告</span>"))
+      (is (< (str/index-of ja-html "class=\"sponsor-card\"") (str/index-of ja-html "class=\"ad-slot\"")))
+      (is (< (str/index-of ja-html "class=\"ad-slot\"") (str/index-of ja-html "class=\"backlinks\"")))
+      (is (str/includes? en-html "class=\"ad-slot\""))
+      (is (str/includes? en-html ">Advertisements</span>"))
+      (is (not (str/includes? privacy-html "class=\"ad-slot\"")))
+      (is (some? not-found))
+      (is (some? preview-path))
+      (doseq [html [not-found preview]]
+        (is (not (str/includes? html "adsbygoogle.js")))
+        (is (not (str/includes? html "google-adsense-account")))
+        (is (not (str/includes? html "class=\"ad-slot\"")))))))
