@@ -162,6 +162,30 @@
         (is (not (str/includes? html name))))
       (doseq [code [0x00B7 0x30FB 0x2014]]
         (is (not (str/includes? html (str (char code)))))))
+    (testing "broad policy sections without service-specific details"
+      (doseq [[html headings]
+              [[ja ["取得する情報" "利用目的" "広告配信について" "外部への提供"
+                    "データの保護と保持" "利用者の権利と選択" "免責事項" "お問い合わせ"
+                    "本ポリシーの変更"]]
+               [en ["Information I collect" "How I use information" "Advertising"
+                    "Sharing information" "Data protection and retention"
+                    "Your rights and choices" "Disclaimer" "Contact" "Changes"]]]]
+        (is (= headings (map second (re-seq #"<section><h2[^>]*>([^<]+)</h2>" html)))))
+      (doseq [text ["サービスの運営" "研究開発" "広告および案内"
+                    "https://policies.google.com/technologies/ads?hl=ja"]]
+        (is (str/includes? ja text)))
+      (doseq [text ["Service operations" "Research and development" "Advertising and marketing"]]
+        (is (str/includes? en text)))
+      (doseq [html [ja en]
+              text ["https://x.com/conao_3" "https://github.com/conao3"]]
+        (is (str/includes? html text)))
+      (doseq [html [ja en]
+              specific ["H5 Games Ads" "Cloudflare Web Analytics" "localStorage"
+                        "https://s.conao3.com/games/" "https://s.conao3.com/tools/*"]]
+        (is (not (str/includes? html specific)))))
+    (testing "no claim that game data stays in the browser"
+      (is (not (str/includes? ja "サーバーには送信されません")))
+      (is (not (str/includes? en "not sent to a server"))))
     (testing "mutual hreflang alternates"
       (doseq [html [ja en]]
         (is (re-find #"<link[^>]*hreflang=\"en\"[^>]*href=\"https://s\.conao3\.com/en/privacy/\"|<link[^>]*href=\"https://s\.conao3\.com/en/privacy/\"[^>]*hreflang=\"en\"" html))
