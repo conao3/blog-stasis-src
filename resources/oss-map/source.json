@@ -34,7 +34,8 @@
         "lean-leanact",
         "lean-leanbolt",
         "lean-leanquill",
-        "sample-cljsound-content-mapper"
+        "sample-cljsound-content-mapper",
+        "sample-leanfran-unplugin"
       ]
     },
     {
@@ -100,7 +101,8 @@
         "tuiw.el",
         "worktrunk.el",
         "setup-keg",
-        "docker-emacs"
+        "docker-emacs",
+        "t3-agent.el"
       ]
     },
     {
@@ -132,7 +134,8 @@
         "rust-rusuna",
         "python-yacedar",
         "python-graphql-core-rs",
-        "ts-jprs-secom-revoke"
+        "ts-jprs-secom-revoke",
+        "ts-puchicade"
       ]
     },
     {
@@ -169,7 +172,9 @@
         "rust-wirebench",
         "llm-sdk-weight-bench",
         "rust-llmtape",
-        "rust-mcp-touchstone"
+        "rust-mcp-touchstone",
+        "rust-t3wire",
+        "rust-t3deck"
       ]
     }
   ],
@@ -742,6 +747,27 @@
     "rust-mcp-touchstone": [
       "MCP の適合性検証クライアントとプロキシ",
       "Strict MCP conformance checker and proxy"
+    ],
+    "t3-agent.el": [
+      "T3 Code のスレッドを操作する Emacs UI",
+      "Emacs frontend for T3 Code agent threads"
+    ],
+    "rust-t3wire": [
+      "T3 Code の状態と操作を NDJSON で扱う CLI",
+      "Stream T3 Code state and commands as NDJSON"
+    ],
+    "rust-t3deck": [
+      "T3 Code のスレッドを階層フォルダで整理する",
+      "Nested folder sidebar deck for T3 Code"
+    ],
+    "sample-leanfran-unplugin": {
+      "ja": "Vite で .lean を直接バンドルして検査する例",
+      "en": "Sample Vite plugin that bundles .lean imports",
+      "label": "sample-leanfran"
+    },
+    "ts-puchicade": [
+      "1 秒で遊べるブラウザ向けミニゲーム集",
+      "Bite-sized browser arcade games"
     ]
   },
   "edges": [
@@ -1098,6 +1124,24 @@
       "rust-cljsound",
       "型検査に利用",
       "type-checks with"
+    ],
+    [
+      "t3-agent.el",
+      "vow.el",
+      "非同期処理に利用",
+      "runs async calls with"
+    ],
+    [
+      "rust-t3deck",
+      "rust-t3wire",
+      "スレッド状態の購読に利用",
+      "streams thread state with"
+    ],
+    [
+      "sample-leanfran-unplugin",
+      "lean-leanfran",
+      "コードの生成に利用",
+      "generates code with"
     ]
   ]
 }
